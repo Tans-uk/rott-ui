@@ -13,6 +13,41 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.13.0
+
+**Layout props on a scrolling `Content` now reach its children.** With `scrollEnabled` or
+`keyboardAvoidingView`, props such as `gap`, `alignItems*`, `justifyContent*`, `row` and
+`flexWrap` were applied to an outer view whose only child is the scroll view. They now lay
+out the children, the same way they do without scrolling.
+
+### Breaking changes
+
+- **Layout props now apply to a scrolling `Content`.** With `scrollEnabled` or
+  `keyboardAvoidingView`, `gap`, `alignItems*`, `justifyContent*`, `row` and `flexWrap` used
+  to land on the outer view, whose only child is the scroll view. They now go to the scroll
+  view's content container, and the outer view stays a column. Visible effects:
+  - `gap`, `justifyContent*`, `row` and `flexWrap` used to do nothing and now apply.
+  - `alignItemsCenter` used to shrink the scroll view to its content width and centre it, so
+    the children read as one left-aligned block. Now the scroll view is full width and each
+    child is centred on its own.
+  - `Footer` passes every prop to `Content`, so a scrolling `Footer` changes the same way.
+  - Migration: if a screen passed these props without wanting them, remove them. For raw
+    layout styles, use `contentContainerStyle`; it overrides the props. A layout key passed
+    through `style` still stays on the outer view.
+
+### Fixed
+
+- `Content` in scroll mode lays out its children the same way as without scrolling
+  ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
+
+### Documentation
+
+- The Content page has a "Layout in Scroll Mode" section.
+- The "Horizontal Layout" example no longer scrolls.
+- The basic-usage and Pull to Refresh examples now set `scrollEnabled`; without it they never
+  scrolled or refreshed.
+- The props table's `scrollEnabled` default is corrected to `false`.
+
 ## 0.12.0
 
 **Borders that were never drawn, and Input label options.** Border props passed to `Item`
