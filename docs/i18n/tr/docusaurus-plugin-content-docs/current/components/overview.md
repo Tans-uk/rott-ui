@@ -58,6 +58,7 @@ Validation ve maskeleme destekli form input'ları.
 İçerik görüntülemek için component'ler.
 
 - **[Label](/docs/components/label)** - Theming destekli metin görüntüleme
+- **[Badge](/docs/components/badge)** - Tema tone'ları ile küçük durum etiketi
 - **[Icon](/docs/components/icon)** - SVG ikonlar (117+ built-in)
 - **[Image](/docs/components/image)** - Görsel görüntüleme component'i
 - **[EmptyState](/docs/components/empty-state)** - Empty state illüstrasyonları

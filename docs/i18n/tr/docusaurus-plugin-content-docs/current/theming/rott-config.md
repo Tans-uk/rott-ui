@@ -192,6 +192,94 @@ Bunları built-in ikonlar gibi kullanın:
 </Button>
 ```
 
+### Tone'lar {#tones}
+
+**Tone**, [Badge](/docs/components/badge) gibi component'lerin kullandığı, dört renk slot'undan oluşan adlandırılmış bir settir. Hiçbir şey statik değildir: bir renk değerini değiştirebilir, bir slot'u başka bir renge yönlendirebilir ya da kendi tone'unuzu ekleyebilirsiniz.
+
+Her slot bir tema renk adı ya da literal bir renk taşır. Literal renkler hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), `rgb()`/`rgba()`, `hsl()`/`hsla()` veya `transparent` olabilir. `red` gibi adlandırılmış CSS renkleri literal sayılmaz.
+
+#### Varsayılan tone'lar {#default-tones}
+
+| Tone | `background` | `foreground` | `solidBackground` | `solidForeground` |
+|---|---|---|---|---|
+| `neutral` | `grey-100` | `grey-900` | `grey-200` | `grey-900` |
+| `primary`, `success`, `warning`, `danger`, `info` | `<tone>-100` | `<tone>-800` | `<tone>-700` | `white` |
+
+`background` ve `foreground` `soft` appearance'ta, `solidBackground` ve `solidForeground` `solid` appearance'ta kullanılır. Solid neutral, varsayılan koyu ekranlarda görünür kalması için `grey-200` ve `grey-900` kullanır. Varsayılan palette, beş renkli tone için `-100`, `-700` ve `-800` renklerini içerir.
+
+#### Renk değerini değiştirme {#changing-a-colour-value}
+
+Tone'lar renk adlarına işaret eder; bu yüzden `colors` içindeki bir rengi değiştirmek onu kullanan tüm badge'leri değiştirir:
+
+```typescript
+export const config = defineRottConfig({
+  colors: {
+    'success-100': '#E6F7EC',
+    'success-700': '#15803D',
+    'success-800': '#14532D',
+  },
+} as const);
+```
+
+#### Slot'u yeniden yönlendirme {#repointing-a-slot}
+
+Herhangi bir tone'un slot'unu başka bir renge yönlendirmek için `tones` kullanın. Ayarlamadığınız slot'lar varsayılanını korur:
+
+```typescript
+export const config = defineRottConfig({
+  tones: {
+    danger: { solidBackground: 'danger-800' },
+  },
+} as const);
+```
+
+#### Özel tone ekleme {#adding-a-custom-tone}
+
+Yeni bir tone geçerli bir `tone` değeri olur ve TypeScript'te autocomplete'e girer:
+
+```typescript
+export const config = defineRottConfig({
+  tones: {
+    vip: {
+      background: '#FFF7D6',
+      foreground: '#7A5B00',
+      solidBackground: 'secondary',
+      solidForeground: 'black',
+    },
+  },
+} as const);
+```
+
+```tsx
+<Badge label="VIP" tone="vip" />
+<Badge label="VIP" tone="vip" appearance="solid" />
+```
+
+Özel bir tone yalnızca bazı slot'ları ayarlayabilir. Ayarlanmayan slot'lar uyarı verilmeden `neutral`'dan doldurulur.
+
+Slot başına öncelik: built-in varsayılanlar, sonra `RottProvider`'a verilen `config.tones`, sonra `rott.config` içindeki `tones` (`rott.config` kazanır).
+
+#### Fallback kuralları {#fallback-rules}
+
+Tone'lar render anında çözülür; bu yüzden bir badge hiçbir zaman eksik renkle render edilmez:
+
+- Ne tema renk adı ne de geçerli bir literal renk olan slot değeri (örneğin `sucess-700` gibi bir yazım hatası ya da kendi `colors`'ınızda eksik olan `success-700`) eksik sayılır. Built-in tone'lar o slot için Rott-UI'ın kendi rengine, özel tone'lar `neutral`'a fallback yapar. Development'ta bir uyarı loglanır.
+- Bilinmeyen bir tone `neutral` olarak render edilir ve development'ta bir uyarı loglanır.
+
+:::note Kendi `colors`'ınız varsayılan palette'in yerini alır
+`rott.config` içinde `colors` tanımlarsanız varsayılan palette değiştirilir; bu yüzden `success-700` gibi key'ler eksik olabilir. Bu durumda solid badge'ler fallback rengi kullanır. Kendi marka tonunuzu kullanmak için `-700` renklerini tanımlayın ya da `tones` içinde `solidBackground`'u yeniden yönlendirin.
+:::
+
+#### Kodda tone çözme {#resolving-a-tone-in-code}
+
+`resolveTone(tone, appearance)` paket kökünden export edilir ve Badge ile aynı kuralları kullanarak `{ background, foreground }` değerlerini somut renkler olarak döndürür:
+
+```tsx
+import { resolveTone } from '@tansuk/rott-ui';
+
+const { background, foreground } = resolveTone('success', 'solid');
+```
+
 ## Asset Auto-Discovery {#asset-auto-discovery}
 
 Asset Auto-Discovery, görselleri ve ikonları `rott.config.ts` içinde **elle tanımlamadan** kullanmanızı sağlar. Dosyaları doğru klasörlere ekleyin; otomatik olarak kaydedilirler.
