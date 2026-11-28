@@ -48,6 +48,6 @@ export interface EmptyStateProps extends Omit<CommonUiProps, 'size'> {
   iconSize?: number
   action?: EmptyStateAction
   secondaryAction?: EmptyStateLinkAction
-  /** `full` centres and fills the space, `inline` is compact (default `full`). */
-  size?: 'full' | 'inline'
+  /** Shared width preset; `inline` instead switches to the compact layout. */
+  size?: Size | 'inline'
 }

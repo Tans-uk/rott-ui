@@ -150,6 +150,31 @@ describe('EmptyState -> Custom Component', () => {
       expect(flat('es').justifyContent).toBe('center')
     })
 
+    it('keeps the shared size width preset for full', async () => {
+      const {getByTestId} = await render(
+        <EmptyState testID='es' icon='information-circle' size='full' />
+      )
+      const style = StyleSheet.flatten(getByTestId('es').props.style)
+      expect(style.width).toBe('100%')
+      expect(style.justifyContent).toBe('center')
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 72, height: 72})
+    })
+
+    it('keeps the shared size width preset for md', async () => {
+      const {getByTestId} = await render(<EmptyState testID='es' name='phone' size='md' />)
+      expect(StyleSheet.flatten(getByTestId('es').props.style).width).toBe('50%')
+    })
+
+    it('gives inline no width, a 56 circle and no centring', async () => {
+      const {getByTestId} = await render(
+        <EmptyState testID='es' icon='information-circle' size='inline' />
+      )
+      const style = StyleSheet.flatten(getByTestId('es').props.style)
+      expect(style.width).toBeUndefined()
+      expect(style.justifyContent).toBeUndefined()
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 56, height: 56})
+    })
+
     it('limits the description width in icon mode', async () => {
       const {getByTestId} = await render(
         <EmptyState icon='information-circle' description='desc' />

@@ -11,7 +11,7 @@ with a compact variant for cards and lists, without changing today's image-based
 ## Goals / non-goals / anti-goals
 
 - Goals: icon circle tinted by a tone; any icon set usable and tinted; one primary action and one link action;
-  `full` and `inline` sizes; existing image mode unchanged.
+  the default and `inline` layouts; existing image mode unchanged.
 - Non-goals: light/dark theming; illustrations inside the circle; more than two actions; new theme colour keys.
 - Anti-goal: any visible change to `ResultScreen`, the `SelectInput` empty list or `AlertDialog`'s `emptyState`.
 
@@ -24,6 +24,7 @@ with a compact variant for cards and lists, without changing today's image-based
 
 ## Decided (maintainer)
 
+- Extending the shared size instead of redefining it keeps existing size='full'/'md' callers working (maintainer, 2026-11-29).
 - `icon?: IconKeys | ((p: {color: string; size: number}) => ReactNode)`. A key renders Rott-UI `Icon` tinted with
   the tone foreground; a function is called with that colour and the icon size.
 - Text colours: no new mechanism. Title/description keep today's defaults (white, `Markpro-*`, `xl`/`lg`) and the
@@ -35,8 +36,8 @@ with a compact variant for cards and lists, without changing today's image-based
 - `iconSize?: number` = circle diameter, default 72 (`full`) / 56 (`inline`); icon drawn at `round(iconSize * 0.4)`.
 - `action?: {text: string; onPress: () => void; variant?: Variant; testID?: string}` → Rott-UI `Button` below the
   text. `secondaryAction?: {text: string; onPress: () => void; testID?: string}` → text-only link below that.
-- `size?: 'full' | 'inline'`, default `'full'`: `full` centres in the available height (current behaviour);
-  `inline` is compact (smaller circle, smaller gaps, no vertical centring).
+- `size?: Size | 'inline'` extends the shared width preset: 'inline' = compact layout (smaller circle, smaller gaps,
+  no vertical centring); every other value keeps its width meaning; the default layout is unchanged.
 - `icon` with `name`: `icon` wins, one dev-only warning naming both. No `icon`: rendering is exactly as today.
 - Description max width 280 in icon mode.
 - Accessibility: circle hidden from screen readers; title/description are text; actions are buttons

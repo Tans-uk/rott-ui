@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- New props (all optional): `icon?: IconKeys | ((p: {color: string; size: number}) => ReactNode)`, `tone?: TThemeTone` (default `'primary'`), `iconSize?: number` (circle diameter; default 72 for `full`, 56 for `inline`), `action?: {text: string; onPress: () => void; variant?: Variant; testID?: string}`, `secondaryAction?: {text: string; onPress: () => void; testID?: string}`, `size?: 'full' | 'inline'` (default `'full'`).
+- New props (all optional): `icon?: IconKeys | ((p: {color: string; size: number}) => ReactNode)`, `tone?: TThemeTone` (default `'primary'`), `iconSize?: number` (circle diameter; default 72, 56 for `inline`), `action?: {text: string; onPress: () => void; variant?: Variant; testID?: string}`, `secondaryAction?: {text: string; onPress: () => void; testID?: string}`, `size?: Size | 'inline'` (extends the shared width preset: `'inline'` = compact layout, every other value keeps its width meaning, default layout unchanged).
 - Icon glyph size: `Math.round(iconSize * 0.4)`. Circle: background `resolveTone(tone,'soft').background`, glyph colour `.foreground`, fully round.
 - `icon` + `name`: icon wins; one dev-only warning. No `icon`: render exactly as today (image path untouched).
 - Icon mode: description max width 280. Circle hidden from accessibility; link has `accessibilityRole="button"`.
@@ -69,7 +69,7 @@
 
 **Interfaces:**
 - Consumes: `EmptyStateAction`, `EmptyStateLinkAction` from Task 1.
-- Produces: `EmptyStateActions` (internal) `{action?: EmptyStateAction; secondaryAction?: EmptyStateLinkAction; size: 'full' | 'inline'}`.
+- Produces: `EmptyStateActions` (internal) `{action?: EmptyStateAction; secondaryAction?: EmptyStateLinkAction; size?: Size | 'inline'}`.
 
 - [ ] **Step 1: Write failing tests**
   - `renders a primary action button` — `action={{text: 'Tekrar dene', onPress, testID: 'retry'}}`: `getByTestId('retry')` shows the text; `fireEvent.press` calls `onPress` once; `variant` is passed to Button when given.

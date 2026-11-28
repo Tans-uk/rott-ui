@@ -44,7 +44,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
   icon,
   tone,
   iconSize,
-  size = 'full',
+  size,
   // Task 2 renders the actions; they are kept out of the View props until then.
   action: _action,
   secondaryAction: _secondaryAction,
@@ -71,6 +71,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
       testID={testID}
       justifyContentCenter={!inline}
       alignItemsCenter
+      size={inline ? undefined : size}
       backgroundColor={backgroundColor}
       {...props}>
       {hasIcon ? (
