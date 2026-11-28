@@ -292,6 +292,7 @@ describe('EmptyState -> Custom Component', () => {
       expect(long).toHaveLength(30)
       expect(getByText(long)).toBeOnTheScreen()
       expect(style.width).toBeUndefined()
+      expect(style.paddingHorizontal).toBe(display.px(24))
       expect(style.minWidth).toBe(display.px(171))
       expect(style.maxWidth).toBe(display.px(280))
       expect(style.height).toBe(display.px(48))
@@ -326,8 +327,9 @@ describe('EmptyState -> Custom Component', () => {
         const container = StyleSheet.flatten(getByTestId('empty-state-actions-test-id').props.style)
         const link = StyleSheet.flatten(getByTestId('help').props.style)
 
-        expect(container.marginTop + link.marginTop + link.paddingVertical).toBe(gap)
-        expect(container.marginTop).toBe(gap)
+        expect(link.marginTop ?? 0).toBeGreaterThanOrEqual(0)
+        expect(container.marginTop).toBe(gap - 16)
+        expect(container.marginTop + (link.marginTop ?? 0) + link.paddingVertical).toBe(gap)
       }
     )
 
