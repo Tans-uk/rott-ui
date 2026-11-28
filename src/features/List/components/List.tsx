@@ -199,7 +199,17 @@ export const List: FC<ListProps<any>> = forwardRef(
                   <EmptyState
                     width={(emptyState as EmptyStateProps)?.width ?? 182}
                     height={(emptyState as EmptyStateProps)?.height ?? 182}
-                    name={(emptyState as EmptyStateProps)?.name ?? 'money-transfer-1-light'}
+                    name={
+                      (emptyState as EmptyStateProps)?.icon !== undefined
+                        ? undefined
+                        : ((emptyState as EmptyStateProps)?.name ?? 'money-transfer-1-light')
+                    }
+                    icon={(emptyState as EmptyStateProps)?.icon}
+                    tone={(emptyState as EmptyStateProps)?.tone}
+                    iconSize={(emptyState as EmptyStateProps)?.iconSize}
+                    action={(emptyState as EmptyStateProps)?.action}
+                    secondaryAction={(emptyState as EmptyStateProps)?.secondaryAction}
+                    size={(emptyState as EmptyStateProps)?.size}
                     testID={(emptyState as EmptyStateProps)?.testID ?? 'list-empty-test-id'}
                     title={
                       (emptyState as EmptyStateProps)?.title ?? formatMessage('LIST.EMPTY.WARN')

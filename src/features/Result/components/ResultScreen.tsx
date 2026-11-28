@@ -42,22 +42,8 @@ export const ResultScreen: FC<ResultScreenProps> = ({route: {params}}) => {
         <Item flex={1} alignItemsCenter justifyContentCenter>
           <EmptyState
             name={state}
-            description={
-              description && typeof description === 'string' ? (
-                description
-              ) : (
-                <Item alignItemsCenter marginBottom={30}>
-                  {description && typeof description !== 'string' && <>{description}</>}
-                </Item>
-              )
-            }
-            title={
-              title && typeof title === 'string' ? (
-                title
-              ) : (
-                <Item>{title && typeof title !== 'string' && <>{title}</>}</Item>
-              )
-            }
+            description={description || undefined}
+            title={title || undefined}
           />
         </Item>
       </Content>

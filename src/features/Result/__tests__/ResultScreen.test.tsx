@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {Text} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
 import {ImageTypes} from '../../Image'
 import {ResultScreen} from '../components'
@@ -172,5 +174,24 @@ describe('ResultScreen Test', () => {
     const actionButtonByTestId = getByTestId('test-action-id')
 
     expect(actionButtonByTestId).toBeOnTheScreen()
+  })
+
+  describe('title and description pass-through', () => {
+    const base = {
+      header: 'Header',
+      state: 'money-transfer-1' as ImageTypes,
+      actions: [{title: 'Action', action: () => {}, testID: 'a'}],
+    }
+
+    it.each([
+      ['title only', {title: 'Only title'}],
+      ['description only', {description: 'Only description'}],
+      ['title and description', {title: 'A title', description: 'A description'}],
+      ['element description', {description: (<Text>Custom</Text>) as any}],
+    ])('matches the snapshot for %s', async (_name, extra) => {
+      const rendered = await render(<ResultScreen route={{params: {...base, ...extra}}} />)
+
+      expect(rendered).toMatchSnapshot()
+    })
   })
 })
