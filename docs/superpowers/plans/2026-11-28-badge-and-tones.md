@@ -14,8 +14,8 @@
 
 - Built-in tones: `neutral`, `primary`, `success`, `warning`, `danger`, `info`. Default tone `neutral`.
 - Slots: `background`, `foreground`, `solidBackground`, `solidForeground`; values are theme colour names or literal colours.
-- Convention: `neutral` → `grey-100` / `grey-900` / `grey-800` / `white`; others → `<tone>-100` / `<tone>-800` / `<tone>-700` / `white`.
-- New palette keys and fallback literals (exact): primary `#D6F4FA`/`#035E73`/`#04748C`; success `#D1FAE5`/`#065F46`/`#047857`; warning `#FEF3C7`/`#92400E`/`#B45309`; danger `#FEE2E2`/`#991B1B`/`#B91C1C`; info `#DBEAFE`/`#1E40AF`/`#1D4ED8` (order: `-100`/`-800`/`-700`). Neutral fallbacks: `#EAEFF0`/`#223F46`/`#3D585E`. `solidForeground` fallback `#FFFFFF`.
+- Convention: `neutral` → `grey-100` / `grey-900` / `grey-200` / `grey-900`; others → `<tone>-100` / `<tone>-800` / `<tone>-700` / `white`.
+- New palette keys and fallback literals (exact): primary `#D6F4FA`/`#035E73`/`#04748C`; success `#D1FAE5`/`#065F46`/`#047857`; warning `#FEF3C7`/`#92400E`/`#B45309`; danger `#FEE2E2`/`#991B1B`/`#B91C1C`; info `#DBEAFE`/`#1E40AF`/`#1D4ED8` (order: `-100`/`-800`/`-700`). Neutral fallbacks: `#EAEFF0`/`#223F46`/`#A1ADAF`/`#223F46` (soft bg/fg, solid bg/fg). `solidForeground` fallback `#FFFFFF` for other tones.
 - Every built-in default pair ≥ 4.5:1 (WCAG AA).
 - Precedence: rott.config over RottProvider `config` on collisions, per tone and per slot.
 - Badge metrics: `sm` 11pt/700, height 20, padding-x 6, icon 12; `md` 12pt/700, height 24, padding-x 8, icon 14; icon–label gap 4; `rounded` radius 4, `pill` radius height/2.

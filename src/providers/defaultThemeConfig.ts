@@ -5,8 +5,8 @@ export const toneFallbacks: Record<BuiltInTone, ToneSlots> = {
   neutral: {
     background: '#EAEFF0',
     foreground: '#223F46',
-    solidBackground: '#3D585E',
-    solidForeground: '#FFFFFF',
+    solidBackground: '#A1ADAF',
+    solidForeground: '#223F46',
   },
   primary: {
     background: '#D6F4FA',
@@ -125,8 +125,8 @@ export const defaultThemeConfig = {
     neutral: {
       background: 'grey-100',
       foreground: 'grey-900',
-      solidBackground: 'grey-800',
-      solidForeground: 'white',
+      solidBackground: 'grey-200',
+      solidForeground: 'grey-900',
     },
     primary: toneSlots('primary'),
     success: toneSlots('success'),

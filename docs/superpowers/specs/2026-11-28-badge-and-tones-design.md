@@ -60,6 +60,8 @@ tone mapping and the set of tones itself can be changed through `rott.config`.
 
 ## Decided
 
+- Solid neutral uses grey-200 / grey-900 because grey-800 equals the default Container background and the badge disappeared on the simulator (2026-11-28).
+
 ### Tone model
 
 ```ts
@@ -77,7 +79,7 @@ Each slot holds a theme colour name **or** a literal colour (`'#FFF7D6'`, `'rgba
 
 | Tone | background | foreground | solidBackground | solidForeground |
 |---|---|---|---|---|
-| `neutral` | `grey-100` | `grey-900` | `grey-800` | `white` |
+| `neutral` | `grey-100` | `grey-900` | `grey-200` | `grey-900` |
 | `primary`, `success`, `warning`, `danger`, `info` | `<tone>-100` | `<tone>-800` | `<tone>-700` | `white` |
 
 ### Default palette additions (`defaultThemeConfig.colors`, additive)
@@ -86,14 +88,14 @@ Measured contrast (soft = background vs foreground; solid = solidBackground vs w
 
 | Tone | `-100` | `-800` | `-700` | soft | solid |
 |---|---|---|---|---|---|
-| neutral (existing grey-100 / grey-900 / grey-800) | `#EAEFF0` | `#223F46` | `#3D585E` | 9.69 | 7.62 |
+| neutral (existing grey-100 / grey-900 / grey-200) | `#EAEFF0` | `#223F46` | `#A1ADAF` | 9.69 | 4.88 |
 | primary | `#D6F4FA` | `#035E73` | `#04748C` | 6.37 | 5.41 |
 | success | `#D1FAE5` | `#065F46` | `#047857` | 6.78 | 5.48 |
 | warning | `#FEF3C7` | `#92400E` | `#B45309` | 6.37 | 5.02 |
 | danger | `#FEE2E2` | `#991B1B` | `#B91C1C` | 6.80 | 6.47 |
 | info | `#DBEAFE` | `#1E40AF` | `#1D4ED8` | 7.15 | 6.70 |
 
-These same literals are the **fallback table** (below), plus `#FFFFFF` for `solidForeground` (my call). Existing keys (`grey-*`, `danger`, …) keep their values.
+These same literals are the **fallback table** (below), plus `#FFFFFF` for `solidForeground` (my call; the neutral fallback is `#223F46`). Existing keys (`grey-*`, `danger`, …) keep their values.
 
 ### `rott.config` → `tones`
 

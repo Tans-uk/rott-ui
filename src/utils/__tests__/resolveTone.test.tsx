@@ -46,8 +46,8 @@ describe('resolveTone', () => {
       foreground: colors['grey-900'],
     })
     expect(resolveTone('neutral', 'solid')).toEqual({
-      background: colors['grey-800'],
-      foreground: WHITE,
+      background: colors['grey-200'],
+      foreground: colors['grey-900'],
     })
     expect(warn).not.toHaveBeenCalled()
   })
