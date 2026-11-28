@@ -1,7 +1,11 @@
 import React from 'react'
 
+import {StyleSheet, Text} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {display} from '../../../utils'
+import {resolveTone} from '../../../utils/resolveTone'
 import {Label} from '../../Label'
 import {EmptyState} from '../components'
 
@@ -61,5 +65,130 @@ describe('EmptyState -> Custom Component', () => {
     const descriptionElement = getByTestId('custom-label-test-id')
 
     expect(descriptionElement).toBeOnTheScreen()
+  })
+
+  describe('icon circle', () => {
+    const hidden = {includeHiddenElements: true}
+
+    it('draws a tinted circle instead of the image for an icon key', async () => {
+      const {getByTestId, queryByTestId} = await render(
+        <EmptyState icon='information-circle' tone='info' />
+      )
+
+      expect(queryByTestId('empty-state-image-test-id')).toBeNull()
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        backgroundColor: resolveTone('info').background,
+        width: 72,
+        height: 72,
+        borderRadius: 36,
+      })
+      const icon = getByTestId('mock-icon', hidden)
+      expect(icon.props.fill).toBe(resolveTone('info').foreground)
+      expect(icon.props.width).toBe(display.px(29))
+      expect(icon.props.height).toBe(display.px(29))
+    })
+
+    it('calls an icon render function with colour and size', async () => {
+      const renderIcon = jest.fn(() => <Text testID='custom-icon'>x</Text>)
+      const {getByTestId} = await render(<EmptyState icon={renderIcon} />)
+
+      expect(getByTestId('custom-icon', hidden)).toBeOnTheScreen()
+      expect(renderIcon).toHaveBeenCalledWith({
+        color: resolveTone('primary').foreground,
+        size: 29,
+      })
+    })
+
+    it('uses iconSize and the inline default', async () => {
+      const {getByTestId, rerenderAsync} = await render(
+        <EmptyState icon='information-circle' iconSize={96} />
+      )
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 96, height: 96})
+      expect(getByTestId('mock-icon', hidden).props.width).toBe(display.px(38))
+
+      await rerenderAsync(<EmptyState icon='information-circle' size='inline' />)
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 56, height: 56})
+      expect(getByTestId('mock-icon', hidden).props.width).toBe(display.px(22))
+    })
+
+    it('prefers icon over name and warns once', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const {getByTestId, queryByTestId} = await render(
+        <EmptyState name='phone' icon='information-circle' />
+      )
+
+      expect(queryByTestId('empty-state-image-test-id')).toBeNull()
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toBeTruthy()
+      expect(warn).toHaveBeenCalledTimes(1)
+      const message = String(warn.mock.calls[0]?.[0])
+      expect(message).toMatch(/icon/)
+      expect(message).toMatch(/name/)
+      warn.mockRestore()
+    })
+
+    it('falls back for an unknown tone', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const {getByTestId} = await render(
+        <EmptyState icon='information-circle' tone={'nope' as any} />
+      )
+
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        backgroundColor: resolveTone('neutral').background,
+      })
+      warn.mockRestore()
+    })
+
+    it('does not stretch in inline size', async () => {
+      const {getByTestId, rerenderAsync} = await render(
+        <EmptyState testID='es' icon='information-circle' size='inline' />
+      )
+      const flat = (id: string) => StyleSheet.flatten(getByTestId(id).props.style)
+      expect(flat('es').flex).toBeUndefined()
+      expect(flat('es').justifyContent).toBeUndefined()
+
+      await rerenderAsync(<EmptyState testID='es' icon='information-circle' />)
+      expect(flat('es').justifyContent).toBe('center')
+    })
+
+    it('limits the description width in icon mode', async () => {
+      const {getByTestId} = await render(
+        <EmptyState icon='information-circle' description='desc' />
+      )
+      const label = getByTestId('empty-state-desc-test-id')
+      let node = label.parent
+      let maxWidth: number | undefined
+      while (node && maxWidth === undefined) {
+        maxWidth = StyleSheet.flatten(node.props.style)?.maxWidth
+        node = node.parent
+      }
+      expect(maxWidth).toBe(280)
+    })
+
+    it('uses the title testID default', async () => {
+      const {getByTestId} = await render(<EmptyState name='phone' title={{text: 'T'}} />)
+
+      expect(getByTestId('empty-state-title-test-id')).toBeOnTheScreen()
+    })
+
+    it('renders a title element unwrapped', async () => {
+      const {getByTestId, queryByTestId} = await render(
+        <EmptyState name='phone' title={<Text testID='t-el'>X</Text>} />
+      )
+
+      expect(getByTestId('t-el')).toBeOnTheScreen()
+      expect(queryByTestId('empty-state-title-test-id')).toBeNull()
+    })
+
+    it('still styles an object title', async () => {
+      const {getByTestId} = await render(
+        <EmptyState name='phone' title={{text: 'T', variant: 'grey-900'}} />
+      )
+
+      expect(getByTestId('empty-state-title-test-id')).toHaveStyle({
+        color: StyleSheet.flatten(
+          (await render(<Label variant='grey-900'>x</Label>)).getByText('x').props.style
+        ).color,
+      })
+    })
   })
 })

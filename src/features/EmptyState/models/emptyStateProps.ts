@@ -1,6 +1,8 @@
 import type {ReactNode} from 'react'
 
 import type {CommonUiProps, Size, Variant} from '../../../models'
+import type {TThemeTone} from '../../../theme/theme'
+import type {IconKeys} from '../../Icon'
 import type {ImageProps, ImageTypes} from '../../Image/models'
 import type {FontFamily, FontWeight} from '../../Label/models'
 
@@ -13,7 +15,22 @@ interface EmptyStateLabelProps {
   text?: string
 }
 
-export interface EmptyStateProps extends CommonUiProps {
+export type EmptyStateIconRender = (p: {color: string; size: number}) => ReactNode
+
+export interface EmptyStateAction {
+  text: string
+  onPress: () => void
+  variant?: Variant
+  testID?: string
+}
+
+export interface EmptyStateLinkAction {
+  text: string
+  onPress: () => void
+  testID?: string
+}
+
+export interface EmptyStateProps extends Omit<CommonUiProps, 'size'> {
   description?: string | EmptyStateLabelProps | ReactNode
   title?: string | EmptyStateLabelProps | ReactNode
   name?: ImageTypes
@@ -23,4 +40,14 @@ export interface EmptyStateProps extends CommonUiProps {
   backgroundColor?: string
   width?: number
   height?: number
+  /** Icon key or render function; draws a tone-tinted circle instead of the image. */
+  icon?: IconKeys | EmptyStateIconRender
+  /** Theme tone of the icon circle (default `primary`). */
+  tone?: TThemeTone
+  /** Circle diameter (default 72 for `full`, 56 for `inline`). */
+  iconSize?: number
+  action?: EmptyStateAction
+  secondaryAction?: EmptyStateLinkAction
+  /** `full` centres and fills the space, `inline` is compact (default `full`). */
+  size?: 'full' | 'inline'
 }

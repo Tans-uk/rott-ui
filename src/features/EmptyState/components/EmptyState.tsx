@@ -1,19 +1,35 @@
-import React, {type FC} from 'react'
+import React, {isValidElement, type FC, type ReactNode} from 'react'
+
+import {StyleSheet} from 'react-native'
 
 import {Image} from '../../Image'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import type {EmptyStateProps} from '../models'
+import {EmptyStateIcon} from './EmptyStateIcon'
+
+declare const __DEV__: boolean
+
+const DESCRIPTION_MAX_WIDTH = 280
+
+const styles = StyleSheet.create({
+  iconFull: {marginBottom: 20},
+  iconInline: {marginBottom: 12},
+  iconDescription: {maxWidth: DESCRIPTION_MAX_WIDTH},
+})
 
 /**
- * Result - Islem Sonucu Ekrani
+ * EmptyState - empty or result screen with an image or a tone-tinted icon circle
  *
  * @param name Image to show
+ * @param icon Icon key or render function; replaces the image with a tinted circle
+ * @param tone Theme tone of the icon circle (default `primary`)
+ * @param iconSize Circle diameter (default 72, 56 when `size` is `inline`)
+ * @param size `full` or `inline` (default `full`)
  * @param description Description text
  * @param title Heading text
-
- * @returns The rendered empty state
  *
+ * @returns The rendered empty state
  */
 
 export const EmptyState: FC<EmptyStateProps> = ({
@@ -25,60 +41,88 @@ export const EmptyState: FC<EmptyStateProps> = ({
   width,
   height,
   imageProps,
+  icon,
+  tone,
+  iconSize,
+  size = 'full',
+  // Task 2 renders the actions; they are kept out of the View props until then.
+  action: _action,
+  secondaryAction: _secondaryAction,
   ...props
 }) => {
+  const inline = size === 'inline'
+  const hasIcon = icon !== undefined
+
+  if (hasIcon && name !== undefined && typeof __DEV__ !== 'undefined' && __DEV__) {
+    console.warn(
+      '[rott-ui] EmptyState: both `icon` and `name` are set; `icon` wins and `name` is ignored.'
+    )
+  }
+
+  const titleObject =
+    title && typeof title === 'object' && !isValidElement(title) ? (title as any) : undefined
+  const descriptionObject =
+    description && typeof description === 'object' && !isValidElement(description)
+      ? (description as any)
+      : undefined
+
   return (
     <Item
       testID={testID}
-      justifyContentCenter
+      justifyContentCenter={!inline}
       alignItemsCenter
       backgroundColor={backgroundColor}
       {...props}>
-      <Image
-        {...imageProps}
-        name={name}
-        resizeMode='contain'
-        width={width ?? 220}
-        height={height ?? 220}
-        testID='empty-state-image-test-id'
-        overflowHidden
-      />
+      {hasIcon ? (
+        <Item style={inline ? styles.iconInline : styles.iconFull}>
+          <EmptyStateIcon icon={icon} tone={tone} diameter={iconSize ?? (inline ? 56 : 72)} />
+        </Item>
+      ) : (
+        <Image
+          {...imageProps}
+          name={name!}
+          resizeMode='contain'
+          width={width ?? 220}
+          height={height ?? 220}
+          testID='empty-state-image-test-id'
+          overflowHidden
+        />
+      )}
 
       {title && (
         <Item>
-          {(typeof title === 'string' || typeof title === 'object') && (
+          {typeof title === 'string' || titleObject ? (
             <Label
-              variant={(title as any)?.variant ?? 'white'}
-              fontSize={(title as any)?.fontSize ?? 'xl'}
-              fontFamily={(title as any)?.fontFamily ?? 'Markpro-Bold'}
-              fontWeight={(title as any)?.fontWeight ?? 400}
-              testID={(description as any)?.testID ?? 'empty-state-title-test-id'}
+              variant={titleObject?.variant ?? 'white'}
+              fontSize={titleObject?.fontSize ?? 'xl'}
+              fontFamily={titleObject?.fontFamily ?? 'Markpro-Bold'}
+              fontWeight={titleObject?.fontWeight ?? 400}
+              testID={titleObject?.testID ?? 'empty-state-title-test-id'}
               textCenter
               marginBottom={8}>
-              {(title as any)?.text ?? title}
+              {titleObject?.text ?? title}
             </Label>
+          ) : (
+            <>{title as ReactNode}</>
           )}
-          {title && typeof title !== 'string' && typeof title !== 'object' && <>{title}</>}
         </Item>
       )}
 
       {description && (
-        <Item alignItemsCenter>
-          {(typeof description === 'string' || typeof description === 'object') && (
+        <Item alignItemsCenter style={hasIcon ? styles.iconDescription : undefined}>
+          {typeof description === 'string' || descriptionObject ? (
             <Label
               marginBottom={8}
-              variant={(description as any)?.variant ?? 'white'}
-              fontSize={(description as any)?.fontSize ?? 'lg'}
-              fontFamily={(description as any)?.fontFamily ?? 'Markpro-Medium'}
-              fontWeight={(description as any)?.fontWeight ?? 400}
+              variant={descriptionObject?.variant ?? 'white'}
+              fontSize={descriptionObject?.fontSize ?? 'lg'}
+              fontFamily={descriptionObject?.fontFamily ?? 'Markpro-Medium'}
+              fontWeight={descriptionObject?.fontWeight ?? 400}
               textCenter
-              testID={(description as any)?.testID ?? 'empty-state-desc-test-id'}>
-              {(description as any)?.text ?? description}
+              testID={descriptionObject?.testID ?? 'empty-state-desc-test-id'}>
+              {descriptionObject?.text ?? description}
             </Label>
-          )}
-
-          {description && typeof description !== 'string' && typeof description !== 'object' && (
-            <>{description}</>
+          ) : (
+            <>{description as ReactNode}</>
           )}
         </Item>
       )}
