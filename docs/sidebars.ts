@@ -47,6 +47,7 @@ const sidebars: SidebarsConfig = {
         'components/action-menu',
         'components/alert',
         'components/alert-dialog',
+        'components/badge',
         'components/bottom-menu',
         'components/button',
         'components/common',

@@ -192,6 +192,98 @@ Use them like built-in icons:
 </Button>
 ```
 
+### Tones
+
+A **tone** is a named set of four colour slots that components such as [Badge](/docs/components/badge) use. Nothing is static: you can change a colour value, repoint a slot or add your own tone.
+
+Each slot holds a theme colour name or a literal colour. Literal colours can be hex (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), `rgb()`/`rgba()`, `hsl()`/`hsla()` or `transparent`. Named CSS colours such as `red` are not treated as literals.
+
+#### Default tones
+
+| Tone | `background` | `foreground` | `solidBackground` | `solidForeground` |
+|---|---|---|---|---|
+| `neutral` | `grey-100` | `grey-900` | `grey-200` | `grey-900` |
+| `primary`, `success`, `warning`, `danger`, `info` | `<tone>-100` | `<tone>-800` | `<tone>-700` | `white` |
+
+`background` and `foreground` are used by the `soft` appearance, `solidBackground` and `solidForeground` by the `solid` appearance. Solid neutral uses `grey-200` with `grey-900` so it stays visible on the default dark screens. The default palette includes the `-100`, `-700` and `-800` colours for the five coloured tones.
+
+#### Changing a colour value
+
+Tones point at colour names, so changing a colour in `colors` changes every badge that uses it:
+
+```typescript
+export const config = defineRottConfig({
+  colors: {
+    'success-100': '#E6F7EC',
+    'success-700': '#15803D',
+    'success-800': '#14532D',
+  },
+} as const);
+```
+
+To change a tone's convention colour (for example `success-100`), set it in `rott.config` `colors`, or repoint the slot with `tones`. `RottProvider` `config.colors` cannot override Rott-UI's default colour names.
+
+#### Repointing a slot
+
+Use `tones` to point a slot of any tone at another colour. Slots you do not set keep their defaults:
+
+```typescript
+export const config = defineRottConfig({
+  tones: {
+    danger: { solidBackground: 'danger-800' },
+  },
+} as const);
+```
+
+#### Adding a custom tone
+
+A new tone becomes a valid `tone` value and autocompletes in TypeScript:
+
+```typescript
+export const config = defineRottConfig({
+  tones: {
+    vip: {
+      background: '#FFF7D6',
+      foreground: '#7A5B00',
+      solidBackground: 'secondary',
+      solidForeground: 'black',
+    },
+  },
+} as const);
+```
+
+```tsx
+<Badge label="VIP" tone="vip" />
+<Badge label="VIP" tone="vip" appearance="solid" />
+```
+
+A custom tone may set only some slots. Unset slots are filled from `neutral` without a warning. A custom tone should set both solid slots: an unset `solidForeground` falls back to neutral's dark text, which can be unreadable on a dark `solidBackground`.
+
+`tone` accepts any string at the type level: built-in and `rott.config` tones autocomplete, and an unknown name renders as neutral with a dev warning.
+
+Precedence per slot: built-in defaults, then `config.tones` passed to `RottProvider`, then `tones` in `rott.config` (`rott.config` wins).
+
+#### Fallback rules
+
+Tones are resolved at render time, so a badge never renders with a missing colour:
+
+- A slot value that is neither a theme colour name nor a valid literal colour is treated as missing. Built-in tones fall back to Rott-UI's own colour for that slot, custom tones fall back to `neutral`. A missing colour that your app set itself (for example a typo such as `sucess-700`) logs one warning in development. A library default that your palette lacks (for example `white` or `<tone>-700`) falls back silently.
+- An unknown tone renders as `neutral` and logs one warning in development.
+
+:::note Your own `colors` replace the default palette
+If your `rott.config` defines `colors`, the default palette is replaced, so keys such as `success-700` may be missing. Solid badges then use the fallback colour without a warning. To use your brand shade, define the `-700` colours or repoint `solidBackground` in `tones`.
+:::
+
+#### Resolving a tone in code
+
+`resolveTone(tone, appearance)` is exported from the package root and returns `{ background, foreground }` as concrete colours, using the same rules as Badge:
+
+```tsx
+import { resolveTone } from '@tansuk/rott-ui';
+
+const { background, foreground } = resolveTone('success', 'solid');
+```
+
 ## Asset Auto-Discovery
 
 Asset Auto-Discovery lets you use images and icons **without manually defining them** in `rott.config.ts`. Add files to the correct folders and they are automatically registered.

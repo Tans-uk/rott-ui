@@ -58,6 +58,7 @@ Form inputs with validation and masking.
 Components for displaying content.
 
 - **[Label](/docs/components/label)** - Text display with theming
+- **[Badge](/docs/components/badge)** - Small status label with themed tones
 - **[Icon](/docs/components/icon)** - SVG icons (117+ built-in)
 - **[Image](/docs/components/image)** - Image display component
 - **[EmptyState](/docs/components/empty-state)** - Empty state illustrations

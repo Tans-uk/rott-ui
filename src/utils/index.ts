@@ -8,3 +8,4 @@ export * from './sizeToPercentage'
 export * from './colorFromVariant'
 export * from './searchTextNormalizer'
 export {display}
+export * from './resolveTone'

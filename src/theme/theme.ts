@@ -2,6 +2,9 @@ import type {ConsumerIconKeys, ConsumerImageKeys} from '../models/consumerKeys.i
 import type {ThemeConfig} from '../models/themeConfig.interface'
 import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {consumerAssets} from '../utils/consumerAssets'
+import {mergeTones} from './mergeTones'
+import {userConfig, userConfigResolved} from './userConfig'
+import {userTones} from './userTones'
 
 declare const __DEV__: boolean
 
@@ -27,6 +30,16 @@ export type TThemeIcons = [UserIcons] extends [never]
   ? NoInfer<keyof ConsumerIconKeys>
   : NoInfer<StringKeys<DefaultIcons>> | NoInfer<SafeUserIcons> | NoInfer<keyof ConsumerIconKeys>
 
+type DefaultTones = typeof defaultThemeConfig.tones
+type UserTones = ExtractUserKey<UserConfig, 'tones'>
+type SafeUserTones = string extends keyof UserTones ? never : StringKeys<UserTones>
+/**
+ * Built-in tones, tones from rott.config, or any string. Known names autocomplete; tones added
+ * through RottProvider `config.tones` and API status strings need no cast. An unknown name
+ * renders as neutral with a dev warning.
+ */
+export type TThemeTone = NoInfer<StringKeys<DefaultTones>> | NoInfer<SafeUserTones> | (string & {})
+
 type DefaultImages = typeof defaultThemeConfig.images
 type UserImages = ExtractUserKey<UserConfig, 'images'>
 type SafeUserImages = string extends keyof UserImages ? never : StringKeys<UserImages>
@@ -34,23 +47,6 @@ type SafeUserImages = string extends keyof UserImages ? never : StringKeys<UserI
 export type TThemeImages = [UserImages] extends [never]
   ? NoInfer<keyof ConsumerImageKeys>
   : NoInfer<StringKeys<DefaultImages>> | NoInfer<SafeUserImages> | NoInfer<keyof ConsumerImageKeys>
-
-let userConfig: Partial<ThemeConfig> = {}
-let userConfigResolved = false
-try {
-  userConfig = require('rott.config').config as Partial<ThemeConfig>
-  userConfigResolved = true
-} catch {
-  if (typeof __DEV__ !== 'undefined' && __DEV__) {
-    console.warn(
-      "[rott-ui] 'rott.config' could not be resolved at runtime; using the default theme. " +
-        'If you use a custom rott.config.ts, ensure runtime resolution is configured ' +
-        '(Metro resolveRequest under Expo — see the rott.config docs). ' +
-        'If you are not using a custom config, you can ignore this warning.'
-    )
-  }
-  userConfig = {}
-}
 
 /** Base = defaults + user overrides (colors, goBack, etc.). */
 const baseConfig = {...defaultThemeConfig, ...userConfig}
@@ -80,6 +76,7 @@ function mergeAssets<T extends Record<string, unknown>>(base: T | undefined, con
 
 export const theme = {
   ...baseConfig,
+  tones: mergeTones(defaultThemeConfig.tones, userTones),
   images: mergeAssets(imagesBase, consumerAssets.images),
   icons: mergeAssets(iconsBase, consumerAssets.icons),
 } as any
