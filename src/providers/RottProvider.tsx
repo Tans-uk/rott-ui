@@ -10,7 +10,9 @@ import {
 import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
-import {theme} from '../theme'
+import {theme, userTones} from '../theme'
+import {mergeTones} from '../theme/mergeTones'
+import {defaultThemeConfig} from './defaultThemeConfig'
 
 import {IntlProvider} from 'react-intl'
 
@@ -52,6 +54,9 @@ export const RottProvider: FC<RottProviderProps> = ({
         // is the resolved one, which IntlProvider and formatMessage use too.
         options: {...config.options, ...theme.options, language: resolvedLanguage},
         colors: {...config.colors, ...theme.colors},
+        // defaults -> provider -> rott.config, per tone and per slot, so a provider can repoint a
+        // built-in slot while rott.config still wins.
+        tones: mergeTones(mergeTones(defaultThemeConfig.tones, config.tones), userTones),
         images: {...config.images, ...theme.images},
         icons: {...config.icons, ...theme.icons},
         fontSizes: {...config.fontSizes, ...theme.fontSizes},

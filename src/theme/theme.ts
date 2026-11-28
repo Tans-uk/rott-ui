@@ -2,6 +2,7 @@ import type {ConsumerIconKeys, ConsumerImageKeys} from '../models/consumerKeys.i
 import type {ThemeConfig} from '../models/themeConfig.interface'
 import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {consumerAssets} from '../utils/consumerAssets'
+import {mergeTones} from './mergeTones'
 
 declare const __DEV__: boolean
 
@@ -26,6 +27,12 @@ type SafeUserIcons = string extends keyof UserIcons ? never : StringKeys<UserIco
 export type TThemeIcons = [UserIcons] extends [never]
   ? NoInfer<keyof ConsumerIconKeys>
   : NoInfer<StringKeys<DefaultIcons>> | NoInfer<SafeUserIcons> | NoInfer<keyof ConsumerIconKeys>
+
+type DefaultTones = typeof defaultThemeConfig.tones
+type UserTones = ExtractUserKey<UserConfig, 'tones'>
+type SafeUserTones = string extends keyof UserTones ? never : StringKeys<UserTones>
+/** Built-in tones plus the tones a consumer defines in rott.config. */
+export type TThemeTone = NoInfer<StringKeys<DefaultTones>> | NoInfer<SafeUserTones>
 
 type DefaultImages = typeof defaultThemeConfig.images
 type UserImages = ExtractUserKey<UserConfig, 'images'>
@@ -78,8 +85,12 @@ function mergeAssets<T extends Record<string, unknown>>(base: T | undefined, con
   return {...(base || ({} as T)), ...consumer} as T
 }
 
+/** The raw `tones` from rott.config ({} when absent or unresolved), for layering in RottProvider. */
+export const userTones: NonNullable<ThemeConfig['tones']> = userConfig?.tones ?? {}
+
 export const theme = {
   ...baseConfig,
+  tones: mergeTones(defaultThemeConfig.tones, userTones),
   images: mergeAssets(imagesBase, consumerAssets.images),
   icons: mergeAssets(iconsBase, consumerAssets.icons),
 } as any

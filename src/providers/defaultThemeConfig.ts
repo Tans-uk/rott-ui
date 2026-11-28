@@ -1,4 +1,51 @@
-import {ThemeConfig} from '../models'
+import {BuiltInTone, ThemeConfig, ToneSlots} from '../models'
+
+/** Literal colours matching the tone palette keys; used where a name cannot be resolved. */
+export const toneFallbacks: Record<BuiltInTone, ToneSlots> = {
+  neutral: {
+    background: '#EAEFF0',
+    foreground: '#223F46',
+    solidBackground: '#3D585E',
+    solidForeground: '#FFFFFF',
+  },
+  primary: {
+    background: '#D6F4FA',
+    foreground: '#035E73',
+    solidBackground: '#04748C',
+    solidForeground: '#FFFFFF',
+  },
+  success: {
+    background: '#D1FAE5',
+    foreground: '#065F46',
+    solidBackground: '#047857',
+    solidForeground: '#FFFFFF',
+  },
+  warning: {
+    background: '#FEF3C7',
+    foreground: '#92400E',
+    solidBackground: '#B45309',
+    solidForeground: '#FFFFFF',
+  },
+  danger: {
+    background: '#FEE2E2',
+    foreground: '#991B1B',
+    solidBackground: '#B91C1C',
+    solidForeground: '#FFFFFF',
+  },
+  info: {
+    background: '#DBEAFE',
+    foreground: '#1E40AF',
+    solidBackground: '#1D4ED8',
+    solidForeground: '#FFFFFF',
+  },
+}
+
+const toneSlots = (tone: string): ToneSlots => ({
+  background: `${tone}-100`,
+  foreground: `${tone}-800`,
+  solidBackground: `${tone}-700`,
+  solidForeground: 'white',
+})
 
 export const defaultThemeConfig = {
   referenceDevice: {
@@ -27,6 +74,23 @@ export const defaultThemeConfig = {
     'danger-notification': 'rgba(209, 94, 83, 1)',
     'warning-notification': 'rgba(255, 173, 50, 1)',
     'info-notification': 'rgba(77, 175, 234, 1)',
+
+    // TONES
+    'primary-100': '#D6F4FA',
+    'primary-800': '#035E73',
+    'primary-700': '#04748C',
+    'success-100': '#D1FAE5',
+    'success-800': '#065F46',
+    'success-700': '#047857',
+    'warning-100': '#FEF3C7',
+    'warning-800': '#92400E',
+    'warning-700': '#B45309',
+    'danger-100': '#FEE2E2',
+    'danger-800': '#991B1B',
+    'danger-700': '#B91C1C',
+    'info-100': '#DBEAFE',
+    'info-800': '#1E40AF',
+    'info-700': '#1D4ED8',
 
     // NEUTRAL/ALPHA
     'neutral-alpha-900': 'rgba(34, 63, 70, 0.9)',
@@ -57,6 +121,19 @@ export const defaultThemeConfig = {
 
     transparent: 'rgba(0, 0, 0, 0)',
   },
+  tones: {
+    neutral: {
+      background: 'grey-100',
+      foreground: 'grey-900',
+      solidBackground: 'grey-800',
+      solidForeground: 'white',
+    },
+    primary: toneSlots('primary'),
+    success: toneSlots('success'),
+    warning: toneSlots('warning'),
+    danger: toneSlots('danger'),
+    info: toneSlots('info'),
+  } satisfies Record<BuiltInTone, ToneSlots>,
   options: {
     hasNotch: false,
     hasDynamicIsland: false,
