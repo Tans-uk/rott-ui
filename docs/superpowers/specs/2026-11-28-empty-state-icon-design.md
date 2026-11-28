@@ -1,6 +1,6 @@
 # EmptyState: icon circle, actions, size — design (short)
 
-Status: for approval 2026-11-28 · Target: 0.14.0 (minor, additive) · Source: consumer feature request #2 · Builds on: theme tones (`resolveTone`, PR #30)
+Status: approved 2026-11-28 · Target: 0.14.0 (minor, additive) · Source: consumer feature request #2 · Builds on: theme tones (`resolveTone`, PR #30)
 
 ## Intent
 
