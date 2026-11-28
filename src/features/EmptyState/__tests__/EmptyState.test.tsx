@@ -251,6 +251,38 @@ describe('EmptyState -> Custom Component', () => {
       expect(outlinedStyle.backgroundColor).not.toBe(plainStyle.backgroundColor)
     })
 
+    it('keeps the button from flexing and centres its label', async () => {
+      const {getByTestId} = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'A', onPress: jest.fn(), testID: 'a'}}
+        />
+      )
+      const style = StyleSheet.flatten(getByTestId('a').props.style)
+
+      expect(style.flex).toBeUndefined()
+      expect(style.height).toBeGreaterThan(0)
+      expect(style.width).toBeGreaterThanOrEqual(160)
+      expect(style.justifyContent).toBe('center')
+      expect(style.alignItems).toBe('center')
+    })
+
+    it('gives the link a tap area of at least 44 high', async () => {
+      const {getByTestId} = await render(
+        <EmptyState
+          icon='information-circle'
+          secondaryAction={{text: 'Destek', onPress: jest.fn(), testID: 'help'}}
+        />
+      )
+      const link = getByTestId('help')
+      const style = StyleSheet.flatten(link.props.style) ?? {}
+      const lineHeight = style.lineHeight ?? style.fontSize ?? 0
+      const slop = (link.props.hitSlop?.top ?? 0) + (link.props.hitSlop?.bottom ?? 0)
+
+      expect(style.flex).toBeUndefined()
+      expect(lineHeight + slop + (style.paddingVertical ?? 0) * 2).toBeGreaterThanOrEqual(44)
+    })
+
     it('renders a link action after the primary action', async () => {
       const onPress = jest.fn()
       const {getByTestId, getByText, toJSON} = await render(

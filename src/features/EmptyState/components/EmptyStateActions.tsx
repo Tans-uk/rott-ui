@@ -17,7 +17,9 @@ interface EmptyStateActionsProps {
 const styles = StyleSheet.create({
   full: {marginTop: 24},
   inline: {marginTop: 16},
-  link: {marginTop: 12},
+  // Text is >=14 high; 16 + 16 vertical padding gives a 44pt tap area.
+  link: {paddingVertical: 16, paddingHorizontal: 12},
+  linkAfterAction: {marginTop: 4},
 })
 
 /** Primary button and optional link action below the description. Renders nothing without actions. */
@@ -36,7 +38,8 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           testID={action.testID}
           text={action.text}
           variant={action.variant}
-          size={{height: 'md'}}
+          flex={0}
+          size={{width: 'md', height: 'md'}}
           onPress={action.onPress}
         />
       )}
@@ -47,8 +50,9 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           fontSize='md'
           fontFamily='Markpro-Bold'
           accessibilityRole='button'
+          flex={0}
           onPress={secondaryAction.onPress}
-          style={action ? styles.link : undefined}>
+          style={action ? [styles.link, styles.linkAfterAction] : styles.link}>
           {secondaryAction.text}
         </Label>
       )}
