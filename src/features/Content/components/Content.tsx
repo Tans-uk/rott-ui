@@ -67,16 +67,19 @@ export const Content: FC<ContentProps> = ({
 
   const isScroll = scrollEnabled || keyboardAvoidingView
 
-  // In scroll mode layout props belong to the scroll container, not the outer view
-  const {
-    gap: _gap,
-    alignItems: _alignItems,
-    justifyContent: _justifyContent,
-    ...outerScrollStyle
-  } = StyleSheet.flatten(contentStyles.defaultContentStyle)
-
   const outerStyle = isScroll
-    ? StyleSheet.flatten([{...outerScrollStyle, flexDirection: 'column'}, style])
+    ? (() => {
+        // In scroll mode layout props belong to the scroll container, not the outer view
+        const {
+          gap: _gap,
+          alignItems: _alignItems,
+          justifyContent: _justifyContent,
+          flexWrap: _flexWrap,
+          ...outerScrollStyle
+        } = StyleSheet.flatten(contentStyles.defaultContentStyle)
+
+        return StyleSheet.flatten([{...outerScrollStyle, flexDirection: 'column'}, style])
+      })()
     : StyleSheet.flatten([contentStyles.defaultContentStyle, style])
 
   return (

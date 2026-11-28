@@ -76,6 +76,15 @@ describe('Content -> scroll mode layout props (#27)', () => {
     expect(read(getByTestId('content'), 'style').flexDirection).toBe('column')
   })
 
+  it('applies flexWrap to the scroll container only', async () => {
+    const {getByTestId} = await render(
+      <Content testID='content' scrollEnabled row {...({flexWrap: 'wrap'} as any)} />
+    )
+
+    expect(read(getByTestId('scroll-view-test-id'), 'contentContainerStyle').flexWrap).toBe('wrap')
+    expect(read(getByTestId('content'), 'style')).not.toHaveProperty('flexWrap')
+  })
+
   it('lets the consumer contentContainerStyle win', async () => {
     const {getByTestId} = await render(
       <Content testID='content' scrollEnabled gap={20} contentContainerStyle={overrideStyle} />
@@ -92,7 +101,8 @@ describe('Content -> scroll mode layout props (#27)', () => {
     )
   })
 
-  it('keeps the consumer style on the outer view', async () => {
+  // Contract, not a recommendation: alignItems in style shrinks the ScrollView; use alignItemsCenter or contentContainerStyle.
+  it('keeps the consumer style on the outer view (deliberate: style is outer-owned)', async () => {
     const {getByTestId} = await render(
       <Content testID='content' scrollEnabled style={outerStyle} />
     )

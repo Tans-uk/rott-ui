@@ -21,7 +21,7 @@ Content component'i, ana içeriğiniz için kaydırılabilir bir container'dır;
 ```tsx
 import { Content } from '@tansuk/rott-ui';
 
-<Content flex={1}>
+<Content flex={1} scrollEnabled>
   {/* Kaydırılabilir içeriğiniz */}
 </Content>
 ```
@@ -56,6 +56,7 @@ function MyScreen() {
   return (
     <Content
       flex={1}
+      scrollEnabled
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -77,7 +78,7 @@ function MyScreen() {
 
 ## Scroll Modunda Layout {#layout-in-scroll-mode}
 
-`scrollEnabled` veya `keyboardAvoidingView` aktifken `gap`, `alignItems*`, `justifyContent*` ve `row`, kaydırılan çocuk elemanlara uygulanır. Verdiğiniz `contentContainerStyle` bunları override eder. `row` çocukları yatay dizer, ancak kaydırma dikey kalır. `style` ile geçirilen layout anahtarları dış view üzerinde kalır; scroll modunda `flexWrap` gibi ham layout stilleri için `contentContainerStyle` kullanın.
+`scrollEnabled` veya `keyboardAvoidingView` aktifken `gap`, `alignItems*`, `justifyContent*`, `row` ve `flexWrap`, kaydırılan çocuk elemanlara uygulanır. Verdiğiniz `contentContainerStyle` bunları override eder. `row` çocukları yatay dizer, ancak kaydırma dikey kalır. `style` ile geçirilen layout anahtarları dış view üzerinde kalır; scroll modunda `alignContent` gibi ham layout stilleri için `contentContainerStyle` kullanın.
 
 ```tsx
 <Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>
