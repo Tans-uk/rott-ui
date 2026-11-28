@@ -5,7 +5,7 @@ import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import type {BadgeProps} from '../models'
-import {badgeMetrics, BadgeStyles} from '../styles'
+import {badgeContainerStyle, badgeMetrics, badgeStyles} from '../styles'
 
 /**
  * Badge - small status label
@@ -32,7 +32,6 @@ export const Badge: FC<BadgeProps> = ({
 }) => {
   const {background, foreground} = resolveTone(tone, appearance)
   const {fontSize, iconSize} = badgeMetrics[size]
-  const styles = BadgeStyles(size, shape, background)
 
   return (
     <Item
@@ -41,14 +40,14 @@ export const Badge: FC<BadgeProps> = ({
       accessible
       accessibilityRole='text'
       accessibilityLabel={accessibilityLabel ?? label}
-      style={styles.container}>
+      style={[badgeContainerStyle(size, shape), {backgroundColor: background}]}>
       {icon && (
         <Icon
           name={icon}
           width={iconSize}
           height={iconSize}
           color={foreground}
-          style={styles.icon}
+          style={badgeStyles.icon}
           accessible={false}
           importantForAccessibility='no-hide-descendants'
           accessibilityElementsHidden

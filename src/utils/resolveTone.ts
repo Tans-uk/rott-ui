@@ -1,5 +1,6 @@
 import type {BuiltInTone, ToneSlots} from '../models/tone.type'
 import {themeConfig} from '../providers'
+import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {toneFallbacks} from '../providers/toneFallbacks'
 import type {TThemeTone} from '../theme/theme'
 
@@ -8,22 +9,43 @@ declare const __DEV__: boolean
 type ToneAppearance = 'soft' | 'solid'
 type ResolvedTone = {background: string; foreground: string}
 
-const LITERAL_COLOR =
-  /^(#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(rgb|rgba|hsl|hsla)\(.+\)|transparent)$/i
+const NUM = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`
+const NUM_OR_PCT = `${NUM}%?`
+const LITERAL_COLOR = new RegExp(
+  '^(?:' +
+    '#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})' +
+    `|rgba?\\(\\s*${NUM_OR_PCT}\\s*,\\s*${NUM_OR_PCT}\\s*,\\s*${NUM_OR_PCT}\\s*(?:,\\s*${NUM_OR_PCT}\\s*)?\\)` +
+    `|hsla?\\(\\s*${NUM}(?:deg)?\\s*,\\s*${NUM}%\\s*,\\s*${NUM}%\\s*(?:,\\s*${NUM_OR_PCT}\\s*)?\\)` +
+    '|transparent)$',
+  'i'
+)
 
 /** True for hex, rgb()/rgba(), hsl()/hsla() and `transparent`; names and typos are not literals. */
 export function isColorLiteral(value: string): boolean {
   return LITERAL_COLOR.test(value.trim())
 }
 
+const MAX_WARNINGS = 50
 const warned = new Set<string>()
 
 function warnOnce(key: string, message: string) {
-  if (typeof __DEV__ !== 'undefined' && __DEV__ && !warned.has(key)) {
-    warned.add(key)
-    console.warn(`[rott-ui] ${message}`)
+  if (typeof __DEV__ === 'undefined' || !__DEV__ || warned.has(key)) {
+    return
   }
+  if (warned.size >= MAX_WARNINGS) {
+    // Bounds the cache when tone names come from data; the marker key keeps this to one log.
+    if (!warned.has('')) {
+      warned.add('')
+      console.warn('[rott-ui] Further tone warnings suppressed.')
+    }
+
+    return
+  }
+  warned.add(key)
+  console.warn(`[rott-ui] ${message}`)
 }
+
+const hasOwn = (object: object, key: string) => Object.prototype.hasOwnProperty.call(object, key)
 
 const isBuiltIn = (tone: string): tone is BuiltInTone =>
   Object.prototype.hasOwnProperty.call(toneFallbacks, tone)
@@ -44,13 +66,17 @@ function resolveColor(value: unknown): string | undefined {
 }
 
 function resolveSlot(tone: string, slot: keyof ToneSlots): string {
-  const raw = themeConfig.tones?.[tone]?.[slot]
+  const tones = themeConfig.tones
+  const raw = tones && hasOwn(tones, tone) ? tones[tone]?.[slot] : undefined
   const resolved = resolveColor(raw)
   if (resolved !== undefined) {
     return resolved
   }
   // An unset slot is a deliberate partial tone; a set but unresolvable value is a mistake.
-  if (raw !== undefined) {
+  // A library default the app's palette lacks (white, <tone>-700) falls back silently.
+  const defaults = defaultThemeConfig.tones as Record<string, Partial<ToneSlots>>
+  const isLibraryDefault = hasOwn(defaults, tone) && raw === defaults[tone]?.[slot]
+  if (raw !== undefined && !isLibraryDefault) {
     warnOnce(
       `${tone}.${slot}`,
       `Tone "${tone}" slot "${slot}" value "${String(raw)}" is not a theme colour or a valid colour literal; using the fallback.`
@@ -70,7 +96,7 @@ export function resolveTone(
   appearance: ToneAppearance = 'soft'
 ): ResolvedTone {
   let name: string = tone
-  if (!isBuiltIn(name) && !themeConfig.tones?.[name]) {
+  if (!isBuiltIn(name) && !hasOwn(themeConfig.tones ?? {}, name)) {
     warnOnce(name, `Unknown tone "${name}"; using "neutral".`)
     name = 'neutral'
   }

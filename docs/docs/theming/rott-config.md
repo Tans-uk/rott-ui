@@ -221,6 +221,8 @@ export const config = defineRottConfig({
 } as const);
 ```
 
+To change a tone's convention colour (for example `success-100`), set it in `rott.config` `colors`, or repoint the slot with `tones`. `RottProvider` `config.colors` cannot override Rott-UI's default colour names.
+
 #### Repointing a slot
 
 Use `tones` to point a slot of any tone at another colour. Slots you do not set keep their defaults:
@@ -265,11 +267,11 @@ Precedence per slot: built-in defaults, then `config.tones` passed to `RottProvi
 
 Tones are resolved at render time, so a badge never renders with a missing colour:
 
-- A slot value that is neither a theme colour name nor a valid literal colour (for example a typo such as `sucess-700`, or `success-700` missing from your own `colors`) is treated as missing. Built-in tones fall back to Rott-UI's own colour for that slot, custom tones fall back to `neutral`. One warning is logged in development.
+- A slot value that is neither a theme colour name nor a valid literal colour is treated as missing. Built-in tones fall back to Rott-UI's own colour for that slot, custom tones fall back to `neutral`. A missing colour that your app set itself (for example a typo such as `sucess-700`) logs one warning in development. A library default that your palette lacks (for example `white` or `<tone>-700`) falls back silently.
 - An unknown tone renders as `neutral` and logs one warning in development.
 
 :::note Your own `colors` replace the default palette
-If your `rott.config` defines `colors`, the default palette is replaced, so keys such as `success-700` may be missing. Solid badges then use the fallback colour. To use your brand shade, define the `-700` colours or repoint `solidBackground` in `tones`.
+If your `rott.config` defines `colors`, the default palette is replaced, so keys such as `success-700` may be missing. Solid badges then use the fallback colour without a warning. To use your brand shade, define the `-700` colours or repoint `solidBackground` in `tones`.
 :::
 
 #### Resolving a tone in code

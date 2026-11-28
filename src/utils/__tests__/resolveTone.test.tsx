@@ -117,7 +117,7 @@ describe('resolveTone', () => {
     )
   })
 
-  it('falls back to the built-in literal when a convention colour is missing', () => {
+  it('falls back silently to the built-in literal when a convention colour is missing', () => {
     withRottConfigColors(
       (colors) => {
         delete colors['success-700']
@@ -125,14 +125,56 @@ describe('resolveTone', () => {
       (isolated) => {
         expect(isolated.resolveTone('success', 'solid').background).toBe('#047857')
         expect(isolated.resolveTone('success', 'solid').background).toBe('#047857')
-        expect(warn).toHaveBeenCalledTimes(1)
-        const message = warn.mock.calls[0][0] as string
-        expect(message).toContain('success')
-        expect(message).toContain('solidBackground')
-        expect(message).toContain('success-700')
+        expect(warn).not.toHaveBeenCalled()
       }
     )
   })
+
+  it('falls back silently when the palette lacks white and success-700', () => {
+    withRottConfigColors(
+      (colors) => {
+        delete colors.white
+        delete colors['success-700']
+      },
+      (isolated) => {
+        const solid = isolated.resolveTone('success', 'solid')
+        expect(solid.background).toBe('#047857')
+        expect(solid.foreground).toMatch(/^#/)
+        expect(warn).not.toHaveBeenCalled()
+      }
+    )
+  })
+
+  it('treats inherited object keys as unknown tones', () => {
+    expect(resolveTone('constructor' as any)).toEqual(resolveTone('neutral'))
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0][0]).toContain('constructor')
+  })
+
+  it('bounds the warning cache and logs one suppression message', () => {
+    jest.isolateModules(() => {
+      jest.doMock('rott.config', () => ({config: {}}), {virtual: true})
+      const isolated = require('../resolveTone')
+      for (let i = 0; i < 60; i++) {
+        isolated.resolveTone(`unknown-${i}`)
+      }
+    })
+    expect(warn.mock.calls.length).toBeLessThanOrEqual(51)
+    expect(warn.mock.calls[warn.mock.calls.length - 1][0]).toBe(
+      '[rott-ui] Further tone warnings suppressed.'
+    )
+  })
+
+  it.each(['rgb(foo)', 'rgb(25,5)', 'hsl(120)', 'rgb(255 247 214)'])(
+    'warns once and falls back for the loose literal %s',
+    async (value) => {
+      const tone = `loose-${value.replace(/\W/g, '')}`
+      await renderAsync(<RottProvider config={{tones: {[tone]: {background: value}}}} />)
+
+      expect(resolveTone(tone as any).background).toBe(resolveTone('neutral').background)
+      expect(warn).toHaveBeenCalledTimes(1)
+    }
+  )
 
   it('treats a misspelt colour name as missing', async () => {
     await renderAsync(<RottProvider config={{tones: {success: {background: 'sucess-100'}}}} />)
@@ -186,7 +228,15 @@ describe('isColorLiteral', () => {
     'hsla(1, 2%, 3%, 1)',
     'transparent',
   ])('accepts %s', (value) => expect(isColorLiteral(value)).toBe(true))
-  it.each(['sucess-700', '#ab', '#abcde', 'red', ''])('rejects %s', (value) =>
-    expect(isColorLiteral(value)).toBe(false)
-  )
+  it.each([
+    'sucess-700',
+    '#ab',
+    '#abcde',
+    'red',
+    '',
+    'rgb(foo)',
+    'rgb(25,5)',
+    'hsl(120)',
+    'rgb(255 247 214)',
+  ])('rejects %s', (value) => expect(isColorLiteral(value)).toBe(false))
 })

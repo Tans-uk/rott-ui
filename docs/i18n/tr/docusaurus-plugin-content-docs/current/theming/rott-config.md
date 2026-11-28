@@ -221,6 +221,8 @@ export const config = defineRottConfig({
 } as const);
 ```
 
+Bir tone'un convention rengini (örneğin `success-100`) değiştirmek için onu `rott.config` içindeki `colors`'ta tanımlayın ya da slot'u `tones` ile yeniden yönlendirin. `RottProvider`'ın `config.colors`'ı Rott-UI'ın varsayılan renk adlarını override edemez.
+
 #### Slot'u yeniden yönlendirme {#repointing-a-slot}
 
 Herhangi bir tone'un slot'unu başka bir renge yönlendirmek için `tones` kullanın. Ayarlamadığınız slot'lar varsayılanını korur:
@@ -265,11 +267,11 @@ Slot başına öncelik: built-in varsayılanlar, sonra `RottProvider`'a verilen 
 
 Tone'lar render anında çözülür; bu yüzden bir badge hiçbir zaman eksik renkle render edilmez:
 
-- Ne tema renk adı ne de geçerli bir literal renk olan slot değeri (örneğin `sucess-700` gibi bir yazım hatası ya da kendi `colors`'ınızda eksik olan `success-700`) eksik sayılır. Built-in tone'lar o slot için Rott-UI'ın kendi rengine, özel tone'lar `neutral`'a fallback yapar. Development'ta bir uyarı loglanır.
+- Ne tema renk adı ne de geçerli bir literal renk olan slot değeri eksik sayılır. Built-in tone'lar o slot için Rott-UI'ın kendi rengine, özel tone'lar `neutral`'a fallback yapar. Uygulamanın kendi koyduğu eksik bir renk (örneğin `sucess-700` gibi bir yazım hatası) development'ta bir uyarı loglar. Palette'inizde bulunmayan bir kütüphane varsayılanı (örneğin `white` ya da `<tone>-700`) sessizce fallback yapar.
 - Bilinmeyen bir tone `neutral` olarak render edilir ve development'ta bir uyarı loglanır.
 
 :::note Kendi `colors`'ınız varsayılan palette'in yerini alır
-`rott.config` içinde `colors` tanımlarsanız varsayılan palette değiştirilir; bu yüzden `success-700` gibi key'ler eksik olabilir. Bu durumda solid badge'ler fallback rengi kullanır. Kendi marka tonunuzu kullanmak için `-700` renklerini tanımlayın ya da `tones` içinde `solidBackground`'u yeniden yönlendirin.
+`rott.config` içinde `colors` tanımlarsanız varsayılan palette değiştirilir; bu yüzden `success-700` gibi key'ler eksik olabilir. Bu durumda solid badge'ler uyarı olmadan fallback rengi kullanır. Kendi marka tonunuzu kullanmak için `-700` renklerini tanımlayın ya da `tones` içinde `solidBackground`'u yeniden yönlendirin.
 :::
 
 #### Kodda tone çözme {#resolving-a-tone-in-code}
