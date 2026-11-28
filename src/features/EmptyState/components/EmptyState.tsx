@@ -6,6 +6,7 @@ import {Image} from '../../Image'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import type {EmptyStateProps} from '../models'
+import {EmptyStateActions} from './EmptyStateActions'
 import {EmptyStateIcon} from './EmptyStateIcon'
 
 declare const __DEV__: boolean
@@ -25,9 +26,11 @@ const styles = StyleSheet.create({
  * @param icon Icon key or render function; replaces the image with a tinted circle
  * @param tone Theme tone of the icon circle (default `primary`)
  * @param iconSize Circle diameter (default 72, 56 when `size` is `inline`)
- * @param size `full` or `inline` (default `full`)
+ * @param size Shared width preset; `'inline'` switches to the compact layout
  * @param description Description text
  * @param title Heading text
+ * @param action Primary button below the description (`text`, `onPress`, optional `variant`, `testID`)
+ * @param secondaryAction Link-style action under the primary one (`text`, `onPress`, optional `testID`)
  *
  * @returns The rendered empty state
  */
@@ -45,9 +48,8 @@ export const EmptyState: FC<EmptyStateProps> = ({
   tone,
   iconSize,
   size,
-  // Task 2 renders the actions; they are kept out of the View props until then.
-  action: _action,
-  secondaryAction: _secondaryAction,
+  action,
+  secondaryAction,
   ...props
 }) => {
   const inline = size === 'inline'
@@ -127,6 +129,8 @@ export const EmptyState: FC<EmptyStateProps> = ({
           )}
         </Item>
       )}
+
+      <EmptyStateActions action={action} secondaryAction={secondaryAction} size={size} />
     </Item>
   )
 }

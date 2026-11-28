@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
-import {render} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
@@ -214,6 +214,73 @@ describe('EmptyState -> Custom Component', () => {
           (await render(<Label variant='grey-900'>x</Label>)).getByText('x').props.style
         ).color,
       })
+    })
+  })
+
+  describe('actions', () => {
+    it('renders a primary action button', async () => {
+      const onPress = jest.fn()
+      const {getByTestId, getByText} = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'Tekrar dene', onPress, testID: 'retry'}}
+        />
+      )
+
+      expect(getByText('Tekrar dene')).toBeOnTheScreen()
+      fireEvent.press(getByTestId('retry'))
+      expect(onPress).toHaveBeenCalledTimes(1)
+    })
+
+    it('forwards the variant to the button', async () => {
+      const plain = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'A', onPress: jest.fn(), testID: 'a'}}
+        />
+      )
+      const plainStyle = StyleSheet.flatten(plain.getByTestId('a').props.style)
+      const outlined = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'A', onPress: jest.fn(), testID: 'b', variant: 'danger'}}
+        />
+      )
+      const outlinedStyle = StyleSheet.flatten(outlined.getByTestId('b').props.style)
+
+      expect(outlinedStyle.backgroundColor).not.toBe(plainStyle.backgroundColor)
+    })
+
+    it('renders a link action after the primary action', async () => {
+      const onPress = jest.fn()
+      const {getByTestId, getByText, toJSON} = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'Tekrar dene', onPress: jest.fn(), testID: 'retry'}}
+          secondaryAction={{text: 'Destek', onPress, testID: 'help'}}
+        />
+      )
+
+      expect(getByText('Destek')).toBeOnTheScreen()
+      expect(getByTestId('help').props.accessibilityRole).toBe('button')
+      fireEvent.press(getByTestId('help'))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      const json = JSON.stringify(toJSON())
+      expect(json.indexOf('"retry"')).toBeLessThan(json.indexOf('"help"'))
+    })
+
+    it('renders no actions without props', async () => {
+      const {queryByTestId} = await render(<EmptyState icon='information-circle' />)
+
+      expect(queryByTestId('empty-state-actions-test-id')).toBeNull()
+    })
+
+    it('works in image mode too', async () => {
+      const {getByTestId} = await render(
+        <EmptyState name='phone' action={{text: 'Git', onPress: jest.fn(), testID: 'go'}} />
+      )
+
+      expect(getByTestId('go')).toBeOnTheScreen()
     })
   })
 })
