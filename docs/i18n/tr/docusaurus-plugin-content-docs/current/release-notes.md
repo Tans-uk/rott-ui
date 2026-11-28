@@ -13,6 +13,43 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.13.0 {#0130}
+
+**Scroll eden bir `Content`'te layout prop'ları artık child'lara ulaşıyor.**
+`scrollEnabled` veya `keyboardAvoidingView` ile `gap`, `alignItems*`, `justifyContent*`,
+`row` ve `flexWrap` gibi prop'lar, tek child'ı scroll view olan dış view'a uygulanıyordu.
+Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
+
+### Breaking change'ler {#breaking-changes}
+
+- **Layout prop'ları artık scroll eden bir `Content`'e uygulanıyor.** `scrollEnabled` veya
+  `keyboardAvoidingView` ile `gap`, `alignItems*`, `justifyContent*`, `row` ve `flexWrap`,
+  tek child'ı scroll view olan dış view'a düşüyordu. Artık scroll view'ın content
+  container'ına gidiyorlar; dış view bir column olarak kalıyor. Görünen etkiler:
+  - `gap`, `justifyContent*`, `row` ve `flexWrap` daha önce hiçbir şey yapmıyordu, artık
+    uygulanıyor.
+  - `alignItemsCenter` scroll view'ı içeriğinin genişliğine küçültüp ortalıyordu; child'lar
+    sola yaslı tek bir blok gibi okunuyordu. Artık scroll view tam genişlikte ve her child
+    kendi başına ortalanıyor.
+  - `Footer` her prop'u `Content`'e geçirir; bu yüzden scroll eden bir `Footer` da aynı
+    şekilde değişir.
+  - Migration: bir ekran bu prop'ları istemeden veriyorsa onları kaldırın. Ham layout
+    style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
+    üzerinden verilen bir layout anahtarı yine dış view'da kalır.
+
+### Düzeltmeler {#fixed}
+
+- Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
+  yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
+
+### Dokümantasyon {#documentation}
+
+- Content sayfasında "Layout in Scroll Mode" bölümü var.
+- "Horizontal Layout" örneği artık scroll etmiyor.
+- Temel kullanım ve Pull to Refresh örnekleri artık `scrollEnabled` veriyor; o olmadan hiç
+  scroll etmiyor veya refresh olmuyorlardı.
+- Prop tablosundaki `scrollEnabled` default'u `false` olarak düzeltildi.
+
 ## 0.12.0 {#0120}
 
 **Hiç çizilmeyen border'lar ve Input label seçenekleri.** `Item`'a ve aynı style'ları
@@ -21,7 +58,7 @@ ve renkleri theme renk adlarını kabul ediyor. `Button`, border ve dolgu rengin
 adlarını çözüyor. `Input` label'ları büyük/küçük harfini koruyabiliyor ve kendi boşluklarını
 ayarlayabiliyor.
 
-### Breaking change'ler {#breaking-changes}
+### Breaking change'ler {#breaking-changes-1}
 
 - **Border prop'ları artık render ediliyor.** `borderWidth` ve `borderColor`, `Item`'ın ve
   ortak UI prop'larını alan diğer bileşenlerin style'ına hiç ulaşmıyordu; `Item` ayrıca
@@ -38,7 +75,7 @@ ayarlayabiliyor.
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -46,7 +83,7 @@ ayarlayabiliyor.
 - `borderColor`, ortak UI prop'larının kabul edildiği her yerde, `backgroundColor` gibi
   theme renk adlarını kabul eder.
 
-### Dokümantasyon {#documentation}
+### Dokümantasyon {#documentation-1}
 
 - Button sayfası `backgroundColor`'ı listeliyor ve iki rengin de theme renk adı aldığını
   söylüyor; Item sayfasında border'lı bir örnek var; Colors sayfası theme rengiyle
@@ -59,7 +96,7 @@ ayarlayabiliyor.
 yalnızca New Architecture'da çalışır; eski mimarideki uygulamalar 1.x'te kalır. Peer
 aralığı değişmedi (`>=1.8.0`).
 
-### Breaking change'ler {#breaking-changes-1}
+### Breaking change'ler {#breaking-changes-2}
 
 - **`headerSeparator` ve `footerSeparator` kendi header ve footer'ınızın yanında çizilir.**
   `ListHeaderComponent`'i `headerSeparator` ile birlikte verdiğinizde header'ınız
@@ -76,13 +113,13 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
   kullanır; 2.x öğeleri kendisi ölçer ve onu yok sayar.
 
-### Dokümantasyon {#documentation-1}
+### Dokümantasyon {#documentation-2}
 
 - List sayfası `estimatedItemSize`'ı artık zorunlu olarak göstermiyor ve `itemsToShow`'u
   skeleton sayısı olarak değil, belirlediği liste yüksekliği olarak anlatıyor. Yükleme
@@ -103,7 +140,7 @@ bug'lar ve birkaç sessiz hata. Her fix bir regression test ile gelir ve test se
 artık crash'leri gizleyen `React.useContext` mock'unu yapmıyor. Bazı fix'ler bir
 uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release'tir.
 
-### Breaking change'ler {#breaking-changes-2}
+### Breaking change'ler {#breaking-changes-3}
 
 - **Bildirimler artık uygulamayı bloklamıyor.** Bir toast görünürken uygulamadaki her
   touch yok sayılıyordu. Uygulama artık default olarak etkileşimli kalıyor. Eski
@@ -153,7 +190,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -193,7 +230,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
 - Kütüphanenin `Array` ve `String` helper'ları artık enumerable değil; böylece
   array'leriniz ve string'leriniz üzerindeki `for...in` onları listelemeyi bırakır.
 
-### Dokümantasyon {#documentation-2}
+### Dokümantasyon {#documentation-3}
 
 - Notification sayfası var olmayan `Notification.error` ve `Notification.custom`'ı
   belgeliyordu; artık gerçek method'ları listeliyor. Pakette gelen Notification
@@ -218,7 +255,7 @@ saydığı iki prop ve iddia ettiği boyutta olmayan bir boyut token'ı. Her iki
 da sessizdi: kod type-check'ten geçiyor, render ediliyor ve hiçbir uyarı
 vermiyordu, ama yanlış style üretiyordu.
 
-### Breaking change'ler {#breaking-changes-3}
+### Breaking change'ler {#breaking-changes-4}
 
 **`size="full"` artık sabit bir genişlik değil, container'ına göre belirleniyor.**
 
@@ -279,7 +316,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))
@@ -314,7 +351,7 @@ değişmeden `56` olarak kalıyor.
   ([#9](https://github.com/Tans-uk/rott-ui/issues/9))
   Yukarıdaki breaking change notuna bakın.
 
-### Dokümantasyon {#documentation-3}
+### Dokümantasyon {#documentation-4}
 
 - Button sayfası border prop'larını, eksiksiz boyut tablosunu ve hangi
   genişliklerin sabit, hangilerinin parent'a göreli olduğunu belgeliyor.
