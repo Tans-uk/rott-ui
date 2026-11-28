@@ -76,8 +76,8 @@ Goal: a scrolling `Content` lays out its children the same way a non-scrolling o
 
 ## Risk
 
-- Consumers outside VetAsist who pass `alignItems*`/`justifyContent*` on a scrolling `Content`
+- Consumers outside VetAsist who pass `gap`, `row`, `alignItems*` or `justifyContent*` on a scrolling `Content`
   today get no effect; after the fix those props start applying. VetAsist's main checkout has 67
-  scrolling `Content` usages and none of them pass these props (checked 2026-11-28). First sign if
+  scrolling `Content` usages and none of them pass `gap`, `row`, `alignItems*` or `justifyContent*` (checked 2026-11-28). First sign if
   this bites someone: a scroll screen whose content suddenly centers or turns into a row after
   upgrading to 0.12.1.

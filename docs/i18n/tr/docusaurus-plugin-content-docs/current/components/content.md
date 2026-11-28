@@ -69,7 +69,7 @@ function MyScreen() {
 ## Yatay Layout {#horizontal-layout}
 
 ```tsx
-<Content row scrollEnabled>
+<Content row>
   <Item width={200} height={200} />
   <Item width={200} height={200} />
 </Content>
@@ -77,7 +77,7 @@ function MyScreen() {
 
 ## Scroll Modunda Layout {#layout-in-scroll-mode}
 
-`scrollEnabled` veya `keyboardAvoidingView` aktifken `gap`, `alignItems*`, `justifyContent*` ve `row`, kaydırılan çocuk elemanlara uygulanır. Verdiğiniz `contentContainerStyle` bunları override eder. `row` çocukları yatay dizer, ancak kaydırma dikey kalır.
+`scrollEnabled` veya `keyboardAvoidingView` aktifken `gap`, `alignItems*`, `justifyContent*` ve `row`, kaydırılan çocuk elemanlara uygulanır. Verdiğiniz `contentContainerStyle` bunları override eder. `row` çocukları yatay dizer, ancak kaydırma dikey kalır. `style` ile geçirilen layout anahtarları dış view üzerinde kalır; scroll modunda `flexWrap` gibi ham layout stilleri için `contentContainerStyle` kullanın.
 
 ```tsx
 <Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>

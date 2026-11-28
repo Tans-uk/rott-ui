@@ -69,7 +69,7 @@ function MyScreen() {
 ## Horizontal Layout
 
 ```tsx
-<Content row scrollEnabled>
+<Content row>
   <Item width={200} height={200} />
   <Item width={200} height={200} />
 </Content>
@@ -77,7 +77,7 @@ function MyScreen() {
 
 ## Layout in Scroll Mode
 
-When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `justifyContent*` and `row` apply to the scrolled children. A `contentContainerStyle` you pass overrides them. `row` lays the children out horizontally, but scrolling stays vertical.
+When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `justifyContent*` and `row` apply to the scrolled children. A `contentContainerStyle` you pass overrides them. `row` lays the children out horizontally, but scrolling stays vertical. Layout keys passed through `style` stay on the outer view; use `contentContainerStyle` for raw layout styles such as `flexWrap` in scroll mode.
 
 ```tsx
 <Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>
