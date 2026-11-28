@@ -75,6 +75,17 @@ function MyScreen() {
 </Content>
 ```
 
+## Scroll Modunda Layout {#layout-in-scroll-mode}
+
+`scrollEnabled` veya `keyboardAvoidingView` aktifken `gap`, `alignItems*`, `justifyContent*` ve `row`, kaydırılan çocuk elemanlara uygulanır. Verdiğiniz `contentContainerStyle` bunları override eder. `row` çocukları yatay dizer, ancak kaydırma dikey kalır.
+
+```tsx
+<Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>
+  <Item width={200} height={200} />
+  <Item width={200} height={200} />
+</Content>
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
@@ -84,7 +95,7 @@ function MyScreen() {
 | `row` | `boolean` | `false` | Yatay layout |
 | `noPadding` | `boolean` | `false` | Padding'i kaldırır |
 | `keyboardAvoidingView` | `boolean` | `false` | Keyboard avoidance |
-| `scrollEnabled` | `boolean` | `true` | Kaydırmayı etkinleştirir |
+| `scrollEnabled` | `boolean` | `false` | Kaydırmayı etkinleştirir |
 | `refreshControl` | `ReactElement` | - | Pull-to-refresh |
 | `hasBottomMenu` | `boolean` | `false` | Alt menü boşluğu |
 

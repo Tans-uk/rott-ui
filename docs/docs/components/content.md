@@ -75,6 +75,17 @@ function MyScreen() {
 </Content>
 ```
 
+## Layout in Scroll Mode
+
+When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `justifyContent*` and `row` apply to the scrolled children. A `contentContainerStyle` you pass overrides them. `row` lays the children out horizontally, but scrolling stays vertical.
+
+```tsx
+<Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>
+  <Item width={200} height={200} />
+  <Item width={200} height={200} />
+</Content>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -84,7 +95,7 @@ function MyScreen() {
 | `row` | `boolean` | `false` | Horizontal layout |
 | `noPadding` | `boolean` | `false` | Remove padding |
 | `keyboardAvoidingView` | `boolean` | `false` | Keyboard avoidance |
-| `scrollEnabled` | `boolean` | `true` | Enable scrolling |
+| `scrollEnabled` | `boolean` | `false` | Enable scrolling |
 | `refreshControl` | `ReactElement` | - | Pull-to-refresh |
 | `hasBottomMenu` | `boolean` | `false` | Bottom menu spacing |
 
