@@ -65,15 +65,30 @@ export const Content: FC<ContentProps> = ({
     ...props,
   })
 
+  const isScroll = scrollEnabled || keyboardAvoidingView
+
+  // In scroll mode layout props belong to the scroll container, not the outer view
+  const {
+    gap: _gap,
+    alignItems: _alignItems,
+    justifyContent: _justifyContent,
+    ...outerScrollStyle
+  } = StyleSheet.flatten(contentStyles.defaultContentStyle)
+
+  const outerStyle = isScroll
+    ? StyleSheet.flatten([{...outerScrollStyle, flexDirection: 'column'}, style])
+    : StyleSheet.flatten([contentStyles.defaultContentStyle, style])
+
   return (
-    <View style={StyleSheet.flatten([contentStyles.defaultContentStyle, style])} {...props}>
-      {scrollEnabled || keyboardAvoidingView ? (
+    <View style={outerStyle} {...props}>
+      {isScroll ? (
         <KeyboardAwareScrollView
           testID={`${keyboardAvoidingView ? 'keyboard-avoiding-view' : 'scroll-view'}-test-id`}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={StyleSheet.flatten([
             contentStyles.scrollViewStyle,
+            contentStyles.layoutStyle,
             contentContainerStyle,
           ])}
           contentInsetAdjustmentBehavior='always' // ios only

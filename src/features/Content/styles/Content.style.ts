@@ -1,9 +1,23 @@
-import {StyleSheet} from 'react-native'
+import {StyleSheet, type ViewStyle} from 'react-native'
 
 import {commonUiStyleProperties, display} from '../../../utils'
 
-export const ContentStyles = (props?: any) =>
-  StyleSheet.create({
+const pickLayoutStyle = (props?: any) => {
+  const {gap, alignItems, justifyContent} = commonUiStyleProperties(props) as any
+
+  return {
+    ...(gap !== undefined && {gap}),
+    ...(alignItems !== undefined && {alignItems}),
+    ...(justifyContent !== undefined && {justifyContent}),
+    flexDirection: props?.row ? 'row' : 'column',
+  } as Pick<ViewStyle, 'gap' | 'alignItems' | 'justifyContent'> & {
+    flexDirection: 'row' | 'column'
+  }
+}
+
+export const ContentStyles = (props?: any) => ({
+  layoutStyle: pickLayoutStyle(props),
+  ...StyleSheet.create({
     defaultContentStyle: {
       ...commonUiStyleProperties(props),
 
@@ -17,4 +31,5 @@ export const ContentStyles = (props?: any) =>
         : 0,
       flexGrow: 1,
     },
-  })
+  }),
+})
