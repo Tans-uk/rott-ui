@@ -1,6 +1,6 @@
 # Badge and theme tones — design
 
-Status: for approval 2026-11-28 · Target: 0.14.0 (minor, additive) · Source: consumer feature request #3 (Badge), groundwork for #2 (EmptyState icon), #4 (Chip), #10 (Avatar)
+Status: approved 2026-11-28 · Target: 0.14.0 (minor, additive) · Source: consumer feature request #3 (Badge), groundwork for #2 (EmptyState icon), #4 (Chip), #10 (Avatar)
 
 ## Intent
 
