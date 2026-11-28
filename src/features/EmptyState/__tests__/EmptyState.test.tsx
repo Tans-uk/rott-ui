@@ -78,9 +78,9 @@ describe('EmptyState -> Custom Component', () => {
       expect(queryByTestId('empty-state-image-test-id')).toBeNull()
       expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
         backgroundColor: resolveTone('info').background,
-        width: 72,
-        height: 72,
-        borderRadius: 36,
+        width: display.px(72),
+        height: display.px(72),
+        borderRadius: display.px(72) / 2,
       })
       const icon = getByTestId('mock-icon', hidden)
       expect(icon.props.fill).toBe(resolveTone('info').foreground)
@@ -93,21 +93,66 @@ describe('EmptyState -> Custom Component', () => {
       const {getByTestId} = await render(<EmptyState icon={renderIcon} />)
 
       expect(getByTestId('custom-icon', hidden)).toBeOnTheScreen()
-      expect(renderIcon).toHaveBeenCalledWith({
+      expect((renderIcon.mock.calls as any[][])[0]?.[0]).toEqual({
         color: resolveTone('primary').foreground,
-        size: 29,
+        size: Math.round(display.px(72) * 0.4),
       })
+    })
+
+    it('renders nothing for an object title or description without text', async () => {
+      const {queryByTestId} = await render(
+        <EmptyState
+          name='phone'
+          title={{variant: 'grey-900'} as any}
+          description={{variant: 'grey-900'} as any}
+        />
+      )
+
+      expect(queryByTestId('empty-state-title-test-id')).toBeNull()
+      expect(queryByTestId('empty-state-desc-test-id')).toBeNull()
+    })
+
+    it('renders no image when neither icon nor name is given', async () => {
+      const {queryByTestId, getByText} = await render(<EmptyState title='Nothing yet' />)
+
+      expect(queryByTestId('empty-state-image-test-id')).toBeNull()
+      expect(getByText('Nothing yet')).toBeOnTheScreen()
+    })
+
+    it('lets the inline button shrink (no minWidth) while full keeps 171', async () => {
+      const {getByTestId} = await render(
+        <>
+          <EmptyState
+            icon='information-circle'
+            size='inline'
+            action={{text: 'A', onPress: jest.fn(), testID: 'inl'}}
+          />
+          <EmptyState
+            icon='information-circle'
+            action={{text: 'A', onPress: jest.fn(), testID: 'ful'}}
+          />
+        </>
+      )
+
+      expect(StyleSheet.flatten(getByTestId('inl').props.style).minWidth).toBeUndefined()
+      expect(StyleSheet.flatten(getByTestId('ful').props.style).minWidth).toBe(display.px(171))
     })
 
     it('uses iconSize and the inline default', async () => {
       const {getByTestId, rerenderAsync} = await render(
         <EmptyState icon='information-circle' iconSize={96} />
       )
-      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 96, height: 96})
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        width: display.px(96),
+        height: display.px(96),
+      })
       expect(getByTestId('mock-icon', hidden).props.width).toBe(display.px(38))
 
       await rerenderAsync(<EmptyState icon='information-circle' size='inline' />)
-      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 56, height: 56})
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        width: display.px(56),
+        height: display.px(56),
+      })
       expect(getByTestId('mock-icon', hidden).props.width).toBe(display.px(22))
     })
 
@@ -169,7 +214,10 @@ describe('EmptyState -> Custom Component', () => {
       const style = StyleSheet.flatten(getByTestId('es').props.style)
       expect(style.width).toBe('100%')
       expect(style.justifyContent).toBe('center')
-      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 72, height: 72})
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        width: display.px(72),
+        height: display.px(72),
+      })
     })
 
     it('keeps the shared size width preset for md', async () => {
@@ -184,7 +232,10 @@ describe('EmptyState -> Custom Component', () => {
       const style = StyleSheet.flatten(getByTestId('es').props.style)
       expect(style.width).toBeUndefined()
       expect(style.justifyContent).toBeUndefined()
-      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({width: 56, height: 56})
+      expect(getByTestId('empty-state-icon-test-id', hidden)).toHaveStyle({
+        width: display.px(56),
+        height: display.px(56),
+      })
     })
 
     it('limits the description width in icon mode', async () => {
@@ -198,7 +249,7 @@ describe('EmptyState -> Custom Component', () => {
         maxWidth = StyleSheet.flatten(node.props.style)?.maxWidth
         node = node.parent
       }
-      expect(maxWidth).toBe(280)
+      expect(maxWidth).toBe(display.px(280))
     })
 
     it('uses the title testID default', async () => {

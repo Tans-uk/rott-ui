@@ -1,8 +1,9 @@
-import React, {type FC} from 'react'
+import React, {createElement, type FC} from 'react'
 
 import {StyleSheet} from 'react-native'
 
 import type {TThemeTone} from '../../../theme/theme'
+import {display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon, type IconKeys} from '../../Icon'
 import {Item} from '../../Item'
@@ -21,7 +22,10 @@ const styles = StyleSheet.create({
 /** Round, tone-tinted container for an icon key or a render function. Hidden from accessibility. */
 export const EmptyStateIcon: FC<EmptyStateIconProps> = ({icon, tone = 'primary', diameter}) => {
   const {background, foreground} = resolveTone(tone, 'soft')
-  const glyph = Math.round(diameter * 0.4)
+  const scaled = display.px(diameter)
+  const glyph = Math.round(scaled * 0.4)
+  // Icon scales its own width and height through display.px, so it gets the unscaled size.
+  const iconGlyph = Math.round(diameter * 0.4)
 
   return (
     <Item
@@ -32,16 +36,16 @@ export const EmptyStateIcon: FC<EmptyStateIconProps> = ({icon, tone = 'primary',
       style={[
         styles.circle,
         {
-          width: diameter,
-          height: diameter,
-          borderRadius: diameter / 2,
+          width: scaled,
+          height: scaled,
+          borderRadius: scaled / 2,
           backgroundColor: background,
         },
       ]}>
       {typeof icon === 'function' ? (
-        icon({color: foreground, size: glyph})
+        createElement(icon as FC<{color: string; size: number}>, {color: foreground, size: glyph})
       ) : (
-        <Icon name={icon} width={glyph} height={glyph} color={foreground} />
+        <Icon name={icon} width={iconGlyph} height={iconGlyph} color={foreground} />
       )}
     </Item>
   )

@@ -74,7 +74,8 @@ variant or `Label` with `onPress`, whichever already exists for link-looking act
 ## Release notes (0.14.0)
 
 - React elements passed as `title`/`description` now render as given, no longer wrapped in the default Label.
-  ResultScreen title-only/description-only screens are slightly shorter (its spacer elements are gone).
+  ResultScreen title-only/description-only screens are slightly shorter (its spacer elements are gone), and
+  element descriptions in ResultScreen lose their former 30pt bottom margin wrapper.
 - `EmptyStateProps.size` accepts `'inline'`, so `EmptyStateProps` is no longer assignable to `CommonUiProps` in
   generic code.
 - The action button sizes to its label (171-280pt wide, 48pt high) instead of a fixed 171pt.

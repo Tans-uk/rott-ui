@@ -30,6 +30,12 @@ const styles = StyleSheet.create({
     maxWidth: display.px(280),
     paddingHorizontal: display.px(24),
   },
+  // No minWidth so the button can shrink inside a narrow container.
+  buttonInline: {
+    width: undefined,
+    maxWidth: display.px(280),
+    paddingHorizontal: display.px(24),
+  },
 })
 
 /** Primary button (sizes to its label, 171-280pt) and optional link action below the description. Renders nothing without actions. */
@@ -57,7 +63,7 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           variant={action.variant}
           flex={0}
           size={{height: 'md'}}
-          style={styles.button}
+          style={inline ? styles.buttonInline : styles.button}
           onPress={action.onPress}
         />
       )}

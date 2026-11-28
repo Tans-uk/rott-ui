@@ -90,7 +90,15 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
         alignItemsCenter>
         {emptyState && (
           <EmptyState
-            name={emptyState?.name ?? 'general-warning'}
+            name={
+              emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'general-warning')
+            }
+            icon={emptyState?.icon}
+            tone={emptyState?.tone}
+            iconSize={emptyState?.iconSize}
+            action={emptyState?.action}
+            secondaryAction={emptyState?.secondaryAction}
+            size={emptyState?.size}
             width={emptyState?.width ?? 152}
             height={emptyState?.width ?? 152}
           />

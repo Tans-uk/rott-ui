@@ -144,6 +144,27 @@ describe('List -> loading skeleton', () => {
 // The render result's tree nodes are untyped (react-test-renderer ships no types).
 type RenderedNode = {type: unknown; props: {children?: unknown}}
 
+describe('List -> empty state forwarding', () => {
+  it('forwards icon and action to the empty state instead of the image', async () => {
+    const onPress = jest.fn()
+    const {getByTestId, queryByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        emptyState={{
+          icon: 'search' as any,
+          title: 'No results',
+          action: {text: 'Clear', onPress, testID: 'clear'},
+        }}
+      />
+    )
+
+    expect(getByTestId('empty-state-icon-test-id', {includeHiddenElements: true})).toBeTruthy()
+    expect(getByTestId('clear')).toBeTruthy()
+    expect(queryByTestId('empty-state-image-test-id')).toBeNull()
+  })
+})
+
 describe('List -> header and footer', () => {
   const data = [{id: 1, name: 'Item 1'}]
   const renderItem = ({item}: {item: {name: string}}) => <Text>{item.name}</Text>

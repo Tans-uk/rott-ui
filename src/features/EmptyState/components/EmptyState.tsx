@@ -2,6 +2,7 @@ import React, {isValidElement, useEffect, type FC, type ReactNode} from 'react'
 
 import {StyleSheet} from 'react-native'
 
+import {display} from '../../../utils'
 import {Image} from '../../Image'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -11,7 +12,7 @@ import {EmptyStateIcon} from './EmptyStateIcon'
 
 declare const __DEV__: boolean
 
-const DESCRIPTION_MAX_WIDTH = 280
+const DESCRIPTION_MAX_WIDTH = display.px(280)
 
 const styles = StyleSheet.create({
   iconFull: {marginBottom: 20},
@@ -84,19 +85,19 @@ export const EmptyState: FC<EmptyStateProps> = ({
         <Item style={inline ? styles.iconInline : styles.iconFull}>
           <EmptyStateIcon icon={icon} tone={tone} diameter={iconSize ?? (inline ? 56 : 72)} />
         </Item>
-      ) : (
+      ) : name !== undefined ? (
         <Image
           {...imageProps}
-          name={name!}
+          name={name}
           resizeMode='contain'
           width={width ?? 220}
           height={height ?? 220}
           testID='empty-state-image-test-id'
           overflowHidden
         />
-      )}
+      ) : null}
 
-      {title && (
+      {title && !(titleObject && titleObject.text === undefined) && (
         <Item>
           {typeof title === 'string' || titleObject ? (
             <Label
@@ -107,7 +108,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
               testID={titleObject?.testID ?? 'empty-state-title-test-id'}
               textCenter
               marginBottom={8}>
-              {titleObject?.text ?? title}
+              {titleObject ? titleObject.text : (title as string)}
             </Label>
           ) : (
             <>{title as ReactNode}</>
@@ -115,7 +116,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
         </Item>
       )}
 
-      {description && (
+      {description && !(descriptionObject && descriptionObject.text === undefined) && (
         <Item alignItemsCenter style={hasIcon ? styles.iconDescription : undefined}>
           {typeof description === 'string' || descriptionObject ? (
             <Label
@@ -126,7 +127,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
               fontWeight={descriptionObject?.fontWeight ?? 400}
               textCenter
               testID={descriptionObject?.testID ?? 'empty-state-desc-test-id'}>
-              {descriptionObject?.text ?? description}
+              {descriptionObject ? descriptionObject.text : (description as string)}
             </Label>
           ) : (
             <>{description as ReactNode}</>

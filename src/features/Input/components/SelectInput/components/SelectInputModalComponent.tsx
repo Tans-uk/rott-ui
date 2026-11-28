@@ -167,7 +167,11 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
           showsVerticalScrollIndicator={false}
           scrollEnabled={(filteredListData?.length ?? 0) > LIST_MAX_ITEM_COUNT ? true : false}
           emptyState={{
-            name: emptyState?.name ?? 'list-error-empty-state',
+            ...emptyState,
+            name:
+              emptyState?.icon !== undefined
+                ? undefined
+                : (emptyState?.name ?? 'list-error-empty-state'),
             background: emptyState?.background ?? themeConfig.colors.transparent,
             title: emptyState?.title,
             description: emptyState?.title,

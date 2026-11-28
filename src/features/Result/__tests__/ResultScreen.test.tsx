@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {Text} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
 import {ImageTypes} from '../../Image'
 import {ResultScreen} from '../components'
@@ -185,6 +187,7 @@ describe('ResultScreen Test', () => {
       ['title only', {title: 'Only title'}],
       ['description only', {description: 'Only description'}],
       ['title and description', {title: 'A title', description: 'A description'}],
+      ['element description', {description: (<Text>Custom</Text>) as any}],
     ])('matches the snapshot for %s', async (_name, extra) => {
       const rendered = await render(<ResultScreen route={{params: {...base, ...extra}}} />)
 
