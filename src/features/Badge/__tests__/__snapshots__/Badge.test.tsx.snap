@@ -1,0 +1,173 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Badge matches the snapshot 1`] = `
+<KeyboardProvider
+  enabled={true}
+>
+  <View
+    flex={1}
+    pointerEvents="box-none"
+    style={
+      {
+        "flex": 1,
+        "flexDirection": "column",
+      }
+    }
+  >
+    <View
+      accessibilityLabel="Ödendi"
+      accessibilityRole="text"
+      accessible={true}
+      style={
+        {
+          "alignItems": "center",
+          "alignSelf": "flex-start",
+          "backgroundColor": "#D1FAE5",
+          "borderRadius": 4,
+          "flex": undefined,
+          "flexDirection": "row",
+          "height": 20,
+          "justifyContent": "center",
+          "paddingHorizontal": 6,
+        }
+      }
+    >
+      <Text
+        ellipsizeMode="tail"
+        numberOfLines={1}
+        style={
+          {
+            "color": "#065F46",
+            "fontFamily": "Markpro-Bold",
+            "fontSize": 11,
+            "fontWeight": 700,
+            "textAlign": "auto",
+          }
+        }
+      >
+        Ödendi
+      </Text>
+    </View>
+    <View
+      accessibilityLabel="Gecikti"
+      accessibilityRole="text"
+      accessible={true}
+      style={
+        {
+          "alignItems": "center",
+          "alignSelf": "flex-start",
+          "backgroundColor": "#B91C1C",
+          "borderRadius": 10,
+          "flex": undefined,
+          "flexDirection": "row",
+          "height": 20,
+          "justifyContent": "center",
+          "paddingHorizontal": 6,
+        }
+      }
+    >
+      <View
+        accessibilityElementsHidden={true}
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        style={
+          {
+            "flex": undefined,
+            "flexDirection": "column",
+            "marginRight": 4,
+          }
+        }
+      >
+        <Text
+          fill="rgba(255, 255, 255, 1)"
+          height={23}
+          strokeWidth={0}
+          testID="mock-icon"
+          width={23}
+        >
+          MockIcon
+        </Text>
+      </View>
+      <Text
+        ellipsizeMode="tail"
+        numberOfLines={1}
+        style={
+          {
+            "color": "rgba(255, 255, 255, 1)",
+            "fontFamily": "Markpro-Bold",
+            "fontSize": 11,
+            "fontWeight": 700,
+            "textAlign": "auto",
+          }
+        }
+      >
+        Gecikti
+      </Text>
+    </View>
+    <View
+      onLayout={[Function]}
+      pointerEvents="box-none"
+      style={
+        [
+          {
+            "alignSelf": "center",
+            "elevation": 999999,
+            "flex": 0,
+            "maxWidth": "100%",
+            "position": "absolute",
+            "zIndex": 999999,
+          },
+          {
+            "flexDirection": "column-reverse",
+            "justifyContent": "flex-start",
+            "top": 30,
+            "width": 750,
+          },
+        ]
+      }
+    >
+      <View
+        style={
+          {
+            "bottom": 0,
+          }
+        }
+      >
+        <RCTSafeAreaView />
+      </View>
+    </View>
+    <View
+      onLayout={[Function]}
+      pointerEvents="box-none"
+      style={
+        [
+          {
+            "alignSelf": "center",
+            "elevation": 999999,
+            "flex": 0,
+            "maxWidth": "100%",
+            "position": "absolute",
+            "zIndex": 999999,
+          },
+          {
+            "bottom": 40,
+            "flexDirection": "column",
+            "justifyContent": "flex-end",
+            "width": 750,
+          },
+        ]
+      }
+    >
+      <View
+        style={
+          {
+            "bottom": 0,
+          }
+        }
+      >
+        <RCTSafeAreaView />
+      </View>
+    </View>
+  </View>
+</KeyboardProvider>
+`;
