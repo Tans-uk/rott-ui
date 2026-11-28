@@ -255,7 +255,9 @@ export const config = defineRottConfig({
 <Badge label="VIP" tone="vip" appearance="solid" />
 ```
 
-A custom tone may set only some slots. Unset slots are filled from `neutral` without a warning.
+A custom tone may set only some slots. Unset slots are filled from `neutral` without a warning. A custom tone should set both solid slots: an unset `solidForeground` falls back to neutral's dark text, which can be unreadable on a dark `solidBackground`.
+
+`tone` accepts any string at the type level: built-in and `rott.config` tones autocomplete, and an unknown name renders as neutral with a dev warning.
 
 Precedence per slot: built-in defaults, then `config.tones` passed to `RottProvider`, then `tones` in `rott.config` (`rott.config` wins).
 

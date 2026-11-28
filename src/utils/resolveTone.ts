@@ -1,6 +1,6 @@
 import type {BuiltInTone, ToneSlots} from '../models/tone.type'
 import {themeConfig} from '../providers'
-import {toneFallbacks} from '../providers/defaultThemeConfig'
+import {toneFallbacks} from '../providers/toneFallbacks'
 import type {TThemeTone} from '../theme/theme'
 
 declare const __DEV__: boolean
@@ -38,7 +38,9 @@ function resolveColor(value: unknown): string | undefined {
     return colors[value]
   }
 
-  return isColorLiteral(value) ? value : undefined
+  const trimmed = value.trim()
+
+  return isColorLiteral(trimmed) ? trimmed : undefined
 }
 
 function resolveSlot(tone: string, slot: keyof ToneSlots): string {

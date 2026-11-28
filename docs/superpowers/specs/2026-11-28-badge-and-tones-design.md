@@ -60,6 +60,7 @@ tone mapping and the set of tones itself can be changed through `rott.config`.
 
 ## Decided
 
+- Unset slots of a custom tone fill from neutral without a warning; a custom tone should set both solid slots.
 - Solid neutral uses grey-200 / grey-900 because grey-800 equals the default Container background and the badge disappeared on the simulator (2026-11-28).
 
 ### Tone model
@@ -84,7 +85,7 @@ Each slot holds a theme colour name **or** a literal colour (`'#FFF7D6'`, `'rgba
 
 ### Default palette additions (`defaultThemeConfig.colors`, additive)
 
-Measured contrast (soft = background vs foreground; solid = solidBackground vs white):
+Measured contrast (soft = background vs foreground; solid = solidBackground vs solidForeground):
 
 | Tone | `-100` | `-800` | `-700` | soft | solid |
 |---|---|---|---|---|---|
@@ -95,7 +96,7 @@ Measured contrast (soft = background vs foreground; solid = solidBackground vs w
 | danger | `#FEE2E2` | `#991B1B` | `#B91C1C` | 6.80 | 6.47 |
 | info | `#DBEAFE` | `#1E40AF` | `#1D4ED8` | 7.15 | 6.70 |
 
-These same literals are the **fallback table** (below), plus `#FFFFFF` for `solidForeground` (my call; the neutral fallback is `#223F46`). Existing keys (`grey-*`, `danger`, …) keep their values.
+These same literals are the **fallback table** (below), plus `#FFFFFF` as the `solidForeground` of every coloured tone (neutral's `solidForeground` fallback stays `#223F46`). Existing keys (`grey-*`, `danger`, …) keep their values.
 
 ### `rott.config` → `tones`
 
@@ -114,9 +115,9 @@ export const config = {
 - Merge: per tone, per slot — `effective[t] = {...builtIn[t], ...rottConfig.tones[t]}`. A slot not given keeps
   its default; a new tone's missing slots fall back as in Resolution step 3.
 - `RottProvider` `config.tones` merges the same way, with `rott.config` winning on collisions (matching colours).
-- Typing: `TThemeTone = BuiltInTone | StringKeys<UserTones>`, built like `TThemeIcons`; `Badge.tone` is
-  `TThemeTone`, so custom tones autocomplete and unknown literals are type errors (where the consumer's config
-  type is visible).
+- Typing: `TThemeTone` = built-in tones | rott.config tone keys | `string`, always (`string & {}` keeps
+  autocomplete). Tones added only through `RottProvider` `config.tones`, and status strings from API data, work
+  without a cast. Typos are caught at runtime (neutral plus a dev warning), not by the compiler.
 
 ### Resolution — `resolveTone(tone, appearance): {background: string; foreground: string}`
 
@@ -161,7 +162,7 @@ interface BadgeProps extends CommonUiProps {
 - `shape='rounded'`: radius 4; `'pill'`: radius = height / 2.
 - Text and icon use the resolved foreground; one line, ellipsized at the end. If the text renders through `Label`,
   override `Label`'s default `flex: 1`. The badge hugs its content (no
-  stretching inside a column parent — `alignSelf: 'flex-start'` unless the caller overrides through common props).
+  stretching inside a column parent — `alignSelf: 'flex-start'`).
 - Accessibility: `accessibilityRole="text"`, accessible name = `accessibilityLabel ?? label`; the icon is hidden
   from accessibility.
 - Common UI props (margins etc.) apply to the outer badge.
@@ -193,6 +194,7 @@ interface BadgeProps extends CommonUiProps {
 - **Consumers with their own `colors` get fallback literals for solid badges** (no `-700` keys): AA-safe but not
   their brand shade. First sign: solid badges in a slightly different red/green than the rest of the app. Fix on
   their side: define `-700` colours or repoint `solidBackground` in `tones`.
-- **Typing custom tones depends on the consumer's `rott.config` type being visible** (same as icons today); where
-  it isn't, `tone` widens to `string` at worst, never to an error.
+- **`tone` accepts any string at the type level** (`TThemeTone` = built-ins | rott.config tones | `string`), so the
+  compiler does not catch a mistyped tone name. First sign: a badge rendering as neutral; the dev warning
+  names the unknown tone.
 - **Default palette gains 15 colour names**, which widen `Variant` autocomplete everywhere. Additive, but visible.

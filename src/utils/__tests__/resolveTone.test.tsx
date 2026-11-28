@@ -142,12 +142,18 @@ describe('resolveTone', () => {
     expect(warn.mock.calls[0][0]).toContain('sucess-100')
   })
 
+  it('returns a trimmed literal when the slot value has surrounding whitespace', async () => {
+    await renderAsync(<RottProvider config={{tones: {vip: {background: '#FFF7D6 '}}}} />)
+
+    expect(resolveTone('vip').background).toBe('#FFF7D6')
+  })
+
   it('fills a partial custom tone from neutral', async () => {
     await renderAsync(<RottProvider config={{tones: {vip: {background: '#FFF7D6'}}}} />)
 
-    expect(resolveTone('vip' as any).background).toBe('#FFF7D6')
-    expect(resolveTone('vip' as any).foreground).toBe(resolveTone('neutral').foreground)
-    expect(resolveTone('vip' as any, 'solid')).toEqual(resolveTone('neutral', 'solid'))
+    expect(resolveTone('vip').background).toBe('#FFF7D6')
+    expect(resolveTone('vip').foreground).toBe(resolveTone('neutral').foreground)
+    expect(resolveTone('vip', 'solid')).toEqual(resolveTone('neutral', 'solid'))
   })
 
   it('resolves an unknown tone as neutral', () => {

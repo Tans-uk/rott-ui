@@ -255,7 +255,9 @@ export const config = defineRottConfig({
 <Badge label="VIP" tone="vip" appearance="solid" />
 ```
 
-Özel bir tone yalnızca bazı slot'ları ayarlayabilir. Ayarlanmayan slot'lar uyarı verilmeden `neutral`'dan doldurulur.
+Özel bir tone yalnızca bazı slot'ları ayarlayabilir. Ayarlanmayan slot'lar uyarı verilmeden `neutral`'dan doldurulur. Özel bir tone her iki solid slot'unu da ayarlamalıdır: ayarlanmayan `solidForeground`, neutral'ın koyu metnine fallback yapar ve koyu bir `solidBackground` üzerinde okunamaz olabilir.
+
+`tone` type seviyesinde herhangi bir string kabul eder: built-in ve `rott.config` tone'ları autocomplete'e girer, bilinmeyen bir isim ise development'ta uyarıyla birlikte neutral olarak render edilir.
 
 Slot başına öncelik: built-in varsayılanlar, sonra `RottProvider`'a verilen `config.tones`, sonra `rott.config` içindeki `tones` (`rott.config` kazanır).
 

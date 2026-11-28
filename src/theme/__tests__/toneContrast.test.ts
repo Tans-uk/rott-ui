@@ -1,4 +1,5 @@
-import {defaultThemeConfig, toneFallbacks} from '../../providers/defaultThemeConfig'
+import {defaultThemeConfig} from '../../providers/defaultThemeConfig'
+import {toneFallbacks} from '../../providers/toneFallbacks'
 
 function channel(value: number): number {
   const c = value / 255

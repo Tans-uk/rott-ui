@@ -10,8 +10,9 @@ import {
 import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
-import {theme, userTones} from '../theme'
+import {theme} from '../theme'
 import {mergeTones} from '../theme/mergeTones'
+import {userTones} from '../theme/userTones'
 import {defaultThemeConfig} from './defaultThemeConfig'
 
 import {IntlProvider} from 'react-intl'
