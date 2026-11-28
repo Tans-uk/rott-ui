@@ -114,6 +114,6 @@ Follows the 0.12.0 pattern (commit `1148c41`): own branch `chore/release-0.12.1`
 - Modify: `docs/docs/release-notes.md`
 - Modify: `docs/i18n/tr/docusaurus-plugin-content-docs/current/release-notes.md`
 
-- [ ] **Step 1: Add a 0.12.1 entry** to both release notes: Fixed — `Content` applies `gap`, `alignItems*`, `justifyContent*` and `row` to scrolled children (#27); behavior note: scrolling `Content`s that passed these props before now see them applied. TR heading ids follow the EN ones.
+- [ ] **Step 1: Add a 0.12.1 entry** to both release notes: Fixed — `Content` applies `gap`, `alignItems*`, `justifyContent*` and `row` to scrolled children (#27); behavior note: scrolling `Content`s that passed these props before now see them applied. Call it a visible layout change, not only "props now apply": with `alignItemsCenter`, the ScrollView used to shrink to its content width and sit centred (children read as one left-aligned block); now it is full width and each child is centred on its own. Name `Footer` too — it is `ContentProps` and forwards every prop to `Content`, so a scrolling `Footer` with `gap` or alignment props changes the same way. Also mention `flexWrap` now reaches the scroll container. TR heading ids follow the EN ones.
 - [ ] **Step 2: Bump version, run `yarn test && yarn typecheck`**, expected green.
 - [ ] **Step 3: Commit** `chore(release): prepare 0.12.1`.
