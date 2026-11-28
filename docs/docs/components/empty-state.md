@@ -14,7 +14,7 @@ EmptyState shows an empty or result screen: an image or a tone-tinted icon circl
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="EMPTY_BOX"
+  name="general-search"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
@@ -28,7 +28,7 @@ Pass `icon` to replace the image with a circle tinted by a theme tone. A key is 
 
 ```tsx
 <EmptyState
-  icon="SEARCH"
+  icon="search"
   title="No Results"
   description="We couldn't find any matches for your search"
 />
@@ -55,15 +55,15 @@ If both `icon` and `name` are set, `icon` wins and a warning is logged in develo
 `tone` accepts any theme tone and defaults to `primary`. The circle uses the tone's soft background and the icon uses its foreground. See [Badge](./badge.md#tones) and the [rott.config Tones](/docs/theming/rott-config#tones) section for the built-in tones and how to add your own.
 
 ```tsx
-<EmptyState icon="SEARCH" tone="neutral" title="Nothing here" />
-<EmptyState icon="WIFI_OFF" tone="danger" title="No Connection" />
-<EmptyState icon="CHECK" tone="success" title="All caught up" />
+<EmptyState icon="search" tone="neutral" title="Nothing here" />
+<EmptyState icon="warning-circle" tone="danger" title="No Connection" />
+<EmptyState icon="check-circle" tone="success" title="All caught up" />
 ```
 
 Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline"`):
 
 ```tsx
-<EmptyState icon="SEARCH" iconSize={96} title="No Results" />
+<EmptyState icon="search" iconSize={96} title="No Results" />
 ```
 
 ## Actions
@@ -72,7 +72,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 ```tsx
 <EmptyState
-  icon="LIST"
+  icon="bulleted-list"
   title="No Items Yet"
   description="Start by adding your first item"
   action={{
@@ -86,7 +86,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 ```tsx
 <EmptyState
-  name="EMPTY_BOX"
+  name="no-internet"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}
@@ -100,7 +100,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 ```tsx
 <EmptyState
   size="inline"
-  icon="LIST"
+  icon="bulleted-list"
   tone="neutral"
   title="No documents"
   description="Documents you add will be listed here"
@@ -114,9 +114,9 @@ Title and description are white by default, which suits dark screens. On light b
 
 ```tsx
 <EmptyState
-  icon="SEARCH"
+  icon="search"
   title={{ text: 'No Results', variant: 'grey-800' }}
-  description={{ text: 'Try another search', variant: 'grey-600' }}
+  description={{ text: 'Try another search', variant: 'grey-200' }}
 />
 ```
 

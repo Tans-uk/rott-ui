@@ -14,7 +14,7 @@ EmptyState; bir görsel ya da tone renkli bir icon dairesi, başlık, açıklama
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="EMPTY_BOX"
+  name="general-search"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
@@ -28,7 +28,7 @@ Görsel yerine bir tema tone'u ile renklendirilmiş daire göstermek için `icon
 
 ```tsx
 <EmptyState
-  icon="SEARCH"
+  icon="search"
   title="No Results"
   description="We couldn't find any matches for your search"
 />
@@ -55,15 +55,15 @@ Glyph boyutu `Math.round(iconSize * 0.4)` değeridir; yani varsayılan 72'lik da
 `tone` herhangi bir tema tone'unu kabul eder ve varsayılanı `primary`'dir. Daire tone'un soft arka planını, icon ise foreground rengini kullanır. Built-in tone'lar ve kendi tone'unuzu eklemek için [Badge](./badge.md#tones) ve [rott.config Tone'lar](/docs/theming/rott-config#tones) bölümüne bakın.
 
 ```tsx
-<EmptyState icon="SEARCH" tone="neutral" title="Nothing here" />
-<EmptyState icon="WIFI_OFF" tone="danger" title="No Connection" />
-<EmptyState icon="CHECK" tone="success" title="All caught up" />
+<EmptyState icon="search" tone="neutral" title="Nothing here" />
+<EmptyState icon="warning-circle" tone="danger" title="No Connection" />
+<EmptyState icon="check-circle" tone="success" title="All caught up" />
 ```
 
 Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` iken 56):
 
 ```tsx
-<EmptyState icon="SEARCH" iconSize={96} title="No Results" />
+<EmptyState icon="search" iconSize={96} title="No Results" />
 ```
 
 ## Aksiyonlar {#actions}
@@ -72,7 +72,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 ```tsx
 <EmptyState
-  icon="LIST"
+  icon="bulleted-list"
   title="No Items Yet"
   description="Start by adding your first item"
   action={{
@@ -86,7 +86,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 ```tsx
 <EmptyState
-  name="EMPTY_BOX"
+  name="no-internet"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}
@@ -100,7 +100,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 ```tsx
 <EmptyState
   size="inline"
-  icon="LIST"
+  icon="bulleted-list"
   tone="neutral"
   title="No documents"
   description="Documents you add will be listed here"
@@ -114,9 +114,9 @@ Başlık ve açıklama varsayılan olarak beyazdır; bu, koyu ekranlara uygundur
 
 ```tsx
 <EmptyState
-  icon="SEARCH"
+  icon="search"
   title={{ text: 'No Results', variant: 'grey-800' }}
-  description={{ text: 'Try another search', variant: 'grey-600' }}
+  description={{ text: 'Try another search', variant: 'grey-200' }}
 />
 ```
 
