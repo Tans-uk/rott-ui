@@ -1,4 +1,4 @@
-import React, {isValidElement, type FC, type ReactNode} from 'react'
+import React, {isValidElement, useEffect, type FC, type ReactNode} from 'react'
 
 import {StyleSheet} from 'react-native'
 
@@ -55,11 +55,15 @@ export const EmptyState: FC<EmptyStateProps> = ({
   const inline = size === 'inline'
   const hasIcon = icon !== undefined
 
-  if (hasIcon && name !== undefined && typeof __DEV__ !== 'undefined' && __DEV__) {
-    console.warn(
-      '[rott-ui] EmptyState: both `icon` and `name` are set; `icon` wins and `name` is ignored.'
-    )
-  }
+  const conflict = hasIcon && name !== undefined
+
+  useEffect(() => {
+    if (conflict && typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.warn(
+        '[rott-ui] EmptyState: both `icon` and `name` are set; `icon` wins and `name` is ignored.'
+      )
+    }
+  }, [conflict])
 
   const titleObject =
     title && typeof title === 'object' && !isValidElement(title) ? (title as any) : undefined

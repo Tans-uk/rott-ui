@@ -46,6 +46,8 @@ import { MyIcon } from 'my-icon-library';
 />
 ```
 
+Render fonksiyonu bir element döndüren sade bir fonksiyon olmalıdır; hook kullanan bir component olamaz.
+
 Glyph boyutu `Math.round(iconSize * 0.4)` değeridir; yani varsayılan 72'lik daire 29'luk bir glyph alır.
 
 `icon` ve `name` birlikte verilirse `icon` kazanır ve development'ta bir uyarı loglanır. `icon` verilmezse görsel eskisi gibi davranır.
@@ -95,7 +97,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 ## Boyutlar {#sizes}
 
-`size` ortak anlamını korur: bir genişlik preset'i (`xs` ile `xxl` arası; `full` %100 genişlik). Ek değer `'inline'`, card ve listeler için kompakt layout'a geçer: daha küçük daire, daha küçük boşluklar ve dikey ortalama yok.
+`size` ortak anlamını korur: bir genişlik preset'i (`xs` ile `xxl` arası; `full` %100 genişlik). Ek değer `'inline'`, card ve listeler için kompakt layout'a geçer: daha küçük daire, daha küçük boşluklar ve dikey ortalama yok. Yazı boyutları aynı kalır, görsel ise kendi `width`/`height` değerini korur.
 
 ```tsx
 <EmptyState

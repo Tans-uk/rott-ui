@@ -3,6 +3,7 @@ import React, {type FC} from 'react'
 import {StyleSheet} from 'react-native'
 
 import type {Size} from '../../../models'
+import {display} from '../../../utils'
 import {Button} from '../../Button'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -19,10 +20,13 @@ const styles = StyleSheet.create({
   inline: {marginTop: 16},
   // Text is >=14 high; 16 + 16 vertical padding gives a 44pt tap area.
   link: {paddingVertical: 16, paddingHorizontal: 12},
+  // Cancels the tap-area padding so the visible gap to the text above matches the button's.
+  linkAlone: {marginTop: -16},
   linkAfterAction: {marginTop: 4},
+  button: {width: undefined, minWidth: display.px(171), maxWidth: display.px(280)},
 })
 
-/** Primary button and optional link action below the description. Renders nothing without actions. */
+/** Primary button (sizes to its label, 171-280pt) and optional link action below the description. Renders nothing without actions. */
 export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondaryAction, size}) => {
   if (!action && !secondaryAction) {
     return null
@@ -39,7 +43,8 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           text={action.text}
           variant={action.variant}
           flex={0}
-          size={{width: 'md', height: 'md'}}
+          size={{height: 'md'}}
+          style={styles.button}
           onPress={action.onPress}
         />
       )}
@@ -52,7 +57,7 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           accessibilityRole='button'
           flex={0}
           onPress={secondaryAction.onPress}
-          style={action ? [styles.link, styles.linkAfterAction] : styles.link}>
+          style={action ? [styles.link, styles.linkAfterAction] : [styles.link, styles.linkAlone]}>
           {secondaryAction.text}
         </Label>
       )}

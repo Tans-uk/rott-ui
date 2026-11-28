@@ -46,6 +46,8 @@ import { MyIcon } from 'my-icon-library';
 />
 ```
 
+The render function must be a plain function that returns an element, not a component that uses hooks.
+
 The glyph size is `Math.round(iconSize * 0.4)`, so the default 72 circle gets a 29 glyph.
 
 If both `icon` and `name` are set, `icon` wins and a warning is logged in development. Without `icon`, the image behaves as before.
@@ -95,7 +97,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 ## Sizes
 
-`size` keeps its shared meaning: a width preset (`xs` to `xxl`, and `full` for 100% width). The extra value `'inline'` switches to a compact layout for cards and lists: a smaller circle, smaller gaps and no vertical centring.
+`size` keeps its shared meaning: a width preset (`xs` to `xxl`, and `full` for 100% width). The extra value `'inline'` switches to a compact layout for cards and lists: a smaller circle, smaller gaps and no vertical centring. Text sizes stay the same, and an image keeps its own `width`/`height`.
 
 ```tsx
 <EmptyState

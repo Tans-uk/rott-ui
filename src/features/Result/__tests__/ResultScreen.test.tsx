@@ -173,4 +173,22 @@ describe('ResultScreen Test', () => {
 
     expect(actionButtonByTestId).toBeOnTheScreen()
   })
+
+  describe('title and description pass-through', () => {
+    const base = {
+      header: 'Header',
+      state: 'money-transfer-1' as ImageTypes,
+      actions: [{title: 'Action', action: () => {}, testID: 'a'}],
+    }
+
+    it.each([
+      ['title only', {title: 'Only title'}],
+      ['description only', {description: 'Only description'}],
+      ['title and description', {title: 'A title', description: 'A description'}],
+    ])('matches the snapshot for %s', async (_name, extra) => {
+      const rendered = await render(<ResultScreen route={{params: {...base, ...extra}}} />)
+
+      expect(rendered).toMatchSnapshot()
+    })
+  })
 })

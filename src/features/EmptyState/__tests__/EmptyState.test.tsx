@@ -126,6 +126,18 @@ describe('EmptyState -> Custom Component', () => {
       warn.mockRestore()
     })
 
+    it('warns once per mount across rerenders', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const element = <EmptyState name='phone' icon='information-circle' />
+      const {rerenderAsync} = await render(element)
+
+      await rerenderAsync(element)
+      await rerenderAsync(<EmptyState name='phone' icon='information-circle' />)
+
+      expect(warn).toHaveBeenCalledTimes(1)
+      warn.mockRestore()
+    })
+
     it('falls back for an unknown tone', async () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
       const {getByTestId} = await render(
@@ -262,10 +274,62 @@ describe('EmptyState -> Custom Component', () => {
 
       expect(style.flex).toBeUndefined()
       expect(style.height).toBeGreaterThan(0)
-      expect(style.width).toBeGreaterThanOrEqual(160)
+      expect(style.minWidth).toBeGreaterThanOrEqual(160)
       expect(style.justifyContent).toBe('center')
       expect(style.alignItems).toBe('center')
     })
+
+    it('sizes the button to its label between 171 and 280', async () => {
+      const long = 'Bu etiket otuz karakter uzun!!'
+      const {getByTestId, getByText} = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: long, onPress: jest.fn(), testID: 'long'}}
+        />
+      )
+      const style = StyleSheet.flatten(getByTestId('long').props.style)
+
+      expect(long).toHaveLength(30)
+      expect(getByText(long)).toBeOnTheScreen()
+      expect(style.width).toBeUndefined()
+      expect(style.minWidth).toBe(display.px(171))
+      expect(style.maxWidth).toBe(display.px(280))
+      expect(style.height).toBe(display.px(48))
+    })
+
+    it('keeps a short label at least 171 wide', async () => {
+      const {getByTestId} = await render(
+        <EmptyState
+          icon='information-circle'
+          action={{text: 'Ok', onPress: jest.fn(), testID: 'short'}}
+        />
+      )
+
+      expect(StyleSheet.flatten(getByTestId('short').props.style).minWidth).toBeGreaterThanOrEqual(
+        171
+      )
+    })
+
+    it.each([
+      ['full', 24],
+      ['inline', 16],
+    ] as const)(
+      'puts a lone link at the same visible gap as the button (%s)',
+      async (size, gap) => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            size={size}
+            secondaryAction={{text: 'Destek', onPress: jest.fn(), testID: 'help'}}
+          />
+        )
+        const container = StyleSheet.flatten(getByTestId('empty-state-actions-test-id').props.style)
+        const link = StyleSheet.flatten(getByTestId('help').props.style)
+
+        expect(container.marginTop + link.marginTop + link.paddingVertical).toBe(gap)
+        expect(container.marginTop).toBe(gap)
+      }
+    )
 
     it('gives the link a tap area of at least 44 high', async () => {
       const {getByTestId} = await render(
