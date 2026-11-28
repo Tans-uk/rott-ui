@@ -1,20 +1,40 @@
-import {StyleSheet} from 'react-native'
+import {StyleSheet, type ViewStyle} from 'react-native'
 
 import {commonUiStyleProperties, display} from '../../../utils'
 
-export const ContentStyles = (props?: any) =>
-  StyleSheet.create({
-    defaultContentStyle: {
-      ...commonUiStyleProperties(props),
+const pickLayoutStyle = (common: any, row?: boolean) => {
+  const {gap, alignItems, justifyContent, flexWrap} = common
 
-      flexDirection: props?.row ? 'row' : 'column',
+  return {
+    ...(gap !== undefined && {gap}),
+    ...(alignItems !== undefined && {alignItems}),
+    ...(justifyContent !== undefined && {justifyContent}),
+    ...(flexWrap !== undefined && {flexWrap}),
+    flexDirection: row ? 'row' : 'column',
+  } as Pick<ViewStyle, 'gap' | 'alignItems' | 'justifyContent' | 'flexWrap'> & {
+    flexDirection: 'row' | 'column'
+  }
+}
 
-      flex: props?.flex,
-    } as any,
-    scrollViewStyle: {
-      paddingBottom: props?.keyboardAvoidingViewContainerPaddingBottom
-        ? display.px(props.keyboardAvoidingViewContainerPaddingBottom)
-        : 0,
-      flexGrow: 1,
-    },
-  })
+export const ContentStyles = (props?: any) => {
+  const common = commonUiStyleProperties(props) as any
+
+  return {
+    layoutStyle: pickLayoutStyle(common, props?.row),
+    ...StyleSheet.create({
+      defaultContentStyle: {
+        ...common,
+
+        flexDirection: props?.row ? 'row' : 'column',
+
+        flex: props?.flex,
+      } as any,
+      scrollViewStyle: {
+        paddingBottom: props?.keyboardAvoidingViewContainerPaddingBottom
+          ? display.px(props.keyboardAvoidingViewContainerPaddingBottom)
+          : 0,
+        flexGrow: 1,
+      },
+    }),
+  }
+}

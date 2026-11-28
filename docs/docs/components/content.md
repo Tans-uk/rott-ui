@@ -21,7 +21,7 @@ The Content component is a scrollable container for your main content with autom
 ```tsx
 import { Content } from '@tansuk/rott-ui';
 
-<Content flex={1}>
+<Content flex={1} scrollEnabled>
   {/* Your scrollable content */}
 </Content>
 ```
@@ -56,6 +56,7 @@ function MyScreen() {
   return (
     <Content
       flex={1}
+      scrollEnabled
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
       }
@@ -69,7 +70,18 @@ function MyScreen() {
 ## Horizontal Layout
 
 ```tsx
-<Content row scrollEnabled>
+<Content row>
+  <Item width={200} height={200} />
+  <Item width={200} height={200} />
+</Content>
+```
+
+## Layout in Scroll Mode
+
+When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `justifyContent*`, `row` and `flexWrap` apply to the scrolled children. A `contentContainerStyle` you pass overrides them. `row` lays the children out horizontally, but scrolling stays vertical. Layout keys passed through `style` stay on the outer view; use `contentContainerStyle` for raw layout styles such as `alignContent` in scroll mode.
+
+```tsx
+<Content scrollEnabled alignItemsCenter justifyContentCenter gap={20}>
   <Item width={200} height={200} />
   <Item width={200} height={200} />
 </Content>
@@ -84,7 +96,7 @@ function MyScreen() {
 | `row` | `boolean` | `false` | Horizontal layout |
 | `noPadding` | `boolean` | `false` | Remove padding |
 | `keyboardAvoidingView` | `boolean` | `false` | Keyboard avoidance |
-| `scrollEnabled` | `boolean` | `true` | Enable scrolling |
+| `scrollEnabled` | `boolean` | `false` | Enable scrolling |
 | `refreshControl` | `ReactElement` | - | Pull-to-refresh |
 | `hasBottomMenu` | `boolean` | `false` | Bottom menu spacing |
 
