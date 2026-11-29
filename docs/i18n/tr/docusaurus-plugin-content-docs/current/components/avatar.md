@@ -118,4 +118,4 @@ Spacing, border, `backgroundColor`, `color` ve diğer layout [ortak prop'ları](
 
 ## Erişilebilirlik {#accessibility}
 
-Avatar'da `accessible` ve `accessibilityRole="image"` vardır. Erişilebilir adı, ayarlıysa `accessibilityLabel`, değilse `name`'dir; ikisi de yoksa avatar'ın erişilebilir adı olmaz. İçindeki placeholder ikon screen reader'lardan gizlenir.
+Avatar'da `accessible` ve `accessibilityRole="image"` vardır. Erişilebilir adı, ayarlıysa `accessibilityLabel`, değilse `name`'dir; ikisi de yoksa avatar'ın erişilebilir adı olmaz. İçindeki placeholder ikon screen reader'lardan gizlenir. Baş harfler sistem yazı boyutunu dikkate almaz, çapa göre boyutlanır.

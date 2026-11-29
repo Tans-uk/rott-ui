@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
 import {RottProvider, themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -188,5 +190,42 @@ describe('Avatar', () => {
 
     await rerenderAsync(<Avatar testID='avatar' />)
     expect(getByTestId('avatar').props.accessibilityLabel).toBeUndefined()
+  })
+
+  it('scales the initials with the circle', async () => {
+    const {getByTestId} = await render(<Avatar name='Ali Veli' />)
+    expect(getByTestId('avatar-initials-test-id')).toHaveStyle({
+      fontSize: display.normalize(Math.round(44 * 0.4)),
+    })
+  })
+
+  it('treats a null name as no name', async () => {
+    const {getByTestId, queryByTestId} = await render(<Avatar name={null as any} />)
+    expect(getByTestId('avatar-icon-test-id', hidden)).toBeTruthy()
+    expect(queryByTestId('avatar-initials-test-id')).toBeNull()
+  })
+
+  it('keeps the circle round with heightNormalizeBased', async () => {
+    const {getByTestId} = await render(<Avatar testID='avatar' name='A' heightNormalizeBased />)
+    const {width, height} = StyleSheet.flatten(getByTestId('avatar').props.style)
+    expect(width).toBe(height)
+  })
+
+  it('remembers every failed photo', async () => {
+    const b = {uri: 'https://example.com/b.png'}
+    const {getByTestId, queryByTestId, rerenderAsync} = await render(
+      <Avatar name='Ali Veli' source={photo} />
+    )
+    fireEvent(getByTestId('avatar-image-test-id'), 'error')
+    await rerenderAsync(<Avatar name='Ali Veli' source={b} />)
+    fireEvent(getByTestId('avatar-image-test-id'), 'error')
+    await rerenderAsync(<Avatar name='Ali Veli' source={photo} />)
+    expect(queryByTestId('avatar-image-test-id')).toBeNull()
+    expect(getByTestId('avatar-initials-test-id')).toBeOnTheScreen()
+  })
+
+  it('ignores the system text size for the initials', async () => {
+    const {getByTestId} = await render(<Avatar name='Ali Veli' />)
+    expect(getByTestId('avatar-initials-test-id').props.allowFontScaling).toBe(false)
   })
 })

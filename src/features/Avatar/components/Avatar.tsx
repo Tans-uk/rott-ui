@@ -1,5 +1,7 @@
 import React, {useState, type FC} from 'react'
 
+import '../../../utils/stringExtensions'
+
 import {useRottContext} from '../../../hooks/useRottContext'
 import {colorFromVariant, display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
@@ -32,10 +34,11 @@ export const Avatar: FC<AvatarProps> = ({
   accessibilityLabel,
   backgroundColor,
   color,
+  heightNormalizeBased: _heightNormalizeBased,
   ...props
 }) => {
   const {language} = useRottContext()
-  const [failedKey, setFailedKey] = useState<unknown>()
+  const [failedKeys, setFailedKeys] = useState<ReadonlySet<unknown>>(new Set())
 
   // A {uri} source is keyed by its uri so an inline object that is re-created every render
   // keeps its failure; any other source is keyed by its own value.
@@ -43,7 +46,7 @@ export const Avatar: FC<AvatarProps> = ({
     typeof source === 'object' && source !== null && !Array.isArray(source) && 'uri' in source
       ? source.uri
       : source
-  const photoFailed = source !== undefined && failedKey === sourceKey
+  const photoFailed = source !== undefined && failedKeys.has(sourceKey)
   // A {uri} object without a usable uri has no photo to try.
   const hasBlankUri =
     typeof source === 'object' &&
@@ -56,7 +59,7 @@ export const Avatar: FC<AvatarProps> = ({
   const glyph = Math.round(diameter * 0.4)
   const {background, foreground} = resolveTone(tone, 'soft')
   const glyphColor = colorFromVariant(color ?? foreground)
-  const hasName = name !== undefined && !name.isEmpty()
+  const hasName = typeof name === 'string' && !name.isEmpty()
   const initials = hasName ? name.toInitials(language.name) : undefined
   const showPhoto = source !== undefined && source !== null && !hasBlankUri && !photoFailed
 
@@ -81,13 +84,14 @@ export const Avatar: FC<AvatarProps> = ({
           resizeMode='cover'
           width={diameter}
           height={diameter}
-          onError={() => setFailedKey(sourceKey)}
+          onError={() => setFailedKeys((prev) => new Set(prev).add(sourceKey))}
         />
       ) : initials !== undefined ? (
         <Label
           testID='avatar-initials-test-id'
           flex={0}
-          fontSize={glyph}
+          fontSize={display.normalize(glyph)}
+          allowFontScaling={false}
           fontFamily='Markpro-Bold'
           color={glyphColor}
           numberOfLines={1}>

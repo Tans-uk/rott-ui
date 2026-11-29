@@ -118,4 +118,4 @@ Spacing, border, `backgroundColor`, `color` and other layout [common props](/doc
 
 ## Accessibility
 
-The avatar has `accessible` and `accessibilityRole="image"`. Its accessible name is `accessibilityLabel` when set, otherwise `name`; with neither, the avatar has no accessible name. The placeholder icon inside is hidden from screen readers.
+The avatar has `accessible` and `accessibilityRole="image"`. Its accessible name is `accessibilityLabel` when set, otherwise `name`; with neither, the avatar has no accessible name. The placeholder icon inside is hidden from screen readers. The initials ignore the system text size, they are sized from the diameter.
