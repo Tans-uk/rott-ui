@@ -1,7 +1,7 @@
-import React, {useEffect, useState, type FC} from 'react'
+import React, {useState, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks/useRottContext'
-import {display} from '../../../utils'
+import {colorFromVariant, display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon} from '../../Icon'
 import {Image} from '../../Image'
@@ -35,16 +35,20 @@ export const Avatar: FC<AvatarProps> = ({
   ...props
 }) => {
   const {language} = useRottContext()
-  const [photoFailed, setPhotoFailed] = useState(false)
+  const [failedKey, setFailedKey] = useState<unknown>()
 
-  useEffect(() => {
-    setPhotoFailed(false)
-  }, [source])
+  // A {uri} source is keyed by its uri so an inline object that is re-created every render
+  // keeps its failure; any other source is keyed by its own value.
+  const sourceKey =
+    typeof source === 'object' && source !== null && !Array.isArray(source) && 'uri' in source
+      ? source.uri
+      : source
+  const photoFailed = source !== undefined && failedKey === sourceKey
 
   const diameter = avatarSizeNormalizer(size)
   const glyph = Math.round(diameter * 0.4)
   const {background, foreground} = resolveTone(tone, 'soft')
-  const glyphColor = color ?? foreground
+  const glyphColor = colorFromVariant(color ?? foreground)
   const hasName = name !== undefined && !name.isEmpty()
   const showPhoto = source !== undefined && source !== null && !photoFailed
 
@@ -68,9 +72,9 @@ export const Avatar: FC<AvatarProps> = ({
           source={source}
           width={diameter}
           height={diameter}
-          onError={() => setPhotoFailed(true)}
+          onError={() => setFailedKey(sourceKey)}
         />
-      ) : hasName ? (
+      ) : name !== undefined && hasName ? (
         <Label
           testID='avatar-initials-test-id'
           flex={0}

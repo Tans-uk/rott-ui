@@ -27,6 +27,20 @@ const hidden = {includeHiddenElements: true}
 const photo = {uri: 'https://example.com/a.png'}
 
 describe('Avatar', () => {
+  beforeEach(() => {
+    iconProps.length = 0
+  })
+
+  it('keeps the failure for a new source object with the same uri', async () => {
+    const {getByTestId, queryByTestId, rerenderAsync} = await render(
+      <Avatar name='Ayşe Nur Demir' source={{uri: photo.uri}} />
+    )
+    fireEvent(getByTestId('avatar-image-test-id'), 'error')
+    await rerenderAsync(<Avatar name='Ayşe Nur Demir' source={{uri: photo.uri}} />)
+    expect(queryByTestId('avatar-image-test-id')).toBeNull()
+    expect(getByTestId('avatar-initials-test-id')).toBeOnTheScreen()
+  })
+
   it('shows the photo when source is set', async () => {
     const {getByTestId, queryByTestId} = await render(
       <Avatar name='Ayşe Nur Demir' source={photo} />
@@ -119,10 +133,10 @@ describe('Avatar', () => {
     })
 
     await rerenderAsync(
-      <Avatar testID='avatar' name='Ali Veli' backgroundColor='grey-200' color='#112233' />
+      <Avatar testID='avatar' name='Ali Veli' backgroundColor='grey-200' color='grey-900' />
     )
     expect(getByTestId('avatar')).toHaveStyle({backgroundColor: themeConfig.colors['grey-200']})
-    expect(getByText('AV')).toHaveStyle({color: '#112233'})
+    expect(getByText('AV')).toHaveStyle({color: themeConfig.colors['grey-900']})
   })
 
   it('draws a border with the shared props', async () => {
