@@ -48,6 +48,11 @@ describe('toInitials', () => {
     expect('   '.toInitials('en-US')).toBe('')
   })
 
+  it('keeps diacritics of decomposed names', () => {
+    expect('S\u0327ule'.toInitials('tr-TR')).toBe('Ş')
+    expect('Şule'.toInitials('tr-TR')).toBe('Ş')
+  })
+
   it('keeps whole code points', () => {
     expect('😀 Ali'.toInitials('en-US')).toBe('😀A')
   })

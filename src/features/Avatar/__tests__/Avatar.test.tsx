@@ -71,6 +71,32 @@ describe('Avatar', () => {
     expect(getByTestId('avatar-image-test-id')).toBeOnTheScreen()
   })
 
+  it('crops the photo with resizeMode cover', async () => {
+    const {getByTestId} = await render(<Avatar name='Ayşe Nur Demir' source={photo} />)
+    expect(getByTestId('avatar-image-test-id').props.resizeMode).toBe('cover')
+  })
+
+  it.each([
+    ['an empty uri', {uri: ''}],
+    ['a null uri', {uri: null as any}],
+    ['a whitespace uri', {uri: '   '}],
+    ['an undefined uri', {uri: undefined as any}],
+  ])('falls back to initials for %s', async (_label, source) => {
+    const {getByTestId, queryByTestId, getByText} = await render(
+      <Avatar name='Ayşe Nur Demir' source={source} />
+    )
+    expect(queryByTestId('avatar-image-test-id')).toBeNull()
+    expect(getByTestId('avatar-initials-test-id')).toBeOnTheScreen()
+    expect(getByText('AD')).toBeOnTheScreen()
+  })
+
+  it('shows the icon when the photo fails and there is no name', async () => {
+    const {getByTestId, queryByTestId} = await render(<Avatar source={photo} />)
+    fireEvent(getByTestId('avatar-image-test-id'), 'error')
+    expect(queryByTestId('avatar-image-test-id')).toBeNull()
+    expect(getByTestId('avatar-icon-test-id', hidden)).toBeTruthy()
+  })
+
   it('uses the provider language', async () => {
     const {getByText} = await render(<Avatar name='istanbul' />, {
       wrapper: ({children}: any) => (

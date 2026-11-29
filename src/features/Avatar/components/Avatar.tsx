@@ -44,13 +44,21 @@ export const Avatar: FC<AvatarProps> = ({
       ? source.uri
       : source
   const photoFailed = source !== undefined && failedKey === sourceKey
+  // A {uri} object without a usable uri has no photo to try.
+  const hasBlankUri =
+    typeof source === 'object' &&
+    source !== null &&
+    !Array.isArray(source) &&
+    'uri' in source &&
+    (typeof source.uri !== 'string' || source.uri.trim() === '')
 
   const diameter = avatarSizeNormalizer(size)
   const glyph = Math.round(diameter * 0.4)
   const {background, foreground} = resolveTone(tone, 'soft')
   const glyphColor = colorFromVariant(color ?? foreground)
   const hasName = name !== undefined && !name.isEmpty()
-  const showPhoto = source !== undefined && source !== null && !photoFailed
+  const initials = hasName ? name.toInitials(language.name) : undefined
+  const showPhoto = source !== undefined && source !== null && !hasBlankUri && !photoFailed
 
   return (
     <Item
@@ -70,11 +78,12 @@ export const Avatar: FC<AvatarProps> = ({
         <Image
           testID='avatar-image-test-id'
           source={source}
+          resizeMode='cover'
           width={diameter}
           height={diameter}
           onError={() => setFailedKey(sourceKey)}
         />
-      ) : name !== undefined && hasName ? (
+      ) : initials !== undefined ? (
         <Label
           testID='avatar-initials-test-id'
           flex={0}
@@ -82,7 +91,7 @@ export const Avatar: FC<AvatarProps> = ({
           fontFamily='Markpro-Bold'
           color={glyphColor}
           numberOfLines={1}>
-          {name.toInitials(language.name)}
+          {initials}
         </Label>
       ) : (
         <Icon

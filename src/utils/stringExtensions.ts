@@ -83,7 +83,7 @@ defineHiddenMethod(
 )
 
 defineHiddenMethod(String.prototype, 'toInitials', function (this: string, locale?: string) {
-  const words = this.trim().split(/\s+/).filter(Boolean)
+  const words = this.normalize('NFC').trim().split(/\s+/).filter(Boolean)
   if (words.length === 0) return ''
 
   const firstLetter = (word: string) => Array.from(word)[0]!
