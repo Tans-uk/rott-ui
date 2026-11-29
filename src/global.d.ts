@@ -9,6 +9,8 @@ interface String {
   toBalance: () => number
   toMaskName: (maskCharacter?: string) => string
   toMaskIban: (maskCharacter?: string) => string
+  /** Initials of the first and last word, uppercased with `locale`; `''` when blank. */
+  toInitials: (locale?: string) => string
 }
 
 interface Array<T> {
