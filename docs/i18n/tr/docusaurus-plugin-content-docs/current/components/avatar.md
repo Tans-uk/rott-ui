@@ -42,7 +42,7 @@ Fotoğraf yüklenemezse avatar baş harflere, isim yoksa ikona geri düşer. Ba�
 
 ## Baş Harfler {#initials}
 
-Baş harfler, `name` içindeki ilk kelimenin ilk harfi ve son kelimenin ilk harfidir. Tek kelimelik isim tek harf verir. Harfler, [`rott.config`](/docs/theming/rott-config) içindeki uygulama dili kullanılarak büyük harfe çevrilir; bu yüzden Türkçe locale `i` ve `ı` harflerini doğru işler.
+Baş harfler, `name` içindeki ilk kelimenin ilk harfi ve son kelimenin ilk harfidir. Tek kelimelik isim tek harf verir. Harfler, RottProvider dili kullanılarak büyük harfe çevrilir; bu yüzden Türkçe locale `i` ve `ı` harflerini doğru işler. Dil, `RottProvider`'a verilen `config.options.language`'dır (uygulamalar dili runtime'da bu şekilde değiştirir) ya da [`rott.config`](/docs/theming/rott-config) içindeki `options.language`'dır; ikisi de verilmişse `config` önceliklidir.
 
 | `name` | Baş harfler |
 |---|---|
@@ -112,9 +112,9 @@ Avatar'da ring prop'u yoktur. Ortak `borderWidth` ve `borderColor` prop'larını
 | `tone` | `TThemeTone` | `'primary'` | Built-in tone ya da `rott.config` içindeki özel tone |
 | `icon` | `IconKeys` | `'user'` | Fotoğraf ve isim yokken placeholder ikon |
 | `testID` | `string` | - | Test tanımlayıcısı |
-| `accessibilityLabel` | `string` | `name` | Erişilebilir ad |
+| `accessibilityLabel` | `string` | `name` | Erişilebilir ad; `name` varsayılanı yalnızca name boş değilse uygulanır |
 
-`backgroundColor`, `color`, `borderWidth`, `borderColor` ve diğer [ortak prop'lar](/docs/components/item) avatar'a uygulanır ve tone'a göre önceliklidir. Avatar yalnızca görüntüleme amaçlıdır, `onPress` yoktur.
+Spacing, border, `backgroundColor`, `color` ve diğer layout [ortak prop'ları](/docs/components/item) avatar'a uygulanır; `backgroundColor` ve `color` tone'a göre önceliklidir. Boyut yalnızca `size` ile verilir: `width`, `height` ve `borderRadius` değerlerini avatar kendisi belirler. Typography prop'ları (`fontSize`, `fontFamily`, `variant`) etkisizdir, baş harfler çapa göre boyutlandırılır. Avatar yalnızca görüntüleme amaçlıdır, `onPress` yoktur.
 
 ## Erişilebilirlik {#accessibility}
 

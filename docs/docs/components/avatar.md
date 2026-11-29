@@ -42,7 +42,7 @@ If the photo fails to load, the avatar falls back to the initials, or to the ico
 
 ## Initials
 
-The initials are the first letter of the first word and the first letter of the last word of `name`. A name with one word gives one letter. The letters are uppercased using the app language from [`rott.config`](/docs/theming/rott-config), so a Turkish locale handles `i` and `ı` correctly.
+The initials are the first letter of the first word and the first letter of the last word of `name`. A name with one word gives one letter. The letters are uppercased using the RottProvider language, so a Turkish locale handles `i` and `ı` correctly. The language is `config.options.language` passed to `RottProvider` (the way apps switch language at runtime) or `options.language` in [`rott.config`](/docs/theming/rott-config); `config` wins when both are set.
 
 | `name` | Initials |
 |---|---|
@@ -112,9 +112,9 @@ Avatar has no ring prop. Use the shared `borderWidth` and `borderColor` props; `
 | `tone` | `TThemeTone` | `'primary'` | Built-in tone or a custom tone from `rott.config` |
 | `icon` | `IconKeys` | `'user'` | Placeholder icon without a photo and a name |
 | `testID` | `string` | - | Test identifier |
-| `accessibilityLabel` | `string` | `name` | Accessible name |
+| `accessibilityLabel` | `string` | `name` | Accessible name; the `name` default applies only when the name is not blank |
 
-`backgroundColor`, `color`, `borderWidth`, `borderColor` and the other [common props](/docs/components/item) apply to the avatar and win over the tone. Avatar is display-only and has no `onPress`.
+Spacing, border, `backgroundColor`, `color` and other layout [common props](/docs/components/item) apply to the avatar; `backgroundColor` and `color` win over the tone. The size is set only through `size`: the avatar sets `width`, `height` and `borderRadius` itself. Typography props (`fontSize`, `fontFamily`, `variant`) have no effect, the initials are sized from the diameter. Avatar is display-only and has no `onPress`.
 
 ## Accessibility
 
