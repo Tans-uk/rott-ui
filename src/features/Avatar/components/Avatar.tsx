@@ -1,0 +1,97 @@
+import React, {useEffect, useState, type FC} from 'react'
+
+import {useRottContext} from '../../../hooks/useRottContext'
+import {display} from '../../../utils'
+import {resolveTone} from '../../../utils/resolveTone'
+import {Icon} from '../../Icon'
+import {Image} from '../../Image'
+import {Item} from '../../Item'
+import {Label} from '../../Label'
+import type {AvatarProps} from '../models'
+import {avatarSizeNormalizer} from '../utils'
+
+/**
+ * Avatar - round photo, initials or icon placeholder for a person
+ *
+ * @param source Photo; on failure the initials (or icon) are shown, a new source is tried again
+ * @param name Person name; its initials are used without a photo
+ * @param size Preset or diameter in design pixels (default `md`)
+ * @param tone Theme tone for the soft colours (default `primary`)
+ * @param icon Placeholder icon without photo and name (default `user`)
+ * @param backgroundColor / color / borderWidth / borderColor Shared props, they win over the tone
+ *
+ * @returns The rendered avatar
+ */
+export const Avatar: FC<AvatarProps> = ({
+  name,
+  source,
+  size,
+  tone = 'primary',
+  icon = 'user',
+  testID,
+  accessibilityLabel,
+  backgroundColor,
+  color,
+  ...props
+}) => {
+  const {language} = useRottContext()
+  const [photoFailed, setPhotoFailed] = useState(false)
+
+  useEffect(() => {
+    setPhotoFailed(false)
+  }, [source])
+
+  const diameter = avatarSizeNormalizer(size)
+  const glyph = Math.round(diameter * 0.4)
+  const {background, foreground} = resolveTone(tone, 'soft')
+  const glyphColor = color ?? foreground
+  const hasName = name !== undefined && !name.isEmpty()
+  const showPhoto = source !== undefined && source !== null && !photoFailed
+
+  return (
+    <Item
+      {...props}
+      testID={testID}
+      accessible
+      accessibilityRole='image'
+      accessibilityLabel={accessibilityLabel ?? (hasName ? name : undefined)}
+      width={diameter}
+      height={diameter}
+      borderRadius={display.normalize(diameter) / 2}
+      backgroundColor={backgroundColor ?? background}
+      alignItemsCenter
+      justifyContentCenter
+      overflowHidden>
+      {showPhoto ? (
+        <Image
+          testID='avatar-image-test-id'
+          source={source}
+          width={diameter}
+          height={diameter}
+          onError={() => setPhotoFailed(true)}
+        />
+      ) : hasName ? (
+        <Label
+          testID='avatar-initials-test-id'
+          flex={0}
+          fontSize={glyph}
+          fontFamily='Markpro-Bold'
+          color={glyphColor}
+          numberOfLines={1}>
+          {name.toInitials(language.name)}
+        </Label>
+      ) : (
+        <Icon
+          testID='avatar-icon-test-id'
+          name={icon}
+          width={glyph}
+          height={glyph}
+          color={glyphColor}
+          accessible={false}
+          importantForAccessibility='no-hide-descendants'
+          accessibilityElementsHidden
+        />
+      )}
+    </Item>
+  )
+}

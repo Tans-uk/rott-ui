@@ -81,3 +81,16 @@ defineHiddenMethod(
     return maskedIban.replace(/(.{4})(?=.)/g, '$1 ')
   }
 )
+
+defineHiddenMethod(String.prototype, 'toInitials', function (this: string, locale?: string) {
+  const words = this.trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return ''
+
+  const firstLetter = (word: string) => Array.from(word)[0]!
+  const letters =
+    words.length === 1
+      ? firstLetter(words[0]!)
+      : firstLetter(words[0]!) + firstLetter(words[words.length - 1]!)
+
+  return letters.toLocaleUpperCase(locale)
+})
