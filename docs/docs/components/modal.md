@@ -76,6 +76,14 @@ Modal.showModal({
 });
 ```
 
+## Closing Modals
+
+- `Modal.hideModal(id)` closes the modal with that `id`.
+- `Modal.hideModal()` without an `id` closes the top modal of the stack at the moment the call is applied. A modal shown earlier in the same tick counts as the top modal.
+- `Modal.hideAllModal(predicate)` keeps only the modals for which `predicate` returns `true` and closes the rest.
+- Calls made in the same tick apply in order, each on top of the previous one. Two `Modal.hideModal()` calls close the top two modals, and `Modal.showModal(...)` followed by `Modal.hideModal()` closes the modal that was just shown.
+- To close one modal and open another from the same handler, close it first and show the next one after it, or close it by `id`.
+
 ## Props
 
 | Prop | Type | Default | Description |
