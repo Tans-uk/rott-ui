@@ -49,6 +49,7 @@
     "test:u": "jest -u",
     "test:flashlist-v1": "jest -c jest.flashlist-v1.config.ts",
     "typecheck": "tsc && tsc -p tsconfig.flashlist-v1.json",
+    "typecheck:examples": "cd examples/consumer-app && node -e \"require('./metro.config.js')\" && tsc --noEmit -p tsconfig.json",
     "lint": "eslint \"**/*.{js,mjs,ts,tsx}\"",
     "clean": "del-cli lib",
     "generate:assets": "ts-node --compiler-options '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-assets.ts",

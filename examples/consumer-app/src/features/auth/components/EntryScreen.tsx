@@ -295,8 +295,8 @@ export default function EntryScreen() {
                 text: 'Test',
                 buttons: [
                   {
+                    text: 'COMMON.OK',
                     variant: 'primary',
-                    size: 'full',
                     onPress: () => {},
                   },
                 ],

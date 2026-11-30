@@ -9,8 +9,7 @@ import React from 'react';
 import { RottProvider } from '@tansuk/rott-ui';
 import { LanguageStateProvider, useLanguageState } from './contexts';
 import { I18nProvider } from './I18nProvider';
-// import EntryScreen from './src/features/auth/components/EntryScreen';
-import { ButtonContractScreen } from './src/features/button-contract';
+import { ScenarioMenuScreen } from './src/features/scenarios';
 
 function AppContent() {
   const { selectedLanguage } = useLanguageState();
@@ -26,8 +25,8 @@ function AppContent() {
       }}
     >
       <I18nProvider>
-        {/* Visual check for issues #8 / #9. Swap back to <EntryScreen /> when done. */}
-        <ButtonContractScreen />
+        {/* Each screen is a manual device check; add new ones to the menu, not here. */}
+        <ScenarioMenuScreen />
       </I18nProvider>
     </RottProvider>
   );
