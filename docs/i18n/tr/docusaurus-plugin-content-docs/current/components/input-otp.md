@@ -46,7 +46,8 @@ Parent bir değişikliği yok sayıp `value`'yu olduğu gibi bırakırsa, sonrak
 sayılır ve `onComplete` tekrar çalışır.
 
 Yarım yazılmış bir kodun üzerine paste veya autofill ile kod gelirse, gelen kod öncekinin yerini alır:
-input, eklenen metnin ilk `length` karakterini tutar.
+input, eklenen metnin ilk `length` karakterini tutar. Bu, yapıştırılan metin bir seçimin veya tamamlanmış bir
+kodun yerine geçtiğinde de geçerlidir; tamamlanmış kodun yerine geçen farklı bir tam kod `onComplete` çalıştırır.
 
 ## Harf ve rakam {#letters-and-digits}
 

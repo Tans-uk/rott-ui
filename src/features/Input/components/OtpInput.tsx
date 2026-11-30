@@ -126,6 +126,9 @@ export const OtpInput: FC<OtpInputProps> = ({
   // Set on focus. iOS clears a secure field's text when editing resumes, so the first change
   // after a focus needs a second look while a screen reader keeps the field secure.
   const justFocused = useRef(false)
+  // The latest selection the field reported, so a change can tell a paste over a selected range
+  // from one at the caret. Cleared after every change.
+  const lastSelection = useRef<{start: number; end: number} | null>(null)
   useEffect(() => {
     lastValue.current = currentValue
   }, [currentValue])
@@ -191,6 +194,7 @@ export const OtpInput: FC<OtpInputProps> = ({
     nativeEvent: {selection: {start: number; end: number}}
   }) => {
     const {start, end} = event.nativeEvent.selection
+    lastSelection.current = {start, end}
     // Clamped to the displayed value: a rejected controlled change must not push the caret past
     // the real text. A range selection is left alone so the long-press edit menu stays open.
     const caretEnd = displayedValue.current.length
@@ -215,11 +219,34 @@ export const OtpInput: FC<OtpInputProps> = ({
       cleaned = previous + cleaned
     }
     let next = cleaned.slice(0, length)
-    if (cleaned.length > length && cleaned.startsWith(previous)) {
+    let replacedWithInserted = false
+    const selection = lastSelection.current
+    lastSelection.current = null
+    if (selection && selection.start < selection.end) {
+      // A range was selected, so the change replaced exactly that part of the previous text.
+      const start = Math.min(selection.start, previous.length)
+      const end = Math.min(selection.end, previous.length)
+      const tail = previous.length - end
+      const insertedText = text.slice(start, Math.max(start, text.length - tail))
+      const inserted = sanitizeOtp(insertedText, Infinity, characters)
+      if (inserted.length >= length) {
+        next = inserted.slice(0, length)
+        replacedWithInserted = true
+      } else {
+        next = sanitizeOtp(
+          previous.slice(0, start) + inserted + previous.slice(end),
+          length,
+          characters
+        )
+      }
+    } else if (cleaned.length > length && cleaned.startsWith(previous)) {
       // Paste or autofill lands after the existing code (the caret is pinned at the end), so the
       // inserted part is what the user meant to enter.
       const inserted = cleaned.slice(previous.length)
-      if (inserted.length >= length) next = inserted.slice(0, length)
+      if (inserted.length >= length) {
+        next = inserted.slice(0, length)
+        replacedWithInserted = true
+      }
     }
     lastValue.current = next
     if (isControlled) {
@@ -231,7 +258,9 @@ export const OtpInput: FC<OtpInputProps> = ({
     }
     if (!isControlled) setInnerValue(next)
     onChangeText?.(next)
-    if (previous.length < length && next.length === length) {
+    // A different full code that replaced a complete one counts as a new completion.
+    const replacedComplete = replacedWithInserted && next.length === length && next !== previous
+    if ((previous.length < length && next.length === length) || replacedComplete) {
       onComplete?.(next)
       if (blurOnComplete) inputRef.current?.blur()
     }

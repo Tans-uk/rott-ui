@@ -201,6 +201,80 @@ describe('OtpInput', () => {
       expect(onComplete).toHaveBeenCalledTimes(2)
     })
 
+    describe('paste over a selection or a complete code', () => {
+      const select = (field: any, start: number, end: number) =>
+        fireEvent(field, 'selectionChange', {nativeEvent: {selection: {start, end}}})
+
+      it('takes a doubled paste over a selected partial code as the first code', async () => {
+        const onChangeText = jest.fn()
+        const onComplete = jest.fn()
+        const screen = await render(
+          <OtpInput
+            name='otp'
+            defaultValue='12'
+            onChangeText={onChangeText}
+            onComplete={onComplete}
+          />
+        )
+        const field = screen.getByTestId(FIELD)
+        select(field, 0, 2)
+        fireEvent.changeText(field, '123456123456')
+
+        expect(onChangeText).toHaveBeenLastCalledWith('123456')
+        expect(onComplete).toHaveBeenCalledWith('123456')
+      })
+
+      it('completes when a full code replaces a selected partial code', async () => {
+        const onComplete = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='12' onComplete={onComplete} />
+        )
+        const field = screen.getByTestId(FIELD)
+        select(field, 0, 2)
+        fireEvent.changeText(field, '123456')
+
+        expect(onComplete).toHaveBeenCalledTimes(1)
+        expect(onComplete).toHaveBeenCalledWith('123456')
+      })
+
+      it('replaces only the selected part for a short paste', async () => {
+        const onChangeText = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='1234' onChangeText={onChangeText} />
+        )
+        const field = screen.getByTestId(FIELD)
+        select(field, 1, 3)
+        fireEvent.changeText(field, '1994')
+
+        expect(onChangeText).toHaveBeenLastCalledWith('1994')
+      })
+
+      it('fires onComplete when a different code is pasted over a complete one', async () => {
+        const onComplete = jest.fn()
+        const onBlurSpy = jest.spyOn(TextInput.prototype, 'blur')
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='123456' blurOnComplete onComplete={onComplete} />
+        )
+        fireEvent.changeText(screen.getByTestId(FIELD), '123456654321')
+
+        expect(onComplete).toHaveBeenCalledTimes(1)
+        expect(onComplete).toHaveBeenCalledWith('654321')
+        expect(onBlurSpy).toHaveBeenCalledTimes(1)
+        // restoreAllMocks does not unwrap this prototype spy; the blurOnComplete test counts calls.
+        onBlurSpy.mockRestore()
+      })
+
+      it('does not fire again for an unchanged complete code', async () => {
+        const onComplete = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='123456' onComplete={onComplete} />
+        )
+        fireEvent.changeText(screen.getByTestId(FIELD), '123456')
+
+        expect(onComplete).not.toHaveBeenCalled()
+      })
+    })
+
     it('does not fire for a programmatic controlled value', async () => {
       const onComplete = jest.fn()
       await render(<OtpInput name='otp' value='123456' onComplete={onComplete} />)

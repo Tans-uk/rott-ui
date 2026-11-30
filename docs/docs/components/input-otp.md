@@ -44,7 +44,8 @@ It does not fire when the parent sets a full `value` itself. If the parent ignor
 `value` as it was, every later full input counts as a new completion and fires `onComplete` again.
 
 When a code is pasted or autofilled over a partly typed one, the pasted code replaces it: the input
-keeps the first `length` characters of what was inserted.
+keeps the first `length` characters of what was inserted. This also holds when the pasted text replaces a
+selection or a complete code, and a different full code that replaces a complete one fires `onComplete`.
 
 ## Letters and digits
 
