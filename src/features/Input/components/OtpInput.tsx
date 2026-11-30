@@ -119,9 +119,21 @@ export const OtpInput: FC<OtpInputProps> = ({
   // The value the last change left behind. Two changes can arrive before a re-render, so the
   // render closure's value is not enough to tell whether the code was already complete.
   const lastValue = useRef(currentValue)
+  // What the cells show as of the latest render. A controlled parent may reject a change, so this
+  // can differ from lastValue; it is the only length that is safe to hand to setSelection.
+  const displayedValue = useRef(currentValue)
+  displayedValue.current = currentValue
+  // Set on focus. iOS clears a secure field's text when editing resumes, so the first change
+  // after a focus needs a second look while a screen reader keeps the field secure.
+  const justFocused = useRef(false)
   useEffect(() => {
     lastValue.current = currentValue
   }, [currentValue])
+  // A controlled parent that rejects a change never re-renders, so the effect above would not
+  // run. Without deps this re-syncs lastValue to what the parent actually shows, every render.
+  useEffect(() => {
+    if (isControlled) lastValue.current = displayedValue.current
+  })
 
   const isEditable = !disabled && editable !== false
   const showError = hasError || (errorMessage !== undefined && errorMessage !== '')
@@ -179,15 +191,44 @@ export const OtpInput: FC<OtpInputProps> = ({
     nativeEvent: {selection: {start: number; end: number}}
   }) => {
     const {start, end} = event.nativeEvent.selection
-    const caretEnd = lastValue.current.length
-    if (start !== caretEnd || end !== caretEnd) inputRef.current?.setSelection(caretEnd, caretEnd)
+    // Clamped to the displayed value: a rejected controlled change must not push the caret past
+    // the real text. A range selection is left alone so the long-press edit menu stays open.
+    const caretEnd = displayedValue.current.length
+    if (start === end && start !== caretEnd) inputRef.current?.setSelection(caretEnd, caretEnd)
     fieldProps.onSelectionChange?.(event as any)
   }
 
   const handleChangeText = (text: string) => {
-    const next = sanitizeOtp(text, length, characters)
     const previous = lastValue.current
+    let cleaned = sanitizeOtp(text, Infinity, characters)
+    const afterFocus = justFocused.current
+    justFocused.current = false
+    if (
+      afterFocus &&
+      !!secureTextEntry &&
+      screenReader &&
+      cleaned.length === 1 &&
+      previous.length > 0 &&
+      previous.length < length
+    ) {
+      // The secure field lost its text on refocus, so the single character is an append.
+      cleaned = previous + cleaned
+    }
+    let next = cleaned.slice(0, length)
+    if (cleaned.length > length && cleaned.startsWith(previous)) {
+      // Paste or autofill lands after the existing code (the caret is pinned at the end), so the
+      // inserted part is what the user meant to enter.
+      const inserted = cleaned.slice(previous.length)
+      if (inserted.length >= length) next = inserted.slice(0, length)
+    }
     lastValue.current = next
+    if (isControlled) {
+      // Keep lastValue for changes in the same tick, then fall back to what the parent displays
+      // (it may have rejected the change and never re-rendered).
+      Promise.resolve().then(() => {
+        lastValue.current = displayedValue.current
+      })
+    }
     if (!isControlled) setInnerValue(next)
     onChangeText?.(next)
     if (previous.length < length && next.length === length) {
@@ -266,6 +307,7 @@ export const OtpInput: FC<OtpInputProps> = ({
         value={currentValue}
         onChangeText={handleChangeText}
         onFocus={(event) => {
+          justFocused.current = true
           setFocused(true)
           onFocus?.(event)
         }}

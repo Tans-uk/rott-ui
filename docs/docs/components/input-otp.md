@@ -40,7 +40,11 @@ const [code, setCode] = useState('')
 ```
 
 `onComplete` fires each time the value reaches `length` from user input (typing, paste or autofill).
-It does not fire when the parent sets a full `value` itself.
+It does not fire when the parent sets a full `value` itself. If the parent ignores a change and keeps
+`value` as it was, every later full input counts as a new completion and fires `onComplete` again.
+
+When a code is pasted or autofilled over a partly typed one, the pasted code replaces it: the input
+keeps the first `length` characters of what was inserted.
 
 ## Letters and digits
 

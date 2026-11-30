@@ -30,6 +30,10 @@ describe('normalizeOtpLength', () => {
   it('falls back to 6 for NaN', () => {
     expect(normalizeOtpLength(NaN)).toBe(6)
   })
+  it('falls back to 6 for Infinity and -Infinity', () => {
+    expect(normalizeOtpLength(Infinity)).toBe(6)
+    expect(normalizeOtpLength(-Infinity)).toBe(6)
+  })
   it('floors and clamps to at least 1', () => {
     expect(normalizeOtpLength(4)).toBe(4)
     expect(normalizeOtpLength(0)).toBe(1)

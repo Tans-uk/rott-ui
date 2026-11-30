@@ -4,7 +4,7 @@ const DEFAULT_OTP_LENGTH = 6
 
 /** Returns a safe cell count: defaults to 6, floored, at least 1. */
 export function normalizeOtpLength(length?: number): number {
-  if (length === undefined || Number.isNaN(length)) {
+  if (length === undefined || !Number.isFinite(length)) {
     return DEFAULT_OTP_LENGTH
   }
 

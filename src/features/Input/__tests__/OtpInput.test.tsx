@@ -138,6 +138,69 @@ describe('OtpInput', () => {
       expect(onComplete).toHaveBeenCalledWith('654321')
     })
 
+    it('fires for a pasted code over a partial entry with the inserted code only', async () => {
+      const onComplete = jest.fn()
+      const onChangeText = jest.fn()
+      const screen = await render(
+        <OtpInput name='otp' onComplete={onComplete} onChangeText={onChangeText} />
+      )
+      const field = screen.getByTestId(FIELD)
+      fireEvent.changeText(field, '12')
+      // The caret is pinned at the end, so the native text is the old value plus the paste.
+      fireEvent.changeText(field, '12123456')
+
+      expect(onChangeText).toHaveBeenLastCalledWith('123456')
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete).toHaveBeenCalledWith('123456')
+    })
+
+    it('cuts a doubled autofill on an empty field to the first code', async () => {
+      const onComplete = jest.fn()
+      const screen = await render(<OtpInput name='otp' onComplete={onComplete} />)
+      fireEvent.changeText(screen.getByTestId(FIELD), '123456123456')
+
+      expect(onComplete).toHaveBeenCalledWith('123456')
+    })
+
+    it('keeps normal typing over a partial entry unchanged', async () => {
+      const onChangeText = jest.fn()
+      const onComplete = jest.fn()
+      const screen = await render(
+        <OtpInput name='otp' onChangeText={onChangeText} onComplete={onComplete} />
+      )
+      const field = screen.getByTestId(FIELD)
+      fireEvent.changeText(field, '12')
+      fireEvent.changeText(field, '1234')
+
+      expect(onChangeText).toHaveBeenLastCalledWith('1234')
+      expect(onComplete).not.toHaveBeenCalled()
+    })
+
+    it('keeps the first characters when a paste over a partial entry is too short', async () => {
+      const onChangeText = jest.fn()
+      const screen = await render(<OtpInput name='otp' onChangeText={onChangeText} />)
+      const field = screen.getByTestId(FIELD)
+      fireEvent.changeText(field, '12')
+      fireEvent.changeText(field, '1234567')
+
+      expect(onChangeText).toHaveBeenLastCalledWith('123456')
+    })
+
+    it('fires for every full input while a controlled parent rejects the change', async () => {
+      const onComplete = jest.fn()
+      const screen = await render(
+        <OtpInput name='otp' value='' onChangeText={() => undefined} onComplete={onComplete} />
+      )
+      const field = screen.getByTestId(FIELD)
+      fireEvent.changeText(field, '123456')
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      // The parent never accepted, so the next full input starts from the displayed empty value.
+      await act(async () => undefined)
+      fireEvent.changeText(field, '123456')
+
+      expect(onComplete).toHaveBeenCalledTimes(2)
+    })
+
     it('does not fire for a programmatic controlled value', async () => {
       const onComplete = jest.fn()
       await render(<OtpInput name='otp' value='123456' onComplete={onComplete} />)
@@ -181,6 +244,53 @@ describe('OtpInput', () => {
     fireEvent(field, 'selectionChange', {nativeEvent: {selection: {start: 3, end: 3}}})
     expect(setSelection).not.toHaveBeenCalled()
     delete prototype.setSelection
+  })
+
+  describe('selection correction', () => {
+    const withSetSelection = async (run: (setSelection: jest.Mock) => Promise<void> | void) => {
+      const setSelection = jest.fn()
+      const prototype = TextInput.prototype as any
+      prototype.setSelection = setSelection
+      try {
+        await run(setSelection)
+      } finally {
+        delete prototype.setSelection
+      }
+    }
+    const select = (field: any, start: number, end: number) =>
+      fireEvent(field, 'selectionChange', {nativeEvent: {selection: {start, end}}})
+
+    it('never passes an index past the displayed value when the parent rejects a change', async () => {
+      const screen = await render(<OtpInput name='otp' value='' onChangeText={() => undefined} />)
+      const field = screen.getByTestId(FIELD)
+      await withSetSelection(async (setSelection) => {
+        fireEvent.changeText(field, '123456')
+        select(field, 3, 3)
+
+        for (const [start, end] of setSelection.mock.calls) {
+          expect(start).toBeLessThanOrEqual(0)
+          expect(end).toBeLessThanOrEqual(0)
+        }
+      })
+    })
+
+    it('corrects a collapsed caret that is not at the end', async () => {
+      const screen = await render(<OtpInput name='otp' defaultValue='123' />)
+      await withSetSelection((setSelection) => {
+        select(screen.getByTestId(FIELD), 1, 1)
+
+        expect(setSelection).toHaveBeenCalledWith(3, 3)
+      })
+    })
+
+    it('leaves a range selection alone', async () => {
+      const screen = await render(<OtpInput name='otp' defaultValue='123' />)
+      await withSetSelection((setSelection) => {
+        select(screen.getByTestId(FIELD), 0, 3)
+
+        expect(setSelection).not.toHaveBeenCalled()
+      })
+    })
   })
 
   it('masks the characters with secureTextEntry', async () => {
@@ -414,6 +524,35 @@ describe('OtpInput', () => {
         const screen = await render(<OtpInput name='otp' />)
 
         expect(screen.getByTestId(FIELD).props.secureTextEntry).toBe(false)
+      })
+
+      it('treats a single character after a refocus as an append in a secure field', async () => {
+        mockScreenReader(true)
+        const onChangeText = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' secureTextEntry defaultValue='123' onChangeText={onChangeText} />
+        )
+        const field = screen.getByTestId(FIELD)
+        fireEvent(field, 'focus')
+        // iOS cleared the secure field, so only the new character arrives.
+        fireEvent.changeText(field, '4')
+        expect(onChangeText).toHaveBeenLastCalledWith('1234')
+        // Only the first change after a focus is treated that way.
+        fireEvent.changeText(field, '5')
+        expect(onChangeText).toHaveBeenLastCalledWith('5')
+      })
+
+      it('takes the same single character literally when the field is not secure', async () => {
+        mockScreenReader(false)
+        const onChangeText = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' secureTextEntry defaultValue='123' onChangeText={onChangeText} />
+        )
+        const field = screen.getByTestId(FIELD)
+        fireEvent(field, 'focus')
+        fireEvent.changeText(field, '4')
+
+        expect(onChangeText).toHaveBeenLastCalledWith('4')
       })
 
       it('follows screenReaderChanged and removes the listener on unmount', async () => {

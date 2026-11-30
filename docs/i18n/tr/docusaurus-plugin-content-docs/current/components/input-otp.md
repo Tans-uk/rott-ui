@@ -42,6 +42,11 @@ const [code, setCode] = useState('')
 
 `onComplete`, kullanıcı girdisi (yazma, paste veya autofill) değeri `length` uzunluğuna her ulaştırdığında çalışır.
 Parent'ın tam bir `value` set etmesi durumunda çalışmaz.
+Parent bir değişikliği yok sayıp `value`'yu olduğu gibi bırakırsa, sonraki her tam girdi yeni bir tamamlanma
+sayılır ve `onComplete` tekrar çalışır.
+
+Yarım yazılmış bir kodun üzerine paste veya autofill ile kod gelirse, gelen kod öncekinin yerini alır:
+input, eklenen metnin ilk `length` karakterini tutar.
 
 ## Harf ve rakam {#letters-and-digits}
 
