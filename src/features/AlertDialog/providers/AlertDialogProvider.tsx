@@ -1,8 +1,8 @@
-import React, {useEffect, useMemo, useRef, type FC, type PropsWithChildren} from 'react'
+import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithChildren} from 'react'
 
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
-import {Modal, useModal} from '../../Modal'
+import {Modal, ModalContext, useModal, type ModalProps} from '../../Modal'
 import {AlertDialogComponent} from '../components'
 import {AlertDialogContext} from '../contexts'
 import {useAlertDialog} from '../hooks'
@@ -17,25 +17,18 @@ interface PendingDialog {
   closedValue: AlertDialogResult
   /** The dialog has been in the modal stack at least once. */
   seen: boolean
+  /** The modal stack as of the last render before show() was called. */
+  shownOver: ModalProps[]
 }
 
 export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
   const {showModal, modals} = useModal({}, [])
 
-  // Last id issued for a dialog without one, with the modal stack it was issued against.
-  // While the stack is still the same array (no render yet), a second show() in the same tick
-  // must go above it; once the stack has changed, the stack itself is the truth.
-  const lastIssued = useRef<{id: number; stack: typeof modals} | null>(null)
-
-  // Modal nests a modal only under one with a smaller id, so a generated id must exceed every id
-  // in the stack (and Modal's own `length + 1` auto ids then land above it for later modals).
-  const generateId = () => {
-    const issued = lastIssued.current?.stack === modals ? lastIssued.current.id : 0
-    const id = Math.max(0, issued, ...(modals ?? []).map((modal) => modal.id ?? 0)) + 1
-    lastIssued.current = {id, stack: modals}
-
-    return id
-  }
+  // Modal issues the id, so it never collides with a modal shown without one, even in the same
+  // tick, and it lands above every modal in the stack (Modal nests a modal only under smaller ids).
+  const {reserveModalId} = useContext(ModalContext)
+  const renderedModals = useRef(modals)
+  renderedModals.current = modals
 
   // The result is tied to the dialog's presence in the modal stack, not to the dialog component's
   // lifetime: Modal re-parents the modals above one that is removed, which unmounts and remounts
@@ -47,8 +40,10 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
     pending.current.forEach((entry, id) => {
       if (present.has(id)) {
         entry.seen = true
-      } else if (entry.seen) {
-        // Gone from the stack: closed by hide, autoClose, outside tap, back or swipe.
+      } else if (entry.seen || entry.shownOver !== modals) {
+        // Gone from the stack: closed by hide, autoClose, outside tap, back or swipe. A dialog
+        // that never showed up although the stack has changed since show() was hidden in the same
+        // tick it was shown (by any hide, with or without its id).
         pending.current.delete(id)
         entry.resolve(entry.closedValue)
       }
@@ -58,7 +53,7 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
   const showAlertDialog = ((alertDialogToRender: AlertDialogModel) =>
     new Promise<AlertDialogResult>((resolve) => {
       // The dialog needs an id it knows, so it can close itself instead of whatever modal is last.
-      const id = alertDialogToRender?.id ?? generateId()
+      const id = alertDialogToRender?.id ?? reserveModalId()
       const dismissible = !!alertDialogToRender?.dismissible
       // A sheet is anchored to the bottom by the dialog itself, so Modal must not centre it.
       const centred = alertDialogToRender?.presentation !== 'sheet'
@@ -75,6 +70,7 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         closedValue: Array.isArray(alertDialogToRender?.buttons) ? undefined : false,
         // A replacement keeps the modal that is already in the stack.
         seen: !!replaced?.seen,
+        shownOver: renderedModals.current,
       }
       pending.current.set(id, entry)
 
@@ -101,17 +97,9 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
       })
     })) as AlertDialogContextModel['show']
 
-  const hideAlertDialog = (id?: number) => {
-    // Hidden in the same tick it was shown: Modal drops it before it ever reaches the stack, so the
-    // stack never shows it leaving. Resolve its closed value here instead.
-    const unseen = id !== undefined ? pending.current.get(id) : undefined
-    if (unseen && !unseen.seen) {
-      pending.current.delete(id!)
-      unseen.resolve(unseen.closedValue)
-    }
-
-    Modal.hideModal(id)
-  }
+  // A dialog hidden in the same tick it was shown never reaches the stack; the effect above
+  // resolves its closed value once the stack has changed.
+  const hideAlertDialog = (id?: number) => Modal.hideModal(id)
 
   const testAlertDialog = () => {
     const testAlertDialogProps: AlertDialogModel = {

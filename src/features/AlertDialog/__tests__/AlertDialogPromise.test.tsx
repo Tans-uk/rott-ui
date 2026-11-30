@@ -249,6 +249,56 @@ describe('AlertDialog generated ids', () => {
     expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
   })
 
+  it('a plain modal without an id above a dialog does not replace it', async () => {
+    const screen = await render(<></>)
+    // [plain 2, dialog 3]: Modal's old `length + 1` gave the next plain modal 3, the dialog's id.
+    act(() => {
+      Modal.showModal({
+        id: 2,
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-below'>below</Text>,
+      })
+    })
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-above'>above</Text>,
+      })
+    })
+    await flush()
+
+    expect(screen.getByTestId('plain-below')).toBeTruthy()
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(screen.getByTestId('plain-above')).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('a plain modal and a dialog shown in the same tick get different ids', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+  })
+
   it('two show() calls in one act get different ids and resolve separately', async () => {
     const screen = await render(<></>)
     let first!: Promise<boolean>
@@ -279,7 +329,7 @@ describe('AlertDialog result follows the modal stack', () => {
         children: <Text testID='plain-modal-child'>plain</Text>,
       })
     })
-    // Modal gives a modal without an id `length + 1`: 1 on an empty stack.
+    // Modal gives a modal without an id one above the stack: 1 on an empty stack.
     const plainId = 1
     let promise!: Promise<boolean>
     act(() => {
@@ -338,6 +388,74 @@ describe('AlertDialog result follows the modal stack', () => {
     await flush()
 
     expect(screen.queryByTestId(DIALOG)).toBeNull()
+    expect(spy).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('AlertDialog shown and hidden in the same tick', () => {
+  it.each([
+    ['AlertDialog.hide()', () => AlertDialog.hide()],
+    ['Modal.hideModal()', () => Modal.hideModal()],
+    ['Modal.hideAllModal(() => false)', () => Modal.hideAllModal(() => false)],
+  ])('resolves the closed value after %s', async (_label, hide) => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+      hide()
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+    expect(spy).toHaveBeenCalledWith(false)
+  })
+
+  it('removes only the dialog when a modal sits below it', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+      AlertDialog.hide()
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
+    expect(spy).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('AlertDialog double hide from a cancel handler', () => {
+  // CVCInput's cancel onPress calls AlertDialog.hide(), then the dialog hides itself by id.
+  it('removes the dialog and leaves the modal below it', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({
+        buttons: {cancelButton: {text: 'COMMON.OK', onPress: () => AlertDialog.hide()}},
+      })
+    })
+    const spy = track(promise)
+    fireEvent.press(screen.getByTestId(CANCEL))
+    await flush()
+
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+    expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
     expect(spy).toHaveBeenCalledWith(false)
   })
 })
