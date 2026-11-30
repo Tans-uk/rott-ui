@@ -62,7 +62,7 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    const style = flat(getByTestId('g'))
+    const style = flat(getByTestId('g-card'))
     expect(style.backgroundColor).toBe(themeConfig.colors.white)
     expect(style.borderRadius).toBe(12)
     expect(style.borderWidth).toBe(1)
@@ -71,7 +71,7 @@ describe('Common -> CommonItemGroup', () => {
 
   it('draws no card without inset', async () => {
     const {getByTestId} = await render(<CommonItemGroup testID='g'>{row('a')}</CommonItemGroup>)
-    const style = flat(getByTestId('g'))
+    const style = flat(getByTestId('g-card'))
     expect(style.backgroundColor).toBeUndefined()
     expect(style.borderWidth).toBeUndefined()
   })
@@ -82,7 +82,7 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    expect(flat(getByTestId('g')).backgroundColor).toBe(themeConfig.colors['grey-100'])
+    expect(flat(getByTestId('g-card')).backgroundColor).toBe(themeConfig.colors['grey-100'])
   })
 
   it('rows inside default to transparent', async () => {
@@ -117,8 +117,8 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    const wrapper = flat(getByTestId('common-item-group-wrapper-test-id'))
-    const card = flat(getByTestId('g'))
+    const wrapper = flat(getByTestId('g'))
+    const card = flat(getByTestId('g-card'))
     expect(wrapper.marginTop).toBeGreaterThan(0)
     expect(card.marginTop).toBeUndefined()
     expect(card.paddingTop).toBeGreaterThan(0)
@@ -131,8 +131,8 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    const wrapper = flat(getByTestId('common-item-group-wrapper-test-id'))
-    const card = flat(getByTestId('g'))
+    const wrapper = flat(getByTestId('g'))
+    const card = flat(getByTestId('g-card'))
     expect(wrapper.flex).toBe(1)
     expect(wrapper.width).toBeGreaterThan(0)
     expect(card.width).toBeUndefined()
@@ -144,8 +144,8 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    expect(flat(getByTestId('common-item-group-wrapper-test-id')).position).toBe('absolute')
-    expect(flat(getByTestId('g')).position).toBeUndefined()
+    expect(flat(getByTestId('g')).position).toBe('absolute')
+    expect(flat(getByTestId('g-card')).position).toBeUndefined()
   })
 
   it('does not fill the wrapper for flex={0}', async () => {
@@ -154,7 +154,7 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    expect(flat(getByTestId('g')).flex).toBeUndefined()
+    expect(flat(getByTestId('g-card')).flex).toBeUndefined()
   })
 
   it('makes the card fill the wrapper when the wrapper has flex', async () => {
@@ -163,12 +163,42 @@ describe('Common -> CommonItemGroup', () => {
         {row('a')}
       </CommonItemGroup>
     )
-    expect(flat(getByTestId('g')).flex).toBe(1)
+    expect(flat(getByTestId('g-card')).flex).toBe(1)
+  })
+
+  it('makes the card fill the wrapper for a numeric height', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup height={120} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g-card')).flex).toBe(1)
+  })
+
+  it.each([
+    ['percentage height', {height: '50%'}],
+    ['minHeight', {minHeight: 200}],
+  ])('does not fill the wrapper for %s', async (_name, layout) => {
+    const {getByTestId} = await render(
+      <CommonItemGroup testID='g' {...(layout as any)}>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g-card')).flex).toBeUndefined()
+  })
+
+  it('puts the consumer testID on the wrapper and a -card suffix on the card', async () => {
+    const {getByTestId, queryByTestId} = await render(
+      <CommonItemGroup testID='g'>{row('a')}</CommonItemGroup>
+    )
+    expect(getByTestId('g')).toBeTruthy()
+    expect(getByTestId('g-card')).toBeTruthy()
+    expect(queryByTestId('common-item-group-wrapper-test-id')).toBeNull()
   })
 
   it('keeps the card at its natural height without layout props', async () => {
     const {getByTestId} = await render(<CommonItemGroup testID='g'>{row('a')}</CommonItemGroup>)
-    expect(flat(getByTestId('g')).flex).toBeUndefined()
+    expect(flat(getByTestId('g-card')).flex).toBeUndefined()
   })
 
   it('keeps the original title string as the accessibility label', async () => {

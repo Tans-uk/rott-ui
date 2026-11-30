@@ -20,6 +20,7 @@ import type {CommonItemGroupProps} from '../models'
 export const CommonItemGroup: FC<CommonItemGroupProps> = ({
   title,
   inset = false,
+  testID,
   children,
   ...props
 }) => {
@@ -77,13 +78,11 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     relative,
     heightNormalizeBased: cardProps.heightNormalizeBased,
   }
-  const hasSize = (value: unknown) => !!value && value !== '0'
-  const fillsWrapper =
-    !!flex || !!flexGrow || hasSize(height) || hasSize(maxHeight) || hasSize(minHeight)
+  const fillsWrapper = !!flex || !!flexGrow || (typeof height === 'number' && height > 0)
 
   return (
     <CommonItemGroupContext.Provider value>
-      <Item testID='common-item-group-wrapper-test-id' {...wrapperProps}>
+      <Item testID={testID} {...wrapperProps}>
         {!!title && (
           <Label
             testID='common-item-group-title-test-id'
@@ -107,7 +106,8 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
               }
             : null)}
           {...(fillsWrapper ? {flex: 1} : null)}
-          {...cardProps}>
+          {...cardProps}
+          testID={testID ? `${testID}-card` : undefined}>
           {rows.map((row, index) => (
             <Fragment key={isValidElement(row) ? row.key : String(row)}>
               {index > 0 && (

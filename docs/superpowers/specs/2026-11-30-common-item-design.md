@@ -49,14 +49,14 @@ This change gives `CommonItem` the right side and adds a `CommonItemGroup` for t
   `chevron-right` (variant `neutral-alpha-400`, 20pt). An explicit `rightIcon` wins. With a right-side selection indicator
   (`showSelected` + `selectedPosition='right'`) the chevron is not drawn.
 - `trailingText?: string | LabelProps`: `Label`, default variant `grey-900`, fontSize `md`, fontWeight 600,
-  `numberOfLines={1}`, `flex={0}`, marginLeft 8. Title keeps `flex={1}` and truncates first.
+  `numberOfLines={1}`, `flexShrink={1}`, max width 50%, marginLeft 8. Title keeps `flex={1}` and truncates first.
 - Badges are display-only (not pressable); 4pt gap; below badges sit 8pt under the text.
 - `CommonItemGroupProps extends CommonUiProps`: `children`, `title?: string`, `inset?: boolean`, `testID?: string`.
 - Title: `Label`, uppercase (`toLocaleUpperCase` with the RottProvider language), variant `grey-800`, fontSize `xs`,
   fontWeight 600, marginBottom 8, `accessibilityRole='header'`.
 - Inset card: background `white`, borderRadius 12, borderWidth 1, borderColor `grey-100`, `overflowHidden`. The shared
   props passed to the group override these.
-- Group wrapper: title and card sit in an outer `Item`; margin and layout props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`, `absolute`, `relative`) go to the wrapper, every other prop stays on the card; the card gets `flex={1}` only when the wrapper received `flex`, `flexGrow` or a height constraint. The title
+- Group wrapper: title and card sit in an outer `Item`; margin and layout props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`, `absolute`, `relative`) go to the wrapper, every other prop stays on the card; the card gets `flex={1}` only when the wrapper received `flex`, `flexGrow` or a numeric `height`. The title
   keeps `accessibilityLabel` = the original string. Empty `trailingText` (`''` or `{text: ''}`) renders nothing.
 - Separators: `Separator`, height 1, full width, variant `neutral-alpha-200`, between rows only. Falsy children (`null`,
   `false`, `undefined`) are skipped, so a conditional row never leaves a double or trailing separator.

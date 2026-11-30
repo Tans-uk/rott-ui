@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {StyleSheet} from 'react-native'
+import {StyleSheet, Text} from 'react-native'
 
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
@@ -320,6 +320,48 @@ describe('Common -> Common Item', () => {
       expect(queryByTestId('trailing-text-test-id')).toBeNull()
     })
 
+    it('lets trailing text shrink and bounds its width', async () => {
+      const {getByTestId} = await render(<CommonItem title='x' trailingText='long' />)
+      const style = StyleSheet.flatten(getByTestId('trailing-text-test-id').props.style)
+      expect(style.flexShrink).toBe(1)
+      expect(style.maxWidth).toBe('50%')
+    })
+
+    it('renders LabelProps children as trailing text', async () => {
+      const {getByTestId} = await render(
+        <CommonItem title='x' trailingText={{children: '₺120'} as any} />
+      )
+      expect(getByTestId('trailing-text-test-id')).toHaveTextContent('₺120')
+    })
+
+    it('sizes only the chevron icon to 20, not the pressable', async () => {
+      const {getByTestId, UNSAFE_getAllByProps} = await render(<CommonItem title='x' showChevron />)
+      expect(
+        StyleSheet.flatten(getByTestId('right-icon-test-id').props.style).width
+      ).toBeUndefined()
+      const icons = UNSAFE_getAllByProps({name: 'chevron-right'})
+      expect(icons.some((i) => i.props.width === 20 && i.props.height === 20)).toBe(true)
+    })
+
+    it('resets the group context for nested items', async () => {
+      const {CommonItemGroup} = require('../components')
+      const {getByTestId} = await render(
+        <CommonItemGroup>
+          <CommonItem
+            testID='outer'
+            title='x'
+            description={<CommonItem testID='inner' title='y' />}
+          />
+        </CommonItemGroup>
+      )
+      expect(StyleSheet.flatten(getByTestId('outer').props.style).backgroundColor).toBe(
+        themeConfig.colors.transparent
+      )
+      expect(StyleSheet.flatten(getByTestId('inner').props.style).backgroundColor).toBe(
+        themeConfig.colors['grey-200']
+      )
+    })
+
     it('renders a LabelProps trailing text with its variant', async () => {
       const {getByTestId} = await render(
         <CommonItem title='x' trailingText={{text: '₺120', variant: 'success'}} />
@@ -382,6 +424,21 @@ describe('Common -> Common Item', () => {
     it('draws a skeleton for a title object without text', async () => {
       const {getByTestId} = await render(<CommonItem title={{text: ''}} />)
       expect(getByTestId('title-skeleton-test-id')).toBeTruthy()
+    })
+
+    it('renders a number title as text without a skeleton', async () => {
+      const {getByTestId, queryByTestId} = await render(<CommonItem title={42 as any} />)
+      expect(getByTestId('title-test-id')).toHaveTextContent('42')
+      expect(queryByTestId('title-skeleton-test-id')).toBeNull()
+    })
+
+    it('renders an array title as elements without a skeleton', async () => {
+      const {getByText, queryByTestId} = await render(
+        <CommonItem title={[<Text key='a'>A</Text>, <Text key='b'>B</Text>] as any} />
+      )
+      expect(getByText('A')).toBeTruthy()
+      expect(getByText('B')).toBeTruthy()
+      expect(queryByTestId('title-skeleton-test-id')).toBeNull()
     })
 
     it('does not draw a skeleton under a string subTitle', async () => {
