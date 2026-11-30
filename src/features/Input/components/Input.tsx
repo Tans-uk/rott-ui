@@ -23,6 +23,7 @@ import {ExpireDateInput} from './ExpireDateInput'
 import {IbanInput} from './IbanInput'
 import {InputValidation} from './InputValidation'
 import {NumericInput} from './NumericInput'
+import {OtpInput} from './OtpInput'
 import {PasswordInput} from './PasswordInput'
 import {PhoneInput} from './PhoneInput'
 import {PinPasswordInput} from './PinPasswordInput'
@@ -47,9 +48,12 @@ export const Input: FC<InputProps> = memo((props) => {
       ? themeConfig.colors['grey-200']
       : themeConfig.colors.white,
   } = props
-  const resolvedRenderSeparator = renderSeparator ?? (border ? false : true)
   const {language} = useRottContext()
-  const hasError = !!props?.onBlur && !!touched && !!errorMessage
+  const isOtp = type === 'otp'
+  const resolvedRenderSeparator = isOtp ? renderSeparator === true : (renderSeparator ?? !border)
+  // The otp cells draw their own border and background, so the wrapper adds neither, and
+  // the error shows at once because a code has no blur-then-validate step.
+  const hasError = isOtp ? !!errorMessage : !!props?.onBlur && !!touched && !!errorMessage
 
   const outerSpacing = {
     marginTop: props.marginTop,
@@ -124,6 +128,9 @@ export const Input: FC<InputProps> = memo((props) => {
       case 'select':
       case 'multiSelect':
         return <SelectInput {...initializedProps} {...props} {...fieldSpacingReset} />
+
+      case 'otp':
+        return <OtpInput {...initializedProps} {...props} {...fieldSpacingReset} />
 
       case 'toggle':
         return <ToggleInput {...initializedProps} {...props} {...fieldSpacingReset} />
@@ -218,12 +225,16 @@ export const Input: FC<InputProps> = memo((props) => {
         )}
 
         <Item
-          paddingHorizontal={type !== 'toggle' ? 16 : 0}
-          borderWidth={border?.width}
-          borderRadius={border?.radius}
-          borderColor={colorFromVariant(border?.variant)}
+          paddingHorizontal={type !== 'toggle' && !isOtp ? 16 : 0}
+          borderWidth={isOtp ? undefined : border?.width}
+          borderRadius={isOtp ? undefined : border?.radius}
+          borderColor={isOtp ? undefined : colorFromVariant(border?.variant)}
           backgroundColor={
-            theme === 'light' ? themeConfig.colors.white : themeConfig.colors['grey-800']
+            isOtp
+              ? undefined
+              : theme === 'light'
+                ? themeConfig.colors.white
+                : themeConfig.colors['grey-800']
           }>
           {getInputElement()}
         </Item>
