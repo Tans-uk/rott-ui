@@ -295,6 +295,22 @@ describe('Input -> type otp', () => {
     }
   })
 
+  it('dims a disabled otp input exactly once', async () => {
+    const {getByTestId} = await render(<Input name='otp' type='otp' disabled />)
+
+    const dimmed: number[] = []
+    let node: any = getByTestId('otp-input-cell-0', HIDDEN)
+    while (node) {
+      // Only host views count; composite wrappers repeat their host's style.
+      const opacity =
+        typeof node.type === 'string' ? StyleSheet.flatten(node.props?.style)?.opacity : undefined
+      if (opacity !== undefined && opacity !== 1) dimmed.push(opacity)
+      node = node.parent
+    }
+
+    expect(dimmed).toEqual([0.3])
+  })
+
   it('keeps the touched rule for pinPassword: errorMessage alone is not shown', async () => {
     const {queryByText} = await render(
       <Input name='pin' type='pinPassword' errorMessage='Wrong pin' />

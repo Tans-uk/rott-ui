@@ -28,9 +28,6 @@ const ALIGNMENT: Record<OtpCellAlign, 'flex-start' | 'center' | 'flex-end'> = {
 }
 
 const styles = StyleSheet.create({
-  disabled: {
-    opacity: 0.3,
-  },
   row: {
     flexDirection: 'row',
   },
@@ -203,7 +200,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   }
 
   return (
-    <View style={disabled ? styles.disabled : undefined}>
+    <View>
       <View
         testID='otp-input-row-test-id'
         importantForAccessibility='no-hide-descendants'
