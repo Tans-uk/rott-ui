@@ -120,6 +120,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   const isEditable = !disabled && editable !== false
   const showError = hasError || (errorMessage !== undefined && errorMessage !== '')
   const showFocus = focused && isEditable
+  const isComplete = currentValue.length >= length
   const activeIndex = Math.min(currentValue.length, length - 1)
 
   useEffect(() => {
@@ -210,7 +211,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   const cells = []
   for (let i = 0; i < length; i++) {
     const character = currentValue[i]
-    const isActive = showFocus && i === activeIndex
+    const isActive = showFocus && !isComplete && i === activeIndex
     let content = placeholder?.charAt(0) ?? ''
     if (character !== undefined) content = secureTextEntry ? MASK_CHARACTER : character
     cells.push(

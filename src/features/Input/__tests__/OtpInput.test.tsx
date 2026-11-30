@@ -274,6 +274,17 @@ describe('OtpInput', () => {
       expect(screen.queryByTestId(CURSOR, HIDDEN)).toBeNull()
     })
 
+    it('is hidden once the code is complete, while the active cell keeps its focus border', async () => {
+      const screen = await render(<OtpInput name='otp' length={3} />)
+      fireEvent(screen.getByTestId(FIELD), 'focus')
+      fireEvent.changeText(screen.getByTestId(FIELD), '123')
+
+      expect(screen.queryByTestId(CURSOR, HIDDEN)).toBeNull()
+      expect(flatten(screen.getByTestId(cell(2), HIDDEN)).borderColor).toBe(
+        colorFromVariant('primary')
+      )
+    })
+
     it('blinks unless reduce motion is on', async () => {
       const screen = await render(<OtpInput name='otp' />)
       ;(withRepeat as jest.Mock).mockClear()
