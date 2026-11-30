@@ -6,9 +6,9 @@ import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {RottProvider} from '../../../providers'
 import {Modal} from '../../Modal'
-import {AlertDialog, alertDialogRef} from '../index'
+import {AlertDialog, alertDialogRef, useAlertDialog} from '../index'
 
-import {act, fireEvent} from '@testing-library/react-native'
+import {act, fireEvent, renderHook} from '@testing-library/react-native'
 
 const DIALOG = 'alert-dialog-test-id'
 const CONFIRM = 'alert-dialog-confirm-button-test-id'
@@ -301,5 +301,17 @@ describe('AlertDialog under React.StrictMode', () => {
     act(() => AlertDialog.hide())
 
     await expect(promise).resolves.toBe(false)
+  })
+})
+
+describe('useAlertDialog().show outside a provider', () => {
+  it('resolves the closed value of each form', async () => {
+    const {result} = renderHook(() => useAlertDialog())
+
+    await expect(result.current.show({buttons: objectButtons()})).resolves.toBe(false)
+    await expect(result.current.show({title: 'x'})).resolves.toBe(false)
+    await expect(
+      result.current.show({buttons: [{text: 'COMMON.OK' as const}, null]})
+    ).resolves.toBeUndefined()
   })
 })
