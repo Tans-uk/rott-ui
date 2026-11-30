@@ -91,6 +91,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   useRottContext()
 
   const hasMoreThanTwoButtons = Array.isArray(buttons)
+  const visibleButtonCount = hasMoreThanTwoButtons ? buttons.filter(Boolean).length : 0
   const isSheet = presentation === 'sheet'
   const isVertical = buttonLayout === 'vertical' && !hasMoreThanTwoButtons
   const {bottom: bottomInset} = useSafeArea()
@@ -357,11 +358,11 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
                   // reorders, and button labels may repeat, so the index is the only
                   // key guaranteed to stay unique.
                   // eslint-disable-next-line react/no-array-index-key
-                  <Item key={`button-${text?.toSeoFriendly()}-${index}`}>
-                    <Item row height={56}>
+                  <Item key={`button-${text?.toSeoFriendly()}-${index}`} size='full'>
+                    <Item row size='full' height={56}>
                       <Button
                         variant='transparent'
-                        color={buttonVariant}
+                        color={buttonVariant || 'danger'}
                         fontSize='lg'
                         fontWeight={500}
                         onPress={() => {
@@ -374,7 +375,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
                       </Button>
                     </Item>
 
-                    {buttons.length - 1 !== index && (
+                    {visibleButtonCount - 1 !== index && (
                       <Separator orientation='horizontal' size='full' variant='neutral-alpha-200' />
                     )}
                   </Item>

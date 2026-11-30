@@ -3,6 +3,7 @@ import React from 'react'
 import {AccessibilityInfo, ScrollView, StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
+import {formatMessage} from '../../../libs'
 import {Button} from '../../Button'
 import {AlertDialog} from '../index'
 
@@ -289,5 +290,55 @@ describe('AlertDialog dismissible dialog', () => {
 
     expect(screen.queryByTestId(BACKDROP)).toBeNull()
     expect(screen.queryByTestId('alert-dialog-anchor-test-id')).toBeNull()
+  })
+})
+
+describe('AlertDialog array form', () => {
+  it('resolves the index of the pressed label, with and without a variant', async () => {
+    const screen = await render(<></>)
+    const promise = show({
+      title: 'Pick',
+      buttons: [{text: 'COMMON.OK', variant: 'primary'}, null, {text: 'COMMON.BACK'}],
+    })
+    await flush()
+    fireEvent.press(screen.getByText(formatMessage('COMMON.BACK')))
+
+    await expect(promise).resolves.toBe(2)
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+
+    const first = show({buttons: [{text: 'COMMON.OK', variant: 'primary'}, {text: 'COMMON.BACK'}]})
+    await flush()
+    fireEvent.press(screen.getByText(formatMessage('COMMON.OK')))
+    await expect(first).resolves.toBe(0)
+  })
+
+  it('gives every row the full card width so its label has room and is tappable', async () => {
+    const screen = await render(<></>)
+    show({buttons: [{text: 'COMMON.OK'}, {text: 'COMMON.BACK'}]})
+    await flush()
+
+    const label = screen.getByText(formatMessage('COMMON.OK'))
+    let row = label.parent
+    const widths: unknown[] = []
+    while (row && row.props?.testID !== DIALOG) {
+      widths.push(flat(row).width)
+      row = row.parent
+    }
+    // Every styled ancestor between the label and the card that sets a width sets the full one.
+    expect(widths.filter((width) => width !== undefined).every((width) => width === '100%')).toBe(
+      true
+    )
+    expect(widths).toContain('100%')
+  })
+
+  it('uses the object form default (danger) for a label without a variant', async () => {
+    const screen = await render(<></>)
+    show({buttons: [{text: 'COMMON.OK'}, {text: 'COMMON.BACK', variant: 'danger'}]})
+    await flush()
+
+    const noVariant = flat(screen.getByText(formatMessage('COMMON.OK'))).color
+    const danger = flat(screen.getByText(formatMessage('COMMON.BACK'))).color
+    expect(noVariant).toBeDefined()
+    expect(noVariant).toBe(danger)
   })
 })
