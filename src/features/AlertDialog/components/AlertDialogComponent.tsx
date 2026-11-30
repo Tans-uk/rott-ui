@@ -180,6 +180,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
           }
         : {width: display.setWidth(80), borderRadius: 16})}
       backgroundColor={themeConfig.colors['grey-100']}
+      // A screen reader's escape gesture closes a dismissible dialog like an outside tap does.
+      {...(dismissible ? {onAccessibilityEscape: () => AlertDialog.hide(id)} : undefined)}
       onLayout={isSheet ? (event) => setSheetHeight(event.nativeEvent.layout.height) : undefined}>
       {isSheet && dismissible && (
         <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
@@ -428,6 +430,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
       {dismissible && (
         <Pressable
           testID='alert-dialog-backdrop-test-id'
+          // Not a control for screen readers: they close the dialog with the escape gesture.
+          accessible={false}
           style={StyleSheet.absoluteFill}
           onPress={() => AlertDialog.hide(id)}
         />

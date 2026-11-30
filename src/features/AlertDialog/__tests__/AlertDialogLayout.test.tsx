@@ -326,6 +326,35 @@ describe('AlertDialog dismissible dialog', () => {
     await expect(array).resolves.toBeUndefined()
   })
 
+  it('hides the backdrop from screen readers', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', dismissible: true, buttons: objectButtons()})
+    await flush()
+
+    expect(screen.getByTestId(BACKDROP).props.accessible).toBe(false)
+  })
+
+  it.each(['dialog', 'sheet'] as const)(
+    'the screen reader escape gesture closes a dismissible %s with the closed value',
+    async (presentation) => {
+      const screen = await render(<></>)
+      const promise = show({text: 'x', presentation, dismissible: true, buttons: objectButtons()})
+      await flush()
+      act(() => screen.getByTestId(DIALOG).props.onAccessibilityEscape())
+
+      await expect(promise).resolves.toBe(false)
+      expect(screen.queryByTestId(DIALOG)).toBeNull()
+    }
+  )
+
+  it('has no escape action when not dismissible', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', buttons: objectButtons()})
+    await flush()
+
+    expect(screen.getByTestId(DIALOG).props.onAccessibilityEscape).toBeUndefined()
+  })
+
   it('renders no backdrop or anchor without dismissible', async () => {
     const screen = await render(<></>)
     show({text: 'x', buttons: objectButtons()})
