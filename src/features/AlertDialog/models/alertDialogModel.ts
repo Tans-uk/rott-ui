@@ -49,6 +49,10 @@ export interface AlertDialogModel {
    * Custom content rendered between the text and the buttons, for example an input.
    * It stays interactive and the card rises above the keyboard.
    * Pass an element: a bare string or number is not rendered (wrap text in a `Label`).
+   *
+   * `content` may remount while the dialog stays open (Modal re-parents a dialog when a modal
+   * below it closes), which resets its component state. Keep values in a ref and render inputs
+   * from a component that reads it, e.g. with `defaultValue`.
    */
   content?: ReactNode
 }

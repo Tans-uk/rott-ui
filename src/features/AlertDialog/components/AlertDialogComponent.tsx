@@ -60,10 +60,23 @@ const KeyboardLift: FC<{
   )
 }
 
-/** Internal prop set by the provider; not part of the public AlertDialogModel. */
+/**
+ * State of one shown dialog that must outlive its component: Modal re-parents the modals above
+ * one that is removed, which remounts them while they stay on screen.
+ * @internal Created by the provider for each show(); not part of the public API.
+ */
+export interface AlertDialogSession {
+  /** The sheet entrance has started; a remount does not replay it. */
+  entered?: boolean
+  /** Epoch ms at which `autoClose` closes the dialog, set on its first mount. */
+  autoCloseAt?: number
+}
+
+/** Internal props set by the provider; not part of the public AlertDialogModel. */
 interface AlertDialogComponentProps extends AlertDialogModel {
   /** Called with a button press's value only; every other close resolves in the provider. */
   onResult?: (value: AlertDialogResult) => void
+  session?: AlertDialogSession
 }
 
 export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
@@ -87,6 +100,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   content,
   dismissible,
   onResult,
+  session,
 }) => {
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
@@ -104,23 +118,32 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     typeof content !== 'number'
   const {bottom: bottomInset} = useSafeArea()
 
-  // Sheet entrance: starts below the screen and slides up. Swipe-to-close drives the same value.
+  // Without a provider session (the test dialog) the state lives as long as the component.
+  const ownSession = useRef<AlertDialogSession>({})
+  const dialogSession = session ?? ownSession.current
+
+  // Sheet entrance: starts below the screen and slides up, once per shown dialog (not again on a
+  // remount). Swipe-to-close drives the same value.
   const sheetHeight = useRef(display.setHeightDevice(100))
-  const slideY = useSharedValue(isSheet ? display.setHeightDevice(100) : 0)
+  const slideY = useSharedValue(
+    isSheet && !dialogSession.entered ? display.setHeightDevice(100) : 0
+  )
   useEffect(() => {
-    if (!isSheet) return
+    if (!isSheet || dialogSession.entered) return
     let active = true
     AccessibilityInfo.isReduceMotionEnabled()
       .catch(() => false)
       .then((reduceMotion) => {
+        // StrictMode's first, discarded run ends here, so only the live run marks it entered.
         if (!active) return
+        dialogSession.entered = true
         slideY.value = reduceMotion ? 0 : withTiming(0, {duration: SHEET_SLIDE_DURATION})
       })
 
     return () => {
       active = false
     }
-  }, [isSheet])
+  }, [isSheet, dialogSession])
 
   // Swipe-to-close ends in the same call an outside tap ends in: hiding the modal. The provider
   // resolves the closed value once the dialog leaves the modal stack.
@@ -129,18 +152,17 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     [id]
   )
 
-  let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
+  // The deadline is kept per shown dialog, so a remount schedules only the time that is left.
   useEffect(() => {
-    if (autoClose) {
-      autoCloseTimer = setTimeout(() => {
-        AlertDialog.hide(id)
-      }, autoClose)
-    }
+    if (!autoClose) return
+    dialogSession.autoCloseAt ??= Date.now() + autoClose
+    const timer = setTimeout(
+      () => AlertDialog.hide(id),
+      Math.max(0, dialogSession.autoCloseAt - Date.now())
+    )
 
-    return () => {
-      if (autoCloseTimer) clearTimeout(autoCloseTimer)
-    }
-  }, [autoClose])
+    return () => clearTimeout(timer)
+  }, [autoClose, dialogSession])
 
   const card = (
     <Item

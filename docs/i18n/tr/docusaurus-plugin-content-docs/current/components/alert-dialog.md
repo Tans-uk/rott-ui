@@ -171,22 +171,26 @@ AlertDialog.show({
 `content` metin ile butonlar arasına herhangi bir React node render eder. Etkileşimli kalır ve kart soft keyboard'un üstüne çıkar; bu yüzden input için uygundur.
 
 ```tsx
+// Reads the ref when it renders, so a remount shows the text typed so far.
+const ReasonInput = ({ textRef }: { textRef: MutableRefObject<string> }) => (
+  <Input
+    name='reason'
+    type='default'
+    placeholder='Reason'
+    defaultValue={textRef.current}
+    onChangeText={(text) => {
+      textRef.current = text;
+    }}
+  />
+);
+
 const reasonRef = useRef('');
 
 reasonRef.current = '';
 
 const ok = await AlertDialog.show({
   title: 'Cancel order',
-  content: (
-    <Input
-      name='reason'
-      type='default'
-      placeholder='Reason'
-      onChangeText={(text) => {
-        reasonRef.current = text;
-      }}
-    />
-  ),
+  content: <ReasonInput textRef={reasonRef} />,
   buttons: {
     cancelButton: { text: 'COMMON.BACK' },
     confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
@@ -199,7 +203,7 @@ if (ok) {
 ```
 
 :::note
-`content`, `show()` çağrıldığı anda alınır: component'inin state'i sonradan değişince yeniden render edilmez. Controlled bir input (`value={state}`) donmuş kalır ve `await` sonrasında okuduğun state kullanıcının gördüğü değer olmaz; bu yüzden input'u uncontrolled bırak ve metnini yukarıdaki gibi bir ref'e yaz. Bir element ver: tek başına string ya da number render edilmez (metni bir `Label` içine sar).
+`content`, `show()` çağrıldığı anda alınır: component'inin state'i sonradan değişince yeniden render edilmez. Controlled bir input (`value={state}`) donmuş kalır ve `await` sonrasında okuduğun state kullanıcının gördüğü değer olmaz; bu yüzden input'u uncontrolled bırak ve metnini yukarıdaki gibi bir ref'e yaz. Dialog açık kalırken `content`'i yeniden mount edebilir (örneğin altındaki bir modal kapandığında); bu, component state'ini sıfırlar. Metnin korunması için input'u yukarıdaki gibi ref'i okuyan bir component'ten, `defaultValue` ile render et. Bir element ver: tek başına string ya da number render edilmez (metni bir `Label` içine sar).
 :::
 
 ## Sheet {#sheet}

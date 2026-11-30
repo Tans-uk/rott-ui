@@ -3,7 +3,7 @@ import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithCh
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
 import {Modal, ModalContext, useModal, type ModalProps} from '../../Modal'
-import {AlertDialogComponent} from '../components'
+import {AlertDialogComponent, type AlertDialogSession} from '../components'
 import {AlertDialogContext} from '../contexts'
 import {useAlertDialog} from '../hooks'
 import type {AlertDialogContextModel, AlertDialogModel, AlertDialogResult} from '../models'
@@ -22,6 +22,8 @@ interface PendingDialog {
   /** The Modal options the dialog was shown with; Modal keeps them when only children change. */
   dismissible: boolean
   centred: boolean
+  /** Per-dialog state the component keeps across remounts. */
+  session: AlertDialogSession
 }
 
 export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
@@ -117,6 +119,11 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         shownOver: renderedModals.current,
         dismissible,
         centred,
+        // A replacement that keeps the sheet on screen must not slide it in again on a remount.
+        session: {
+          entered:
+            replaced?.seen && !replaced.centred && !centred ? replaced.session.entered : undefined,
+        },
       }
       pending.current.set(id, entry)
 
@@ -139,7 +146,14 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         onClose: dismissible ? noop : undefined,
         justifyContentCenter: centred,
         alignItemsCenter: centred,
-        children: <AlertDialogComponent {...alertDialogToRender} id={id} onResult={onResult} />,
+        children: (
+          <AlertDialogComponent
+            {...alertDialogToRender}
+            id={id}
+            onResult={onResult}
+            session={entry.session}
+          />
+        ),
       })
     })) as AlertDialogContextModel['show']
 

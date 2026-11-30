@@ -171,22 +171,26 @@ AlertDialog.show({
 `content` renders any React node between the text and the buttons. It stays interactive, and the card moves above the soft keyboard, so an input is a good fit.
 
 ```tsx
+// Reads the ref when it renders, so a remount shows the text typed so far.
+const ReasonInput = ({ textRef }: { textRef: MutableRefObject<string> }) => (
+  <Input
+    name='reason'
+    type='default'
+    placeholder='Reason'
+    defaultValue={textRef.current}
+    onChangeText={(text) => {
+      textRef.current = text;
+    }}
+  />
+);
+
 const reasonRef = useRef('');
 
 reasonRef.current = '';
 
 const ok = await AlertDialog.show({
   title: 'Cancel order',
-  content: (
-    <Input
-      name='reason'
-      type='default'
-      placeholder='Reason'
-      onChangeText={(text) => {
-        reasonRef.current = text;
-      }}
-    />
-  ),
+  content: <ReasonInput textRef={reasonRef} />,
   buttons: {
     cancelButton: { text: 'COMMON.BACK' },
     confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
@@ -199,7 +203,7 @@ if (ok) {
 ```
 
 :::note
-`content` is captured when `show()` is called: it is not re-rendered when your component's state changes later. A controlled input (`value={state}`) would stay frozen and the state you read after `await` would not be what the user sees, so leave the input uncontrolled and write its text to a ref, as above. Pass an element: a bare string or number is not rendered (wrap text in a `Label`).
+`content` is captured when `show()` is called: it is not re-rendered when your component's state changes later. A controlled input (`value={state}`) would stay frozen and the state you read after `await` would not be what the user sees, so leave the input uncontrolled and write its text to a ref, as above. The dialog can also remount `content` while it stays open (for example when a modal below it closes), which resets its component state: render the input from a component that reads the ref, with `defaultValue`, as above, so the text survives. Pass an element: a bare string or number is not rendered (wrap text in a `Label`).
 :::
 
 ## Sheet {#sheet}
