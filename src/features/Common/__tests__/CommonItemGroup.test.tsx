@@ -111,7 +111,7 @@ describe('Common -> CommonItemGroup', () => {
     )
   })
 
-  it('sends margins to the wrapper and the rest to the card', async () => {
+  it('sends margins to the wrapper and visual props to the card', async () => {
     const {getByTestId} = await render(
       <CommonItemGroup title='Account' marginTop={24} testID='g' paddingTop={4}>
         {row('a')}
@@ -123,6 +123,33 @@ describe('Common -> CommonItemGroup', () => {
     expect(card.marginTop).toBeUndefined()
     expect(card.paddingTop).toBeGreaterThan(0)
     expect(wrapper.paddingTop).toBeUndefined()
+  })
+
+  it('sends layout props to the wrapper and not to the card', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup title='Account' flex={1} width={200} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    const wrapper = flat(getByTestId('common-item-group-wrapper-test-id'))
+    const card = flat(getByTestId('g'))
+    expect(wrapper.flex).toBe(1)
+    expect(wrapper.width).toBeGreaterThan(0)
+    expect(card.width).toBeUndefined()
+  })
+
+  it('makes the card fill the wrapper when the wrapper has flex', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup flex={1} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g')).flex).toBe(1)
+  })
+
+  it('keeps the card at its natural height without layout props', async () => {
+    const {getByTestId} = await render(<CommonItemGroup testID='g'>{row('a')}</CommonItemGroup>)
+    expect(flat(getByTestId('g')).flex).toBeUndefined()
   })
 
   it('keeps the original title string as the accessibility label', async () => {

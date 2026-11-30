@@ -126,7 +126,7 @@ Groups CommonItem rows with separators and an optional title. Use it for setting
 - `inset`: draws the group as a card (white background, radius 12, 1pt `grey-100` border). Defaults to `false`.
 - Separators are drawn between rows only; falsy children (`false`, `null`) are skipped, so conditional rows work.
 - Rows inside a group default to a transparent background, so the group (or the screen) shows through. An explicit `backgroundColor` on a row wins. Outside a group the default stays `grey-200`.
-- The group accepts the shared `CommonUiProps`. Margin props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`) move the whole group (title and card); every other shared prop styles the card and overrides the card defaults.
+- The group accepts the shared `CommonUiProps`. Margin and layout/size props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`) apply to the whole group (title and card); every other shared prop styles the card and overrides the card defaults.
 - Separators use `neutral-alpha-200`.
 - A React fragment child counts as one row, so no separator is drawn inside it; pass rows directly or as an array.
 

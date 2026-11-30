@@ -56,8 +56,7 @@ This change gives `CommonItem` the right side and adds a `CommonItemGroup` for t
   fontWeight 600, marginBottom 8, `accessibilityRole='header'`.
 - Inset card: background `white`, borderRadius 12, borderWidth 1, borderColor `grey-100`, `overflowHidden`. The shared
   props passed to the group override these.
-- Group wrapper: title and card sit in an outer `Item`; margin props (`marginTop`, `marginBottom`, `marginLeft`,
-  `marginRight`, `marginVertical`, `marginHorizontal`) go to the wrapper, every other prop stays on the card. The title
+- Group wrapper: title and card sit in an outer `Item`; margin and layout props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`) go to the wrapper, every other prop stays on the card; the card gets `flex={1}` only when the wrapper received `flex`, `flexGrow` or a height constraint. The title
   keeps `accessibilityLabel` = the original string. Empty `trailingText` (`''` or `{text: ''}`) renders nothing.
 - Separators: `Separator`, height 1, full width, variant `neutral-alpha-200`, between rows only. Falsy children (`null`,
   `false`, `undefined`) are skipped, so a conditional row never leaves a double or trailing separator.

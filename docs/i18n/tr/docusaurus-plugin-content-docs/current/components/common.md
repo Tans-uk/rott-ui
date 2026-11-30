@@ -126,7 +126,7 @@ CommonItem satırlarını separator'larla ve isteğe bağlı bir title ile grupl
 - `inset`: grubu bir kart olarak çizer (beyaz arka plan, radius 12, 1pt `grey-100` border). Varsayılan `false`.
 - Separator'lar yalnızca satırlar arasına çizilir; falsy children (`false`, `null`) atlanır, bu yüzden koşullu satırlar çalışır.
 - Grup içindeki satırlar varsayılan olarak transparent arka plana sahiptir; grup (ya da ekran) arkadan görünür. Satıra açıkça verilen `backgroundColor` baskın gelir. Grup dışında varsayılan `grey-200` kalır.
-- Grup, paylaşılan `CommonUiProps` değerlerini kabul eder. Margin prop'ları (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`) tüm grubu (title ve kart) taşır; diğer tüm paylaşılan prop'lar kartı stiller ve kart varsayılanlarını ezer.
+- Grup, paylaşılan `CommonUiProps` değerlerini kabul eder. Margin ve layout/boyut prop'ları (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`) tüm grubu (title ve kart) etkiler; diğer tüm paylaşılan prop'lar kartı stiller ve kart varsayılanlarını ezer.
 - Separator'lar `neutral-alpha-200` rengini kullanır.
 - Bir React fragment child'ı tek satır sayılır, bu yüzden içinde separator çizilmez; satırları doğrudan ya da bir array olarak verin.
 

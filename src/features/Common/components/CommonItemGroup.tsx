@@ -32,6 +32,21 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     marginRight,
     marginVertical,
     marginHorizontal,
+    flex,
+    flexGrow,
+    flexShrink,
+    width,
+    height,
+    maxWidth,
+    minWidth,
+    maxHeight,
+    minHeight,
+    position,
+    top,
+    bottom,
+    left,
+    right,
+    zIndex,
     ...cardProps
   } = props
   const wrapperProps = {
@@ -41,7 +56,28 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     marginRight,
     marginVertical,
     marginHorizontal,
+    flex,
+    flexGrow,
+    flexShrink,
+    width,
+    height,
+    maxWidth,
+    minWidth,
+    maxHeight,
+    minHeight,
+    position,
+    top,
+    bottom,
+    left,
+    right,
+    zIndex,
   }
+  const fillsWrapper =
+    flex !== undefined ||
+    flexGrow !== undefined ||
+    height !== undefined ||
+    maxHeight !== undefined ||
+    minHeight !== undefined
 
   return (
     <CommonItemGroupContext.Provider value>
@@ -68,6 +104,7 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
                 overflowHidden: true,
               }
             : null)}
+          {...(fillsWrapper ? {flex: 1} : null)}
           {...cardProps}>
           {rows.map((row, index) => (
             <Fragment key={isValidElement(row) ? row.key : String(row)}>
