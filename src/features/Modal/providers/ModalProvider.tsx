@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, useState, type FC, type PropsWithChildren} from 'react'
+import React, {useCallback, useMemo, useRef, useState, type FC, type PropsWithChildren} from 'react'
 
 import {modalRef} from '..'
 import {ModalComponent} from '../components'
@@ -9,12 +9,38 @@ import type {ModalProps} from '../models'
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const [modals, setModals] = useState<ModalProps[]>([])
 
+  // The stack as of the last render, and the highest id handed out against it since. Ids are
+  // issued when show is called, not inside the state update, so a caller can know its id
+  // synchronously and modals shown in the same tick still get distinct, rising ids: a modal is
+  // nested only under modals with smaller ids.
+  const renderedModals = useRef(modals)
+  renderedModals.current = modals
+  const lastIssued = useRef<{id: number; stack: ModalProps[]} | null>(null)
+
+  const noteIssuedId = useCallback((id: number) => {
+    const stack = renderedModals.current
+    const floor = lastIssued.current?.stack === stack ? lastIssued.current.id : 0
+    lastIssued.current = {id: Math.max(floor, id), stack}
+  }, [])
+
+  const reserveModalId = useCallback(() => {
+    const stack = renderedModals.current
+    const floor = lastIssued.current?.stack === stack ? lastIssued.current.id : 0
+    const id = Math.max(floor, ...stack.map((modal) => modal.id ?? 0)) + 1
+    lastIssued.current = {id, stack}
+
+    return id
+  }, [])
+
   const showModal = useCallback(
-    (modalToRender: ModalProps) =>
+    (modalToRender: ModalProps) => {
+      const id = modalToRender?.id ?? reserveModalId()
+      if (modalToRender?.id !== undefined) noteIssuedId(id)
+
       setModals((prevState) => {
-        const shouldUpdate = prevState.some((modal) => modal.id === modalToRender?.id)
+        const shouldUpdate = prevState.some((modal) => modal.id === id)
         if (shouldUpdate) {
-          let modalToUpdate = prevState.find((modal) => modal.id === modalToRender.id)
+          let modalToUpdate = prevState.find((modal) => modal.id === id)
 
           modalToUpdate!.header = modalToRender!.header
           modalToUpdate!.children = modalToRender!.children
@@ -22,10 +48,11 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
           return [...prevState]
         } else {
-          return [...prevState, {...modalToRender, id: modalToRender?.id ?? prevState?.length + 1}]
+          return [...prevState, {...modalToRender, id}]
         }
-      }),
-    [modals, setModals]
+      })
+    },
+    [reserveModalId, noteIssuedId]
   )
 
   const updateModal = useCallback(
@@ -47,16 +74,13 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
     [modals]
   )
 
-  const hideModal = useCallback(
-    (id?: number) => {
-      const modalsAfterDelete = id
-        ? modals?.filter((modal) => modal.id !== id)
-        : modals?.slice(0, modals.length - 1)
-
-      setModals(modalsAfterDelete)
-    },
-    [modals]
-  )
+  // Functional updates: a hide in the same tick as a show (or another hide) applies on top of it
+  // instead of overwriting it with the stack of the last render.
+  const hideModal = useCallback((id?: number) => {
+    setModals((prevState) =>
+      id ? prevState.filter((modal) => modal.id !== id) : prevState.slice(0, prevState.length - 1)
+    )
+  }, [])
 
   const hasModalById = useCallback(
     (id: number) => modals.some((modal) => modal.id === id),
@@ -65,10 +89,9 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
   const hideAllModal = useCallback(
     (predicate: (value: ModalProps, index: number, array: ModalProps[]) => unknown) => {
-      const modalsAfterDelete = modals?.filter(predicate)
-      setModals(modalsAfterDelete)
+      setModals((prevState) => prevState.filter(predicate))
     },
-    [modals]
+    []
   )
 
   const contextValues = useMemo(() => {
@@ -79,8 +102,9 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       hideModal,
       hasModalById,
       hideAllModal,
+      reserveModalId,
     }
-  }, [modals, showModal, updateModal, hideModal, hasModalById, hideAllModal])
+  }, [modals, showModal, updateModal, hideModal, hasModalById, hideAllModal, reserveModalId])
 
   return (
     <ModalContext.Provider value={contextValues}>

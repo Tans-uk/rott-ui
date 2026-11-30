@@ -9,4 +9,5 @@ export const ModalContext = createContext<ModalContextModel>({
   hideModal: (_id?: number) => {},
   hasModalById: (_id?: number) => true,
   hideAllModal: () => {},
+  reserveModalId: () => 0,
 })

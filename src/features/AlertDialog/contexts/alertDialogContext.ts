@@ -1,9 +1,11 @@
 import {createContext} from 'react'
 
-import type {AlertDialogContextModel} from '../models'
+import type {AlertDialogContextModel, AlertDialogModel} from '../models'
 
 export const AlertDialogContext = createContext<AlertDialogContextModel>({
-  show: () => {},
+  // Cast: the implementation signature cannot express the overloads.
+  show: ((alertDialog: AlertDialogModel) =>
+    Promise.resolve(Array.isArray(alertDialog?.buttons) ? undefined : false)) as any,
   hide: (_id?: number) => {},
   test: () => {},
 })
