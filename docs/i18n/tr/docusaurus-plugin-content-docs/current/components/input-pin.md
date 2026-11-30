@@ -1,11 +1,11 @@
 ---
 title: PIN Input
-description: PIN/OTP input component'i
+description: PIN input component'i
 ---
 
 # PIN Input
 
-Güvenli girişli PIN veya OTP (Tek Kullanımlık Şifre) input'u.
+Güvenli girişli PIN input'u. Tek kullanımlık doğrulama kodları için [OTP Input](/docs/components/input-otp) sayfasına bakın.
 
 ## Temel Kullanım {#basic-usage}
 
@@ -13,19 +13,17 @@ Güvenli girişli PIN veya OTP (Tek Kullanımlık Şifre) input'u.
 <Input name='pin' type='pinPassword' maxLength={6} placeholder='Enter PIN' />
 ```
 
-## OTP Örneği {#otp-example}
+## OTP kodları {#otp-codes}
 
-```tsx
-<Input name='otp' type='pinPassword' maxLength={6} label='Verification Code' placeholder='000000' />
-```
+SMS doğrulama kodları için her karakter başına bir hücre gösteren ve autofill destekleyen `type='otp'` kullanın. Bkz. [OTP Input](/docs/components/input-otp) sayfası.
 
 ## Özellikler {#features}
 
 - Güvenli metin girişi
 - Sayısal klavye
 - Sabit uzunluk
-- Tamamlanınca otomatik gönderme
 
 ## İlgili Sayfalar {#related}
 
+- **[OTP Input](/docs/components/input-otp)**
 - **[Password Input](/docs/components/input-password)**

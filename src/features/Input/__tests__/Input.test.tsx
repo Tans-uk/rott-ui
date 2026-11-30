@@ -1,6 +1,9 @@
 import React from 'react'
 
+import {AccessibilityInfo, StyleSheet, Text} from 'react-native'
+
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {IconKeys} from '../../Icon'
 import {Input} from '../components'
@@ -225,5 +228,108 @@ describe('Input -> outer spacing does not leak into TextInput', () => {
     const {StyleSheet} = require('react-native')
     const flat = StyleSheet.flatten(input.props.style) ?? {}
     expect(flat.marginBottom).toBeUndefined()
+  })
+})
+
+describe('Input -> type otp', () => {
+  const separatorTestId = 'input-separator-test-id'
+  const HIDDEN = {includeHiddenElements: true}
+
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+  })
+  afterEach(() => jest.restoreAllMocks())
+
+  it('renders 6 cells and no separator by default', async () => {
+    const {queryByTestId} = await render(<Input name='otp' type='otp' />)
+
+    expect(queryByTestId('otp-input-cell-5', HIDDEN)).toBeTruthy()
+    expect(queryByTestId('otp-input-cell-6', HIDDEN)).toBeNull()
+    expect(queryByTestId(separatorTestId)).toBeNull()
+  })
+
+  it('renders the separator only when renderSeparator is true', async () => {
+    const {queryByTestId} = await render(<Input name='otp' type='otp' renderSeparator />)
+
+    expect(queryByTestId(separatorTestId)).toBeTruthy()
+  })
+
+  it('shows errorMessage at once, without touched or onBlur', async () => {
+    const {getByText} = await render(<Input name='otp' type='otp' errorMessage='Wrong code' />)
+
+    expect(getByText('Wrong code')).toBeTruthy()
+  })
+
+  it('shows the label row', async () => {
+    const {getByTestId} = await render(<Input name='otp' type='otp' label='Verification code' />)
+
+    expect(getByTestId('input-label-row-test-id')).toBeTruthy()
+  })
+
+  it('has no horizontal padding on the label row, unlike default', async () => {
+    const otp = await render(<Input name='otp' type='otp' label='Code' />)
+    const otpRow = StyleSheet.flatten(otp.getByTestId('input-label-row-test-id').props.style) ?? {}
+    expect(otpRow.paddingHorizontal ?? 0).toBe(0)
+
+    const other = await render(<Input name='x' type='default' label='Code' />)
+    const row = StyleSheet.flatten(other.getByTestId('input-label-row-test-id').props.style) ?? {}
+    expect(row.paddingHorizontal).toBeGreaterThan(0)
+  })
+
+  it('passes the dark theme down to the cells', async () => {
+    const {getByTestId} = await render(<Input name='otp' type='otp' theme='dark' />)
+
+    const flat = StyleSheet.flatten(getByTestId('otp-input-cell-0', HIDDEN).props.style)
+    expect(flat.backgroundColor).toBe(themeConfig.colors['grey-800'])
+  })
+
+  it('does not wrap the cells in the padded, filled field container', async () => {
+    const {getByTestId} = await render(<Input name='otp' type='otp' theme='dark' />)
+
+    let node = getByTestId('otp-input-row-test-id', HIDDEN).parent
+    while (node) {
+      const flat = StyleSheet.flatten(node.props?.style) ?? {}
+      expect(flat.paddingHorizontal).not.toBe(16)
+      expect(flat.backgroundColor).not.toBe(themeConfig.colors['grey-800'])
+      node = node.parent
+    }
+  })
+
+  it('keeps the otp placeholder colour unless one is passed', async () => {
+    const plain = await render(<Input name='otp' type='otp' placeholder='-' />)
+    const custom = await render(
+      <Input name='otp' type='otp' placeholder='-' placeholderTextColor='#ff0000' />
+    )
+    const colorOf = (screen: typeof plain) =>
+      StyleSheet.flatten(
+        screen.getByTestId('otp-input-cell-0', HIDDEN).findByType(Text).props.style
+      ).color
+
+    expect(colorOf(plain)).toBe(themeConfig.colors['grey-500'])
+    expect(colorOf(custom)).toBe('#ff0000')
+  })
+
+  it('dims a disabled otp input exactly once', async () => {
+    const {getByTestId} = await render(<Input name='otp' type='otp' disabled />)
+
+    const dimmed: number[] = []
+    let node: any = getByTestId('otp-input-cell-0', HIDDEN)
+    while (node) {
+      // Only host views count; composite wrappers repeat their host's style.
+      const opacity =
+        typeof node.type === 'string' ? StyleSheet.flatten(node.props?.style)?.opacity : undefined
+      if (opacity !== undefined && opacity !== 1) dimmed.push(opacity)
+      node = node.parent
+    }
+
+    expect(dimmed).toEqual([0.3])
+  })
+
+  it('keeps the touched rule for pinPassword: errorMessage alone is not shown', async () => {
+    const {queryByText} = await render(
+      <Input name='pin' type='pinPassword' errorMessage='Wrong pin' />
+    )
+
+    expect(queryByText('Wrong pin')).toBeNull()
   })
 })

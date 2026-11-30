@@ -1,11 +1,11 @@
 ---
 title: PIN Input
-description: PIN/OTP input component
+description: PIN input component
 ---
 
 # PIN Input
 
-PIN or OTP (One-Time Password) input with secure entry.
+PIN input with secure entry. For one-time verification codes, use the [OTP Input](/docs/components/input-otp).
 
 ## Basic Usage
 
@@ -13,19 +13,17 @@ PIN or OTP (One-Time Password) input with secure entry.
 <Input name='pin' type='pinPassword' maxLength={6} placeholder='Enter PIN' />
 ```
 
-## OTP Example
+## OTP codes
 
-```tsx
-<Input name='otp' type='pinPassword' maxLength={6} label='Verification Code' placeholder='000000' />
-```
+For SMS verification codes use `type='otp'`, which shows one cell per character and supports autofill. See the [OTP Input](/docs/components/input-otp) page.
 
 ## Features
 
 - Secure text entry
 - Numeric keyboard
 - Fixed length
-- Auto-submit on complete
 
 ## Related
 
+- **[OTP Input](/docs/components/input-otp)**
 - **[Password Input](/docs/components/input-password)**

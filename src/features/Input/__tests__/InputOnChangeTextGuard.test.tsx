@@ -41,6 +41,15 @@ describe('Input -> does not crash without onChangeText (regression)', () => {
     }
   )
 
+  it('typing into an otp input without onChangeText does not throw', async () => {
+    // The otp field keeps no placeholder of its own (the cells draw it), so find it by testID.
+    const inputProps = {name: 'otp-guard', type: 'otp'} as unknown as InputProps
+
+    const {getByTestId} = await render(<Input {...inputProps} />)
+
+    expect(() => fireEvent.changeText(getByTestId('otp-input-test-id'), '12345')).not.toThrow()
+  })
+
   it('mounting and typing into an amount input without onChangeText does not crash', async () => {
     const inputProps = {name: 'amount-guard', type: 'amount'} as unknown as InputProps
 

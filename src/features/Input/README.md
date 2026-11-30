@@ -30,6 +30,7 @@
 | `creditCard`  |
 | `phone`       |
 | `pinPassword` |
+| `otp`         |
 | `plateNumber` |
 | `amount`      |
 | `checkbox`    |
