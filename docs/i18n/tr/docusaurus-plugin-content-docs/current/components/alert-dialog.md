@@ -93,6 +93,123 @@ AlertDialog.show({
 });
 ```
 
+## Sonucu Bekleme {#waiting-for-the-result}
+
+`AlertDialog.show()` bir Promise döndürür; dialog kapandığında yalnızca bir kez resolve olur.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Delete item',
+  text: 'This cannot be undone.',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
+  },
+});
+
+if (ok) {
+  await deleteItem();
+}
+```
+
+**Object form** (`buttons` verilmez ya da `{ cancelButton, confirmButton }` verilir) boolean ile resolve olur:
+
+- Confirm butonuna basılırsa `true`.
+- Diğer tüm kapanmalarda `false`: cancel butonu, Android back, dışarı dokunma, aşağı swipe, `AlertDialog.hide()`, `autoClose` ya da aynı `id` ile açılan başka bir dialog'un yerini alması.
+
+**Array form** (`buttons` bir array) basılan butonun, array'e verdiğin haliyle index'i ile resolve olur (`null` girdiler sayılır); başka bir şekilde kapanırsa `undefined`.
+
+```tsx
+const index = await AlertDialog.show({
+  title: 'Save changes?',
+  buttons: [
+    { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    null,
+    { text: 'COMMON.CONTINUE', variant: 'primary' },
+  ],
+});
+// cancel için 0, continue için 2, dialog başka şekilde kapandıysa undefined
+```
+
+Object form'daki confirm butonu `closeOnPress: true` değilse dialog'u açık bırakır; böylece iş sürerken dialog açık kalır ve `AlertDialog.hide()` çağrısını kendin yaparsın. Cancel butonu ve array butonları dialog'u her zaman kapatır.
+
+AlertDialog provider mount edilmemişse `show()` hemen kapalı değerle resolve olur (`false`, array form için `undefined`).
+
+## Dismissible {#dismissible}
+
+Varsayılan olarak dialog yalnızca butonları, `autoClose` ya da `AlertDialog.hide()` ile kapanır. `dismissible: true` verirsen dışarı dokunma ve Android back butonu da dialog'u kapatır; Promise bu durumda kapalı değerle resolve olur.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Heads up',
+  text: 'You can tap outside to dismiss this.',
+  dismissible: true,
+  buttons: { confirmButton: { text: 'COMMON.OK', closeOnPress: true } },
+});
+```
+
+## Buton Düzeni {#button-layout}
+
+`buttonLayout` object form'u etkiler. `'horizontal'` (varsayılan) butonları yan yana koyar. `'vertical'` butonları tam genişlikte üst üste dizer; confirm üstte, cancel altta. Array butonlarında yok sayılır.
+
+```tsx
+AlertDialog.show({
+  title: 'Sign out',
+  text: 'Do you want to sign out of this device?',
+  buttonLayout: 'vertical',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    confirmButton: { text: 'COMMON.OK', variant: 'primary', closeOnPress: true },
+  },
+});
+```
+
+## İçerik {#content}
+
+`content` metin ile butonlar arasına herhangi bir React node render eder. Etkileşimli kalır ve kart soft keyboard'un üstüne çıkar; bu yüzden input için uygundur.
+
+```tsx
+const [reason, setReason] = useState('');
+
+const ok = await AlertDialog.show({
+  title: 'Cancel order',
+  content: <Input value={reason} onChangeText={setReason} />,
+  buttons: {
+    cancelButton: { text: 'COMMON.BACK' },
+    confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
+  },
+});
+```
+
+:::note
+`content`, `show()` çağrıldığı anda yakalanır. İhtiyacın olan değeri ref ya da dialog dışındaki state'te tut; verdiğin element sonraki state değişikliklerinle yeniden render edilmez.
+:::
+
+## Sheet {#sheet}
+
+`presentation: 'sheet'` kartı alt kenara sabitler: tam genişlik, üst köşeler yuvarlak, yükseklik içeriğe göre ve aşağıdan yukarı kayarak açılır (reduce motion açıksa kayma yok). `content` gibi sheet de keyboard'un üstüne çıkar.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Share report',
+  text: 'Send the report to your team?',
+  presentation: 'sheet',
+  dismissible: true,
+  buttonLayout: 'vertical',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL' },
+    confirmButton: { text: 'COMMON.CONTINUE', variant: 'primary', closeOnPress: true },
+  },
+});
+```
+
+Drag handle ve aşağı swipe hareketi yalnızca `dismissible` `true` iken görünür. Aksi halde sheet sadece butonlarıyla kapanır.
+
+## Sınırlamalar {#limitations}
+
+- Aynı anda açılan dialog'lar üst üste biner; queue yoktur.
+- Açık bir dialog ile aynı `id` ile `show()` çağırmak içeriğini değiştirir, ama dialog ilk çağrının `presentation` ve `dismissible` davranışını korur. İlk Promise kapalı değerle resolve olur.
+
 ## Props {#props}
 
 | Prop | Tip | Açıklama |
@@ -102,6 +219,14 @@ AlertDialog.show({
 | `icon` | `IconProps` | Gösterilecek ikon |
 | `buttons` | `AlertDialogButtonProps[]` | Aksiyon butonları |
 | `emptyState` | `EmptyStateProps` | Özel empty state |
+| `id` | `number` | `hide(id)` ve yer değiştirme için dialog kimliği |
+| `buttons` (object) | `{ cancelButton?, confirmButton? }` | Array form alternatifi; boolean sonuç verir |
+| `closeOnPress` | `boolean` | Buton üzerinde: confirm basıldıktan sonra dialog kapanır (varsayılan `false`) |
+| `dismissible` | `boolean` | Dışarı dokunma ve Android back dialog'u kapatır (varsayılan `false`) |
+| `buttonLayout` | `'horizontal' \| 'vertical'` | Object form buton düzeni (varsayılan `'horizontal'`) |
+| `presentation` | `'dialog' \| 'sheet'` | Ortada kart ya da alttan sheet (varsayılan `'dialog'`) |
+| `content` | `ReactNode` | Metin ile butonlar arasındaki özel içerik |
+| `autoClose` | `number` | Dialog'u bu kadar milisaniye sonra kapatır |
 
 ## Örnekler {#examples}
 

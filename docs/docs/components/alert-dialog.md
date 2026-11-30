@@ -93,6 +93,123 @@ AlertDialog.show({
 });
 ```
 
+## Waiting for the result {#waiting-for-the-result}
+
+`AlertDialog.show()` returns a Promise that resolves once, when the dialog closes.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Delete item',
+  text: 'This cannot be undone.',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
+  },
+});
+
+if (ok) {
+  await deleteItem();
+}
+```
+
+**Object form** (`buttons` omitted, or `{ cancelButton, confirmButton }`) resolves with a boolean:
+
+- `true` when the confirm button is pressed.
+- `false` on any other close: cancel button, Android back, outside tap, swipe down, `AlertDialog.hide()`, `autoClose`, or replacement by another dialog with the same `id`.
+
+**Array form** (`buttons` is an array) resolves with the index of the pressed button in the array exactly as you passed it (`null` entries are counted), or `undefined` on any other close.
+
+```tsx
+const index = await AlertDialog.show({
+  title: 'Save changes?',
+  buttons: [
+    { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    null,
+    { text: 'COMMON.CONTINUE', variant: 'primary' },
+  ],
+});
+// index is 0 for cancel, 2 for continue, undefined if the dialog was closed otherwise
+```
+
+The confirm button of the object form leaves the dialog open unless it has `closeOnPress: true`, so you can keep it open while work is in progress and call `AlertDialog.hide()` yourself. The cancel button and array buttons always close the dialog.
+
+If no AlertDialog provider is mounted, `show()` resolves immediately with the closed value (`false`, or `undefined` for the array form).
+
+## Dismissible {#dismissible}
+
+By default a dialog closes only through its buttons, `autoClose` or `AlertDialog.hide()`. Set `dismissible: true` to also close it with an outside tap or the Android back button; the Promise then resolves with the closed value.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Heads up',
+  text: 'You can tap outside to dismiss this.',
+  dismissible: true,
+  buttons: { confirmButton: { text: 'COMMON.OK', closeOnPress: true } },
+});
+```
+
+## Button layout {#button-layout}
+
+`buttonLayout` controls the object form. `'horizontal'` (default) places the buttons side by side. `'vertical'` stacks them full width, confirm on top and cancel below. It is ignored for array buttons.
+
+```tsx
+AlertDialog.show({
+  title: 'Sign out',
+  text: 'Do you want to sign out of this device?',
+  buttonLayout: 'vertical',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL', variant: 'secondary-outline' },
+    confirmButton: { text: 'COMMON.OK', variant: 'primary', closeOnPress: true },
+  },
+});
+```
+
+## Content {#content}
+
+`content` renders any React node between the text and the buttons. It stays interactive, and the card moves above the soft keyboard, so an input is a good fit.
+
+```tsx
+const [reason, setReason] = useState('');
+
+const ok = await AlertDialog.show({
+  title: 'Cancel order',
+  content: <Input value={reason} onChangeText={setReason} />,
+  buttons: {
+    cancelButton: { text: 'COMMON.BACK' },
+    confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
+  },
+});
+```
+
+:::note
+`content` is captured when `show()` is called. Keep the value you need in a ref or in state outside the dialog, because the element you passed is not re-rendered with your component's later state.
+:::
+
+## Sheet {#sheet}
+
+`presentation: 'sheet'` anchors the card to the bottom edge: full width, rounded top corners, height from its content, and it slides up (no slide when the device uses reduce motion). Like `content`, a sheet moves above the keyboard.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Share report',
+  text: 'Send the report to your team?',
+  presentation: 'sheet',
+  dismissible: true,
+  buttonLayout: 'vertical',
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL' },
+    confirmButton: { text: 'COMMON.CONTINUE', variant: 'primary', closeOnPress: true },
+  },
+});
+```
+
+The drag handle and the swipe-down gesture appear only when `dismissible` is `true`. Without it the sheet closes through its buttons only.
+
+## Limitations {#limitations}
+
+- Dialogs opened at the same time stack on top of each other; there is no queue.
+- Calling `show()` with the same `id` as an open dialog replaces its content, but the dialog keeps the `presentation` and `dismissible` behavior of the first call. The first Promise resolves with the closed value.
+
 ## Props
 
 | Prop | Type | Description |
@@ -102,6 +219,14 @@ AlertDialog.show({
 | `icon` | `IconProps` | Icon to display |
 | `buttons` | `AlertDialogButtonProps[]` | Action buttons |
 | `emptyState` | `EmptyStateProps` | Custom empty state |
+| `id` | `number` | Identifies the dialog for `hide(id)` and replacement |
+| `buttons` (object) | `{ cancelButton?, confirmButton? }` | Alternative to the array form; enables the boolean result |
+| `closeOnPress` | `boolean` | On a button: closes the dialog after the confirm button is pressed (default `false`) |
+| `dismissible` | `boolean` | Outside tap and Android back close the dialog (default `false`) |
+| `buttonLayout` | `'horizontal' \| 'vertical'` | Object-form button layout (default `'horizontal'`) |
+| `presentation` | `'dialog' \| 'sheet'` | Centered card or bottom sheet (default `'dialog'`) |
+| `content` | `ReactNode` | Custom content between the text and the buttons |
+| `autoClose` | `number` | Closes the dialog after this many milliseconds |
 
 ## Examples
 
