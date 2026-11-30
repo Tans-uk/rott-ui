@@ -112,6 +112,19 @@ describe('OtpInput', () => {
       expect(onComplete).toHaveBeenLastCalledWith('123457')
     })
 
+    it('fires once for two changes before a re-render', async () => {
+      const onComplete = jest.fn()
+      const screen = await render(<OtpInput name='otp' onComplete={onComplete} />)
+      const field = screen.getByTestId(FIELD)
+      await act(async () => {
+        fireEvent.changeText(field, '123456')
+        fireEvent.changeText(field, '123457')
+      })
+
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete).toHaveBeenCalledWith('123456')
+    })
+
     it('fires after a controlled reset', async () => {
       const onComplete = jest.fn()
       const screen = await render(<OtpInput name='otp' value='123456' onComplete={onComplete} />)
@@ -137,6 +150,17 @@ describe('OtpInput', () => {
 
       expect(blurSpy).toHaveBeenCalledTimes(1)
     })
+  })
+
+  it('keeps the caret at the end after typing and on focus', async () => {
+    const screen = await render(<OtpInput name='otp' />)
+    const field = screen.getByTestId(FIELD)
+    expect(field.props.selection).toEqual({start: 0, end: 0})
+    fireEvent(field, 'focus')
+    expect(screen.getByTestId(FIELD).props.selection).toEqual({start: 0, end: 0})
+    fireEvent.changeText(field, '123')
+
+    expect(screen.getByTestId(FIELD).props.selection).toEqual({start: 3, end: 3})
   })
 
   it('masks the characters with secureTextEntry', async () => {

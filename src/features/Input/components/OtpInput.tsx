@@ -103,6 +103,12 @@ export const OtpInput: FC<OtpInputProps> = ({
   // null until the system setting is read, so the cursor never animates against reduce motion.
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null)
   const inputRef = useRef<TextInput>(null)
+  // The value the last change left behind. Two changes can arrive before a re-render, so the
+  // render closure's value is not enough to tell whether the code was already complete.
+  const lastValue = useRef(currentValue)
+  useEffect(() => {
+    lastValue.current = currentValue
+  }, [currentValue])
 
   const isEditable = !disabled && editable !== false
   const showError = hasError || (errorMessage !== undefined && errorMessage !== '')
@@ -136,7 +142,8 @@ export const OtpInput: FC<OtpInputProps> = ({
 
   const handleChangeText = (text: string) => {
     const next = sanitizeOtp(text, length, characters)
-    const previous = currentValue
+    const previous = lastValue.current
+    lastValue.current = next
     if (!isControlled) setInnerValue(next)
     onChangeText?.(next)
     if (previous.length < length && next.length === length) {
@@ -228,6 +235,8 @@ export const OtpInput: FC<OtpInputProps> = ({
         autoCapitalize={characters === 'numeric' ? fieldProps.autoCapitalize : 'characters'}
         autoCorrect={characters === 'numeric' ? fieldProps.autoCorrect : false}
         caretHidden
+        // Taps and edits always act on the end of the code.
+        selection={{start: currentValue.length, end: currentValue.length}}
         placeholder={undefined}
         secureTextEntry={false}
         accessibilityLabel={labelText || 'Verification code'}

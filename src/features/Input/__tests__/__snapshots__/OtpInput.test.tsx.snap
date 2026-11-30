@@ -275,6 +275,12 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
         onChangeText={[Function]}
         onFocus={[Function]}
         secureTextEntry={false}
+        selection={
+          {
+            "end": 0,
+            "start": 0,
+          }
+        }
         selectionColor="transparent"
         style={
           {
