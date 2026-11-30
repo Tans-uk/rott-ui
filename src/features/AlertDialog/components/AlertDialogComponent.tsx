@@ -95,6 +95,13 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   const visibleButtonCount = hasMoreThanTwoButtons ? buttons.filter(Boolean).length : 0
   const isSheet = presentation === 'sheet'
   const isVertical = buttonLayout === 'vertical' && !hasMoreThanTwoButtons
+  // Content goes into a View, where a bare string or number crashes on device (and `0 && …` would
+  // render the 0). Only elements (or lists of them) render; text must come wrapped, e.g. in a Label.
+  const hasContent =
+    content != null &&
+    typeof content !== 'boolean' &&
+    typeof content !== 'string' &&
+    typeof content !== 'number'
   const {bottom: bottomInset} = useSafeArea()
 
   // Sheet entrance: starts below the screen and slides up. Swipe-to-close drives the same value.
@@ -232,7 +239,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         </Item>
       </Item>
 
-      {content && (
+      {hasContent && (
         <Item
           testID='alert-dialog-content-test-id'
           size='full'
@@ -372,7 +379,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     <KeyboardLift factor={1} slide={slideY}>
       {card}
     </KeyboardLift>
-  ) : content ? (
+  ) : hasContent ? (
     <KeyboardLift factor={0.5}>{card}</KeyboardLift>
   ) : (
     card

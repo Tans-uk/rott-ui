@@ -169,6 +169,27 @@ describe('AlertDialog content', () => {
     expect(screen.getByTestId(DIALOG)).toBeTruthy()
     expect(settled).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ['0', 0],
+    ['an empty string', ''],
+    ['a bare string', 'loose text'],
+    ['false', false],
+    ['null', null],
+  ])('renders nothing for %s', async (_label, content) => {
+    const screen = await render(<></>)
+    show({text: 'x', buttons: objectButtons()})
+    await flush()
+    const without = JSON.stringify(screen.toJSON())
+    act(() => AlertDialog.hide())
+    await flush()
+
+    show({text: 'x', buttons: objectButtons(), content})
+    await flush()
+
+    expect(screen.queryByTestId(CONTENT)).toBeNull()
+    expect(JSON.stringify(screen.toJSON())).toBe(without)
+  })
 })
 
 describe('AlertDialog sheet', () => {

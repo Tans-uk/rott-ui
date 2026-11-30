@@ -48,6 +48,7 @@ export interface AlertDialogModel {
   /**
    * Custom content rendered between the text and the buttons, for example an input.
    * It stays interactive and the card rises above the keyboard.
+   * Pass an element: a bare string or number is not rendered (wrap text in a `Label`).
    */
   content?: ReactNode
 }
