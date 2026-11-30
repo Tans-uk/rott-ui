@@ -95,7 +95,7 @@ AlertDialog.show({
 
 ## Waiting for the result {#waiting-for-the-result}
 
-`AlertDialog.show()` returns a Promise that resolves once, when the dialog closes.
+`AlertDialog.show()` returns a Promise that resolves once: when a button is pressed or, failing that, when the dialog closes. In the object form the confirm press resolves `true` even if the dialog stays open.
 
 ```tsx
 const ok = await AlertDialog.show({
@@ -131,7 +131,7 @@ const index = await AlertDialog.show({
 // index is 0 for cancel, 2 for continue, undefined if the dialog was closed otherwise
 ```
 
-Array buttons render as full-width rows separated by dividers. A button without a `variant` uses `danger`, the same default as the object form's buttons.
+Array buttons render as full-width rows separated by dividers. A button without a `variant` uses `danger`. The object form defaults to `danger` as well, except in the vertical layout, where the confirm button defaults to `primary`.
 
 The confirm button of the object form leaves the dialog open unless it has `closeOnPress: true`, so you can keep it open while work is in progress and call `AlertDialog.hide()` yourself. The cancel button and array buttons always close the dialog.
 
@@ -219,11 +219,10 @@ The drag handle and the swipe-down gesture appear only when `dismissible` is `tr
 | `title` | `string` | Dialog title |
 | `text` | `string` | Dialog message |
 | `icon` | `IconProps` | Icon to display |
-| `buttons` | `AlertDialogButtonProps[]` | Action buttons |
+| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` | Action buttons: an array (result is the pressed index) or the object form (result is a boolean) |
 | `emptyState` | `EmptyStateProps` | Custom empty state |
 | `id` | `number` | Identifies the dialog for `hide(id)` and replacement |
-| `buttons` (object) | `{ cancelButton?, confirmButton? }` | Alternative to the array form; enables the boolean result |
-| `closeOnPress` | `boolean` | On a button: closes the dialog after the confirm button is pressed (default `false`) |
+| `closeOnPress` | `boolean` | Confirm button of the object form only: closes the dialog after it is pressed (default `false`) |
 | `dismissible` | `boolean` | Outside tap and Android back close the dialog (default `false`) |
 | `buttonLayout` | `'horizontal' \| 'vertical'` | Object-form button layout (default `'horizontal'`) |
 | `presentation` | `'dialog' \| 'sheet'` | Centered card or bottom sheet (default `'dialog'`) |

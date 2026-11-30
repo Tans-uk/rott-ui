@@ -95,7 +95,7 @@ AlertDialog.show({
 
 ## Sonucu Bekleme {#waiting-for-the-result}
 
-`AlertDialog.show()` bir Promise döndürür; dialog kapandığında yalnızca bir kez resolve olur.
+`AlertDialog.show()` bir Promise döndürür; yalnızca bir kez resolve olur: bir butona basıldığında, basılmazsa dialog kapandığında. Object form'da confirm basışı, dialog açık kalsa bile `true` ile resolve eder.
 
 ```tsx
 const ok = await AlertDialog.show({
@@ -131,7 +131,7 @@ const index = await AlertDialog.show({
 // cancel için 0, continue için 2, dialog başka şekilde kapandıysa undefined
 ```
 
-Array butonları tam genişlikte, aralarında ayırıcı olan satırlar olarak render edilir. `variant` verilmeyen buton `danger` kullanır; object form butonlarıyla aynı varsayılan.
+Array butonları tam genişlikte, aralarında ayırıcı olan satırlar olarak render edilir. `variant` verilmeyen buton `danger` kullanır. Object form da `danger` kullanır; yalnızca vertical layout'ta confirm butonunun varsayılanı `primary`'dir.
 
 Object form'daki confirm butonu `closeOnPress: true` değilse dialog'u açık bırakır; böylece iş sürerken dialog açık kalır ve `AlertDialog.hide()` çağrısını kendin yaparsın. Cancel butonu ve array butonları dialog'u her zaman kapatır.
 
@@ -219,11 +219,10 @@ Drag handle ve aşağı swipe hareketi yalnızca `dismissible` `true` iken gör�
 | `title` | `string` | Dialog başlığı |
 | `text` | `string` | Dialog mesajı |
 | `icon` | `IconProps` | Gösterilecek ikon |
-| `buttons` | `AlertDialogButtonProps[]` | Aksiyon butonları |
+| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` | Aksiyon butonları: array (sonuç basılan index) ya da object form (sonuç boolean) |
 | `emptyState` | `EmptyStateProps` | Özel empty state |
 | `id` | `number` | `hide(id)` ve yer değiştirme için dialog kimliği |
-| `buttons` (object) | `{ cancelButton?, confirmButton? }` | Array form alternatifi; boolean sonuç verir |
-| `closeOnPress` | `boolean` | Buton üzerinde: confirm basıldıktan sonra dialog kapanır (varsayılan `false`) |
+| `closeOnPress` | `boolean` | Yalnızca object form'un confirm butonu: basıldıktan sonra dialog kapanır (varsayılan `false`) |
 | `dismissible` | `boolean` | Dışarı dokunma ve Android back dialog'u kapatır (varsayılan `false`) |
 | `buttonLayout` | `'horizontal' \| 'vertical'` | Object form buton düzeni (varsayılan `'horizontal'`) |
 | `presentation` | `'dialog' \| 'sheet'` | Ortada kart ya da alttan sheet (varsayılan `'dialog'`) |
