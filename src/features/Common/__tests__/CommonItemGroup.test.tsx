@@ -138,6 +138,25 @@ describe('Common -> CommonItemGroup', () => {
     expect(card.width).toBeUndefined()
   })
 
+  it('sends absolute to the wrapper and not to the card', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup absolute top={0} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('common-item-group-wrapper-test-id')).position).toBe('absolute')
+    expect(flat(getByTestId('g')).position).toBeUndefined()
+  })
+
+  it('does not fill the wrapper for flex={0}', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup flex={0} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g')).flex).toBeUndefined()
+  })
+
   it('makes the card fill the wrapper when the wrapper has flex', async () => {
     const {getByTestId} = await render(
       <CommonItemGroup flex={1} testID='g'>

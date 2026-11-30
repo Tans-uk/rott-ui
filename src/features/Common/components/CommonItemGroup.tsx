@@ -47,6 +47,8 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     left,
     right,
     zIndex,
+    absolute,
+    relative,
     ...cardProps
   } = props
   const wrapperProps = {
@@ -71,13 +73,13 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     left,
     right,
     zIndex,
+    absolute,
+    relative,
+    heightNormalizeBased: cardProps.heightNormalizeBased,
   }
+  const hasSize = (value: unknown) => !!value && value !== '0'
   const fillsWrapper =
-    flex !== undefined ||
-    flexGrow !== undefined ||
-    height !== undefined ||
-    maxHeight !== undefined ||
-    minHeight !== undefined
+    !!flex || !!flexGrow || hasSize(height) || hasSize(maxHeight) || hasSize(minHeight)
 
   return (
     <CommonItemGroupContext.Provider value>
