@@ -171,20 +171,35 @@ AlertDialog.show({
 `content` metin ile butonlar arasına herhangi bir React node render eder. Etkileşimli kalır ve kart soft keyboard'un üstüne çıkar; bu yüzden input için uygundur.
 
 ```tsx
-const [reason, setReason] = useState('');
+const reasonRef = useRef('');
+
+reasonRef.current = '';
 
 const ok = await AlertDialog.show({
   title: 'Cancel order',
-  content: <Input value={reason} onChangeText={setReason} />,
+  content: (
+    <Input
+      name='reason'
+      type='default'
+      placeholder='Reason'
+      onChangeText={(text) => {
+        reasonRef.current = text;
+      }}
+    />
+  ),
   buttons: {
     cancelButton: { text: 'COMMON.BACK' },
     confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
   },
 });
+
+if (ok) {
+  await cancelOrder(reasonRef.current);
+}
 ```
 
 :::note
-`content`, `show()` içine verdiğin element'tir. Component'inin state'i sonradan değişince yeniden oluşturulmaz; bu yüzden kendi state'ini tutan bir input ya da bir ref kullan.
+`content`, `show()` çağrıldığı anda alınır: component'inin state'i sonradan değişince yeniden render edilmez. Controlled bir input (`value={state}`) donmuş kalır ve `await` sonrasında okuduğun state kullanıcının gördüğü değer olmaz; bu yüzden input'u uncontrolled bırak ve metnini yukarıdaki gibi bir ref'e yaz. Bir element ver: tek başına string ya da number render edilmez (metni bir `Label` içine sar).
 :::
 
 ## Sheet {#sheet}
@@ -210,7 +225,7 @@ Drag handle ve aşağı swipe hareketi yalnızca `dismissible` `true` iken gör�
 ## Sınırlamalar {#limitations}
 
 - Aynı anda açılan dialog'lar üst üste biner; queue yoktur.
-- Açık bir dialog ile aynı `id` ile `show()` çağırmak içeriğini değiştirir, ama dialog ilk çağrının `presentation` ve `dismissible` davranışını korur. İlk Promise kapalı değerle resolve olur.
+- Açık bir dialog ile aynı `id` ile `show()` çağırmak onun yerini alır ve ilk Promise'i kapalı değeriyle resolve eder. Aynı `id` ile yapılan çağrılar arasında `presentation` ya da `dismissible` değiştirmek desteklenmez.
 
 ## Props {#props}
 

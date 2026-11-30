@@ -171,20 +171,35 @@ AlertDialog.show({
 `content` renders any React node between the text and the buttons. It stays interactive, and the card moves above the soft keyboard, so an input is a good fit.
 
 ```tsx
-const [reason, setReason] = useState('');
+const reasonRef = useRef('');
+
+reasonRef.current = '';
 
 const ok = await AlertDialog.show({
   title: 'Cancel order',
-  content: <Input value={reason} onChangeText={setReason} />,
+  content: (
+    <Input
+      name='reason'
+      type='default'
+      placeholder='Reason'
+      onChangeText={(text) => {
+        reasonRef.current = text;
+      }}
+    />
+  ),
   buttons: {
     cancelButton: { text: 'COMMON.BACK' },
     confirmButton: { text: 'COMMON.OK', variant: 'danger', closeOnPress: true },
   },
 });
+
+if (ok) {
+  await cancelOrder(reasonRef.current);
+}
 ```
 
 :::note
-`content` is the element you pass to `show()`. It is not re-created when your component's state changes later, so use an input that holds its own state or a ref.
+`content` is captured when `show()` is called: it is not re-rendered when your component's state changes later. A controlled input (`value={state}`) would stay frozen and the state you read after `await` would not be what the user sees, so leave the input uncontrolled and write its text to a ref, as above. Pass an element: a bare string or number is not rendered (wrap text in a `Label`).
 :::
 
 ## Sheet {#sheet}
@@ -210,7 +225,7 @@ The drag handle and the swipe-down gesture appear only when `dismissible` is `tr
 ## Limitations {#limitations}
 
 - Dialogs opened at the same time stack on top of each other; there is no queue.
-- Calling `show()` with the same `id` as an open dialog replaces its content, but the dialog keeps the `presentation` and `dismissible` behavior of the first call. The first Promise resolves with the closed value.
+- Calling `show()` with the same `id` as an open dialog replaces it and resolves the first Promise with its closed value. Changing `presentation` or `dismissible` between calls with the same `id` is not supported.
 
 ## Props
 
