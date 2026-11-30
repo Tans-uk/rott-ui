@@ -1,6 +1,6 @@
 # Chip and ChipGroup — design (short)
 
-Status: draft 2026-12-01, awaiting maintainer approval · Target: 0.14.0 (minor, additive) · Source: consumer feature request #4
+Status: approved 2026-12-01 · Target: 0.14.0 (minor, additive) · Source: consumer feature request #4
 
 ## Intent
 
