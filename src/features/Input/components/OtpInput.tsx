@@ -163,6 +163,17 @@ export const OtpInput: FC<OtpInputProps> = ({
   }, [showFocus, reduceMotion])
   const cursorStyle = useAnimatedStyle(() => ({opacity: cursorOpacity.value}))
 
+  // A tap can move the native caret without changing the controlled selection prop, so React
+  // Native never re-applies it. Push any other selection back to the end of the code.
+  const handleSelectionChange = (event: {
+    nativeEvent: {selection: {start: number; end: number}}
+  }) => {
+    const {start, end} = event.nativeEvent.selection
+    const caretEnd = lastValue.current.length
+    if (start !== caretEnd || end !== caretEnd) inputRef.current?.setSelection(caretEnd, caretEnd)
+    fieldProps.onSelectionChange?.(event as any)
+  }
+
   const handleChangeText = (text: string) => {
     const next = sanitizeOtp(text, length, characters)
     const previous = lastValue.current
@@ -261,6 +272,7 @@ export const OtpInput: FC<OtpInputProps> = ({
         caretHidden
         // Taps and edits always act on the end of the code.
         selection={{start: currentValue.length, end: currentValue.length}}
+        onSelectionChange={handleSelectionChange}
         placeholder={undefined}
         secureTextEntry={!!secureTextEntry && screenReader}
         accessibilityLabel={labelText || translator('INPUT.OTP_LABEL')}

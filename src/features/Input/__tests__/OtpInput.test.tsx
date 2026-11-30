@@ -164,6 +164,23 @@ describe('OtpInput', () => {
     expect(screen.getByTestId(FIELD).props.selection).toEqual({start: 3, end: 3})
   })
 
+  it('pushes a moved caret back to the end of the code', async () => {
+    const screen = await render(<OtpInput name='otp' defaultValue='123' />)
+    const field = screen.getByTestId(FIELD)
+    const setSelection = jest.fn()
+    // The native ref is not available in jest, so a stand-in observes the correction.
+    const prototype = TextInput.prototype as any
+    prototype.setSelection = setSelection
+
+    fireEvent(field, 'selectionChange', {nativeEvent: {selection: {start: 0, end: 0}}})
+    expect(setSelection).toHaveBeenCalledWith(3, 3)
+
+    setSelection.mockClear()
+    fireEvent(field, 'selectionChange', {nativeEvent: {selection: {start: 3, end: 3}}})
+    expect(setSelection).not.toHaveBeenCalled()
+    delete prototype.setSelection
+  })
+
   it('masks the characters with secureTextEntry', async () => {
     const screen = await render(<OtpInput name='otp' secureTextEntry />)
     fireEvent.changeText(screen.getByTestId(FIELD), '12')

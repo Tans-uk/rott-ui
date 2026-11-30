@@ -274,6 +274,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
         onBlur={[Function]}
         onChangeText={[Function]}
         onFocus={[Function]}
+        onSelectionChange={[Function]}
         secureTextEntry={false}
         selection={
           {
