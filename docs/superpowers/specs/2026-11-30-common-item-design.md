@@ -46,7 +46,7 @@ This change gives `CommonItem` the right side and adds a `CommonItemGroup` for t
 
 - Right side order, left to right: right badges → `trailingText` → `rightIcon` | chevron | right selection indicator.
 - The chevron is the existing `rightIcon` slot with a default: with `showChevron` and no `rightIcon`, the slot renders
-  `chevron-right` (variant `grey-200`, 20pt). An explicit `rightIcon` wins. With a right-side selection indicator
+  `chevron-right` (variant `neutral-alpha-400`, 20pt). An explicit `rightIcon` wins. With a right-side selection indicator
   (`showSelected` + `selectedPosition='right'`) the chevron is not drawn.
 - `trailingText?: string | LabelProps`: `Label`, default variant `grey-900`, fontSize `md`, fontWeight 600,
   `numberOfLines={1}`, `flex={0}`, marginLeft 8. Title keeps `flex={1}` and truncates first.
@@ -56,7 +56,10 @@ This change gives `CommonItem` the right side and adds a `CommonItemGroup` for t
   fontWeight 600, marginBottom 8, `accessibilityRole='header'`.
 - Inset card: background `white`, borderRadius 12, borderWidth 1, borderColor `grey-100`, `overflowHidden`. The shared
   props passed to the group override these.
-- Separators: `Separator`, height 1, full width, variant `grey-100`, between rows only. Falsy children (`null`,
+- Group wrapper: title and card sit in an outer `Item`; margin props (`marginTop`, `marginBottom`, `marginLeft`,
+  `marginRight`, `marginVertical`, `marginHorizontal`) go to the wrapper, every other prop stays on the card. The title
+  keeps `accessibilityLabel` = the original string. Empty `trailingText` (`''` or `{text: ''}`) renders nothing.
+- Separators: `Separator`, height 1, full width, variant `neutral-alpha-200`, between rows only. Falsy children (`null`,
   `false`, `undefined`) are skipped, so a conditional row never leaves a double or trailing separator.
 - `CommonItemContainer` is unchanged; its docs (which call it a container for multiple rows) are corrected.
 

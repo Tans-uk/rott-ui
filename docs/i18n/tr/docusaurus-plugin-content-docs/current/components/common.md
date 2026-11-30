@@ -32,7 +32,7 @@ import { CommonItem } from '@tansuk/rott-ui';
   title="Item Title"
   subTitle="Item subtitle"
   leftIcon="user"
-  rightIcon="chevron-right"
+  showChevron
   onPress={() => {}}
 />
 ```
@@ -83,6 +83,7 @@ Sağ taraf soldan sağa şu sırayla dizilir: sağdaki badge'ler, `trailingText`
 
 Sağ slota bir `chevron-right` çizmek için `showChevron` verin. Opt-in'dir ve varsayılan değeri `false`'tur.
 
+- Varsayılan chevron rengi `neutral-alpha-400`'tür.
 - Açıkça verilen bir `rightIcon` chevron'a baskın gelir.
 - `showSelected` açık ve `selectedPosition="right"` ise chevron gizlenir.
 
@@ -125,7 +126,9 @@ CommonItem satırlarını separator'larla ve isteğe bağlı bir title ile grupl
 - `inset`: grubu bir kart olarak çizer (beyaz arka plan, radius 12, 1pt `grey-100` border). Varsayılan `false`.
 - Separator'lar yalnızca satırlar arasına çizilir; falsy children (`false`, `null`) atlanır, bu yüzden koşullu satırlar çalışır.
 - Grup içindeki satırlar varsayılan olarak transparent arka plana sahiptir; grup (ya da ekran) arkadan görünür. Satıra açıkça verilen `backgroundColor` baskın gelir. Grup dışında varsayılan `grey-200` kalır.
-- Grup, paylaşılan `CommonUiProps` değerlerini kabul eder; bunlar kart varsayılanlarını ezer.
+- Grup, paylaşılan `CommonUiProps` değerlerini kabul eder. Margin prop'ları (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`) tüm grubu (title ve kart) taşır; diğer tüm paylaşılan prop'lar kartı stiller ve kart varsayılanlarını ezer.
+- Separator'lar `neutral-alpha-200` rengini kullanır.
+- Bir React fragment child'ı tek satır sayılır, bu yüzden içinde separator çizilmez; satırları doğrudan ya da bir array olarak verin.
 
 ### Düz Liste {#plain-list}
 
@@ -193,21 +196,21 @@ Paylaşılan `CommonUiProps` değerlerini de kabul eder.
     title="Account"
     subTitle="Manage your account"
     leftIcon="user"
-    rightIcon="chevron-right"
+    showChevron
     onPress={() => navigation.navigate('Account')}
   />
   <CommonItem
     title="Privacy"
     subTitle="Privacy settings"
     leftIcon="lock"
-    rightIcon="chevron-right"
+    showChevron
     onPress={() => navigation.navigate('Privacy')}
   />
   <CommonItem
     title="Notifications"
     subTitle="Notification preferences"
     leftIcon="notification"
-    rightIcon="chevron-right"
+    showChevron
     onPress={() => navigation.navigate('Notifications')}
   />
 </CommonItemGroup>

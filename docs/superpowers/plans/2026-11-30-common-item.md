@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | Badges | `Badge` with `BadgeProps` as given (display-only) | — |
 | Trailing value | `Label`, same string-or-`LabelProps` handling as `title`/`subTitle` | — |
-| Chevron | the existing `rightIcon` slot with a default `{name: 'chevron-right', variant: 'grey-200', width: 20, height: 20}` | — |
+| Chevron | the existing `rightIcon` slot with a default `{name: 'chevron-right', variant: 'neutral-alpha-400', width: 20, height: 20}` | — |
 | Group card, title, separators | `Item` (shared props), `Label`, `Separator` | — |
 | Uppercase title | `toLocaleUpperCase(useRottContext().language.name)` | — |
 | Skipping falsy children | `React.Children.toArray` | — |
@@ -26,14 +26,15 @@
 
 - New `CommonItemProps`: `badge?: BadgeProps | BadgeProps[]`, `badgePosition?: 'below' | 'right'` (default `'below'`), `trailingText?: string | LabelProps`, `showChevron?: boolean` (default `false`). No `leading` prop.
 - Right side order, left to right: right badges → `trailingText` → `rightIcon` | chevron | right selection indicator.
-- Chevron: with `showChevron` and no `rightIcon`, the right slot renders `chevron-right`, variant `grey-200`, 20pt. Explicit `rightIcon` wins. Not drawn when `showSelected && selectedPosition === 'right'`.
+- Chevron: with `showChevron` and no `rightIcon`, the right slot renders `chevron-right`, variant `neutral-alpha-400`, 20pt. Explicit `rightIcon` wins. Not drawn when `showSelected && selectedPosition === 'right'`.
 - `trailingText` Label defaults: variant `grey-900`, fontSize `md`, fontWeight 600, `numberOfLines={1}`, `flex={0}`, marginLeft 8; LabelProps override. testID `trailing-text-test-id`.
 - Badges: 4pt gap; below badges in a wrapping row 8pt under the last text line (testID `badges-below-test-id`); right badges in a row before trailing text, marginLeft 8 (testID `badges-right-test-id`).
 - Row background: `backgroundColor ?? (inGroup ? 'transparent' : 'grey-200')`. Outside a group behaviour is unchanged.
 - `CommonItemGroupProps extends CommonUiProps`: `children: ReactNode`, `title?: string`, `inset?: boolean` (default `false`), `testID?: string`.
 - Group title: `Label`, uppercased with the provider language, variant `grey-800`, fontSize `xs`, fontWeight 600, marginBottom 8, `accessibilityRole='header'`, testID `common-item-group-title-test-id`.
 - Inset card: background `white`, borderRadius 12, borderWidth 1, borderColor `grey-100`, `overflowHidden`; props passed to the group override these. Without `inset`: no background, radius or border.
-- Separators: `Separator` height 1, full width, variant `grey-100`, between rows only (N rows → N-1), testID `common-item-group-separator-test-id`. Falsy children are skipped.
+- Group wrapper: title and card sit in an outer `Item`; margin props (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`) go to the wrapper, all other props stay on the card; the title gets `accessibilityLabel` = the original string. Empty `trailingText` renders nothing.
+- Separators: `Separator` height 1, full width, variant `neutral-alpha-200`, between rows only (N rows → N-1), testID `common-item-group-separator-test-id`. Falsy children are skipped.
 - `CommonItemContainer` code unchanged.
 - No visible change to existing rows: existing snapshots unchanged (never `-u` existing snapshots); SelectInput options unchanged. No new dependencies.
 - Repo content English (TR docs mirror excepted, technical terms in English); English conventional commits; no AI attribution.
