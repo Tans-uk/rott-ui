@@ -73,7 +73,9 @@ export const CommonItem: FC<CommonItemProps> = memo(
     ...props
   }) => {
     const inGroup = useContext(CommonItemGroupContext)
-    const badges = badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]
+    const badges = (badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]).map(
+      (item, index) => ({key: `${index}-${item.label}`, props: item})
+    )
     const useChevron =
       showChevron && !rightIconProp && !(showSelected && selectedPosition === 'right')
     const rightIcon = useChevron
@@ -206,8 +208,9 @@ export const CommonItem: FC<CommonItemProps> = memo(
                     </Label>
                   )}
 
-                  {(!(title as LabelProps)?.text || title === '') && (
+                  {(typeof title === 'string' ? title === '' : !(title as LabelProps)?.text) && (
                     <Item
+                      skeletonTestID='title-skeleton-test-id'
                       height={16}
                       skeletonShow
                       skeletonNoAnimation
@@ -239,8 +242,11 @@ export const CommonItem: FC<CommonItemProps> = memo(
                         </Label>
                       )}
 
-                      {(!(subTitle as LabelProps)?.text || subTitle === '') && (
+                      {(typeof subTitle === 'string'
+                        ? subTitle === ''
+                        : !(subTitle as LabelProps)?.text) && (
                         <Item
+                          skeletonTestID='subtitle-skeleton-test-id'
                           marginTop={8}
                           height={16}
                           skeletonShow
@@ -276,8 +282,8 @@ export const CommonItem: FC<CommonItemProps> = memo(
               )}
               {badgePosition === 'below' && badges.length > 0 && (
                 <Item testID='badges-below-test-id' row flexWrap='wrap' gap={4} marginTop={8}>
-                  {badges.map((item) => (
-                    <Badge key={item.label} {...item} />
+                  {badges.map(({key, props: badgeProps}) => (
+                    <Badge key={key} {...badgeProps} />
                   ))}
                 </Item>
               )}
@@ -287,8 +293,8 @@ export const CommonItem: FC<CommonItemProps> = memo(
             {/* Right Badges / Trailing Text */}
             {badgePosition === 'right' && badges.length > 0 && (
               <Item testID='badges-right-test-id' row alignItemsCenter gap={4} marginLeft={8}>
-                {badges.map((item) => (
-                  <Badge key={item.label} {...item} />
+                {badges.map(({key, props: badgeProps}) => (
+                  <Badge key={key} {...badgeProps} />
                 ))}
               </Item>
             )}

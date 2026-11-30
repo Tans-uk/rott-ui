@@ -273,10 +273,19 @@ describe('Common -> Common Item', () => {
     })
 
     it('draws no chevron next to a right selection indicator', async () => {
-      const {queryByTestId} = await render(
+      const {queryByTestId, UNSAFE_queryByProps} = await render(
         <CommonItem title='x' showChevron showSelected selectedPosition='right' />
       )
       expect(queryByTestId('right-icon-test-id')).toBeNull()
+      expect(UNSAFE_queryByProps({name: 'chevron-right'})).toBeNull()
+    })
+
+    it('keeps the chevron next to a left selection indicator', async () => {
+      const {getByTestId, UNSAFE_getByProps} = await render(
+        <CommonItem title='x' showChevron showSelected selectedPosition='left' />
+      )
+      expect(getByTestId('right-icon-test-id')).toBeTruthy()
+      expect(UNSAFE_getByProps({name: 'chevron-right'})).toBeTruthy()
     })
 
     it('passes value when the chevron is pressed', async () => {
@@ -341,6 +350,33 @@ describe('Common -> Common Item', () => {
       expect(ids.indexOf('trailing-text-test-id')).toBeGreaterThan(
         ids.indexOf('badges-right-test-id')
       )
+    })
+  })
+
+  describe('skeleton placeholder', () => {
+    it('does not draw a skeleton under a string title', async () => {
+      const {queryByTestId} = await render(<CommonItem title='x' />)
+      expect(queryByTestId('title-skeleton-test-id')).toBeNull()
+    })
+
+    it('draws a skeleton for an empty string title', async () => {
+      const {getByTestId} = await render(<CommonItem title='' />)
+      expect(getByTestId('title-skeleton-test-id')).toBeTruthy()
+    })
+
+    it('draws a skeleton for a title object without text', async () => {
+      const {getByTestId} = await render(<CommonItem title={{text: ''}} />)
+      expect(getByTestId('title-skeleton-test-id')).toBeTruthy()
+    })
+
+    it('does not draw a skeleton under a string subTitle', async () => {
+      const {queryByTestId} = await render(<CommonItem title='x' subTitle='y' />)
+      expect(queryByTestId('subtitle-skeleton-test-id')).toBeNull()
+    })
+
+    it('draws a skeleton for a subTitle object without text', async () => {
+      const {getByTestId} = await render(<CommonItem title='x' subTitle={{text: ''}} />)
+      expect(getByTestId('subtitle-skeleton-test-id')).toBeTruthy()
     })
   })
 })
