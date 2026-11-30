@@ -62,6 +62,7 @@ const KeyboardLift: FC<{
 
 /** Internal prop set by the provider; not part of the public AlertDialogModel. */
 interface AlertDialogComponentProps extends AlertDialogModel {
+  /** Called with a button press's value only; every other close resolves in the provider. */
   onResult?: (value: AlertDialogResult) => void
 }
 
@@ -114,34 +115,12 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     }
   }, [isSheet])
 
-  // Swipe-to-close ends in the same call an outside tap ends in: hiding the modal, which unmounts
-  // this component and resolves the result through the cleanup below.
+  // Swipe-to-close ends in the same call an outside tap ends in: hiding the modal. The provider
+  // resolves the closed value once the dialog leaves the modal stack.
   const panResponder = useMemo(
     () => PanResponderAnimation(sheetHeight.current, slideY, () => AlertDialog.hide(id)),
     [id]
   )
-
-  // Every close that is not a button press (hide, autoClose, outside tap, back, replacement by
-  // the same id) ends with this component unmounting or receiving a new onResult, so the cleanup
-  // resolves the "closed" value. The provider ignores any call after the first.
-  const closedValue = hasMoreThanTwoButtons ? undefined : false
-  // The resolve is deferred one microtask so a React StrictMode remount (cleanup, then setup with
-  // the same onResult, no real close) can cancel it. A new onResult (same-id replacement) does not
-  // cancel the old dialog's pending resolve.
-  const pendingClose = useRef<{onResult: typeof onResult; cancelled: boolean} | null>(null)
-  useEffect(() => {
-    const pending = pendingClose.current
-    if (pending && pending.onResult === onResult) pending.cancelled = true
-
-    return () => {
-      if (!onResult) return
-      const token = {onResult, cancelled: false}
-      pendingClose.current = token
-      Promise.resolve().then(() => {
-        if (!token.cancelled) onResult(closedValue)
-      })
-    }
-  }, [onResult, closedValue])
 
   let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
   useEffect(() => {
@@ -404,8 +383,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
   // The dialog fills Modal's whole container (height 100), so Modal's own backdrop is underneath
   // it and never receives a tap. The anchor fills that container and, when dismissible, carries
-  // its own backdrop that closes through the same call as swipe-to-close: hiding the modal, which
-  // resolves the closed value on unmount. For a sheet the anchor also pushes the card to the
+  // its own backdrop that closes through the same call as swipe-to-close: hiding the modal, after
+  // which the provider resolves the closed value. For a sheet the anchor also pushes the card to the
   // bottom edge: Modal pads its container by the bottom inset, so the anchor takes it back and
   // the card pads itself.
   return (

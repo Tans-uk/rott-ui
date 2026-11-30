@@ -1,4 +1,4 @@
-import React, {useMemo, useRef, type FC, type PropsWithChildren} from 'react'
+import React, {useEffect, useMemo, useRef, type FC, type PropsWithChildren} from 'react'
 
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
@@ -9,6 +9,15 @@ import {useAlertDialog} from '../hooks'
 import type {AlertDialogContextModel, AlertDialogModel, AlertDialogResult} from '../models'
 
 const noop = () => {}
+
+/** A dialog whose Promise has not resolved yet. */
+interface PendingDialog {
+  resolve: (value: AlertDialogResult) => void
+  /** What the Promise resolves to when the dialog closes without a button press. */
+  closedValue: AlertDialogResult
+  /** The dialog has been in the modal stack at least once. */
+  seen: boolean
+}
 
 export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
   const {showModal, modals} = useModal({}, [])
@@ -21,28 +30,60 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
   // Modal nests a modal only under one with a smaller id, so a generated id must exceed every id
   // in the stack (and Modal's own `length + 1` auto ids then land above it for later modals).
   const generateId = () => {
-    const pending = lastIssued.current?.stack === modals ? lastIssued.current.id : 0
-    const id = Math.max(0, pending, ...(modals ?? []).map((modal) => modal.id ?? 0)) + 1
+    const issued = lastIssued.current?.stack === modals ? lastIssued.current.id : 0
+    const id = Math.max(0, issued, ...(modals ?? []).map((modal) => modal.id ?? 0)) + 1
     lastIssued.current = {id, stack: modals}
 
     return id
   }
 
+  // The result is tied to the dialog's presence in the modal stack, not to the dialog component's
+  // lifetime: Modal re-parents the modals above one that is removed, which unmounts and remounts
+  // them while they stay on screen.
+  const pending = useRef(new Map<number, PendingDialog>())
+
+  useEffect(() => {
+    const present = new Set((modals ?? []).map((modal) => modal.id))
+    pending.current.forEach((entry, id) => {
+      if (present.has(id)) {
+        entry.seen = true
+      } else if (entry.seen) {
+        // Gone from the stack: closed by hide, autoClose, outside tap, back or swipe.
+        pending.current.delete(id)
+        entry.resolve(entry.closedValue)
+      }
+    })
+  }, [modals])
+
   const showAlertDialog = ((alertDialogToRender: AlertDialogModel) =>
     new Promise<AlertDialogResult>((resolve) => {
-      // One-shot: only the first result counts (a button press wins over the later unmount).
-      let settled = false
-      const onResult = (value: AlertDialogResult) => {
-        if (settled) return
-        settled = true
-        resolve(value)
-      }
-
       // The dialog needs an id it knows, so it can close itself instead of whatever modal is last.
       const id = alertDialogToRender?.id ?? generateId()
       const dismissible = !!alertDialogToRender?.dismissible
       // A sheet is anchored to the bottom by the dialog itself, so Modal must not centre it.
       const centred = alertDialogToRender?.presentation !== 'sheet'
+
+      // The same id replaces the dialog on screen: the earlier Promise resolves its closed value.
+      const replaced = pending.current.get(id)
+      if (replaced) {
+        pending.current.delete(id)
+        replaced.resolve(replaced.closedValue)
+      }
+
+      const entry: PendingDialog = {
+        resolve,
+        closedValue: Array.isArray(alertDialogToRender?.buttons) ? undefined : false,
+        // A replacement keeps the modal that is already in the stack.
+        seen: !!replaced?.seen,
+      }
+      pending.current.set(id, entry)
+
+      // A button press resolves its value; only the first result counts.
+      const onResult = (value: AlertDialogResult) => {
+        if (pending.current.get(id) !== entry) return
+        pending.current.delete(id)
+        resolve(value)
+      }
 
       showModal({
         id,
@@ -51,8 +92,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         transparent: true,
         visible: true,
         disableOutsideClick: !dismissible,
-        // Modal's outside-tap path only closes when onClose is set. Resolving happens in the
-        // dialog's unmount cleanup, so nothing else is needed here.
+        // Modal's outside-tap path only closes when onClose is set. The closed value resolves
+        // when the modal leaves the stack, so nothing else is needed here.
         onClose: dismissible ? noop : undefined,
         justifyContentCenter: centred,
         alignItemsCenter: centred,
@@ -60,7 +101,17 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
       })
     })) as AlertDialogContextModel['show']
 
-  const hideAlertDialog = (id?: number) => Modal.hideModal(id)
+  const hideAlertDialog = (id?: number) => {
+    // Hidden in the same tick it was shown: Modal drops it before it ever reaches the stack, so the
+    // stack never shows it leaving. Resolve its closed value here instead.
+    const unseen = id !== undefined ? pending.current.get(id) : undefined
+    if (unseen && !unseen.seen) {
+      pending.current.delete(id!)
+      unseen.resolve(unseen.closedValue)
+    }
+
+    Modal.hideModal(id)
+  }
 
   const testAlertDialog = () => {
     const testAlertDialogProps: AlertDialogModel = {

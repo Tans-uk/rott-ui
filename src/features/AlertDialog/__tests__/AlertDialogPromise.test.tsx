@@ -266,6 +266,79 @@ describe('AlertDialog generated ids', () => {
   })
 })
 
+describe('AlertDialog result follows the modal stack', () => {
+  it('stays pending when a plain modal below the dialog is removed', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+    // Modal gives a modal without an id `length + 1`: 1 on an empty stack.
+    const plainId = 1
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+
+    act(() => Modal.hideModal(plainId))
+    await flush()
+
+    expect(screen.queryByTestId('plain-modal-child')).toBeNull()
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+
+    fireEvent.press(screen.getByTestId(CANCEL))
+    await flush()
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledWith(false)
+  })
+
+  it('stays pending when a dialog below it is hidden', async () => {
+    const screen = await render(<></>)
+    let lower!: Promise<boolean>
+    let upper!: Promise<boolean>
+    act(() => {
+      lower = AlertDialog.show({id: 10, text: 'lower', buttons: objectButtons()})
+    })
+    act(() => {
+      upper = AlertDialog.show({id: 11, text: 'upper', buttons: objectButtons()})
+    })
+    const lowerSpy = track(lower)
+    const upperSpy = track(upper)
+
+    act(() => AlertDialog.hide(10))
+    await flush()
+
+    expect(lowerSpy).toHaveBeenCalledWith(false)
+    expect(screen.getAllByTestId(DIALOG)).toHaveLength(1)
+    expect(screen.getByText('upper')).toBeTruthy()
+    expect(upperSpy).not.toHaveBeenCalled()
+
+    fireEvent.press(screen.getByTestId(CONFIRM))
+    await flush()
+    expect(upperSpy).toHaveBeenCalledTimes(1)
+    expect(upperSpy).toHaveBeenCalledWith(true)
+  })
+
+  it('resolves closed when the dialog is removed before it ever rendered', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({id: 20, buttons: objectButtons()})
+      AlertDialog.hide(20)
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+    expect(spy).toHaveBeenCalledWith(false)
+  })
+})
+
 describe('AlertDialog under React.StrictMode', () => {
   const strictWrapper = ({children}: {children: React.ReactNode}) => (
     <React.StrictMode>
