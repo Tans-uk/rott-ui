@@ -1,0 +1,101 @@
+import React from 'react'
+
+import {StyleSheet} from 'react-native'
+
+import {render} from '../../../__tests__/utils/testUtils'
+import {RottProvider, themeConfig} from '../../../providers'
+import {CommonItem, CommonItemGroup} from '../components'
+
+const row = (id: string) => <CommonItem key={id} title={id} testID={id} />
+const flat = (el: any) => StyleSheet.flatten(el.props.style)
+const transparent = 'rgba(0, 0, 0, 0)'
+const sep = 'common-item-group-separator-test-id'
+
+describe('Common -> CommonItemGroup', () => {
+  it('draws N-1 separators for N rows', async () => {
+    const {getAllByTestId} = await render(
+      <CommonItemGroup>{[row('a'), row('b'), row('c')]}</CommonItemGroup>
+    )
+    expect(getAllByTestId(sep)).toHaveLength(2)
+  })
+
+  it('skips falsy children when drawing separators', async () => {
+    const {getAllByTestId} = await render(
+      <CommonItemGroup>
+        {row('a')}
+        {false}
+        {null}
+        {row('b')}
+      </CommonItemGroup>
+    )
+    expect(getAllByTestId(sep)).toHaveLength(1)
+  })
+
+  it('draws no separator for a single row', async () => {
+    const {queryAllByTestId} = await render(<CommonItemGroup>{row('a')}</CommonItemGroup>)
+    expect(queryAllByTestId(sep)).toHaveLength(0)
+  })
+
+  it('uppercases the title with the provider language', async () => {
+    const {getByTestId, getByRole} = await render(
+      <CommonItemGroup title='istanbul'>{row('a')}</CommonItemGroup>,
+      {
+        wrapper: ({children}: any) => (
+          <RottProvider config={{options: {language: {name: 'tr-TR'}}} as any}>
+            {children}
+          </RottProvider>
+        ),
+      }
+    )
+    expect(getByTestId('common-item-group-title-test-id')).toHaveTextContent('İSTANBUL')
+    expect(getByRole('header')).toBeTruthy()
+  })
+
+  it('has no title node without a title', async () => {
+    const {queryByTestId} = await render(<CommonItemGroup>{row('a')}</CommonItemGroup>)
+    expect(queryByTestId('common-item-group-title-test-id')).toBeNull()
+  })
+
+  it('inset draws the card', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup inset testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    const style = flat(getByTestId('g'))
+    expect(style.backgroundColor).toBe(themeConfig.colors.white)
+    expect(style.borderRadius).toBe(12)
+    expect(style.borderWidth).toBe(1)
+    expect(style.borderColor).toBe(themeConfig.colors['grey-100'])
+  })
+
+  it('draws no card without inset', async () => {
+    const {getByTestId} = await render(<CommonItemGroup testID='g'>{row('a')}</CommonItemGroup>)
+    const style = flat(getByTestId('g'))
+    expect(style.backgroundColor).toBeUndefined()
+    expect(style.borderWidth).toBeUndefined()
+  })
+
+  it('lets group props win over the inset card', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup inset testID='g' backgroundColor='grey-100'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g')).backgroundColor).toBe(themeConfig.colors['grey-100'])
+  })
+
+  it('rows inside default to transparent', async () => {
+    const Wrapper = () => <CommonItem title='x' testID='w' />
+    const {getByTestId} = await render(
+      <CommonItemGroup>
+        {row('a')}
+        <Wrapper />
+        <CommonItem title='y' testID='white' backgroundColor='white' />
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('a')).backgroundColor).toBe(transparent)
+    expect(flat(getByTestId('w')).backgroundColor).toBe(transparent)
+    expect(flat(getByTestId('white')).backgroundColor).toBe(themeConfig.colors.white)
+  })
+})

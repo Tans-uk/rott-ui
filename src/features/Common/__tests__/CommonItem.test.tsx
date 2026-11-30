@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
@@ -243,5 +245,102 @@ describe('Common -> Common Item', () => {
 
     expect(rightIconElement).toBeNull()
     expect(leftIconElement).toBeNull()
+  })
+
+  describe('right side', () => {
+    const flat = (el: any) => StyleSheet.flatten(el.props.style)
+
+    it('keeps grey-200 and no chevron outside a group', async () => {
+      const {getByTestId, queryByTestId} = await render(
+        <CommonItem testID='row' title='x' onPress={jest.fn()} />
+      )
+
+      expect(flat(getByTestId('row')).backgroundColor).toBe(themeConfig.colors['grey-200'])
+      expect(queryByTestId('right-icon-test-id')).toBeNull()
+    })
+
+    it('shows a chevron when asked', async () => {
+      const {UNSAFE_getByProps} = await render(<CommonItem title='x' showChevron />)
+      expect(UNSAFE_getByProps({name: 'chevron-right'})).toBeTruthy()
+    })
+
+    it('lets an explicit rightIcon win over the chevron', async () => {
+      const {UNSAFE_getByProps, UNSAFE_queryByProps} = await render(
+        <CommonItem title='x' showChevron rightIcon='plus' />
+      )
+      expect(UNSAFE_getByProps({name: 'plus'})).toBeTruthy()
+      expect(UNSAFE_queryByProps({name: 'chevron-right'})).toBeNull()
+    })
+
+    it('draws no chevron next to a right selection indicator', async () => {
+      const {queryByTestId} = await render(
+        <CommonItem title='x' showChevron showSelected selectedPosition='right' />
+      )
+      expect(queryByTestId('right-icon-test-id')).toBeNull()
+    })
+
+    it('passes value when the chevron is pressed', async () => {
+      const fn = jest.fn()
+      const {getByTestId} = await render(
+        <CommonItem title='x' showChevron value={7} onPress={fn} />
+      )
+      fireEvent.press(getByTestId('right-icon-test-id'))
+
+      expect(fn).toHaveBeenCalledWith(7)
+    })
+
+    it('renders a string trailing text', async () => {
+      const {getByTestId} = await render(<CommonItem title='x' trailingText='₺120' />)
+      const text = getByTestId('trailing-text-test-id')
+      expect(text).toHaveTextContent('₺120')
+      expect(text.props.numberOfLines).toBe(1)
+    })
+
+    it('renders a LabelProps trailing text with its variant', async () => {
+      const {getByTestId} = await render(
+        <CommonItem title='x' trailingText={{text: '₺120', variant: 'success'}} />
+      )
+      const text = getByTestId('trailing-text-test-id')
+      expect(text).toHaveTextContent('₺120')
+      expect(StyleSheet.flatten(text.props.style).color).toBe(themeConfig.colors.success)
+    })
+
+    it('renders one badge below by default', async () => {
+      const {getByTestId} = await render(<CommonItem title='x' badge={{label: 'A'}} />)
+      expect(getByTestId('badges-below-test-id').children).toHaveLength(1)
+    })
+
+    it('renders an array of badges below', async () => {
+      const {getByTestId} = await render(
+        <CommonItem title='x' badge={[{label: 'A'}, {label: 'B'}]} />
+      )
+      expect(getByTestId('badges-below-test-id').children).toHaveLength(2)
+    })
+
+    it('renders no badge row for an empty array', async () => {
+      const {queryByTestId} = await render(<CommonItem title='x' badge={[]} />)
+      expect(queryByTestId('badges-below-test-id')).toBeNull()
+    })
+
+    it('renders right badges before trailing text', async () => {
+      const {toJSON, queryByTestId} = await render(
+        <CommonItem title='x' badge={{label: 'A'}} badgePosition='right' trailingText='₺1' />
+      )
+      // Document order of the testIDs in the rendered tree
+      const ids: string[] = []
+      const walk = (node: any) => {
+        if (!node || typeof node === 'string') return
+        if (Array.isArray(node)) return node.forEach(walk)
+        if (node.props?.testID) ids.push(node.props.testID)
+        node.children?.forEach(walk)
+      }
+      walk(toJSON())
+
+      expect(queryByTestId('badges-below-test-id')).toBeNull()
+      expect(ids.indexOf('badges-right-test-id')).toBeGreaterThanOrEqual(0)
+      expect(ids.indexOf('trailing-text-test-id')).toBeGreaterThan(
+        ids.indexOf('badges-right-test-id')
+      )
+    })
   })
 })

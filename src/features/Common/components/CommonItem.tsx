@@ -1,13 +1,15 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, {isValidElement, memo, type FC} from 'react'
+import React, {isValidElement, memo, useContext, type FC} from 'react'
 
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
+import {Badge} from '../../Badge'
 import {Icon, type IconProps} from '../../Icon'
 import {CheckBoxInput} from '../../Input'
 import {Item} from '../../Item'
 import {Label, type LabelProps} from '../../Label'
 import {Pressable} from '../../Pressable'
+import {CommonItemGroupContext} from '../contexts'
 import type {CommonItemProps} from '../models'
 import {CommonItemContainer} from './CommonItemContainer'
 
@@ -30,6 +32,10 @@ import {CommonItemContainer} from './CommonItemContainer'
  * @param swipeable - Kaydirma Efekti
  * @param renderRightActions - Kaydirma Efektinde Sag Tarafta Renderlanacak Item Degerleri
  * @param renderLeftActions - Kaydirma Efektinde Sol Tarafta Renderlanacak Item Degerleri
+ * @param badge - One badge or a list of badges (BadgeProps)
+ * @param badgePosition - Badges below the text or on the right, before the trailing text (default `below`)
+ * @param trailingText - Text on the right; accepts a string or a LabelProps object
+ * @param showChevron - Shows a chevron in the right slot unless `rightIcon` is set (default `false`)
  * @param onPress - Called when the item is pressed
  *
  * @returns Standart List Item Renderlar
@@ -39,10 +45,15 @@ export const CommonItem: FC<CommonItemProps> = memo(
     testID,
     width,
     height,
-    backgroundColor = 'grey-200',
+    backgroundColor,
 
     leftIcon,
-    rightIcon,
+    rightIcon: rightIconProp,
+
+    badge,
+    badgePosition = 'below',
+    trailingText,
+    showChevron = false,
 
     title,
     subTitle,
@@ -61,11 +72,21 @@ export const CommonItem: FC<CommonItemProps> = memo(
     value,
     ...props
   }) => {
+    const inGroup = useContext(CommonItemGroupContext)
+    const badges = badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]
+    const useChevron =
+      showChevron && !rightIconProp && !(showSelected && selectedPosition === 'right')
+    const rightIcon = useChevron
+      ? ({name: 'chevron-right', variant: 'grey-200', width: 20, height: 20} as IconProps)
+      : rightIconProp
+
     return (
       <CommonItemContainer width={width} height={height}>
         <Pressable
           testID={testID}
-          backgroundColor={colorFromVariant(backgroundColor)}
+          backgroundColor={colorFromVariant(
+            backgroundColor ?? (inGroup ? 'transparent' : 'grey-200')
+          )}
           disabled={selectionDisabled}
           onPress={() => !!onPress && onPress(value)}
           overflowHidden
@@ -144,7 +165,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                 onPress={(event) => {
                   !!(leftIcon as IconProps)?.onPress && (leftIcon as IconProps)?.onPress?.(event)
 
-                  !!onPress && !(leftIcon as IconProps)?.onPress && onPress()
+                  !!onPress && !(leftIcon as IconProps)?.onPress && onPress(value)
                 }}
                 {...(typeof leftIcon === 'object' ? {...leftIcon} : null)}
                 key={undefined}>
@@ -253,8 +274,40 @@ export const CommonItem: FC<CommonItemProps> = memo(
                   )}
                 </Item>
               )}
+              {badgePosition === 'below' && badges.length > 0 && (
+                <Item testID='badges-below-test-id' row flexWrap='wrap' gap={4} marginTop={8}>
+                  {badges.map((item) => (
+                    <Badge key={item.label} {...item} />
+                  ))}
+                </Item>
+              )}
             </Item>
             {/* Middle Section / Title, Subtitle, Description */}
+
+            {/* Right Badges / Trailing Text */}
+            {badgePosition === 'right' && badges.length > 0 && (
+              <Item testID='badges-right-test-id' row alignItemsCenter gap={4} marginLeft={8}>
+                {badges.map((item) => (
+                  <Badge key={item.label} {...item} />
+                ))}
+              </Item>
+            )}
+            {!!trailingText && (
+              <Label
+                testID='trailing-text-test-id'
+                variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}
+                fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
+                fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
+                numberOfLines={1}
+                flex={0}
+                marginLeft={8}
+                {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
+                {typeof trailingText === 'string'
+                  ? trailingText
+                  : (trailingText as LabelProps)?.text}
+              </Label>
+            )}
+            {/* Right Badges / Trailing Text */}
 
             {/* Right Icon / Element */}
             {selectedPosition !== 'right' && rightIcon && (
@@ -268,10 +321,10 @@ export const CommonItem: FC<CommonItemProps> = memo(
                 onPress={(event) => {
                   !!(rightIcon as IconProps)?.onPress && (rightIcon as IconProps)?.onPress?.(event)
 
-                  !!onPress && !(rightIcon as IconProps)?.onPress && onPress()
+                  !!onPress && !(rightIcon as IconProps)?.onPress && onPress(value)
                 }}>
-                {!showSelected && isValidElement(rightIcon) && <>{rightIcon}</>}
-                {!showSelected && !isValidElement(rightIcon) && (
+                {(!showSelected || useChevron) && isValidElement(rightIcon) && <>{rightIcon}</>}
+                {(!showSelected || useChevron) && !isValidElement(rightIcon) && (
                   <Item width={24} height={24}>
                     <Icon
                       width={24}
