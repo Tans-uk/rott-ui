@@ -1,3 +1,5 @@
+import type {ReactNode} from 'react'
+
 import type {EmptyStateProps} from '../../EmptyState/models'
 import type {IconProps} from '../../Icon/models'
 import type {ModalProps} from '../../Modal/models'
@@ -29,4 +31,7 @@ export interface AlertDialogProps extends Omit<
       }
   showActivityIndicator?: boolean
   dismissible?: boolean
+  buttonLayout?: 'horizontal' | 'vertical'
+  presentation?: 'dialog' | 'sheet'
+  content?: ReactNode
 }

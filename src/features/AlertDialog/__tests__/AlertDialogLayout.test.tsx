@@ -1,0 +1,212 @@
+import React from 'react'
+
+import {AccessibilityInfo, ScrollView, StyleSheet} from 'react-native'
+
+import {render} from '../../../__tests__/utils/testUtils'
+import {Button} from '../../Button'
+import {AlertDialog} from '../index'
+
+import {act, fireEvent} from '@testing-library/react-native'
+
+import {withTiming} from 'react-native-reanimated'
+
+const DIALOG = 'alert-dialog-test-id'
+const CONTENT = 'alert-dialog-content-test-id'
+const HANDLE = 'alert-dialog-sheet-handle-test-id'
+const CONFIRM = 'alert-dialog-confirm-button-test-id'
+const CANCEL = 'alert-dialog-cancel-button-test-id'
+
+const objectButtons = () => ({
+  cancelButton: {text: 'COMMON.CANCEL' as const},
+  confirmButton: {text: 'COMMON.OK' as const},
+})
+
+const flush = async () => {
+  await act(async () => {})
+}
+
+const flat = (node: {props: {style?: unknown}}): Record<string, any> =>
+  StyleSheet.flatten(node.props.style as any) ?? {}
+
+/** Indices of the test ids in a depth-first walk of the rendered JSON tree. */
+const order = (screen: Awaited<ReturnType<typeof render>>, ids: string[]) => {
+  const seen: string[] = []
+  const walk = (node: any) => {
+    if (!node || typeof node === 'string') return
+    if (node.props?.testID && ids.includes(node.props.testID)) seen.push(node.props.testID)
+    ;(node.children ?? []).forEach(walk)
+  }
+  walk(screen.toJSON())
+
+  return seen
+}
+
+/** The innermost rendered node that contains every one of the given test ids. */
+const smallestHostAround = (screen: Awaited<ReturnType<typeof render>>, ids: string[]) => {
+  const has = (node: any, id: string): boolean =>
+    !!node &&
+    typeof node !== 'string' &&
+    (node.props?.testID === id || (node.children ?? []).some((child: any) => has(child, id)))
+  let found: any
+  const walk = (node: any) => {
+    if (!node || typeof node === 'string') return
+    if (ids.every((id) => has(node, id))) found = node
+    ;(node.children ?? []).forEach(walk)
+  }
+  walk(screen.toJSON())
+
+  return found
+}
+
+const show = (model: Parameters<typeof AlertDialog.show>[0]) => {
+  let promise!: Promise<unknown>
+  act(() => {
+    promise = AlertDialog.show(model)
+  })
+
+  return promise
+}
+
+describe('AlertDialog layout', () => {
+  it('vertical layout stacks confirm above cancel', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', buttonLayout: 'vertical', buttons: objectButtons()})
+    await flush()
+
+    const confirm = screen.getByTestId(CONFIRM)
+    const cancel = screen.getByTestId(CANCEL)
+    const container = smallestHostAround(screen, [CONFIRM, CANCEL])
+    expect(flat(container).flexDirection).not.toBe('row')
+    expect(order(screen, [CONFIRM, CANCEL])).toEqual([CONFIRM, CANCEL])
+    expect(flat(confirm).width).toBe('100%')
+    expect(flat(cancel).width).toBe('100%')
+  })
+
+  it('horizontal default keeps the row, cancel before confirm', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', buttons: objectButtons()})
+    await flush()
+
+    expect(order(screen, [CONFIRM, CANCEL])).toEqual([CANCEL, CONFIRM])
+    expect(flat(smallestHostAround(screen, [CONFIRM, CANCEL])).flexDirection).toBe('row')
+  })
+
+  it('vertical is ignored by the array form', async () => {
+    const buttons = [{text: 'COMMON.OK' as const}, {text: 'COMMON.CANCEL' as const}]
+    const screen = await render(<></>)
+    show({text: 'x', buttons})
+    await flush()
+    const without = JSON.stringify(screen.toJSON())
+    act(() => AlertDialog.hide())
+    await flush()
+
+    show({text: 'x', buttons, buttonLayout: 'vertical'})
+    await flush()
+
+    expect(JSON.stringify(screen.toJSON())).toBe(without)
+  })
+})
+
+describe('AlertDialog content', () => {
+  it('renders between text and buttons and stays interactive', async () => {
+    const screen = await render(<></>)
+    const onInner = jest.fn()
+    const promise = show({
+      text: 'the text',
+      buttons: objectButtons(),
+      content: (
+        <Button testID='inner' onPress={onInner}>
+          x
+        </Button>
+      ),
+    })
+    const settled = jest.fn()
+    promise.then(settled)
+    await flush()
+
+    const ids = ['the text', CONTENT, CANCEL]
+    const seen: string[] = []
+    const walk = (node: any) => {
+      if (!node || typeof node === 'string') {
+        if (node === 'the text') seen.push(node)
+
+        return
+      }
+      if (node.props?.testID === CONTENT || node.props?.testID === CANCEL) {
+        seen.push(node.props.testID)
+      }
+      ;(node.children ?? []).forEach(walk)
+    }
+    walk(screen.toJSON())
+    expect(seen).toEqual(ids)
+
+    fireEvent.press(screen.getByTestId('inner'))
+    await flush()
+    expect(onInner).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(settled).not.toHaveBeenCalled()
+  })
+})
+
+describe('AlertDialog sheet', () => {
+  it('anchors to the bottom, full width, rounded top only', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+    await flush()
+
+    const card = flat(screen.getByTestId(DIALOG))
+    expect(card.width).toBe('100%')
+    expect(card.borderTopStartRadius).toBe(24)
+    expect(card.borderTopEndRadius).toBe(24)
+    expect(card.borderBottomStartRadius).toBe(0)
+    expect(card.borderBottomEndRadius).toBe(0)
+
+    // Modal's container is not a centring one, and the sheet's own wrapper pushes it down.
+    const scroll = screen.UNSAFE_getByType(ScrollView)
+    expect(scroll.props.contentContainerStyle.justifyContent).toBeUndefined()
+    expect(scroll.props.contentContainerStyle.alignItems).toBeUndefined()
+    const anchor = screen.getByTestId('alert-dialog-sheet-anchor-test-id')
+    expect(flat(anchor).justifyContent).toBe('flex-end')
+  })
+
+  it('shows the handle only when dismissible', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+    await flush()
+    expect(screen.queryByTestId(HANDLE)).toBeNull()
+
+    show({text: 'y', presentation: 'sheet', dismissible: true, buttons: objectButtons(), id: 77})
+    await flush()
+    expect(screen.getByTestId(HANDLE)).toBeTruthy()
+  })
+
+  describe('motion', () => {
+    const slideCalls = () =>
+      (withTiming as jest.Mock).mock.calls.filter(
+        ([value, config]) => value === 0 && config?.duration === 250
+      )
+
+    afterEach(() => jest.restoreAllMocks())
+
+    it('slides up over 250 ms by default', async () => {
+      jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+      ;(withTiming as jest.Mock).mockClear()
+      await render(<></>)
+      show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+      await flush()
+
+      expect(slideCalls()).toHaveLength(1)
+    })
+
+    it('reduce motion skips the slide (no 250 ms withTiming, offset set to 0 directly)', async () => {
+      jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+      ;(withTiming as jest.Mock).mockClear()
+      const screen = await render(<></>)
+      show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+      await flush()
+
+      expect(slideCalls()).toHaveLength(0)
+      expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    })
+  })
+})

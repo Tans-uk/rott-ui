@@ -1,9 +1,9 @@
-import React, {useEffect, useRef, type FC} from 'react'
+import React, {useEffect, useMemo, useRef, type FC, type ReactNode} from 'react'
 
-import {ActivityIndicator} from 'react-native'
+import {AccessibilityInfo, ActivityIndicator} from 'react-native'
 
 import {AlertDialog} from '..'
-import {useRottContext} from '../../../hooks'
+import {useRottContext, useSafeArea} from '../../../hooks'
 import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -12,8 +12,45 @@ import {EmptyState} from '../../EmptyState'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
+import {PanResponderAnimation} from '../../Modal/utils'
 import {Separator} from '../../Separator'
 import {type AlertDialogModel, type AlertDialogResult} from '../models'
+
+import {useReanimatedKeyboardAnimation} from 'react-native-keyboard-controller'
+import Animated, {useAnimatedStyle, useSharedValue, withTiming} from 'react-native-reanimated'
+
+const SHEET_SLIDE_DURATION = 250
+const SHEET_RADIUS = 24
+
+/**
+ * Lifts its children above the soft keyboard. `factor` 1 moves them by the whole keyboard height
+ * (a bottom-anchored sheet); 0.5 keeps a centred card centred in the space left above it.
+ * `slide` is an extra offset owned by the caller (the sheet's entrance and swipe-to-close).
+ */
+const KeyboardLift: FC<{
+  factor: number
+  slide?: {value: number}
+  bottomInset?: number
+  testID?: string
+  children: ReactNode
+}> = ({factor, slide, bottomInset = 0, testID, children}) => {
+  const {height, progress} = useReanimatedKeyboardAnimation()
+
+  const animatedStyle = useAnimatedStyle(
+    () => ({
+      transform: [{translateY: (slide?.value ?? 0) + height.value * factor}],
+      // The bottom inset only matters while the keyboard is closed: the keyboard covers it.
+      paddingBottom: bottomInset * (1 - progress.value),
+    }),
+    [factor, bottomInset]
+  )
+
+  return (
+    <Animated.View testID={testID} style={animatedStyle}>
+      {children}
+    </Animated.View>
+  )
+}
 
 /** Internal prop set by the provider; not part of the public AlertDialogModel. */
 interface AlertDialogComponentProps extends AlertDialogModel {
@@ -36,12 +73,44 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   },
   showActivityIndicator,
   autoClose,
+  buttonLayout = 'horizontal',
+  presentation = 'dialog',
+  content,
+  dismissible,
   onResult,
 }) => {
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
 
   const hasMoreThanTwoButtons = Array.isArray(buttons)
+  const isSheet = presentation === 'sheet'
+  const isVertical = buttonLayout === 'vertical' && !hasMoreThanTwoButtons
+  const {bottom: bottomInset} = useSafeArea()
+
+  // Sheet entrance: starts below the screen and slides up. Swipe-to-close drives the same value.
+  const sheetHeight = useRef(display.setHeightDevice(100))
+  const slideY = useSharedValue(isSheet ? display.setHeightDevice(100) : 0)
+  useEffect(() => {
+    if (!isSheet) return
+    let active = true
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((reduceMotion) => {
+        if (!active) return
+        slideY.value = reduceMotion ? 0 : withTiming(0, {duration: SHEET_SLIDE_DURATION})
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isSheet])
+
+  // Swipe-to-close ends in the same call an outside tap ends in: hiding the modal, which unmounts
+  // this component and resolves the result through the cleanup below.
+  const panResponder = useMemo(
+    () => PanResponderAnimation(sheetHeight.current, slideY, () => AlertDialog.hide(id)),
+    [id]
+  )
 
   // Every close that is not a button press (hide, autoClose, outside tap, back, replacement by
   // the same id) ends with this component unmounting or receiving a new onResult, so the cleanup
@@ -78,14 +147,36 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     }
   }, [autoClose])
 
-  return (
+  const card = (
     <Item
       testID='alert-dialog-test-id'
       alignItemsCenter
       justifyContentCenter
-      width={display.setWidth(80)}
-      borderRadius={16}
-      backgroundColor={themeConfig.colors['grey-100']}>
+      {...(isSheet
+        ? {
+            size: 'full',
+            borderTopStartRadius: SHEET_RADIUS,
+            borderTopEndRadius: SHEET_RADIUS,
+            borderBottomStartRadius: 0,
+            borderBottomEndRadius: 0,
+          }
+        : {width: display.setWidth(80), borderRadius: 16})}
+      backgroundColor={themeConfig.colors['grey-100']}
+      onLayout={
+        isSheet ? (event) => (sheetHeight.current = event.nativeEvent.layout.height) : undefined
+      }>
+      {isSheet && dismissible && (
+        <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
+          <Icon
+            testID='alert-dialog-sheet-handle-test-id'
+            variant='neutral-grey-alpha-200'
+            width={40}
+            height={40}
+            name='line'
+          />
+        </Item>
+      )}
+
       {showActivityIndicator && (
         <Item marginTop={24}>
           <ActivityIndicator size='large' color={themeConfig.colors.primary} />
@@ -153,9 +244,58 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         </Item>
       </Item>
 
+      {content && (
+        <Item
+          testID='alert-dialog-content-test-id'
+          size='full'
+          paddingHorizontal={16}
+          paddingBottom={16}>
+          {content}
+        </Item>
+      )}
+
       <Separator orientation='horizontal' variant='neutral-alpha-200' size='full' />
 
-      {buttons && (
+      {buttons && isVertical && (
+        <Item size='full' paddingHorizontal={16} paddingVertical={16} gap={8} alignItemsCenter>
+          {buttons?.confirmButton && (
+            <Button
+              testID={buttons.confirmButton.testID || 'alert-dialog-confirm-button-test-id'}
+              variant={buttons.confirmButton.variant || 'primary'}
+              flex={0}
+              fontSize='lg'
+              fontWeight={500}
+              onPress={() => {
+                onResult?.(true)
+                !!buttons.confirmButton?.onPress && buttons.confirmButton.onPress()
+
+                if (buttons.confirmButton?.closeOnPress) AlertDialog.hide(id)
+              }}>
+              {formatMessage(buttons.confirmButton.text)}
+            </Button>
+          )}
+
+          {buttons?.cancelButton && (
+            <Button
+              testID={buttons.cancelButton.testID || 'alert-dialog-cancel-button-test-id'}
+              variant='transparent'
+              color={buttons.cancelButton.variant || 'danger'}
+              flex={0}
+              fontSize='lg'
+              fontWeight={500}
+              onPress={() => {
+                onResult?.(false)
+                !!buttons.cancelButton?.onPress && buttons.cancelButton.onPress()
+
+                AlertDialog.hide(id)
+              }}>
+              {formatMessage(buttons.cancelButton.text)}
+            </Button>
+          )}
+        </Item>
+      )}
+
+      {buttons && !isVertical && (
         <Item row={!hasMoreThanTwoButtons} size='full' justifyContentCenter alignItemsCenter>
           {!hasMoreThanTwoButtons && buttons?.cancelButton && (
             <Button
@@ -236,4 +376,29 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
       )}
     </Item>
   )
+
+  if (isSheet) {
+    // The anchor fills Modal's container and pushes the card to the bottom edge. Modal pads that
+    // container by the bottom inset, so the anchor takes it back and the card pads itself.
+    return (
+      <Item
+        testID='alert-dialog-sheet-anchor-test-id'
+        flex={1}
+        size='full'
+        justifyContentFlexEnd
+        pointerEvents='box-none'
+        style={{marginBottom: -bottomInset}}>
+        <KeyboardLift factor={1} slide={slideY} bottomInset={bottomInset}>
+          {card}
+        </KeyboardLift>
+      </Item>
+    )
+  }
+
+  // A plain dialog has no input of its own; only lift it when the caller supplied content.
+  if (content) {
+    return <KeyboardLift factor={0.5}>{card}</KeyboardLift>
+  }
+
+  return card
 }

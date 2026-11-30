@@ -41,6 +41,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
       // The dialog needs an id it knows, so it can close itself instead of whatever modal is last.
       const id = alertDialogToRender?.id ?? generateId()
       const dismissible = !!alertDialogToRender?.dismissible
+      // A sheet is anchored to the bottom by the dialog itself, so Modal must not centre it.
+      const centred = alertDialogToRender?.presentation !== 'sheet'
 
       showModal({
         id,
@@ -52,8 +54,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         // Modal's outside-tap path only closes when onClose is set. Resolving happens in the
         // dialog's unmount cleanup, so nothing else is needed here.
         onClose: dismissible ? noop : undefined,
-        justifyContentCenter: true,
-        alignItemsCenter: true,
+        justifyContentCenter: centred,
+        alignItemsCenter: centred,
         children: <AlertDialogComponent {...alertDialogToRender} id={id} onResult={onResult} />,
       })
     })) as AlertDialogContextModel['show']
