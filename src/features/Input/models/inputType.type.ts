@@ -17,3 +17,4 @@ export type InputType =
   | 'multiSelect'
   | 'toggle'
   | 'statement'
+  | 'otp'

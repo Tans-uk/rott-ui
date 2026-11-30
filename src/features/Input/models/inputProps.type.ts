@@ -8,6 +8,7 @@ import {ExpireDateInputProps} from './expireDateInputProps.interface'
 import {IbanInputProps} from './ibanInputProps.interface'
 import {InputType} from './inputType.type'
 import {NumericInputProps} from './numericInputProps.interface'
+import {OtpInputProps} from './otpInputProps.interface'
 import {PasswordInputProps} from './passwordInputProps.interface'
 import {PhoneInputProps} from './phoneInputProps.interface'
 import {PinPasswordInputProps} from './pinPasswordInputProps.interface'
@@ -25,6 +26,7 @@ export type InputProps = {type: InputType} & (
   | ExpireDateInputProps
   | IbanInputProps
   | NumericInputProps
+  | OtpInputProps
   | PasswordInputProps
   | PhoneInputProps
   | PinPasswordInputProps
