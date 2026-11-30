@@ -129,6 +129,9 @@ export const OtpInput: FC<OtpInputProps> = ({
   // The latest selection the field reported, so a change can tell a paste over a selected range
   // from one at the caret. Cleared after every change.
   const lastSelection = useRef<{start: number; end: number} | null>(null)
+  // True once a change in the current tick fired onComplete, so a second change before the tick
+  // ends (a re-render may not have happened yet) does not fire a second time.
+  const completedInTick = useRef(false)
   useEffect(() => {
     lastValue.current = currentValue
   }, [currentValue])
@@ -219,7 +222,6 @@ export const OtpInput: FC<OtpInputProps> = ({
       cleaned = previous + cleaned
     }
     let next = cleaned.slice(0, length)
-    let replacedWithInserted = false
     const selection = lastSelection.current
     lastSelection.current = null
     if (selection && selection.start < selection.end) {
@@ -231,7 +233,6 @@ export const OtpInput: FC<OtpInputProps> = ({
       const inserted = sanitizeOtp(insertedText, Infinity, characters)
       if (inserted.length >= length) {
         next = inserted.slice(0, length)
-        replacedWithInserted = true
       } else {
         next = sanitizeOtp(
           previous.slice(0, start) + inserted + previous.slice(end),
@@ -245,7 +246,6 @@ export const OtpInput: FC<OtpInputProps> = ({
       const inserted = cleaned.slice(previous.length)
       if (inserted.length >= length) {
         next = inserted.slice(0, length)
-        replacedWithInserted = true
       }
     }
     lastValue.current = next
@@ -258,9 +258,13 @@ export const OtpInput: FC<OtpInputProps> = ({
     }
     if (!isControlled) setInnerValue(next)
     onChangeText?.(next)
-    // A different full code that replaced a complete one counts as a new completion.
-    const replacedComplete = replacedWithInserted && next.length === length && next !== previous
-    if ((previous.length < length && next.length === length) || replacedComplete) {
+    if (next.length < length) completedInTick.current = false
+    // A user change that produces a complete code different from the previous value completes it.
+    if (next.length === length && next !== previous && !completedInTick.current) {
+      completedInTick.current = true
+      Promise.resolve().then(() => {
+        completedInTick.current = false
+      })
       onComplete?.(next)
       if (blurOnComplete) inputRef.current?.blur()
     }
@@ -337,10 +341,12 @@ export const OtpInput: FC<OtpInputProps> = ({
         onChangeText={handleChangeText}
         onFocus={(event) => {
           justFocused.current = true
+          lastSelection.current = null
           setFocused(true)
           onFocus?.(event)
         }}
         onBlur={(event) => {
+          lastSelection.current = null
           setFocused(false)
           onBlur?.(event)
         }}

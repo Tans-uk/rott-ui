@@ -39,7 +39,8 @@ const [code, setCode] = useState('')
 <Input name='otp' type='otp' value={code} onChangeText={setCode} onComplete={verify} />
 ```
 
-`onComplete` fires each time the value reaches `length` from user input (typing, paste or autofill).
+`onComplete` fires each time user input (typing, paste or autofill) produces a complete code different from the
+previous one.
 It does not fire when the parent sets a full `value` itself. If the parent ignores a change and keeps
 `value` as it was, every later full input counts as a new completion and fires `onComplete` again.
 

@@ -264,6 +264,50 @@ describe('OtpInput', () => {
         onBlurSpy.mockRestore()
       })
 
+      it('fires when one character of a complete code is replaced by a different one', async () => {
+        const onComplete = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='123456' onComplete={onComplete} />
+        )
+        const field = screen.getByTestId(FIELD)
+        select(field, 5, 6)
+        fireEvent.changeText(field, '123457')
+
+        expect(onComplete).toHaveBeenCalledTimes(1)
+        expect(onComplete).toHaveBeenCalledWith('123457')
+      })
+
+      it('leaves a complete code unchanged and silent when a 7th digit is typed', async () => {
+        const onChangeText = jest.fn()
+        const onComplete = jest.fn()
+        const screen = await render(
+          <OtpInput
+            name='otp'
+            defaultValue='123456'
+            onChangeText={onChangeText}
+            onComplete={onComplete}
+          />
+        )
+        fireEvent.changeText(screen.getByTestId(FIELD), '1234567')
+
+        expect(onChangeText).toHaveBeenLastCalledWith('123456')
+        expect(onComplete).not.toHaveBeenCalled()
+      })
+
+      it('forgets a selected range on blur and focus', async () => {
+        const onChangeText = jest.fn()
+        const screen = await render(
+          <OtpInput name='otp' defaultValue='12' onChangeText={onChangeText} />
+        )
+        const field = screen.getByTestId(FIELD)
+        select(field, 0, 1)
+        fireEvent(field, 'blur')
+        fireEvent(field, 'focus')
+        fireEvent.changeText(field, '123')
+
+        expect(onChangeText).toHaveBeenLastCalledWith('123')
+      })
+
       it('does not fire again for an unchanged complete code', async () => {
         const onComplete = jest.fn()
         const screen = await render(

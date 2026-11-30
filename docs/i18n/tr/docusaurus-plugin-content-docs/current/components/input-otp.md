@@ -40,7 +40,7 @@ const [code, setCode] = useState('')
 <Input name='otp' type='otp' value={code} onChangeText={setCode} onComplete={verify} />
 ```
 
-`onComplete`, kullanıcı girdisi (yazma, paste veya autofill) değeri `length` uzunluğuna her ulaştırdığında çalışır.
+`onComplete`, kullanıcı girdisi (yazma, paste veya autofill) öncekinden farklı tam bir kod her ürettiğinde çalışır.
 Parent'ın tam bir `value` set etmesi durumunda çalışmaz.
 Parent bir değişikliği yok sayıp `value`'yu olduğu gibi bırakırsa, sonraki her tam girdi yeni bir tamamlanma
 sayılır ve `onComplete` tekrar çalışır.

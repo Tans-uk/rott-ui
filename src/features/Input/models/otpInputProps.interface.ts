@@ -10,7 +10,7 @@ export interface OtpInputProps extends BaseInputProps {
   length?: number
   /** Accepted characters. Defaults to 'numeric'. */
   characters?: OtpCharacters
-  /** Called each time user input completes the code; not when the parent sets a full value. */
+  /** Called each time user input produces a complete code different from the previous one; not when the parent sets a full value. */
   onComplete?: (value: string) => void
   /** Blurs the input when the code is complete. Defaults to false. */
   blurOnComplete?: boolean
