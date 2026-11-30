@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: Common
-description: Yaygın UI pattern'leri (CommonItem, CommonItemContainer)
+description: Yaygın UI pattern'leri (CommonItem, CommonItemGroup, CommonItemContainer)
 ---
 
 # Common
 
-Common, CommonItem ve CommonItemContainer gibi yeniden kullanılabilir UI pattern'leri sunar.
+Common, CommonItem, CommonItemGroup ve CommonItemContainer gibi yeniden kullanılabilir UI pattern'leri sunar.
 
 ## CommonItem {#commonitem}
 
@@ -19,8 +19,11 @@ Common, CommonItem ve CommonItemContainer gibi yeniden kullanılabilir UI patter
 - ☑️ Seçim state'leri
 - ⭐ Favori desteği
 - 💀 Skeleton desteği
+- 🏷️ Badge'ler, trailing text ve chevron
 
 ### Temel Kullanım {#basic-usage}
+
+`title` ve `subTitle` için en basit biçim düz bir string'dir. Metni stillemek için bir `LabelProps` nesnesi verin; loading skeleton yalnızca boş bir title ya da `text` içermeyen bir `LabelProps` nesnesinde görünür.
 
 ```tsx
 import { CommonItem } from '@tansuk/rott-ui';
@@ -28,8 +31,8 @@ import { CommonItem } from '@tansuk/rott-ui';
 <CommonItem
   title="Item Title"
   subTitle="Item subtitle"
-  leftIcon="USER"
-  rightIcon="CHEVRON_RIGHT"
+  leftIcon="user"
+  showChevron
   onPress={() => {}}
 />
 ```
@@ -46,6 +49,76 @@ import { CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
+### Trailing Text ve Badge'ler {#trailing-text-and-badges}
+
+`trailingText` sağ tarafta tutar ya da tarih gibi bir değer gösterir. Bir string ya da `LabelProps` nesnesi alır; verdiğiniz `LabelProps` değerleri varsayılanları (`grey-900`, `md`, weight 600, tek satır) ezer.
+
+`badge` tek bir `BadgeProps` nesnesi ya da bunlardan oluşan bir dizi alır. `badgePosition` nereye gideceklerini belirler:
+
+- `below` (varsayılan): son metin satırının altında, satıra sığmazsa alt satıra geçen bir sıra.
+- `right`: sağ tarafta, trailing text'ten önce gelen bir sıra.
+
+```tsx
+<CommonItem
+  title="Invoice #1042"
+  subTitle="Due 12 Dec"
+  trailingText="$240.00"
+  badge={[
+    { label: 'Pending', tone: 'warning' },
+    { label: 'Overdue', tone: 'danger' },
+  ]}
+/>
+
+<CommonItem
+  title="Ayşe Demir"
+  badge={{ label: 'Paid', tone: 'success' }}
+  badgePosition="right"
+  trailingText={{ text: '$120.00', variant: 'success' }}
+/>
+```
+
+Sağ taraf soldan sağa şu sırayla dizilir: sağdaki badge'ler, `trailingText`, ardından sağ ikon, chevron ya da sağ seçim göstergesi.
+
+### Chevron {#chevron}
+
+Sağ slota bir `chevron-right` çizmek için `showChevron` verin. Opt-in'dir ve varsayılan değeri `false`'tur.
+
+- Varsayılan chevron rengi `neutral-alpha-400`'tür.
+- Açıkça verilen bir `rightIcon` chevron'a baskın gelir.
+- `showSelected` açık ve `selectedPosition="right"` ise chevron gizlenir.
+
+Sol ya da sağ ikona (chevron dahil) dokunmak, satıra dokunmak gibi `onPress(value)` çağırır (ikonun kendi `onPress`'i yoksa).
+
+```tsx
+<CommonItem title="Account" leftIcon="user" showChevron onPress={() => {}} />
+```
+
+### Yükseklik ve Flex {#height-and-flex}
+
+Bir satır, sabit yükseklikli bir parent içinde de doğal yüksekliğini (padding artı içerik) korur; böylece alt alta dizilen satırlar uzamaz ya da çökmez. Satırın parent'ını doldurması için `flex` verin: `flex` satırın dış container'ına uygulanır, bu yüzden `flex={1}` sabit yükseklikli bir kutuyu doldurur ya da yatay (`row`) bir parent'ta diğer elemanların yanında kalan genişliği alır. `row` parent'ta satıra `flex={1}` (veya bir `width`) verin; verilmezse satır içeriği kadar yer kaplar.
+
+```tsx
+<Item row>
+  <Avatar name="Ada Lovelace" />
+  <CommonItem title="Ada Lovelace" flex={1} showChevron />
+</Item>
+```
+
+### Solda Avatar {#avatar-on-the-left}
+
+Herhangi bir React element'i `leftIcon` olabilir; böylece oraya bir [Avatar](/docs/components/avatar) koyabilirsiniz.
+
+```tsx
+import { Avatar, CommonItem } from '@tansuk/rott-ui';
+
+<CommonItem
+  leftIcon={<Avatar name="Ayşe Nur Demir" size="sm" />}
+  title="Ayşe Nur Demir"
+  subTitle="Designer"
+  showChevron
+/>
+```
+
 ### Favori ile {#with-favorite}
 
 ```tsx
@@ -56,21 +129,41 @@ import { CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
-## CommonItemContainer {#commonitemcontainer}
+## CommonItemGroup {#commonitemgroup}
 
-Birden çok CommonItem component'ini bir arada tutan container.
+CommonItem satırlarını separator'larla ve isteğe bağlı bir title ile gruplar. Ayarlar ekranları ve listeler için kullanın. `CommonItemContainer` gruplama için tasarlanmamıştır; aşağıya bakın.
 
-### Temel Kullanım {#basic-usage-1}
+- `title`: satırların üstünde gösterilir, RottProvider dili ile büyük harfe çevrilir.
+- `inset`: grubu bir kart olarak çizer (beyaz arka plan, radius 12, 1pt `grey-100` border). Varsayılan `false`.
+- Separator'lar yalnızca satırlar arasına çizilir; falsy children (`false`, `null`) atlanır, bu yüzden koşullu satırlar çalışır.
+- Grup içindeki satırlar varsayılan olarak transparent arka plana sahiptir; grup (ya da ekran) arkadan görünür. Satıra açıkça verilen `backgroundColor` baskın gelir. Grup dışında varsayılan `grey-200` kalır.
+- Grup, paylaşılan `CommonUiProps` değerlerini kabul eder. Margin ve layout/boyut prop'ları (`marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex`, `flexGrow`, `flexShrink`, `width`, `height`, `maxWidth`, `minWidth`, `maxHeight`, `minHeight`, `position`, `top`, `bottom`, `left`, `right`, `zIndex`, `absolute`, `relative`) tüm grubu (title ve kart) etkiler; diğer tüm paylaşılan prop'lar kartı stiller ve kart varsayılanlarını ezer. Grup `flex`, `flexGrow` veya sayısal bir `height` aldığında kart grubu doldurur (`flex: 1`).
+- Separator'lar `neutral-alpha-200` rengini kullanır.
+- Bir React fragment child'ı tek satır sayılır, bu yüzden içinde separator çizilmez; satırları doğrudan ya da bir array olarak verin.
+
+### Düz Liste {#plain-list}
 
 ```tsx
-import { CommonItemContainer } from '@tansuk/rott-ui';
+import { CommonItem, CommonItemGroup } from '@tansuk/rott-ui';
 
-<CommonItemContainer>
-  <CommonItem title="Item 1" />
-  <CommonItem title="Item 2" />
-  <CommonItem title="Item 3" />
-</CommonItemContainer>
+<CommonItemGroup title="Account">
+  <CommonItem title="Profile" leftIcon="user" showChevron onPress={() => {}} />
+  <CommonItem title="Password" leftIcon="lock" showChevron onPress={() => {}} />
+</CommonItemGroup>
 ```
+
+### Inset Kart {#inset-card}
+
+```tsx
+<CommonItemGroup title="Preferences" inset>
+  <CommonItem title="Notifications" leftIcon="notification" showChevron />
+  <CommonItem title="Favorites" leftIcon="star" trailingText="12" showChevron />
+</CommonItemGroup>
+```
+
+## CommonItemContainer {#commonitemcontainer}
+
+CommonItem'ın içinde kullanılan tek satırlık wrapper. Birden çok satırı gruplamak için [CommonItemGroup](#commonitemgroup) kullanın.
 
 ## Props {#props}
 
@@ -83,40 +176,55 @@ import { CommonItemContainer } from '@tansuk/rott-ui';
 | `description` | `string \| LabelProps \| ReactNode` | Açıklama |
 | `leftIcon` | `IconKeys \| IconProps \| ReactNode` | Sol ikon |
 | `rightIcon` | `IconKeys \| IconProps \| ReactNode` | Sağ ikon |
+| `badge` | `BadgeProps \| BadgeProps[]` | Tek bir badge ya da badge listesi |
+| `badgePosition` | `'below' \| 'right'` | Badge'lerin yeri. Varsayılan `'below'` |
+| `trailingText` | `string \| LabelProps` | Sağda, sağ ikondan önce gösterilen metin |
+| `showChevron` | `boolean` | `rightIcon` yoksa sağ slota `chevron-right` çizer. Varsayılan `false` |
 | `showSelected` | `boolean` | Seçimi gösterir |
 | `selected` | `boolean` | Seçili state'i |
 | `selectedIconType` | `'check' \| 'radio'` | Seçim ikonu |
 | `favorite` | `boolean` | Favori state'i |
 | `onPress` | `() => void` | Basma handler'ı |
 
+### CommonItemGroup Prop'ları {#commonitemgroup-props}
+
+| Prop | Tip | Açıklama |
+|------|------|-------------|
+| `children` | `ReactNode` | Grubun satırları; falsy children atlanır |
+| `title` | `string` | Satırların üstünde büyük harfle gösterilen başlık |
+| `inset` | `boolean` | Grubu border'lı beyaz bir kart olarak çizer. Varsayılan `false` |
+| `testID` | `string` | Test tanımlayıcısı |
+
+Paylaşılan `CommonUiProps` değerlerini de kabul eder.
+
 ## Örnekler {#examples}
 
 ### Ayarlar Listesi {#settings-list}
 
 ```tsx
-<CommonItemContainer>
+<CommonItemGroup inset>
   <CommonItem
     title="Account"
     subTitle="Manage your account"
-    leftIcon="USER"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="user"
+    showChevron
     onPress={() => navigation.navigate('Account')}
   />
   <CommonItem
     title="Privacy"
     subTitle="Privacy settings"
-    leftIcon="LOCK"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="lock"
+    showChevron
     onPress={() => navigation.navigate('Privacy')}
   />
   <CommonItem
     title="Notifications"
     subTitle="Notification preferences"
-    leftIcon="NOTIFICATION"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="notification"
+    showChevron
     onPress={() => navigation.navigate('Notifications')}
   />
-</CommonItemContainer>
+</CommonItemGroup>
 ```
 
 ### Seçim Listesi {#selection-list}
@@ -124,7 +232,7 @@ import { CommonItemContainer } from '@tansuk/rott-ui';
 ```tsx
 const [selected, setSelected] = useState('option1');
 
-<CommonItemContainer>
+<CommonItemGroup>
   {options.map((option) => (
     <CommonItem
       key={option.id}
@@ -136,5 +244,5 @@ const [selected, setSelected] = useState('option1');
       onPress={() => setSelected(option.id)}
     />
   ))}
-</CommonItemContainer>
+</CommonItemGroup>
 ```
