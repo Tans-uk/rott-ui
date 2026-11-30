@@ -93,6 +93,17 @@ Sol ya da sağ ikona (chevron dahil) dokunmak, satıra dokunmak gibi `onPress(va
 <CommonItem title="Account" leftIcon="user" showChevron onPress={() => {}} />
 ```
 
+### Yükseklik ve Flex {#height-and-flex}
+
+Bir satır, sabit yükseklikli bir parent içinde de doğal yüksekliğini (padding artı içerik) korur; böylece alt alta dizilen satırlar uzamaz ya da çökmez. Satırın parent'ını doldurması için `flex` verin: `flex` satırın dış container'ına uygulanır, bu yüzden `flex={1}` sabit yükseklikli bir kutuyu doldurur ya da yatay (`row`) bir parent'ta diğer elemanların yanında kalan genişliği alır. `row` parent'ta satıra `flex={1}` (veya bir `width`) verin; verilmezse satır içeriği kadar yer kaplar.
+
+```tsx
+<Item row>
+  <Avatar name="Ada Lovelace" />
+  <CommonItem title="Ada Lovelace" flex={1} showChevron />
+</Item>
+```
+
 ### Solda Avatar {#avatar-on-the-left}
 
 Herhangi bir React element'i `leftIcon` olabilir; böylece oraya bir [Avatar](/docs/components/avatar) koyabilirsiniz.

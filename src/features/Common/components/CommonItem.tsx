@@ -45,6 +45,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
     testID,
     width,
     height,
+    flex,
     backgroundColor,
 
     leftIcon,
@@ -90,8 +91,12 @@ export const CommonItem: FC<CommonItemProps> = memo(
       ? ({name: 'chevron-right', variant: 'neutral-alpha-400'} as IconProps)
       : rightIconProp
 
+    // Rows keep their natural height: the root pressable is inflexible (flex 0, basis auto)
+    // and only grows into space its container is given, and the content row grows the same
+    // way. A flex: 1 (basis 0) box inside a content-sized parent collapses to zero in Yoga.
+    // `flex` sizes the outer container, so flex={1} fills a fixed-height or row parent.
     return (
-      <CommonItemContainer width={width} height={height}>
+      <CommonItemContainer width={width} height={height} flex={flex}>
         <Pressable
           testID={testID}
           backgroundColor={colorFromVariant(
@@ -104,9 +109,11 @@ export const CommonItem: FC<CommonItemProps> = memo(
           paddingHorizontal={paddingHorizontal ?? 16}
           width={width}
           height={height}
+          flex={0}
+          flexGrow={1}
           {...props}>
           <CommonItemGroupContext.Provider value={false}>
-            <Item row alignItemsCenter justifyContentCenter flex={1}>
+            <Item row alignItemsCenter justifyContentCenter flexGrow={1}>
               {showSelected &&
                 selectedPosition === 'left' &&
                 selectedIconType === 'radio' &&

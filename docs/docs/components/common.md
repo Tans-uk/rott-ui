@@ -93,6 +93,17 @@ Tapping the left or right icon, including the chevron, calls `onPress(value)` ju
 <CommonItem title="Account" leftIcon="user" showChevron onPress={() => {}} />
 ```
 
+### Height and Flex
+
+A row keeps its natural height (padding plus content), also inside a parent with a fixed height, so stacked rows don't stretch or collapse. Pass `flex` to make the row fill its parent instead: `flex` applies to the row's outer container, so `flex={1}` fills a fixed-height box or takes the remaining width beside other elements in a horizontal (`row`) parent. In a `row` parent, give the row `flex={1}` (or a `width`); without it the row sizes to its content.
+
+```tsx
+<Item row>
+  <Avatar name="Ada Lovelace" />
+  <CommonItem title="Ada Lovelace" flex={1} showChevron />
+</Item>
+```
+
 ### Avatar on the Left
 
 Any React element works as `leftIcon`, so you can put an [Avatar](/docs/components/avatar) there.

@@ -452,4 +452,60 @@ describe('Common -> Common Item', () => {
       expect(getByTestId('subtitle-skeleton-test-id')).toBeTruthy()
     })
   })
+
+  describe('row height', () => {
+    // A flex: 1 box has flexBasis 0, so inside a content-sized parent it collapses to zero.
+    // Every box between the row and its parent must therefore be content-sized (basis auto).
+    const contentRowOf = (node: any) => {
+      let current = node
+      while (current) {
+        if (
+          typeof current.type === 'string' &&
+          StyleSheet.flatten(current.props.style)?.flexDirection === 'row'
+        ) {
+          return current
+        }
+        current = current.parent
+      }
+
+      return undefined
+    }
+
+    // The outer CommonItemContainer is the first host view above the root pressable
+    const containerOf = (pressable: any) => {
+      let current = pressable.parent
+      while (current && typeof current.type !== 'string') current = current.parent
+
+      return current
+    }
+
+    it('keeps the root pressable inflexible but growable (flex 0, flexGrow 1)', async () => {
+      const {getByTestId} = await render(<CommonItem testID='row' title='x' />)
+      const style = StyleSheet.flatten(getByTestId('row').props.style)
+      expect(style.flex).toBe(0)
+      expect(style.flexGrow).toBe(1)
+    })
+
+    it('grows the content row with flexGrow instead of flex: 1 (flexBasis 0)', async () => {
+      const {getByTestId} = await render(<CommonItem testID='row' title='x' />)
+      const style = StyleSheet.flatten(contentRowOf(getByTestId('title-test-id')).props.style)
+      expect(style.flex).toBeUndefined()
+      expect(style.flexGrow).toBe(1)
+    })
+
+    it('leaves the container without flex by default', async () => {
+      const {getByTestId} = await render(<CommonItem testID='row' title='x' />)
+      const container = containerOf(getByTestId('row'))
+      expect(StyleSheet.flatten(container.props.style).flex).toBeUndefined()
+    })
+
+    it('applies an explicit flex to the container and keeps the pressable at flex 0', async () => {
+      const {getByTestId} = await render(<CommonItem testID='row' title='x' flex={1} />)
+      const container = containerOf(getByTestId('row'))
+      expect(StyleSheet.flatten(container.props.style).flex).toBe(1)
+      const pressable = StyleSheet.flatten(getByTestId('row').props.style)
+      expect(pressable.flex).toBe(0)
+      expect(pressable.flexGrow).toBe(1)
+    })
+  })
 })
