@@ -1,4 +1,4 @@
-import React, {useEffect, type FC} from 'react'
+import React, {useEffect, useRef, type FC} from 'react'
 
 import {ActivityIndicator} from 'react-native'
 
@@ -47,12 +47,23 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   // the same id) ends with this component unmounting or receiving a new onResult, so the cleanup
   // resolves the "closed" value. The provider ignores any call after the first.
   const closedValue = hasMoreThanTwoButtons ? undefined : false
-  useEffect(
-    () => () => {
-      onResult?.(closedValue)
-    },
-    [onResult, closedValue]
-  )
+  // The resolve is deferred one microtask so a React StrictMode remount (cleanup, then setup with
+  // the same onResult, no real close) can cancel it. A new onResult (same-id replacement) does not
+  // cancel the old dialog's pending resolve.
+  const pendingClose = useRef<{onResult: typeof onResult; cancelled: boolean} | null>(null)
+  useEffect(() => {
+    const pending = pendingClose.current
+    if (pending && pending.onResult === onResult) pending.cancelled = true
+
+    return () => {
+      if (!onResult) return
+      const token = {onResult, cancelled: false}
+      pendingClose.current = token
+      Promise.resolve().then(() => {
+        if (!token.cancelled) onResult(closedValue)
+      })
+    }
+  }, [onResult, closedValue])
 
   let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
   useEffect(() => {

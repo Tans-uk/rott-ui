@@ -2,10 +2,11 @@ import React from 'react'
 
 import {Modal as RNModal, Text} from 'react-native'
 
-import {AlertDialog, alertDialogRef} from '..'
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {RottProvider} from '../../../providers'
 import {Modal} from '../../Modal'
+import {AlertDialog, alertDialogRef} from '../index'
 
 import {act, fireEvent} from '@testing-library/react-native'
 
@@ -262,5 +263,43 @@ describe('AlertDialog generated ids', () => {
     expect(secondSpy).toHaveBeenCalledWith(false)
     expect(firstSpy).not.toHaveBeenCalled()
     expect(screen.getAllByTestId(DIALOG)).toHaveLength(1)
+  })
+})
+
+describe('AlertDialog under React.StrictMode', () => {
+  const strictWrapper = ({children}: {children: React.ReactNode}) => (
+    <React.StrictMode>
+      <RottProvider>{children}</RottProvider>
+    </React.StrictMode>
+  )
+
+  it('keeps the result pending after mount and resolves true on confirm', async () => {
+    const screen = await render(<></>, {wrapper: strictWrapper})
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+
+    fireEvent.press(screen.getByTestId(CONFIRM))
+    await flush()
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledWith(true)
+  })
+
+  it('still resolves false on hide', async () => {
+    await render(<></>, {wrapper: strictWrapper})
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    await flush()
+    act(() => AlertDialog.hide())
+
+    await expect(promise).resolves.toBe(false)
   })
 })
