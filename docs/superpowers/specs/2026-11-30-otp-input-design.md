@@ -52,8 +52,10 @@ when the code is complete. This adds `<Input type="otp" />` for that, and leaves
 
 - `length?: number`, default `6`. Values longer than `length` (paste, autofill, a controlled `value`) are cut to `length`.
 - Masked mode uses the existing `secureTextEntry` prop from `TextInputProps`, default `false`, instead of a new
-  `secure` prop. The hidden field itself is never `secureTextEntry`, so autofill keeps working; only the drawing is
-  masked.
+  `secure` prop. The hidden field is not `secureTextEntry` for sighted users, so autofill keeps working; only the drawing is
+  masked. While a screen reader is running (`AccessibilityInfo.isScreenReaderEnabled()` plus the
+  `screenReaderChanged` listener) the hidden field becomes `secureTextEntry` too, so the typing echo does not speak
+  the code.
 - Colours are `Variant`s: `cellVariant` (border, default `neutral-alpha-200`), `focusedVariant` (default `primary`),
   `errorVariant` (default `danger`). Box background follows `theme` (light: white, dark: `grey-800`), text follows the
   other inputs (`grey-900` / white).

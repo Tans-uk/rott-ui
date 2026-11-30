@@ -57,8 +57,9 @@ every other character is dropped, so a pasted code with spaces or dashes still f
 <Input name='otp' type='otp' secureTextEntry />
 ```
 
-The cells show ● for every entered character. The hidden field itself is not secure, so the system
-can still autofill the code.
+The cells show ● for every entered character. For sighted users the hidden field itself is not secure, so
+the system can still autofill the code. While a screen reader (VoiceOver or TalkBack) is running, the hidden
+field becomes `secureTextEntry` as well, so the typing echo does not speak the digits.
 
 ## Sizing
 
@@ -137,9 +138,12 @@ deletes from the end.
 
 ## Props
 
-`OtpInput` also accepts the shared input props such as `name`, `label`, `theme`, `disabled`, `editable`,
-`errorMessage`, `renderSeparator` and the margin props. `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength`
-and `isLoading` have no effect on this type.
+`OtpInput` also accepts input props such as `name`, `theme`, `disabled`, `editable` and `placeholderTextColor`.
+The label, the `errorMessage` text, `renderSeparator` and the margin props are drawn by `Input` with
+`type='otp'`; the standalone `OtpInput` only uses `label` as its accessibility label and `errorMessage` to paint
+the error state. `size`, `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` and `isLoading` have no effect
+on this type; size the cells with `cellWidth`, `cellHeight`, `cellGap` and `cellRadius` instead. The
+accessibility label and progress text are localized (`INPUT.OTP_LABEL`, `INPUT.OTP_PROGRESS`).
 
 | Prop             | Type                            | Default               | Description                                                              |
 | ---------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------ |
@@ -147,10 +151,12 @@ and `isLoading` have no effect on this type.
 | `length`         | `number`                        | `6`                   | Number of cells (floored, at least 1)                                    |
 | `characters`     | `'numeric' \| 'alphanumeric'`   | `'numeric'`           | Accepted characters                                                      |
 | `value`          | `string`                        | -                     | Controlled value                                                         |
+| `defaultValue`   | `string`                        | -                     | Initial value when uncontrolled (sanitized, no `onComplete`)             |
+| `placeholderTextColor` | `string`                  | grey-500              | Colour of the placeholder character in empty cells                       |
 | `onChangeText`   | `(text: string) => void`        | -                     | Called with the sanitized value on every change                          |
 | `onComplete`     | `(value: string) => void`       | -                     | Called when user input fills every cell                                  |
 | `blurOnComplete` | `boolean`                       | `false`               | Blurs the field once the code is complete                                |
-| `secureTextEntry`| `boolean`                       | -                     | Shows ● instead of the characters                                        |
+| `secureTextEntry`| `boolean`                       | -                     | Shows ● instead of the characters; also secures the field for screen readers |
 | `placeholder`    | `string`                        | -                     | First character is shown in each empty cell                              |
 | `hasError`       | `boolean`                       | `false`               | Paints the cells in the error state                                      |
 | `errorMessage`   | `string`                        | -                     | Message under the cells; also paints the error state                     |
@@ -164,7 +170,7 @@ and `isLoading` have no effect on this type.
 | `focusedVariant` | `Variant`                       | `'primary'`           | Border of the focused cell                                               |
 | `errorVariant`   | `Variant`                       | `'danger'`            | Border of the cells in the error state                                   |
 | `theme`          | `'light' \| 'dark'`             | `'light'`             | Cell background and text colours                                         |
-| `renderSeparator`| `boolean`                       | `false`               | Shows the separator line (off by default for this type)                  |
+| `renderSeparator`| `boolean`                       | `false`               | `Input` only: shows the separator line (off by default for this type)    |
 
 ## Related
 

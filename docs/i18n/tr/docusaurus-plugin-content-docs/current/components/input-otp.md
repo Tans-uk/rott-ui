@@ -58,8 +58,9 @@ karakterler atılır; böylece boşluk veya tire içeren yapıştırılmış bir
 <Input name='otp' type='otp' secureTextEntry />
 ```
 
-Hücreler girilen her karakter için ● gösterir. Gizli field'ın kendisi secure değildir, bu yüzden sistem kodu
-yine autofill edebilir.
+Hücreler girilen her karakter için ● gösterir. Görebilen kullanıcılar için gizli field'ın kendisi secure
+değildir, bu yüzden sistem kodu yine autofill edebilir. Screen reader (VoiceOver veya TalkBack) çalışırken gizli
+field de `secureTextEntry` olur; böylece yazma geri bildirimi rakamları sesli okumaz.
 
 ## Boyutlandırma {#sizing}
 
@@ -137,9 +138,12 @@ SMS'teki kodu önerir. Caret her zaman kodun sonunda kalır ve düzenleme sondan
 
 ## Props {#props}
 
-`OtpInput` ayrıca `name`, `label`, `theme`, `disabled`, `editable`, `errorMessage`, `renderSeparator` ve margin
-prop'ları gibi ortak input prop'larını da kabul eder. `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` ve
-`isLoading` bu type'ta etkisizdir.
+`OtpInput` ayrıca `name`, `theme`, `disabled`, `editable` ve `placeholderTextColor` gibi input prop'larını da
+kabul eder. Label, `errorMessage` metni, `renderSeparator` ve margin prop'larını `type='otp'` ile `Input`
+çizer; tek başına kullanılan `OtpInput` `label`'ı yalnızca accessibility label olarak, `errorMessage`'ı ise yalnızca
+hata durumunu boyamak için kullanır. `size`, `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` ve
+`isLoading` bu type'ta etkisizdir; hücreleri `cellWidth`, `cellHeight`, `cellGap` ve `cellRadius` ile boyutlandır.
+Accessibility label ve ilerleme metni yerelleştirilir (`INPUT.OTP_LABEL`, `INPUT.OTP_PROGRESS`).
 
 | Prop             | Type                            | Default               | Açıklama                                                                 |
 | ---------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------ |
@@ -147,10 +151,12 @@ prop'ları gibi ortak input prop'larını da kabul eder. `border`, `touched`, `l
 | `length`         | `number`                        | `6`                   | Hücre sayısı (aşağı yuvarlanır, en az 1)                                 |
 | `characters`     | `'numeric' \| 'alphanumeric'`   | `'numeric'`           | Kabul edilen karakterler                                                 |
 | `value`          | `string`                        | -                     | Controlled değer                                                         |
+| `defaultValue`   | `string`                        | -                     | Uncontrolled başlangıç değeri (temizlenir, `onComplete` çağrılmaz)       |
+| `placeholderTextColor` | `string`                  | grey-500              | Boş hücrelerdeki placeholder karakterinin rengi                          |
 | `onChangeText`   | `(text: string) => void`        | -                     | Her değişimde temizlenmiş değerle çağrılır                               |
 | `onComplete`     | `(value: string) => void`       | -                     | Kullanıcı girdisi tüm hücreleri doldurduğunda çağrılır                   |
 | `blurOnComplete` | `boolean`                       | `false`               | Kod tamamlanınca field'ı blur eder                                       |
-| `secureTextEntry`| `boolean`                       | -                     | Karakter yerine ● gösterir                                               |
+| `secureTextEntry`| `boolean`                       | -                     | Karakter yerine ● gösterir; screen reader için field'ı da secure yapar   |
 | `placeholder`    | `string`                        | -                     | Boş her hücrede ilk karakter gösterilir                                  |
 | `hasError`       | `boolean`                       | `false`               | Hücreleri hata durumunda boyar                                           |
 | `errorMessage`   | `string`                        | -                     | Hücrelerin altındaki mesaj; hata durumunu da boyar                       |
@@ -164,7 +170,7 @@ prop'ları gibi ortak input prop'larını da kabul eder. `border`, `touched`, `l
 | `focusedVariant` | `Variant`                       | `'primary'`           | Odaktaki hücrenin kenarlığı                                              |
 | `errorVariant`   | `Variant`                       | `'danger'`            | Hata durumundaki hücrelerin kenarlığı                                    |
 | `theme`          | `'light' \| 'dark'`             | `'light'`             | Hücre arka planı ve metin renkleri                                       |
-| `renderSeparator`| `boolean`                       | `false`               | Ayırıcı çizgiyi gösterir (bu type'ta varsayılan olarak kapalı)           |
+| `renderSeparator`| `boolean`                       | `false`               | Yalnızca `Input`: ayırıcı çizgiyi gösterir (bu type'ta varsayılan kapalı) |
 
 ## İlgili Sayfalar {#related}
 
