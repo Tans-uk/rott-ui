@@ -15,6 +15,9 @@ describe('sanitizeOtp', () => {
   it('removes the dotless i instead of mapping it', () => {
     expect(sanitizeOtp('iı', 6, 'alphanumeric')).toBe('I')
   })
+  it('removes non-ASCII digits', () => {
+    expect(sanitizeOtp('１２٣4', 6, 'numeric')).toBe('4')
+  })
   it('returns an empty string for empty input', () => {
     expect(sanitizeOtp('', 6, 'numeric')).toBe('')
   })
@@ -23,6 +26,9 @@ describe('sanitizeOtp', () => {
 describe('normalizeOtpLength', () => {
   it('defaults to 6', () => {
     expect(normalizeOtpLength()).toBe(6)
+  })
+  it('falls back to 6 for NaN', () => {
+    expect(normalizeOtpLength(NaN)).toBe(6)
   })
   it('floors and clamps to at least 1', () => {
     expect(normalizeOtpLength(4)).toBe(4)
