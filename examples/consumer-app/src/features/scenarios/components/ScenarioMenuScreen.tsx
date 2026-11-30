@@ -7,6 +7,7 @@ import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
 import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
 import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
+import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
 
 /**
  * Manual device checks. Each screen puts the cases of one change on screen, with the expected
@@ -42,6 +43,13 @@ const scenarios: Scenario[] = [
     description:
       'What AlertDialog.show() resolves to when a modal is closed in the same tick, and how hides stack.',
     Screen: AlertDialogScenariosScreen,
+  },
+  {
+    key: 'otp-input',
+    title: 'OTP input',
+    description:
+      'Input type="otp": length, characters, masking, error, sizing, disabled and blurOnComplete.',
+    Screen: OtpInputScenariosScreen,
   },
 ];
 
