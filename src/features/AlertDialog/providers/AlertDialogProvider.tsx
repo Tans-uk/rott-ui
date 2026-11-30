@@ -19,6 +19,9 @@ interface PendingDialog {
   seen: boolean
   /** The modal stack as of the last render before show() was called. */
   shownOver: ModalProps[]
+  /** The Modal options the dialog was shown with; Modal keeps them when only children change. */
+  dismissible: boolean
+  centred: boolean
 }
 
 export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
@@ -92,12 +95,28 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         replaced.resolve(replaced.closedValue)
       }
 
+      // Modal swaps only the children of a modal it already has, so a replacement with other
+      // Modal options removes the old modal and adds a new one. That re-adds it at the top of the
+      // stack, which keeps it rendered only if it was the top modal (or not in the stack yet);
+      // otherwise the old options stay (see the docs' limitations).
+      const stack = renderedModals.current
+      const isTopOrQueued = stack.at(-1)?.id === id || !stack.some((modal) => modal.id === id)
+      if (
+        replaced &&
+        isTopOrQueued &&
+        (replaced.dismissible !== dismissible || replaced.centred !== centred)
+      ) {
+        Modal.hideModal(id)
+      }
+
       const entry: PendingDialog = {
         resolve,
         closedValue: Array.isArray(alertDialogToRender?.buttons) ? undefined : false,
         // A replacement keeps the modal that is already in the stack.
         seen: !!replaced?.seen,
         shownOver: renderedModals.current,
+        dismissible,
+        centred,
       }
       pending.current.set(id, entry)
 

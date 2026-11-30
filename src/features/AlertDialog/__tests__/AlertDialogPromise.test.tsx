@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {Keyboard, Modal as RNModal, Text} from 'react-native'
+import {Keyboard, Modal as RNModal, ScrollView, Text} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
@@ -178,6 +178,81 @@ describe('AlertDialog.show result', () => {
     await flush()
 
     expect(firstSpy).toHaveBeenCalledWith(false)
+    expect(secondSpy).not.toHaveBeenCalled()
+  })
+
+  it('same id with a different dismissible takes the new Modal options', async () => {
+    const screen = await render(<></>)
+    let first!: Promise<boolean>
+    let second!: Promise<boolean>
+    act(() => {
+      first = AlertDialog.show({id: 900, text: 'one', buttons: objectButtons()})
+    })
+    await flush()
+    act(() => {
+      second = AlertDialog.show({id: 900, text: 'two', dismissible: true, buttons: objectButtons()})
+    })
+    const firstSpy = track(first)
+    const secondSpy = track(second)
+    await flush()
+
+    expect(firstSpy).toHaveBeenCalledWith(false)
+    expect(secondSpy).not.toHaveBeenCalled()
+    expect(screen.getByText('two')).toBeTruthy()
+    expect(screen.UNSAFE_getAllByType(RNModal)).toHaveLength(1)
+
+    // Back closes it only if Modal got the new disableOutsideClick.
+    act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose())
+    await flush()
+    expect(secondSpy).toHaveBeenCalledWith(false)
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+  })
+
+  it('same id with a different presentation takes the new Modal options', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      AlertDialog.show({id: 900, text: 'one', buttons: objectButtons()})
+    })
+    await flush()
+    let second!: Promise<boolean>
+    act(() => {
+      second = AlertDialog.show({
+        id: 900,
+        text: 'two',
+        presentation: 'sheet',
+        buttons: objectButtons(),
+      })
+    })
+    const secondSpy = track(second)
+    await flush()
+
+    expect(screen.getByText('two')).toBeTruthy()
+    const scroll = screen.UNSAFE_getByType(ScrollView)
+    expect(scroll.props.contentContainerStyle.justifyContent).toBeUndefined()
+    expect(secondSpy).not.toHaveBeenCalled()
+  })
+
+  it('same id below another modal keeps its place (and its first Modal options)', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      AlertDialog.show({id: 900, text: 'one', buttons: objectButtons()})
+    })
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+    let second!: Promise<boolean>
+    act(() => {
+      second = AlertDialog.show({id: 900, text: 'two', dismissible: true, buttons: objectButtons()})
+    })
+    const secondSpy = track(second)
+    await flush()
+
+    expect(screen.getByText('two')).toBeTruthy()
+    expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
     expect(secondSpy).not.toHaveBeenCalled()
   })
 
