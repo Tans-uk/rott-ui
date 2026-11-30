@@ -49,7 +49,7 @@ This change gives `CommonItem` the right side and adds a `CommonItemGroup` for t
   `chevron-right` (variant `neutral-alpha-400`, 20pt). An explicit `rightIcon` wins. With a right-side selection indicator
   (`showSelected` + `selectedPosition='right'`) the chevron is not drawn.
 - `trailingText?: string | LabelProps`: `Label`, default variant `grey-900`, fontSize `md`, fontWeight 600,
-  `numberOfLines={1}`, `flexShrink={1}`, max width 50%, marginLeft 8. Title keeps `flex={1}` and truncates first.
+  `numberOfLines={1}`, `flexShrink={1}`; right badges and trailing text share one container capped at half the row (max width 50%, marginLeft 8). Title keeps `flex={1}` and truncates first.
 - Badges are display-only (not pressable); 4pt gap; below badges sit 8pt under the text.
 - `CommonItemGroupProps extends CommonUiProps`: `children`, `title?: string`, `inset?: boolean`, `testID?: string`.
 - Title: `Label`, uppercase (`toLocaleUpperCase` with the RottProvider language), variant `grey-800`, fontSize `xs`,

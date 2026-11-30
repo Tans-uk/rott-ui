@@ -27,7 +27,7 @@
 - New `CommonItemProps`: `badge?: BadgeProps | BadgeProps[]`, `badgePosition?: 'below' | 'right'` (default `'below'`), `trailingText?: string | LabelProps`, `showChevron?: boolean` (default `false`). No `leading` prop.
 - Right side order, left to right: right badges → `trailingText` → `rightIcon` | chevron | right selection indicator.
 - Chevron: with `showChevron` and no `rightIcon`, the right slot renders `chevron-right`, variant `neutral-alpha-400`, 20pt. Explicit `rightIcon` wins. Not drawn when `showSelected && selectedPosition === 'right'`.
-- `trailingText` Label defaults: variant `grey-900`, fontSize `md`, fontWeight 600, `numberOfLines={1}`, `flexShrink={1}`, max width 50%, marginLeft 8; LabelProps override. testID `trailing-text-test-id`.
+- `trailingText` Label defaults: variant `grey-900`, fontSize `md`, fontWeight 600, `numberOfLines={1}`, `flexShrink={1}`; right badges and trailing text share one container capped at half the row (max width 50%, marginLeft 8); LabelProps override. testID `trailing-text-test-id`.
 - Badges: 4pt gap; below badges in a wrapping row 8pt under the last text line (testID `badges-below-test-id`); right badges in a row before trailing text, marginLeft 8 (testID `badges-right-test-id`).
 - Row background: `backgroundColor ?? (inGroup ? 'transparent' : 'grey-200')`. Outside a group behaviour is unchanged.
 - `CommonItemGroupProps extends CommonUiProps`: `children: ReactNode`, `title?: string`, `inset?: boolean` (default `false`), `testID?: string`.

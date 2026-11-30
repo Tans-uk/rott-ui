@@ -320,11 +320,12 @@ describe('Common -> Common Item', () => {
       expect(queryByTestId('trailing-text-test-id')).toBeNull()
     })
 
-    it('lets trailing text shrink and bounds its width', async () => {
+    it('lets trailing text shrink inside a container capped at half the row', async () => {
       const {getByTestId} = await render(<CommonItem title='x' trailingText='long' />)
-      const style = StyleSheet.flatten(getByTestId('trailing-text-test-id').props.style)
-      expect(style.flexShrink).toBe(1)
-      expect(style.maxWidth).toBe('50%')
+      const text = StyleSheet.flatten(getByTestId('trailing-text-test-id').props.style)
+      const box = StyleSheet.flatten(getByTestId('trailing-container-test-id').props.style)
+      expect(text.flexShrink).toBe(1)
+      expect(box.maxWidth).toBe('50%')
     })
 
     it('renders LabelProps children as trailing text', async () => {

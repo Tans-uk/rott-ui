@@ -84,6 +84,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
         : ((trailingText as LabelProps | undefined)?.text ??
           (trailingText as LabelProps | undefined)?.children)
     const hasTrailingText = !!trailingContent
+    const showRightBadges = badgePosition === 'right' && badges.length > 0
     const titleValue = (typeof title === 'number' ? String(title) : title) as typeof title
     const rightIcon = useChevron
       ? ({name: 'chevron-right', variant: 'neutral-alpha-400'} as IconProps)
@@ -307,33 +308,41 @@ export const CommonItem: FC<CommonItemProps> = memo(
               {/* Middle Section / Title, Subtitle, Description */}
 
               {/* Right Badges / Trailing Text */}
-              {badgePosition === 'right' && badges.length > 0 && (
+              {(showRightBadges || hasTrailingText) && (
                 <Item
-                  testID='badges-right-test-id'
+                  testID='trailing-container-test-id'
                   row
                   alignItemsCenter
-                  flexWrap='wrap'
                   flexShrink={1}
-                  gap={4}
-                  marginLeft={8}>
-                  {badges.map(({key, props: badgeProps}) => (
-                    <Badge key={key} {...badgeProps} />
-                  ))}
-                </Item>
-              )}
-              {hasTrailingText && (
-                <Label
-                  testID='trailing-text-test-id'
-                  variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}
-                  fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
-                  fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
-                  numberOfLines={1}
-                  flexShrink={1}
-                  style={{maxWidth: '50%'}}
                   marginLeft={8}
-                  {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
-                  {trailingContent}
-                </Label>
+                  style={{maxWidth: '50%'}}>
+                  {showRightBadges && (
+                    <Item
+                      testID='badges-right-test-id'
+                      row
+                      alignItemsCenter
+                      flexWrap='wrap'
+                      flexShrink={1}
+                      gap={4}>
+                      {badges.map(({key, props: badgeProps}) => (
+                        <Badge key={key} {...badgeProps} />
+                      ))}
+                    </Item>
+                  )}
+                  {hasTrailingText && (
+                    <Label
+                      testID='trailing-text-test-id'
+                      variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}
+                      fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
+                      fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
+                      numberOfLines={1}
+                      flexShrink={1}
+                      marginLeft={showRightBadges ? 8 : undefined}
+                      {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
+                      {trailingContent}
+                    </Label>
+                  )}
+                </Item>
               )}
               {/* Right Badges / Trailing Text */}
 
