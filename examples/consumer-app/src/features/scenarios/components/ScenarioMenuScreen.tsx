@@ -1,0 +1,110 @@
+import React, { useState, type ComponentType } from 'react';
+
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
+
+import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
+import EntryScreen from '../../auth/components/EntryScreen';
+import { ButtonContractScreen } from '../../button-contract';
+
+/**
+ * Manual device checks. Each screen puts the cases of one change on screen, with the expected
+ * result next to each case, so they can be checked by eye on a simulator or a phone. The unit
+ * tests stay the gate; run the screens that cover the components a change touched.
+ *
+ * To add a screen: create it under src/features/<name>, then add an entry below.
+ */
+interface Scenario {
+  key: string;
+  title: string;
+  description: string;
+  Screen: ComponentType;
+}
+
+const scenarios: Scenario[] = [
+  {
+    key: 'entry',
+    title: 'Entry screen',
+    description: 'A sample screen built from the library components.',
+    Screen: EntryScreen,
+  },
+  {
+    key: 'button-contract',
+    title: 'Button contract',
+    description:
+      'Border and colour props on Button variants (issues #8 and #9).',
+    Screen: ButtonContractScreen,
+  },
+  {
+    key: 'alert-dialog-scenarios',
+    title: 'AlertDialog and Modal: same-tick show and hide',
+    description:
+      'What AlertDialog.show() resolves to when a modal is closed in the same tick, and how hides stack.',
+    Screen: AlertDialogScenariosScreen,
+  },
+];
+
+export default function ScenarioMenuScreen() {
+  const [selected, setSelected] = useState<Scenario | null>(null);
+
+  if (selected) {
+    const { Screen } = selected;
+
+    return (
+      <View style={styles.fill}>
+        <Screen />
+        <Pressable
+          testID="scenario-back-button"
+          accessibilityRole="button"
+          accessibilityLabel="Back to scenarios"
+          style={styles.back}
+          onPress={() => setSelected(null)}
+        >
+          <Text style={styles.backText}>‹ Scenarios</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return (
+    <Container>
+      <Content flex={1} scrollEnabled paddingHorizontal={16}>
+        <Item marginTop={16} marginBottom={8}>
+          <Label variant="white" fontSize="lg" fontFamily="Markpro-Medium">
+            Scenarios
+          </Label>
+        </Item>
+
+        {scenarios.map(scenario => (
+          <Item key={scenario.key} marginTop={12}>
+            <Button
+              variant="primary"
+              testID={`scenario-${scenario.key}`}
+              onPress={() => setSelected(scenario)}
+            >
+              {scenario.title}
+            </Button>
+            <Label variant="grey-200" fontSize="xs">
+              {scenario.description}
+            </Label>
+          </Item>
+        ))}
+      </Content>
+    </Container>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  back: {
+    position: 'absolute',
+    right: 16,
+    bottom: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  },
+  backText: { color: 'white', fontSize: 15 },
+});

@@ -31,6 +31,11 @@ jobs:
       - name: Typecheck files
         run: yarn typecheck
 
+      # The example app compiles the library sources with a consumer's rott.config, which
+      # the library typecheck does not; it also keeps the app's device-check screens current.
+      - name: Typecheck the example app
+        run: yarn typecheck:examples
+
   test:
     runs-on: ubuntu-latest
     steps:

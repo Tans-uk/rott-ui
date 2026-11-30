@@ -3,6 +3,7 @@ import React, {useState, type FC} from 'react'
 import '../../../utils/stringExtensions'
 
 import {useRottContext} from '../../../hooks/useRottContext'
+import type {Variant} from '../../../models'
 import {colorFromVariant, display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon} from '../../Icon'
@@ -58,7 +59,9 @@ export const Avatar: FC<AvatarProps> = ({
   const diameter = avatarSizeNormalizer(size)
   const glyph = Math.round(diameter * 0.4)
   const {background, foreground} = resolveTone(tone, 'soft')
-  const glyphColor = colorFromVariant(color ?? foreground)
+  // The tone's foreground is already a concrete colour; only `color` needs resolving. It may be a
+  // theme colour name or a colour literal, which colorFromVariant returns unchanged.
+  const glyphColor = color ? colorFromVariant(color as Variant) : foreground
   const hasName = typeof name === 'string' && !name.isEmpty()
   const initials = hasName ? name.toInitials(language.name) : undefined
   const showPhoto = source !== undefined && source !== null && !hasBlankUri && !photoFailed

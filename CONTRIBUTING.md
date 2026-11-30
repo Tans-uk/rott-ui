@@ -57,10 +57,19 @@ To run the example app on Web:
 yarn example web
 ```
 
+### Device checks
+
+The example app opens on a scenario menu (`examples/consumer-app/src/features/scenarios`). Each entry is a screen that puts the cases of one change on screen, with the expected result next to each case, so they can be checked by eye on a simulator or a phone. Some defects only show on a device, such as a layout that collapses to zero height.
+
+- The unit tests stay the gate. On a device, run the screens that cover the components your change touched.
+- To add a screen, create it under `examples/consumer-app/src/features/<name>` and add an entry to the menu. Do not change `App.tsx` to show it.
+- CI typechecks the example app (`yarn typecheck:examples`), so an API change that breaks a screen fails the build.
+
 Make sure your code passes TypeScript, ESLint and Prettier. Run the following to verify:
 
 ```sh
 yarn typecheck
+yarn typecheck:examples
 yarn lint
 yarn format:check
 ```

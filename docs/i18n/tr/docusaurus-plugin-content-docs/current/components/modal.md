@@ -76,6 +76,14 @@ Modal.showModal({
 });
 ```
 
+## Modal'ı Kapatmak {#closing-modals}
+
+- `Modal.hideModal(id)` o `id`'ye sahip modal'ı kapatır.
+- `id` verilmeden çağrılan `Modal.hideModal()`, çağrının uygulandığı anda stack'in en üstündeki modal'ı kapatır. Aynı tick'te daha önce gösterilen bir modal da en üstteki modal sayılır.
+- `Modal.hideAllModal(predicate)` yalnız `predicate`'in `true` döndürdüğü modal'ları tutar, diğerlerini kapatır.
+- Aynı tick'te yapılan çağrılar sırayla, her biri bir öncekinin üstüne uygulanır. İki `Modal.hideModal()` çağrısı en üstteki iki modal'ı kapatır; `Modal.showModal(...)` ardından gelen `Modal.hideModal()` ise az önce gösterilen modal'ı kapatır.
+- Aynı handler'da bir modal'ı kapatıp başka birini açmak için önce kapatın, sonra yenisini gösterin ya da `id` ile kapatın.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

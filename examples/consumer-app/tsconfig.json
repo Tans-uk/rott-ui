@@ -2,10 +2,14 @@
   "extends": "@react-native/typescript-config",
   "compilerOptions": {
     "baseUrl": ".",
+    // The library's own sources use Node's timer and process types.
+    "types": ["react-native", "jest", "node"],
     "paths": {
       "rott.config": ["./rott.config.ts"],
       "@tansuk/rott-ui": ["../../src"]
     }
   },
-  "include": ["./rott.config.ts", "**/*.ts", "**/*.tsx", ".rott/**/*.d.ts"]
+  // The library's global types (Nullable, String and Array extensions) live in src/global.d.ts,
+  // which an import of the library sources does not pull in by itself.
+  "include": ["./rott.config.ts", "**/*.ts", "**/*.tsx", ".rott/**/*.d.ts", "../../src/global.d.ts"]
 }
