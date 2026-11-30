@@ -131,13 +131,15 @@ const index = await AlertDialog.show({
 // cancel için 0, continue için 2, dialog başka şekilde kapandıysa undefined
 ```
 
+Array butonları tam genişlikte, aralarında ayırıcı olan satırlar olarak render edilir. `variant` verilmeyen buton `danger` kullanır; object form butonlarıyla aynı varsayılan.
+
 Object form'daki confirm butonu `closeOnPress: true` değilse dialog'u açık bırakır; böylece iş sürerken dialog açık kalır ve `AlertDialog.hide()` çağrısını kendin yaparsın. Cancel butonu ve array butonları dialog'u her zaman kapatır.
 
 AlertDialog provider mount edilmemişse `show()` hemen kapalı değerle resolve olur (`false`, array form için `undefined`).
 
 ## Dismissible {#dismissible}
 
-Varsayılan olarak dialog yalnızca butonları, `autoClose` ya da `AlertDialog.hide()` ile kapanır. `dismissible: true` verirsen dışarı dokunma ve Android back butonu da dialog'u kapatır; Promise bu durumda kapalı değerle resolve olur.
+Varsayılan olarak dialog yalnızca butonları, `autoClose` ya da `AlertDialog.hide()` ile kapanır. `dismissible: true` verirsen kartın dışına dokunma ve Android back butonu da dialog'u kapatır. Bu iki `presentation` için de geçerlidir; sheet ayrıca handle'dan aşağı swipe ile kapanır. Promise bu durumda kapalı değerle resolve olur.
 
 ```tsx
 const ok = await AlertDialog.show({
@@ -182,7 +184,7 @@ const ok = await AlertDialog.show({
 ```
 
 :::note
-`content`, `show()` çağrıldığı anda yakalanır. İhtiyacın olan değeri ref ya da dialog dışındaki state'te tut; verdiğin element sonraki state değişikliklerinle yeniden render edilmez.
+`content`, `show()` içine verdiğin element'tir. Component'inin state'i sonradan değişince yeniden oluşturulmaz; bu yüzden kendi state'ini tutan bir input ya da bir ref kullan.
 :::
 
 ## Sheet {#sheet}

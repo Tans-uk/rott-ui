@@ -131,13 +131,15 @@ const index = await AlertDialog.show({
 // index is 0 for cancel, 2 for continue, undefined if the dialog was closed otherwise
 ```
 
+Array buttons render as full-width rows separated by dividers. A button without a `variant` uses `danger`, the same default as the object form's buttons.
+
 The confirm button of the object form leaves the dialog open unless it has `closeOnPress: true`, so you can keep it open while work is in progress and call `AlertDialog.hide()` yourself. The cancel button and array buttons always close the dialog.
 
 If no AlertDialog provider is mounted, `show()` resolves immediately with the closed value (`false`, or `undefined` for the array form).
 
 ## Dismissible {#dismissible}
 
-By default a dialog closes only through its buttons, `autoClose` or `AlertDialog.hide()`. Set `dismissible: true` to also close it with an outside tap or the Android back button; the Promise then resolves with the closed value.
+By default a dialog closes only through its buttons, `autoClose` or `AlertDialog.hide()`. Set `dismissible: true` to also close it with a tap outside the card or the Android back button. This applies to both presentations, and a sheet can also be swiped down by its handle. The Promise then resolves with the closed value.
 
 ```tsx
 const ok = await AlertDialog.show({
@@ -182,7 +184,7 @@ const ok = await AlertDialog.show({
 ```
 
 :::note
-`content` is captured when `show()` is called. Keep the value you need in a ref or in state outside the dialog, because the element you passed is not re-rendered with your component's later state.
+`content` is the element you pass to `show()`. It is not re-created when your component's state changes later, so use an input that holds its own state or a ref.
 :::
 
 ## Sheet {#sheet}
