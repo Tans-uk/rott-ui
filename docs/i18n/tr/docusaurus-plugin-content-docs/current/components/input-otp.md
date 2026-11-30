@@ -97,6 +97,7 @@ const [error, setError] = useState<string>()
 ## Timer ile tekrar gönderme {#resend-with-a-timer}
 
 ```tsx
+import {useEffect} from 'react'
 import {Button, Input, Label, useTimer} from '@tansuk/rott-ui'
 
 function VerifyScreen() {

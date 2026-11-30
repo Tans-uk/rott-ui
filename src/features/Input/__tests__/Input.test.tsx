@@ -266,6 +266,16 @@ describe('Input -> type otp', () => {
     expect(getByTestId('input-label-row-test-id')).toBeTruthy()
   })
 
+  it('has no horizontal padding on the label row, unlike default', async () => {
+    const otp = await render(<Input name='otp' type='otp' label='Code' />)
+    const otpRow = StyleSheet.flatten(otp.getByTestId('input-label-row-test-id').props.style) ?? {}
+    expect(otpRow.paddingHorizontal ?? 0).toBe(0)
+
+    const other = await render(<Input name='x' type='default' label='Code' />)
+    const row = StyleSheet.flatten(other.getByTestId('input-label-row-test-id').props.style) ?? {}
+    expect(row.paddingHorizontal).toBeGreaterThan(0)
+  })
+
   it('passes the dark theme down to the cells', async () => {
     const {getByTestId} = await render(<Input name='otp' type='otp' theme='dark' />)
 

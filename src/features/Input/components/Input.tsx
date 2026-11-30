@@ -171,7 +171,7 @@ export const Input: FC<InputProps> = memo((props) => {
           <Item
             testID='input-label-row-test-id'
             row
-            paddingHorizontal={InputStyleNormalizer({size: size}).paddingHorizontal}
+            paddingHorizontal={isOtp ? 0 : InputStyleNormalizer({size: size}).paddingHorizontal}
             marginBottom={isLabelObject ? label.gap : undefined}
             alignItemsCenter>
             <Label
