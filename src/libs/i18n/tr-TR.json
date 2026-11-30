@@ -64,6 +64,8 @@
   "INPUT.CVC": "CVC",
   "INPUT.EXPIREDATE": "Son kullanım tarihi",
   "INPUT.NUMERIC": "Numara",
+  "INPUT.OTP_LABEL": "Doğrulama kodu",
+  "INPUT.OTP_PROGRESS": "{length} haneden {entered} hane girildi",
   "INPUT.PASSWORD": "Şifre",
   "INPUT.PASSWORD.CONFIRM": "Şifre Doğrulama",
   "INPUT.PASSWORD.CHANGE.PERIOD": "Şifre Yenileme Süresi",

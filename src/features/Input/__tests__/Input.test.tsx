@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {AccessibilityInfo, StyleSheet} from 'react-native'
+import {AccessibilityInfo, StyleSheet, Text} from 'react-native'
 
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
@@ -293,6 +293,20 @@ describe('Input -> type otp', () => {
       expect(flat.backgroundColor).not.toBe(themeConfig.colors['grey-800'])
       node = node.parent
     }
+  })
+
+  it('keeps the otp placeholder colour unless one is passed', async () => {
+    const plain = await render(<Input name='otp' type='otp' placeholder='-' />)
+    const custom = await render(
+      <Input name='otp' type='otp' placeholder='-' placeholderTextColor='#ff0000' />
+    )
+    const colorOf = (screen: typeof plain) =>
+      StyleSheet.flatten(
+        screen.getByTestId('otp-input-cell-0', HIDDEN).findByType(Text).props.style
+      ).color
+
+    expect(colorOf(plain)).toBe(themeConfig.colors['grey-500'])
+    expect(colorOf(custom)).toBe('#ff0000')
   })
 
   it('dims a disabled otp input exactly once', async () => {

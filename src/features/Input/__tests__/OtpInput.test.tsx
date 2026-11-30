@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {AccessibilityInfo, StyleSheet, TextInput} from 'react-native'
+import {AccessibilityInfo, StyleSheet, Text, TextInput} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
@@ -22,6 +22,7 @@ const flatten = (element: any) => StyleSheet.flatten(element.props.style)
 describe('OtpInput', () => {
   beforeEach(() => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false)
   })
   afterEach(() => jest.restoreAllMocks())
 
@@ -169,8 +170,8 @@ describe('OtpInput', () => {
 
     expect(screen.getByTestId(cell(0), HIDDEN)).toHaveTextContent('●')
     expect(screen.getByTestId(cell(1), HIDDEN)).toHaveTextContent('●')
-    expect(screen.queryByText('1')).toBeNull()
-    expect(screen.queryByText('2')).toBeNull()
+    expect(screen.queryByText('1', HIDDEN)).toBeNull()
+    expect(screen.queryByText('2', HIDDEN)).toBeNull()
   })
 
   it('shows the placeholder in empty cells', async () => {
@@ -291,6 +292,39 @@ describe('OtpInput', () => {
     expect(screen.queryByTestId(CURSOR, HIDDEN)).toBeNull()
   })
 
+  it('starts from a sanitized defaultValue without calling onComplete', async () => {
+    const onComplete = jest.fn()
+    const screen = await render(
+      <OtpInput name='otp' length={4} defaultValue='12-3456' onComplete={onComplete} />
+    )
+
+    expect(screen.getByTestId(FIELD).props.value).toBe('1234')
+    expect(screen.getByTestId(cell(3), HIDDEN)).toHaveTextContent('4')
+    expect(onComplete).not.toHaveBeenCalled()
+  })
+
+  it('lets the controlled value win over defaultValue', async () => {
+    const screen = await render(<OtpInput name='otp' value='9' defaultValue='123456' />)
+
+    expect(screen.getByTestId(FIELD).props.value).toBe('9')
+  })
+
+  it('paints the empty-cell placeholder with placeholderTextColor', async () => {
+    const screen = await render(
+      <OtpInput name='otp' placeholder='-' placeholderTextColor='#ff0000' />
+    )
+    const text = screen.getByTestId(cell(0), HIDDEN).findByType(Text)
+
+    expect(flatten(text).color).toBe('#ff0000')
+  })
+
+  it('keeps the grey placeholder colour by default', async () => {
+    const screen = await render(<OtpInput name='otp' placeholder='-' />)
+    const text = screen.getByTestId(cell(0), HIDDEN).findByType(Text)
+
+    expect(flatten(text).color).toBe(themeConfig.colors['grey-500'])
+  })
+
   describe('accessibility', () => {
     it('reports progress without the characters', async () => {
       const screen = await render(<OtpInput name='otp' label='Code' />)
@@ -318,6 +352,68 @@ describe('OtpInput', () => {
 
       expect(field.props.accessibilityValue.text).toBe('2 of 6 entered')
       expect(`${field.props.accessibilityLabel}`).not.toMatch(/[0-9]/)
+    })
+
+    describe('screen reader', () => {
+      const mockScreenReader = (enabled: boolean) => {
+        const remove = jest.fn()
+        const listen = jest
+          .spyOn(AccessibilityInfo, 'addEventListener')
+          .mockReturnValue({remove} as any)
+        jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(enabled)
+
+        return {remove, listen}
+      }
+
+      it('makes the field secure when masked and a screen reader runs', async () => {
+        mockScreenReader(true)
+        const screen = await render(<OtpInput name='otp' secureTextEntry />)
+
+        expect(screen.getByTestId(FIELD).props.secureTextEntry).toBe(true)
+      })
+
+      it('keeps the field non-secure without a screen reader', async () => {
+        mockScreenReader(false)
+        const screen = await render(<OtpInput name='otp' secureTextEntry />)
+
+        expect(screen.getByTestId(FIELD).props.secureTextEntry).toBe(false)
+      })
+
+      it('keeps the field non-secure when not masked, even with a screen reader', async () => {
+        mockScreenReader(true)
+        const screen = await render(<OtpInput name='otp' />)
+
+        expect(screen.getByTestId(FIELD).props.secureTextEntry).toBe(false)
+      })
+
+      it('follows screenReaderChanged and removes the listener on unmount', async () => {
+        const {remove, listen} = mockScreenReader(false)
+        const screen = await render(<OtpInput name='otp' secureTextEntry />)
+        // Other components in the tree subscribe to the same event, so notify every listener.
+        const handlers = listen.mock.calls.map((c: any) => c[1])
+        for (const handler of handlers) {
+          try {
+            await act(async () => handler(true))
+          } catch {
+            // A foreign listener may not accept a boolean; only ours matters here.
+          }
+        }
+
+        expect(screen.getByTestId(FIELD).props.secureTextEntry).toBe(true)
+        // The test wrapper's KeyboardAvoidingView throws on unmount under jest; React still
+        // runs every other cleanup.
+        await screen.unmountAsync().catch(() => undefined)
+        expect(remove).toHaveBeenCalledTimes(1)
+      })
+    })
+
+    it('localizes the default label and progress', async () => {
+      const screen = await render(<OtpInput name='otp' length={4} />)
+      fireEvent.changeText(screen.getByTestId(FIELD), '12')
+      const field = screen.getByTestId(FIELD)
+
+      expect(field.props.accessibilityLabel).toBe('Verification code')
+      expect(field.props.accessibilityValue.text).toBe('2 of 4 entered')
     })
   })
 })

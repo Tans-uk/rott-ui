@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {AccessibilityInfo, StyleSheet, Text, TextInput, View} from 'react-native'
 
+import {useTranslator} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import type {OtpCellAlign, OtpInputProps} from '../models'
@@ -58,6 +59,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   length: lengthProp,
   characters = 'numeric',
   value,
+  defaultValue,
   onChangeText,
   onComplete,
   blurOnComplete = false,
@@ -68,6 +70,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   secureTextEntry,
   placeholder,
   label,
+  placeholderTextColor,
   theme = 'light',
   testID,
   cellWidth,
@@ -80,7 +83,8 @@ export const OtpInput: FC<OtpInputProps> = ({
   errorVariant = 'danger',
   onFocus,
   onBlur,
-  // Not applicable to the cell layout; kept off the hidden field.
+  // Not applicable to the cell layout; kept off the hidden field. Sizing comes from the cell props.
+  size: _size,
   leftIcon: _leftIcon,
   rightIcon: _rightIcon,
   maxLength: _maxLength,
@@ -94,11 +98,17 @@ export const OtpInput: FC<OtpInputProps> = ({
 }) => {
   const length = normalizeOtpLength(lengthProp)
   const isControlled = value !== undefined
-  const [innerValue, setInnerValue] = useState('')
+  const {translator} = useTranslator()
+  const [innerValue, setInnerValue] = useState(() =>
+    sanitizeOtp(defaultValue ?? '', length, characters)
+  )
   const currentValue = sanitizeOtp(isControlled ? value : innerValue, length, characters)
   const [focused, setFocused] = useState(false)
   // null until the system setting is read, so the cursor never animates against reduce motion.
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null)
+  // Typing echo is only a leak while a screen reader speaks it, so the field stays non-secure
+  // otherwise and keeps working with autofill.
+  const [screenReader, setScreenReader] = useState(false)
   const inputRef = useRef<TextInput>(null)
   // The value the last change left behind. Two changes can arrive before a re-render, so the
   // render closure's value is not enough to tell whether the code was already complete.
@@ -124,6 +134,22 @@ export const OtpInput: FC<OtpInputProps> = ({
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    if (!secureTextEntry) return undefined
+    let active = true
+    AccessibilityInfo.isScreenReaderEnabled()
+      .catch(() => false)
+      .then((enabled) => {
+        if (active) setScreenReader(enabled)
+      })
+    const subscription = AccessibilityInfo.addEventListener('screenReaderChanged', setScreenReader)
+
+    return () => {
+      active = false
+      subscription?.remove()
+    }
+  }, [secureTextEntry])
 
   const cursorOpacity = useSharedValue(1)
   useEffect(() => {
@@ -160,6 +186,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   const textColor = theme === 'light' ? themeConfig.colors['grey-900'] : themeConfig.colors.white
   const backgroundColor =
     theme === 'light' ? themeConfig.colors.white : themeConfig.colors['grey-800']
+  const placeholderColor = placeholderTextColor ?? themeConfig.colors['grey-500']
   const stretch = cellWidth === undefined
 
   const cellStyle = {
@@ -185,7 +212,7 @@ export const OtpInput: FC<OtpInputProps> = ({
         <Text
           style={[
             styles.cellText,
-            {color: character === undefined ? themeConfig.colors['grey-500'] : textColor},
+            {color: character === undefined ? placeholderColor : textColor},
           ]}>
           {content}
         </Text>
@@ -235,9 +262,11 @@ export const OtpInput: FC<OtpInputProps> = ({
         // Taps and edits always act on the end of the code.
         selection={{start: currentValue.length, end: currentValue.length}}
         placeholder={undefined}
-        secureTextEntry={false}
-        accessibilityLabel={labelText || 'Verification code'}
-        accessibilityValue={{text: `${currentValue.length} of ${length} entered`}}
+        secureTextEntry={!!secureTextEntry && screenReader}
+        accessibilityLabel={labelText || translator('INPUT.OTP_LABEL')}
+        accessibilityValue={{
+          text: translator('INPUT.OTP_PROGRESS', {entered: currentValue.length, length}),
+        }}
         selectionColor='transparent'
         style={styles.field}
       />

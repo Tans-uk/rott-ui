@@ -64,6 +64,8 @@
   "INPUT.CVC": "CVC",
   "INPUT.EXPIREDATE": "Expire Date",
   "INPUT.NUMERIC": "Numeric",
+  "INPUT.OTP_LABEL": "Verification code",
+  "INPUT.OTP_PROGRESS": "{entered} of {length} entered",
   "INPUT.PASSWORD": "Password",
   "INPUT.PASSWORD.CONFIRM": "Confirm Password",
   "INPUT.PASSWORD.CHANGE.PERIOD": "Password Change Period",

@@ -130,7 +130,15 @@ export const Input: FC<InputProps> = memo((props) => {
         return <SelectInput {...initializedProps} {...props} {...fieldSpacingReset} />
 
       case 'otp':
-        return <OtpInput {...initializedProps} {...props} {...fieldSpacingReset} />
+        // The default placeholder colour is for text fields; otp keeps its own unless one is passed.
+        return (
+          <OtpInput
+            {...initializedProps}
+            placeholderTextColor={undefined}
+            {...props}
+            {...fieldSpacingReset}
+          />
+        )
 
       case 'toggle':
         return <ToggleInput {...initializedProps} {...props} {...fieldSpacingReset} />
