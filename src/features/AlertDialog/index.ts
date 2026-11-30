@@ -12,6 +12,7 @@ export * from './contexts'
 export const alertDialogRef = createRef<AlertDialogContextModel>()
 
 export const AlertDialog: AlertDialogContextModel = {
+  // Cast: the implementation signature cannot express the overloads.
   show: ((alertDialog: AlertDialogModel) =>
     alertDialogRef.current
       ? alertDialogRef.current.show(alertDialog)

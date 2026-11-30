@@ -1,10 +1,11 @@
 import React from 'react'
 
-import {Modal as RNModal} from 'react-native'
+import {Modal as RNModal, Text} from 'react-native'
 
 import {AlertDialog, alertDialogRef} from '..'
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {Modal} from '../../Modal'
 
 import {act, fireEvent} from '@testing-library/react-native'
 
@@ -223,5 +224,43 @@ describe('AlertDialog.show result', () => {
     } finally {
       ;(alertDialogRef as {current: unknown}).current = saved
     }
+  })
+})
+
+describe('AlertDialog generated ids', () => {
+  it('a plain modal opened after a dialog without id still renders', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      AlertDialog.show({buttons: objectButtons()})
+    })
+    act(() => {
+      Modal.showModal({
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
+  })
+
+  it('two show() calls in one act get different ids and resolve separately', async () => {
+    const screen = await render(<></>)
+    let first!: Promise<boolean>
+    let second!: Promise<boolean>
+    act(() => {
+      first = AlertDialog.show({buttons: objectButtons()})
+      second = AlertDialog.show({buttons: objectButtons()})
+    })
+    const firstSpy = track(first)
+    const secondSpy = track(second)
+    expect(screen.getAllByTestId(DIALOG)).toHaveLength(2)
+
+    fireEvent.press(screen.getAllByTestId(CANCEL)[1])
+    await flush()
+    expect(secondSpy).toHaveBeenCalledWith(false)
+    expect(firstSpy).not.toHaveBeenCalled()
+    expect(screen.getAllByTestId(DIALOG)).toHaveLength(1)
   })
 })
