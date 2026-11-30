@@ -225,6 +225,7 @@ The drag handle and the swipe-down gesture appear only when `dismissible` is `tr
 ## Limitations {#limitations}
 
 - Dialogs opened at the same time stack on top of each other; there is no queue.
+- A dialog hidden in the same tick it is shown (by `AlertDialog.hide()`, `Modal.hideModal()` or any other modal removal) never appears, and its Promise resolves with the closed value. `AlertDialog.hide()` without an `id` closes the top modal at the time it runs, so two calls in one tick close two modals.
 - Calling `show()` with the same `id` as an open dialog replaces it and resolves the first Promise with its closed value. Changing `presentation` or `dismissible` between calls with the same `id` is not supported.
 
 ## Props

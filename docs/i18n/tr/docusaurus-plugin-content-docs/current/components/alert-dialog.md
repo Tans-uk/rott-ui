@@ -225,6 +225,7 @@ Drag handle ve aşağı swipe hareketi yalnızca `dismissible` `true` iken gör�
 ## Sınırlamalar {#limitations}
 
 - Aynı anda açılan dialog'lar üst üste biner; queue yoktur.
+- Gösterildiği tick'te gizlenen bir dialog (`AlertDialog.hide()`, `Modal.hideModal()` ya da başka bir modal silme ile) hiç görünmez ve Promise'i kapalı değeriyle resolve olur. `id` verilmeden çağrılan `AlertDialog.hide()` çalıştığı anda en üstteki modal'ı kapatır; aynı tick'te iki çağrı iki modal kapatır.
 - Açık bir dialog ile aynı `id` ile `show()` çağırmak onun yerini alır ve ilk Promise'i kapalı değeriyle resolve eder. Aynı `id` ile yapılan çağrılar arasında `presentation` ya da `dismissible` değiştirmek desteklenmez.
 
 ## Props {#props}

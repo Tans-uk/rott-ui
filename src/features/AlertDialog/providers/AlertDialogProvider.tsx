@@ -40,12 +40,21 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
     pending.current.forEach((entry, id) => {
       if (present.has(id)) {
         entry.seen = true
-      } else if (entry.seen || entry.shownOver !== modals) {
-        // Gone from the stack: closed by hide, autoClose, outside tap, back or swipe. A dialog
-        // that never showed up although the stack has changed since show() was hidden in the same
-        // tick it was shown (by any hide, with or without its id).
+      } else if (entry.seen) {
+        // Gone from the stack: closed by hide, autoClose, outside tap, back or swipe.
         pending.current.delete(id)
         entry.resolve(entry.closedValue)
+      } else if (entry.shownOver !== modals) {
+        // The stack has been rendered since show() without the dialog: something removed it in
+        // the same tick it was shown (any hide, with or without its id). An update of a higher
+        // priority could also render the stack before the add, so look again a frame later and
+        // resolve only if the dialog has still not reached the stack.
+        requestAnimationFrame(() => {
+          if (pending.current.get(id) !== entry || entry.seen) return
+          if (renderedModals.current.some((modal) => modal.id === id)) return
+          pending.current.delete(id)
+          entry.resolve(entry.closedValue)
+        })
       }
     })
   }, [modals])
@@ -116,7 +125,7 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
     })) as AlertDialogContextModel['show']
 
   // A dialog hidden in the same tick it was shown never reaches the stack; the effect above
-  // resolves its closed value once the stack has changed.
+  // resolves its closed value.
   const hideAlertDialog = (id?: number) => Modal.hideModal(id)
 
   const testAlertDialog = () => {

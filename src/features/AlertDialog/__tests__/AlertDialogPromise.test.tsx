@@ -5,6 +5,7 @@ import {Keyboard, Modal as RNModal, Text} from 'react-native'
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {RottProvider} from '../../../providers'
+import {ActionMenu} from '../../ActionMenu'
 import {Modal} from '../../Modal'
 import {AlertDialog, alertDialogRef, useAlertDialog} from '../index'
 
@@ -29,8 +30,11 @@ const track = <T,>(promise: Promise<T>) => {
   return spy
 }
 
+// Waits a frame too: a dialog removed before it reached the stack resolves a frame later.
 const flush = async () => {
-  await act(async () => {})
+  await act(async () => {
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+  })
 }
 
 describe('AlertDialog.show result', () => {
@@ -397,6 +401,7 @@ describe('AlertDialog shown and hidden in the same tick', () => {
     ['AlertDialog.hide()', () => AlertDialog.hide()],
     ['Modal.hideModal()', () => Modal.hideModal()],
     ['Modal.hideAllModal(() => false)', () => Modal.hideAllModal(() => false)],
+    ['ActionMenu.hideActionMenu()', () => ActionMenu.hideActionMenu()],
   ])('resolves the closed value after %s', async (_label, hide) => {
     const screen = await render(<></>)
     let promise!: Promise<boolean>
@@ -430,6 +435,60 @@ describe('AlertDialog shown and hidden in the same tick', () => {
 
     expect(screen.getByTestId('plain-modal-child')).toBeTruthy()
     expect(spy).toHaveBeenCalledWith(false)
+  })
+})
+
+describe('AlertDialog shown while another modal is removed in the same tick', () => {
+  it('stays pending and on screen when Modal.hideModal(other) follows show()', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({
+        id: 900,
+        visible: true,
+        height: 100,
+        children: <Text testID='plain-modal-child'>plain</Text>,
+      })
+    })
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+      Modal.hideModal(900)
+    })
+    const spy = track(promise)
+    await flush()
+
+    expect(screen.queryByTestId('plain-modal-child')).toBeNull()
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('a dialog opened from another dialog button appears and stays pending', async () => {
+    const screen = await render(<></>)
+    let second!: Promise<boolean>
+    let first!: Promise<boolean>
+    act(() => {
+      first = AlertDialog.show({
+        text: 'first',
+        buttons: {
+          cancelButton: {
+            text: 'COMMON.CANCEL',
+            onPress: () => {
+              second = AlertDialog.show({text: 'second', buttons: objectButtons()})
+            },
+          },
+        },
+      })
+    })
+    const firstSpy = track(first)
+    // The library's handler hides the first dialog by id right after this onPress.
+    fireEvent.press(screen.getByTestId(CANCEL))
+    const secondSpy = track(second)
+    await flush()
+
+    expect(firstSpy).toHaveBeenCalledWith(false)
+    expect(screen.queryByText('first')).toBeNull()
+    expect(screen.getByText('second')).toBeTruthy()
+    expect(secondSpy).not.toHaveBeenCalled()
   })
 })
 
