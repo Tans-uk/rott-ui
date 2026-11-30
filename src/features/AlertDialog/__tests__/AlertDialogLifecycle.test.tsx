@@ -5,11 +5,18 @@ import {AccessibilityInfo, Text} from 'react-native'
 import {render} from '../../../__tests__/utils/testUtils'
 import {Input} from '../../Input'
 import {Modal} from '../../Modal'
+import {PanResponderAnimation} from '../../Modal/utils'
 import {AlertDialog} from '../index'
 
 import {act, fireEvent} from '@testing-library/react-native'
 
 import {withTiming} from 'react-native-reanimated'
+
+jest.mock('../../Modal/utils', () => {
+  const actual = jest.requireActual('../../Modal/utils')
+
+  return {...actual, PanResponderAnimation: jest.fn(actual.PanResponderAnimation)}
+})
 
 const DIALOG = 'alert-dialog-test-id'
 
@@ -142,5 +149,28 @@ describe('AlertDialog remounted while it stays open', () => {
     } finally {
       jest.useRealTimers()
     }
+  })
+})
+
+describe('AlertDialog sheet swipe-to-close', () => {
+  it('travels the measured height of the sheet', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      AlertDialog.show({
+        text: 'x',
+        presentation: 'sheet',
+        dismissible: true,
+        buttons: objectButtons(),
+      })
+    })
+    await flush()
+
+    fireEvent(screen.getByTestId(DIALOG), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: 390, height: 312}},
+    })
+    await flush()
+
+    const calls = (PanResponderAnimation as jest.Mock).mock.calls
+    expect(calls[calls.length - 1][0]).toBe(312)
   })
 })

@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useRef, type FC, type ReactNode} from 'react'
+import React, {useEffect, useMemo, useRef, useState, type FC, type ReactNode} from 'react'
 
 import {AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet} from 'react-native'
 
@@ -124,7 +124,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
   // Sheet entrance: starts below the screen and slides up, once per shown dialog (not again on a
   // remount). Swipe-to-close drives the same value.
-  const sheetHeight = useRef(display.setHeightDevice(100))
+  // Until the card is measured, the screen height; swipe-to-close then travels the card's own.
+  const [sheetHeight, setSheetHeight] = useState(() => display.setHeightDevice(100))
   const slideY = useSharedValue(
     isSheet && !dialogSession.entered ? display.setHeightDevice(100) : 0
   )
@@ -148,8 +149,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   // Swipe-to-close ends in the same call an outside tap ends in: hiding the modal. The provider
   // resolves the closed value once the dialog leaves the modal stack.
   const panResponder = useMemo(
-    () => PanResponderAnimation(sheetHeight.current, slideY, () => AlertDialog.hide(id)),
-    [id]
+    () => PanResponderAnimation(sheetHeight, slideY, () => AlertDialog.hide(id)),
+    [id, sheetHeight]
   )
 
   // The deadline is kept per shown dialog, so a remount schedules only the time that is left.
@@ -179,9 +180,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
           }
         : {width: display.setWidth(80), borderRadius: 16})}
       backgroundColor={themeConfig.colors['grey-100']}
-      onLayout={
-        isSheet ? (event) => (sheetHeight.current = event.nativeEvent.layout.height) : undefined
-      }>
+      onLayout={isSheet ? (event) => setSheetHeight(event.nativeEvent.layout.height) : undefined}>
       {isSheet && dismissible && (
         <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
           <Icon
