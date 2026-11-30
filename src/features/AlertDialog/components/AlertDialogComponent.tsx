@@ -1,4 +1,12 @@
-import React, {useEffect, useMemo, useRef, useState, type FC, type ReactNode} from 'react'
+import React, {
+  isValidElement,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FC,
+  type ReactNode,
+} from 'react'
 
 import {AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet} from 'react-native'
 
@@ -110,12 +118,10 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   const isSheet = presentation === 'sheet'
   const isVertical = buttonLayout === 'vertical' && !hasMoreThanTwoButtons
   // Content goes into a View, where a bare string or number crashes on device (and `0 && …` would
-  // render the 0). Only elements (or lists of them) render; text must come wrapped, e.g. in a Label.
-  const hasContent =
-    content != null &&
-    typeof content !== 'boolean' &&
-    typeof content !== 'string' &&
-    typeof content !== 'number'
+  // render the 0). Only elements render, also inside (nested) arrays; text must come wrapped, e.g.
+  // in a Label. The content area appears only if at least one element is left.
+  const contentElements = React.Children.toArray(content).filter(isValidElement)
+  const hasContent = contentElements.length > 0
   const {bottom: bottomInset} = useSafeArea()
 
   // Without a provider session (the test dialog) the state lives as long as the component.
@@ -268,7 +274,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
           size='full'
           paddingHorizontal={16}
           paddingBottom={16}>
-          {content}
+          {contentElements}
         </Item>
       )}
 

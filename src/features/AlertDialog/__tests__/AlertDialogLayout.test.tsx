@@ -7,7 +7,7 @@ import {formatMessage} from '../../../libs'
 import {Button} from '../../Button'
 import {AlertDialog} from '../index'
 
-import {act, fireEvent} from '@testing-library/react-native'
+import {act, fireEvent, within} from '@testing-library/react-native'
 
 import {withTiming} from 'react-native-reanimated'
 
@@ -176,6 +176,8 @@ describe('AlertDialog content', () => {
     ['a bare string', 'loose text'],
     ['false', false],
     ['null', null],
+    ['[false]', [false]],
+    ['an array of strings and numbers', ['loose', 0, '']],
   ])('renders nothing for %s', async (_label, content) => {
     const screen = await render(<></>)
     show({text: 'x', buttons: objectButtons()})
@@ -189,6 +191,32 @@ describe('AlertDialog content', () => {
 
     expect(screen.queryByTestId(CONTENT)).toBeNull()
     expect(JSON.stringify(screen.toJSON())).toBe(without)
+  })
+})
+
+describe('AlertDialog content arrays', () => {
+  it('renders only the elements of an array, dropping bare strings and numbers', async () => {
+    const screen = await render(<></>)
+    show({
+      text: 'x',
+      buttons: objectButtons(),
+      content: [
+        'loose text',
+        <Button key='a' testID='inner'>
+          x
+        </Button>,
+        7,
+      ],
+    })
+    await flush()
+
+    const area = screen.getByTestId(CONTENT)
+    expect(within(area).getByTestId('inner')).toBeTruthy()
+    expect(within(area).queryByText('loose text')).toBeNull()
+    const bareText = (node: any): boolean =>
+      typeof node === 'string' ||
+      (node?.type !== 'Text' && (node?.children ?? []).some((child: any) => bareText(child)))
+    expect(bareText(area)).toBe(false)
   })
 })
 
