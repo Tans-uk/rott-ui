@@ -26,7 +26,7 @@ export interface OtpInputProps extends BaseInputProps {
   cellRadius?: number
   /** Horizontal alignment of the cell row. Defaults to 'center'. */
   cellAlign?: OtpCellAlign
-  /** Variant of an idle cell. Defaults to the input variant. */
+  /** Variant of an idle cell. Defaults to 'neutral-alpha-200'. */
   cellVariant?: Variant
   /** Variant of the focused cell. Defaults to 'primary'. */
   focusedVariant?: Variant
