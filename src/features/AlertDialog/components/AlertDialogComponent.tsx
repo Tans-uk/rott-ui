@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, type FC, type ReactNode} from 'react'
 
-import {AccessibilityInfo, ActivityIndicator} from 'react-native'
+import {AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet} from 'react-native'
 
 import {AlertDialog} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
@@ -23,6 +23,17 @@ const SHEET_SLIDE_DURATION = 250
 const SHEET_RADIUS = 24
 
 /**
+ * Space under a sheet's content for the home indicator, inside the card so the card's background
+ * reaches the screen edge. It collapses while the keyboard is open: the keyboard covers the inset.
+ */
+const SheetBottomInset: FC<{inset: number}> = ({inset}) => {
+  const {progress} = useReanimatedKeyboardAnimation()
+  const animatedStyle = useAnimatedStyle(() => ({height: inset * (1 - progress.value)}), [inset])
+
+  return <Animated.View testID='alert-dialog-sheet-inset-test-id' style={animatedStyle} />
+}
+
+/**
  * Lifts its children above the soft keyboard. `factor` 1 moves them by the whole keyboard height
  * (a bottom-anchored sheet); 0.5 keeps a centred card centred in the space left above it.
  * `slide` is an extra offset owned by the caller (the sheet's entrance and swipe-to-close).
@@ -30,19 +41,16 @@ const SHEET_RADIUS = 24
 const KeyboardLift: FC<{
   factor: number
   slide?: {value: number}
-  bottomInset?: number
   testID?: string
   children: ReactNode
-}> = ({factor, slide, bottomInset = 0, testID, children}) => {
-  const {height, progress} = useReanimatedKeyboardAnimation()
+}> = ({factor, slide, testID, children}) => {
+  const {height} = useReanimatedKeyboardAnimation()
 
   const animatedStyle = useAnimatedStyle(
     () => ({
       transform: [{translateY: (slide?.value ?? 0) + height.value * factor}],
-      // The bottom inset only matters while the keyboard is closed: the keyboard covers it.
-      paddingBottom: bottomInset * (1 - progress.value),
     }),
-    [factor, bottomInset]
+    [factor]
   )
 
   return (
@@ -169,7 +177,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
           <Icon
             testID='alert-dialog-sheet-handle-test-id'
-            variant='neutral-grey-alpha-200'
+            variant='neutral-alpha-400'
             width={40}
             height={40}
             name='line'
@@ -374,6 +382,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
               })}
         </Item>
       )}
+
+      {isSheet && <SheetBottomInset inset={bottomInset} />}
     </Item>
   )
 
@@ -388,7 +398,17 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         justifyContentFlexEnd
         pointerEvents='box-none'
         style={{marginBottom: -bottomInset}}>
-        <KeyboardLift factor={1} slide={slideY} bottomInset={bottomInset}>
+        {dismissible && (
+          // This dialog fills Modal's whole container (height 100), so Modal's own backdrop is
+          // underneath it and never receives a tap. This one closes through the same path.
+          <Pressable
+            testID='alert-dialog-sheet-backdrop-test-id'
+            style={StyleSheet.absoluteFill}
+            onPress={() => AlertDialog.hide(id)}
+          />
+        )}
+
+        <KeyboardLift factor={1} slide={slideY}>
           {card}
         </KeyboardLift>
       </Item>

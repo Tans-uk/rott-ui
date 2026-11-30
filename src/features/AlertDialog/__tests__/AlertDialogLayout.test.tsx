@@ -180,6 +180,46 @@ describe('AlertDialog sheet', () => {
     expect(screen.getByTestId(HANDLE)).toBeTruthy()
   })
 
+  it('uses a handle colour that shows on the light card', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', presentation: 'sheet', dismissible: true, buttons: objectButtons()})
+    await flush()
+
+    expect(screen.UNSAFE_getByProps({testID: HANDLE, variant: 'neutral-alpha-400'})).toBeTruthy()
+  })
+
+  it('closes on a tap outside the card and resolves the closed value', async () => {
+    const screen = await render(<></>)
+    const promise = show({
+      text: 'x',
+      presentation: 'sheet',
+      dismissible: true,
+      buttons: objectButtons(),
+    })
+    await flush()
+    fireEvent.press(screen.getByTestId('alert-dialog-sheet-backdrop-test-id'))
+
+    await expect(promise).resolves.toBe(false)
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+  })
+
+  it('has no backdrop tap area when not dismissible', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+    await flush()
+
+    expect(screen.queryByTestId('alert-dialog-sheet-backdrop-test-id')).toBeNull()
+  })
+
+  it('puts the safe-area inset inside the card, not around it', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
+    await flush()
+
+    const inset = screen.getByTestId('alert-dialog-sheet-inset-test-id')
+    expect(screen.getByTestId(DIALOG).findAll((node: unknown) => node === inset)).toHaveLength(1)
+  })
+
   describe('motion', () => {
     const slideCalls = () =>
       (withTiming as jest.Mock).mock.calls.filter(
