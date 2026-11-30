@@ -131,7 +131,7 @@ const index = await AlertDialog.show({
 // cancel için 0, continue için 2, dialog başka şekilde kapandıysa undefined
 ```
 
-Array butonları tam genişlikte, aralarında ayırıcı olan satırlar olarak render edilir. `variant` verilmeyen buton `danger` kullanır. Object form da `danger` kullanır; yalnızca vertical layout'ta confirm butonunun varsayılanı `primary`'dir.
+Array butonları tam genişlikte, aralarında ayırıcı olan satırlar olarak render edilir. `variant` verilmeyen buton, her form ve layout'ta `danger` kullanır.
 
 Object form'daki confirm butonu `closeOnPress: true` değilse dialog'u açık bırakır; böylece iş sürerken dialog açık kalır ve `AlertDialog.hide()` çağrısını kendin yaparsın. Cancel butonu ve array butonları dialog'u her zaman kapatır.
 

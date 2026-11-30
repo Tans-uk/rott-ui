@@ -249,7 +249,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
           {buttons?.confirmButton && (
             <Button
               testID={buttons.confirmButton.testID || 'alert-dialog-confirm-button-test-id'}
-              variant={buttons.confirmButton.variant || 'primary'}
+              variant={buttons.confirmButton.variant || 'danger'}
               flex={0}
               fontSize='lg'
               fontWeight={500}

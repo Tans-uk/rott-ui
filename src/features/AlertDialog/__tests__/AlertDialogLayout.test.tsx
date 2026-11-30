@@ -83,6 +83,28 @@ describe('AlertDialog layout', () => {
     expect(flat(cancel).width).toBe('100%')
   })
 
+  it('vertical confirm without a variant renders like an explicit danger one', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', buttonLayout: 'vertical', buttons: objectButtons()})
+    await flush()
+    const confirmButton = () =>
+      screen.UNSAFE_getAllByType(Button).find((button) => button.props.testID === CONFIRM)!
+    expect(confirmButton().props.variant).toBe('danger')
+    const withoutVariant = JSON.stringify(screen.toJSON())
+    act(() => AlertDialog.hide())
+    await flush()
+
+    const buttons = objectButtons()
+    show({
+      text: 'x',
+      buttonLayout: 'vertical',
+      buttons: {...buttons, confirmButton: {...buttons.confirmButton, variant: 'danger'}},
+    })
+    await flush()
+
+    expect(JSON.stringify(screen.toJSON())).toBe(withoutVariant)
+  })
+
   it('horizontal default keeps the row, cancel before confirm', async () => {
     const screen = await render(<></>)
     show({text: 'x', buttons: objectButtons()})

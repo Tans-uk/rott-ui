@@ -131,7 +131,7 @@ const index = await AlertDialog.show({
 // index is 0 for cancel, 2 for continue, undefined if the dialog was closed otherwise
 ```
 
-Array buttons render as full-width rows separated by dividers. A button without a `variant` uses `danger`. The object form defaults to `danger` as well, except in the vertical layout, where the confirm button defaults to `primary`.
+Array buttons render as full-width rows separated by dividers. A button without a `variant` uses `danger`, in every form and layout.
 
 The confirm button of the object form leaves the dialog open unless it has `closeOnPress: true`, so you can keep it open while work is in progress and call `AlertDialog.hide()` yourself. The cancel button and array buttons always close the dialog.
 
