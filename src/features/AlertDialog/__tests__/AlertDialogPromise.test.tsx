@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {Modal as RNModal, Text} from 'react-native'
+import {Keyboard, Modal as RNModal, Text} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
@@ -495,6 +495,36 @@ describe('AlertDialog under React.StrictMode', () => {
     act(() => AlertDialog.hide())
 
     await expect(promise).resolves.toBe(false)
+  })
+})
+
+describe('AlertDialog provider unmount', () => {
+  // React Native's jest mock of Keyboard.addListener returns no subscription, which
+  // KeyboardAvoidingView (inside Modal) calls remove() on when it unmounts.
+  beforeEach(() => {
+    jest.spyOn(Keyboard, 'addListener').mockReturnValue({remove: jest.fn()} as any)
+  })
+  afterEach(() => jest.restoreAllMocks())
+
+  it('resolves every pending dialog with its closed value', async () => {
+    const screen = await render(<></>)
+    let object!: Promise<boolean>
+    let array!: Promise<number | undefined>
+    act(() => {
+      object = AlertDialog.show({buttons: objectButtons()})
+    })
+    act(() => {
+      array = AlertDialog.show({buttons: [{text: 'COMMON.OK'}]})
+    })
+    const objectSpy = track(object)
+    const arraySpy = track(array)
+
+    await screen.unmountAsync()
+    await Promise.resolve()
+    await Promise.resolve()
+
+    expect(objectSpy).toHaveBeenCalledWith(false)
+    expect(arraySpy).toHaveBeenCalledWith(undefined)
   })
 })
 

@@ -50,6 +50,24 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
     })
   }, [modals])
 
+  // Unmounting the provider settles every open Promise with its closed value. StrictMode runs this
+  // cleanup and the effect again right away; the check waits a microtask, so only an unmount that
+  // stays unmounted settles anything.
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+
+    return () => {
+      mounted.current = false
+      const entries = pending.current
+      Promise.resolve().then(() => {
+        if (mounted.current) return
+        entries.forEach((entry) => entry.resolve(entry.closedValue))
+        entries.clear()
+      })
+    }
+  }, [])
+
   const showAlertDialog = ((alertDialogToRender: AlertDialogModel) =>
     new Promise<AlertDialogResult>((resolve) => {
       // The dialog needs an id it knows, so it can close itself instead of whatever modal is last.
