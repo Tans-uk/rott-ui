@@ -7,6 +7,8 @@ import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import {OtpInput} from '../components'
 
+import {createIntl} from 'react-intl'
+
 import {withRepeat} from 'react-native-reanimated'
 
 const FIELD = 'otp-input-test-id'
@@ -443,5 +445,47 @@ describe('OtpInput', () => {
       expect(field.props.accessibilityLabel).toBe('Verification code')
       expect(field.props.accessibilityValue.text).toBe('2 of 4 entered')
     })
+  })
+})
+
+describe('OtpInput localization without app translations', () => {
+  // jest.setup mocks useIntl globally, so each test swaps in an intl with the messages under test.
+  const mockedIntl = jest.requireMock('react-intl')
+  const originalUseIntl = mockedIntl.useIntl
+  afterAll(() => {
+    mockedIntl.useIntl = originalUseIntl
+  })
+  const renderWith = (messages: Record<string, string>) => {
+    const intl = createIntl({locale: 'en-US', messages})
+    mockedIntl.useIntl = () => intl
+
+    return render(<OtpInput name='otp' defaultValue='12' length={4} />)
+  }
+
+  beforeEach(() => {
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+    jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(false)
+  })
+  afterEach(() => jest.restoreAllMocks())
+
+  it('falls back to English and logs nothing when the keys are missing', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined)
+    const screen = await renderWith({'APP.OTHER': 'x'})
+    const field = screen.getByTestId(FIELD)
+
+    expect(field.props.accessibilityLabel).toBe('Verification code')
+    expect(field.props.accessibilityValue.text).toBe('2 of 4 entered')
+    expect(error).not.toHaveBeenCalled()
+  })
+
+  it('uses the app translations when they are present', async () => {
+    const screen = await renderWith({
+      'INPUT.OTP_LABEL': 'Doğrulama kodu',
+      'INPUT.OTP_PROGRESS': '{length} haneden {entered} hane girildi',
+    })
+    const field = screen.getByTestId(FIELD)
+
+    expect(field.props.accessibilityLabel).toBe('Doğrulama kodu')
+    expect(field.props.accessibilityValue.text).toBe('4 haneden 2 hane girildi')
   })
 })

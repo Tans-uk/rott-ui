@@ -136,6 +136,28 @@ Kalan süreyi `Label` yerine [Timer](/docs/components/timer) component'i ile de 
 Gizli field iOS'ta `textContentType='oneTimeCode'`, Android'de `autoComplete='sms-otp'` ayarlar; böylece klavye gelen
 SMS'teki kodu önerir. Caret her zaman kodun sonunda kalır ve düzenleme sondan siler.
 
+## Yerelleştirme {#localization}
+
+Accessibility label ve ilerleme metni, `IntlProvider` mesajlarınız aşağıdaki iki key'i içeriyorsa uygulamanızın
+çevirilerini kullanır; içermiyorsa eksik çeviri logu yazmadan İngilizce metne döner. Yerelleştirmek için bunları
+kendi mesajlarınıza ekleyin:
+
+```json
+{
+  "INPUT.OTP_LABEL": "Verification code",
+  "INPUT.OTP_PROGRESS": "{entered} of {length} entered"
+}
+```
+
+Türkçe değerler:
+
+```json
+{
+  "INPUT.OTP_LABEL": "Doğrulama kodu",
+  "INPUT.OTP_PROGRESS": "{length} haneden {entered} hane girildi"
+}
+```
+
 ## Props {#props}
 
 `OtpInput` ayrıca `name`, `theme`, `disabled`, `editable` ve `placeholderTextColor` gibi input prop'larını da
@@ -143,7 +165,7 @@ kabul eder. Label, `errorMessage` metni, `renderSeparator` ve margin prop'ların
 çizer; tek başına kullanılan `OtpInput` `label`'ı yalnızca accessibility label olarak, `errorMessage`'ı ise yalnızca
 hata durumunu boyamak için kullanır. `size`, `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` ve
 `isLoading` bu type'ta etkisizdir; hücreleri `cellWidth`, `cellHeight`, `cellGap` ve `cellRadius` ile boyutlandır.
-Accessibility label ve ilerleme metni yerelleştirilir (`INPUT.OTP_LABEL`, `INPUT.OTP_PROGRESS`).
+Accessibility label ve ilerleme metni yerelleştirilir, bkz. [Yerelleştirme](#localization).
 
 | Prop             | Type                            | Default               | Açıklama                                                                 |
 | ---------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------ |

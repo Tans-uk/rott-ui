@@ -136,6 +136,28 @@ The hidden field sets `textContentType='oneTimeCode'` on iOS and `autoComplete='
 keyboard offers the code from an incoming SMS. The caret always stays at the end of the code, and editing
 deletes from the end.
 
+## Localization
+
+The accessibility label and progress text use your app's translations when your `IntlProvider` messages
+contain the two keys below, and fall back to the English text otherwise, without logging a missing
+translation. Add them to your own messages to localize:
+
+```json
+{
+  "INPUT.OTP_LABEL": "Verification code",
+  "INPUT.OTP_PROGRESS": "{entered} of {length} entered"
+}
+```
+
+Turkish values:
+
+```json
+{
+  "INPUT.OTP_LABEL": "Doğrulama kodu",
+  "INPUT.OTP_PROGRESS": "{length} haneden {entered} hane girildi"
+}
+```
+
 ## Props
 
 `OtpInput` also accepts input props such as `name`, `theme`, `disabled`, `editable` and `placeholderTextColor`.
@@ -143,7 +165,7 @@ The label, the `errorMessage` text, `renderSeparator` and the margin props are d
 `type='otp'`; the standalone `OtpInput` only uses `label` as its accessibility label and `errorMessage` to paint
 the error state. `size`, `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` and `isLoading` have no effect
 on this type; size the cells with `cellWidth`, `cellHeight`, `cellGap` and `cellRadius` instead. The
-accessibility label and progress text are localized (`INPUT.OTP_LABEL`, `INPUT.OTP_PROGRESS`).
+accessibility label and progress text are localized, see [Localization](#localization).
 
 | Prop             | Type                            | Default               | Description                                                              |
 | ---------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------ |

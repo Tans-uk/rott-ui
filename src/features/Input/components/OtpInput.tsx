@@ -2,11 +2,12 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {AccessibilityInfo, StyleSheet, Text, TextInput, View} from 'react-native'
 
-import {useTranslator} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import type {OtpCellAlign, OtpInputProps} from '../models'
 import {normalizeOtpLength, sanitizeOtp} from '../utils/sanitizeOtp'
+
+import {useIntl} from 'react-intl'
 
 import Animated, {
   useAnimatedStyle,
@@ -98,7 +99,12 @@ export const OtpInput: FC<OtpInputProps> = ({
 }) => {
   const length = normalizeOtpLength(lengthProp)
   const isControlled = value !== undefined
-  const {translator} = useTranslator()
+  const intl = useIntl()
+  // The consumer's messages may not carry the otp keys; fall back to English without logging.
+  const hasMessage = (key: string) => key in (intl.messages ?? {})
+  const defaultLabel = hasMessage('INPUT.OTP_LABEL')
+    ? intl.formatMessage({id: 'INPUT.OTP_LABEL'})
+    : 'Verification code'
   const [innerValue, setInnerValue] = useState(() =>
     sanitizeOtp(defaultValue ?? '', length, characters)
   )
@@ -122,6 +128,9 @@ export const OtpInput: FC<OtpInputProps> = ({
   const showFocus = focused && isEditable
   const isComplete = currentValue.length >= length
   const activeIndex = Math.min(currentValue.length, length - 1)
+  const progressText = hasMessage('INPUT.OTP_PROGRESS')
+    ? intl.formatMessage({id: 'INPUT.OTP_PROGRESS'}, {entered: currentValue.length, length})
+    : `${currentValue.length} of ${length} entered`
 
   useEffect(() => {
     let active = true
@@ -276,10 +285,8 @@ export const OtpInput: FC<OtpInputProps> = ({
         onSelectionChange={handleSelectionChange}
         placeholder={undefined}
         secureTextEntry={!!secureTextEntry && screenReader}
-        accessibilityLabel={labelText || translator('INPUT.OTP_LABEL')}
-        accessibilityValue={{
-          text: translator('INPUT.OTP_PROGRESS', {entered: currentValue.length, length}),
-        }}
+        accessibilityLabel={labelText || defaultLabel}
+        accessibilityValue={{text: progressText}}
         selectionColor='transparent'
         style={styles.field}
       />
