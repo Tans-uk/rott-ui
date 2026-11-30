@@ -1,7 +1,6 @@
 import {createRef} from 'react'
 
-import {useAlertDialog} from './hooks'
-import type {AlertDialogModel} from './models'
+import type {AlertDialogContextModel, AlertDialogModel} from './models'
 
 export * from './components'
 export * from './providers'
@@ -10,12 +9,14 @@ export * from './models'
 export * from './styles'
 export * from './contexts'
 
-type AlertDialogService = ReturnType<typeof useAlertDialog>
+export const alertDialogRef = createRef<AlertDialogContextModel>()
 
-export const alertDialogRef = createRef<AlertDialogService>()
-
-export const AlertDialog: AlertDialogService = {
-  show: (alertDialog: AlertDialogModel) => alertDialogRef.current?.show(alertDialog),
+export const AlertDialog: AlertDialogContextModel = {
+  show: ((alertDialog: AlertDialogModel) =>
+    alertDialogRef.current
+      ? alertDialogRef.current.show(alertDialog)
+      : // Provider not mounted: resolve with the "closed" value.
+        Promise.resolve(Array.isArray(alertDialog.buttons) ? undefined : false)) as any,
   hide: (id?: number) => alertDialogRef.current?.hide(id),
   test: () => alertDialogRef.current?.test(),
 }

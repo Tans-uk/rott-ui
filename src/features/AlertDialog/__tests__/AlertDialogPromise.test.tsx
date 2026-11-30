@@ -1,0 +1,227 @@
+import React from 'react'
+
+import {Modal as RNModal} from 'react-native'
+
+import {AlertDialog, alertDialogRef} from '..'
+import {render} from '../../../__tests__/utils/testUtils'
+import {formatMessage} from '../../../libs'
+
+import {act, fireEvent} from '@testing-library/react-native'
+
+const DIALOG = 'alert-dialog-test-id'
+const CONFIRM = 'alert-dialog-confirm-button-test-id'
+const CANCEL = 'alert-dialog-cancel-button-test-id'
+const OUTSIDE = 'outside-tap-area-test-id'
+
+const objectButtons = (confirmExtra = {}, onConfirm = jest.fn(), onCancel = jest.fn()) => ({
+  cancelButton: {text: 'COMMON.CANCEL' as const, onPress: onCancel},
+  confirmButton: {text: 'COMMON.OK' as const, onPress: onConfirm, ...confirmExtra},
+})
+
+const track = <T,>(promise: Promise<T>) => {
+  const spy = jest.fn()
+  promise.then(spy)
+
+  return spy
+}
+
+const flush = async () => {
+  await act(async () => {})
+}
+
+describe('AlertDialog.show result', () => {
+  it('resolves true on confirm and keeps the dialog open', async () => {
+    const screen = await render(<></>)
+    const onConfirm = jest.fn()
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons({}, onConfirm)})
+    })
+    fireEvent.press(screen.getByTestId(CONFIRM))
+
+    await expect(promise).resolves.toBe(true)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+  })
+
+  it('closeOnPress closes after confirm', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons({closeOnPress: true})})
+    })
+    fireEvent.press(screen.getByTestId(CONFIRM))
+
+    await expect(promise).resolves.toBe(true)
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+  })
+
+  it('resolves false on cancel', async () => {
+    const screen = await render(<></>)
+    const onCancel = jest.fn()
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons({}, jest.fn(), onCancel)})
+    })
+    fireEvent.press(screen.getByTestId(CANCEL))
+
+    await expect(promise).resolves.toBe(false)
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('resolves false on hide and autoClose', async () => {
+    await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    act(() => AlertDialog.hide())
+    await expect(promise).resolves.toBe(false)
+
+    jest.useFakeTimers()
+    try {
+      let timed!: Promise<boolean>
+      act(() => {
+        timed = AlertDialog.show({autoClose: 1000})
+      })
+      const spy = track(timed)
+      act(() => {
+        jest.advanceTimersByTime(1000)
+      })
+      jest.useRealTimers()
+      await flush()
+      expect(spy).toHaveBeenCalledWith(false)
+    } finally {
+      jest.useRealTimers()
+    }
+  })
+
+  it('resolves once', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+    fireEvent.press(screen.getByTestId(CONFIRM))
+    act(() => AlertDialog.hide())
+    await flush()
+
+    expect(spy).toHaveBeenCalledTimes(1)
+    expect(spy).toHaveBeenCalledWith(true)
+  })
+
+  it('array form resolves the pressed index as passed', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<number | undefined>
+    act(() => {
+      promise = AlertDialog.show({
+        buttons: [{text: 'COMMON.OK'}, null, {text: 'COMMON.BACK'}],
+      })
+    })
+    fireEvent.press(screen.getByText(formatMessage('COMMON.BACK')))
+    await expect(promise).resolves.toBe(2)
+
+    let other!: Promise<number | undefined>
+    act(() => {
+      other = AlertDialog.show({buttons: [{text: 'COMMON.OK'}]})
+    })
+    act(() => AlertDialog.hide())
+    await expect(other).resolves.toBeUndefined()
+  })
+
+  it('stacked dialogs resolve separately', async () => {
+    const screen = await render(<></>)
+    let bottom!: Promise<boolean>
+    let top!: Promise<boolean>
+    act(() => {
+      bottom = AlertDialog.show({buttons: objectButtons()})
+    })
+    act(() => {
+      top = AlertDialog.show({buttons: objectButtons()})
+    })
+    const bottomSpy = track(bottom)
+    const topSpy = track(top)
+    expect(screen.getAllByTestId(CANCEL)).toHaveLength(2)
+
+    fireEvent.press(screen.getAllByTestId(CANCEL)[1])
+    await flush()
+    expect(topSpy).toHaveBeenCalledWith(false)
+    expect(bottomSpy).not.toHaveBeenCalled()
+    expect(screen.getAllByTestId(DIALOG)).toHaveLength(1)
+
+    fireEvent.press(screen.getByTestId(CONFIRM))
+    await flush()
+    expect(bottomSpy).toHaveBeenCalledWith(true)
+  })
+
+  it('same id replaces and resolves the first', async () => {
+    await render(<></>)
+    let first!: Promise<boolean>
+    let second!: Promise<boolean>
+    act(() => {
+      first = AlertDialog.show({id: 900, text: 'one'})
+    })
+    act(() => {
+      second = AlertDialog.show({id: 900, text: 'two'})
+    })
+    const firstSpy = track(first)
+    const secondSpy = track(second)
+    await flush()
+
+    expect(firstSpy).toHaveBeenCalledWith(false)
+    expect(secondSpy).not.toHaveBeenCalled()
+  })
+
+  it('default ignores outside tap and back', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({buttons: objectButtons()})
+    })
+    const spy = track(promise)
+
+    fireEvent.press(screen.getByTestId(OUTSIDE))
+    act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose())
+    await flush()
+
+    expect(screen.getByTestId(DIALOG)).toBeTruthy()
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('dismissible closes on outside tap and back', async () => {
+    const screen = await render(<></>)
+    let promise!: Promise<boolean>
+    act(() => {
+      promise = AlertDialog.show({dismissible: true, buttons: objectButtons()})
+    })
+    fireEvent.press(screen.getByTestId(OUTSIDE))
+    await expect(promise).resolves.toBe(false)
+
+    let viaBack!: Promise<boolean>
+    act(() => {
+      viaBack = AlertDialog.show({dismissible: true, buttons: objectButtons()})
+    })
+    act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose())
+    await expect(viaBack).resolves.toBe(false)
+
+    let array!: Promise<number | undefined>
+    act(() => {
+      array = AlertDialog.show({dismissible: true, buttons: [{text: 'COMMON.OK'}]})
+    })
+    fireEvent.press(screen.getByTestId(OUTSIDE))
+    await expect(array).resolves.toBeUndefined()
+  })
+
+  it('without provider resolves closed', async () => {
+    await render(<></>)
+    const saved = alertDialogRef.current
+    ;(alertDialogRef as {current: unknown}).current = null
+    try {
+      await expect(AlertDialog.show({})).resolves.toBe(false)
+      await expect(AlertDialog.show({buttons: [{text: 'COMMON.OK'}]})).resolves.toBeUndefined()
+    } finally {
+      ;(alertDialogRef as {current: unknown}).current = saved
+    }
+  })
+})

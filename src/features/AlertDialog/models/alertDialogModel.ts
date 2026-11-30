@@ -21,4 +21,10 @@ export interface AlertDialogModel {
    * If not provided, the AlertDialog will remain open until manually closed
    */
   autoClose?: number
+
+  /**
+   * When true, tapping outside the dialog or pressing the Android back button closes it.
+   * By default the dialog can only be closed by its buttons, `autoClose` or `AlertDialog.hide`.
+   */
+  dismissible?: boolean
 }

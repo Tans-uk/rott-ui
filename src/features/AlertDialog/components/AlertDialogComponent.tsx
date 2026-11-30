@@ -13,9 +13,14 @@ import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Separator} from '../../Separator'
-import {type AlertDialogModel} from '../models'
+import {type AlertDialogModel, type AlertDialogResult} from '../models'
 
-export const AlertDialogComponent: FC<AlertDialogModel> = ({
+/** Internal prop set by the provider; not part of the public AlertDialogModel. */
+interface AlertDialogComponentProps extends AlertDialogModel {
+  onResult?: (value: AlertDialogResult) => void
+}
+
+export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   id,
   title,
   text,
@@ -31,11 +36,23 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
   },
   showActivityIndicator,
   autoClose,
+  onResult,
 }) => {
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
 
   const hasMoreThanTwoButtons = Array.isArray(buttons)
+
+  // Every close that is not a button press (hide, autoClose, outside tap, back, replacement by
+  // the same id) ends with this component unmounting or receiving a new onResult, so the cleanup
+  // resolves the "closed" value. The provider ignores any call after the first.
+  const closedValue = hasMoreThanTwoButtons ? undefined : false
+  useEffect(
+    () => () => {
+      onResult?.(closedValue)
+    },
+    [onResult, closedValue]
+  )
 
   let autoCloseTimer: ReturnType<typeof setTimeout> | null = null
   useEffect(() => {
@@ -137,6 +154,7 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
               fontSize='lg'
               fontWeight={500}
               onPress={() => {
+                onResult?.(false)
                 !!buttons?.cancelButton?.onPress && buttons.cancelButton.onPress()
 
                 AlertDialog.hide(id)
@@ -157,7 +175,10 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
               fontSize='lg'
               fontWeight={500}
               onPress={() => {
+                onResult?.(true)
                 !!buttons?.confirmButton?.onPress && buttons.confirmButton.onPress()
+
+                if (buttons?.confirmButton?.closeOnPress) AlertDialog.hide(id)
               }}>
               {formatMessage(buttons.confirmButton.text)}
             </Button>
@@ -166,9 +187,11 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
           {hasMoreThanTwoButtons &&
             buttons &&
             buttons
-              .filter((button) => !!button)
-              .map((button, index) => {
-                const {text: buttonText, variant: buttonVariant, onPress: buttonOnPress} = button
+              // Keep each button's index in the array the caller passed (null slots count).
+              .map((button, originalIndex) => ({button, originalIndex}))
+              .filter(({button}) => !!button)
+              .map(({button, originalIndex}, index) => {
+                const {text: buttonText, variant: buttonVariant, onPress: buttonOnPress} = button!
 
                 return (
                   // The button list is fixed for the lifetime of a dialog and never
@@ -183,6 +206,7 @@ export const AlertDialogComponent: FC<AlertDialogModel> = ({
                         fontSize='lg'
                         fontWeight={500}
                         onPress={() => {
+                          onResult?.(originalIndex)
                           !!buttonOnPress && buttonOnPress()
 
                           AlertDialog.hide(id)

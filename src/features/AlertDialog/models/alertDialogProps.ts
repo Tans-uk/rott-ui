@@ -28,4 +28,5 @@ export interface AlertDialogProps extends Omit<
         confirmButton?: AlertDialogButtonProps
       }
   showActivityIndicator?: boolean
+  dismissible?: boolean
 }
