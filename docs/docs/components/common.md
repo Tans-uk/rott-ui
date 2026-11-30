@@ -1,12 +1,12 @@
 ---
 sidebar_position: 4
 title: Common
-description: Common UI patterns (CommonItem, CommonItemContainer)
+description: Common UI patterns (CommonItem, CommonItemGroup, CommonItemContainer)
 ---
 
 # Common
 
-Common provides reusable UI patterns like CommonItem and CommonItemContainer.
+Common provides reusable UI patterns like CommonItem, CommonItemGroup and CommonItemContainer.
 
 ## CommonItem
 
@@ -19,8 +19,11 @@ A versatile list item with icon, title, subtitle, and actions.
 - ☑️ Selection states
 - ⭐ Favorite support
 - 💀 Skeleton support
+- 🏷️ Badges, trailing text and a chevron
 
 ### Basic Usage
+
+A plain string is the simplest form for `title` and `subTitle`. Pass a `LabelProps` object to style the text; the loading skeleton only appears for an empty title or a `LabelProps` object without `text`.
 
 ```tsx
 import { CommonItem } from '@tansuk/rott-ui';
@@ -28,8 +31,8 @@ import { CommonItem } from '@tansuk/rott-ui';
 <CommonItem
   title="Item Title"
   subTitle="Item subtitle"
-  leftIcon="USER"
-  rightIcon="CHEVRON_RIGHT"
+  leftIcon="user"
+  rightIcon="chevron-right"
   onPress={() => {}}
 />
 ```
@@ -46,6 +49,64 @@ import { CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
+### Trailing Text and Badges
+
+`trailingText` shows a value on the right, such as an amount or a date. It accepts a string or a `LabelProps` object, and any `LabelProps` you pass override the defaults (`grey-900`, `md`, weight 600, one line).
+
+`badge` takes one `BadgeProps` object or an array of them. `badgePosition` decides where they go:
+
+- `below` (default): a wrapping row under the last line of text.
+- `right`: a row on the right, before the trailing text.
+
+```tsx
+<CommonItem
+  title="Invoice #1042"
+  subTitle="Due 12 Dec"
+  trailingText="$240.00"
+  badge={[
+    { label: 'Pending', tone: 'warning' },
+    { label: 'Overdue', tone: 'danger' },
+  ]}
+/>
+
+<CommonItem
+  title="Ayşe Demir"
+  badge={{ label: 'Paid', tone: 'success' }}
+  badgePosition="right"
+  trailingText={{ text: '$120.00', variant: 'success' }}
+/>
+```
+
+The right side is laid out left to right as: right badges, `trailingText`, then the right icon, chevron or right selection indicator.
+
+### Chevron
+
+Set `showChevron` to draw a `chevron-right` in the right slot. It is opt-in and defaults to `false`.
+
+- An explicit `rightIcon` wins over the chevron.
+- The chevron is hidden when `showSelected` is on with `selectedPosition="right"`.
+
+Tapping the left or right icon, including the chevron, calls `onPress(value)` just like tapping the row (unless the icon has its own `onPress`).
+
+```tsx
+<CommonItem title="Account" leftIcon="user" showChevron onPress={() => {}} />
+```
+
+### Avatar on the Left
+
+Any React element works as `leftIcon`, so you can put an [Avatar](/docs/components/avatar) there.
+
+```tsx
+import { Avatar, CommonItem } from '@tansuk/rott-ui';
+
+<CommonItem
+  leftIcon={<Avatar name="Ayşe Nur Demir" size="sm" />}
+  title="Ayşe Nur Demir"
+  subTitle="Designer"
+  showChevron
+/>
+```
+
 ### With Favorite
 
 ```tsx
@@ -56,21 +117,39 @@ import { CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
-## CommonItemContainer
+## CommonItemGroup
 
-Container for multiple CommonItem components.
+Groups CommonItem rows with separators and an optional title. Use it for settings screens and lists. `CommonItemContainer` is not meant for grouping; see below.
 
-### Basic Usage
+- `title`: shown above the rows, uppercased with the RottProvider language.
+- `inset`: draws the group as a card (white background, radius 12, 1pt `grey-100` border). Defaults to `false`.
+- Separators are drawn between rows only; falsy children (`false`, `null`) are skipped, so conditional rows work.
+- Rows inside a group default to a transparent background, so the group (or the screen) shows through. An explicit `backgroundColor` on a row wins. Outside a group the default stays `grey-200`.
+- The group accepts the shared `CommonUiProps`, which override the card defaults.
+
+### Plain List
 
 ```tsx
-import { CommonItemContainer } from '@tansuk/rott-ui';
+import { CommonItem, CommonItemGroup } from '@tansuk/rott-ui';
 
-<CommonItemContainer>
-  <CommonItem title="Item 1" />
-  <CommonItem title="Item 2" />
-  <CommonItem title="Item 3" />
-</CommonItemContainer>
+<CommonItemGroup title="Account">
+  <CommonItem title="Profile" leftIcon="user" showChevron onPress={() => {}} />
+  <CommonItem title="Password" leftIcon="lock" showChevron onPress={() => {}} />
+</CommonItemGroup>
 ```
+
+### Inset Card
+
+```tsx
+<CommonItemGroup title="Preferences" inset>
+  <CommonItem title="Notifications" leftIcon="notification" showChevron />
+  <CommonItem title="Favorites" leftIcon="star" trailingText="12" showChevron />
+</CommonItemGroup>
+```
+
+## CommonItemContainer
+
+Single-row wrapper used inside CommonItem. To group several rows, use [CommonItemGroup](#commonitemgroup).
 
 ## Props
 
@@ -83,40 +162,55 @@ import { CommonItemContainer } from '@tansuk/rott-ui';
 | `description` | `string \| LabelProps \| ReactNode` | Description |
 | `leftIcon` | `IconKeys \| IconProps \| ReactNode` | Left icon |
 | `rightIcon` | `IconKeys \| IconProps \| ReactNode` | Right icon |
+| `badge` | `BadgeProps \| BadgeProps[]` | One badge or a list of badges |
+| `badgePosition` | `'below' \| 'right'` | Where badges go. Default `'below'` |
+| `trailingText` | `string \| LabelProps` | Text on the right, before the right icon |
+| `showChevron` | `boolean` | Shows `chevron-right` in the right slot unless `rightIcon` is set. Default `false` |
 | `showSelected` | `boolean` | Show selection |
 | `selected` | `boolean` | Selected state |
 | `selectedIconType` | `'check' \| 'radio'` | Selection icon |
 | `favorite` | `boolean` | Favorite state |
 | `onPress` | `() => void` | Press handler |
 
+### CommonItemGroup Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `children` | `ReactNode` | Rows of the group; falsy children are skipped |
+| `title` | `string` | Title shown uppercased above the rows |
+| `inset` | `boolean` | Draws the group as a bordered white card. Default `false` |
+| `testID` | `string` | Test identifier |
+
+It also accepts the shared `CommonUiProps`.
+
 ## Examples
 
 ### Settings List
 
 ```tsx
-<CommonItemContainer>
+<CommonItemGroup inset>
   <CommonItem
     title="Account"
     subTitle="Manage your account"
-    leftIcon="USER"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="user"
+    rightIcon="chevron-right"
     onPress={() => navigation.navigate('Account')}
   />
   <CommonItem
     title="Privacy"
     subTitle="Privacy settings"
-    leftIcon="LOCK"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="lock"
+    rightIcon="chevron-right"
     onPress={() => navigation.navigate('Privacy')}
   />
   <CommonItem
     title="Notifications"
     subTitle="Notification preferences"
-    leftIcon="NOTIFICATION"
-    rightIcon="CHEVRON_RIGHT"
+    leftIcon="notification"
+    rightIcon="chevron-right"
     onPress={() => navigation.navigate('Notifications')}
   />
-</CommonItemContainer>
+</CommonItemGroup>
 ```
 
 ### Selection List
@@ -124,7 +218,7 @@ import { CommonItemContainer } from '@tansuk/rott-ui';
 ```tsx
 const [selected, setSelected] = useState('option1');
 
-<CommonItemContainer>
+<CommonItemGroup>
   {options.map((option) => (
     <CommonItem
       key={option.id}
@@ -136,5 +230,5 @@ const [selected, setSelected] = useState('option1');
       onPress={() => setSelected(option.id)}
     />
   ))}
-</CommonItemContainer>
+</CommonItemGroup>
 ```
