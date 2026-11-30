@@ -1,0 +1,171 @@
+---
+title: OTP Input
+description: Her karakter için ayrı bir hücre gösteren tek kullanımlık kod input'u
+---
+
+# OTP Input
+
+Her karakter için bir hücre gösteren doğrulama kodu input'u. Hücrelerin altında tek bir gizli text field
+bulunur; bu yüzden SMS autofill, paste ve sistem klavyesi diğer input'lardaki gibi çalışır.
+
+## Özellikler {#features}
+
+- Her karakter için bir hücre, varsayılan olarak 6 hücre
+- Varsayılan olarak yalnızca rakam, istenirse harf ve rakam
+- Karakter yerine ● gösteren maskeli mod
+- SMS autofill (iOS `oneTimeCode`, Android `sms-otp`)
+- Son hücre dolunca çalışan `onComplete` callback'i
+- İsteğe bağlı mesajlı hata durumu
+- Light ve dark theme
+
+## Temel Kullanım {#basic-usage}
+
+```tsx
+import {Input} from '@tansuk/rott-ui'
+
+<Input
+  name='otp'
+  type='otp'
+  label='Verification code'
+  onComplete={(code) => verify(code)}
+/>
+```
+
+`value` vermediğiniz sürece input uncontrolled çalışır. Kontrol etmek için `value` ile `onChangeText`'i birlikte
+kullanın:
+
+```tsx
+const [code, setCode] = useState('')
+
+<Input name='otp' type='otp' value={code} onChangeText={setCode} onComplete={verify} />
+```
+
+`onComplete`, kullanıcı girdisi (yazma, paste veya autofill) değeri `length` uzunluğuna her ulaştırdığında çalışır.
+Parent'ın tam bir `value` set etmesi durumunda çalışmaz.
+
+## Harf ve rakam {#letters-and-digits}
+
+```tsx
+<Input name='otp' type='otp' length={8} characters='alphanumeric' />
+```
+
+`characters='alphanumeric'` ile alan `A-Z`, `a-z` ve `0-9` kabul eder. Harfler büyük harfe çevrilir, diğer tüm
+karakterler atılır; böylece boşluk veya tire içeren yapıştırılmış bir kod da sığar.
+
+## Maskeli {#masked}
+
+```tsx
+<Input name='otp' type='otp' secureTextEntry />
+```
+
+Hücreler girilen her karakter için ● gösterir. Gizli field'ın kendisi secure değildir, bu yüzden sistem kodu
+yine autofill edebilir.
+
+## Boyutlandırma {#sizing}
+
+```tsx
+<Input name='otp' type='otp' cellWidth={48} cellHeight={56} cellGap={12} cellAlign='start' />
+```
+
+`cellWidth` verilmezse hücreler satırı doldurmak için uzar, ancak 44'ten dar olmaz. Varsayılan olarak yükseklik
+52, aralık 8'dir; bu yüzden 6 hücreli bir satır en az 304px genişlik ister. Daha dar bir container'da satır taşar.
+Alan dar olduğunda `cellWidth` ve `cellGap` değerlerini küçültün ya da daha az hücre kullanın.
+
+`cellAlign` (`'start'`, `'center'` veya `'end'`) hücreler satırı doldurmadığında satırın konumunu belirler.
+
+## Hatalar {#errors}
+
+```tsx
+const [error, setError] = useState<string>()
+
+<Input
+  name='otp'
+  type='otp'
+  errorMessage={error}
+  onChangeText={() => setError(undefined)}
+  onComplete={async (code) => {
+    if (!(await verify(code))) setError('Wrong code')
+  }}
+/>
+```
+
+- `errorMessage` mesajı hücrelerin altında hemen gösterir ve hücreleri hata renginde boyar. Diğer input
+  type'larından farklı olarak `touched` veya `onBlur` gerektirmez.
+- `hasError` yalnızca hücreleri boyar. Mesaj başka bir yerde gösteriliyorsa kullanın.
+- İkisi de kendiliğinden temizlenmez. Caller tarafından sıfırlayın, örneğin kullanıcı kodu düzenlediğinde.
+
+## Timer ile tekrar gönderme {#resend-with-a-timer}
+
+```tsx
+import {Button, Input, Label, useTimer} from '@tansuk/rott-ui'
+
+function VerifyScreen() {
+  const {time, restart, start, finished} = useTimer(60)
+
+  useEffect(() => {
+    start()
+  }, [])
+
+  return (
+    <>
+      <Input name='otp' type='otp' onComplete={verify} />
+
+      {finished ? (
+        <Button
+          variant='primary-outline'
+          onPress={() => {
+            resendCode()
+            restart()
+          }}>
+          Resend code
+        </Button>
+      ) : (
+        <Label>{`Resend code in ${time}s`}</Label>
+      )}
+    </>
+  )
+}
+```
+
+Kalan süreyi `Label` yerine [Timer](/docs/components/timer) component'i ile de gösterebilirsiniz.
+
+## Autofill {#autofill}
+
+Gizli field iOS'ta `textContentType='oneTimeCode'`, Android'de `autoComplete='sms-otp'` ayarlar; böylece klavye gelen
+SMS'teki kodu önerir. Caret her zaman kodun sonunda kalır ve düzenleme sondan siler.
+
+## Props {#props}
+
+`OtpInput` ayrıca `name`, `label`, `theme`, `disabled`, `editable`, `errorMessage`, `renderSeparator` ve margin
+prop'ları gibi ortak input prop'larını da kabul eder. `border`, `touched`, `leftIcon`, `rightIcon`, `maxLength` ve
+`isLoading` bu type'ta etkisizdir.
+
+| Prop             | Type                            | Default               | Açıklama                                                                 |
+| ---------------- | ------------------------------- | --------------------- | ------------------------------------------------------------------------ |
+| `name`           | `string`                        | **Zorunlu**           | Field adı                                                                |
+| `length`         | `number`                        | `6`                   | Hücre sayısı (aşağı yuvarlanır, en az 1)                                 |
+| `characters`     | `'numeric' \| 'alphanumeric'`   | `'numeric'`           | Kabul edilen karakterler                                                 |
+| `value`          | `string`                        | -                     | Controlled değer                                                         |
+| `onChangeText`   | `(text: string) => void`        | -                     | Her değişimde temizlenmiş değerle çağrılır                               |
+| `onComplete`     | `(value: string) => void`       | -                     | Kullanıcı girdisi tüm hücreleri doldurduğunda çağrılır                   |
+| `blurOnComplete` | `boolean`                       | `false`               | Kod tamamlanınca field'ı blur eder                                       |
+| `secureTextEntry`| `boolean`                       | -                     | Karakter yerine ● gösterir                                               |
+| `placeholder`    | `string`                        | -                     | Boş her hücrede ilk karakter gösterilir                                  |
+| `hasError`       | `boolean`                       | `false`               | Hücreleri hata durumunda boyar                                           |
+| `errorMessage`   | `string`                        | -                     | Hücrelerin altındaki mesaj; hata durumunu da boyar                       |
+| `disabled`       | `boolean`                       | -                     | Field'ı devre dışı bırakır ve soluklaştırır                              |
+| `cellWidth`      | `number`                        | stretch (min 44)      | Hücre genişliği (px)                                                     |
+| `cellHeight`     | `number`                        | `52`                  | Hücre yüksekliği (px)                                                    |
+| `cellGap`        | `number`                        | `8`                   | Hücreler arası boşluk (px)                                               |
+| `cellRadius`     | `number`                        | `8`                   | Hücre köşe yarıçapı (px)                                                 |
+| `cellAlign`      | `'start' \| 'center' \| 'end'`  | `'center'`            | Satırın yatay hizası                                                     |
+| `cellVariant`    | `Variant`                       | `'neutral-alpha-200'` | Boştaki hücrenin kenarlığı                                               |
+| `focusedVariant` | `Variant`                       | `'primary'`           | Odaktaki hücrenin kenarlığı                                              |
+| `errorVariant`   | `Variant`                       | `'danger'`            | Hata durumundaki hücrelerin kenarlığı                                    |
+| `theme`          | `'light' \| 'dark'`             | `'light'`             | Hücre arka planı ve metin renkleri                                       |
+| `renderSeparator`| `boolean`                       | `false`               | Ayırıcı çizgiyi gösterir (bu type'ta varsayılan olarak kapalı)           |
+
+## İlgili Sayfalar {#related}
+
+- **[PIN Input](/docs/components/input-pin)**
+- **[Timer](/docs/components/timer)**

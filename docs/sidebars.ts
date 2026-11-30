@@ -74,6 +74,7 @@ const sidebars: SidebarsConfig = {
         'components/input-password',
         'components/input-phone',
         'components/input-pin',
+        'components/input-otp',
         'components/input-search',
         'components/input-select',
         'components/item',
