@@ -14,6 +14,8 @@ const DIALOG = 'alert-dialog-test-id'
 const CONFIRM = 'alert-dialog-confirm-button-test-id'
 const CANCEL = 'alert-dialog-cancel-button-test-id'
 const OUTSIDE = 'outside-tap-area-test-id'
+// A dismissible dialog fills Modal's container, so on device its own backdrop is what a tap hits.
+const BACKDROP = 'alert-dialog-backdrop-test-id'
 
 const objectButtons = (confirmExtra = {}, onConfirm = jest.fn(), onCancel = jest.fn()) => ({
   cancelButton: {text: 'COMMON.CANCEL' as const, onPress: onCancel},
@@ -183,6 +185,7 @@ describe('AlertDialog.show result', () => {
     })
     const spy = track(promise)
 
+    expect(screen.queryByTestId(BACKDROP)).toBeNull()
     fireEvent.press(screen.getByTestId(OUTSIDE))
     act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose())
     await flush()
@@ -197,7 +200,7 @@ describe('AlertDialog.show result', () => {
     act(() => {
       promise = AlertDialog.show({dismissible: true, buttons: objectButtons()})
     })
-    fireEvent.press(screen.getByTestId(OUTSIDE))
+    fireEvent.press(screen.getByTestId(BACKDROP))
     await expect(promise).resolves.toBe(false)
 
     let viaBack!: Promise<boolean>
@@ -211,7 +214,7 @@ describe('AlertDialog.show result', () => {
     act(() => {
       array = AlertDialog.show({dismissible: true, buttons: [{text: 'COMMON.OK'}]})
     })
-    fireEvent.press(screen.getByTestId(OUTSIDE))
+    fireEvent.press(screen.getByTestId(BACKDROP))
     await expect(array).resolves.toBeUndefined()
   })
 
