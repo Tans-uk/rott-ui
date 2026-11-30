@@ -165,7 +165,7 @@ describe('AlertDialog sheet', () => {
     const scroll = screen.UNSAFE_getByType(ScrollView)
     expect(scroll.props.contentContainerStyle.justifyContent).toBeUndefined()
     expect(scroll.props.contentContainerStyle.alignItems).toBeUndefined()
-    const anchor = screen.getByTestId('alert-dialog-sheet-anchor-test-id')
+    const anchor = screen.getByTestId('alert-dialog-anchor-test-id')
     expect(flat(anchor).justifyContent).toBe('flex-end')
   })
 
@@ -197,7 +197,7 @@ describe('AlertDialog sheet', () => {
       buttons: objectButtons(),
     })
     await flush()
-    fireEvent.press(screen.getByTestId('alert-dialog-sheet-backdrop-test-id'))
+    fireEvent.press(screen.getByTestId('alert-dialog-backdrop-test-id'))
 
     await expect(promise).resolves.toBe(false)
     expect(screen.queryByTestId(DIALOG)).toBeNull()
@@ -208,7 +208,7 @@ describe('AlertDialog sheet', () => {
     show({text: 'x', presentation: 'sheet', buttons: objectButtons()})
     await flush()
 
-    expect(screen.queryByTestId('alert-dialog-sheet-backdrop-test-id')).toBeNull()
+    expect(screen.queryByTestId('alert-dialog-backdrop-test-id')).toBeNull()
   })
 
   it('puts the safe-area inset inside the card, not around it', async () => {
@@ -248,5 +248,46 @@ describe('AlertDialog sheet', () => {
       expect(slideCalls()).toHaveLength(0)
       expect(screen.getByTestId(DIALOG)).toBeTruthy()
     })
+  })
+})
+
+describe('AlertDialog dismissible dialog', () => {
+  const BACKDROP = 'alert-dialog-backdrop-test-id'
+
+  it('closes on a tap on the element that sits over Modal backdrop and resolves the closed value', async () => {
+    const screen = await render(<></>)
+    const promise = show({text: 'x', dismissible: true, buttons: objectButtons()})
+    await flush()
+    fireEvent.press(screen.getByTestId(BACKDROP))
+
+    await expect(promise).resolves.toBe(false)
+    expect(screen.queryByTestId(DIALOG)).toBeNull()
+  })
+
+  it('does the same with content and for the array form (undefined)', async () => {
+    const screen = await render(<></>)
+    const withContent = show({
+      text: 'x',
+      dismissible: true,
+      content: <Button testID='inner'>x</Button>,
+      buttons: objectButtons(),
+    })
+    await flush()
+    fireEvent.press(screen.getByTestId(BACKDROP))
+    await expect(withContent).resolves.toBe(false)
+
+    const array = show({text: 'x', dismissible: true, buttons: [{text: 'COMMON.OK'}]})
+    await flush()
+    fireEvent.press(screen.getByTestId(BACKDROP))
+    await expect(array).resolves.toBeUndefined()
+  })
+
+  it('renders no backdrop or anchor without dismissible', async () => {
+    const screen = await render(<></>)
+    show({text: 'x', buttons: objectButtons()})
+    await flush()
+
+    expect(screen.queryByTestId(BACKDROP)).toBeNull()
+    expect(screen.queryByTestId('alert-dialog-anchor-test-id')).toBeNull()
   })
 })

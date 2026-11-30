@@ -387,38 +387,45 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     </Item>
   )
 
-  if (isSheet) {
-    // The anchor fills Modal's container and pushes the card to the bottom edge. Modal pads that
-    // container by the bottom inset, so the anchor takes it back and the card pads itself.
-    return (
-      <Item
-        testID='alert-dialog-sheet-anchor-test-id'
-        flex={1}
-        size='full'
-        justifyContentFlexEnd
-        pointerEvents='box-none'
-        style={{marginBottom: -bottomInset}}>
-        {dismissible && (
-          // This dialog fills Modal's whole container (height 100), so Modal's own backdrop is
-          // underneath it and never receives a tap. This one closes through the same path.
-          <Pressable
-            testID='alert-dialog-sheet-backdrop-test-id'
-            style={StyleSheet.absoluteFill}
-            onPress={() => AlertDialog.hide(id)}
-          />
-        )}
-
-        <KeyboardLift factor={1} slide={slideY}>
-          {card}
-        </KeyboardLift>
-      </Item>
-    )
-  }
-
   // A plain dialog has no input of its own; only lift it when the caller supplied content.
-  if (content) {
-    return <KeyboardLift factor={0.5}>{card}</KeyboardLift>
-  }
+  const lifted = isSheet ? (
+    <KeyboardLift factor={1} slide={slideY}>
+      {card}
+    </KeyboardLift>
+  ) : content ? (
+    <KeyboardLift factor={0.5}>{card}</KeyboardLift>
+  ) : (
+    card
+  )
 
-  return card
+  // A dialog that is not dismissible and not a sheet renders as the bare card, as it always did.
+  if (!isSheet && !dismissible) return lifted
+
+  // The dialog fills Modal's whole container (height 100), so Modal's own backdrop is underneath
+  // it and never receives a tap. The anchor fills that container and, when dismissible, carries
+  // its own backdrop that closes through the same call as swipe-to-close: hiding the modal, which
+  // resolves the closed value on unmount. For a sheet the anchor also pushes the card to the
+  // bottom edge: Modal pads its container by the bottom inset, so the anchor takes it back and
+  // the card pads itself.
+  return (
+    <Item
+      testID='alert-dialog-anchor-test-id'
+      flex={1}
+      size='full'
+      justifyContentCenter={!isSheet}
+      justifyContentFlexEnd={isSheet}
+      alignItemsCenter={!isSheet}
+      pointerEvents='box-none'
+      style={isSheet ? {marginBottom: -bottomInset} : undefined}>
+      {dismissible && (
+        <Pressable
+          testID='alert-dialog-backdrop-test-id'
+          style={StyleSheet.absoluteFill}
+          onPress={() => AlertDialog.hide(id)}
+        />
+      )}
+
+      {lifted}
+    </Item>
+  )
 }
