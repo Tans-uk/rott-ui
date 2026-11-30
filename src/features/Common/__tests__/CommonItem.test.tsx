@@ -264,6 +264,11 @@ describe('Common -> Common Item', () => {
       expect(UNSAFE_getByProps({name: 'chevron-right'})).toBeTruthy()
     })
 
+    it('draws the default chevron in neutral-alpha-400', async () => {
+      const {UNSAFE_getByProps} = await render(<CommonItem title='x' showChevron />)
+      expect(UNSAFE_getByProps({name: 'chevron-right'}).props.variant).toBe('neutral-alpha-400')
+    })
+
     it('lets an explicit rightIcon win over the chevron', async () => {
       const {UNSAFE_getByProps, UNSAFE_queryByProps} = await render(
         <CommonItem title='x' showChevron rightIcon='plus' />
@@ -303,6 +308,16 @@ describe('Common -> Common Item', () => {
       const text = getByTestId('trailing-text-test-id')
       expect(text).toHaveTextContent('₺120')
       expect(text.props.numberOfLines).toBe(1)
+    })
+
+    it.each([
+      ['', ''],
+      ['object', {text: ''}],
+    ])('renders nothing for an empty trailing text (%s)', async (_name, trailingText) => {
+      const {queryByTestId} = await render(
+        <CommonItem title='x' trailingText={trailingText as any} />
+      )
+      expect(queryByTestId('trailing-text-test-id')).toBeNull()
     })
 
     it('renders a LabelProps trailing text with its variant', async () => {

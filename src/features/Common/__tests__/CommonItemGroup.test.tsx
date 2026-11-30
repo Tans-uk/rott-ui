@@ -98,4 +98,39 @@ describe('Common -> CommonItemGroup', () => {
     expect(flat(getByTestId('w')).backgroundColor).toBe(transparent)
     expect(flat(getByTestId('white')).backgroundColor).toBe(themeConfig.colors.white)
   })
+
+  it('draws separators in neutral-alpha-200', async () => {
+    const {getAllByTestId} = await render(
+      <CommonItemGroup>
+        {row('a')}
+        {row('b')}
+      </CommonItemGroup>
+    )
+    expect(flat(getAllByTestId(sep)[0]).backgroundColor).toBe(
+      themeConfig.colors['neutral-alpha-200']
+    )
+  })
+
+  it('sends margins to the wrapper and the rest to the card', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup title='Account' marginTop={24} testID='g' paddingTop={4}>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    const wrapper = flat(getByTestId('common-item-group-wrapper-test-id'))
+    const card = flat(getByTestId('g'))
+    expect(wrapper.marginTop).toBeGreaterThan(0)
+    expect(card.marginTop).toBeUndefined()
+    expect(card.paddingTop).toBeGreaterThan(0)
+    expect(wrapper.paddingTop).toBeUndefined()
+  })
+
+  it('keeps the original title string as the accessibility label', async () => {
+    const {getByTestId} = await render(
+      <CommonItemGroup title='Account'>{row('a')}</CommonItemGroup>
+    )
+    const title = getByTestId('common-item-group-title-test-id')
+    expect(title).toHaveTextContent('ACCOUNT')
+    expect(title.props.accessibilityLabel).toBe('Account')
+  })
 })

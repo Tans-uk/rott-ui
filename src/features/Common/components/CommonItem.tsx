@@ -78,8 +78,12 @@ export const CommonItem: FC<CommonItemProps> = memo(
     )
     const useChevron =
       showChevron && !rightIconProp && !(showSelected && selectedPosition === 'right')
+    const hasTrailingText =
+      typeof trailingText === 'string'
+        ? trailingText !== ''
+        : !!(trailingText as LabelProps | undefined)?.text
     const rightIcon = useChevron
-      ? ({name: 'chevron-right', variant: 'grey-200', width: 20, height: 20} as IconProps)
+      ? ({name: 'chevron-right', variant: 'neutral-alpha-400', width: 20, height: 20} as IconProps)
       : rightIconProp
 
     return (
@@ -298,7 +302,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                 ))}
               </Item>
             )}
-            {!!trailingText && (
+            {hasTrailingText && (
               <Label
                 testID='trailing-text-test-id'
                 variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}

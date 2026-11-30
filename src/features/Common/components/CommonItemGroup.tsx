@@ -25,44 +25,64 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
 }) => {
   const {language} = useRottContext()
   const rows = Children.toArray(children)
+  const {
+    marginTop,
+    marginBottom,
+    marginLeft,
+    marginRight,
+    marginVertical,
+    marginHorizontal,
+    ...cardProps
+  } = props
+  const wrapperProps = {
+    marginTop,
+    marginBottom,
+    marginLeft,
+    marginRight,
+    marginVertical,
+    marginHorizontal,
+  }
 
   return (
     <CommonItemGroupContext.Provider value>
-      {!!title && (
-        <Label
-          testID='common-item-group-title-test-id'
-          accessibilityRole='header'
-          variant='grey-800'
-          fontSize='xs'
-          fontWeight={600}
-          marginBottom={8}>
-          {title.toLocaleUpperCase(language.name)}
-        </Label>
-      )}
-      <Item
-        {...(inset
-          ? {
-              backgroundColor: 'white',
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: 'grey-100',
-              overflowHidden: true,
-            }
-          : null)}
-        {...props}>
-        {rows.map((row, index) => (
-          <Fragment key={isValidElement(row) ? row.key : String(row)}>
-            {index > 0 && (
-              <Separator
-                testID='common-item-group-separator-test-id'
-                height={1}
-                width='100%'
-                variant='grey-100'
-              />
-            )}
-            {row}
-          </Fragment>
-        ))}
+      <Item testID='common-item-group-wrapper-test-id' {...wrapperProps}>
+        {!!title && (
+          <Label
+            testID='common-item-group-title-test-id'
+            accessibilityRole='header'
+            accessibilityLabel={title}
+            variant='grey-800'
+            fontSize='xs'
+            fontWeight={600}
+            marginBottom={8}>
+            {title.toLocaleUpperCase(language.name)}
+          </Label>
+        )}
+        <Item
+          {...(inset
+            ? {
+                backgroundColor: 'white',
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: 'grey-100',
+                overflowHidden: true,
+              }
+            : null)}
+          {...cardProps}>
+          {rows.map((row, index) => (
+            <Fragment key={isValidElement(row) ? row.key : String(row)}>
+              {index > 0 && (
+                <Separator
+                  testID='common-item-group-separator-test-id'
+                  height={1}
+                  width='100%'
+                  variant='neutral-alpha-200'
+                />
+              )}
+              {row}
+            </Fragment>
+          ))}
+        </Item>
       </Item>
     </CommonItemGroupContext.Provider>
   )
