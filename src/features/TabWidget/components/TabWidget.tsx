@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, type FC} from 'react'
+import React, {useCallback, useEffect, useReducer, useRef, type FC} from 'react'
 
 import {display} from '../../../utils'
 import {Item} from '../../Item'
@@ -62,6 +62,34 @@ export const TabWidget: FC<TabWidgetProps> = ({
   )
 
   const segmented = variant === 'segmented'
+  const controlled = controlledIndex !== undefined
+
+  // Controlled pager: TabView only moves the pager when navigationState.index changes. After a
+  // swipe the parent ignores, the index stays the same, so the pager would stay on the swiped
+  // page. Remember the swiped page and send the pager back with TabView's own jumpTo.
+  const jumpToRef = useRef<((key: string) => void) | null>(null)
+  const swipedIndexRef = useRef<number | null>(null)
+  const [swipeCount, onSwipe] = useReducer((count: number) => count + 1, 0)
+
+  const onIndexChange = useCallback(
+    (next: number) => {
+      change(next)
+      if (controlled) {
+        swipedIndexRef.current = next
+        onSwipe()
+      }
+    },
+    [change, controlled]
+  )
+
+  useEffect(() => {
+    const swiped = swipedIndexRef.current
+    if (swiped === null) return
+    swipedIndexRef.current = null
+    // TabView.jumpToIndex drops the echoed onIndexChange because the index already matches.
+    // Route keys are the tab index as a string (see `routes` above).
+    if (swiped !== index) jumpToRef.current?.(String(index))
+  }, [swipeCount, index])
 
   if (mode === 'pager' && tabView) {
     const {TabView} = tabView
@@ -85,8 +113,10 @@ export const TabWidget: FC<TabWidgetProps> = ({
         <TabView
           navigationState={{index, routes}}
           renderScene={renderScene}
-          renderTabBar={(tabBarProps) =>
-            segmented ? null : (
+          renderTabBar={(tabBarProps) => {
+            jumpToRef.current = tabBarProps.jumpTo
+
+            return segmented ? null : (
               <TabWidgetItem
                 disabled={disabled}
                 backgroundColor={backgroundColor}
@@ -95,8 +125,8 @@ export const TabWidget: FC<TabWidgetProps> = ({
                 {...tabBarProps}
               />
             )
-          }
-          onIndexChange={change}
+          }}
+          onIndexChange={onIndexChange}
           initialLayout={{width: display.percentage(100)}}
           swipeEnabled={swipeEnabled && !disabled}
         />

@@ -1,4 +1,4 @@
-import React, {useEffect} from 'react'
+import React, {useEffect, useState} from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
@@ -8,15 +8,26 @@ import {UnderlineBar} from '../components/UnderlineBar'
 import {getSegmentColors} from '../utils'
 import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
 
-import {fireEvent} from '@testing-library/react-native'
+import {act, fireEvent} from '@testing-library/react-native'
 
-const mockTabBar = jest.fn((_props: unknown) => null)
+const mockTabBar = jest.fn((_props: unknown): React.ReactNode => null)
+// Latest props the mocked TabView received, so a test can simulate a swipe.
+let mockTabViewProps: any
+// Mirrors PagerViewAdapter.jumpTo + TabView.jumpToIndex: moves the pager, then reports the index
+// only when it differs from navigationState.index.
+const mockJumpTo = jest.fn((key: string) => {
+  const {navigationState, onIndexChange} = mockTabViewProps
+  const next = navigationState.routes.findIndex((route: {key: string}) => route.key === key)
+  if (next !== navigationState.index) onIndexChange(next)
+})
 
 jest.mock('react-native-tab-view', () => ({
   ...jest.requireActual('react-native-tab-view'),
-  TabView: ({navigationState, renderScene, renderTabBar}: any) => {
+  TabView: (props: any) => {
+    const {navigationState, renderScene, renderTabBar} = props
     const {View} = jest.requireActual('react-native')
-    const sceneProps = {jumpTo: () => {}, position: {}}
+    mockTabViewProps = props
+    const sceneProps = {jumpTo: mockJumpTo, position: {}}
 
     return (
       <View>
@@ -48,10 +59,18 @@ const CountingScene = () => {
 
 const makeTabs = () => [<CountingScene key='a' />, <Text key='b'>Scene one</Text>]
 
+/** Simulates a native swipe: PagerViewAdapter.onPageSelected through TabView.jumpToIndex. */
+const swipeTo = (next: number) =>
+  act(() => {
+    if (next !== mockTabViewProps.navigationState.index) mockTabViewProps.onIndexChange(next)
+  })
+
 describe('TabWidget modes', () => {
   beforeEach(() => {
     mounts = 0
-    mockTabBar.mockClear()
+    mockTabBar.mockReset()
+    mockTabBar.mockImplementation(() => null)
+    mockJumpTo.mockClear()
     jest.restoreAllMocks()
     resetTabViewWarningForTests()
   })
@@ -68,6 +87,47 @@ describe('TabWidget modes', () => {
 
       await rerenderAsync(el(1))
       expect(getByText('Scene one')).toBeOnTheScreen()
+    })
+
+    it('snaps a controlled pager back after a swipe the parent ignores', async () => {
+      const onTabChange = jest.fn()
+      const {getByText} = await render(
+        <TabWidget titles={['A', 'B']} tabs={makeTabs()} index={0} onTabChange={onTabChange} />
+      )
+
+      swipeTo(1)
+
+      expect(onTabChange).toHaveBeenCalledTimes(1)
+      expect(onTabChange).toHaveBeenCalledWith(1)
+      expect(mockJumpTo).toHaveBeenCalledTimes(1)
+      expect(mockJumpTo).toHaveBeenCalledWith('0')
+      expect(getByText('Scene zero')).toBeOnTheScreen()
+    })
+
+    it('does not snap back when the parent applies the swipe', async () => {
+      const Parent = () => {
+        const [index, setIndex] = useState(0)
+
+        return (
+          <TabWidget titles={['A', 'B']} tabs={makeTabs()} index={index} onTabChange={setIndex} />
+        )
+      }
+      const {getByText} = await render(<Parent />)
+
+      swipeTo(1)
+
+      expect(getByText('Scene one')).toBeOnTheScreen()
+      expect(mockJumpTo).not.toHaveBeenCalled()
+    })
+
+    it('does not jump after an uncontrolled swipe', async () => {
+      const onTabChange = jest.fn()
+      await render(<TabWidget titles={['A', 'B']} tabs={makeTabs()} onTabChange={onTabChange} />)
+
+      swipeTo(1)
+
+      expect(onTabChange).toHaveBeenCalledWith(1)
+      expect(mockJumpTo).not.toHaveBeenCalled()
     })
   })
 
