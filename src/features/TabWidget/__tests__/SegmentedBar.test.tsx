@@ -22,6 +22,11 @@ const measure = (getByTestId: (id: string) => never, count: number, width = 100)
   }
 }
 
+const measureViewport = (getByTestId: (id: string) => never, width = 300) =>
+  fireEvent(getByTestId('b-segment-scroll'), 'layout', {
+    nativeEvent: {layout: {x: 0, y: 0, width, height: 44}},
+  })
+
 const bar = (props: Partial<React.ComponentProps<typeof SegmentedBar>> = {}) => (
   <SegmentedBar
     testID='b'
@@ -184,15 +189,29 @@ describe('SegmentedBar', () => {
       const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
       const {getByTestId, rerenderAsync} = await render(bar({titles: five}))
       measure(getByTestId as never, 5)
+      measureViewport(getByTestId as never)
       scrollTo.mockClear()
       await rerenderAsync(bar({titles: five, index: 4}))
       expect(scrollTo).toHaveBeenCalledTimes(1)
+    })
+
+    it('waits for the viewport before the first scroll, then centres once', async () => {
+      const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
+      const {getByTestId} = await render(bar({titles: five, index: 3}))
+      measure(getByTestId as never, 5)
+      expect(scrollTo).not.toHaveBeenCalled()
+
+      measureViewport(getByTestId as never)
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+      // Segment 3 spans x 300..400 (width 100); centred in a 300 viewport: 300 - (300 - 100) / 2.
+      expect(scrollTo).toHaveBeenCalledWith({x: 200, animated: true})
     })
 
     it('does not scroll after its own press echoed by the parent', async () => {
       const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
       const {getByTestId, rerenderAsync} = await render(bar({titles: five}))
       measure(getByTestId as never, 5)
+      measureViewport(getByTestId as never)
       scrollTo.mockClear()
       fireEvent.press(getByTestId('b-segment-3'))
       await rerenderAsync(bar({titles: five, index: 3}))

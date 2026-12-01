@@ -109,7 +109,8 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
   // The frame the indicator was last sent to; null until the first placement.
   const placedRef = useRef<Frame | null>(null)
   const scrollRef = useRef<ScrollView>(null)
-  const viewportRef = useRef(0)
+  // 0 until the ScrollView reports its own layout; centring needs it, so scrolling waits.
+  const [viewport, setViewport] = useState(0)
   const emittedRef = useRef<number | null>(null)
   const pendingScrollRef = useRef(true)
   const firstIndexRef = useRef(true)
@@ -154,10 +155,12 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
 
       return
     }
+    // Stays pending until the viewport is measured; this effect re-runs when it is.
+    if (viewport <= 0) return
     pendingScrollRef.current = false
-    const centered = selectedX - (viewportRef.current - selectedWidth) / 2
+    const centered = selectedX - (viewport - selectedWidth) / 2
     scrollRef.current?.scrollTo({x: Math.max(0, centered), animated: true})
-  }, [index, selectedX, selectedWidth, scrolling])
+  }, [index, selectedX, selectedWidth, scrolling, viewport])
 
   const indicatorStyle = useAnimatedStyle(() => ({
     width: width.value,
@@ -245,7 +248,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
           horizontal
           showsHorizontalScrollIndicator={false}
           onLayout={(event) => {
-            viewportRef.current = event.nativeEvent.layout.width
+            setViewport(event.nativeEvent.layout.width)
           }}>
           {content}
         </ScrollView>
