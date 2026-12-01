@@ -10,6 +10,7 @@ export interface TabWidgetModeInput {
 /**
  * Chooses between the swipeable pager and plain tab switching.
  * Underline keeps the pager whenever it can (even without `tabs`, as before); segmented needs `tabs`.
+ * Any variant other than `segmented` (including an unknown one) behaves like underline.
  */
 export function resolveTabWidgetMode({
   variant,
@@ -17,7 +18,7 @@ export function resolveTabWidgetMode({
   hasTabs,
   tabViewAvailable,
 }: TabWidgetModeInput): {mode: 'pager' | 'plain'; warnMissing: boolean} {
-  const wantsPager = pager && (variant === 'underline' || hasTabs)
+  const wantsPager = pager && (variant !== 'segmented' || hasTabs)
 
   return {
     mode: tabViewAvailable && wantsPager ? 'pager' : 'plain',

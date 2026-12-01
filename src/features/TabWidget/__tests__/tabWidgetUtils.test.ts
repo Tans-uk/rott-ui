@@ -158,6 +158,8 @@ describe('resolveTabWidgetMode', () => {
     [{variant: 'segmented' as const}, 'plain', false],
     [{variant: 'segmented' as const, hasTabs: true}, 'pager', false],
     [{variant: 'segmented' as const, tabViewAvailable: false}, 'plain', false],
+    // An unknown variant (e.g. from untyped JS) keeps today's pager.
+    [{variant: 'pill' as unknown as 'underline'}, 'pager', false],
   ])('%j -> %s (warn %s)', (override, mode, warnMissing) => {
     expect(resolveTabWidgetMode({...base, ...override})).toEqual({mode, warnMissing})
   })
