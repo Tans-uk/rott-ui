@@ -197,6 +197,7 @@ describe('SegmentedBar', () => {
 
     it('waits for the viewport before the first scroll, then centres once', async () => {
       const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
+      scrollTo.mockClear() // the spy can carry calls over from an earlier test
       const {getByTestId} = await render(bar({titles: five, index: 3}))
       measure(getByTestId as never, 5)
       expect(scrollTo).not.toHaveBeenCalled()
