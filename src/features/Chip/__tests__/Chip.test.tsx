@@ -87,6 +87,18 @@ describe('Chip', () => {
     expect(flat(getByTestId('chip-remove')).opacity).toBe(0.7)
   })
 
+  it('drops the pressed opacity when the chip is disabled mid-press', async () => {
+    const view = await render(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    await fireEvent(view.getByTestId('chip-body'), 'pressIn')
+    expect(flat(view.getByTestId('chip-body')).opacity).toBe(0.7)
+    await view.rerenderAsync(
+      <Chip label='Kedi' disabled onPress={jest.fn()} onRemove={jest.fn()} />
+    )
+    expect(flat(view.getByTestId('chip-body')).opacity).toBeUndefined()
+    await view.rerenderAsync(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    expect(flat(view.getByTestId('chip-body')).opacity).not.toBe(0.7)
+  })
+
   it('shows count and reads "label, N"', async () => {
     const zero = await render(<Chip label='Kedi' count={0} />)
     expect(zero.getByTestId('chip-count')).toHaveTextContent('0')

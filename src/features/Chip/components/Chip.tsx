@@ -1,4 +1,4 @@
-import React, {useState, type FC} from 'react'
+import React, {useEffect, useState, type FC} from 'react'
 
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -64,6 +64,11 @@ export const Chip: FC<ChipProps> = ({
   const colors = getChipColors({appearance, tone, selected})
   const countText = formatChipCount(count, maxCount)
   const showRemove = Boolean(onRemove) && !disabled
+
+  // A chip that turns disabled (or loses its ×) mid-press may never get its pressOut.
+  useEffect(() => {
+    setPressed(null)
+  }, [disabled, showRemove])
 
   // The consumer's messages may not carry this key; fall back to English without logging.
   const removeLabel =
@@ -145,7 +150,7 @@ export const Chip: FC<ChipProps> = ({
         style={[
           chipStyles.body,
           chipBodyPaddingStyle(size, showRemove),
-          pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
+          !disabled && pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
         ]}>
         {renderLeading()}
         <Label
@@ -178,7 +183,10 @@ export const Chip: FC<ChipProps> = ({
           onPressOut={() => setPressed(null)}
           accessibilityRole='button'
           accessibilityLabel={removeLabel}
-          style={[chipStyles.remove, pressed === 'remove' && {opacity: CHIP_PRESSED_OPACITY}]}>
+          style={[
+            chipStyles.remove,
+            showRemove && pressed === 'remove' && {opacity: CHIP_PRESSED_OPACITY},
+          ]}>
           <Icon
             {...hiddenFromA11y}
             name='remove'
