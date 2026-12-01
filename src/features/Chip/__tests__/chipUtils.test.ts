@@ -1,3 +1,4 @@
+import {themeConfig} from '../../../providers'
 import {resolveTone} from '../../../utils/resolveTone'
 import {formatChipCount, getChipColors} from '../utils'
 
@@ -49,6 +50,22 @@ describe('getChipColors', () => {
         border: solid.background,
         text: solid.foreground,
       })
+    }
+  })
+
+  it('falls back to the library defaults when the app theme lacks a colour', () => {
+    // The app theme may share the default colour object, so swap it instead of deleting keys.
+    const original = themeConfig.colors
+    const {white: _w, 'neutral-alpha-200': _n, 'grey-900': _g, ...rest} = original as any
+    themeConfig.colors = rest
+    try {
+      expect(getChipColors({appearance: 'outline', tone: 'primary', selected: false})).toEqual({
+        background: 'rgba(255, 255, 255, 1)',
+        border: 'rgba(34, 63, 70, 0.15)',
+        text: 'rgba(34, 63, 70, 1)',
+      })
+    } finally {
+      themeConfig.colors = original
     }
   })
 

@@ -52,6 +52,8 @@
   "CVC.LABEL.DESCRIPTION": "(PASSWORD ON THE BACK OF THE CARD)",
   "CVC.INFO.DESCRIPTION": "The Card Verification Code or CVC* is an additional code printed on your bank or credit card. It is the last three digits of the number written on the signature strip on the back of your card.",
 
+  "CHIP.REMOVE": "Remove {label}",
+
   "DAY.1": "Monday",
   "DAY.2": "Tuesday",
   "DAY.3": "Wednesday",
