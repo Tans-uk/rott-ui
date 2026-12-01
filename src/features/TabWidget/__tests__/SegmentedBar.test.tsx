@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {AccessibilityInfo, ScrollView, StyleSheet} from 'react-native'
+import {AccessibilityInfo, Platform, ScrollView, StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
@@ -127,6 +127,26 @@ describe('SegmentedBar', () => {
       const style = flat(getByTestId('b-segment-indicator'))
       expect(style.shadowOpacity).toBeUndefined()
       expect(style.elevation).toBeUndefined()
+    })
+  })
+
+  describe('android elevation', () => {
+    beforeEach(() => {
+      jest.spyOn(Platform, 'select').mockImplementation((spec: any) => spec.android)
+    })
+
+    it('lifts the segments above the outline indicator so the label stays visible', async () => {
+      const {getByTestId} = await render(bar({appearance: 'outline'}))
+      measure(getByTestId as never, 3)
+      const indicator = flat(getByTestId('b-segment-indicator')).elevation
+      expect(indicator).toBe(2)
+      expect(flat(getByTestId('b-segment-0')).elevation).toBeGreaterThan(indicator)
+    })
+
+    it('adds no elevation for the flat appearances', async () => {
+      const {getByTestId} = await render(bar({appearance: 'solid'}))
+      measure(getByTestId as never, 3)
+      expect(flat(getByTestId('b-segment-0')).elevation).toBeUndefined()
     })
   })
 
