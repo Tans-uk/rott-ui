@@ -16,9 +16,15 @@ type Selection = ChipValue | ChipValue[]
 const sameSelection = (a: Selection, b: Selection): boolean => {
   if (Array.isArray(a) && Array.isArray(b)) {
     // Multiple mode compares as sets: a parent may reorder what we emitted.
-    const unique = new Set(a)
+    // Strict equality throughout, like the rest of the group (a Set or `includes` would use SameValueZero).
+    const unique = (list: ChipValue[]) =>
+      list.filter((entry, index) => list.findIndex((other) => other === entry) === index)
+    const left = unique(a)
+    const right = unique(b)
 
-    return unique.size === new Set(b).size && [...unique].every((entry) => b.includes(entry))
+    return (
+      left.length === right.length && left.every((entry) => right.some((other) => other === entry))
+    )
   }
 
   return a === b
