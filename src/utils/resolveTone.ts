@@ -114,7 +114,9 @@ export function resolveTone(
  * colour) or, when there is none, the tone's solid background. Unknown tones resolve as neutral.
  */
 export function resolveToneAccent(tone: TThemeTone = 'neutral'): string {
-  const named = hasOwn(themeConfig.colors, tone) ? resolveColor(tone) : undefined
+  // Only a built-in or configured tone owns its name; an unknown tone renders as neutral.
+  const known = isBuiltIn(tone) || hasOwn(themeConfig.tones ?? {}, tone)
+  const named = known && hasOwn(themeConfig.colors, tone) ? resolveColor(tone) : undefined
 
   return named ?? resolveTone(tone, 'solid').background
 }

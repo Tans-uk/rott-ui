@@ -3,6 +3,7 @@ import React from 'react'
 import {StyleSheet, Text, View} from 'react-native'
 
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {colorFromVariant} from '../../../utils'
 import {Chip} from '../components'
 import {getChipColors} from '../utils'
 
@@ -85,6 +86,44 @@ describe('Chip', () => {
     expect(flat(getByTestId('chip-body')).opacity).toBeUndefined()
     await fireEvent(getByTestId('chip-remove'), 'pressIn')
     expect(flat(getByTestId('chip-remove')).opacity).toBe(0.7)
+  })
+
+  it('drops the pressed opacity when the chip is disabled mid-press', async () => {
+    const view = await render(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    await fireEvent(view.getByTestId('chip-body'), 'pressIn')
+    expect(flat(view.getByTestId('chip-body')).opacity).toBe(0.7)
+    await view.rerenderAsync(
+      <Chip label='Kedi' disabled onPress={jest.fn()} onRemove={jest.fn()} />
+    )
+    expect(flat(view.getByTestId('chip-body')).opacity).toBeUndefined()
+    await view.rerenderAsync(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    expect(flat(view.getByTestId('chip-body')).opacity).not.toBe(0.7)
+  })
+
+  it('keeps a body press when the remove button appears', async () => {
+    const view = await render(<Chip label='Kedi' onPress={jest.fn()} />)
+    await fireEvent(view.getByTestId('chip-body'), 'pressIn')
+    await view.rerenderAsync(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    expect(flat(view.getByTestId('chip-body')).opacity).toBe(0.7)
+  })
+
+  it('applies backgroundColor, borderColor and borderWidth to the pill, not the root', async () => {
+    const view = await render(
+      <Chip label='Kedi' selected backgroundColor='#123456' borderColor='#654321' borderWidth={3} />
+    )
+    expect(flat(view.getByTestId('chip-pill', hidden))).toMatchObject({
+      backgroundColor: '#123456',
+      borderColor: '#654321',
+      borderWidth: 3,
+    })
+    const root = flat(view.getByTestId('chip'))
+    expect(root.backgroundColor).toBeUndefined()
+    expect(root.borderColor).toBeUndefined()
+    expect(root.borderWidth).toBeUndefined()
+    await view.rerenderAsync(<Chip label='Kedi' backgroundColor='primary' />)
+    expect(flat(view.getByTestId('chip-pill', hidden)).backgroundColor).toBe(
+      colorFromVariant('primary')
+    )
   })
 
   it('shows count and reads "label, N"', async () => {

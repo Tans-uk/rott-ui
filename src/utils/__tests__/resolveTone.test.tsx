@@ -198,6 +198,9 @@ describe('resolveTone', () => {
     expect(resolveTone('vip', 'solid')).toEqual(resolveTone('neutral', 'solid'))
   })
 
+  it('does not use a colour named like an unknown tone', () =>
+    expect(resolveToneAccent('grey-900' as any)).toBe(resolveToneAccent('neutral')))
+
   it('resolves an unknown tone as neutral', () => {
     expect(resolveTone('nope' as any)).toEqual(resolveTone('neutral'))
     expect(resolveTone('nope' as any)).toEqual(resolveTone('neutral'))
@@ -233,6 +236,13 @@ describe('resolveToneAccent', () => {
 
   it('resolves an unknown tone as neutral', () =>
     expect(resolveToneAccent('nope' as any)).toBe(resolveTone('neutral', 'solid').background))
+
+  it('uses the colour named like a configured tone as its accent', async () => {
+    await renderAsync(<RottProvider config={{tones: {'grey-800': {solidBackground: '#123456'}}}} />)
+
+    expect(resolveToneAccent('grey-800' as any)).toBe(defaultThemeConfig.colors['grey-800'])
+    expect(resolveToneAccent('grey-800' as any)).not.toBe('#123456')
+  })
 })
 
 describe('isColorLiteral', () => {
