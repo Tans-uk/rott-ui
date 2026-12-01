@@ -206,7 +206,7 @@ Set `scrollable={false}` to wrap the chips onto several lines instead. No scroll
 | `accessibilityLabel` | `string` | `label` | Accessible name of the chip body |
 | `testID` | `string` | `'chip'` | Test identifier; parts use `-body`, `-remove`, `-count`, `-check`, `-icon` |
 
-`backgroundColor`, `borderColor` and `borderWidth` style the visible pill (not the 44pt touch row) and override the computed colours in every state; theme colour names such as `primary` work.
+`backgroundColor`, `borderColor` and `borderWidth` style the visible pill (not the 44pt touch row) and override the computed colours in every state; theme colour names such as `primary` work. The label, count, check mark and remove button keep the text colour of the chip's state (dark when unselected, the tone's foreground when selected), so choose a background that contrasts with it.
 
 ## Accessibility
 

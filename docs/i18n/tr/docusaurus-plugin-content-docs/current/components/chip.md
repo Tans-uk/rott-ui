@@ -206,7 +206,7 @@ Chip'leri birden çok satıra sarmak için `scrollable={false}` verin. Bu modda 
 | `accessibilityLabel` | `string` | `label` | Chip gövdesinin erişilebilir adı |
 | `testID` | `string` | `'chip'` | Test tanımlayıcısı; parçalar `-body`, `-remove`, `-count`, `-check`, `-icon` kullanır |
 
-`backgroundColor`, `borderColor` ve `borderWidth` görünen pill'i (44pt touch row'u değil) stilize eder ve her state'te hesaplanan renklerin üzerine yazar; `primary` gibi theme color isimleri çalışır.
+`backgroundColor`, `borderColor` ve `borderWidth` görünen pill'i (44pt touch row'u değil) stilize eder ve her state'te hesaplanan renklerin üzerine yazar; `primary` gibi theme color isimleri çalışır. Label, count, check mark ve remove button chip'in state'ine ait text rengini korur (selected değilken koyu, selected iken tone'un foreground'u); bu yüzden bu renkle kontrast oluşturan bir background seç.
 
 ## Erişilebilirlik {#accessibility}
 
