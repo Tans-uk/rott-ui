@@ -224,6 +224,27 @@ describe('ChipGroup', () => {
     expect(scrollTo).toHaveBeenCalledWith({x: 100, animated: true})
   })
 
+  it('multiple: a parent that reorders the emitted values is still our own change', async () => {
+    const onChange = jest.fn()
+    const view = await render(<ChipGroup multiple items={abc} value={['c']} onChange={onChange} />)
+    await act(async () => {
+      layout(view, 0, 0)
+      layout(view, 1, 100)
+      layout(view, 2, 200)
+    })
+    scrollTo.mockClear()
+    await fireEvent.press(view.getByTestId('chip-group-item-0-body'))
+    expect(onChange).toHaveBeenCalledWith(['a', 'c'])
+    await view.rerenderAsync(
+      <ChipGroup multiple items={abc} value={['c', 'a']} onChange={onChange} />
+    )
+    expect(scrollTo).not.toHaveBeenCalled()
+    await view.rerenderAsync(
+      <ChipGroup multiple items={abc} value={['b', 'c']} onChange={onChange} />
+    )
+    expect(scrollTo).toHaveBeenCalledWith({x: 100, animated: true})
+  })
+
   it('a new array with the same contents does not scroll', async () => {
     const view = await render(<ChipGroup multiple items={abc} value={['b']} onChange={jest.fn()} />)
     await act(async () => {
