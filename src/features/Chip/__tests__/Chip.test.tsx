@@ -100,6 +100,13 @@ describe('Chip', () => {
     expect(flat(view.getByTestId('chip-body')).opacity).not.toBe(0.7)
   })
 
+  it('keeps a body press when the remove button appears', async () => {
+    const view = await render(<Chip label='Kedi' onPress={jest.fn()} />)
+    await fireEvent(view.getByTestId('chip-body'), 'pressIn')
+    await view.rerenderAsync(<Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />)
+    expect(flat(view.getByTestId('chip-body')).opacity).toBe(0.7)
+  })
+
   it('applies backgroundColor, borderColor and borderWidth to the pill, not the root', async () => {
     const view = await render(
       <Chip label='Kedi' selected backgroundColor='#123456' borderColor='#654321' borderWidth={3} />

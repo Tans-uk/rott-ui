@@ -71,10 +71,19 @@ export const Chip: FC<ChipProps> = ({
   const countText = formatChipCount(count, maxCount)
   const showRemove = Boolean(onRemove) && !disabled
 
-  // A chip that turns disabled (or loses its ×) mid-press may never get its pressOut.
+  // A chip that turns disabled (or loses its ×) mid-press may never get its pressOut. Losing the
+  // × only ends a remove press; a body press carries on.
   useEffect(() => {
-    setPressed(null)
-  }, [disabled, showRemove])
+    if (disabled) {
+      setPressed(null)
+    }
+  }, [disabled])
+
+  useEffect(() => {
+    if (!showRemove) {
+      setPressed((current) => (current === 'remove' ? null : current))
+    }
+  }, [showRemove])
 
   // The consumer's messages may not carry this key; fall back to English without logging.
   const removeLabel =
