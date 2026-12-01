@@ -1,0 +1,208 @@
+import React from 'react'
+
+import {AccessibilityInfo, ScrollView, StyleSheet} from 'react-native'
+
+import {render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
+import {SegmentedBar} from '../components/SegmentedBar'
+import {getSegmentColors} from '../utils'
+
+import {fireEvent} from '@testing-library/react-native'
+
+import {withTiming} from 'react-native-reanimated'
+
+const flat = (node: {props: {style?: unknown}}): Record<string, any> =>
+  StyleSheet.flatten(node.props.style as never) as never
+
+const measure = (getByTestId: (id: string) => never, count: number, width = 100) => {
+  for (let i = 0; i < count; i += 1) {
+    fireEvent(getByTestId(`b-segment-${i}`), 'layout', {
+      nativeEvent: {layout: {x: i * width, y: 0, width, height: 44}},
+    })
+  }
+}
+
+const bar = (props: Partial<React.ComponentProps<typeof SegmentedBar>> = {}) => (
+  <SegmentedBar
+    testID='b'
+    titles={['One', 'Two', 'Three']}
+    index={0}
+    onSelect={() => {}}
+    {...props}
+  />
+)
+
+describe('SegmentedBar', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks()
+    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+    ;(withTiming as jest.Mock).mockClear()
+  })
+
+  it('selects a segment on press', async () => {
+    const onSelect = jest.fn()
+    const {getByTestId} = await render(bar({onSelect}))
+    fireEvent.press(getByTestId('b-segment-2'))
+    expect(onSelect).toHaveBeenCalledWith(2)
+  })
+
+  it('ignores the selected segment and presses while disabled', async () => {
+    const onSelect = jest.fn()
+    const {getByTestId, rerenderAsync} = await render(bar({onSelect}))
+    fireEvent.press(getByTestId('b-segment-0'))
+    expect(onSelect).not.toHaveBeenCalled()
+
+    await rerenderAsync(bar({onSelect, disabled: true}))
+    fireEvent.press(getByTestId('b-segment-1'))
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('dims the bar when disabled', async () => {
+    const {getByTestId} = await render(bar({disabled: true}))
+    expect(flat(getByTestId('b-segmented')).opacity).toBe(0.3)
+  })
+
+  it('exposes tablist and tab roles with states', async () => {
+    const {getByTestId} = await render(bar({disabled: true}))
+    expect(getByTestId('b-segmented').props.accessibilityRole).toBe('tablist')
+    expect(getByTestId('b-segment-0').props.accessibilityRole).toBe('tab')
+    expect(getByTestId('b-segment-0').props.accessibilityState).toEqual({
+      selected: true,
+      disabled: true,
+    })
+    expect(getByTestId('b-segment-1').props.accessibilityState.selected).toBe(false)
+  })
+
+  it('styles selected and unselected labels', async () => {
+    const colors = getSegmentColors({appearance: 'outline', tone: 'neutral'})
+    const {getByText} = await render(bar({index: 1}))
+    const selected = StyleSheet.flatten(getByText('Two').props.style)
+    const other = StyleSheet.flatten(getByText('One').props.style)
+    expect(Number(selected.fontWeight)).toBe(700)
+    expect(selected.color).toBe(colors.selectedText)
+    expect(Number(other.fontWeight)).toBe(400)
+    expect(other.color).toBe(colors.unselectedText)
+  })
+
+  describe('indicator colours', () => {
+    it('outline + neutral has no border', async () => {
+      const colors = getSegmentColors({appearance: 'outline', tone: 'neutral'})
+      const {getByTestId} = await render(bar())
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.backgroundColor).toBe(colors.indicator)
+      expect(style.borderWidth).toBeUndefined()
+    })
+
+    it('outline + primary has a 1pt accent border', async () => {
+      const colors = getSegmentColors({appearance: 'outline', tone: 'primary'})
+      const {getByTestId} = await render(bar({tone: 'primary'}))
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.borderWidth).toBe(1)
+      expect(style.borderColor).toBe(colors.indicatorBorder)
+    })
+
+    it('solid uses the solid indicator colour', async () => {
+      const colors = getSegmentColors({appearance: 'solid', tone: 'primary'})
+      const {getByTestId} = await render(bar({appearance: 'solid', tone: 'primary'}))
+      measure(getByTestId as never, 3)
+      expect(flat(getByTestId('b-segment-indicator')).backgroundColor).toBe(colors.indicator)
+    })
+  })
+
+  it('uses the grey-100 track and honours backgroundColor', async () => {
+    const {getByTestId, rerenderAsync} = await render(bar())
+    expect(flat(getByTestId('b-segmented')).backgroundColor).toBe(themeConfig.colors['grey-100'])
+    await rerenderAsync(bar({backgroundColor: '#123456'}))
+    expect(flat(getByTestId('b-segmented')).backgroundColor).toBe('#123456')
+  })
+
+  it('splits equally with fit=equal and not with fit=content', async () => {
+    const {getByTestId, rerenderAsync} = await render(bar({fit: 'equal'}))
+    expect(flat(getByTestId('b-segment-0')).flex).toBe(1)
+    await rerenderAsync(bar({fit: 'content'}))
+    expect(flat(getByTestId('b-segment-0')).flex).toBeUndefined()
+  })
+
+  it('scrolls with more than four titles, sized to content, without warning', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const {getByTestId} = await render(bar({titles: ['A', 'B', 'C', 'D', 'E'], fit: 'equal'}))
+    expect(getByTestId('b-segment-scroll')).toBeOnTheScreen()
+    expect(flat(getByTestId('b-segment-0')).flex).toBeUndefined()
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('does not scroll with four titles or fewer', async () => {
+    const {queryByTestId} = await render(bar())
+    expect(queryByTestId('b-segment-scroll')).toBeNull()
+  })
+
+  describe('scrolling to the selection', () => {
+    const five = ['A', 'B', 'C', 'D', 'E']
+
+    it('scrolls when index changes from outside', async () => {
+      const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
+      const {getByTestId, rerenderAsync} = await render(bar({titles: five}))
+      measure(getByTestId as never, 5)
+      scrollTo.mockClear()
+      await rerenderAsync(bar({titles: five, index: 4}))
+      expect(scrollTo).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not scroll after its own press echoed by the parent', async () => {
+      const scrollTo = jest.spyOn(ScrollView.prototype as never, 'scrollTo' as never)
+      const {getByTestId, rerenderAsync} = await render(bar({titles: five}))
+      measure(getByTestId as never, 5)
+      scrollTo.mockClear()
+      fireEvent.press(getByTestId('b-segment-3'))
+      await rerenderAsync(bar({titles: five, index: 3}))
+      expect(scrollTo).not.toHaveBeenCalled()
+    })
+  })
+
+  it('survives titles shrinking and follows the new selection', async () => {
+    const {getByTestId, rerenderAsync} = await render(bar({index: 2}))
+    measure(getByTestId as never, 3)
+    await rerenderAsync(bar({titles: ['One', 'Two'], index: 1}))
+    expect(getByTestId('b-segment-indicator')).toBeOnTheScreen()
+    expect(withTiming).toHaveBeenCalledWith(100, {duration: 200})
+  })
+
+  it('draws no indicator without titles or before measuring', async () => {
+    const {queryByTestId, rerenderAsync} = await render(bar({titles: []}))
+    expect(queryByTestId('b-segment-indicator')).toBeNull()
+    await rerenderAsync(bar())
+    expect(queryByTestId('b-segment-indicator')).toBeNull()
+  })
+
+  describe('animation', () => {
+    it('animates index changes with the default duration', async () => {
+      const {getByTestId, rerenderAsync} = await render(bar())
+      measure(getByTestId as never, 3)
+      expect(withTiming).not.toHaveBeenCalled()
+      await rerenderAsync(bar({index: 1}))
+      expect(withTiming).toHaveBeenCalledWith(100, {duration: 200})
+    })
+
+    it('does not animate with animationDuration=0', async () => {
+      const {getByTestId, rerenderAsync} = await render(bar({animationDuration: 0}))
+      measure(getByTestId as never, 3)
+      await rerenderAsync(bar({animationDuration: 0, index: 1}))
+      expect(withTiming).not.toHaveBeenCalled()
+    })
+
+    it('does not animate when reduce motion is on', async () => {
+      jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+      const {getByTestId, rerenderAsync} = await render(bar())
+      measure(getByTestId as never, 3)
+      await rerenderAsync(bar({index: 1}))
+      expect(withTiming).not.toHaveBeenCalled()
+    })
+  })
+
+  it('matches the snapshot', async () => {
+    const {toJSON} = await render(bar())
+    expect(toJSON()).toMatchSnapshot()
+  })
+})

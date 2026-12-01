@@ -1,0 +1,239 @@
+import React, {useEffect, useRef, useState, type FC} from 'react'
+
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native'
+
+import {themeConfig} from '../../../providers'
+import type {TThemeTone} from '../../../theme/theme'
+import {Label} from '../../Label'
+import {useReduceMotion} from '../hooks'
+import type {TabWidgetAppearance, TabWidgetFit} from '../models'
+import {
+  SEGMENT_MIN_HEIGHT,
+  SEGMENT_PADDING_HORIZONTAL,
+  SEGMENT_RADIUS,
+  SEGMENTED_DISABLED_OPACITY,
+  SEGMENTED_SCROLL_THRESHOLD,
+  TRACK_PADDING,
+  TRACK_RADIUS,
+} from '../styles/SegmentedBar.style'
+import {animateTo, getSegmentColors, resolveIndicatorDuration} from '../utils'
+
+import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated'
+
+interface SegmentedBarProps {
+  testID: string
+  titles: string[]
+  index: number
+  onSelect: (index: number) => void
+  appearance?: TabWidgetAppearance
+  tone?: TThemeTone
+  fit?: TabWidgetFit
+  animationDuration?: number
+  disabled?: boolean
+  backgroundColor?: string
+}
+
+interface Frame {
+  x: number
+  width: number
+}
+
+const styles = StyleSheet.create({
+  content: {flexDirection: 'row'},
+  indicator: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: SEGMENT_RADIUS,
+    ...Platform.select({
+      ios: {
+        shadowColor: themeConfig.colors['neutral-shadow-300'],
+        shadowOpacity: 1,
+        shadowRadius: 3,
+        shadowOffset: {width: 0, height: 1},
+      },
+      android: {elevation: 2},
+    }),
+  },
+  segment: {
+    minHeight: SEGMENT_MIN_HEIGHT,
+    paddingHorizontal: SEGMENT_PADDING_HORIZONTAL,
+    borderRadius: SEGMENT_RADIUS,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  equal: {flex: 1},
+  track: {padding: TRACK_PADDING, borderRadius: TRACK_RADIUS},
+  disabled: {opacity: SEGMENTED_DISABLED_OPACITY},
+})
+
+/** Segmented control bar: a track with a sliding indicator behind the selected segment. */
+export const SegmentedBar: FC<SegmentedBarProps> = ({
+  testID,
+  titles,
+  index,
+  onSelect,
+  appearance = 'outline',
+  tone = 'neutral',
+  fit = 'equal',
+  animationDuration,
+  disabled = false,
+  backgroundColor,
+}) => {
+  const reduceMotion = useReduceMotion()
+  const colors = getSegmentColors({appearance, tone, backgroundColor})
+  const scrolling = titles.length > SEGMENTED_SCROLL_THRESHOLD
+  const [frames, setFrames] = useState<(Frame | undefined)[]>([])
+  const x = useSharedValue(0)
+  const width = useSharedValue(0)
+  // The frame the indicator was last sent to; null until the first placement.
+  const placedRef = useRef<Frame | null>(null)
+  const scrollRef = useRef<ScrollView>(null)
+  const viewportRef = useRef(0)
+  const emittedRef = useRef<number | null>(null)
+  const pendingScrollRef = useRef(true)
+  const firstIndexRef = useRef(true)
+
+  // A shrunk titles list can leave stale frames behind; only frames of existing titles count.
+  const selected = index >= 0 && index < titles.length ? frames[index] : undefined
+  const selectedX = selected?.x
+  const selectedWidth = selected?.width
+
+  useEffect(() => {
+    if (selectedX === undefined || selectedWidth === undefined) return
+    const last = placedRef.current
+    if (last && last.x === selectedX && last.width === selectedWidth) return
+    placedRef.current = {x: selectedX, width: selectedWidth}
+    if (!last) {
+      // First placement: no animation from the origin.
+      x.value = selectedX
+      width.value = selectedWidth
+
+      return
+    }
+    const duration = resolveIndicatorDuration(animationDuration, reduceMotion)
+    x.value = animateTo(selectedX, duration)
+    width.value = animateTo(selectedWidth, duration)
+  }, [selectedX, selectedWidth, animationDuration, reduceMotion, x, width])
+
+  // An index equal to what this bar emitted is its own change and does not scroll.
+  useEffect(() => {
+    if (firstIndexRef.current) {
+      firstIndexRef.current = false
+
+      return
+    }
+    pendingScrollRef.current = emittedRef.current !== index
+    emittedRef.current = null
+  }, [index])
+
+  useEffect(() => {
+    if (!pendingScrollRef.current || selectedX === undefined || selectedWidth === undefined) return
+    if (!scrolling) {
+      pendingScrollRef.current = false
+
+      return
+    }
+    pendingScrollRef.current = false
+    const centered = selectedX - (viewportRef.current - selectedWidth) / 2
+    scrollRef.current?.scrollTo({x: Math.max(0, centered), animated: true})
+  }, [index, selectedX, selectedWidth, scrolling])
+
+  const indicatorStyle = useAnimatedStyle(() => ({
+    width: width.value,
+    transform: [{translateX: x.value}],
+  }))
+
+  const onSegmentLayout = (i: number) => (event: LayoutChangeEvent) => {
+    const {x: layoutX, width: layoutWidth} = event.nativeEvent.layout
+    setFrames((current) => {
+      const previous = current[i]
+      if (previous && previous.x === layoutX && previous.width === layoutWidth) return current
+      const next = current.slice()
+      next[i] = {x: layoutX, width: layoutWidth}
+
+      return next
+    })
+  }
+
+  const content = (
+    <View style={styles.content}>
+      {selected !== undefined && (
+        <Animated.View
+          testID={`${testID}-segment-indicator`}
+          pointerEvents='none'
+          style={[
+            styles.indicator,
+            {
+              backgroundColor: colors.indicator,
+              ...(colors.indicatorBorder
+                ? {borderWidth: 1, borderColor: colors.indicatorBorder}
+                : null),
+            },
+            indicatorStyle,
+          ]}
+        />
+      )}
+      {titles.map((title, i) => {
+        const isSelected = i === index
+
+        return (
+          <Pressable
+            // eslint-disable-next-line react/no-array-index-key -- segments are positional
+            key={`${i}-${title}`}
+            testID={`${testID}-segment-${i}`}
+            accessibilityRole='tab'
+            accessibilityLabel={title}
+            accessibilityState={{selected: isSelected, disabled}}
+            onLayout={onSegmentLayout(i)}
+            style={[styles.segment, !scrolling && fit === 'equal' && styles.equal]}
+            onPress={() => {
+              if (disabled || isSelected) return
+              emittedRef.current = i
+              onSelect(i)
+            }}>
+            <Label
+              fontSize='sm'
+              fontWeight={isSelected ? 700 : 400}
+              numberOfLines={1}
+              ellipsizeMode='tail'
+              flex={0}
+              color={isSelected ? colors.selectedText : colors.unselectedText}>
+              {title}
+            </Label>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+
+  return (
+    <View
+      testID={`${testID}-segmented`}
+      accessibilityRole='tablist'
+      style={[styles.track, {backgroundColor: colors.track}, disabled && styles.disabled]}>
+      {scrolling ? (
+        <ScrollView
+          ref={scrollRef}
+          testID={`${testID}-segment-scroll`}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          onLayout={(event) => {
+            viewportRef.current = event.nativeEvent.layout.width
+          }}>
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
+    </View>
+  )
+}
