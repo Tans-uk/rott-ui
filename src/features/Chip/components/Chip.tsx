@@ -7,6 +7,7 @@ import {Pressable} from '../../Pressable'
 import type {ChipProps} from '../models'
 import {
   CHIP_DISABLED_OPACITY,
+  chipBodyHitSlop,
   chipBodyPaddingStyle,
   chipHitSlop,
   chipMetrics,
@@ -124,7 +125,7 @@ export const Chip: FC<ChipProps> = ({
         testID={`${id}-body`}
         disabled={disabled}
         onPress={onPress}
-        hitSlop={chipHitSlop(0, height)}
+        hitSlop={chipBodyHitSlop(height)}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={
           accessibilityLabel ?? (countText === null ? label : `${label}, ${countText}`)

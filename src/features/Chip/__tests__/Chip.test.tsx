@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {StyleSheet} from 'react-native'
+import {StyleSheet, Text, View} from 'react-native'
 
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {Chip} from '../components'
@@ -38,7 +38,7 @@ describe('Chip', () => {
       borderColor: unselected.border,
     })
     expect(flat(view.getByText('Kedi'))).toMatchObject({color: unselected.text})
-    expect(flat(view.getByText('Kedi')).fontWeight).not.toBe('700')
+    expect(flat(view.getByText('Kedi')).fontWeight).toBe(400)
     const selected = getChipColors({appearance: 'solid', tone: 'danger', selected: true})
     await view.rerenderAsync(<Chip label='Kedi' selected appearance='solid' tone='danger' />)
     expect(flat(view.getByTestId('chip'))).toMatchObject({
@@ -62,6 +62,8 @@ describe('Chip', () => {
   ] as const)('reaches a 44pt target (%s)', async (size, height) => {
     const {getByTestId} = await render(<Chip label='Kedi' size={size} onRemove={jest.fn()} />)
     const body = getByTestId('chip-body').props.hitSlop
+    expect(body.left).toBe(0)
+    expect(body.right).toBe(0)
     expect(body.top + body.bottom + height).toBeGreaterThanOrEqual(44)
     const remove = getByTestId('chip-remove').props.hitSlop
     expect(remove.top + remove.bottom + height).toBeGreaterThanOrEqual(44)
@@ -102,13 +104,16 @@ describe('Chip', () => {
 
   it('renders leading when no icon is set', async () => {
     const {getByTestId} = await render(
-      <Chip label='Kedi' leading={<React.Fragment>{null}</React.Fragment>} />
+      <Chip
+        label='Kedi'
+        leading={
+          <View testID='custom-leading'>
+            <Text>x</Text>
+          </View>
+        }
+      />
     )
-    expect(getByTestId('chip')).toBeTruthy()
-    const custom = await render(
-      <Chip label='Kedi' testID='c2' leading={<Chip label='inner' testID='inner' />} />
-    )
-    expect(custom.getByTestId('inner')).toBeTruthy()
+    expect(getByTestId('custom-leading')).toBeTruthy()
   })
 
   it('× is a separate button with its own label and does not press the chip', async () => {

@@ -68,3 +68,10 @@ export const chipHitSlop = (width: number, height: number) => ({
   left: Math.max(0, Math.ceil((CHIP_MIN_TARGET - width) / 2)),
   right: Math.max(0, Math.ceil((CHIP_MIN_TARGET - width) / 2)),
 })
+
+/** Body `hitSlop`: vertical only, so taps are not stolen from neighbouring chips or the remove button. */
+export const chipBodyHitSlop = (height: number) => ({
+  ...chipHitSlop(CHIP_MIN_TARGET, height),
+  left: 0,
+  right: 0,
+})
