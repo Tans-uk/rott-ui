@@ -41,7 +41,7 @@ export const TabWidget: FC<TabWidgetProps> = ({
   const {mode, warnMissing} = resolveTabWidgetMode({
     variant,
     pager,
-    hasTabs: !!tabs,
+    hasTabs: !!tabs?.length,
     tabViewAvailable: tabView !== null,
   })
 

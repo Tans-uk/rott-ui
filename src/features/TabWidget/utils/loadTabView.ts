@@ -43,8 +43,3 @@ export function warnTabViewMissing(): void {
       : ''
   console.warn(TAB_VIEW_MISSING_WARNING + detail)
 }
-
-/** Test-only: clears the "already warned" flag so each test starts with a fresh warner. */
-export function resetTabViewWarningForTests(): void {
-  warned = false
-}

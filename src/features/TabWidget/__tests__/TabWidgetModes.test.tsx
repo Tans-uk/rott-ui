@@ -7,7 +7,7 @@ import {TabWidget} from '../components'
 import {TabWidgetItem} from '../components/TabWidgetItem'
 import {UnderlineBar} from '../components/UnderlineBar'
 import {getSegmentColors} from '../utils'
-import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
+import {loadTabView} from '../utils/loadTabView'
 
 import {act, fireEvent} from '@testing-library/react-native'
 
@@ -42,9 +42,14 @@ jest.mock('react-native-tab-view', () => ({
   TabBar: (props: unknown) => mockTabBar(props),
 }))
 
+// A fresh copy of the real loader per test (see beforeEach), so the warn-once flag starts clean
+// without the production module exposing a test-only reset.
+let mockRealLoader: typeof import('../utils/loadTabView')
+
 jest.mock('../utils/loadTabView', () => ({
   ...jest.requireActual('../utils/loadTabView'),
   loadTabView: jest.fn(),
+  warnTabViewMissing: () => mockRealLoader.warnTabViewMissing(),
 }))
 
 const mockedLoad = loadTabView as jest.Mock
@@ -75,7 +80,9 @@ describe('TabWidget modes', () => {
     mockTabBar.mockImplementation(() => null)
     mockJumpTo.mockClear()
     jest.restoreAllMocks()
-    resetTabViewWarningForTests()
+    jest.isolateModules(() => {
+      mockRealLoader = jest.requireActual('../utils/loadTabView')
+    })
   })
 
   describe('pager mode', () => {
@@ -312,6 +319,17 @@ describe('TabWidget modes', () => {
       expect(getByTestId('s-segmented')).toBeOnTheScreen()
       expect(queryByTestId('s-scene-0')).toBeNull()
       expect(mockTabBar).not.toHaveBeenCalled()
+      expect(warn.mock.calls.filter(([message]) => message === warning)).toHaveLength(0)
+    })
+
+    it('treats an empty tabs array as no tabs: plain mode without a warning', async () => {
+      mockedLoad.mockReturnValue(null)
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const {getByTestId, queryByTestId} = await render(
+        <TabWidget titles={['A', 'B']} tabs={[]} variant='segmented' testID='s' />
+      )
+      expect(getByTestId('s-segmented')).toBeOnTheScreen()
+      expect(queryByTestId('s-scene-0')).toBeNull()
       expect(warn.mock.calls.filter(([message]) => message === warning)).toHaveLength(0)
     })
 
