@@ -1,10 +1,13 @@
-import React, {useCallback, useState, type FC} from 'react'
+import React, {useCallback, useEffect, type FC} from 'react'
 
 import {display} from '../../../utils'
 import {Item} from '../../Item'
+import {useTabIndex} from '../hooks'
 import {type TabWidgetProps} from '../models'
-import {loadTabView} from '../utils'
+import {loadTabView, resolveTabWidgetMode, warnTabViewMissing} from '../utils'
+import {PlainTabContent} from './PlainTabContent'
 import {TabWidgetItem} from './TabWidgetItem'
+import {UnderlineBar} from './UnderlineBar'
 
 import type {SceneRendererProps} from 'react-native-tab-view'
 
@@ -15,14 +18,37 @@ export const TabWidget: FC<TabWidgetProps> = ({
   flex = 1,
   onTabChange,
   defaultIndex = 0,
+  index: controlledIndex,
   swipeEnabled = true,
   backgroundColor,
   disabled = false,
+  variant = 'underline',
+  pager = true,
+  animationDuration,
+  // Segmented-only props, wired in a later task; they must not leak onto the container.
+  appearance: _appearance,
+  tone: _tone,
+  fit: _fit,
   ...props
 }) => {
-  // Temporary non-null bridge: the null (package missing) path is handled in a later task.
-  const {TabView} = loadTabView()!
-  const [index, setIndex] = useState(defaultIndex)
+  const tabView = loadTabView()
+  const {current: index, change} = useTabIndex({
+    index: controlledIndex,
+    defaultIndex,
+    count: titles.length,
+    onTabChange,
+  })
+  const {mode, warnMissing} = resolveTabWidgetMode({
+    variant,
+    pager,
+    hasTabs: !!tabs,
+    tabViewAvailable: tabView !== null,
+  })
+
+  useEffect(() => {
+    if (warnMissing) warnTabViewMissing()
+  }, [warnMissing])
+
   const routes = Array.from(titles).map((title, routeIndex) => ({
     key: routeIndex.toString(),
     title,
@@ -35,35 +61,43 @@ export const TabWidget: FC<TabWidgetProps> = ({
     [tabs]
   )
 
-  const tabBarOnChange = (key: string) => {
-    const changedIndex = routes.findIndex((route) => route.key === key)
-    !!onTabChange && onTabChange(changedIndex)
-    setIndex(changedIndex)
-  }
+  if (mode === 'pager' && tabView) {
+    const {TabView} = tabView
 
-  const handleOnIndexChange = (tabIndex: number) => {
-    !!onTabChange && onTabChange(tabIndex)
-    setIndex(tabIndex)
+    return (
+      <Item flex={flex} testID={testID} {...props}>
+        <TabView
+          navigationState={{index, routes}}
+          renderScene={renderScene}
+          renderTabBar={(tabBarProps) => (
+            <TabWidgetItem
+              disabled={disabled}
+              backgroundColor={backgroundColor}
+              routesLength={routes.length}
+              tabBarOnChange={(key) => change(routes.findIndex((route) => route.key === key))}
+              {...tabBarProps}
+            />
+          )}
+          onIndexChange={change}
+          initialLayout={{width: display.percentage(100)}}
+          swipeEnabled={swipeEnabled && !disabled}
+        />
+      </Item>
+    )
   }
 
   return (
     <Item flex={flex} testID={testID} {...props}>
-      <TabView
-        navigationState={{index, routes}}
-        renderScene={renderScene}
-        renderTabBar={(tabBarProps) => (
-          <TabWidgetItem
-            disabled={disabled}
-            backgroundColor={backgroundColor}
-            routesLength={routes.length}
-            tabBarOnChange={tabBarOnChange}
-            {...tabBarProps}
-          />
-        )}
-        onIndexChange={handleOnIndexChange}
-        initialLayout={{width: display.percentage(100)}}
-        swipeEnabled={swipeEnabled && !disabled}
+      <UnderlineBar
+        testID={testID}
+        titles={titles}
+        index={index}
+        onSelect={change}
+        animationDuration={animationDuration}
+        disabled={disabled}
+        backgroundColor={backgroundColor}
       />
+      <PlainTabContent testID={testID} tabs={tabs} index={index} />
     </Item>
   )
 }

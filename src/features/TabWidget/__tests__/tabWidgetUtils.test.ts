@@ -8,6 +8,7 @@ import {
   DEFAULT_ANIMATION_DURATION,
   getSegmentColors,
   resolveIndicatorDuration,
+  resolveTabWidgetMode,
 } from '../utils'
 
 import {act, renderHook} from '@testing-library/react-native'
@@ -144,5 +145,20 @@ describe('useReduceMotion', () => {
     expect(result.current).toBe(true)
     unmount()
     expect(remove).toHaveBeenCalled()
+  })
+})
+
+describe('resolveTabWidgetMode', () => {
+  const base = {variant: 'underline' as const, pager: true, hasTabs: false, tabViewAvailable: true}
+
+  it.each([
+    [{}, 'pager', false],
+    [{hasTabs: true, tabViewAvailable: false}, 'plain', true],
+    [{hasTabs: true, pager: false}, 'plain', false],
+    [{variant: 'segmented' as const}, 'plain', false],
+    [{variant: 'segmented' as const, hasTabs: true}, 'pager', false],
+    [{variant: 'segmented' as const, tabViewAvailable: false}, 'plain', false],
+  ])('%j -> %s (warn %s)', (override, mode, warnMissing) => {
+    expect(resolveTabWidgetMode({...base, ...override})).toEqual({mode, warnMissing})
   })
 })

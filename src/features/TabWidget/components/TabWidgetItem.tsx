@@ -34,7 +34,7 @@ export const TabWidgetItem: FC<
   disabled,
   ...props
 }) => {
-  // Temporary non-null bridge: the null (package missing) path is handled in a later task.
+  // Safe: TabWidgetItem is only rendered in pager mode, which requires the loader to have returned the module.
   const {TabBar} = loadTabView()!
 
   return (
