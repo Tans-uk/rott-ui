@@ -33,6 +33,8 @@ const FIVE_TITLES = ['Today', 'All', 'Pending (3)', 'Done', 'Archived'];
 
 export default function TabWidgetScenariosScreen() {
   const [filter, setFilter] = useState(0);
+  const [lockedIndex, setLockedIndex] = useState(0);
+  const [locked, setLocked] = useState(true);
 
   return (
     <Container>
@@ -164,8 +166,32 @@ export default function TabWidgetScenariosScreen() {
           title="9. Plain underline (pager off)"
           expected="Underline bar with no swiping; visited tabs keep their state."
         />
-        <Item height={160} marginBottom={32}>
+        <Item height={160}>
           <TabWidget testID="tab-case-9" pager={false} titles={TITLES} tabs={PAGES} />
+        </Item>
+
+        <Case
+          title="10. Controlled index with a pager, parent rejects changes"
+          expected="While locked, swiping away snaps back to the current page and the index stays. Unlocked, swiping and tapping move normally."
+        />
+        <Label variant="grey-200" fontSize="xs">
+          {`Index: ${lockedIndex} (${locked ? 'locked' : 'unlocked'})`}
+        </Label>
+        <Item marginTop={8}>
+          <Button variant="primary" testID="tab-case-10-lock" onPress={() => setLocked(value => !value)}>
+            {locked ? 'Unlock' : 'Lock'}
+          </Button>
+        </Item>
+        <Item height={160} marginTop={8} marginBottom={32}>
+          <TabWidget
+            testID="tab-case-10"
+            titles={TITLES}
+            tabs={PAGES}
+            index={lockedIndex}
+            onTabChange={next => {
+              if (!locked) setLockedIndex(next);
+            }}
+          />
         </Item>
       </Content>
     </Container>
