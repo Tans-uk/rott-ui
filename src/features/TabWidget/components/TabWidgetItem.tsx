@@ -34,8 +34,14 @@ export const TabWidgetItem: FC<
   disabled,
   ...props
 }) => {
-  // Safe: TabWidgetItem is only rendered in pager mode, which requires the loader to have returned the module.
-  const {TabBar} = loadTabView()!
+  // TabWidget renders this only in pager mode, which requires the package; a direct use needs it too.
+  const tabView = loadTabView()
+  if (!tabView) {
+    throw new Error(
+      'TabWidgetItem requires react-native-tab-view. Install it, or render TabWidget instead.'
+    )
+  }
+  const {TabBar} = tabView
 
   return (
     <TabBar

@@ -4,6 +4,7 @@ import {StyleSheet, Text} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {TabWidget} from '../components'
+import {TabWidgetItem} from '../components/TabWidgetItem'
 import {UnderlineBar} from '../components/UnderlineBar'
 import {getSegmentColors} from '../utils'
 import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
@@ -241,6 +242,22 @@ describe('TabWidget modes', () => {
 
       fireEvent.press(getByTestId('t-tab-0'))
       expect(withTiming).toHaveBeenCalledWith(0, {duration: 200})
+    })
+
+    it('TabWidgetItem throws a clear error without the package', async () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+      const tabBarProps = {
+        navigationState: {index: 0, routes: [{key: '0', title: 'A'}]},
+        jumpTo: () => {},
+        position: {},
+        layout: {width: 100, height: 0},
+      } as any
+
+      await expect(
+        render(<TabWidgetItem routesLength={1} tabBarOnChange={() => {}} {...tabBarProps} />)
+      ).rejects.toThrow(
+        'TabWidgetItem requires react-native-tab-view. Install it, or render TabWidget instead.'
+      )
     })
 
     it('renders only the bar without tabs', async () => {
