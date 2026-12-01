@@ -40,17 +40,18 @@ describe('UnderlineBar', () => {
     expect(getByTestId('u-tab-1')).toBe(before)
   })
 
-  it('anchors to the left edge in LTR and to the physical left (end) in RTL', async () => {
-    const {getByTestId, unmountAsync} = await render(bar(['A', 'B']))
+  it('anchors to the left edge in LTR', async () => {
+    const {getByTestId} = await render(bar(['A', 'B']))
     layout(getByTestId as never, 300)
     expect(flat(getByTestId('u-underline-indicator')).left).toBe(0)
-    await unmountAsync()
+  })
 
+  it('anchors to the physical left (end) in RTL, where RN swaps left to the right edge', async () => {
     jest.replaceProperty(I18nManager, 'isRTL', true)
     jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', true)
-    const rtl = await render(bar(['A', 'B']))
-    layout(rtl.getByTestId as never, 300)
-    const style = flat(rtl.getByTestId('u-underline-indicator'))
+    const {getByTestId} = await render(bar(['A', 'B']))
+    layout(getByTestId as never, 300)
+    const style = flat(getByTestId('u-underline-indicator'))
     expect(style.end).toBe(0)
     expect(style.left).toBeUndefined()
   })
