@@ -198,6 +198,9 @@ describe('resolveTone', () => {
     expect(resolveTone('vip', 'solid')).toEqual(resolveTone('neutral', 'solid'))
   })
 
+  it('does not use a colour named like an unknown tone', () =>
+    expect(resolveToneAccent('grey-900' as any)).toBe(resolveToneAccent('neutral')))
+
   it('resolves an unknown tone as neutral', () => {
     expect(resolveTone('nope' as any)).toEqual(resolveTone('neutral'))
     expect(resolveTone('nope' as any)).toEqual(resolveTone('neutral'))
