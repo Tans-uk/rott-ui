@@ -1,6 +1,6 @@
 import {themeConfig} from '../../../providers'
 import {resolveTone} from '../../../utils/resolveTone'
-import {formatChipCount, getChipColors} from '../utils'
+import {formatChipCount, getChipColors, toggleChipValue} from '../utils'
 
 describe('getChipColors', () => {
   let warn: jest.SpyInstance
@@ -95,4 +95,30 @@ describe('formatChipCount', () => {
   ])('formatChipCount(%p, %p) → %p', (count, max, out) =>
     expect(formatChipCount(count, max)).toBe(out)
   )
+})
+
+describe('toggleChipValue', () => {
+  const items = ['a', 'b', 'c'].map((value) => ({value, label: value}))
+
+  it('adds and removes in items order', () => {
+    expect(toggleChipValue(['c', 'a'], 'b', items)).toEqual(['a', 'b', 'c'])
+    expect(toggleChipValue(['c', 'a'], 'a', items)).toEqual(['c'])
+  })
+
+  it('keeps values not in items after the item values, in their previous order', () => {
+    expect(toggleChipValue(['y', 'b', 'x'], 'a', items)).toEqual(['a', 'b', 'y', 'x'])
+    expect(toggleChipValue(['y', 'b', 'x'], 'b', items)).toEqual(['y', 'x'])
+  })
+
+  it('toggles a value that is not in items', () => {
+    expect(toggleChipValue(['a'], 'z', items)).toEqual(['a', 'z'])
+    expect(toggleChipValue(['a', 'z'], 'z', items)).toEqual(['a'])
+  })
+
+  it('does not confuse 1 and "1" or null and "null"', () => {
+    const mixed = [1, '1', null, 'null'].map((value) => ({value, label: String(value)}))
+    expect(toggleChipValue([1], '1', mixed)).toEqual([1, '1'])
+    expect(toggleChipValue([1, '1'], 1, mixed)).toEqual(['1'])
+    expect(toggleChipValue([], null, mixed)).toEqual([null])
+  })
 })
