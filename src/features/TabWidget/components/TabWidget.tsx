@@ -6,6 +6,7 @@ import {useTabIndex} from '../hooks'
 import {type TabWidgetProps} from '../models'
 import {loadTabView, resolveTabWidgetMode, warnTabViewMissing} from '../utils'
 import {PlainTabContent} from './PlainTabContent'
+import {SegmentedBar} from './SegmentedBar'
 import {TabWidgetItem} from './TabWidgetItem'
 import {UnderlineBar} from './UnderlineBar'
 
@@ -25,10 +26,9 @@ export const TabWidget: FC<TabWidgetProps> = ({
   variant = 'underline',
   pager = true,
   animationDuration,
-  // Segmented-only props, wired in a later task; they must not leak onto the container.
-  appearance: _appearance,
-  tone: _tone,
-  fit: _fit,
+  appearance,
+  tone,
+  fit,
   ...props
 }) => {
   const tabView = loadTabView()
@@ -61,23 +61,41 @@ export const TabWidget: FC<TabWidgetProps> = ({
     [tabs]
   )
 
+  const segmented = variant === 'segmented'
+
   if (mode === 'pager' && tabView) {
     const {TabView} = tabView
 
     return (
       <Item flex={flex} testID={testID} {...props}>
+        {segmented && (
+          <SegmentedBar
+            testID={testID}
+            titles={titles}
+            index={index}
+            onSelect={change}
+            appearance={appearance}
+            tone={tone}
+            fit={fit}
+            animationDuration={animationDuration}
+            disabled={disabled}
+            backgroundColor={backgroundColor}
+          />
+        )}
         <TabView
           navigationState={{index, routes}}
           renderScene={renderScene}
-          renderTabBar={(tabBarProps) => (
-            <TabWidgetItem
-              disabled={disabled}
-              backgroundColor={backgroundColor}
-              routesLength={routes.length}
-              tabBarOnChange={(key) => change(routes.findIndex((route) => route.key === key))}
-              {...tabBarProps}
-            />
-          )}
+          renderTabBar={(tabBarProps) =>
+            segmented ? null : (
+              <TabWidgetItem
+                disabled={disabled}
+                backgroundColor={backgroundColor}
+                routesLength={routes.length}
+                tabBarOnChange={(key) => change(routes.findIndex((route) => route.key === key))}
+                {...tabBarProps}
+              />
+            )
+          }
           onIndexChange={change}
           initialLayout={{width: display.percentage(100)}}
           swipeEnabled={swipeEnabled && !disabled}
@@ -88,15 +106,30 @@ export const TabWidget: FC<TabWidgetProps> = ({
 
   return (
     <Item flex={flex} testID={testID} {...props}>
-      <UnderlineBar
-        testID={testID}
-        titles={titles}
-        index={index}
-        onSelect={change}
-        animationDuration={animationDuration}
-        disabled={disabled}
-        backgroundColor={backgroundColor}
-      />
+      {segmented ? (
+        <SegmentedBar
+          testID={testID}
+          titles={titles}
+          index={index}
+          onSelect={change}
+          appearance={appearance}
+          tone={tone}
+          fit={fit}
+          animationDuration={animationDuration}
+          disabled={disabled}
+          backgroundColor={backgroundColor}
+        />
+      ) : (
+        <UnderlineBar
+          testID={testID}
+          titles={titles}
+          index={index}
+          onSelect={change}
+          animationDuration={animationDuration}
+          disabled={disabled}
+          backgroundColor={backgroundColor}
+        />
+      )}
       <PlainTabContent testID={testID} tabs={tabs} index={index} />
     </Item>
   )

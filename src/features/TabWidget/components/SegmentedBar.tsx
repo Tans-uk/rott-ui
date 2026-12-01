@@ -46,7 +46,9 @@ interface Frame {
 }
 
 // Platform.select has no default branch; spread keeps the style object valid elsewhere.
-const shadowStyle = {
+// Built lazily: themeConfig is not populated yet when this module is first imported (the
+// providers <-> features import cycle), so it must not be read at module scope.
+const getShadowStyle = () => ({
   ...Platform.select({
     ios: {
       shadowColor: themeConfig.colors['neutral-shadow-300'],
@@ -56,7 +58,7 @@ const shadowStyle = {
     },
     android: {elevation: 2},
   }),
-}
+})
 
 const styles = StyleSheet.create({
   content: {flexDirection: 'row'},
@@ -67,7 +69,6 @@ const styles = StyleSheet.create({
     left: 0,
     borderRadius: SEGMENT_RADIUS,
   },
-  shadow: shadowStyle,
   segment: {
     minHeight: SEGMENT_MIN_HEIGHT,
     paddingHorizontal: SEGMENT_PADDING_HORIZONTAL,
@@ -177,7 +178,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
           pointerEvents='none'
           style={[
             styles.indicator,
-            appearance === 'outline' && styles.shadow,
+            appearance === 'outline' && getShadowStyle(),
             {
               backgroundColor: colors.indicator,
               ...(colors.indicatorBorder

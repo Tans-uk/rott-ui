@@ -1,23 +1,31 @@
 import React, {useEffect} from 'react'
 
-import {Text} from 'react-native'
+import {StyleSheet, Text} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {TabWidget} from '../components'
 import {UnderlineBar} from '../components/UnderlineBar'
+import {getSegmentColors} from '../utils'
 import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
 
 import {fireEvent} from '@testing-library/react-native'
 
+const mockTabBar = jest.fn((_props: unknown) => null)
+
 jest.mock('react-native-tab-view', () => ({
   ...jest.requireActual('react-native-tab-view'),
-  TabView: ({navigationState, renderScene}: any) =>
-    renderScene({
-      route: navigationState.routes[navigationState.index],
-      jumpTo: () => {},
-      position: {},
-    }),
-  TabBar: () => null,
+  TabView: ({navigationState, renderScene, renderTabBar}: any) => {
+    const {View} = jest.requireActual('react-native')
+    const sceneProps = {jumpTo: () => {}, position: {}}
+
+    return (
+      <View>
+        {renderTabBar({...sceneProps, navigationState, layout: {width: 100, height: 0}})}
+        {renderScene({route: navigationState.routes[navigationState.index], ...sceneProps})}
+      </View>
+    )
+  },
+  TabBar: (props: unknown) => mockTabBar(props),
 }))
 
 jest.mock('../utils/loadTabView', () => ({
@@ -43,6 +51,7 @@ const makeTabs = () => [<CountingScene key='a' />, <Text key='b'>Scene one</Text
 describe('TabWidget modes', () => {
   beforeEach(() => {
     mounts = 0
+    mockTabBar.mockClear()
     jest.restoreAllMocks()
     resetTabViewWarningForTests()
   })
@@ -134,6 +143,66 @@ describe('TabWidget modes', () => {
         disabled: false,
       })
       expect(getByTestId('t-tab-1').props.accessibilityState.selected).toBe(false)
+    })
+  })
+
+  describe('segmented variant', () => {
+    it('renders the segmented bar above pager scenes without a TabBar', async () => {
+      mockedLoad.mockReturnValue(jest.requireMock('react-native-tab-view'))
+      const onTabChange = jest.fn()
+      const {getByTestId, getByText, queryByTestId} = await render(
+        <TabWidget
+          titles={['A', 'B']}
+          tabs={makeTabs()}
+          variant='segmented'
+          testID='s'
+          onTabChange={onTabChange}
+        />
+      )
+      expect(getByTestId('s-segmented')).toBeOnTheScreen()
+      expect(queryByTestId('s-underline')).toBeNull()
+      expect(getByText('Scene zero')).toBeOnTheScreen()
+
+      fireEvent.press(getByTestId('s-segment-1'))
+      expect(onTabChange).toHaveBeenCalledWith(1)
+      expect(getByText('Scene one')).toBeOnTheScreen()
+      expect(mockTabBar).not.toHaveBeenCalled()
+    })
+
+    it('renders only the bar, without a warning, when there are no tabs', async () => {
+      mockedLoad.mockReturnValue(jest.requireMock('react-native-tab-view'))
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      const {getByTestId, queryByTestId} = await render(
+        <TabWidget titles={['A', 'B']} variant='segmented' testID='s' />
+      )
+      expect(getByTestId('s-segmented')).toBeOnTheScreen()
+      expect(queryByTestId('s-scene-0')).toBeNull()
+      expect(mockTabBar).not.toHaveBeenCalled()
+      expect(warn.mock.calls.filter(([message]) => message === warning)).toHaveLength(0)
+    })
+
+    it('ignores appearance for the underline variant', async () => {
+      mockedLoad.mockReturnValue(jest.requireMock('react-native-tab-view'))
+      const {queryByTestId} = await render(
+        <TabWidget titles={['A', 'B']} tabs={makeTabs()} appearance='solid' testID='u' />
+      )
+      expect(mockTabBar).toHaveBeenCalled()
+      expect(queryByTestId('u-segmented')).toBeNull()
+    })
+
+    it('defaults to outline and neutral', async () => {
+      mockedLoad.mockReturnValue(null)
+      const {getByTestId} = await render(
+        <TabWidget titles={['A', 'B']} variant='segmented' pager={false} testID='s' />
+      )
+      for (let i = 0; i < 2; i += 1) {
+        fireEvent(getByTestId(`s-segment-${i}`), 'layout', {
+          nativeEvent: {layout: {x: i * 100, y: 0, width: 100, height: 44}},
+        })
+      }
+      const colors = getSegmentColors({appearance: 'outline', tone: 'neutral'})
+      const style = StyleSheet.flatten(getByTestId('s-segment-indicator').props.style)
+      expect(style.backgroundColor).toBe(colors.indicator)
     })
   })
 
