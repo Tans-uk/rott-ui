@@ -8,7 +8,8 @@ export type TabWidgetVariant = 'underline' | 'segmented'
 export type TabWidgetFit = 'equal' | 'content'
 export type TabWidgetAppearance = ChipAppearance
 
-export interface TabWidgetProps extends CommonUiProps {
+// CommonUiProps' colour `variant` is replaced by the tab bar variant.
+export interface TabWidgetProps extends Omit<CommonUiProps, 'variant'> {
   testID?: string
   titles: string[]
   tabs?: JSX.Element[]
