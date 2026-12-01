@@ -45,6 +45,19 @@ interface Frame {
   width: number
 }
 
+// Platform.select has no default branch; spread keeps the style object valid elsewhere.
+const shadowStyle = {
+  ...Platform.select({
+    ios: {
+      shadowColor: themeConfig.colors['neutral-shadow-300'],
+      shadowOpacity: 1,
+      shadowRadius: 3,
+      shadowOffset: {width: 0, height: 1},
+    },
+    android: {elevation: 2},
+  }),
+}
+
 const styles = StyleSheet.create({
   content: {flexDirection: 'row'},
   indicator: {
@@ -53,16 +66,8 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     borderRadius: SEGMENT_RADIUS,
-    ...Platform.select({
-      ios: {
-        shadowColor: themeConfig.colors['neutral-shadow-300'],
-        shadowOpacity: 1,
-        shadowRadius: 3,
-        shadowOffset: {width: 0, height: 1},
-      },
-      android: {elevation: 2},
-    }),
   },
+  shadow: shadowStyle,
   segment: {
     minHeight: SEGMENT_MIN_HEIGHT,
     paddingHorizontal: SEGMENT_PADDING_HORIZONTAL,
@@ -172,6 +177,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
           pointerEvents='none'
           style={[
             styles.indicator,
+            appearance === 'outline' && styles.shadow,
             {
               backgroundColor: colors.indicator,
               ...(colors.indicatorBorder

@@ -111,6 +111,25 @@ describe('SegmentedBar', () => {
     })
   })
 
+  describe('indicator shadow', () => {
+    it.each(['outline'] as const)('%s has the shadow', async (appearance) => {
+      const {getByTestId} = await render(bar({appearance, tone: 'primary'}))
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.shadowOpacity).toBe(1)
+      expect(style.shadowRadius).toBe(3)
+      expect(style.shadowColor).toBe(themeConfig.colors['neutral-shadow-300'])
+    })
+
+    it.each(['soft', 'solid'] as const)('%s has no shadow or elevation', async (appearance) => {
+      const {getByTestId} = await render(bar({appearance, tone: 'primary'}))
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.shadowOpacity).toBeUndefined()
+      expect(style.elevation).toBeUndefined()
+    })
+  })
+
   it('uses the grey-100 track and honours backgroundColor', async () => {
     const {getByTestId, rerenderAsync} = await render(bar())
     expect(flat(getByTestId('b-segmented')).backgroundColor).toBe(themeConfig.colors['grey-100'])
