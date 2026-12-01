@@ -228,6 +228,17 @@ describe('SegmentedBar', () => {
     expect(withTiming).toHaveBeenCalledWith(100, {duration: 200})
   })
 
+  it('keeps a segment mounted when only its title changes', async () => {
+    const {getByTestId, getByText, rerenderAsync} = await render(
+      bar({titles: ['One', 'Two (3)', 'Three']})
+    )
+    const before = getByTestId('b-segment-1')
+    await rerenderAsync(bar({titles: ['One', 'Two (4)', 'Three']}))
+    expect(getByText('Two (4)')).toBeOnTheScreen()
+    // Same instance: a remount would drop screen-reader focus on the segment.
+    expect(getByTestId('b-segment-1')).toBe(before)
+  })
+
   it('draws no indicator without titles or before measuring', async () => {
     const {queryByTestId, rerenderAsync} = await render(bar({titles: []}))
     expect(queryByTestId('b-segment-indicator')).toBeNull()

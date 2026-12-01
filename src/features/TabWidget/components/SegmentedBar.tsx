@@ -205,7 +205,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
         return (
           <Pressable
             // eslint-disable-next-line react/no-array-index-key -- segments are positional
-            key={`${i}-${title}`}
+            key={i}
             testID={`${testID}-segment-${i}`}
             accessibilityRole='tab'
             accessibilityLabel={title}

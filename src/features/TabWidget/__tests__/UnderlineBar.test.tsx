@@ -28,4 +28,13 @@ describe('UnderlineBar', () => {
     await rerenderAsync(bar(['A', 'B', 'C']))
     expect(flat(getByTestId('u-underline-indicator')).width).toBe(100)
   })
+
+  it('keeps a tab mounted when only its title changes', async () => {
+    const {getByTestId, getByText, rerenderAsync} = await render(bar(['A', 'B (3)']))
+    const before = getByTestId('u-tab-1')
+    await rerenderAsync(bar(['A', 'B (4)']))
+    expect(getByText('B (4)')).toBeOnTheScreen()
+    // Same instance: a remount would drop screen-reader focus on the tab.
+    expect(getByTestId('u-tab-1')).toBe(before)
+  })
 })

@@ -78,7 +78,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
         return (
           <Pressable
             // eslint-disable-next-line react/no-array-index-key -- tabs are positional
-            key={`${i}-${title}`}
+            key={i}
             testID={`${testID}-tab-${i}`}
             accessibilityRole='tab'
             accessibilityLabel={title}
