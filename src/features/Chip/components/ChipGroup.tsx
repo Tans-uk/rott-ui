@@ -2,6 +2,7 @@ import React, {useCallback, useEffect, useRef} from 'react'
 
 import {ScrollView, StyleSheet, View, type LayoutChangeEvent} from 'react-native'
 
+import {commonUiStyleProperties} from '../../../utils'
 import type {ChipGroupItem, ChipGroupProps, ChipValue} from '../models'
 import {toggleChipValue} from '../utils'
 import {Chip} from './Chip'
@@ -68,7 +69,7 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
   const scrollRef = useRef<ScrollView>(null)
   // Chip x positions by item index; `undefined` until measured or after the item moved.
   const positionsRef = useRef<(number | undefined)[]>([])
-  const previousItemsRef = useRef<ChipGroupItem<T>[]>(items)
+  const previousValuesRef = useRef<ChipValue[]>(items.map((item) => item.value))
   const previousValueRef = useRef<Selection>(value)
   // Set by our own taps; lets us tell our own change from the parent's.
   const emittedRef = useRef<{value: Selection} | null>(null)
@@ -101,12 +102,17 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
 
   // Keep recorded positions for indexes that still exist: a chip whose frame really moved
   // fires onLayout and overwrites its entry; one whose frame did not move keeps a correct x.
+  // Only the item values count as a change: an inline `items` array is new on every render.
   useEffect(() => {
-    if (previousItemsRef.current === items) {
+    const previous = previousValuesRef.current
+    const changed =
+      previous.length !== items.length ||
+      items.some((item, index) => item.value !== previous[index])
+    if (!changed) {
       return
     }
     positionsRef.current = positionsRef.current.slice(0, items.length)
-    previousItemsRef.current = items
+    previousValuesRef.current = items.map((item) => item.value)
     itemsChangedRef.current = true
   }, [items])
 
@@ -144,16 +150,10 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     }
   }
 
-  // A parent that accepts the change re-renders in the same batch; one that rejects it never
-  // does, so the emitted marker expires once the batch is over.
+  // Kept until the next `value` change, so a parent that applies the tapped value later
+  // (asynchronously) is still recognised as our own change.
   const markEmitted = (next: Selection) => {
-    const marker = {value: next}
-    emittedRef.current = marker
-    setTimeout(() => {
-      if (emittedRef.current === marker) {
-        emittedRef.current = null
-      }
-    }, 0)
+    emittedRef.current = {value: next}
   }
 
   const select = (item: ChipGroupItem<T>) => {
@@ -212,18 +212,20 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     accessibilityRole: multiple ? undefined : ('radiogroup' as const),
   }
 
+  const commonStyle = commonUiStyleProperties(rest)
+
   if (!scrollable) {
     return (
       <View
         {...rootProps}
-        style={[styles.wrap, {gap, paddingHorizontal: contentPaddingHorizontal}]}>
+        style={[commonStyle, styles.wrap, {gap, paddingHorizontal: contentPaddingHorizontal}]}>
         {chips}
       </View>
     )
   }
 
   return (
-    <View {...rootProps}>
+    <View {...rootProps} style={commonStyle}>
       <ScrollView
         ref={scrollRef}
         testID={`${id}-scroll`}
