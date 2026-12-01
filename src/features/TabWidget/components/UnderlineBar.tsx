@@ -34,7 +34,9 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
   backgroundColor = themeConfig.colors['grey-800'],
 }) => {
   const reduceMotion = useReduceMotion()
-  const [tabWidth, setTabWidth] = useState(0)
+  const [barWidth, setBarWidth] = useState(0)
+  // Derived, so a changed tab count re-sizes the indicator without a new layout pass.
+  const tabWidth = titles.length > 0 ? barWidth / titles.length : 0
   const x = useSharedValue(0)
   const measured = tabWidth > 0
   // False until the indicator is first placed; the first placement does not animate from tab 0.
@@ -55,8 +57,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
   const indicatorStyle = useAnimatedStyle(() => ({transform: [{translateX: x.value}]}))
 
   const onLayout = (event: LayoutChangeEvent) => {
-    const count = titles.length
-    if (count > 0) setTabWidth(event.nativeEvent.layout.width / count)
+    setBarWidth(event.nativeEvent.layout.width)
   }
 
   return (

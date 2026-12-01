@@ -1,0 +1,31 @@
+import React from 'react'
+
+import {StyleSheet} from 'react-native'
+
+import {render} from '../../../__tests__/utils/testUtils'
+import {UnderlineBar} from '../components/UnderlineBar'
+
+import {fireEvent} from '@testing-library/react-native'
+
+const flat = (node: {props: {style?: unknown}}): Record<string, any> =>
+  StyleSheet.flatten(node.props.style as never) as never
+
+const bar = (titles: string[], index = 0) => (
+  <UnderlineBar testID='u' titles={titles} index={index} onSelect={() => {}} />
+)
+
+const layout = (getByTestId: (id: string) => never, width: number) =>
+  fireEvent(getByTestId('u-underline'), 'layout', {
+    nativeEvent: {layout: {x: 0, y: 0, width, height: 56}},
+  })
+
+describe('UnderlineBar', () => {
+  it('re-sizes the indicator when the tab count changes at the same bar width', async () => {
+    const {getByTestId, rerenderAsync} = await render(bar(['A', 'B']))
+    layout(getByTestId as never, 300)
+    expect(flat(getByTestId('u-underline-indicator')).width).toBe(150)
+
+    await rerenderAsync(bar(['A', 'B', 'C']))
+    expect(flat(getByTestId('u-underline-indicator')).width).toBe(100)
+  })
+})
