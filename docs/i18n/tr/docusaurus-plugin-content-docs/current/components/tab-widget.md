@@ -144,6 +144,8 @@ const [index, setIndex] = useState(0);
 
 Controlled `index` ile, parent'ın yok saydığı bir swipe controlled değere geri döner. Bar'ı tek başına kullanmak için (örneğin tek bir liste için filtre) `tabs`'ı vermeyebilirsin.
 
+`titles` seçili index'in altına küçülürse seçim son tab'a sabitlenir (clamp). `index` verilmediğinde (uncontrolled) clamp edilen değer korunur ve `onTabChange` bu değerle bir kez çağrılır; controlled `index` ile clamp yalnızca görüntü içindir, karar parent'ındır.
+
 ## Tekrar dokunma davranışı {#re-tap-behaviour}
 
 Pager mode'da underline bar'ın zaten seçili tab'ına dokunmak `onTabChange`'i yine tetikler (değişmedi). Segmented bar ve plain underline bar tekrar dokunmada tetiklemez.

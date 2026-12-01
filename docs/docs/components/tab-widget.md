@@ -144,6 +144,8 @@ const [index, setIndex] = useState(0);
 
 With a controlled `index`, a swipe that the parent ignores snaps back to the controlled value. Omit `tabs` to use the bar alone, for example as a filter for one list.
 
+When `titles` shrinks below the selected index, the selection is clamped to the last tab. Without `index` (uncontrolled), the clamped value is kept and `onTabChange` is called once with it; with a controlled `index`, the clamp is display-only and the parent decides.
+
 ## Re-tap behaviour
 
 In pager mode, tapping the already-selected tab of the underline bar still fires `onTabChange` (unchanged). The segmented bar and the plain underline bar do not fire it on a re-tap.
