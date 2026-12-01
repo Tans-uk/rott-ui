@@ -7,6 +7,7 @@ import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
 import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
 import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
+import { ChipScenariosScreen } from '../../chip-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
 
 /**
@@ -50,6 +51,13 @@ const scenarios: Scenario[] = [
     description:
       'Input type="otp": length, characters, masking, error, sizing, disabled and blurOnComplete.',
     Screen: OtpInputScenariosScreen,
+  },
+  {
+    key: 'chip',
+    title: 'Chip and ChipGroup',
+    description:
+      'Single and multiple selection, appearances, sizes, counts, remove, disabled, wrapping and scrolling to the selected chip.',
+    Screen: ChipScenariosScreen,
   },
 ];
 

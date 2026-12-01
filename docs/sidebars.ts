@@ -51,6 +51,7 @@ const sidebars: SidebarsConfig = {
         'components/badge',
         'components/bottom-menu',
         'components/button',
+        'components/chip',
         'components/common',
         'components/container',
         'components/content',
