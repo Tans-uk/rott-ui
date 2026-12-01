@@ -68,7 +68,21 @@ describe('Chip', () => {
     const remove = getByTestId('chip-remove').props.hitSlop
     expect(remove.top + remove.bottom + height).toBeGreaterThanOrEqual(44)
     const width = flat(getByTestId('chip-remove')).width
+    expect(remove.left).toBe(0)
     expect(remove.left + remove.right + width).toBeGreaterThanOrEqual(44)
+  })
+
+  it('dims the body and the remove button while pressed', async () => {
+    const {getByTestId} = await render(
+      <Chip label='Kedi' onPress={jest.fn()} onRemove={jest.fn()} />
+    )
+    expect(flat(getByTestId('chip-body')).opacity).toBeUndefined()
+    await fireEvent(getByTestId('chip-body'), 'pressIn')
+    expect(flat(getByTestId('chip-body')).opacity).toBe(0.7)
+    await fireEvent(getByTestId('chip-body'), 'pressOut')
+    expect(flat(getByTestId('chip-body')).opacity).toBeUndefined()
+    await fireEvent(getByTestId('chip-remove'), 'pressIn')
+    expect(flat(getByTestId('chip-remove')).opacity).toBe(0.7)
   })
 
   it('shows count and reads "label, N"', async () => {

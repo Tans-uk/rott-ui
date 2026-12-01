@@ -11,6 +11,7 @@ export const chipMetrics = {
 export const CHIP_MIN_TARGET = 44
 export const CHIP_BORDER_WIDTH = 1
 export const CHIP_DISABLED_OPACITY = 0.3
+export const CHIP_PRESSED_OPACITY = 0.7
 export const CHIP_ITEM_GAP = 6
 
 const root = (size: ChipSize) => {
@@ -61,17 +62,23 @@ export const chipBodyPaddingStyle = (size: ChipSize, removable: boolean) =>
 
 export const chipRootStyle = (size: ChipSize) => chipStyles[`${size}Root`]
 
-/** `hitSlop` that lifts a control of the given size to at least the minimum touch target. */
+const verticalSlop = (height: number) => Math.max(0, Math.ceil((CHIP_MIN_TARGET - height) / 2))
+
+/**
+ * Remove button `hitSlop`: grows to the right and vertically only, so it never reaches over the
+ * label. The horizontal deficit goes to the right edge of the chip.
+ */
 export const chipHitSlop = (width: number, height: number) => ({
-  top: Math.max(0, Math.ceil((CHIP_MIN_TARGET - height) / 2)),
-  bottom: Math.max(0, Math.ceil((CHIP_MIN_TARGET - height) / 2)),
-  left: Math.max(0, Math.ceil((CHIP_MIN_TARGET - width) / 2)),
-  right: Math.max(0, Math.ceil((CHIP_MIN_TARGET - width) / 2)),
+  top: verticalSlop(height),
+  bottom: verticalSlop(height),
+  left: 0,
+  right: Math.max(0, CHIP_MIN_TARGET - width),
 })
 
 /** Body `hitSlop`: vertical only, so taps are not stolen from neighbouring chips or the remove button. */
 export const chipBodyHitSlop = (height: number) => ({
-  ...chipHitSlop(CHIP_MIN_TARGET, height),
+  top: verticalSlop(height),
+  bottom: verticalSlop(height),
   left: 0,
   right: 0,
 })

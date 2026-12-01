@@ -1,4 +1,4 @@
-import React, {type FC} from 'react'
+import React, {useState, type FC} from 'react'
 
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -7,6 +7,7 @@ import {Pressable} from '../../Pressable'
 import type {ChipProps} from '../models'
 import {
   CHIP_DISABLED_OPACITY,
+  CHIP_PRESSED_OPACITY,
   chipBodyHitSlop,
   chipBodyPaddingStyle,
   chipHitSlop,
@@ -58,6 +59,7 @@ export const Chip: FC<ChipProps> = ({
   ...props
 }) => {
   const intl = useIntl()
+  const [pressed, setPressed] = useState<'body' | 'remove' | null>(null)
   const id = testID ?? 'chip'
   const {fontSize, height, iconSize, removeWidth} = chipMetrics[size]
   const colors = getChipColors({appearance, tone, selected})
@@ -125,6 +127,8 @@ export const Chip: FC<ChipProps> = ({
         testID={`${id}-body`}
         disabled={disabled}
         onPress={onPress}
+        onPressIn={() => setPressed('body')}
+        onPressOut={() => setPressed(null)}
         hitSlop={chipBodyHitSlop(height)}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={
@@ -135,7 +139,11 @@ export const Chip: FC<ChipProps> = ({
           disabled,
           ...(accessibilityRole === 'button' ? {} : {checked: selected}),
         }}
-        style={[chipStyles.body, chipBodyPaddingStyle(size, showRemove)]}>
+        style={[
+          chipStyles.body,
+          chipBodyPaddingStyle(size, showRemove),
+          pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
+        ]}>
         {renderLeading()}
         <Label
           flex={0}
@@ -163,10 +171,16 @@ export const Chip: FC<ChipProps> = ({
           flex={0}
           testID={`${id}-remove`}
           onPress={onRemove}
+          onPressIn={() => setPressed('remove')}
+          onPressOut={() => setPressed(null)}
           hitSlop={chipHitSlop(removeWidth, height)}
           accessibilityRole='button'
           accessibilityLabel={removeLabel}
-          style={[chipStyles.remove, {width: removeWidth}]}>
+          style={[
+            chipStyles.remove,
+            {width: removeWidth},
+            pressed === 'remove' && {opacity: CHIP_PRESSED_OPACITY},
+          ]}>
           <Icon
             {...hiddenFromA11y}
             name='remove'

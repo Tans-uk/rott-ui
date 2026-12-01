@@ -3,6 +3,7 @@ import React from 'react'
 import {ScrollView, StyleSheet} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {commonUiStyleProperties} from '../../../utils'
 import {ChipGroup} from '../components'
 
 const flat = (node: any) => StyleSheet.flatten(node.props.style)
@@ -247,11 +248,12 @@ describe('ChipGroup', () => {
     const remaining = items.filter((item) => item.value !== 'b')
     await view.rerenderAsync(<ChipGroup items={remaining} value='d' onChange={onChange} />)
     // Index 2 now holds 'd'; its new frame (x 200) arrives by layout and wins over any stale x.
+    // The old x at index 2 was 200 ('c'); 'd' really sits at 170 now.
     await act(async () => {
-      layout(view, 1, 100)
-      layout(view, 2, 200)
+      layout(view, 1, 90)
+      layout(view, 2, 170)
     })
-    expect(scrollTo).toHaveBeenLastCalledWith({x: 200, animated: true})
+    expect(scrollTo).toHaveBeenLastCalledWith({x: 170, animated: true})
   })
 
   it('keeps positions of chips whose frame did not change when items change', async () => {
@@ -268,7 +270,7 @@ describe('ChipGroup', () => {
     expect(scrollTo).toHaveBeenCalledWith({x: 200, animated: true})
   })
 
-  it('a rejected tap does not make a later programmatic change look like our own', async () => {
+  it('a parent that applies the tapped value asynchronously does not scroll', async () => {
     const onChange = jest.fn()
     const view = await render(<ChipGroup items={abc} value='a' onChange={onChange} />)
     await act(async () => {
@@ -279,13 +281,55 @@ describe('ChipGroup', () => {
     scrollTo.mockClear()
     await fireEvent.press(view.getByTestId('chip-group-item-2-body'))
     expect(onChange).toHaveBeenCalledWith('c')
-    // the parent keeps 'a'; the batch ends
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 5))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+    await view.rerenderAsync(<ChipGroup items={abc} value='c' onChange={onChange} />)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
+  it('an outside change to another value still scrolls after a tap', async () => {
+    const onChange = jest.fn()
+    const view = await render(<ChipGroup items={abc} value='a' onChange={onChange} />)
+    await act(async () => {
+      layout(view, 0, 0)
+      layout(view, 1, 100)
+      layout(view, 2, 200)
     })
     scrollTo.mockClear()
+    await fireEvent.press(view.getByTestId('chip-group-item-1-body'))
+    // the parent rejects the tap and moves to 'c' on its own
     await view.rerenderAsync(<ChipGroup items={abc} value='c' onChange={onChange} />)
     expect(scrollTo).toHaveBeenCalledWith({x: 200, animated: true})
+  })
+
+  it('inline items arrays do not leave a stale pending scroll', async () => {
+    const make = () => abc.map((item) => ({...item}))
+    const onChange = jest.fn()
+    const view = await render(<ChipGroup items={make()} value='a' onChange={onChange} />)
+    await act(async () => {
+      layout(view, 0, 0)
+      layout(view, 1, 100)
+      layout(view, 2, 200)
+    })
+    scrollTo.mockClear()
+    await view.rerenderAsync(<ChipGroup items={make()} value='c' onChange={onChange} />)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+    // the selected chip turns bold and widens: its frame moves, no value change
+    await act(async () => {
+      layout(view, 2, 230)
+    })
+    await view.rerenderAsync(<ChipGroup items={make()} value='c' onChange={onChange} />)
+    expect(scrollTo).toHaveBeenCalledTimes(1)
+  })
+
+  it('applies common ui props to the root', async () => {
+    const view = await render(
+      <ChipGroup marginTop={12} items={abc} value='a' onChange={jest.fn()} />
+    )
+    expect(flat(view.getByTestId('chip-group')).marginTop).toBe(
+      commonUiStyleProperties({marginTop: 12}).marginTop
+    )
   })
 })
 

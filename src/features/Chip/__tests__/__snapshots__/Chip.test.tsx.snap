@@ -144,8 +144,8 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
         hitSlop={
           {
             "bottom": 2,
-            "left": 6,
-            "right": 6,
+            "left": 0,
+            "right": 12,
             "top": 2,
           }
         }
