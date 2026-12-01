@@ -48,6 +48,36 @@ describe('loadTabView', () => {
     expect(warn).toHaveBeenCalledWith(WARNING)
   })
 
+  it('appends the load error when the package is installed but fails to load', () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const {loadTabView, warnTabViewMissing} = isolated(() => {
+      jest.doMock('react-native-tab-view', () => {
+        throw new Error('pager-view native module is not linked')
+      })
+    })
+    expect(loadTabView()).toBeNull()
+    warnTabViewMissing()
+    expect(warn).toHaveBeenCalledWith(
+      `${WARNING} (load error: pager-view native module is not linked)`
+    )
+  })
+
+  it.each([
+    ['code MODULE_NOT_FOUND', Object.assign(new Error('x'), {code: 'MODULE_NOT_FOUND'})],
+    ['Metro message', new Error("Unable to resolve module 'react-native-tab-view'")],
+    ['Node message', new Error("Cannot find module 'react-native-tab-view'")],
+  ])('keeps the base warning for a not-installed error (%s)', (_label, error) => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const {loadTabView, warnTabViewMissing} = isolated(() => {
+      jest.doMock('react-native-tab-view', () => {
+        throw error
+      })
+    })
+    expect(loadTabView()).toBeNull()
+    warnTabViewMissing()
+    expect(warn).toHaveBeenCalledWith(WARNING)
+  })
+
   it('does not warn outside __DEV__', () => {
     const original = (global as any).__DEV__
     ;(global as any).__DEV__ = false
