@@ -1,5 +1,6 @@
 import React, {useEffect, useState, type FC} from 'react'
 
+import {commonUiStyleProperties} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -55,6 +56,9 @@ export const Chip: FC<ChipProps> = ({
   accessibilityRole = 'button',
   accessibilityLabel,
   testID,
+  backgroundColor,
+  borderColor,
+  borderWidth,
   ...props
 }) => {
   const intl = useIntl()
@@ -62,6 +66,8 @@ export const Chip: FC<ChipProps> = ({
   const id = testID ?? 'chip'
   const {fontSize, iconSize} = chipMetrics[size]
   const colors = getChipColors({appearance, tone, selected})
+  // These three describe the pill, not the transparent touch row; the consumer's value wins.
+  const pillOverrides = commonUiStyleProperties({backgroundColor, borderColor, borderWidth})
   const countText = formatChipCount(count, maxCount)
   const showRemove = Boolean(onRemove) && !disabled
 
@@ -129,6 +135,7 @@ export const Chip: FC<ChipProps> = ({
         style={[
           chipPillStyle(size),
           {backgroundColor: colors.background, borderColor: colors.border},
+          pillOverrides,
         ]}
       />
       <Pressable

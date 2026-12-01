@@ -206,6 +206,8 @@ Set `scrollable={false}` to wrap the chips onto several lines instead. No scroll
 | `accessibilityLabel` | `string` | `label` | Accessible name of the chip body |
 | `testID` | `string` | `'chip'` | Test identifier; parts use `-body`, `-remove`, `-count`, `-check`, `-icon` |
 
+`backgroundColor`, `borderColor` and `borderWidth` style the visible pill (not the 44pt touch row) and override the computed colours in every state; theme colour names such as `primary` work.
+
 ## Accessibility
 
 - The chip body and the × are sibling pressables inside one bordered row, so VoiceOver can reach both. The chip body is a `button` when used alone, a `radio` inside a single-select group and a `checkbox` inside a `multiple` group, with the selected state set.

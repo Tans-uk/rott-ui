@@ -206,6 +206,8 @@ Chip'leri birden çok satıra sarmak için `scrollable={false}` verin. Bu modda 
 | `accessibilityLabel` | `string` | `label` | Chip gövdesinin erişilebilir adı |
 | `testID` | `string` | `'chip'` | Test tanımlayıcısı; parçalar `-body`, `-remove`, `-count`, `-check`, `-icon` kullanır |
 
+`backgroundColor`, `borderColor` ve `borderWidth` görünen pill'i (44pt touch row'u değil) stilize eder ve her state'te hesaplanan renklerin üzerine yazar; `primary` gibi theme color isimleri çalışır.
+
 ## Erişilebilirlik {#accessibility}
 
 - Chip gövdesi ve × aynı çerçeveli satırın içinde kardeş pressable'lardır; böylece VoiceOver ikisine de ulaşabilir. Chip gövdesi tek başınayken `button`, tekli group içinde `radio`, `multiple` group içinde `checkbox` rolündedir ve seçili state'i set edilir.
