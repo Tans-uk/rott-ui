@@ -10,7 +10,7 @@ TabWidget provides a complete tab navigation system with swipeable tab content.
 
 ## Features
 
-- 📱 Swipeable tabs
+- 📱 Swipeable tabs (needs the optional `react-native-tab-view` and `react-native-pager-view`)
 - 🎯 Multiple tab support
 - 🎨 Customizable styling
 - 🔒 Disable option
@@ -161,7 +161,7 @@ In pager mode, tapping the already-selected tab of the underline bar still fires
 | `disabled` | `boolean` | `false` | Disable tabs |
 | `backgroundColor` | `string` | - | Bar background (the track colour for `segmented`) |
 | `variant` | `'underline' \| 'segmented'` | `'underline'` | Tab bar style |
-| `pager` | `boolean` | `true` | Swipeable pages via `react-native-tab-view`. Takes effect only when `tabs` is given and the package is installed. `false` gives plain mode |
+| `pager` | `boolean` | `true` | Swipeable pages via `react-native-tab-view`, when the package is installed. `underline` uses the pager whenever `pager` is not `false`, with or without `tabs`; `segmented` uses it only with `tabs`. `false` gives plain mode |
 | `appearance` | `'outline' \| 'soft' \| 'solid'` | `'outline'` | Segmented only |
 | `tone` | `TThemeTone` | `'neutral'` | Segmented only |
 | `fit` | `'equal' \| 'content'` | `'equal'` | Segmented only. Ignored with more than four titles |

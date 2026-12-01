@@ -10,7 +10,7 @@ TabWidget, kaydırılabilir tab içeriğine sahip eksiksiz bir tab navigation si
 
 ## Özellikler {#features}
 
-- 📱 Kaydırılabilir tab'lar
+- 📱 Kaydırılabilir tab'lar (opsiyonel `react-native-tab-view` ve `react-native-pager-view` gerekir)
 - 🎯 Birden fazla tab desteği
 - 🎨 Özelleştirilebilir style
 - 🔒 Devre dışı bırakma seçeneği
@@ -161,7 +161,7 @@ Pager mode'da underline bar'ın zaten seçili tab'ına dokunmak `onTabChange`'i 
 | `disabled` | `boolean` | `false` | Tab'ları devre dışı bırakır |
 | `backgroundColor` | `string` | - | Bar arka planı (`segmented` için track rengi) |
 | `variant` | `'underline' \| 'segmented'` | `'underline'` | Tab bar stili |
-| `pager` | `boolean` | `true` | `react-native-tab-view` ile kaydırılabilir sayfalar. Yalnızca `tabs` verilmiş ve paket kuruluysa etkilidir. `false` plain mode verir |
+| `pager` | `boolean` | `true` | Paket kuruluysa `react-native-tab-view` ile kaydırılabilir sayfalar. `underline`, `pager` `false` olmadıkça `tabs` olsa da olmasa da pager'ı kullanır; `segmented` yalnızca `tabs` ile kullanır. `false` plain mode verir |
 | `appearance` | `'outline' \| 'soft' \| 'solid'` | `'outline'` | Yalnızca segmented |
 | `tone` | `TThemeTone` | `'neutral'` | Yalnızca segmented |
 | `fit` | `'equal' \| 'content'` | `'equal'` | Yalnızca segmented. Dörtten fazla başlıkta yok sayılır |
