@@ -52,6 +52,8 @@
   "CVC.LABEL.DESCRIPTION": "(KART ARKASINDAKI ŞİFRE)",
   "CVC.INFO.DESCRIPTION": "Kart Doğrulama Kodu veya CVC*, banka veya kredi kartınızın üzerine basılan ekstra bir koddur. Kartınızın arka yüzündeki imza şeridinde yazılı olan numaranın son üç hanesidir.",
 
+  "CHIP.REMOVE": "{label} kaldır",
+
   "DAY.1": "Pazartesi",
   "DAY.2": "Salı",
   "DAY.3": "Çarşamba",

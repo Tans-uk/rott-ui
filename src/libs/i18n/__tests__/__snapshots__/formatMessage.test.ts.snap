@@ -2,6 +2,7 @@
 
 exports[`Util -> FormatMessage matches the English locale snapshot 1`] = `
 {
+  "CHIP.REMOVE": "Remove {label}",
   "COMMON.ACCOUNT.SELECTION": "Account Selection",
   "COMMON.AUTOMATIC": "Automatic",
   "COMMON.BACK": "Back",
@@ -127,6 +128,7 @@ sent to your phone number {phoneNumber}.",
 
 exports[`Util -> FormatMessage matches the Turkish locale snapshot 1`] = `
 {
+  "CHIP.REMOVE": "{label} kaldır",
   "COMMON.ACCOUNT.SELECTION": "Account Selection",
   "COMMON.AUTOMATIC": "Otomatik",
   "COMMON.BACK": "Geri",

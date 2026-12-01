@@ -108,3 +108,13 @@ export function resolveTone(
       }
     : {background: resolveSlot(name, 'background'), foreground: resolveSlot(name, 'foreground')}
 }
+
+/**
+ * The accent colour of a tone: the theme colour named like the tone (`primary` → the primary
+ * colour) or, when there is none, the tone's solid background. Unknown tones resolve as neutral.
+ */
+export function resolveToneAccent(tone: TThemeTone = 'neutral'): string {
+  const named = hasOwn(themeConfig.colors, tone) ? resolveColor(tone) : undefined
+
+  return named ?? resolveTone(tone, 'solid').background
+}
