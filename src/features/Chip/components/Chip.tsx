@@ -8,10 +8,9 @@ import type {ChipProps} from '../models'
 import {
   CHIP_DISABLED_OPACITY,
   CHIP_PRESSED_OPACITY,
-  chipBodyHitSlop,
   chipBodyPaddingStyle,
-  chipHitSlop,
   chipMetrics,
+  chipPillStyle,
   chipRootStyle,
   chipStyles,
 } from '../styles'
@@ -61,7 +60,7 @@ export const Chip: FC<ChipProps> = ({
   const intl = useIntl()
   const [pressed, setPressed] = useState<'body' | 'remove' | null>(null)
   const id = testID ?? 'chip'
-  const {fontSize, height, iconSize, removeWidth} = chipMetrics[size]
+  const {fontSize, iconSize} = chipMetrics[size]
   const colors = getChipColors({appearance, tone, selected})
   const countText = formatChipCount(count, maxCount)
   const showRemove = Boolean(onRemove) && !disabled
@@ -117,11 +116,16 @@ export const Chip: FC<ChipProps> = ({
     <Item
       {...props}
       testID={id}
-      style={[
-        chipRootStyle(size),
-        {backgroundColor: colors.background, borderColor: colors.border},
-        disabled && {opacity: CHIP_DISABLED_OPACITY},
-      ]}>
+      style={[chipRootStyle(size), disabled && {opacity: CHIP_DISABLED_OPACITY}]}>
+      <Item
+        testID={`${id}-pill`}
+        pointerEvents='none'
+        {...hiddenFromA11y}
+        style={[
+          chipPillStyle(size),
+          {backgroundColor: colors.background, borderColor: colors.border},
+        ]}
+      />
       <Pressable
         flex={0}
         testID={`${id}-body`}
@@ -129,7 +133,6 @@ export const Chip: FC<ChipProps> = ({
         onPress={onPress}
         onPressIn={() => setPressed('body')}
         onPressOut={() => setPressed(null)}
-        hitSlop={chipBodyHitSlop(height)}
         accessibilityRole={accessibilityRole}
         accessibilityLabel={
           accessibilityLabel ?? (countText === null ? label : `${label}, ${countText}`)
@@ -173,14 +176,9 @@ export const Chip: FC<ChipProps> = ({
           onPress={onRemove}
           onPressIn={() => setPressed('remove')}
           onPressOut={() => setPressed(null)}
-          hitSlop={chipHitSlop(removeWidth, height)}
           accessibilityRole='button'
           accessibilityLabel={removeLabel}
-          style={[
-            chipStyles.remove,
-            {width: removeWidth},
-            pressed === 'remove' && {opacity: CHIP_PRESSED_OPACITY},
-          ]}>
+          style={[chipStyles.remove, pressed === 'remove' && {opacity: CHIP_PRESSED_OPACITY}]}>
           <Icon
             {...hiddenFromA11y}
             name='remove'

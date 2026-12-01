@@ -33,7 +33,7 @@ describe('Chip', () => {
   it('uses getChipColors for unselected and selected', async () => {
     const unselected = getChipColors({appearance: 'outline', tone: 'primary', selected: false})
     const view = await render(<Chip label='Kedi' />)
-    expect(flat(view.getByTestId('chip'))).toMatchObject({
+    expect(flat(view.getByTestId('chip-pill', hidden))).toMatchObject({
       backgroundColor: unselected.background,
       borderColor: unselected.border,
     })
@@ -41,7 +41,7 @@ describe('Chip', () => {
     expect(flat(view.getByText('Kedi')).fontWeight).toBe(400)
     const selected = getChipColors({appearance: 'solid', tone: 'danger', selected: true})
     await view.rerenderAsync(<Chip label='Kedi' selected appearance='solid' tone='danger' />)
-    expect(flat(view.getByTestId('chip'))).toMatchObject({
+    expect(flat(view.getByTestId('chip-pill', hidden))).toMatchObject({
       backgroundColor: selected.background,
       borderColor: selected.border,
     })
@@ -50,26 +50,28 @@ describe('Chip', () => {
 
   it('md is 40 high, sm is 32, pill radius', async () => {
     const md = await render(<Chip label='Kedi' />)
-    expect(flat(md.getByTestId('chip'))).toMatchObject({height: 40, borderRadius: 20})
+    expect(flat(md.getByTestId('chip-pill', hidden))).toMatchObject({height: 40, borderRadius: 20})
     await md.rerenderAsync(<Chip label='Kedi' size='sm' />)
     const sm = md
-    expect(flat(sm.getByTestId('chip'))).toMatchObject({height: 32, borderRadius: 16})
+    expect(flat(sm.getByTestId('chip-pill', hidden))).toMatchObject({height: 32, borderRadius: 16})
   })
 
-  it.each([
-    ['sm', 32],
-    ['md', 40],
-  ] as const)('reaches a 44pt target (%s)', async (size, height) => {
+  it.each(['sm', 'md'] as const)('gives the chip a real 44pt touch area (%s)', async (size) => {
     const {getByTestId} = await render(<Chip label='Kedi' size={size} onRemove={jest.fn()} />)
-    const body = getByTestId('chip-body').props.hitSlop
-    expect(body.left).toBe(0)
-    expect(body.right).toBe(0)
-    expect(body.top + body.bottom + height).toBeGreaterThanOrEqual(44)
-    const remove = getByTestId('chip-remove').props.hitSlop
-    expect(remove.top + remove.bottom + height).toBeGreaterThanOrEqual(44)
-    const width = flat(getByTestId('chip-remove')).width
-    expect(remove.left).toBe(0)
-    expect(remove.left + remove.right + width).toBeGreaterThanOrEqual(44)
+    expect(flat(getByTestId('chip')).height).toBe(44)
+    expect(getByTestId('chip-body').props.hitSlop).toBeUndefined()
+    expect(getByTestId('chip-remove').props.hitSlop).toBeUndefined()
+    expect(flat(getByTestId('chip-body')).minHeight).toBeGreaterThanOrEqual(44)
+    expect(flat(getByTestId('chip-remove')).minHeight).toBeGreaterThanOrEqual(44)
+    expect(flat(getByTestId('chip-remove')).width).toBeGreaterThanOrEqual(44)
+  })
+
+  it('centres the visible pill inside the touch area', async () => {
+    const md = await render(<Chip label='Kedi' />)
+    expect(flat(md.getByTestId('chip-pill', hidden))).toMatchObject({top: 2, height: 40})
+    expect(md.getByTestId('chip-pill', hidden).props.pointerEvents).toBe('none')
+    await md.rerenderAsync(<Chip label='Kedi' size='sm' />)
+    expect(flat(md.getByTestId('chip-pill', hidden))).toMatchObject({top: 6, height: 32})
   })
 
   it('dims the body and the remove button while pressed', async () => {

@@ -79,7 +79,7 @@ An unselected chip looks the same in every appearance: white background, 1px `ne
 |---|---|---|
 | Height | 32 | 40 |
 
-The corner radius is half the height (pill). The touch target is at least 44pt: the chip body extends its `hitSlop` vertically and the remove button extends its `hitSlop` vertically and towards the right edge of the chip, so neither reaches over the label. A pressed chip body or × dims to opacity 0.7.
+The corner radius is half the height (pill). The chip occupies a 44pt-tall touch area: the visible pill (32 or 40) is drawn centred inside it, so the body is a real 44pt-tall target and the × is a 44×44 target that starts where the body ends and never overlaps the label. In `ChipGroup` wrap mode, rows are therefore 44pt apart plus `gap`. A pressed chip body or × dims to opacity 0.7.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />

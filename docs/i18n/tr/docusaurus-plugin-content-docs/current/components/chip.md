@@ -79,7 +79,7 @@ Seçili olmayan chip her appearance'ta aynı görünür: beyaz arka plan, 1px `n
 |---|---|---|
 | Yükseklik | 32 | 40 |
 
-Köşe yarıçapı yüksekliğin yarısıdır (pill). Dokunma alanı en az 44pt'tir: chip gövdesi `hitSlop`'unu dikey olarak, remove butonu ise dikey olarak ve chip'in sağ kenarına doğru genişletir; hiçbiri label'ın üzerine taşmaz. Basılı tutulan chip gövdesi ya da × opacity 0.7'ye düşer.
+Köşe yarıçapı yüksekliğin yarısıdır (pill). Chip 44pt yüksekliğinde bir touch area kaplar: görünen pill (32 ya da 40) bu alanın içinde ortalanarak çizilir; böylece gövde gerçekten 44pt yüksekliğinde bir hedeftir, × ise gövdenin bittiği yerden başlayan 44×44'lük bir hedeftir ve label'ın üzerine taşmaz. `ChipGroup` wrap modunda satırlar bu yüzden 44pt artı `gap` kadar aralıklıdır. Basılı tutulan chip gövdesi ya da × opacity 0.7'ye düşer.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />

@@ -3,11 +3,11 @@ import {StyleSheet} from 'react-native'
 import type {ChipSize} from '../models'
 
 export const chipMetrics = {
-  sm: {fontSize: 12, height: 32, paddingHorizontal: 10, iconSize: 14, removeWidth: 28},
-  md: {fontSize: 14, height: 40, paddingHorizontal: 12, iconSize: 16, removeWidth: 32},
+  sm: {fontSize: 12, height: 32, paddingHorizontal: 10, iconSize: 14},
+  md: {fontSize: 14, height: 40, paddingHorizontal: 12, iconSize: 16},
 } as const
 
-/** Minimum touch target (points) the chip body and the remove button reach through `hitSlop`. */
+/** Touch target (points): the chip root, its body and the remove button are this tall. */
 export const CHIP_MIN_TARGET = 44
 export const CHIP_BORDER_WIDTH = 1
 export const CHIP_DISABLED_OPACITY = 0.3
@@ -20,7 +20,20 @@ const root = (size: ChipSize) => {
   return {
     alignSelf: 'flex-start',
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'stretch',
+    height: Math.max(CHIP_MIN_TARGET, height),
+  } as const
+}
+
+// The visible pill sits behind the content, centred in the (taller) touch area.
+const pill = (size: ChipSize) => {
+  const {height} = chipMetrics[size]
+
+  return {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: (Math.max(CHIP_MIN_TARGET, height) - height) / 2,
     height,
     borderRadius: height / 2,
     borderWidth: CHIP_BORDER_WIDTH,
@@ -31,6 +44,8 @@ const root = (size: ChipSize) => {
 export const chipStyles = StyleSheet.create({
   smRoot: root('sm'),
   mdRoot: root('md'),
+  smPill: pill('sm'),
+  mdPill: pill('md'),
   smBodyPadding: {
     paddingLeft: chipMetrics.sm.paddingHorizontal,
     paddingRight: chipMetrics.sm.paddingHorizontal,
@@ -46,6 +61,7 @@ export const chipStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'stretch',
+    minHeight: CHIP_MIN_TARGET,
     flexShrink: 1,
   },
   leading: {marginRight: CHIP_ITEM_GAP},
@@ -54,6 +70,8 @@ export const chipStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'stretch',
+    width: CHIP_MIN_TARGET,
+    minHeight: CHIP_MIN_TARGET,
   },
 })
 
@@ -62,23 +80,4 @@ export const chipBodyPaddingStyle = (size: ChipSize, removable: boolean) =>
 
 export const chipRootStyle = (size: ChipSize) => chipStyles[`${size}Root`]
 
-const verticalSlop = (height: number) => Math.max(0, Math.ceil((CHIP_MIN_TARGET - height) / 2))
-
-/**
- * Remove button `hitSlop`: grows to the right and vertically only, so it never reaches over the
- * label. The horizontal deficit goes to the right edge of the chip.
- */
-export const chipHitSlop = (width: number, height: number) => ({
-  top: verticalSlop(height),
-  bottom: verticalSlop(height),
-  left: 0,
-  right: Math.max(0, CHIP_MIN_TARGET - width),
-})
-
-/** Body `hitSlop`: vertical only, so taps are not stolen from neighbouring chips or the remove button. */
-export const chipBodyHitSlop = (height: number) => ({
-  top: verticalSlop(height),
-  bottom: verticalSlop(height),
-  left: 0,
-  right: 0,
-})
+export const chipPillStyle = (size: ChipSize) => chipStyles[`${size}Pill`]

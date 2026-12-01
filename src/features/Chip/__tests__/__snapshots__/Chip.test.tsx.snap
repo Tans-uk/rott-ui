@@ -17,19 +17,37 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
     <View
       style={
         {
-          "alignItems": "center",
+          "alignItems": "stretch",
           "alignSelf": "flex-start",
-          "backgroundColor": "#D6F4FA",
-          "borderColor": "rgba(0, 169, 206, 1)",
-          "borderRadius": 20,
-          "borderWidth": 1,
           "flex": undefined,
           "flexDirection": "row",
-          "height": 40,
+          "height": 44,
         }
       }
       testID="chip"
     >
+      <View
+        accessibilityElementsHidden={true}
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        pointerEvents="none"
+        style={
+          {
+            "backgroundColor": "#D6F4FA",
+            "borderColor": "rgba(0, 169, 206, 1)",
+            "borderRadius": 20,
+            "borderWidth": 1,
+            "flex": undefined,
+            "flexDirection": "column",
+            "height": 40,
+            "left": 0,
+            "position": "absolute",
+            "right": 0,
+            "top": 2,
+          }
+        }
+        testID="chip-pill"
+      />
       <View
         accessibilityLabel="Kedi, 3"
         accessibilityRole="button"
@@ -55,14 +73,6 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
         collapsable={false}
         flex={0}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 2,
-            "left": 0,
-            "right": 0,
-            "top": 2,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -79,6 +89,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
             "flex": 0,
             "flexDirection": "row",
             "flexShrink": 1,
+            "minHeight": 44,
             "paddingLeft": 12,
             "paddingRight": 0,
           }
@@ -141,14 +152,6 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
         collapsable={false}
         flex={0}
         focusable={true}
-        hitSlop={
-          {
-            "bottom": 2,
-            "left": 0,
-            "right": 12,
-            "top": 2,
-          }
-        }
         onBlur={[Function]}
         onClick={[Function]}
         onFocus={[Function]}
@@ -165,7 +168,8 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
             "flex": 0,
             "flexDirection": "column",
             "justifyContent": "center",
-            "width": 32,
+            "minHeight": 44,
+            "width": 44,
           }
         }
         testID="chip-remove"

@@ -123,7 +123,9 @@ describe('ChipGroup', () => {
       />
     )
     expect(view.getByTestId('chip-group-item-0-count')).toHaveTextContent('50+')
-    expect(flat(view.getByTestId('chip-group-item-0')).height).toBe(32)
+    expect(
+      flat(view.getByTestId('chip-group-item-0-pill', {includeHiddenElements: true})).height
+    ).toBe(32)
   })
 
   it('scrollable=false renders no ScrollView and wraps', async () => {
