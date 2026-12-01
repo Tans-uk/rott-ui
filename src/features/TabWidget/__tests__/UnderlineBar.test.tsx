@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {StyleSheet} from 'react-native'
+import {I18nManager, StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {UnderlineBar} from '../components/UnderlineBar'
@@ -20,6 +20,8 @@ const layout = (getByTestId: (id: string) => never, width: number) =>
   })
 
 describe('UnderlineBar', () => {
+  afterEach(() => jest.restoreAllMocks())
+
   it('re-sizes the indicator when the tab count changes at the same bar width', async () => {
     const {getByTestId, rerenderAsync} = await render(bar(['A', 'B']))
     layout(getByTestId as never, 300)
@@ -36,5 +38,20 @@ describe('UnderlineBar', () => {
     expect(getByText('B (4)')).toBeOnTheScreen()
     // Same instance: a remount would drop screen-reader focus on the tab.
     expect(getByTestId('u-tab-1')).toBe(before)
+  })
+
+  it('anchors to the left edge in LTR and to the physical left (end) in RTL', async () => {
+    const {getByTestId, unmountAsync} = await render(bar(['A', 'B']))
+    layout(getByTestId as never, 300)
+    expect(flat(getByTestId('u-underline-indicator')).left).toBe(0)
+    await unmountAsync()
+
+    jest.replaceProperty(I18nManager, 'isRTL', true)
+    jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', true)
+    const rtl = await render(bar(['A', 'B']))
+    layout(rtl.getByTestId as never, 300)
+    const style = flat(rtl.getByTestId('u-underline-indicator'))
+    expect(style.end).toBe(0)
+    expect(style.left).toBeUndefined()
   })
 })

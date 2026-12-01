@@ -9,7 +9,7 @@ import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {useReduceMotion} from '../hooks'
-import {animateTo, resolveIndicatorDuration} from '../utils'
+import {animateTo, getIndicatorAnchor, resolveIndicatorDuration} from '../utils'
 
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated'
 
@@ -110,7 +110,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
             {
               position: 'absolute',
               bottom: 0,
-              left: 0,
+              ...getIndicatorAnchor(),
               height: 3,
               width: measured ? tabWidth : `${100 / titles.length}%`,
               backgroundColor: themeConfig.colors.primary,

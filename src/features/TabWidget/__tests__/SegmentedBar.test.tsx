@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {AccessibilityInfo, Platform, ScrollView, StyleSheet} from 'react-native'
+import {AccessibilityInfo, I18nManager, Platform, ScrollView, StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
@@ -226,6 +226,34 @@ describe('SegmentedBar', () => {
     await rerenderAsync(bar({titles: ['One', 'Two'], index: 1}))
     expect(getByTestId('b-segment-indicator')).toBeOnTheScreen()
     expect(withTiming).toHaveBeenCalledWith(100, {duration: 200})
+  })
+
+  describe('indicator anchor', () => {
+    it('anchors to the left edge in LTR', async () => {
+      const {getByTestId} = await render(bar())
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.left).toBe(0)
+      expect(style.end).toBeUndefined()
+    })
+
+    it('anchors to the physical left (end) in RTL, where RN swaps left to the right edge', async () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true)
+      jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', true)
+      const {getByTestId} = await render(bar())
+      measure(getByTestId as never, 3)
+      const style = flat(getByTestId('b-segment-indicator'))
+      expect(style.end).toBe(0)
+      expect(style.left).toBeUndefined()
+    })
+
+    it('keeps left in RTL when the app disabled the left/right swap', async () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true)
+      jest.replaceProperty(I18nManager, 'doLeftAndRightSwapInRTL', false)
+      const {getByTestId} = await render(bar())
+      measure(getByTestId as never, 3)
+      expect(flat(getByTestId('b-segment-indicator')).left).toBe(0)
+    })
   })
 
   it('keeps a segment mounted when only its title changes', async () => {

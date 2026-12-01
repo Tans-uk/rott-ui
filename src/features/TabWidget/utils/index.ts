@@ -1,4 +1,5 @@
 export * from './getSegmentColors'
+export * from './indicatorAnchor'
 export * from './indicatorTiming'
 export * from './loadTabView'
 export * from './resolveTabWidgetMode'

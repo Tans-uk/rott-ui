@@ -23,7 +23,7 @@ import {
   TRACK_PADDING,
   TRACK_RADIUS,
 } from '../styles/SegmentedBar.style'
-import {animateTo, getSegmentColors, resolveIndicatorDuration} from '../utils'
+import {animateTo, getIndicatorAnchor, getSegmentColors, resolveIndicatorDuration} from '../utils'
 
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated'
 
@@ -72,7 +72,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    left: 0,
     borderRadius: SEGMENT_RADIUS,
   },
   segment: {
@@ -187,6 +186,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
           pointerEvents='none'
           style={[
             styles.indicator,
+            getIndicatorAnchor(),
             appearance === 'outline' && getShadowStyle(),
             {
               backgroundColor: colors.indicator,
