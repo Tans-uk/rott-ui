@@ -10,6 +10,8 @@ import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
 
 import {act, fireEvent} from '@testing-library/react-native'
 
+import {withTiming} from 'react-native-reanimated'
+
 const mockTabBar = jest.fn((_props: unknown): React.ReactNode => null)
 // Latest props the mocked TabView received, so a test can simulate a swipe.
 let mockTabViewProps: any
@@ -184,6 +186,21 @@ describe('TabWidget modes', () => {
       )
       fireEvent.press(getByTestId('t-tab-1'))
       expect(onTabChange).not.toHaveBeenCalled()
+    })
+
+    it('places the underline at the initial tab without animating, then animates', async () => {
+      ;(withTiming as jest.Mock).mockClear()
+      const {getByTestId} = await render(
+        <TabWidget titles={['A', 'B', 'C']} tabs={makeTabs()} defaultIndex={2} testID='t' />
+      )
+
+      fireEvent(getByTestId('t-underline'), 'layout', {
+        nativeEvent: {layout: {x: 0, y: 0, width: 300, height: 56}},
+      })
+      expect(withTiming).not.toHaveBeenCalled()
+
+      fireEvent.press(getByTestId('t-tab-0'))
+      expect(withTiming).toHaveBeenCalledWith(0, {duration: 200})
     })
 
     it('renders only the bar without tabs', async () => {

@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, {useEffect, useState, type FC} from 'react'
+import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {type LayoutChangeEvent} from 'react-native'
 
@@ -37,10 +37,19 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
   const [tabWidth, setTabWidth] = useState(0)
   const x = useSharedValue(0)
   const measured = tabWidth > 0
+  // False until the indicator is first placed; the first placement does not animate from tab 0.
+  const placedRef = useRef(false)
 
   useEffect(() => {
     if (!measured) return
-    x.value = animateTo(index * tabWidth, resolveIndicatorDuration(animationDuration, reduceMotion))
+    const target = index * tabWidth
+    if (!placedRef.current) {
+      placedRef.current = true
+      x.value = target
+
+      return
+    }
+    x.value = animateTo(target, resolveIndicatorDuration(animationDuration, reduceMotion))
   }, [index, tabWidth, measured, animationDuration, reduceMotion, x])
 
   const indicatorStyle = useAnimatedStyle(() => ({transform: [{translateX: x.value}]}))
