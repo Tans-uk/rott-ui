@@ -133,6 +133,46 @@ describe('TabWidget modes', () => {
     })
   })
 
+  describe('backward compatibility (package installed, no new props)', () => {
+    beforeEach(() => mockedLoad.mockReturnValue(jest.requireMock('react-native-tab-view')))
+
+    it('fires onTabChange on every tap, including a re-tap of the selected tab', async () => {
+      // Render the real TabWidgetItem tab items so they can be pressed.
+      mockTabBar.mockImplementation((props: any) => (
+        <>
+          {props.navigationState.routes.map((route: {key: string}) => (
+            <React.Fragment key={route.key}>{props.renderTabBarItem({route})}</React.Fragment>
+          ))}
+        </>
+      ))
+      const onTabChange = jest.fn()
+      const {getByText} = await render(
+        <TabWidget titles={['A', 'B']} tabs={makeTabs()} onTabChange={onTabChange} />
+      )
+
+      fireEvent.press(getByText('B'))
+      expect(onTabChange).toHaveBeenNthCalledWith(1, 1)
+      expect(getByText('Scene one')).toBeOnTheScreen()
+
+      fireEvent.press(getByText('B'))
+      expect(onTabChange).toHaveBeenCalledTimes(2)
+      expect(onTabChange).toHaveBeenNthCalledWith(2, 1)
+    })
+
+    it('follows a swipe when uncontrolled', async () => {
+      const onTabChange = jest.fn()
+      const {getByText} = await render(
+        <TabWidget titles={['A', 'B']} tabs={makeTabs()} onTabChange={onTabChange} />
+      )
+
+      swipeTo(1)
+
+      expect(onTabChange).toHaveBeenCalledTimes(1)
+      expect(onTabChange).toHaveBeenCalledWith(1)
+      expect(getByText('Scene one')).toBeOnTheScreen()
+    })
+  })
+
   describe('plain mode (package missing)', () => {
     beforeEach(() => mockedLoad.mockReturnValue(null))
 
