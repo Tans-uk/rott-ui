@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 8
 title: Chip
 description: Seçilebilir pill ve tekli ya da çoklu seçimli chip satırı
 ---
@@ -79,7 +79,7 @@ Seçili olmayan chip her appearance'ta aynı görünür: beyaz arka plan, 1px `n
 |---|---|---|
 | Yükseklik | 32 | 40 |
 
-Köşe yarıçapı yüksekliğin yarısıdır (pill). Dokunma alanı en az 44pt'tir: chip gövdesi ve remove butonu bu boyuta ulaşmak için `hitSlop`'larını genişletir.
+Köşe yarıçapı yüksekliğin yarısıdır (pill). Dokunma alanı en az 44pt'tir: chip gövdesi `hitSlop`'unu dikey olarak, remove butonu ise dikey olarak ve chip'in sağ kenarına doğru genişletir; hiçbiri label'ın üzerine taşmaz. Basılı tutulan chip gövdesi ya da × opacity 0.7'ye düşer.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />
@@ -87,7 +87,7 @@ Köşe yarıçapı yüksekliğin yarısıdır (pill). Dokunma alanı en az 44pt'
 
 ## Count {#count}
 
-`count` label'dan sonra gösterilir. `0` gösterilir, `undefined` gizler; `maxCount`'u (varsayılan `99`) aşan bir count `${maxCount}+` olarak görünür. Sonlu olmayan bir count (`NaN`, `Infinity`) gizlenir. Negatif ya da kesirli count'lar en az `0` olan tam sayıya çekilir. Sonlu olmayan ya da `1`'in altındaki bir `maxCount`, `99`'a geri döner.
+`count` label'dan sonra gösterilir. `0` gösterilir, `undefined` gizler; `maxCount`'u (varsayılan `99`) aşan bir count `${maxCount}+` olarak görünür. Sonlu olmayan bir count (`NaN`, `Infinity`) gizlenir. Negatif ya da kesirli count'lar en az `0` olan tam sayıya çekilir. Sonlu olmayan ya da `1`'in altındaki bir `maxCount`, `99`'a geri döner; kesirli bir `maxCount` aşağı yuvarlanır (`50.9`, `50` gibi davranır).
 
 ```tsx
 <ChipGroup
@@ -132,7 +132,7 @@ Group'a `onRemove` vermek her chip'te bir × butonu gösterir. Butona basmak `on
 
 ## Scroll ve Wrap {#scrolling-and-wrapping}
 
-Varsayılan olarak chip'ler scroll'lanan tek bir yatay satırdadır. Group, ilk layout'ta ve `value` dışarıdan değiştiğinde (örneğin değeri koddan set eden bir buton) seçili chip'e scroll eder; kullanıcının kendi dokunuşundan sonra scroll etmez. `multiple` modda birden fazla seçili değer varsa `items` sırasındaki ilk seçili chip'e scroll eder. `contentPaddingHorizontal` satırın iki ucundaki padding'dir ve scroll hedefinden çıkarılır; böylece chip içeriğinizin kenarıyla hizalanır.
+Varsayılan olarak chip'ler scroll'lanan tek bir yatay satırdadır. Group, ilk layout'ta ve `value` dışarıdan değiştiğinde (örneğin değeri koddan set eden bir buton) seçili chip'e scroll eder; kullanıcının kendi dokunuşundan sonra scroll etmez. Dokunulan değeri asenkron uygulayan bir parent (örneğin bir istekten sonra) bir sonraki `value` değişikliğine kadar yine group'un kendi değişikliği sayılır, yani scroll olmaz. `multiple` modda birden fazla seçili değer varsa `items` sırasındaki ilk seçili chip'e scroll eder. `contentPaddingHorizontal` satırın iki ucundaki padding'dir ve scroll hedefinden çıkarılır; böylece chip içeriğinizin kenarıyla hizalanır.
 
 Chip'leri birden çok satıra sarmak için `scrollable={false}` verin. Bu modda scroll olmaz.
 
@@ -209,7 +209,7 @@ Chip'leri birden çok satıra sarmak için `scrollable={false}` verin. Bu modda 
 ## Erişilebilirlik {#accessibility}
 
 - Chip gövdesi ve × aynı çerçeveli satırın içinde kardeş pressable'lardır; böylece VoiceOver ikisine de ulaşabilir. Chip gövdesi tek başınayken `button`, tekli group içinde `radio`, `multiple` group içinde `checkbox` rolündedir ve seçili state'i set edilir.
-- Tekli group `radiogroup` rolündedir. Group'u adlandırmak için `accessibilityLabel` verin.
+- Tekli group `radiogroup` rolündedir. Group'u adlandırmak için `accessibilityLabel` verin. Group odaklanamayan bir container'dır; iOS'ta VoiceOver bu label'ı okumayabilir. Group bağlamı önemliyse her chip'e açıklayıcı bir label verin (örneğin `Pet: Cats`).
 - Count varsa erişilebilir ad `label, N` biçimindedir (örneğin `Cats, 9`); görünen count ile aynı sınırlanmış metin kullanılır.
 - × `Remove {label}` adlı bir `button`'dır. Metin `CHIP.REMOVE` i18n key'inden gelir: `en-US` için `Remove {label}`, `tr-TR` için `{label} kaldır`. Uygulamanızın mesajlarında key yoksa uyarı verilmeden İngilizce metin kullanılır. Yerelleştirmek için key'i mesajlarınıza ekleyin (ya da `removeAccessibilityLabel` verin).
 - Icon'lar, check mark ve × glifi ekran okuyuculardan gizlenir.

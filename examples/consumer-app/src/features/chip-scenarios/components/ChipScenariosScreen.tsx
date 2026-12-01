@@ -122,7 +122,7 @@ export default function ChipScenariosScreen() {
 
         <Case
           title="5. Remove"
-          expected="x removes the chip from the list and keeps the selection; Dogs has no x."
+          expected="x removes the chip from the list and keeps the selection; Dogs has no x. Removing the selected chip leaves the selection to the consumer (here: nothing is selected)."
         />
         <ChipGroup
           testID="chip-case-5"

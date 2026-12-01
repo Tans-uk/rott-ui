@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 8
 title: Chip
 description: Selectable pill and a single or multi select chip row
 ---
@@ -79,7 +79,7 @@ An unselected chip looks the same in every appearance: white background, 1px `ne
 |---|---|---|
 | Height | 32 | 40 |
 
-The corner radius is half the height (pill). The touch target is at least 44pt: the chip body and the remove button extend their `hitSlop` to reach it.
+The corner radius is half the height (pill). The touch target is at least 44pt: the chip body extends its `hitSlop` vertically and the remove button extends its `hitSlop` vertically and towards the right edge of the chip, so neither reaches over the label. A pressed chip body or × dims to opacity 0.7.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />
@@ -87,7 +87,7 @@ The corner radius is half the height (pill). The touch target is at least 44pt: 
 
 ## Count
 
-`count` shows after the label. `0` is shown, `undefined` hides it, and a count above `maxCount` (default `99`) shows as `${maxCount}+`. A count that is not finite (`NaN`, `Infinity`) is hidden. Negative or fractional counts are clamped to a whole number of at least `0`. A `maxCount` that is not finite or is below `1` falls back to `99`.
+`count` shows after the label. `0` is shown, `undefined` hides it, and a count above `maxCount` (default `99`) shows as `${maxCount}+`. A count that is not finite (`NaN`, `Infinity`) is hidden. Negative or fractional counts are clamped to a whole number of at least `0`. A `maxCount` that is not finite or is below `1` falls back to `99`, and a fractional `maxCount` is floored (`50.9` behaves as `50`).
 
 ```tsx
 <ChipGroup
@@ -132,7 +132,7 @@ Passing `onRemove` to the group shows a × button on every chip. Pressing it cal
 
 ## Scrolling and Wrapping
 
-By default the chips sit in one horizontal row that scrolls. The group scrolls to the selected chip on first layout and when `value` changes from outside (for example a button that sets it from code), not after the user's own tap. With several selected values in `multiple` mode it scrolls to the first selected chip in `items` order. `contentPaddingHorizontal` is the padding at both ends of the row and is subtracted from the scroll target, so the chip lines up with the edge of your content.
+By default the chips sit in one horizontal row that scrolls. The group scrolls to the selected chip on first layout and when `value` changes from outside (for example a button that sets it from code), not after the user's own tap. A parent that applies the tapped value asynchronously (after a request, say) is still treated as the group's own change, so no scroll happens, until the next `value` change. With several selected values in `multiple` mode it scrolls to the first selected chip in `items` order. `contentPaddingHorizontal` is the padding at both ends of the row and is subtracted from the scroll target, so the chip lines up with the edge of your content.
 
 Set `scrollable={false}` to wrap the chips onto several lines instead. No scrolling happens in this mode.
 
@@ -209,7 +209,7 @@ Set `scrollable={false}` to wrap the chips onto several lines instead. No scroll
 ## Accessibility
 
 - The chip body and the × are sibling pressables inside one bordered row, so VoiceOver can reach both. The chip body is a `button` when used alone, a `radio` inside a single-select group and a `checkbox` inside a `multiple` group, with the selected state set.
-- A single-select group has the `radiogroup` role. Set `accessibilityLabel` on the group to name it.
+- A single-select group has the `radiogroup` role. Set `accessibilityLabel` on the group to name it. The group is a non-focusable container, so VoiceOver on iOS may not read that label; give each chip a descriptive label (for example `Pet: Cats`) if the group context matters.
 - With a count the accessible name is `label, N` (for example `Cats, 9`), using the same capped text as the visible count.
 - The × is a `button` named `Remove {label}`. The text comes from the `CHIP.REMOVE` i18n key: `en-US` is `Remove {label}` and `tr-TR` is `{label} kaldır`. If your app's messages do not contain the key, the English text is used without a warning. Add the key to your messages (or pass `removeAccessibilityLabel`) to localise it.
 - Icons, the check mark and the × glyph are hidden from screen readers.
