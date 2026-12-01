@@ -2,7 +2,7 @@ import React from 'react'
 
 import {RottProvider} from '../../providers'
 import {defaultThemeConfig} from '../../providers/defaultThemeConfig'
-import {isColorLiteral, resolveTone} from '../resolveTone'
+import {isColorLiteral, resolveTone, resolveToneAccent} from '../resolveTone'
 
 import {renderAsync} from '@testing-library/react-native'
 
@@ -214,6 +214,25 @@ describe('resolveTone', () => {
     )
     expect(warn).not.toHaveBeenCalled()
   })
+})
+
+describe('resolveToneAccent', () => {
+  beforeEach(() => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('uses the colour named like the tone', () =>
+    expect(resolveToneAccent('primary')).toBe('rgba(0, 169, 206, 1)'))
+
+  it('falls back to solidBackground when no colour has the tone name', () =>
+    expect(resolveToneAccent('neutral')).toBe(resolveTone('neutral', 'solid').background))
+
+  it('resolves an unknown tone as neutral', () =>
+    expect(resolveToneAccent('nope' as any)).toBe(resolveTone('neutral', 'solid').background))
 })
 
 describe('isColorLiteral', () => {
