@@ -5,7 +5,7 @@ import {Text} from 'react-native'
 import {render} from '../../../__tests__/utils/testUtils'
 import {TabWidget} from '../components'
 import {UnderlineBar} from '../components/UnderlineBar'
-import {loadTabView} from '../utils/loadTabView'
+import {loadTabView, resetTabViewWarningForTests} from '../utils/loadTabView'
 
 import {fireEvent} from '@testing-library/react-native'
 
@@ -44,6 +44,7 @@ describe('TabWidget modes', () => {
   beforeEach(() => {
     mounts = 0
     jest.restoreAllMocks()
+    resetTabViewWarningForTests()
   })
 
   describe('pager mode', () => {
@@ -65,8 +66,6 @@ describe('TabWidget modes', () => {
     beforeEach(() => mockedLoad.mockReturnValue(null))
 
     it('warns once across widgets and renders the underline bar', async () => {
-      // The real warner keeps a module-level "already warned" flag, so this must stay the first
-      // test that renders in plain mode with `tabs`.
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
 
       const {getByTestId} = await render(
@@ -76,8 +75,9 @@ describe('TabWidget modes', () => {
         </>
       )
 
-      expect(warn).toHaveBeenCalledTimes(1)
-      expect(warn).toHaveBeenCalledWith(warning)
+      // Unrelated one-off RN warnings (e.g. SafeAreaView) may also reach console.warn.
+      const ours = warn.mock.calls.filter(([message]) => message === warning)
+      expect(ours).toHaveLength(1)
       expect(getByTestId('one-underline')).toBeOnTheScreen()
     })
 
