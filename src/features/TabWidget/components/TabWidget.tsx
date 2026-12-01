@@ -3,9 +3,10 @@ import React, {useCallback, useState, type FC} from 'react'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
 import {type TabWidgetProps} from '../models'
+import {loadTabView} from '../utils'
 import {TabWidgetItem} from './TabWidgetItem'
 
-import {TabView, type SceneRendererProps} from 'react-native-tab-view'
+import type {SceneRendererProps} from 'react-native-tab-view'
 
 export const TabWidget: FC<TabWidgetProps> = ({
   titles,
@@ -19,6 +20,8 @@ export const TabWidget: FC<TabWidgetProps> = ({
   disabled = false,
   ...props
 }) => {
+  // Temporary non-null bridge: the null (package missing) path is handled in a later task.
+  const {TabView} = loadTabView()!
   const [index, setIndex] = useState(defaultIndex)
   const routes = Array.from(titles).map((title, routeIndex) => ({
     key: routeIndex.toString(),

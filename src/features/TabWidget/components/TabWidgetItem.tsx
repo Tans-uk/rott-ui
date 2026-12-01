@@ -6,8 +6,9 @@ import {display} from '../../../utils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
+import {loadTabView} from '../utils'
 
-import {TabBar, type NavigationState, type SceneRendererProps} from 'react-native-tab-view'
+import type {NavigationState, SceneRendererProps} from 'react-native-tab-view'
 
 interface TabWidgetItemProps {
   testID?: string
@@ -33,6 +34,9 @@ export const TabWidgetItem: FC<
   disabled,
   ...props
 }) => {
+  // Temporary non-null bridge: the null (package missing) path is handled in a later task.
+  const {TabBar} = loadTabView()!
+
   return (
     <TabBar
       {...props}
