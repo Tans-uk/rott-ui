@@ -74,6 +74,7 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
   const emittedRef = useRef<{value: Selection} | null>(null)
   // A scroll waiting for its target's position (the initial one starts unanimated).
   const pendingRef = useRef<{animated: boolean} | null>({animated: false})
+  const itemsChangedRef = useRef(false)
   const latestRef = useRef({items, value, contentPaddingHorizontal})
   latestRef.current = {items, value, contentPaddingHorizontal}
 
@@ -98,22 +99,15 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     })
   }, [])
 
-  // Positions of chips from the first changed index on are stale; they re-measure on layout.
+  // Keep recorded positions for indexes that still exist: a chip whose frame really moved
+  // fires onLayout and overwrites its entry; one whose frame did not move keeps a correct x.
   useEffect(() => {
-    const previous = previousItemsRef.current
-    if (previous === items) {
+    if (previousItemsRef.current === items) {
       return
     }
-    let firstChanged = 0
-    while (
-      firstChanged < items.length &&
-      firstChanged < previous.length &&
-      items[firstChanged]?.value === previous[firstChanged]?.value
-    ) {
-      firstChanged += 1
-    }
-    positionsRef.current = positionsRef.current.slice(0, firstChanged)
+    positionsRef.current = positionsRef.current.slice(0, items.length)
     previousItemsRef.current = items
+    itemsChangedRef.current = true
   }, [items])
 
   useEffect(() => {
@@ -130,8 +124,17 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     }
     if (scrollable) {
       scrollToSelected(true)
+      // Items changed in the same commit: the known x may be stale, so let the target's
+      // next layout correct the scroll.
+      if (itemsChangedRef.current) {
+        pendingRef.current = {animated: true}
+      }
     }
   }, [value, scrollable, scrollToSelected])
+
+  useEffect(() => {
+    itemsChangedRef.current = false
+  })
 
   const handleLayout = (index: number, event: LayoutChangeEvent) => {
     positionsRef.current[index] = event.nativeEvent.layout.x
@@ -141,10 +144,22 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     }
   }
 
+  // A parent that accepts the change re-renders in the same batch; one that rejects it never
+  // does, so the emitted marker expires once the batch is over.
+  const markEmitted = (next: Selection) => {
+    const marker = {value: next}
+    emittedRef.current = marker
+    setTimeout(() => {
+      if (emittedRef.current === marker) {
+        emittedRef.current = null
+      }
+    }, 0)
+  }
+
   const select = (item: ChipGroupItem<T>) => {
     if (multiple) {
       const next = toggleChipValue(value as T[], item.value, items)
-      emittedRef.current = {value: next}
+      markEmitted(next)
       ;(onChange as (value: T[]) => void)(next)
 
       return
@@ -152,7 +167,7 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
     if (item.value === value) {
       return
     }
-    emittedRef.current = {value: item.value}
+    markEmitted(item.value)
     ;(onChange as (value: T) => void)(item.value)
   }
 

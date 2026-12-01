@@ -246,13 +246,45 @@ describe('ChipGroup', () => {
 
     const remaining = items.filter((item) => item.value !== 'b')
     await view.rerenderAsync(<ChipGroup items={remaining} value='d' onChange={onChange} />)
-    // 'd' moved to index 2; its old x (300) must not be used
-    expect(scrollTo).not.toHaveBeenCalled()
+    // Index 2 now holds 'd'; its new frame (x 200) arrives by layout and wins over any stale x.
     await act(async () => {
       layout(view, 1, 100)
       layout(view, 2, 200)
     })
-    expect(scrollTo).toHaveBeenCalledTimes(1)
+    expect(scrollTo).toHaveBeenLastCalledWith({x: 200, animated: true})
+  })
+
+  it('keeps positions of chips whose frame did not change when items change', async () => {
+    const view = await render(<ChipGroup items={abc} value='a' onChange={jest.fn()} />)
+    await act(async () => {
+      layout(view, 0, 0)
+      layout(view, 1, 100)
+      layout(view, 2, 200)
+    })
+    scrollTo.mockClear()
+    const swapped = ['a', 'x', 'c'].map((value) => ({value, label: value}))
+    await view.rerenderAsync(<ChipGroup items={swapped} value='a' onChange={jest.fn()} />)
+    await view.rerenderAsync(<ChipGroup items={swapped} value='c' onChange={jest.fn()} />)
+    expect(scrollTo).toHaveBeenCalledWith({x: 200, animated: true})
+  })
+
+  it('a rejected tap does not make a later programmatic change look like our own', async () => {
+    const onChange = jest.fn()
+    const view = await render(<ChipGroup items={abc} value='a' onChange={onChange} />)
+    await act(async () => {
+      layout(view, 0, 0)
+      layout(view, 1, 100)
+      layout(view, 2, 200)
+    })
+    scrollTo.mockClear()
+    await fireEvent.press(view.getByTestId('chip-group-item-2-body'))
+    expect(onChange).toHaveBeenCalledWith('c')
+    // the parent keeps 'a'; the batch ends
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
+    scrollTo.mockClear()
+    await view.rerenderAsync(<ChipGroup items={abc} value='c' onChange={onChange} />)
     expect(scrollTo).toHaveBeenCalledWith({x: 200, animated: true})
   })
 })
