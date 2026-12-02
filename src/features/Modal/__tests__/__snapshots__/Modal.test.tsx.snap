@@ -147,6 +147,8 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
               style={
                 {
                   "backgroundColor": "rgba(34, 63, 70, 0.10)",
+                  "borderTopEndRadius": 24,
+                  "borderTopStartRadius": 24,
                   "flex": 1,
                   "flexDirection": "column",
                   "height": 812,

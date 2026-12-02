@@ -79,33 +79,47 @@ describe('Modal sheet options', () => {
       expect(radii.every((x) => x === 16)).toBe(true)
     })
 
-    it('applies sheetRadius to the transparent container branch', async () => {
-      const def = collectRadii((await renderModal({transparent: true})).toJSON())
-      const radii = collectRadii((await renderModal({transparent: true, sheetRadius: 16})).toJSON())
-      expect(radii).toHaveLength(def.length)
-      expect(radii.length).toBeGreaterThan(0)
-      expect(radii.every((x) => x === 16)).toBe(true)
-    })
-
     it('accepts sheetRadius 0', async () => {
       const radii = collectRadii((await renderModal({slideToClose: true, sheetRadius: 0})).toJSON())
       expect(radii.every((x) => x === 0)).toBe(true)
     })
 
-    it('keeps the base 24 container radius for fullScreen; the header has none', async () => {
+    const containerStyle = (r: any) =>
+      StyleSheet.flatten(r.getByTestId('pressable-test-id').props.style)
+
+    it('shows the 24 radius on the container style, also without a header', async () => {
+      for (const header of [{title: 'Title'}, undefined]) {
+        const style = containerStyle(await renderModal({header}))
+        expect(style.borderTopStartRadius).toBe(24)
+        expect(style.borderTopEndRadius).toBe(24)
+      }
+    })
+
+    it('shows sheetRadius and the config radius on the container style', async () => {
+      const prop = containerStyle(await renderModal({header: undefined, sheetRadius: 16}))
+      expect(prop.borderTopStartRadius).toBe(16)
+      expect(prop.borderTopEndRadius).toBe(16)
+      const cfg = containerStyle(
+        await renderModal({header: undefined}, {modal: {sheetRadius: 16}} as ThemeConfig)
+      )
+      expect(cfg.borderTopStartRadius).toBe(16)
+      expect(cfg.borderTopEndRadius).toBe(16)
+    })
+
+    it('fullScreen is square everywhere: container and header are 0', async () => {
       const r = await renderModal({fullScreen: true})
-      expect(r.getByTestId('pressable-test-id').props.borderTopStartRadius).toBe(24)
-      expect(r.getByTestId('pressable-test-id').props.borderTopEndRadius).toBe(24)
-      // the only rendered style radii are the header area's: 0
+      const style = containerStyle(r)
+      expect(style.borderTopStartRadius).toBe(0)
+      expect(style.borderTopEndRadius).toBe(0)
       const radii = collectRadii(r.toJSON())
       expect(radii.length).toBeGreaterThan(0)
       expect(radii.every((x) => x === 0)).toBe(true)
     })
 
-    it('fullScreen content container honours sheetRadius; header stays 0', async () => {
+    it('fullScreen ignores sheetRadius: container and header stay 0', async () => {
       const r = await renderModal({fullScreen: true, sheetRadius: 16})
-      expect(r.getByTestId('pressable-test-id').props.borderTopStartRadius).toBe(16)
-      expect(collectRadii(r.toJSON())).not.toContain(24)
+      expect(containerStyle(r).borderTopStartRadius).toBe(0)
+      expect(collectRadii(r.toJSON()).every((x) => x === 0)).toBe(true)
     })
 
     it('reads the rott.config default, and the prop beats it', async () => {
@@ -193,6 +207,29 @@ describe('Modal sheet options', () => {
         handleVariant: 'pill',
       })
       expect(hasPanHandlers(getByTestId(BAND_ID))).toBe(true)
+    })
+
+    describe('strip band background', () => {
+      const bg = (r: any) => StyleSheet.flatten(stripBand(r.getByTestId(BAND_ID)).props.style)
+
+      it('header-less strip band is transparent by default', async () => {
+        const r = await renderModal({header: undefined, showHandle: true})
+        expect(bg(r).backgroundColor).toBeUndefined()
+      })
+
+      it('header-less strip band takes an explicit panResponderBackgroundColor', async () => {
+        const r = await renderModal({
+          header: undefined,
+          showHandle: true,
+          panResponderBackgroundColor: '#123456',
+        })
+        expect(bg(r).backgroundColor).toBe('#123456')
+      })
+
+      it('strip band in a header keeps the grey-800 default', async () => {
+        const r = await renderModal({slideToClose: true})
+        expect(bg(r).backgroundColor).toBe(themeConfig.colors['grey-800'])
+      })
     })
 
     it('header-less slideToClose alone draws no handle (unchanged)', async () => {
