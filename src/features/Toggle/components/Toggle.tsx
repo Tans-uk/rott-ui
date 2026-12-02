@@ -15,16 +15,39 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated'
 
-interface ToggleProps {
+export type ToggleSize = 'sm' | 'md'
+
+export interface ToggleProps {
   testID?: string
   isOn?: boolean
   onToggleChange?: (checked: boolean) => void
   disabled?: boolean
+  /** Track size. `md` is the original 64x32 switch, `sm` is 52x32. Defaults to `md`. */
+  size?: ToggleSize
+  accessibilityLabel?: string
+  /**
+   * @internal Used by `ToggleRow`. When `false` the switch ignores presses and is not an
+   * accessibility element, because the owning row is the press target and the focus stop.
+   */
+  interactive?: boolean
 }
 
-export const Toggle: FC<ToggleProps> = ({testID, isOn, onToggleChange, disabled}) => {
+export const Toggle: FC<ToggleProps> = ({
+  testID,
+  isOn,
+  onToggleChange,
+  disabled,
+  size = 'md',
+  accessibilityLabel,
+  interactive = true,
+}) => {
   const animatedValue = useSharedValue(isOn === true ? 1 : 0)
-  const marginRange = useMemo(() => [display.px(4), display.px(36)], [])
+  const marginRange = useMemo(
+    () => (size === 'sm' ? [display.px(3), display.px(23)] : [display.px(4), display.px(36)]),
+    [size]
+  )
+  const styles = useMemo(() => ToggleStyles(size), [size])
+  const trackWidth = size === 'sm' ? 52 : 64
 
   const moveToggleStyle = useAnimatedStyle(
     () => ({
@@ -59,14 +82,32 @@ export const Toggle: FC<ToggleProps> = ({testID, isOn, onToggleChange, disabled}
   }, [isOn])
 
   return (
-    <Item testID={testID} row alignItemsCenter width={64} height={32} maxWidth={64} maxHeight={32}>
+    <Item
+      testID={testID}
+      row
+      alignItemsCenter
+      width={trackWidth}
+      height={32}
+      maxWidth={trackWidth}
+      maxHeight={32}>
       <Pressable
-        onPress={() => !disabled && handleToggle!(!isOn)}
-        testID='toggle-container-test-id'>
+        onPress={interactive ? () => !disabled && handleToggle(!isOn) : undefined}
+        testID='toggle-container-test-id'
+        {...(interactive
+          ? {
+              accessibilityRole: 'switch' as const,
+              accessibilityState: {checked: isOn === true, disabled: disabled === true},
+              accessibilityLabel,
+            }
+          : {accessible: false})}>
         <Animated.View
           testID='toggle-test-id'
-          style={[ToggleStyles().toggleContainer, moveToggleBackgroundColorStyle]}>
-          <Animated.View style={[ToggleStyles().toggleWheelStyle, moveToggleStyle]} />
+          style={[
+            styles.toggleContainer,
+            ...(disabled ? [styles.toggleDisabled] : []),
+            moveToggleBackgroundColorStyle,
+          ]}>
+          <Animated.View style={[styles.toggleWheelStyle, moveToggleStyle]} />
         </Animated.View>
       </Pressable>
     </Item>

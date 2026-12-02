@@ -2,6 +2,7 @@ import React from 'react'
 
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
+import {display} from '../../../utils'
 import {Toggle} from '../components'
 
 describe('Toggle -> Custom Component', () => {
@@ -32,6 +33,67 @@ describe('Toggle -> Custom Component', () => {
     fireEvent.press(toggleContainer)
 
     await waitFor(() => expect(onToggleMock).toHaveBeenCalled())
+  })
+
+  it('has the switch role and state', async () => {
+    const {getByTestId} = await render(<Toggle isOn disabled />)
+
+    const node = getByTestId(toggleContainerTestId)
+    expect(node.props.accessibilityRole).toBe('switch')
+    expect(node.props.accessibilityState).toEqual({checked: true, disabled: true})
+  })
+
+  it('passes accessibilityLabel', async () => {
+    const {getByTestId} = await render(<Toggle isOn accessibilityLabel='Wi-Fi' />)
+
+    expect(getByTestId(toggleContainerTestId).props.accessibilityLabel).toBe('Wi-Fi')
+  })
+
+  it('dims when disabled', async () => {
+    const disabled = await render(<Toggle isOn={false} disabled />)
+    expect(disabled.getByTestId(toggleTestId)).toHaveStyle({opacity: 0.4})
+
+    const enabled = await render(<Toggle isOn={false} />)
+    expect(enabled.getByTestId(toggleTestId)).not.toHaveStyle({opacity: 0.4})
+  })
+
+  it('sizes the track by the size prop', async () => {
+    const sm = await render(<Toggle isOn={false} size='sm' />)
+    expect(sm.getByTestId(toggleTestId)).toHaveStyle({
+      width: display.px(52),
+      height: display.px(32),
+    })
+
+    const md = await render(<Toggle isOn={false} />)
+    expect(md.getByTestId(toggleTestId)).toHaveStyle({
+      width: display.px(64),
+      height: display.px(32),
+    })
+  })
+
+  it('does nothing on press when disabled', async () => {
+    const onToggleMock = jest.fn()
+    const {getByTestId} = await render(
+      <Toggle disabled onToggleChange={onToggleMock} isOn={false} />
+    )
+
+    fireEvent.press(getByTestId(toggleContainerTestId))
+
+    expect(onToggleMock).not.toHaveBeenCalled()
+  })
+
+  it('does not respond and exposes no role when non-interactive', async () => {
+    const onToggleMock = jest.fn()
+    const {getByTestId} = await render(
+      <Toggle interactive={false} onToggleChange={onToggleMock} isOn={false} />
+    )
+
+    const node = getByTestId(toggleContainerTestId)
+    fireEvent.press(node)
+
+    expect(onToggleMock).not.toHaveBeenCalled()
+    expect(node.props.accessible).toBe(false)
+    expect(node.props.accessibilityRole).toBeUndefined()
   })
 
   describe('changes the style when the isOn prop changes', () => {
