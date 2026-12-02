@@ -13,7 +13,7 @@ import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
 import {ModalProps} from '../models'
 import {ModalStyles} from '../style'
-import {resolveSheetOptions} from '../utils'
+import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {ModalContentContainer} from './ModalContainer'
 
 import {KeyboardStickyView} from 'react-native-keyboard-controller'
@@ -86,6 +86,14 @@ export const ModalComponent: FC<ModalProps> = ({
     {sheetRadius, handleVariant, showHandle, slideToClose, fullScreen},
     themeConfig.modal
   )
+  // The content container never received `fullScreen`, so it kept its rounded corners there
+  // (24 by default): keep that, but follow sheetRadius. Header and strip stay square.
+  const containerRadius = fullScreen
+    ? resolveSheetOptions(
+        {sheetRadius, handleVariant, showHandle, slideToClose, fullScreen: false},
+        themeConfig.modal
+      ).radius
+    : radius
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
   const interactionRef = useRef<number>(undefined)
@@ -241,7 +249,7 @@ export const ModalComponent: FC<ModalProps> = ({
           <Animated.View style={[ModalStyles().animatedViewStyles, animatedStyles]}>
             <ModalContentContainer
               height={modalHeightByPercentage}
-              radius={radius}
+              radius={containerRadius}
               backgroundColor={transparent ? 'transparent' : backgroundColor}
               justifyContentCenter={justifyContentCenter}
               alignItemsCenter={alignItemsCenter}

@@ -95,14 +95,14 @@ Modal.showModal({
 | `height` | `number` | `100` | Yükseklik yüzdesi (0-100) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
-| `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal'larda `0` kalır. |
+| `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal'larda header'ın radius'u yoktur, content container ise eskisi gibi yuvarlak köşelerini korur. |
 | `showHandle` | `boolean` | `slideToClose` | Handle'ı gösterir; `slideToClose`'dan bağımsızdır. |
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `backgroundColor` | `string \| Variant` | `'white'` | Arka plan |
 
 ## Sheet radius'u ve handle {#sheet-radius-and-handle}
 
-`sheetRadius`, `showHandle` ve `handleVariant` bir bottom sheet'i şekillendirir. Her biri şu sırayla çözülür: modal'a verilen prop, sonra [`rott.config`](/docs/theming/rott-config#modal) içindeki `modal` bölümü, sonra library varsayılanı (`24` ve `'strip'`).
+`sheetRadius`, `showHandle` ve `handleVariant` bir bottom sheet'i şekillendirir. `sheetRadius` ve `handleVariant` şu sırayla çözülür: modal'a verilen prop, sonra [`rott.config`](/docs/theming/rott-config#modal) içindeki `modal` bölümü ya da `RottProvider`'ın `config.modal` değeri (alan bazında `rott.config` kazanır), sonra library varsayılanı (`24` ve `'strip'`). `showHandle` ise prop, sonra `slideToClose` ile çözülür.
 
 ```tsx
 Modal.showModal({
@@ -118,7 +118,7 @@ Modal.showModal({
 ### Handle görünümleri {#handle-looks}
 
 - `'strip'` orijinal görünümdür: tam genişlikte koyu bir şerit (`panResponderBackgroundColor`, varsayılan `grey-800`) ve içinde `line` ikonu.
-- `'pill'`, 24pt yüksekliğinde şeffaf bir band'ın ortasında duran ince 40×4 bir pill'dir; sheet ya da header rengi arkadan görünür. `slideToClose` ile band drag alanıdır ve dokunma hedefi en az 44pt'dir.
+- `'pill'`, 24pt yüksekliğinde şeffaf bir band'ın ortasında duran ince 40×4 bir pill'dir; sheet ya da header rengi arkadan görünür. `slideToClose` ile band drag alanıdır ve band 24pt yüksekliğindedir ve `hitSlop` üst üste binen bir şey olmayan yerlerde onu genişletir.
 
 Handle'lar dekoratiftir. Pill ve görünmez band screen reader'lardan gizlidir; strip eskisi gibidir, değişmedi.
 
@@ -135,7 +135,7 @@ Handle'lar dekoratiftir. Pill ve görünmez band screen reader'lardan gizlidir; 
 
 - `header` varsa handle header'ın içinde durur ve `showHandle` varsayılanı `slideToClose`'dur.
 - `header` yoksa yukarıdaki tablo geçerli değildir. Handle ve `slideToClose` ile drag alanı yalnız `showHandle={true}` açıkça verildiğinde vardır. `slideToClose` açık, `showHandle` verilmemiş ya da `false` olan header'sız bir sheet'te ne handle ne de drag alanı olur.
-- `fullScreen` modal'larda radius `0`'dır ve handle hiç çizilmez.
+- `fullScreen` modal'larda handle hiç çizilmez ve header'ın radius'u yoktur; content container eskisi gibi yuvarlak köşelerini korur.
 
 ### Uygulama genelinde varsayılanlar {#app-wide-defaults}
 

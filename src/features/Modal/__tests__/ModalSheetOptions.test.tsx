@@ -92,10 +92,20 @@ describe('Modal sheet options', () => {
       expect(radii.every((x) => x === 0)).toBe(true)
     })
 
-    it('forces 0 for fullScreen', async () => {
-      const radii = collectRadii((await renderModal({fullScreen: true, sheetRadius: 16})).toJSON())
+    it('keeps the base 24 container radius for fullScreen; the header has none', async () => {
+      const r = await renderModal({fullScreen: true})
+      expect(r.getByTestId('pressable-test-id').props.borderTopStartRadius).toBe(24)
+      expect(r.getByTestId('pressable-test-id').props.borderTopEndRadius).toBe(24)
+      // the only rendered style radii are the header area's: 0
+      const radii = collectRadii(r.toJSON())
       expect(radii.length).toBeGreaterThan(0)
       expect(radii.every((x) => x === 0)).toBe(true)
+    })
+
+    it('fullScreen content container honours sheetRadius; header stays 0', async () => {
+      const r = await renderModal({fullScreen: true, sheetRadius: 16})
+      expect(r.getByTestId('pressable-test-id').props.borderTopStartRadius).toBe(16)
+      expect(collectRadii(r.toJSON())).not.toContain(24)
     })
 
     it('reads the rott.config default, and the prop beats it', async () => {
@@ -129,12 +139,13 @@ describe('Modal sheet options', () => {
       expect(style.backgroundColor).toBe(themeConfig.colors['neutral-alpha-200'])
     })
 
-    it('pill with slideToClose: pan handlers and a hitSlop of at least 44pt', async () => {
+    it('pill with slideToClose: pan handlers and a hitSlop that extends the band', async () => {
       const {getByTestId} = await renderModal({handleVariant: 'pill', slideToClose: true})
       const band = getByTestId(BAND_ID)
       expect(hasPanHandlers(band)).toBe(true)
       const slop = band.props.hitSlop
-      expect(slop.top + slop.bottom + 24).toBeGreaterThanOrEqual(44)
+      expect(slop.top).toBeGreaterThan(0)
+      expect(slop.bottom).toBeGreaterThan(0)
     })
 
     it.each(['strip', 'pill'] as const)(

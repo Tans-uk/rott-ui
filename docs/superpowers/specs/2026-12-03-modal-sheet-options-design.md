@@ -44,7 +44,7 @@ The goal is to let apps set the radius and show the handle they want, once for t
 
 | Prop | Type | Default | Notes |
 |------|------|---------|-------|
-| `sheetRadius` | `number` | `rott.config` `modal.sheetRadius`, else `24` | Top-left/right radius. `fullScreen` stays `0`. |
+| `sheetRadius` | `number` | `rott.config` `modal.sheetRadius`, else `24` | Top-left/right radius. In `fullScreen` the header has no radius and the content container keeps its rounded corners as before (24, or this value). |
 | `showHandle` | `boolean` | `slideToClose` | Shows the handle. |
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` `modal.handleVariant`, else `'strip'` | The handle's look. |
 
@@ -67,8 +67,7 @@ The goal is to let apps set the radius and show the handle they want, once for t
   - A band 24pt tall with a transparent background, so the sheet or header colour shows.
   - Centred inside it: a 40×4 pill, radius 2, colour `neutral-alpha-200`, 8pt from the top (my call).
   - The band uses the same testID as the strip.
-  - With `slideToClose`, the drag handlers go on the band, with `hitSlop` so the touch target is at least 44pt (my
-    call).
+  - With `slideToClose`, the drag handlers go on the band, with a `hitSlop` that extends the 24pt band where nothing overlaps (no 44pt guarantee: the Header sibling wins hit-testing; my call).
 - **Visibility matrix:**
 
 | `slideToClose` | `showHandle` | Result |
@@ -91,7 +90,7 @@ Unit tests with Jest and Testing Library, next to the existing Modal tests.
 - **No change:** the existing Modal snapshots pass unchanged.
 - **Radius:**
   - `sheetRadius={16}` reaches the content container, the header area and the strip.
-  - `fullScreen` stays 0.
+  - `fullScreen`: the content container keeps today's behaviour (rounded, 24 or `sheetRadius`); the header area and strip stay 0 / undrawn.
   - The config default applies, and the prop beats the config.
 - **Visibility matrix:** all four rows.
   - The pill row with `slideToClose` off has no pan handlers.

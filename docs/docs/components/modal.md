@@ -95,14 +95,14 @@ Modal.showModal({
 | `height` | `number` | `100` | Height % (0-100) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
-| `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. `fullScreen` modals stay `0`. |
+| `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. In `fullScreen` modals the header has no radius and the content container keeps its rounded corners as before. |
 | `showHandle` | `boolean` | `slideToClose` | Shows the handle, independent of `slideToClose`. |
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `backgroundColor` | `string \| Variant` | `'white'` | Background |
 
 ## Sheet radius and handle
 
-`sheetRadius`, `showHandle` and `handleVariant` shape a bottom sheet. Each one resolves in this order: the prop on the modal, then the `modal` section of [`rott.config`](/docs/theming/rott-config#modal), then the library default (`24` and `'strip'`).
+`sheetRadius`, `showHandle` and `handleVariant` shape a bottom sheet. `sheetRadius` and `handleVariant` resolve in this order: the prop on the modal, then the `modal` section of [`rott.config`](/docs/theming/rott-config#modal) or the `config.modal` of `RottProvider` (`rott.config` wins per field), then the library default (`24` and `'strip'`). `showHandle` resolves as the prop, then `slideToClose`.
 
 ```tsx
 Modal.showModal({
@@ -118,7 +118,7 @@ Modal.showModal({
 ### Handle looks
 
 - `'strip'` is the original look: a full-width dark strip (`panResponderBackgroundColor`, default `grey-800`) with a `line` icon.
-- `'pill'` is a thin 40×4 pill centred in a 24pt transparent band, so the sheet or header colour shows through. With `slideToClose` the band is the drag area and its touch target is at least 44pt.
+- `'pill'` is a thin 40×4 pill centred in a 24pt transparent band, so the sheet or header colour shows through. With `slideToClose` the band is the drag area and the band is 24pt tall and a `hitSlop` extends it where nothing overlaps.
 
 Handles are decorative. The pill and the invisible band are hidden from screen readers; the strip is unchanged from before.
 
@@ -135,7 +135,7 @@ For a sheet with a `header`:
 
 - With a `header`, the handle sits inside the header and `showHandle` defaults to `slideToClose`.
 - Without a `header`, the table above does not apply. The handle, and with `slideToClose` its drag area, exist only when `showHandle={true}` is passed explicitly. A header-less sheet with `slideToClose` and `showHandle` unset or `false` has no handle and no drag area.
-- `fullScreen` modals have radius `0` and never draw a handle.
+- `fullScreen` modals never draw a handle and their header has no radius; the content container keeps its rounded corners as before.
 
 ### App-wide defaults
 
