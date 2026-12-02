@@ -5,6 +5,7 @@ import {Platform, StyleSheet} from 'react-native'
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
 import {Icon} from '../../Icon'
+import type {IconProps} from '../../Icon/models'
 import {Item} from '../../Item'
 import {ItemStyles} from '../../Item/styles'
 import {Label} from '../../Label'
@@ -43,6 +44,10 @@ const styles = StyleSheet.create({
     marginRight: -12,
   },
 })
+
+// Explicit IconProps win: the foreground colour only fills in when the icon sets neither colour nor variant.
+const withForeground = (icon: IconProps, foreground: string): IconProps =>
+  icon.color === undefined && icon.variant === undefined ? {...icon, color: foreground} : icon
 
 let warnedRightIcon = false
 
@@ -87,26 +92,36 @@ export const AlertContent: FC<AlertProps> = ({
   const children = (
     <>
       {leftIcon && (
-        <Icon testID='alert-left-icon' width={24} height={24} color={foreground} {...leftIcon} />
+        <Icon
+          testID='alert-left-icon'
+          width={24}
+          height={24}
+          {...withForeground(leftIcon, foreground)}
+        />
       )}
 
       <Item testID='alert-text-column' style={styles.textColumn}>
-        {title !== undefined && (
-          <Label color={foreground} fontWeight='bold' flex={0}>
-            {title}
+        {/* Only title and message are grouped, so a screen reader reads them as one element
+            while the action stays a separate button. */}
+        <Item accessible>
+          {title !== undefined && (
+            <Label color={foreground} fontWeight='bold' flex={0}>
+              {title}
+            </Label>
+          )}
+          <Label
+            flex={0}
+            {...(messageProps?.variant === undefined ? {color: foreground} : null)}
+            {...messageProps}>
+            {message}
           </Label>
-        )}
-        <Label
-          flex={0}
-          {...(messageProps?.variant === undefined ? {color: foreground} : null)}
-          {...messageProps}>
-          {message}
-        </Label>
+        </Item>
         {action && (
           <Pressable
             testID={action.testID ?? 'alert-action'}
             accessibilityRole='button'
             onPress={action.onPress}
+            flex={0}
             style={styles.action}>
             <Label color={foreground} fontWeight='bold' flex={0}>
               {action.text}
@@ -121,13 +136,19 @@ export const AlertContent: FC<AlertProps> = ({
           accessibilityRole='button'
           accessibilityLabel={closeAccessibilityLabel ?? formatMessage('COMMON.CLOSE')}
           onPress={onClose}
+          flex={0}
           style={styles.close}>
           <Icon name='remove-big' width={20} height={20} color={foreground} />
         </Pressable>
       )}
 
       {rightIcon && !onClose && (
-        <Icon testID='alert-right-icon' width={24} height={24} color={foreground} {...rightIcon} />
+        <Icon
+          testID='alert-right-icon'
+          width={24}
+          height={24}
+          {...withForeground(rightIcon, foreground)}
+        />
       )}
     </>
   )

@@ -8,6 +8,11 @@ import {resolveTone} from '../../../utils/resolveTone'
 import {Alert} from '../components'
 
 const flat = (node: any) => StyleSheet.flatten(node.props.style)
+const iconFill = (node: any) => {
+  const svg = node.findAll((n: any) => n.props?.fill !== undefined)[0]
+
+  return svg?.props.fill
+}
 const base = {text: 'Message', size: 'full' as const, variant: 'warning' as const}
 
 describe('Alert new layout', () => {
@@ -134,5 +139,60 @@ describe('Alert new layout', () => {
 
     expect(flat(getByTestId('alert-text-column')).flex).toBe(1)
     expect(flat(getByTestId('alert-close')).width).toBe(44)
+  })
+
+  it('keeps the action and the X from stretching (flex 0)', async () => {
+    const {getByTestId} = await render(
+      <Alert {...base} title='T' action={{text: 'Go', onPress: jest.fn()}} onClose={jest.fn()} />
+    )
+
+    expect(flat(getByTestId('alert-close')).flex).toBe(0)
+    expect(flat(getByTestId('alert-action')).flex).toBe(0)
+    expect(flat(getByTestId('alert-close')).width).toBe(44)
+    expect(flat(getByTestId('alert-action')).minHeight).toBeGreaterThanOrEqual(44)
+  })
+
+  it('lets a variant on leftIcon win over the foreground colour', async () => {
+    const {getByTestId} = await render(
+      <Alert {...base} title='T' leftIcon={{name: 'warning-error', variant: 'danger'}} />
+    )
+
+    expect(iconFill(getByTestId('alert-left-icon'))).toBe(colorFromVariant('danger'))
+  })
+
+  it('lets a variant on rightIcon win over the foreground colour', async () => {
+    const {getByTestId} = await render(
+      <Alert {...base} title='T' rightIcon={{name: 'warning-error', variant: 'danger'}} />
+    )
+
+    expect(iconFill(getByTestId('alert-right-icon'))).toBe(colorFromVariant('danger'))
+  })
+
+  it('gives a plain icon the foreground colour', async () => {
+    const {getByTestId} = await render(
+      <Alert {...base} title='T' leftIcon={{name: 'warning-error'}} />
+    )
+
+    expect(iconFill(getByTestId('alert-left-icon'))).toBe(colorFromVariant('white'))
+  })
+
+  it('reads title and message as one element that excludes the action', async () => {
+    const {getByText, getByTestId} = await render(
+      <Alert {...base} title='Title' action={{text: 'Go', onPress: jest.fn()}} />
+    )
+    const accessibleAncestor = (node: any) => {
+      let current = node.parent
+      while (current && !current.props?.accessible) current = current.parent
+
+      return current
+    }
+    const titleGroup = accessibleAncestor(getByText('Title'))
+
+    expect(titleGroup).toBeTruthy()
+    expect(accessibleAncestor(getByText('Message'))).toBe(titleGroup)
+    expect(titleGroup.findAll((n: any) => n.props?.testID === 'alert-action')).toHaveLength(0)
+    expect(accessibleAncestor(getByTestId('alert-action')).props.testID).not.toBe(
+      titleGroup.props.testID
+    )
   })
 })
