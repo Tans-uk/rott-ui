@@ -2,7 +2,6 @@ import React, {type FC} from 'react'
 
 import {Platform, StyleSheet} from 'react-native'
 
-import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
 import {Icon} from '../../Icon'
@@ -14,7 +13,7 @@ import {useAnnounce, useAutoDismiss} from '../hooks'
 import type {AlertModel} from '../models'
 import {getAlertColors} from '../utils'
 
-import Animated, {FadeInDown, FadeOut} from 'react-native-reanimated'
+import Animated, {FadeInDown, FadeOut, ReduceMotion} from 'react-native-reanimated'
 
 export interface AlertProps extends AlertModel, Omit<CommonUiProps, 'size' | 'variant'> {
   testID?: string
@@ -68,7 +67,6 @@ export const AlertContent: FC<AlertProps> = ({
   const {background, foreground} = getAlertColors({appearance, tone, variant})
 
   useAutoDismiss(autoDismissMs, onClose)
-  const reduceMotion = useReduceMotion()
 
   if (rightIcon && onClose && __DEV__ && !warnedRightIcon) {
     warnedRightIcon = true
@@ -139,8 +137,9 @@ export const AlertContent: FC<AlertProps> = ({
     return (
       <Animated.View
         {...rootProps}
-        entering={reduceMotion ? undefined : FadeInDown.duration(200)}
-        exiting={reduceMotion ? undefined : FadeOut.duration(200)}
+        // ReduceMotion.System is read synchronously by Reanimated, so even the first mount honours it.
+        entering={FadeInDown.duration(200).reduceMotion(ReduceMotion.System)}
+        exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.System)}
         style={[
           ItemStyles({
             row: true,

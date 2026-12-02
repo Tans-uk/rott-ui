@@ -5,6 +5,8 @@ import {AccessibilityInfo, Platform} from 'react-native'
 import {act, render} from '../../../__tests__/utils/testUtils'
 import {Alert} from '../components'
 
+import {ReduceMotion} from 'react-native-reanimated'
+
 const base = {
   text: 'The record could not be sent.',
   size: 'full' as const,
@@ -47,13 +49,15 @@ describe('Alert animation', () => {
     expect(view.getByTestId('alert-test-id').props.exiting).toBeUndefined()
   })
 
-  it('does not animate when reduce motion is on', async () => {
+  it('hands reduce motion to Reanimated on the first render', async () => {
     jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
     const view = await render(<Alert {...base} onClose={jest.fn()} />)
 
-    await flush()
-    expect(view.getByTestId('alert-test-id').props.entering).toBeUndefined()
-    expect(view.getByTestId('alert-test-id').props.exiting).toBeUndefined()
+    // No flush: the JS-side setting has not been read yet, so Reanimated itself must apply it.
+    const root = view.getByTestId('alert-test-id')
+
+    expect(root.props.entering.reduceMotion).toBe(ReduceMotion.System)
+    expect(root.props.exiting.reduceMotion).toBe(ReduceMotion.System)
   })
 })
 
