@@ -1,0 +1,202 @@
+import React, {isValidElement, type FC, type ReactNode} from 'react'
+
+import {Badge} from '../../Badge'
+import {Icon} from '../../Icon'
+import {IconSlot} from '../../Input/components/InputField'
+import {inputIconGapNormalizer} from '../../Input/utils/inputIconGapNormalizer'
+import {Item} from '../../Item'
+import {Label} from '../../Label'
+import type {LabelProps} from '../../Label/models'
+import {Pressable} from '../../Pressable'
+import {Separator} from '../../Separator'
+import type {ToggleRowProps} from '../models'
+import {Toggle} from './Toggle'
+
+let warnedElementTitle = false
+
+const isLabelProps = (value: unknown): value is LabelProps =>
+  typeof value === 'object' && value !== null && !isValidElement(value)
+
+/** The plain text of a string or `LabelProps` value; `undefined` for an element or nothing. */
+const textOf = (value: unknown): string | undefined => {
+  if (typeof value === 'string') return value
+  if (isLabelProps(value)) {
+    if (typeof value.text === 'string') return value.text
+    if (typeof value.children === 'string') return value.children
+  }
+
+  return undefined
+}
+
+const renderText = (
+  value: ReactNode | LabelProps,
+  defaults: LabelProps,
+  testID?: string
+): ReactNode => {
+  if (value === undefined || value === null || value === false) return null
+  if (typeof value === 'string') {
+    return (
+      <Label testID={testID} flex={0} {...defaults}>
+        {value}
+      </Label>
+    )
+  }
+  if (isLabelProps(value)) {
+    return <Label testID={testID} flex={0} {...defaults} {...value} />
+  }
+
+  return <>{value}</>
+}
+
+export const ToggleRow: FC<ToggleRowProps> = ({
+  title,
+  description,
+  checked = false,
+  onToggle,
+  disabled = false,
+  locked = false,
+  lockedLabel,
+  pressableRow = true,
+  toggleSize = 'sm',
+  bottomSeparator = false,
+  leftIcon,
+  rightIcon,
+  size,
+  accessibilityLabel,
+  testID,
+  toggleTestID,
+  ...props
+}) => {
+  const root = testID ?? 'toggle-row'
+  const isDisabled = disabled || locked
+  const gap = inputIconGapNormalizer(size)
+
+  const titleText = textOf(title)
+  const descriptionText = textOf(description)
+
+  if (__DEV__ && !warnedElementTitle && accessibilityLabel === undefined && isValidElement(title)) {
+    warnedElementTitle = true
+    console.warn(
+      '[rott-ui] ToggleRow: a React element title needs accessibilityLabel, or screen readers cannot name the row.'
+    )
+  }
+
+  const label =
+    accessibilityLabel ??
+    (titleText !== undefined
+      ? locked && lockedLabel
+        ? `${titleText}, ${lockedLabel}`
+        : titleText
+      : undefined)
+
+  const handleToggle = () => {
+    if (!isDisabled) onToggle?.(!checked)
+  }
+
+  const content = (
+    <>
+      {leftIcon && (
+        <IconSlot
+          testID='input-field-left-icon'
+          icon={leftIcon}
+          side='left'
+          gap={gap}
+          size={size}
+          stopPropagation
+        />
+      )}
+
+      <Item flex={1}>
+        <Item row alignItemsCenter flexWrap='wrap' flex={0}>
+          {renderText(title, {fontSize: 'md', variant: 'grey-900'})}
+          {locked && !!lockedLabel && (
+            <Badge
+              testID={`${root}-badge`}
+              label={lockedLabel}
+              tone='neutral'
+              appearance='soft'
+              size='sm'
+              marginLeft={8}
+            />
+          )}
+        </Item>
+        {renderText(description, {fontSize: 'sm', variant: 'grey-800'}, `${root}-description`)}
+      </Item>
+
+      {rightIcon && (
+        <IconSlot
+          testID='input-field-right-icon'
+          icon={rightIcon}
+          side='right'
+          gap={gap}
+          size={size}
+          stopPropagation
+        />
+      )}
+
+      {locked && (
+        <Icon
+          testID={`${root}-lock`}
+          name='lock'
+          width={16}
+          height={16}
+          variant='grey-200'
+          marginLeft={8}
+        />
+      )}
+
+      <Item flex={0} marginLeft={12}>
+        <Toggle
+          testID={toggleTestID ?? `${root}-toggle`}
+          size={toggleSize}
+          isOn={checked}
+          disabled={isDisabled}
+          onToggleChange={handleToggle}
+          interactive={!pressableRow}
+          accessibilityLabel={label}
+        />
+      </Item>
+    </>
+  )
+
+  const rowProps = {
+    row: true,
+    alignItemsCenter: true,
+    flex: 0,
+    width: '100%',
+    minHeight: 52,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  }
+
+  return (
+    <Item flex={0} width='100%' {...props}>
+      {pressableRow ? (
+        <Pressable
+          testID={root}
+          {...rowProps}
+          disabled={isDisabled}
+          onPress={handleToggle}
+          accessibilityRole='switch'
+          accessibilityState={{checked, disabled: isDisabled}}
+          accessibilityLabel={label}
+          accessibilityHint={descriptionText}>
+          {content}
+        </Pressable>
+      ) : (
+        <Item testID={root} {...rowProps}>
+          {content}
+        </Item>
+      )}
+
+      {bottomSeparator && (
+        <Separator
+          testID={`${root}-separator`}
+          size='full'
+          orientation='horizontal'
+          variant='neutral-alpha-200'
+        />
+      )}
+    </Item>
+  )
+}
