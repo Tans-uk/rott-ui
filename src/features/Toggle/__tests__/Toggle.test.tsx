@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {Pressable} from 'react-native'
+
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -94,6 +96,19 @@ describe('Toggle -> Custom Component', () => {
     expect(onToggleMock).not.toHaveBeenCalled()
     expect(node.props.accessible).toBe(false)
     expect(node.props.accessibilityRole).toBeUndefined()
+  })
+
+  it('lets touches pass through to the owner when non-interactive', async () => {
+    const {getByTestId} = await render(
+      <Pressable testID='owner'>
+        <Toggle interactive={false} isOn={false} />
+      </Pressable>
+    )
+
+    const node = getByTestId(toggleContainerTestId)
+    expect(node.props.pointerEvents).toBe('none')
+    expect(node.props.onResponderGrant).toBeUndefined()
+    expect(node.props.onStartShouldSetResponder).toBeUndefined()
   })
 
   describe('changes the style when the isOn prop changes', () => {

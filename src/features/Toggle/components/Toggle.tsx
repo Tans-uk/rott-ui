@@ -1,5 +1,7 @@
 import React, {useEffect, useMemo, type FC} from 'react'
 
+import {View} from 'react-native'
+
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
@@ -81,6 +83,18 @@ export const Toggle: FC<ToggleProps> = ({
     animateToggle(isOn)
   }, [isOn])
 
+  const track = (
+    <Animated.View
+      testID='toggle-test-id'
+      style={[
+        styles.toggleContainer,
+        ...(disabled ? [styles.toggleDisabled] : []),
+        moveToggleBackgroundColorStyle,
+      ]}>
+      <Animated.View style={[styles.toggleWheelStyle, moveToggleStyle]} />
+    </Animated.View>
+  )
+
   return (
     <Item
       testID={testID}
@@ -90,26 +104,20 @@ export const Toggle: FC<ToggleProps> = ({
       height={32}
       maxWidth={trackWidth}
       maxHeight={32}>
-      <Pressable
-        onPress={interactive ? () => !disabled && handleToggle(!isOn) : undefined}
-        testID='toggle-container-test-id'
-        {...(interactive
-          ? {
-              accessibilityRole: 'switch' as const,
-              accessibilityState: {checked: isOn === true, disabled: disabled === true},
-              accessibilityLabel,
-            }
-          : {accessible: false})}>
-        <Animated.View
-          testID='toggle-test-id'
-          style={[
-            styles.toggleContainer,
-            ...(disabled ? [styles.toggleDisabled] : []),
-            moveToggleBackgroundColorStyle,
-          ]}>
-          <Animated.View style={[styles.toggleWheelStyle, moveToggleStyle]} />
-        </Animated.View>
-      </Pressable>
+      {interactive ? (
+        <Pressable
+          onPress={() => !disabled && handleToggle(!isOn)}
+          testID='toggle-container-test-id'
+          accessibilityRole='switch'
+          accessibilityState={{checked: isOn === true, disabled: disabled === true}}
+          accessibilityLabel={accessibilityLabel}>
+          {track}
+        </Pressable>
+      ) : (
+        <View testID='toggle-container-test-id' accessible={false} pointerEvents='none'>
+          {track}
+        </View>
+      )}
     </Item>
   )
 }
