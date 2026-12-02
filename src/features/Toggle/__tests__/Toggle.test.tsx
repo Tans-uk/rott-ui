@@ -172,6 +172,31 @@ describe('Toggle -> Custom Component', () => {
       expect(onToggleMock).toHaveBeenCalledWith(true)
     })
 
+    it('flips an uncontrolled Toggle on every press: true, false, true', async () => {
+      const onToggleMock = jest.fn()
+      const {getByTestId} = await render(<Toggle onToggleChange={onToggleMock} />)
+      ;(withTiming as jest.Mock).mockClear()
+
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      fireEvent.press(getByTestId(toggleContainerTestId))
+
+      expect(onToggleMock.mock.calls.map((c) => c[0])).toEqual([true, false, true])
+      expect(calls()).toEqual([1, 0, 1])
+    })
+
+    it('keeps reporting !isOn when a controlled parent ignores the change', async () => {
+      const onToggleMock = jest.fn()
+      const {getByTestId} = await render(<Toggle isOn={false} onToggleChange={onToggleMock} />)
+      ;(withTiming as jest.Mock).mockClear()
+
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      fireEvent.press(getByTestId(toggleContainerTestId))
+
+      expect(onToggleMock.mock.calls.map((c) => c[0])).toEqual([true, true])
+      expect(calls()).toEqual([])
+    })
+
     it('still reports the new value when controlled', async () => {
       const onToggleMock = jest.fn()
       const {getByTestId} = await render(<Toggle isOn onToggleChange={onToggleMock} />)

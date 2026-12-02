@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, type FC} from 'react'
+import React, {useEffect, useMemo, useState, type FC} from 'react'
 
 import {View, type Insets} from 'react-native'
 
@@ -47,6 +47,9 @@ export const Toggle: FC<ToggleProps> = ({
   hitSlop,
   interactive = true,
 }) => {
+  // Only used while `isOn` is undefined (uncontrolled); a defined `isOn` always wins.
+  const [internalOn, setInternalOn] = useState(false)
+  const currentOn = isOn ?? internalOn
   const animatedValue = useSharedValue(isOn === true ? 1 : 0)
   const marginRange = useMemo(
     () => (size === 'sm' ? [display.px(3), display.px(23)] : [display.px(4), display.px(36)]),
@@ -80,7 +83,10 @@ export const Toggle: FC<ToggleProps> = ({
   const handleToggle = (isChecked: boolean) => {
     // Controlled (`isOn` set): the `isOn` effect animates, so a parent that rejects the change
     // leaves the thumb where it was. Uncontrolled: animate right away.
-    if (isOn === undefined) animateToggle(isChecked)
+    if (isOn === undefined) {
+      setInternalOn(isChecked)
+      animateToggle(isChecked)
+    }
     onToggleChange?.(isChecked)
   }
 
@@ -112,10 +118,10 @@ export const Toggle: FC<ToggleProps> = ({
       maxHeight={32}>
       {interactive ? (
         <Pressable
-          onPress={() => !disabled && handleToggle(!isOn)}
+          onPress={() => !disabled && handleToggle(!currentOn)}
           testID='toggle-container-test-id'
           accessibilityRole='switch'
-          accessibilityState={{checked: isOn === true, disabled: disabled === true}}
+          accessibilityState={{checked: currentOn, disabled: disabled === true}}
           accessibilityLabel={accessibilityLabel}
           accessibilityHint={accessibilityHint}
           hitSlop={hitSlop}>

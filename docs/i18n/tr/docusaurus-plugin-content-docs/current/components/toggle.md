@@ -65,7 +65,7 @@ satırındaysa, tüm satırı tek bir etiketli element yapan [ToggleRow](/docs/c
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
-| `isOn` | `boolean` | - | Toggle state'i |
+| `isOn` | `boolean` | - | Toggle state'i. Verilmezse uncontrolled çalışır: switch kapalı başlar, her press'te yön değiştirir ve `onToggleChange` yeni değerle çağrılır. Verilirse controlled olur ve parent'ın değeri güncellemesi gerekir |
 | `onToggleChange` | `(value: boolean) => void` | - | Yeni değerle çağrılır |
 | `disabled` | `boolean` | `false` | Devre dışı state'i; switch soluklaşır |
 | `size` | `'sm' \| 'md'` | `'md'` | `md` 64x32, `sm` 52x32 |

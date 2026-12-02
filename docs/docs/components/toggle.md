@@ -65,7 +65,7 @@ settings row, prefer [ToggleRow](/docs/components/toggle-row), which makes the w
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `isOn` | `boolean` | - | Toggle state |
+| `isOn` | `boolean` | - | Toggle state. Omit it for uncontrolled use: the switch starts off and flips on each press, and `onToggleChange` receives the new value. When set, it is controlled and the parent must update it |
 | `onToggleChange` | `(value: boolean) => void` | - | Called with the new value |
 | `disabled` | `boolean` | `false` | Disabled state; the switch is dimmed |
 | `size` | `'sm' \| 'md'` | `'md'` | `md` is 64x32, `sm` is 52x32 |
