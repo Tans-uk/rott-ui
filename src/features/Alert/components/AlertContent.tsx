@@ -1,6 +1,6 @@
 import React, {type FC} from 'react'
 
-import {Platform, StyleSheet} from 'react-native'
+import {StyleSheet} from 'react-native'
 
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
@@ -86,8 +86,6 @@ export const AlertContent: FC<AlertProps> = ({
   const rootProps = {
     testID: testID || 'alert-test-id',
     accessibilityRole: 'alert' as const,
-    accessibilityLiveRegion:
-      announce && Platform.OS === 'android' ? ('polite' as const) : undefined,
   }
   const children = (
     <>

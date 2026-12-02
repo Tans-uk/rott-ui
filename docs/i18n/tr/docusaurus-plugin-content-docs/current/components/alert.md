@@ -127,7 +127,7 @@ const [visible, setVisible] = useState(true);
 
 ## Duyuru {#announce}
 
-Banner göründüğünde sesli okunması için `announce` verin. iOS'ta "başlık. mesaj" metni mount'ta bir kez duyurulur. Android'de banner polite live region olur. `announce` olmadan açık bir duyuru yapılmaz (banner yine de `alert` rolüne sahiptir).
+Banner göründüğünde sesli okunması için `announce` verin. "başlık. mesaj" metni, iOS ve Android'de `AccessibilityInfo.announceForAccessibility` ile mount'ta bir kez duyurulur. Sonraki metin değişiklikleri duyurulmaz. `announce` olmadan açık bir duyuru yapılmaz (banner yine de `alert` rolüne sahiptir).
 
 ## Props {#props}
 

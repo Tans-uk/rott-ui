@@ -127,7 +127,7 @@ const [visible, setVisible] = useState(true);
 
 ## Announcements {#announce}
 
-Set `announce` to have the banner read out when it appears. On iOS the string "title. message" is announced once on mount. On Android the banner is a polite live region. Without `announce` there is no explicit announcement (the banner still has the `alert` role).
+Set `announce` to have the banner read out when it appears. The string "title. message" is announced once on mount on iOS and Android, through `AccessibilityInfo.announceForAccessibility`. Later text changes are not announced. Without `announce` there is no explicit announcement (the banner still has the `alert` role).
 
 ## Props
 

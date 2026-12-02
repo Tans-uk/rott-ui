@@ -1,12 +1,11 @@
 import {useEffect, useRef} from 'react'
 
-import {AccessibilityInfo, Platform} from 'react-native'
+import {AccessibilityInfo} from 'react-native'
 
 /**
- * Announces `message` to the screen reader once, when the component mounts (iOS only).
+ * Announces `message` to the screen reader once, when the component mounts, on iOS and Android.
  *
- * Android uses an `accessibilityLiveRegion` on the root instead. Later changes to `message` or `enabled`
- * do not announce again.
+ * Later changes to `message` or `enabled` do not announce again.
  */
 export function useAnnounce(enabled: boolean, message: string): void {
   const messageRef = useRef(message)
@@ -17,7 +16,7 @@ export function useAnnounce(enabled: boolean, message: string): void {
   }, [message])
 
   useEffect(() => {
-    if (!enabled || announced.current || Platform.OS !== 'ios') return
+    if (!enabled || announced.current) return
 
     announced.current = true
     AccessibilityInfo.announceForAccessibility(messageRef.current)

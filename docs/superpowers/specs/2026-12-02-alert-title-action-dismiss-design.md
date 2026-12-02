@@ -163,11 +163,12 @@ appearance, with the same `appearance` / `tone` API as `Chip`.
   - New path: the root has `accessibilityRole="alert"`.
   - Legacy path: unchanged.
 - **`announce`:**
-  - When `true`, on mount the title and message are announced. iOS uses
-    `AccessibilityInfo.announceForAccessibility`; Android uses `accessibilityLiveRegion="polite"` on the root.
+  - When `true`, on mount the title and message are announced with `AccessibilityInfo.announceForAccessibility`
+    on both iOS and Android. There is no live region: it is not reliably announced when the view mounts with its
+    content already in place.
   - Only once per mount; later text changes are not announced (my call).
   - **Announced string:** `title` and the message joined with `". "`. The message is `text`, or `text.text` when
-    `text` is `LabelProps`. On Android the live region sits on the root, which covers both elements.
+    `text` is `LabelProps`.
 - **Reanimated:** Reanimated is already a peer dependency used by other components, so importing it in `Alert` adds
   nothing new. The legacy path renders no animated view.
 - **Focus:** the action and the X are separate focusable buttons. The text column is read as one element.
@@ -200,7 +201,7 @@ Unit tests next to `Alert.test.tsx`, with Jest and Testing Library.
   - An unknown variant falls back to `neutral`.
   - Without `appearance`, the legacy colours are used.
 - **Radius defaults:** 12 with `appearance`, 0 without; `borderRadius` overrides.
-- **Accessibility:** roles; `announce` calls `announceForAccessibility` once (iOS) and sets the live region (Android).
+- **Accessibility:** roles; `announce` calls `announceForAccessibility` once on iOS and on Android, and sets no live region.
 - **Animation:** `entering` / `exiting` only with `onClose`; none when reduce motion is on.
 - **E2E:** none. The maintainer's rule is unit tests plus `tsc` and lint.
 

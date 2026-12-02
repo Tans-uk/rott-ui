@@ -106,20 +106,23 @@ describe('Alert announcement', () => {
     expect(announce).not.toHaveBeenCalled()
   })
 
-  it('uses a polite live region on Android and does not announce', async () => {
+  it('announces once on Android too and sets no live region', async () => {
     Platform.OS = 'android'
     const announce = mockAnnounce()
     const view = await render(<Alert {...base} title='T' announce />)
 
     await flush()
-    expect(view.getByTestId('alert-test-id').props.accessibilityLiveRegion).toBe('polite')
-    expect(announce).not.toHaveBeenCalled()
+    expect(announce).toHaveBeenCalledTimes(1)
+    expect(announce).toHaveBeenCalledWith('T. The record could not be sent.')
+    expect(view.getByTestId('alert-test-id').props.accessibilityLiveRegion).toBeUndefined()
   })
 
-  it('has no live region without announce', async () => {
+  it('does not announce on Android without announce', async () => {
     Platform.OS = 'android'
-    const view = await render(<Alert {...base} title='T' />)
+    const announce = mockAnnounce()
 
-    expect(view.getByTestId('alert-test-id').props.accessibilityLiveRegion).toBeUndefined()
+    await render(<Alert {...base} title='T' />)
+    await flush()
+    expect(announce).not.toHaveBeenCalled()
   })
 })
