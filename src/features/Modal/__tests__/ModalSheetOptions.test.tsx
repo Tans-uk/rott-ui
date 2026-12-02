@@ -51,6 +51,17 @@ const collectRadii = (node: any, out: number[] = []): number[] => {
 const hasPanHandlers = (el: any) =>
   !!el.props.onResponderGrant || !!el.props.onStartShouldSetResponder
 
+/** The strip Item: the nearest ancestor of the icon that carries the top radius. */
+const stripBand = (icon: any) => {
+  let node = icon.parent
+  while (node && StyleSheet.flatten(node.props?.style)?.borderTopStartRadius === undefined) {
+    node = node.parent
+  }
+  if (!node) throw new Error('strip band not found')
+
+  return node
+}
+
 describe('Modal sheet options', () => {
   describe('radius', () => {
     it('keeps 24 everywhere by default', async () => {
@@ -65,6 +76,14 @@ describe('Modal sheet options', () => {
       const r = await renderModal({slideToClose: true, sheetRadius: 16})
       const radii = collectRadii(r.toJSON())
       expect(radii).toHaveLength(def.length)
+      expect(radii.every((x) => x === 16)).toBe(true)
+    })
+
+    it('applies sheetRadius to the transparent container branch', async () => {
+      const def = collectRadii((await renderModal({transparent: true})).toJSON())
+      const radii = collectRadii((await renderModal({transparent: true, sheetRadius: 16})).toJSON())
+      expect(radii).toHaveLength(def.length)
+      expect(radii.length).toBeGreaterThan(0)
       expect(radii.every((x) => x === 16)).toBe(true)
     })
 
@@ -99,6 +118,9 @@ describe('Modal sheet options', () => {
       expect(hasPanHandlers(band)).toBe(false)
       expect(band.props.accessible).toBe(false)
       expect(StyleSheet.flatten(band.props.style).height).toBe(24)
+      // no `line` icon: the band holds only the pill
+      expect(band.children).toHaveLength(1)
+      expect((band.children[0] as any).props.name).not.toBe('line')
       const pill = getByTestId(`${BAND_ID}-pill`)
       const style = StyleSheet.flatten(pill.props.style)
       expect(style.width).toBe(40)
@@ -132,9 +154,39 @@ describe('Modal sheet options', () => {
 
     it('strip with showHandle but no slideToClose: icon, no pan handlers', async () => {
       const {getByTestId} = await renderModal({showHandle: true})
-      const icon = getByTestId(BAND_ID)
-      expect(icon).toBeOnTheScreen()
-      expect(hasPanHandlers(icon.parent as any)).toBe(false)
+      expect(hasPanHandlers(stripBand(getByTestId(BAND_ID)))).toBe(false)
+    })
+
+    it('strip with slideToClose: the strip band carries the pan handlers', async () => {
+      const {getByTestId} = await renderModal({slideToClose: true})
+      expect(hasPanHandlers(stripBand(getByTestId(BAND_ID)))).toBe(true)
+    })
+
+    it.each(['strip', 'pill'] as const)(
+      'header-less sheet with an explicit showHandle draws the %s handle',
+      async (variant) => {
+        const {getByTestId} = await renderModal({
+          header: undefined,
+          showHandle: true,
+          handleVariant: variant,
+        })
+        expect(getByTestId(BAND_ID)).toBeOnTheScreen()
+      }
+    )
+
+    it('header-less showHandle with slideToClose is draggable', async () => {
+      const {getByTestId} = await renderModal({
+        header: undefined,
+        showHandle: true,
+        slideToClose: true,
+        handleVariant: 'pill',
+      })
+      expect(hasPanHandlers(getByTestId(BAND_ID))).toBe(true)
+    })
+
+    it('header-less slideToClose alone draws no handle (unchanged)', async () => {
+      const {queryByTestId} = await renderModal({header: undefined, slideToClose: true})
+      expect(queryByTestId(BAND_ID)).toBeNull()
     })
 
     it('draws no handle for fullScreen', async () => {

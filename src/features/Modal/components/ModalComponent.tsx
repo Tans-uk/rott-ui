@@ -27,11 +27,12 @@ import Animated, {
 const PILL_BAND_HEIGHT = 24
 /** Grows the 24pt pill band's touch target to 44pt. */
 const PILL_HIT_SLOP = {top: 10, bottom: 10}
-const STRIP_BAND_HEIGHT = 40
+/** The strip's icon size, which is also the height of its invisible drag band. */
+const STRIP_HEIGHT = 40
 
 const handleStyles = StyleSheet.create({
   pillBand: {height: PILL_BAND_HEIGHT},
-  stripBand: {height: STRIP_BAND_HEIGHT},
+  stripBand: {height: STRIP_HEIGHT},
   pill: {width: 40, height: 4, borderRadius: 2, marginTop: 8},
 })
 
@@ -131,6 +132,61 @@ export const ModalComponent: FC<ModalProps> = ({
     [translateY, id, modalHeightByPercentage]
   )
 
+  const handleNode = (
+    <>
+      {handle === 'visible' && sheet.handleVariant === 'strip' && (
+        <Item
+          size='full'
+          alignItemsCenter
+          justifyContentCenter
+          backgroundColor={
+            panResponderBackgroundColor ? colorFromVariant(panResponderBackgroundColor) : undefined
+          }
+          borderTopStartRadius={radius}
+          borderTopEndRadius={radius}
+          {...(draggable ? panResponder.panHandlers : undefined)}>
+          <Icon
+            testID={slideToCloseTestId}
+            variant='neutral-grey-alpha-200'
+            width={STRIP_HEIGHT}
+            height={STRIP_HEIGHT}
+            name='line'
+          />
+        </Item>
+      )}
+
+      {handle === 'visible' && sheet.handleVariant === 'pill' && (
+        <Item
+          testID={slideToCloseTestId}
+          size='full'
+          alignItemsCenter
+          accessible={false}
+          importantForAccessibility='no'
+          style={handleStyles.pillBand}
+          hitSlop={draggable ? PILL_HIT_SLOP : undefined}
+          {...(draggable ? panResponder.panHandlers : undefined)}>
+          <View
+            testID={`${slideToCloseTestId}-pill`}
+            style={[handleStyles.pill, {backgroundColor: themeConfig.colors['neutral-alpha-200']}]}
+          />
+        </Item>
+      )}
+
+      {/* slideToClose with the handle hidden: keep the drag area, draw nothing */}
+      {handle === 'invisible' && (
+        <Item
+          testID={slideToCloseTestId}
+          size='full'
+          accessible={false}
+          importantForAccessibility='no'
+          style={sheet.handleVariant === 'pill' ? handleStyles.pillBand : handleStyles.stripBand}
+          hitSlop={sheet.handleVariant === 'pill' ? PILL_HIT_SLOP : undefined}
+          {...panResponder.panHandlers}
+        />
+      )}
+    </>
+  )
+
   const closeModalAnimation = () => {
     if (!fullScreen && animationType === 'fade') {
       translateY.value = withTiming(modalHeightByPercentage, {duration: 250}, () => {
@@ -209,65 +265,7 @@ export const ModalComponent: FC<ModalProps> = ({
                   // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
                   // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
                 >
-                  {handle === 'visible' && sheet.handleVariant === 'strip' && (
-                    <Item
-                      size='full'
-                      alignItemsCenter
-                      justifyContentCenter
-                      backgroundColor={
-                        panResponderBackgroundColor
-                          ? colorFromVariant(panResponderBackgroundColor)
-                          : undefined
-                      }
-                      borderTopStartRadius={radius}
-                      borderTopEndRadius={radius}
-                      {...(draggable ? panResponder.panHandlers : undefined)}>
-                      <Icon
-                        testID={slideToCloseTestId}
-                        variant='neutral-grey-alpha-200'
-                        width={40}
-                        height={40}
-                        name='line'
-                      />
-                    </Item>
-                  )}
-
-                  {handle === 'visible' && sheet.handleVariant === 'pill' && (
-                    <Item
-                      testID={slideToCloseTestId}
-                      size='full'
-                      alignItemsCenter
-                      accessible={false}
-                      importantForAccessibility='no'
-                      style={handleStyles.pillBand}
-                      hitSlop={draggable ? PILL_HIT_SLOP : undefined}
-                      {...(draggable ? panResponder.panHandlers : undefined)}>
-                      <View
-                        testID={`${slideToCloseTestId}-pill`}
-                        style={[
-                          handleStyles.pill,
-                          {backgroundColor: themeConfig.colors['neutral-alpha-200']},
-                        ]}
-                      />
-                    </Item>
-                  )}
-
-                  {/* slideToClose with the handle hidden: keep the drag area, draw nothing */}
-                  {handle === 'invisible' && (
-                    <Item
-                      testID={slideToCloseTestId}
-                      size='full'
-                      accessible={false}
-                      importantForAccessibility='no'
-                      style={
-                        sheet.handleVariant === 'pill'
-                          ? handleStyles.pillBand
-                          : handleStyles.stripBand
-                      }
-                      hitSlop={sheet.handleVariant === 'pill' ? PILL_HIT_SLOP : undefined}
-                      {...panResponder.panHandlers}
-                    />
-                  )}
+                  {handleNode}
 
                   {isValidElement(header) && header}
                   {!isValidElement(header) && (
@@ -292,6 +290,9 @@ export const ModalComponent: FC<ModalProps> = ({
                   )}
                 </Item>
               )}
+
+              {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
+              {!header && showHandle === true && handle === 'visible' && handleNode}
 
               {children}
 
