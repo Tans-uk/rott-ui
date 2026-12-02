@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
 
+import { AvatarScenariosScreen } from '../../avatar-scenarios';
 import { AlertScenariosScreen } from '../../alert-scenarios';
 import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
 import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
 import { ChipScenariosScreen } from '../../chip-scenarios';
+import { CommonItemScenariosScreen } from '../../common-item-scenarios';
 import { ModalScenariosScreen } from '../../modal-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
 import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
@@ -90,6 +92,20 @@ const scenarios: Scenario[] = [
     description:
       'Default sheet, sheetRadius with a decorative pill handle, pill with slideToClose, and slideToClose with the handle hidden.',
     Screen: ModalScenariosScreen,
+  },
+  {
+    key: 'common-item',
+    title: 'CommonItem and CommonItemGroup',
+    description:
+      'Title only, subtitle and description, left icon and avatar, trailing text, chevron, badges below and on the right, radio and check selection, selectionDisabled and grouped lists.',
+    Screen: CommonItemScenariosScreen,
+  },
+  {
+    key: 'avatar',
+    title: 'Avatar',
+    description:
+      'Initials (one, two and Turkish names), sizes, tones, placeholder icon, photo, failed photo fallback and colour overrides.',
+    Screen: AvatarScenariosScreen,
   },
 ];
 
