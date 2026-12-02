@@ -134,4 +134,13 @@ describe('Toggle -> Custom Component', () => {
       })
     })
   })
+
+  it('passes accessibilityHint and hitSlop to the interactive switch', async () => {
+    const {getByTestId} = await render(
+      <Toggle isOn={false} accessibilityHint='Hint' hitSlop={{top: 6, bottom: 6}} />
+    )
+    const node = getByTestId('toggle-container-test-id')
+    expect(node.props.accessibilityHint).toBe('Hint')
+    expect(node.props.hitSlop).toEqual({top: 6, bottom: 6})
+  })
 })

@@ -12,6 +12,15 @@ import {Separator} from '../../Separator'
 import type {ToggleRowProps} from '../models'
 import {Toggle} from './Toggle'
 
+const MIN_TARGET = 44
+const TRACK_HEIGHT = 32
+
+/** Vertical hit slop that brings the switch (32pt tall, at least 52pt wide) to a 44pt target. */
+const switchHitSlop = (_size: 'sm' | 'md') => ({
+  top: (MIN_TARGET - TRACK_HEIGHT) / 2,
+  bottom: (MIN_TARGET - TRACK_HEIGHT) / 2,
+})
+
 let warnedElementTitle = false
 
 const isLabelProps = (value: unknown): value is LabelProps =>
@@ -154,6 +163,8 @@ export const ToggleRow: FC<ToggleRowProps> = ({
           onToggleChange={handleToggle}
           interactive={!pressableRow}
           accessibilityLabel={label}
+          accessibilityHint={pressableRow ? undefined : descriptionText}
+          hitSlop={pressableRow ? undefined : switchHitSlop(toggleSize)}
         />
       </Item>
     </>

@@ -190,6 +190,16 @@ describe('ToggleRow accessibility', () => {
     expect(getByTestId('toggle-row').props.accessibilityRole).toBeUndefined()
   })
 
+  it('gives a standalone switch the description hint and a 44pt target', async () => {
+    const {getByTestId} = await render(
+      <ToggleRow title='SMS' description='Texts' pressableRow={false} />
+    )
+    const node = getByTestId('toggle-container-test-id')
+    expect(node.props.accessibilityHint).toBe('Texts')
+    const slop = node.props.hitSlop
+    expect(32 + slop.top + slop.bottom).toBeGreaterThanOrEqual(44)
+  })
+
   it('follows the checked prop without internal state', async () => {
     const {getByTestId, rerenderAsync} = await render(<ToggleRow title='A' checked={false} />)
     expect(getByTestId('toggle-row').props.accessibilityState.checked).toBe(false)

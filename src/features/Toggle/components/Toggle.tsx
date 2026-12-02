@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, type FC} from 'react'
 
-import {View} from 'react-native'
+import {View, type Insets} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -27,6 +27,9 @@ export interface ToggleProps {
   /** Track size. `md` is the original 64x32 switch, `sm` is 52x32. Defaults to `md`. */
   size?: ToggleSize
   accessibilityLabel?: string
+  accessibilityHint?: string
+  /** Extends the press target of the switch. Ignored when `interactive` is `false`. */
+  hitSlop?: Insets | number
   /**
    * @internal Used by `ToggleRow`. When `false` the switch ignores presses and is not an
    * accessibility element, because the owning row is the press target and the focus stop.
@@ -41,6 +44,8 @@ export const Toggle: FC<ToggleProps> = ({
   disabled,
   size = 'md',
   accessibilityLabel,
+  accessibilityHint,
+  hitSlop,
   interactive = true,
 }) => {
   const animatedValue = useSharedValue(isOn === true ? 1 : 0)
@@ -110,7 +115,9 @@ export const Toggle: FC<ToggleProps> = ({
           testID='toggle-container-test-id'
           accessibilityRole='switch'
           accessibilityState={{checked: isOn === true, disabled: disabled === true}}
-          accessibilityLabel={accessibilityLabel}>
+          accessibilityLabel={accessibilityLabel}
+          accessibilityHint={accessibilityHint}
+          hitSlop={hitSlop}>
           {track}
         </Pressable>
       ) : (
