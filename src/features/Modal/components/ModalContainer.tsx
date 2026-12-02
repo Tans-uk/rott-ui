@@ -10,6 +10,8 @@ import {type ModalProps} from '../models'
 
 interface ModalContainerProps extends ModalProps {
   onPress?: (event: GestureResponderEvent) => void
+  /** Top corner radius, already resolved (0 for fullScreen). */
+  radius: number
 }
 
 export const ModalContentContainer: FC<ModalContainerProps> = ({
@@ -17,6 +19,7 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
   height,
   backgroundColor,
   fullScreen,
+  radius,
   justifyContentCenter,
   alignItemsCenter,
   modalContainerMarginBottom,
@@ -32,8 +35,8 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
         noPadding
         flex={1}
         backgroundColor={backgroundColor}
-        borderTopStartRadius={fullScreen ? 0 : 24}
-        borderTopEndRadius={fullScreen ? 0 : 24}
+        borderTopStartRadius={radius}
+        borderTopEndRadius={radius}
         justifyContentCenter={justifyContentCenter}
         alignItemsCenter={alignItemsCenter}
         marginBottom={modalContainerMarginBottom}>
@@ -58,8 +61,8 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
         onPress={onPress}
         height={height}
         backgroundColor={backgroundColor}
-        borderTopStartRadius={fullScreen ? 0 : 24}
-        borderTopEndRadius={fullScreen ? 0 : 24}
+        borderTopStartRadius={radius}
+        borderTopEndRadius={radius}
         justifyContentCenter={justifyContentCenter}
         alignItemsCenter={alignItemsCenter}
         marginBottom={modalContainerMarginBottom}>

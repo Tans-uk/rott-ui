@@ -2,7 +2,7 @@ import type {PropsWithChildren, ReactNode} from 'react'
 
 import type {ModalProps as RNModalProps} from 'react-native'
 
-import type {Variant} from '../../../models'
+import type {ModalHandleVariant, Variant} from '../../../models'
 import type {HeaderProps} from '../../Header'
 
 export interface ModalProps
@@ -23,6 +23,13 @@ export interface ModalProps
   panResponderBackgroundColor?: Variant
   headerBackgroundColor?: Variant
   slideToClose?: boolean
+
+  /** Top corner radius of a non-fullScreen sheet. Defaults to rott.config `modal.sheetRadius`, else 24. */
+  sheetRadius?: number
+  /** Shows the handle. Defaults to `slideToClose`. */
+  showHandle?: boolean
+  /** The handle's look. Defaults to rott.config `modal.handleVariant`, else 'strip'. */
+  handleVariant?: ModalHandleVariant
 
   alignItemsCenter?: boolean
   justifyContentCenter?: boolean

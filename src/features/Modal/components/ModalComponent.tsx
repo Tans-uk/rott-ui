@@ -1,6 +1,6 @@
 import React, {isValidElement, useEffect, useMemo, useRef, type FC} from 'react'
 
-import {InteractionManager, Platform, Modal as RNModal} from 'react-native'
+import {InteractionManager, Platform, Modal as RNModal, StyleSheet, View} from 'react-native'
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
@@ -13,6 +13,7 @@ import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
 import {ModalProps} from '../models'
 import {ModalStyles} from '../style'
+import {resolveSheetOptions} from '../utils'
 import {ModalContentContainer} from './ModalContainer'
 
 import {KeyboardStickyView} from 'react-native-keyboard-controller'
@@ -22,6 +23,17 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+
+const PILL_BAND_HEIGHT = 24
+/** Grows the 24pt pill band's touch target to 44pt. */
+const PILL_HIT_SLOP = {top: 10, bottom: 10}
+const STRIP_BAND_HEIGHT = 40
+
+const handleStyles = StyleSheet.create({
+  pillBand: {height: PILL_BAND_HEIGHT},
+  stripBand: {height: STRIP_BAND_HEIGHT},
+  pill: {width: 40, height: 4, borderRadius: 2, marginTop: 8},
+})
 
 export const ModalComponent: FC<ModalProps> = ({
   id,
@@ -45,6 +57,9 @@ export const ModalComponent: FC<ModalProps> = ({
    */
   headerBackgroundColor = 'grey-800',
   slideToClose,
+  sheetRadius,
+  showHandle,
+  handleVariant,
 
   alignItemsCenter = undefined,
   justifyContentCenter = undefined,
@@ -64,6 +79,12 @@ export const ModalComponent: FC<ModalProps> = ({
     headerTestId: 'modal-header-test-id',
     slideToCloseTestId: 'slide-to-close-button-test-id',
   }
+
+  // themeConfig is rebuilt by RottProvider each render, so read modal at render time
+  const {radius, handle, draggable, ...sheet} = resolveSheetOptions(
+    {sheetRadius, handleVariant, showHandle, slideToClose, fullScreen},
+    themeConfig.modal
+  )
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
   const interactionRef = useRef<number>(undefined)
@@ -164,6 +185,7 @@ export const ModalComponent: FC<ModalProps> = ({
           <Animated.View style={[ModalStyles().animatedViewStyles, animatedStyles]}>
             <ModalContentContainer
               height={modalHeightByPercentage}
+              radius={radius}
               backgroundColor={transparent ? 'transparent' : backgroundColor}
               justifyContentCenter={justifyContentCenter}
               alignItemsCenter={alignItemsCenter}
@@ -179,15 +201,15 @@ export const ModalComponent: FC<ModalProps> = ({
                         ? themeConfig.colors['grey-800']
                         : themeConfig.colors['grey-900']
                   }
-                  borderTopStartRadius={fullScreen ? 0 : 24}
-                  borderTopEndRadius={fullScreen ? 0 : 24}
+                  borderTopStartRadius={radius}
+                  borderTopEndRadius={radius}
                   justifyContentCenter={!isValidElement(header)}
                   alignItemsCenter={!isValidElement(header)}
 
                   // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
                   // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
                 >
-                  {!fullScreen && slideToClose && (
+                  {handle === 'visible' && sheet.handleVariant === 'strip' && (
                     <Item
                       size='full'
                       alignItemsCenter
@@ -197,9 +219,9 @@ export const ModalComponent: FC<ModalProps> = ({
                           ? colorFromVariant(panResponderBackgroundColor)
                           : undefined
                       }
-                      borderTopStartRadius={fullScreen ? 0 : 24}
-                      borderTopEndRadius={fullScreen ? 0 : 24}
-                      {...panResponder.panHandlers}>
+                      borderTopStartRadius={radius}
+                      borderTopEndRadius={radius}
+                      {...(draggable ? panResponder.panHandlers : undefined)}>
                       <Icon
                         testID={slideToCloseTestId}
                         variant='neutral-grey-alpha-200'
@@ -208,6 +230,43 @@ export const ModalComponent: FC<ModalProps> = ({
                         name='line'
                       />
                     </Item>
+                  )}
+
+                  {handle === 'visible' && sheet.handleVariant === 'pill' && (
+                    <Item
+                      testID={slideToCloseTestId}
+                      size='full'
+                      alignItemsCenter
+                      accessible={false}
+                      importantForAccessibility='no'
+                      style={handleStyles.pillBand}
+                      hitSlop={draggable ? PILL_HIT_SLOP : undefined}
+                      {...(draggable ? panResponder.panHandlers : undefined)}>
+                      <View
+                        testID={`${slideToCloseTestId}-pill`}
+                        style={[
+                          handleStyles.pill,
+                          {backgroundColor: themeConfig.colors['neutral-alpha-200']},
+                        ]}
+                      />
+                    </Item>
+                  )}
+
+                  {/* slideToClose with the handle hidden: keep the drag area, draw nothing */}
+                  {handle === 'invisible' && (
+                    <Item
+                      testID={slideToCloseTestId}
+                      size='full'
+                      accessible={false}
+                      importantForAccessibility='no'
+                      style={
+                        sheet.handleVariant === 'pill'
+                          ? handleStyles.pillBand
+                          : handleStyles.stripBand
+                      }
+                      hitSlop={sheet.handleVariant === 'pill' ? PILL_HIT_SLOP : undefined}
+                      {...panResponder.panHandlers}
+                    />
                   )}
 
                   {isValidElement(header) && header}
