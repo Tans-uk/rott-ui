@@ -33,6 +33,18 @@ describe('isLegacyAlert', () => {
   ])('is false when %s is set', (_name, extra) => {
     expect(isLegacyAlert({...base, ...extra})).toBe(false)
   })
+
+  it.each([
+    ['title is an empty string', {title: ''}],
+    ['announce is false', {announce: false}],
+    ['autoDismissMs is 0', {autoDismissMs: 0}],
+    ['autoDismissMs is negative', {autoDismissMs: -1}],
+    ['autoDismissMs is NaN', {autoDismissMs: NaN}],
+    ['autoDismissMs is Infinity', {autoDismissMs: Infinity}],
+    ['every opt-in prop is explicitly undefined', {title: undefined, action: undefined}],
+  ])('stays legacy when %s', (_name, extra) => {
+    expect(isLegacyAlert({...base, ...extra})).toBe(true)
+  })
 })
 
 describe('getAlertColors', () => {

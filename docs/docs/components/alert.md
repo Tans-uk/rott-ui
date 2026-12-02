@@ -61,7 +61,7 @@ Icon names are keys of the theme `icons` map.
 
 ## Opting into the new layout {#new-layout}
 
-Setting any of `title`, `action`, `onClose`, `autoDismissMs`, `appearance` or `announce` switches the banner to the new layout: title, action and close button, 12 pt vertical padding and a 12 pt gap between the parts. Colours stay as before (the `variant` colour with white text) until you also set `appearance`, which switches to tone-based colours and a default corner radius of 12. `tone` alone does not switch the layout and only has an effect together with `appearance`. Alerts that set none of these props are unchanged.
+Setting any of a non-empty `title`, `action`, `onClose`, an `autoDismissMs` greater than 0, `appearance` or `announce={true}` switches the banner to the new layout: title, action and close button, 12 pt vertical padding and a 12 pt gap between the parts. Colours stay as before (the `variant` colour with white text) until you also set `appearance`, which switches to tone-based colours and a default corner radius of 12. `tone` alone does not switch the layout and only has an effect together with `appearance`. Falsy values do not switch it: `title=""`, `announce={false}` and `autoDismissMs={0}` (or any value that is not a finite number greater than 0) keep the original layout. Alerts that set none of these props are unchanged.
 
 ## Appearance and tone {#appearance-and-tone}
 
@@ -121,7 +121,7 @@ const [visible, setVisible] = useState(true);
 
 `autoDismissMs` calls `onClose` after that many milliseconds.
 
-- The timer only runs for a finite `autoDismissMs` greater than 0; any other value is ignored by the timer. The prop still switches the banner to the new layout, even as `0`.
+- The timer only runs for a finite `autoDismissMs` greater than 0; any other value is ignored by the timer.
 - It needs `onClose`. Without it nothing happens and a warning is logged in development.
 - **It waits while a screen reader is on.** A timed banner would vanish before the user could read it. The timer does not start while VoiceOver or TalkBack is active, nor before the app has learned whether one is. If the screen reader is turned off, the full delay starts again from zero.
 

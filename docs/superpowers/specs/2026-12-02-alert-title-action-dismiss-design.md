@@ -65,14 +65,17 @@ appearance, with the same `appearance` / `tone` API as `Chip`.
 
 ### Which path renders
 
-- **Legacy path:** no `title`, `action`, `onClose`, `autoDismissMs`, `appearance` or `announce` is given.
+- **Legacy path:** none of the opt-in props below carries a real value. Falsy values stay legacy: `title=''`,
+  `announce={false}`, and an `autoDismissMs` that is not a finite number > 0.
   - `tone`, `closeAccessibilityLabel` or `borderRadius` alone keep the legacy path (my call); `tone` and the label
     have no effect there.
   - Render today's markup exactly: `Item` row, `variant` background, white `Label`, left and right icons,
     `borderRadius` default 0.
   - The `alert-test-id` default testID is kept.
   - Snapshots do not change.
-- **New path:** any of those props is given. The new layout below is used.
+- **New path:** any of these is given: a non-empty `title`, a defined `action`, a defined `onClose`, an
+  `autoDismissMs` that is a finite number > 0, a defined `appearance`, or `announce === true`. The new layout below
+  is used.
   - `appearance` unset → the legacy colours: `variant` background and white text and icons.
   - `appearance` set → tone colours.
   - Root testID default: `alert-test-id`, as on the legacy path.

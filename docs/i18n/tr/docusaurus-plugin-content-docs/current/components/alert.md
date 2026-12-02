@@ -61,7 +61,7 @@ import { Alert } from '@tansuk/rott-ui';
 
 ## Yeni layout'a geçiş {#new-layout}
 
-`title`, `action`, `onClose`, `autoDismissMs`, `appearance` veya `announce` prop'larından herhangi biri verilirse banner yeni layout'a geçer: başlık, aksiyon ve kapatma butonu, 12 pt dikey padding ve parçalar arası 12 pt boşluk. `appearance` de verilene kadar renkler eskisi gibi kalır (`variant` rengi ve beyaz metin); `appearance` tone tabanlı renklere ve varsayılan 12 köşe yarıçapına geçirir. Tek başına `tone` layout'u değiştirmez ve yalnız `appearance` ile birlikte etkilidir. Bunların hiçbirini vermeyen Alert'ler değişmez.
+Boş olmayan bir `title`, `action`, `onClose`, 0'dan büyük bir `autoDismissMs`, `appearance` veya `announce={true}` prop'larından herhangi biri verilirse banner yeni layout'a geçer: başlık, aksiyon ve kapatma butonu, 12 pt dikey padding ve parçalar arası 12 pt boşluk. `appearance` de verilene kadar renkler eskisi gibi kalır (`variant` rengi ve beyaz metin); `appearance` tone tabanlı renklere ve varsayılan 12 köşe yarıçapına geçirir. Tek başına `tone` layout'u değiştirmez ve yalnız `appearance` ile birlikte etkilidir. Falsy değerler layout'u değiştirmez: `title=""`, `announce={false}` ve `autoDismissMs={0}` (ya da sonlu ve 0'dan büyük olmayan herhangi bir değer) eski layout'u korur. Bunların hiçbirini vermeyen Alert'ler değişmez.
 
 ## Appearance ve tone {#appearance-and-tone}
 
@@ -121,7 +121,7 @@ const [visible, setVisible] = useState(true);
 
 `autoDismissMs`, o kadar milisaniye sonra `onClose`'u çağırır.
 
-- Zamanlayıcı yalnızca 0'dan büyük, sonlu bir `autoDismissMs` ile çalışır; başka değerleri zamanlayıcı yok sayar. Prop, `0` olsa bile banner'ı yeni layout'a geçirir.
+- Zamanlayıcı yalnızca 0'dan büyük, sonlu bir `autoDismissMs` ile çalışır; başka değerleri zamanlayıcı yok sayar.
 - `onClose` gerektirir. Yoksa hiçbir şey olmaz ve development'ta uyarı loglanır.
 - **Screen reader açıkken beklemeye geçer.** Süreli bir banner kullanıcı okuyamadan kaybolurdu. VoiceOver ya da TalkBack aktifken, ayrıca uygulama bunun açık olup olmadığını öğrenmeden önce, zamanlayıcı başlamaz. Screen reader kapatılırsa tam süre sıfırdan yeniden başlar.
 
