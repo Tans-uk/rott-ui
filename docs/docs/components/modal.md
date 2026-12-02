@@ -16,6 +16,7 @@ The Modal component provides a flexible modal system with support for full-scree
 - 🎨 Customizable backgrounds
 - 📏 Adjustable height (0-100%)
 - 🔒 Multiple modal stacking
+- 🔘 Configurable sheet radius and handle (`strip` or `pill`)
 
 ## Basic Usage
 
@@ -94,7 +95,60 @@ Modal.showModal({
 | `height` | `number` | `100` | Height % (0-100) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
+| `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. `fullScreen` modals stay `0`. |
+| `showHandle` | `boolean` | `slideToClose` | Shows the handle, independent of `slideToClose`. |
+| `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `backgroundColor` | `string \| Variant` | `'white'` | Background |
+
+## Sheet radius and handle
+
+`sheetRadius`, `showHandle` and `handleVariant` shape a bottom sheet. Each one resolves in this order: the prop on the modal, then the `modal` section of [`rott.config`](/docs/theming/rott-config#modal), then the library default (`24` and `'strip'`).
+
+```tsx
+Modal.showModal({
+  id: 'sheet',
+  height: 50,
+  sheetRadius: 16,
+  handleVariant: 'pill',
+  showHandle: true, // decorative handle, no drag
+  children: <SheetContent />,
+});
+```
+
+### Handle looks
+
+- `'strip'` is the original look: a full-width dark strip (`panResponderBackgroundColor`, default `grey-800`) with a `line` icon.
+- `'pill'` is a thin 40×4 pill centred in a 24pt transparent band, so the sheet or header colour shows through. With `slideToClose` the band is the drag area and its touch target is at least 44pt.
+
+Handles are decorative: neither variant is an accessibility element.
+
+### When the handle shows
+
+| `slideToClose` | `showHandle` | Result |
+|---|---|---|
+| off | unset or `false` | No handle. |
+| off | `true` | Handle drawn, visual only: it does not respond to drag. |
+| on | unset or `true` | Handle drawn and it is the drag area. |
+| on | `false` | Nothing is drawn, but an invisible band of the variant's height keeps the drag area. |
+
+- With a `header`, the handle sits inside the header and `showHandle` defaults to `slideToClose`.
+- Without a `header`, the handle is drawn only when `showHandle={true}` is passed explicitly. A header-less sheet with only `slideToClose` draws no handle.
+- `fullScreen` modals have radius `0` and never draw a handle.
+
+### App-wide defaults
+
+Set the radius and handle look once in `rott.config`. `showHandle` is per modal and is not part of the config.
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  modal: {
+    sheetRadius: 16,
+    handleVariant: 'pill',
+  },
+});
+```
 
 ## Examples
 

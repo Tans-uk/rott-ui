@@ -16,6 +16,7 @@ Modal component'i; tam ekran ve kısmi modal'ları, kaydırarak kapatma gesture'
 - 🎨 Özelleştirilebilir arka planlar
 - 📏 Ayarlanabilir yükseklik (%0-100)
 - 🔒 Birden fazla modal'ı üst üste açabilme
+- 🔘 Ayarlanabilir sheet radius'u ve handle (`strip` ya da `pill`)
 
 ## Temel Kullanım {#basic-usage}
 
@@ -94,7 +95,60 @@ Modal.showModal({
 | `height` | `number` | `100` | Yükseklik yüzdesi (0-100) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
+| `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal'larda `0` kalır. |
+| `showHandle` | `boolean` | `slideToClose` | Handle'ı gösterir; `slideToClose`'dan bağımsızdır. |
+| `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `backgroundColor` | `string \| Variant` | `'white'` | Arka plan |
+
+## Sheet radius'u ve handle {#sheet-radius-and-handle}
+
+`sheetRadius`, `showHandle` ve `handleVariant` bir bottom sheet'i şekillendirir. Her biri şu sırayla çözülür: modal'a verilen prop, sonra [`rott.config`](/docs/theming/rott-config#modal) içindeki `modal` bölümü, sonra library varsayılanı (`24` ve `'strip'`).
+
+```tsx
+Modal.showModal({
+  id: 'sheet',
+  height: 50,
+  sheetRadius: 16,
+  handleVariant: 'pill',
+  showHandle: true, // dekoratif handle, drag yok
+  children: <SheetContent />,
+});
+```
+
+### Handle görünümleri {#handle-looks}
+
+- `'strip'` orijinal görünümdür: tam genişlikte koyu bir şerit (`panResponderBackgroundColor`, varsayılan `grey-800`) ve içinde `line` ikonu.
+- `'pill'`, 24pt yüksekliğinde şeffaf bir band'ın ortasında duran ince 40×4 bir pill'dir; sheet ya da header rengi arkadan görünür. `slideToClose` ile band drag alanıdır ve dokunma hedefi en az 44pt'dir.
+
+Handle'lar dekoratiftir: iki variant da accessibility element değildir.
+
+### Handle ne zaman görünür {#when-the-handle-shows}
+
+| `slideToClose` | `showHandle` | Sonuç |
+|---|---|---|
+| kapalı | verilmemiş ya da `false` | Handle yok. |
+| kapalı | `true` | Handle çizilir, yalnız görsel: drag'e tepki vermez. |
+| açık | verilmemiş ya da `true` | Handle çizilir ve drag alanıdır. |
+| açık | `false` | Hiçbir şey çizilmez, ama variant'ın yüksekliğinde görünmez bir band drag alanını korur. |
+
+- `header` varsa handle header'ın içinde durur ve `showHandle` varsayılanı `slideToClose`'dur.
+- `header` yoksa handle yalnız `showHandle={true}` açıkça verildiğinde çizilir. Yalnız `slideToClose` olan, header'sız bir sheet handle çizmez.
+- `fullScreen` modal'larda radius `0`'dır ve handle hiç çizilmez.
+
+### Uygulama genelinde varsayılanlar {#app-wide-defaults}
+
+Radius'u ve handle görünümünü bir kez `rott.config` içinde belirleyin. `showHandle` modal başınadır, config'in parçası değildir.
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  modal: {
+    sheetRadius: 16,
+    handleVariant: 'pill',
+  },
+});
+```
 
 ## Örnekler {#examples}
 

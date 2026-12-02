@@ -284,6 +284,28 @@ import { resolveTone } from '@tansuk/rott-ui';
 const { background, foreground } = resolveTone('success', 'solid');
 ```
 
+### Modal
+
+The `modal` section sets app-wide defaults for [Modal](/docs/components/modal) sheets. Each field is overridden by the matching prop on a single modal.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  modal: {
+    sheetRadius: 16,
+    handleVariant: 'pill',
+  },
+});
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `sheetRadius` | `number` | `24` | Top corner radius of a bottom sheet. |
+| `handleVariant` | `'strip' \| 'pill'` | `'strip'` | Look of the sheet handle. |
+
+You can set one field and leave the other: a missing field keeps its default. `showHandle` is per modal and is not part of the config.
+
+Precedence per field: library default, then `config.modal` passed to `RottProvider`, then `modal` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the library default is ignored, so a config that spreads the defaults does not block the values given to `RottProvider`.
+
 ## Asset Auto-Discovery
 
 Asset Auto-Discovery lets you use images and icons **without manually defining them** in `rott.config.ts`. Add files to the correct folders and they are automatically registered.
