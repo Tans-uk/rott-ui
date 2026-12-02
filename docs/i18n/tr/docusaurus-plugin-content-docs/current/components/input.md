@@ -218,6 +218,44 @@ Bir slot'u etkileşimli yapmak için `onPress` verin (erişilebilir bir buton ol
 <Input name='password' type='password' rightIcon={{name: 'eye-alt'}} />
 ```
 
+#### Toggle input {#toggle-input}
+
+`type='toggle'`, bir switch içeren satır çizer ([ToggleRow](/docs/components/toggle-row) üzerine kuruludur) ve açıkken
+altında bir input gösterir.
+
+```tsx
+<Input
+  type='toggle'
+  name='limit'
+  label='Harcama limiti'
+  description='Kart ödemeleri için geçerli'
+  locked
+  lockedLabel='Zorunlu'
+  checked={enabled}
+  onToggle={setEnabled}
+  inputLabel='Limit'
+  value={limit}
+  onChangeText={setLimit}
+/>
+```
+
+| Prop | Tip | Default | Açıklama |
+|------|------|---------|-------------|
+| `description` | `string \| LabelProps \| ReactNode` | - | Label'ın altında gösterilir |
+| `locked` | `boolean` | `false` | Switch'i devre dışı bırakır ve kilit ikonu gösterir. Input yine görünür |
+| `lockedLabel` | `string` | - | Label'ın yanındaki badge metni; yalnız `locked` iken gösterilir |
+| `pressableRow` | `boolean` | `true` | Üst satırın tamamı toggle eder. `false`: yalnız switch eder |
+| `accessibilityLabel` | `string` | label metni | `label` bir element ise gerekir |
+
+Mevcut kullanıcılar için davranış değişiklikleri:
+
+- **Üst satırın tamamı toggle eder.** Daha önce yalnız string label ediyordu; artık element label dahil satırın
+  tamamı ediyor. Kendi `onPress`'i olan ikonlar yine toggle etmez. Yalnız switch'e basma davranışını korumak için
+  `pressableRow={false}` verin.
+- **Devre dışı switch soluklaşır**, [Toggle](/docs/components/toggle) gibi.
+- **Bug fix:** `InputLabelProps` nesnesi olarak verilen `label` daha önce hiçbir şey render etmiyordu. Artık `text`'ini
+  (ve `variant`'ını) render eder.
+
 #### Kontrol tipleri {#control-types}
 
 `checkbox` ve `toggle`, `leftIcon`/`rightIcon` ikonlarını içeriklerinin (kutu veya

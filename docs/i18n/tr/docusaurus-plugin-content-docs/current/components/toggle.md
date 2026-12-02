@@ -43,15 +43,39 @@ function Example() {
 />
 ```
 
+:::note Devre dışı switch'ler soluklaşır
+Devre dışı bir `Toggle` artık %40 opaklıkla çizilir. Daha önce etkin olanla aynı görünüyordu. Bu,
+`ToggleInput` dahil `Toggle`'ın kullanıldığı her yerde geçerlidir.
+:::
+
+## Boyutlar {#sizes}
+
+```tsx
+<Toggle size='md' isOn={isOn} onToggleChange={setIsOn} /> // 64x32, default
+<Toggle size='sm' isOn={isOn} onToggleChange={setIsOn} /> // 52x32
+```
+
+## Erişilebilirlik {#accessibility}
+
+`Toggle`, `accessibilityRole="switch"` taşır ve accessibility state'inde `checked` ile `disabled` bildirir. Ekran
+okuyucunun adlandırabilmesi için `accessibilityLabel` (ve isteğe bağlı `accessibilityHint`) verin. Switch bir ayar
+satırındaysa, tüm satırı tek bir etiketli element yapan [ToggleRow](/docs/components/toggle-row) tercih edin.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
-| `isOn` | `boolean` | **Zorunlu** | Toggle state'i |
-| `onToggleChange` | `(value: boolean) => void` | **Zorunlu** | Değişim handler'ı |
-| `disabled` | `boolean` | `false` | Devre dışı state'i |
+| `isOn` | `boolean` | - | Toggle state'i |
+| `onToggleChange` | `(value: boolean) => void` | - | Yeni değerle çağrılır |
+| `disabled` | `boolean` | `false` | Devre dışı state'i; switch soluklaşır |
+| `size` | `'sm' \| 'md'` | `'md'` | `md` 64x32, `sm` 52x32 |
+| `accessibilityLabel` | `string` | - | Ekran okuyucuların okuduğu ad |
+| `accessibilityHint` | `string` | - | Ekran okuyucuların okuduğu hint |
+| `hitSlop` | `Insets \| number` | - | Basma hedefini genişletir |
 
 ## Örnekler {#examples}
+
+Başlık, açıklama ve kilitli state içeren bir satır için [ToggleRow](/docs/components/toggle-row) kullanın.
 
 ### Ayarlar Toggle'ı {#settings-toggle}
 
