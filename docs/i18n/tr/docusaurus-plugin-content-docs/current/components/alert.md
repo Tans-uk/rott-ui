@@ -61,7 +61,7 @@ import { Alert } from '@tansuk/rott-ui';
 
 ## Yeni layout'a geçiş {#new-layout}
 
-`title`, `action`, `onClose`, `autoDismissMs`, `appearance` veya `announce` prop'larından herhangi biri verilirse banner yeni layout'a geçer: 12 pt dikey padding, parçalar arası 12 pt boşluk ve tone tabanlı renkler. Bunların hiçbirini vermeyen Alert'ler değişmez.
+`title`, `action`, `onClose`, `autoDismissMs`, `appearance` veya `announce` prop'larından herhangi biri verilirse banner yeni layout'a geçer: başlık, aksiyon ve kapatma butonu, 12 pt dikey padding ve parçalar arası 12 pt boşluk. `appearance` de verilene kadar renkler eskisi gibi kalır (`variant` rengi ve beyaz metin); `appearance` tone tabanlı renklere ve varsayılan 12 köşe yarıçapına geçirir. Tek başına `tone` layout'u değiştirmez ve yalnız `appearance` ile birlikte etkilidir. Bunların hiçbirini vermeyen Alert'ler değişmez.
 
 ## Appearance ve tone {#appearance-and-tone}
 
@@ -120,12 +120,13 @@ const [visible, setVisible] = useState(true);
 
 `autoDismissMs`, o kadar milisaniye sonra `onClose`'u çağırır.
 
+- `autoDismissMs` sonlu ve 0'dan büyük bir sayı olmalıdır; başka değerler yok sayılır.
 - `onClose` gerektirir. Yoksa hiçbir şey olmaz ve development'ta uyarı loglanır.
 - **Screen reader açıkken beklemeye geçer.** Süreli bir banner kullanıcı okuyamadan kaybolurdu. VoiceOver ya da TalkBack aktifken, ayrıca uygulama bunun açık olup olmadığını öğrenmeden önce, zamanlayıcı başlamaz. Screen reader kapatılırsa tam süre sıfırdan yeniden başlar.
 
 ## Duyuru {#announce}
 
-Banner göründüğünde sesli okunması için `announce` verin. iOS'ta "başlık. mesaj" metni mount'ta bir kez duyurulur. Android'de banner polite live region olur. `announce` olmadan banner duyurulmaz.
+Banner göründüğünde sesli okunması için `announce` verin. iOS'ta "başlık. mesaj" metni mount'ta bir kez duyurulur. Android'de banner polite live region olur. `announce` olmadan açık bir duyuru yapılmaz (banner yine de `alert` rolüne sahiptir).
 
 ## Props {#props}
 
@@ -141,7 +142,7 @@ Banner göründüğünde sesli okunması için `announce` verin. iOS'ta "başlı
 | `onClose` | `() => void` | - | Kapatma butonunu (`alert-close`) gösterir ve animasyonları açar. |
 | `autoDismissMs` | `number` | - | Bu süre sonra `onClose`'u çağırır. Screen reader açıkken bekler. |
 | `appearance` | `'solid' \| 'soft'` | - | Tone tabanlı renkler. Yarıçap 12 olur. |
-| `tone` | `TThemeTone` | tone ise `variant`, yoksa `'neutral'` | `appearance` ile kullanılan tone. |
+| `tone` | `TThemeTone` | `variant` bir tone adıysa o, değilse `'neutral'` | `appearance` ile kullanılan tone. |
 | `announce` | `boolean` | `false` | Banner'ı screen reader'lara duyurur. |
 | `closeAccessibilityLabel` | `string` | "Close" / "Kapat" | Kapatma butonunun accessibility label'ı. |
 | `borderRadius` | `number` | `appearance` ile `12`, olmadan `0` | Köşe yarıçapı. |
