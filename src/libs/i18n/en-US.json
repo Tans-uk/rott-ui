@@ -4,6 +4,7 @@
 
   "COMMON.OK": "Ok",
   "COMMON.CANCEL": "Cancel",
+  "COMMON.CLOSE": "Close",
   "COMMON.CONTINUE": "Continue",
   "COMMON.ERROR": "Error!",
   "COMMON.WARNING": "Warning",
