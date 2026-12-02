@@ -1,25 +1,19 @@
 import React, {type FC} from 'react'
 
-import {type CommonUiProps} from '../../../models'
 import {colorFromVariant} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
-import type {AlertModel} from '../models'
+import {isLegacyAlert} from '../utils'
+import {AlertContent, type AlertProps} from './AlertContent'
 
-interface AlertProps extends AlertModel, Omit<CommonUiProps, 'size' | 'variant'> {
-  testID?: string
-}
+export const Alert: FC<AlertProps> = (props) => {
+  if (!isLegacyAlert(props)) {
+    return <AlertContent {...props} />
+  }
 
-export const Alert: FC<AlertProps> = ({
-  text,
-  size,
-  variant,
-  leftIcon,
-  rightIcon,
-  testID,
-  borderRadius = 0,
-}) => {
+  const {text, size, variant, leftIcon, rightIcon, testID, borderRadius = 0} = props
+
   return (
     <Item
       row

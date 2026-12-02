@@ -1,7 +1,16 @@
-import {defaultThemeConfig, themeConfig} from '../../../providers'
+import React from 'react'
+
+import {defaultThemeConfig, RottProvider, themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {getAlertColors, isLegacyAlert} from '../utils'
+
+import {renderAsync} from '@testing-library/react-native'
+
+// The global providers mock swaps themeConfig for a static copy; the custom tone needs the live one.
+jest.unmock('../../../providers')
+jest.unmock('../../../theme')
+jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: true})
 
 const base = {text: 'Hello', size: 'md' as const, variant: 'primary' as const}
 
@@ -50,6 +59,23 @@ describe('getAlertColors', () => {
       resolveTone('neutral', 'soft')
     )
     expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('lets tone win over variant when both are given', () => {
+    expect(getAlertColors({appearance: 'soft', tone: 'success', variant: 'danger'})).toEqual(
+      resolveTone('success', 'soft')
+    )
+  })
+
+  it('uses a variant that names a custom tone as the tone', async () => {
+    await renderAsync(
+      <RottProvider config={{tones: {brand: {background: '#010203', foreground: '#040506'}}}} />
+    )
+
+    expect(getAlertColors({appearance: 'soft', variant: 'brand' as any})).toEqual({
+      background: '#010203',
+      foreground: '#040506',
+    })
   })
 
   it('keeps the legacy colours without an appearance', () => {
