@@ -27,6 +27,7 @@ export function resolveSheetOptions(
   const handleVariant = props.handleVariant ?? config?.handleVariant ?? DEFAULT_HANDLE_VARIANT
 
   if (props.fullScreen) {
+    // handleVariant is returned for a stable shape but unused here (handle is 'none').
     return {radius: 0, handleVariant, handle: 'none', draggable: false}
   }
 
