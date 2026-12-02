@@ -6,8 +6,9 @@ import {display} from '../../../utils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
+import {loadTabView} from '../utils'
 
-import {TabBar, type NavigationState, type SceneRendererProps} from 'react-native-tab-view'
+import type {NavigationState, SceneRendererProps} from 'react-native-tab-view'
 
 interface TabWidgetItemProps {
   testID?: string
@@ -33,6 +34,15 @@ export const TabWidgetItem: FC<
   disabled,
   ...props
 }) => {
+  // TabWidget renders this only in pager mode, which requires the package; a direct use needs it too.
+  const tabView = loadTabView()
+  if (!tabView) {
+    throw new Error(
+      'TabWidgetItem requires react-native-tab-view. Install it, or render TabWidget instead.'
+    )
+  }
+  const {TabBar} = tabView
+
   return (
     <TabBar
       {...props}

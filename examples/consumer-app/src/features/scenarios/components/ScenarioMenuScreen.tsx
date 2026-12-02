@@ -9,6 +9,7 @@ import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
 import { ChipScenariosScreen } from '../../chip-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
+import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
 
 /**
  * Manual device checks. Each screen puts the cases of one change on screen, with the expected
@@ -58,6 +59,13 @@ const scenarios: Scenario[] = [
     description:
       'Single and multiple selection, appearances, sizes, counts, remove, disabled, wrapping and scrolling to the selected chip.',
     Screen: ChipScenariosScreen,
+  },
+  {
+    key: 'tab-widget',
+    title: 'TabWidget',
+    description:
+      'Segmented variant in each appearance and tone, scrolling bar, controlled index filter, pager and plain modes.',
+    Screen: TabWidgetScenariosScreen,
   },
 ];
 
