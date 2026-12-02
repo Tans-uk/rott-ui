@@ -33,6 +33,7 @@ export default function ToggleRowScenariosScreen() {
   const [email, setEmail] = useFlag(true);
   const [push, setPush] = useFlag();
   const [sms, setSms] = useFlag(true);
+  const [info, setInfo] = useFlag();
   const [inputOn, setInputOn] = useFlag(true);
   const [inputValue, setInputValue] = useState('120');
 
@@ -154,6 +155,24 @@ export default function ToggleRowScenariosScreen() {
           inputLabel="Limit"
           value={inputValue}
           onChangeText={setInputValue}
+        />
+        </Card>
+        <Case
+          title="9. Pressable info icon"
+          expected="An info icon before the switch. Tapping it logs a press and does not toggle; tapping elsewhere on the row toggles. With VoiceOver the row offers an info action."
+        />
+        <Card>
+        <ToggleRow
+          testID="toggle-row-case-9"
+          title="Marketing messages"
+          description="Tap the icon for details"
+          checked={info}
+          onToggle={setInfo}
+          rightIcon={{
+            name: 'information',
+            accessibilityLabel: 'More information',
+            onPress: () => console.log('toggle-row-case-9: info pressed'),
+          }}
         />
         </Card>
         <Item marginBottom={48} />

@@ -252,6 +252,10 @@ Mevcut kullanıcılar için davranış değişiklikleri:
 - **Üst satırın tamamı toggle eder.** Daha önce yalnız string label toggle ediyordu; artık element label dahil satırın
   tamamı toggle ediyor. Kendi `onPress`'i olan ikonlar yine toggle etmez. Yalnız switch'e basma davranışını korumak için
   `pressableRow={false}` verin.
+- **Basılabilir ikonlar accessibility action'ı olarak sunulur.** `pressableRow` iken satır tek bir `switch` elementidir;
+  `onPress`'i olan `leftIcon`/`rightIcon`, satırın `leftIcon` / `rightIcon` action'ı olarak VoiceOver ve TalkBack'e
+  açılır. `title` içindeki basılabilir bir element ise VoiceOver ile erişilemez; bunun için `pressableRow={false}`
+  kullanın.
 - **Devre dışı switch soluklaşır**, [Toggle](/docs/components/toggle) gibi.
 - **Bug fix:** `InputLabelProps` nesnesi olarak verilen `label` daha önce hiçbir şey render etmiyordu. Artık `text`'ini
   (ve `variant`'ını) render eder.

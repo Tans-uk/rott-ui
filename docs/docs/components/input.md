@@ -250,6 +250,9 @@ Behaviour changes for existing users:
 
 - **The whole top row toggles.** Before, only a string label did; now the row does, including an element label.
   Icons with their own `onPress` still do not toggle. Set `pressableRow={false}` to keep switch-only presses.
+- **Pressable icons are exposed as accessibility actions.** With `pressableRow` the row is one `switch` element; a
+  `leftIcon`/`rightIcon` with an `onPress` is offered to VoiceOver and TalkBack as the row's `leftIcon` / `rightIcon`
+  action. A pressable element inside the `label` is not reachable by VoiceOver then; use `pressableRow={false}` for that.
 - **A disabled switch is dimmed**, like [Toggle](/docs/components/toggle).
 - **Bug fix:** a `label` passed as an `InputLabelProps` object used to render nothing. It now renders its `text`
   (and `variant`).

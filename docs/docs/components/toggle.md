@@ -72,6 +72,7 @@ settings row, prefer [ToggleRow](/docs/components/toggle-row), which makes the w
 | `accessibilityLabel` | `string` | - | Name read by screen readers |
 | `accessibilityHint` | `string` | - | Hint read by screen readers |
 | `hitSlop` | `Insets \| number` | - | Extends the press target |
+| `testID` | `string` | - | Testing ID of the switch's outer element. The inner track and container keep the fixed testIDs `toggle-test-id` and `toggle-container-test-id` |
 
 ## Examples
 

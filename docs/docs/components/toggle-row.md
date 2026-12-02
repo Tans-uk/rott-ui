@@ -53,7 +53,7 @@ Wrap the rows in your own container and use `bottomSeparator` to draw the line b
 
 ## Locked
 
-A locked row is `disabled` plus a lock icon. Add `lockedLabel` to show a badge next to the title.
+A locked row is `disabled` plus a lock icon (`grey-800`, so it stays visible against the dimmed switch). Add `lockedLabel` to show a badge next to the title.
 
 ```tsx
 // Lock icon and a "Required" badge
@@ -93,7 +93,7 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
 | `paddingHorizontal` | `number` | `16` | Applied to the pressable row itself |
 | `paddingVertical` | `number` | `12` | Applied to the pressable row itself |
 | `accessibilityLabel` | `string` | title text | Needed when `title` is an element |
-| `testID` | `string` | `'toggle-row'` | Root testID; inner ones are prefixed with it |
+| `testID` | `string` | `'toggle-row'` | Root testID. `-toggle`, `-badge`, `-lock`, `-description` and `-separator` are prefixed with it; the icon slots keep the fixed testIDs `input-field-left-icon` and `input-field-right-icon` |
 
 `ToggleRow` also accepts the common layout props (margins and so on), like other components.
 
@@ -106,7 +106,12 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
 - A React element `title` has no text to read, so it needs `accessibilityLabel`. Without it, a warning is logged once
   in development.
 - With `pressableRow={false}`, the switch carries the role, state, label and hint instead.
-- A pressable element you place inside `title` or `description` keeps its own press; the row does not toggle then.
+- With `pressableRow`, a `leftIcon`/`rightIcon` that has an `onPress` is exposed as an accessibility action on the row
+  (`leftIcon` / `rightIcon`, labelled with the icon's `accessibilityLabel`), so VoiceOver and TalkBack users can reach
+  it while the row stays one `switch` element. Running the action calls the icon's `onPress` and does not toggle.
+- A pressable element you place inside `title` or `description` keeps its own press for touch users; the row does not
+  toggle then. With `pressableRow` it is **not** reachable by VoiceOver, because the row is one element. Use
+  `pressableRow={false}` when `title` or `description` holds something pressable.
 - The row is at least 52pt tall.
 
 ## Related

@@ -72,6 +72,7 @@ satırındaysa, tüm satırı tek bir etiketli element yapan [ToggleRow](/docs/c
 | `accessibilityLabel` | `string` | - | Ekran okuyucuların okuduğu ad |
 | `accessibilityHint` | `string` | - | Ekran okuyucuların okuduğu hint |
 | `hitSlop` | `Insets \| number` | - | Basma hedefini genişletir |
+| `testID` | `string` | - | Switch'in dış elementinin test ID'si. İç track ve container sabit testID'lerini korur: `toggle-test-id` ve `toggle-container-test-id` |
 
 ## Örnekler {#examples}
 

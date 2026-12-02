@@ -93,7 +93,7 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
 | `paddingHorizontal` | `number` | `16` | Basılabilir satırın kendisine uygulanır |
 | `paddingVertical` | `number` | `12` | Basılabilir satırın kendisine uygulanır |
 | `accessibilityLabel` | `string` | başlık metni | `title` bir element ise gerekir |
-| `testID` | `string` | `'toggle-row'` | Kök testID; iç testID'ler bunu önek alır |
+| `testID` | `string` | `'toggle-row'` | Kök testID. `-toggle`, `-badge`, `-lock`, `-description` ve `-separator` bunu önek alır; ikon slot'ları sabit testID'lerini korur: `input-field-left-icon` ve `input-field-right-icon` |
 
 `ToggleRow`, diğer component'ler gibi ortak layout prop'larını (margin vb.) da kabul eder.
 
@@ -106,8 +106,13 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
 - React element olan bir `title`'ın okunacak metni yoktur, bu yüzden `accessibilityLabel` gerekir. Verilmezse
   development'ta bir kez uyarı loglanır.
 - `pressableRow={false}` iken rol, state, label ve hint'i switch taşır.
-- `title` veya `description` içine koyduğunuz basılabilir bir element kendi basmasını korur; satır o durumda toggle
-  etmez.
+- `pressableRow` iken `onPress`'i olan bir `leftIcon`/`rightIcon`, satırın bir accessibility action'ı olarak sunulur
+  (`leftIcon` / `rightIcon`, label olarak ikonun `accessibilityLabel`'i), böylece satır tek bir `switch` elementi
+  kalırken VoiceOver ve TalkBack kullanıcıları ona ulaşabilir. Action'ı çalıştırmak ikonun `onPress`'ini çağırır ve
+  toggle etmez.
+- `title` veya `description` içine koyduğunuz basılabilir bir element dokunan kullanıcılar için kendi basmasını korur;
+  satır o durumda toggle etmez. `pressableRow` iken satır tek element olduğundan VoiceOver ona **ulaşamaz**.
+  `title` veya `description` basılabilir bir şey içeriyorsa `pressableRow={false}` kullanın.
 - Satır en az 52pt yüksekliğindedir.
 
 ## İlgili Sayfalar {#related}
