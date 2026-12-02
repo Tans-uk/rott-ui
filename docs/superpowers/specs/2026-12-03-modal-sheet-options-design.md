@@ -44,11 +44,11 @@ The goal is to let apps set the radius and show the handle they want, once for t
 
 | Prop | Type | Default | Notes |
 |------|------|---------|-------|
-| `sheetRadius` | `number` | `rott.config` `modal.sheetRadius`, else `24` | Top-left/right radius. In `fullScreen` the header has no radius and the content container keeps its rounded corners as before (24, or this value). |
+| `sheetRadius` | `number` | `rott.config` `modal.sheetRadius`, else `24` | Top-left/right radius. In `fullScreen` the radius is 0 everywhere (container and header); the container's radius is part of its actual style, so header-less non-fullScreen sheets now show rounded top corners. |
 | `showHandle` | `boolean` | `slideToClose` | Shows the handle. |
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` `modal.handleVariant`, else `'strip'` | The handle's look. |
 
-- **Precedence:** prop → `rott.config` → library default.
+- **Precedence:** prop → `rott.config` → library default. A `rott.config` value equal to the built-in default is ignored, so a `RottProvider` `config.modal` value wins over it (same as tones).
 - **Where the radius goes:** every place that uses 24 today, namely the content container (both `transparent`
   branches of `ModalContentContainer`), the header area, and the strip.
 
@@ -62,7 +62,7 @@ The goal is to let apps set the radius and show the handle they want, once for t
 ### Handle
 
 - **`'strip'`:** exactly today's markup, same testID `slide-to-close-button-test-id`, and `panResponderBackgroundColor`
-  still applies.
+  still applies inside a header (default `grey-800`); on a header-less sheet the band is transparent unless it is passed explicitly.
 - **`'pill'`:**
   - A band 24pt tall with a transparent background, so the sheet or header colour shows.
   - Centred inside it: a 40×4 pill, radius 2, colour `neutral-alpha-200`, 8pt from the top (my call).
@@ -90,7 +90,7 @@ Unit tests with Jest and Testing Library, next to the existing Modal tests.
 - **No change:** the existing Modal snapshots pass unchanged.
 - **Radius:**
   - `sheetRadius={16}` reaches the content container, the header area and the strip.
-  - `fullScreen`: the content container keeps today's behaviour (rounded, 24 or `sheetRadius`); the header area and strip stay 0 / undrawn.
+  - `fullScreen`: radius 0 everywhere (container style and header); no strip. Non-fullScreen: the container's flattened style carries the radius, with and without a header.
   - The config default applies, and the prop beats the config.
 - **Visibility matrix:** all four rows.
   - The pill row with `slideToClose` off has no pan handlers.

@@ -304,7 +304,7 @@ export const config = defineRottConfig({
 
 Bir alanı verip diğerini boş bırakabilirsiniz: verilmeyen alan varsayılanını korur. `showHandle` modal başınadır, config'in parçası değildir.
 
-Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `config.modal`, sonra `rott.config` içindeki `modal` (`rott.config` kazanır). Library varsayılanına eşit bir `rott.config` değeri yok sayılır; böylece varsayılanları spread eden bir config, `RottProvider`'a verilen değerleri engellemez.
+Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `config.modal`, sonra `rott.config` içindeki `modal` (`rott.config` kazanır). Built-in varsayılana eşit bir `rott.config` değeri (`sheetRadius` için `24`, `handleVariant` için `'strip'`) yok sayılır; bu yüzden `RottProvider` `config.modal` değeri onun önüne geçer, tone'larda olduğu gibi. Böylece varsayılanları spread eden bir config, `RottProvider`'a verilen değerleri engellemez.
 
 ## Asset Auto-Discovery {#asset-auto-discovery}
 

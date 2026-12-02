@@ -304,7 +304,7 @@ export const config = defineRottConfig({
 
 You can set one field and leave the other: a missing field keeps its default. `showHandle` is per modal and is not part of the config.
 
-Precedence per field: library default, then `config.modal` passed to `RottProvider`, then `modal` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the library default is ignored, so a config that spreads the defaults does not block the values given to `RottProvider`.
+Precedence per field: library default, then `config.modal` passed to `RottProvider`, then `modal` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the built-in default (`24` for `sheetRadius`, `'strip'` for `handleVariant`) is ignored, so a `RottProvider` `config.modal` value wins over it, the same as with tones. This keeps a config that spreads the defaults from blocking the values given to `RottProvider`.
 
 ## Asset Auto-Discovery
 
