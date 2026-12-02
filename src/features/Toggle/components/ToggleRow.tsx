@@ -74,6 +74,8 @@ export const ToggleRow: FC<ToggleRowProps> = ({
   accessibilityLabel,
   testID,
   toggleTestID,
+  paddingHorizontal = 16,
+  paddingVertical = 12,
   ...props
 }) => {
   const root = testID ?? 'toggle-row'
@@ -132,29 +134,29 @@ export const ToggleRow: FC<ToggleRowProps> = ({
         {renderText(description, {fontSize: 'sm', variant: 'grey-800'}, `${root}-description`)}
       </Item>
 
-      {rightIcon && (
-        <IconSlot
-          testID='input-field-right-icon'
-          icon={rightIcon}
-          side='right'
-          gap={gap}
-          size={size}
-          stopPropagation
-        />
-      )}
+      <Item row alignItemsCenter flex={0} marginLeft={12}>
+        {rightIcon && (
+          <IconSlot
+            testID='input-field-right-icon'
+            icon={rightIcon}
+            side='left'
+            gap={gap}
+            size={size}
+            stopPropagation
+          />
+        )}
 
-      {locked && (
-        <Icon
-          testID={`${root}-lock`}
-          name='lock'
-          width={16}
-          height={16}
-          variant='grey-200'
-          marginLeft={8}
-        />
-      )}
+        {locked && (
+          <Icon
+            testID={`${root}-lock`}
+            name='lock'
+            width={16}
+            height={16}
+            variant='grey-200'
+            marginRight={8}
+          />
+        )}
 
-      <Item flex={0} marginLeft={12}>
         <Toggle
           testID={toggleTestID ?? `${root}-toggle`}
           size={toggleSize}
@@ -176,8 +178,8 @@ export const ToggleRow: FC<ToggleRowProps> = ({
     flex: 0,
     width: '100%',
     minHeight: 52,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal,
+    paddingVertical,
   }
 
   return (

@@ -1,8 +1,9 @@
 import React from 'react'
 
-import {Text} from 'react-native'
+import {StyleSheet, Text} from 'react-native'
 
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {ToggleInput} from '../components'
 
 describe('Toggle Input -> icon slots', () => {
@@ -92,5 +93,34 @@ describe('Toggle Input -> ToggleRow delegation', () => {
     expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
     expect(getByTestId('t-bottom-separator-test-id')).toBeTruthy()
     expect(queryByTestId('t-toggle-row-test-id-separator')).toBeNull()
+  })
+})
+
+describe('Toggle Input -> geometry and labels', () => {
+  const flat = (node: any) => StyleSheet.flatten(node.props.style)
+
+  it('keeps 16/16 padding on the row', async () => {
+    const {getByRole} = await render(<ToggleInput name='t' label='A' onToggle={jest.fn()} />)
+    expect(flat(getByRole('switch'))).toMatchObject({
+      paddingHorizontal: display.normalize(16, 'width'),
+      paddingVertical: display.normalize(16, 'width'),
+    })
+  })
+
+  it('renders an InputLabelProps label and uses it as the accessibility label', async () => {
+    const {getByText, getByRole} = await render(
+      <ToggleInput name='t' label={{text: 'Alerts'}} onToggle={jest.fn()} />
+    )
+    expect(getByText('Alerts')).toBeTruthy()
+    expect(getByRole('switch', {name: 'Alerts'})).toBeTruthy()
+  })
+
+  it('resolves the switch by its stable testID and keeps the icon gap', async () => {
+    const onToggle = jest.fn()
+    const {getByTestId} = await render(
+      <ToggleInput name='t' label='A' onToggle={onToggle} rightIcon={{name: 'information'}} />
+    )
+    expect(getByTestId('t-toggle-test-id')).toBeTruthy()
+    expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
   })
 })

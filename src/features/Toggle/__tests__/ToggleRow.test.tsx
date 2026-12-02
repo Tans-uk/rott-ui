@@ -207,3 +207,28 @@ describe('ToggleRow accessibility', () => {
     expect(getByTestId('toggle-row').props.accessibilityState.checked).toBe(true)
   })
 })
+
+describe('ToggleRow padding and icon spacing', () => {
+  it('applies padding to the pressable row; defaults stay 16/12', async () => {
+    const {getByRole, rerenderAsync} = await render(<ToggleRow title='A' />)
+    expect(flat(getByRole('switch'))).toMatchObject({
+      paddingHorizontal: display.normalize(16, 'width'),
+      paddingVertical: display.normalize(12, 'width'),
+    })
+
+    await rerenderAsync(<ToggleRow title='A' paddingVertical={16} />)
+    expect(flat(getByRole('switch'))).toMatchObject({
+      paddingHorizontal: display.normalize(16, 'width'),
+      paddingVertical: display.normalize(16, 'width'),
+    })
+  })
+
+  it('keeps the rightIcon gap toward the switch and puts no margin on the switch', async () => {
+    const {getByTestId} = await render(
+      <ToggleRow title='A' size='md' rightIcon={{name: 'information'}} />
+    )
+    expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
+    expect(flat(getByTestId('input-field-right-icon')).marginLeft).toBeUndefined()
+    expect(flat(getByTestId('toggle-row-toggle')).marginLeft).toBeUndefined()
+  })
+})

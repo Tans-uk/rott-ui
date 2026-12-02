@@ -1,8 +1,8 @@
-import React, {type FC, type ReactNode} from 'react'
+import React, {isValidElement, type FC} from 'react'
 
 import {Item} from '../../Item'
 import {Separator} from '../../Separator'
-import {ToggleRow} from '../../Toggle'
+import {ToggleRow, type ToggleRowProps} from '../../Toggle'
 import type {ToggleInputProps} from '../models'
 import {Input} from './Input'
 
@@ -34,7 +34,19 @@ export const ToggleInput: FC<ToggleInputProps> = ({
   accessibilityLabel,
   ...props
 }) => {
-  const isString = typeof label === 'string'
+  const labelFontSize = fontSize || 'xl'
+  const title: ToggleRowProps['title'] = !label
+    ? null
+    : typeof label === 'string'
+      ? {text: label, fontSize: labelFontSize, variant: 'grey-900', maxWidth: 236}
+      : isValidElement(label)
+        ? label
+        : {
+            text: label.text,
+            variant: label.variant ?? 'grey-900',
+            fontSize: labelFontSize,
+            maxWidth: 236,
+          }
 
   return (
     <Item size='full' testID={testID} width={342} justifyContentCenter {...props}>
@@ -50,13 +62,7 @@ export const ToggleInput: FC<ToggleInputProps> = ({
       <ToggleRow
         testID={`${name}-toggle-row-test-id`}
         toggleTestID={`${name}-toggle-test-id`}
-        title={
-          !label
-            ? null
-            : isString
-              ? {text: label, fontSize: fontSize || 'xl', variant: 'grey-900', maxWidth: 236}
-              : (label as unknown as ReactNode)
-        }
+        title={title}
         description={description}
         checked={checked}
         onToggle={onToggle}
@@ -69,7 +75,8 @@ export const ToggleInput: FC<ToggleInputProps> = ({
         rightIcon={rightIcon}
         size={size}
         accessibilityLabel={accessibilityLabel}
-        paddingVertical={4}
+        paddingHorizontal={16}
+        paddingVertical={16}
       />
 
       {middleSeparator && disabledInput && (
