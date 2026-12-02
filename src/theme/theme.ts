@@ -2,8 +2,10 @@ import type {ConsumerIconKeys, ConsumerImageKeys} from '../models/consumerKeys.i
 import type {ThemeConfig} from '../models/themeConfig.interface'
 import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {consumerAssets} from '../utils/consumerAssets'
+import {mergeModal} from './mergeModal'
 import {mergeTones} from './mergeTones'
 import {userConfig, userConfigResolved} from './userConfig'
+import {userModal} from './userModal'
 import {userTones} from './userTones'
 
 declare const __DEV__: boolean
@@ -77,6 +79,7 @@ function mergeAssets<T extends Record<string, unknown>>(base: T | undefined, con
 export const theme = {
   ...baseConfig,
   tones: mergeTones(defaultThemeConfig.tones, userTones),
+  modal: mergeModal(defaultThemeConfig.modal, userModal),
   images: mergeAssets(imagesBase, consumerAssets.images),
   icons: mergeAssets(iconsBase, consumerAssets.icons),
 } as any
