@@ -20,7 +20,15 @@ const TOUCH_TARGET = 44
 const styles = StyleSheet.create({
   root: {alignItems: 'flex-start'},
   textColumn: {flex: 1},
-  action: {alignSelf: 'flex-start', marginTop: 4},
+  // minHeight gives a real 44pt target (hitSlop is clipped by parents on Android); the negative
+  // vertical margins give the extra height back so the banner grows by about 4pt only.
+  action: {
+    alignSelf: 'flex-start',
+    minHeight: TOUCH_TARGET,
+    justifyContent: 'center',
+    marginTop: -8,
+    marginBottom: -12,
+  },
   // The negative margins let the 44pt target sit flush with the corner without growing the banner.
   close: {
     width: TOUCH_TARGET,
@@ -93,7 +101,6 @@ export const AlertContent: FC<AlertProps> = ({
             testID={action.testID ?? 'alert-action'}
             accessibilityRole='button'
             onPress={action.onPress}
-            hitSlop={{top: 12, bottom: 12, left: 8, right: 8}}
             style={styles.action}>
             <Label color={foreground} fontWeight='bold' flex={0}>
               {action.text}

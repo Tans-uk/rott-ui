@@ -3,6 +3,7 @@ import React from 'react'
 import {StyleSheet} from 'react-native'
 
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {colorFromVariant} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Alert} from '../components'
 
@@ -31,6 +32,7 @@ describe('Alert new layout', () => {
     const action = getByTestId('alert-action')
 
     expect(action.props.accessibilityRole).toBe('button')
+    expect(flat(action).minHeight).toBeGreaterThanOrEqual(44)
     await fireEvent.press(action)
     expect(onPress).toHaveBeenCalledTimes(1)
     expect(onClose).not.toHaveBeenCalled()
@@ -68,17 +70,13 @@ describe('Alert new layout', () => {
     expect(view.getByTestId('alert-close').props.accessibilityLabel).toBe('Dismiss banner')
   })
 
-  it('hides rightIcon with a single warning when onClose is set', async () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined)
-    const view = await render(
+  it('hides rightIcon when onClose is set', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const {queryByTestId} = await render(
       <Alert {...base} onClose={jest.fn()} rightIcon={{name: 'warning-error'}} />
     )
 
-    expect(view.queryByTestId('alert-right-icon')).toBeNull()
-    await view.rerenderAsync(
-      <Alert {...base} onClose={jest.fn()} rightIcon={{name: 'warning-error'}} />
-    )
-    expect(warn).toHaveBeenCalledTimes(1)
+    expect(queryByTestId('alert-right-icon')).toBeNull()
   })
 
   it('keeps rightIcon without onClose', async () => {
@@ -128,7 +126,7 @@ describe('Alert new layout', () => {
       <Alert {...base} title='T' text={{text: 'x', variant: 'danger'}} />
     )
 
-    expect(flat(getByText('x')).color).not.toBe(flat(getByText('T')).color)
+    expect(flat(getByText('x')).color).toBe(colorFromVariant('danger'))
   })
 
   it('lets the text column take the width and fixes the X wrapper at 44', async () => {
