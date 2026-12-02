@@ -48,6 +48,16 @@ export const ToggleInput: FC<ToggleInputProps> = ({
             maxWidth: 236,
           }
 
+  const rowDescription: ToggleRowProps['description'] =
+    description ??
+    (typeof label === 'object' && label !== null && !isValidElement(label) && label.description
+      ? {
+          text: label.description,
+          ...(label.descriptionSize !== undefined && {fontSize: label.descriptionSize}),
+          ...(label.descriptionVariant !== undefined && {variant: label.descriptionVariant}),
+        }
+      : undefined)
+
   return (
     <Item size='full' testID={testID} width={342} justifyContentCenter {...props}>
       {topSeparator && (
@@ -63,7 +73,7 @@ export const ToggleInput: FC<ToggleInputProps> = ({
         testID={`${name}-toggle-row-test-id`}
         toggleTestID={`${name}-toggle-test-id`}
         title={title}
-        description={description}
+        description={rowDescription}
         checked={checked}
         onToggle={onToggle}
         disabled={disabled}

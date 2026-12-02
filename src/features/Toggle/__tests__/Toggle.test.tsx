@@ -220,3 +220,15 @@ describe('Toggle -> Custom Component', () => {
     expect(depsOf()).not.toEqual(sm)
   })
 })
+
+describe('Toggle -> controlled to uncontrolled', () => {
+  it('seeds the uncontrolled state from the last defined isOn', async () => {
+    const onToggleChange = jest.fn()
+    const {getByTestId, rerenderAsync} = await render(
+      <Toggle isOn onToggleChange={onToggleChange} />
+    )
+    await rerenderAsync(<Toggle isOn={undefined} onToggleChange={onToggleChange} />)
+    fireEvent.press(getByTestId('toggle-container-test-id'))
+    expect(onToggleChange).toHaveBeenCalledWith(false)
+  })
+})

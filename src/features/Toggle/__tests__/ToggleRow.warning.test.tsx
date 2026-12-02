@@ -21,6 +21,13 @@ describe('ToggleRow element title warning', () => {
     expect(ownWarnings(warn)).toHaveLength(0)
   })
 
+  it('gives a numeric title a label and does not warn', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const {getByTestId} = await render(<ToggleRow title={42 as any} />)
+    expect(getByTestId('toggle-row').props.accessibilityLabel).toBe('42')
+    expect(ownWarnings(warn)).toHaveLength(0)
+  })
+
   it('warns once per process for an element title without accessibilityLabel', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     const {rerenderAsync} = await render(<ToggleRow title={<Text>Custom</Text>} />)

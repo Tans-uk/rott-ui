@@ -258,8 +258,8 @@ describe('ToggleRow accessibility actions for pressable icons', () => {
       />
     )
     expect(getByTestId('toggle-row').props.accessibilityActions).toEqual([
-      {name: 'leftIcon', label: 'input-left-icon'},
-      {name: 'rightIcon', label: 'input-right-icon'},
+      {name: 'leftIcon', label: 'information'},
+      {name: 'rightIcon', label: 'information'},
     ])
 
     await rerenderAsync(<ToggleRow title='A' rightIcon={{name: 'information'}} />)
@@ -326,7 +326,7 @@ describe('ToggleRow trailingGap, title shapes and icon labels', () => {
     const {getByTestId} = await render(
       <ToggleRow title='A' rightIcon={{name: 'information', onPress: jest.fn()}} />
     )
-    expect(getByTestId('input-field-right-icon').props.accessibilityLabel).toBe('input-right-icon')
+    expect(getByTestId('input-field-right-icon').props.accessibilityLabel).toBe('information')
   })
 
   it('uses grey-800 for the lock icon', async () => {

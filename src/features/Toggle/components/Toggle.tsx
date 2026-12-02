@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState, type FC} from 'react'
+import React, {useEffect, useMemo, useRef, useState, type FC} from 'react'
 
 import {View, type Insets} from 'react-native'
 
@@ -50,6 +50,7 @@ export const Toggle: FC<ToggleProps> = ({
   // Only used while `isOn` is undefined (uncontrolled); a defined `isOn` always wins.
   const [internalOn, setInternalOn] = useState(false)
   const currentOn = isOn ?? internalOn
+  const lastDefinedOn = useRef(isOn)
   const animatedValue = useSharedValue(isOn === true ? 1 : 0)
   const marginRange = useMemo(
     () => (size === 'sm' ? [display.px(3), display.px(23)] : [display.px(4), display.px(36)]),
@@ -68,7 +69,7 @@ export const Toggle: FC<ToggleProps> = ({
   const moveToggleBackgroundColorStyle = useAnimatedStyle(
     () => ({
       backgroundColor:
-        animatedValue.value === 1 ? themeConfig.colors.primary : themeConfig.colors['grey-200'],
+        animatedValue.value > 0.5 ? themeConfig.colors.primary : themeConfig.colors['grey-200'],
     }),
     []
   )
@@ -91,7 +92,13 @@ export const Toggle: FC<ToggleProps> = ({
   }
 
   useEffect(() => {
-    if (isOn === undefined) return
+    if (isOn === undefined) {
+      // Going uncontrolled: carry the last controlled state over instead of resetting to off.
+      if (lastDefinedOn.current !== undefined) setInternalOn(lastDefinedOn.current)
+
+      return
+    }
+    lastDefinedOn.current = isOn
     animateToggle(isOn)
   }, [isOn])
 

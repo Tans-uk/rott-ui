@@ -140,3 +140,29 @@ describe('Toggle Input -> label area', () => {
     expect(node === null || StyleSheet.flatten(node.props.style).marginLeft === 0).toBe(true)
   })
 })
+
+describe('Toggle Input -> label description', () => {
+  it('uses label.description as the row description when description is not given', async () => {
+    const {getByText} = await render(
+      <ToggleInput
+        name='t'
+        onToggle={jest.fn()}
+        label={{text: 'Bildirim', description: 'Kisa aciklama'}}
+      />
+    )
+    expect(getByText('Kisa aciklama')).toBeOnTheScreen()
+  })
+
+  it('prefers the description prop over label.description', async () => {
+    const {getByText, queryByText} = await render(
+      <ToggleInput
+        name='t'
+        onToggle={jest.fn()}
+        label={{text: 'Bildirim', description: 'Kisa aciklama'}}
+        description='Prop aciklama'
+      />
+    )
+    expect(getByText('Prop aciklama')).toBeOnTheScreen()
+    expect(queryByText('Kisa aciklama')).toBeNull()
+  })
+})
