@@ -261,7 +261,7 @@ Behaviour changes for existing users:
 
 `checkbox` and `toggle` place `leftIcon`/`rightIcon` around their content (box or
 switch). Their icon slots use press isolation, so tapping a pressable icon does
-**not** toggle the control.
+**not** toggle the control. On `toggle`, an icon without `variant` or `color` defaults to `grey-800`.
 
 :::note Migration from `icon`
 The former `icon` prop has been removed. Replace `icon={{…}}` with

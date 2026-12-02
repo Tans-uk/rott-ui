@@ -264,7 +264,7 @@ Mevcut kullanıcılar için davranış değişiklikleri:
 
 `checkbox` ve `toggle`, `leftIcon`/`rightIcon` ikonlarını içeriklerinin (kutu veya
 switch) etrafına yerleştirir. İkon slot'ları basma izolasyonu kullanır; bu yüzden
-basılabilir bir ikona dokunmak kontrolü **açıp kapatmaz**.
+basılabilir bir ikona dokunmak kontrolü **açıp kapatmaz**. `toggle`'da `variant` veya `color` verilmeyen ikon `grey-800` olur.
 
 :::note `icon` prop'undan geçiş
 Eski `icon` prop'u kaldırıldı. `icon={{…}}` yerine `leftIcon={{…}}` kullanın
