@@ -35,7 +35,7 @@ const Card = ({ children }: { children: React.ReactNode }) => (
 
 const Gap = () => <Item width={12} height={12} />;
 
-const photo = require('../../../../../../src/assets/images/entry/dummy-profile.png');
+const photo = require('../../../assets/images/avatar-sample.png');
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl'] as const;
 const TONES = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'] as const;
