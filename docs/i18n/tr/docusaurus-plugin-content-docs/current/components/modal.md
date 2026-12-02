@@ -120,9 +120,11 @@ Modal.showModal({
 - `'strip'` orijinal görünümdür: tam genişlikte koyu bir şerit (`panResponderBackgroundColor`, varsayılan `grey-800`) ve içinde `line` ikonu.
 - `'pill'`, 24pt yüksekliğinde şeffaf bir band'ın ortasında duran ince 40×4 bir pill'dir; sheet ya da header rengi arkadan görünür. `slideToClose` ile band drag alanıdır ve dokunma hedefi en az 44pt'dir.
 
-Handle'lar dekoratiftir: iki variant da accessibility element değildir.
+Handle'lar dekoratiftir. Pill ve görünmez band screen reader'lardan gizlidir; strip eskisi gibidir, değişmedi.
 
 ### Handle ne zaman görünür {#when-the-handle-shows}
+
+`header`'ı olan bir sheet için:
 
 | `slideToClose` | `showHandle` | Sonuç |
 |---|---|---|
@@ -132,7 +134,7 @@ Handle'lar dekoratiftir: iki variant da accessibility element değildir.
 | açık | `false` | Hiçbir şey çizilmez, ama variant'ın yüksekliğinde görünmez bir band drag alanını korur. |
 
 - `header` varsa handle header'ın içinde durur ve `showHandle` varsayılanı `slideToClose`'dur.
-- `header` yoksa handle yalnız `showHandle={true}` açıkça verildiğinde çizilir. Yalnız `slideToClose` olan, header'sız bir sheet handle çizmez.
+- `header` yoksa yukarıdaki tablo geçerli değildir. Handle ve `slideToClose` ile drag alanı yalnız `showHandle={true}` açıkça verildiğinde vardır. `slideToClose` açık, `showHandle` verilmemiş ya da `false` olan header'sız bir sheet'te ne handle ne de drag alanı olur.
 - `fullScreen` modal'larda radius `0`'dır ve handle hiç çizilmez.
 
 ### Uygulama genelinde varsayılanlar {#app-wide-defaults}

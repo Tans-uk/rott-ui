@@ -120,9 +120,11 @@ Modal.showModal({
 - `'strip'` is the original look: a full-width dark strip (`panResponderBackgroundColor`, default `grey-800`) with a `line` icon.
 - `'pill'` is a thin 40×4 pill centred in a 24pt transparent band, so the sheet or header colour shows through. With `slideToClose` the band is the drag area and its touch target is at least 44pt.
 
-Handles are decorative: neither variant is an accessibility element.
+Handles are decorative. The pill and the invisible band are hidden from screen readers; the strip is unchanged from before.
 
 ### When the handle shows
+
+For a sheet with a `header`:
 
 | `slideToClose` | `showHandle` | Result |
 |---|---|---|
@@ -132,7 +134,7 @@ Handles are decorative: neither variant is an accessibility element.
 | on | `false` | Nothing is drawn, but an invisible band of the variant's height keeps the drag area. |
 
 - With a `header`, the handle sits inside the header and `showHandle` defaults to `slideToClose`.
-- Without a `header`, the handle is drawn only when `showHandle={true}` is passed explicitly. A header-less sheet with only `slideToClose` draws no handle.
+- Without a `header`, the table above does not apply. The handle, and with `slideToClose` its drag area, exist only when `showHandle={true}` is passed explicitly. A header-less sheet with `slideToClose` and `showHandle` unset or `false` has no handle and no drag area.
 - `fullScreen` modals have radius `0` and never draw a handle.
 
 ### App-wide defaults

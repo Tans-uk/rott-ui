@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Button, Container, Content, Item, Label, Modal } from '@tansuk/rott-ui';
+import { Button, Container, Content, Item, Label, Modal, type ModalProps } from '@tansuk/rott-ui';
 
 /**
  * Device check for the Modal sheet options: sheetRadius, showHandle and handleVariant. Each case
@@ -27,7 +27,7 @@ const Card = ({ children }: { children: React.ReactNode }) => (
 
 const SheetBody = ({ id, text }: { id: number; text: string }) => (
   <Item paddingHorizontal={24} paddingVertical={24}>
-    <Label fontSize="md" marginBottom={16}>
+    <Label variant="grey-900" fontSize="md" marginBottom={16}>
       {text}
     </Label>
     <Button variant="primary" size="full" onPress={() => Modal.hideModal(id)}>
@@ -36,10 +36,11 @@ const SheetBody = ({ id, text }: { id: number; text: string }) => (
   </Item>
 );
 
-const open = (id: number, text: string, props: object) =>
+const open = (id: number, text: string, props: Partial<ModalProps>) =>
   Modal.showModal({
     id,
     height: 40,
+    backgroundColor: 'white',
     visible: true,
     onClose: () => Modal.hideModal(id),
     children: <SheetBody id={id} text={text} />,
@@ -109,7 +110,7 @@ export default function ModalScenariosScreen() {
 
         <Case
           title="4. slideToClose with showHandle={false}"
-          expected="No handle is drawn, but dragging down from the top band of the header area still closes the sheet."
+          expected="No handle is drawn, but dragging down from the invisible band at the top of the header (40pt for the strip, 24pt for the pill) still closes the sheet."
         />
         <Card>
           <Button
