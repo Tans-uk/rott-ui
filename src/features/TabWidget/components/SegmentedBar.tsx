@@ -9,10 +9,10 @@ import {
   type LayoutChangeEvent,
 } from 'react-native'
 
+import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import type {TThemeTone} from '../../../theme/theme'
 import {Label} from '../../Label'
-import {useReduceMotion} from '../hooks'
 import type {TabWidgetAppearance, TabWidgetFit} from '../models'
 import {
   SEGMENT_MIN_HEIGHT,

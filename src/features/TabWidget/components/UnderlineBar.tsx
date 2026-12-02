@@ -3,12 +3,12 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {type LayoutChangeEvent} from 'react-native'
 
+import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
-import {useReduceMotion} from '../hooks'
 import {animateTo, getIndicatorAnchor, resolveIndicatorDuration} from '../utils'
 
 import Animated, {useAnimatedStyle, useSharedValue} from 'react-native-reanimated'

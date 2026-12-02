@@ -1,16 +1,20 @@
 import React, {type FC} from 'react'
 
-import {StyleSheet} from 'react-native'
+import {Platform, StyleSheet} from 'react-native'
 
+import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
+import {ItemStyles} from '../../Item/styles'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
-import {useAutoDismiss} from '../hooks'
+import {useAnnounce, useAutoDismiss} from '../hooks'
 import type {AlertModel} from '../models'
 import {getAlertColors} from '../utils'
+
+import Animated, {FadeInDown, FadeOut} from 'react-native-reanimated'
 
 export interface AlertProps extends AlertModel, Omit<CommonUiProps, 'size' | 'variant'> {
   testID?: string
@@ -57,12 +61,14 @@ export const AlertContent: FC<AlertProps> = ({
   tone,
   closeAccessibilityLabel,
   autoDismissMs,
+  announce = false,
   borderRadius = appearance === undefined ? 0 : 12,
   size,
 }) => {
   const {background, foreground} = getAlertColors({appearance, tone, variant})
 
   useAutoDismiss(autoDismissMs, onClose)
+  const reduceMotion = useReduceMotion()
 
   if (rightIcon && onClose && __DEV__ && !warnedRightIcon) {
     warnedRightIcon = true
@@ -72,18 +78,16 @@ export const AlertContent: FC<AlertProps> = ({
   const messageProps = typeof text === 'object' ? text : null
   const message = typeof text === 'string' ? text : text.text
 
-  return (
-    <Item
-      row
-      size={size}
-      testID={testID || 'alert-test-id'}
-      accessibilityRole='alert'
-      backgroundColor={background}
-      paddingHorizontal={16}
-      paddingVertical={12}
-      gap={12}
-      borderRadius={borderRadius}
-      style={styles.root}>
+  useAnnounce(announce, [title, message].filter(Boolean).join('. '))
+
+  const rootProps = {
+    testID: testID || 'alert-test-id',
+    accessibilityRole: 'alert' as const,
+    accessibilityLiveRegion:
+      announce && Platform.OS === 'android' ? ('polite' as const) : undefined,
+  }
+  const children = (
+    <>
       {leftIcon && (
         <Icon testID='alert-left-icon' width={24} height={24} color={foreground} {...leftIcon} />
       )}
@@ -127,6 +131,48 @@ export const AlertContent: FC<AlertProps> = ({
       {rightIcon && !onClose && (
         <Icon testID='alert-right-icon' width={24} height={24} color={foreground} {...rightIcon} />
       )}
+    </>
+  )
+
+  // Only dismissible banners animate, so the tree of a plain banner stays what it was.
+  if (onClose) {
+    return (
+      <Animated.View
+        {...rootProps}
+        entering={reduceMotion ? undefined : FadeInDown.duration(200)}
+        exiting={reduceMotion ? undefined : FadeOut.duration(200)}
+        style={[
+          ItemStyles({
+            row: true,
+            includeAlignItems: true,
+            includeJustifyContent: true,
+            includeBorderRadius: true,
+            size,
+            gap: 12,
+            backgroundColor: background,
+            paddingHorizontal: 16,
+            paddingVertical: 12,
+            borderRadius,
+          }).defaultItemStyles,
+          styles.root,
+        ]}>
+        {children}
+      </Animated.View>
+    )
+  }
+
+  return (
+    <Item
+      row
+      size={size}
+      {...rootProps}
+      backgroundColor={background}
+      paddingHorizontal={16}
+      paddingVertical={12}
+      gap={12}
+      borderRadius={borderRadius}
+      style={styles.root}>
+      {children}
     </Item>
   )
 }
