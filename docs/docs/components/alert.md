@@ -129,6 +129,14 @@ const [visible, setVisible] = useState(true);
 
 Set `announce` to have the banner read out when it appears. The string "title. message" is announced once on mount on iOS and Android, through `AccessibilityInfo.announceForAccessibility`. Later text changes are not announced. Without `announce` there is no explicit announcement (the banner still has the `alert` role).
 
+## Outer layout props {#layout-props}
+
+`Alert` also accepts the outer-layout props `marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex` and `position`. They apply to the banner itself, in both the original and the new layout.
+
+```tsx
+<Alert size="full" text="Saved" variant="success" marginBottom={16} />
+```
+
 ## Props
 
 | Prop | Type | Default | Description |

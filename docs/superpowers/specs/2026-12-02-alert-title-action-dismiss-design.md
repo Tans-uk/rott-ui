@@ -147,7 +147,9 @@ appearance, with the same `appearance` / `tone` API as `Chip`.
 
 ### Animation
 
-- **Which banners:** only banners with `onClose` animate, so static banners stay exactly as today.
+- **Which banners:** only banners with `onClose` animate (`entering` / `exiting` are undefined otherwise). The
+  new-layout root is always the same animated view, so adding or removing `onClose` later does not remount the
+  banner or its text. The legacy path stays exactly as today.
 - **Motion:**
   - Entry: fade plus a small slide down, 200 ms. This is the library's standard duration, as in TabWidget, and sits
     inside the request's 150–300 ms range; the consumer's own banner uses 250 ms (my call).

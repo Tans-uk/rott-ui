@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {fireEvent, render, renderAsync} from '../../../__tests__/utils/testUtils'
 import {RottProvider} from '../../../providers'
-import {colorFromVariant} from '../../../utils'
+import {colorFromVariant, display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Alert} from '../components'
 
@@ -209,5 +209,74 @@ describe('Alert new layout', () => {
     expect(accessibleAncestor(getByTestId('alert-action')).props.testID).not.toBe(
       titleGroup.props.testID
     )
+  })
+})
+
+describe('Alert outer layout props', () => {
+  it.each([
+    ['legacy', {}],
+    ['new', {title: 'T'}],
+  ])('forwards the outer layout props to the root on the %s path', async (_name, extra) => {
+    const {getByTestId} = await render(
+      <Alert
+        {...base}
+        {...extra}
+        marginBottom={16}
+        marginHorizontal={8}
+        marginTop={4}
+        marginLeft={2}
+        marginRight={3}
+        marginVertical={5}
+        flex={1}
+        position='absolute'
+      />
+    )
+    const style = flat(getByTestId('alert-test-id'))
+
+    expect(style.marginBottom).toBeDefined()
+    expect(style).toMatchObject({flex: 1, position: 'absolute'})
+    ;['marginTop', 'marginLeft', 'marginRight', 'marginVertical', 'marginHorizontal'].forEach(
+      (key) => expect(style[key]).toBeDefined()
+    )
+    expect(style.marginBottom).toBe(display.normalize(16, 'width'))
+  })
+
+  it('adds no margin keys when none are given', async () => {
+    const {getByTestId} = await render(<Alert {...base} title='T' />)
+
+    expect(flat(getByTestId('alert-test-id'))).not.toHaveProperty('marginBottom')
+  })
+})
+
+describe('Alert touch-target margins', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('normalises the negative margins of the X and the action like the root padding', async () => {
+    jest.spyOn(display, 'normalize').mockImplementation((size: number) => size * 2)
+    const {getByTestId} = await render(
+      <Alert {...base} title='T' action={{text: 'Go', onPress: jest.fn()}} onClose={jest.fn()} />
+    )
+
+    expect(flat(getByTestId('alert-close'))).toMatchObject({marginTop: -24, marginRight: -24})
+    expect(flat(getByTestId('alert-action'))).toMatchObject({marginTop: -16, marginBottom: -24})
+    // The root padding goes through the same mock.
+    expect(flat(getByTestId('alert-test-id'))).toMatchObject({paddingVertical: 24})
+  })
+})
+
+describe('Alert root stability', () => {
+  it('keeps the same root and text column when onClose is added later', async () => {
+    const view = await render(<Alert {...base} title='T' />)
+    const root = view.getByTestId('alert-test-id')
+    const column = view.getByTestId('alert-text-column')
+
+    expect(root.props.entering).toBeUndefined()
+
+    await view.rerenderAsync(<Alert {...base} title='T' onClose={jest.fn()} />)
+    expect(view.getByTestId('alert-test-id')).toBe(root)
+    expect(view.getByTestId('alert-text-column')).toBe(column)
+    expect(root.props.entering).toBeDefined()
   })
 })

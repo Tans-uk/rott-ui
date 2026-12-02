@@ -12,7 +12,23 @@ export const Alert: FC<AlertProps> = (props) => {
     return <AlertContent {...props} />
   }
 
-  const {text, size, variant, leftIcon, rightIcon, testID, borderRadius = 0} = props
+  const {
+    text,
+    size,
+    variant,
+    leftIcon,
+    rightIcon,
+    testID,
+    borderRadius = 0,
+    marginTop,
+    marginBottom,
+    marginLeft,
+    marginRight,
+    marginVertical,
+    marginHorizontal,
+    flex,
+    position,
+  } = props
 
   return (
     <Item
@@ -24,7 +40,15 @@ export const Alert: FC<AlertProps> = (props) => {
       paddingVertical={8}
       justifyContentCenter
       alignItemsCenter
-      borderRadius={borderRadius}>
+      borderRadius={borderRadius}
+      marginTop={marginTop}
+      marginBottom={marginBottom}
+      marginLeft={marginLeft}
+      marginRight={marginRight}
+      marginVertical={marginVertical}
+      marginHorizontal={marginHorizontal}
+      flex={flex}
+      position={position}>
       {leftIcon && (
         <Icon
           testID='alert-left-icon'

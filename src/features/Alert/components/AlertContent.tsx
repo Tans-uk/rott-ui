@@ -5,6 +5,7 @@ import {StyleSheet} from 'react-native'
 import {useRottContext} from '../../../hooks'
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
+import {display} from '../../../utils'
 import {Icon} from '../../Icon'
 import type {IconProps} from '../../Icon/models'
 import {Item} from '../../Item'
@@ -26,24 +27,30 @@ const TOUCH_TARGET = 44
 const styles = StyleSheet.create({
   root: {alignItems: 'flex-start'},
   textColumn: {flex: 1},
-  // minHeight gives a real 44pt target (hitSlop is clipped by parents on Android); the negative
-  // vertical margins give the extra height back so the banner grows by about 4pt only.
+  // minHeight gives a real 44pt target (hitSlop is clipped by parents on Android).
   action: {
     alignSelf: 'flex-start',
     minHeight: TOUCH_TARGET,
     justifyContent: 'center',
-    marginTop: -8,
-    marginBottom: -12,
   },
-  // The negative margins let the 44pt target sit flush with the corner without growing the banner.
   close: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -12,
-    marginRight: -12,
   },
+})
+
+// The negative margins give the extra touch-target height back so the banner grows by about 4pt only (action)
+// and let the 44pt close target sit near the corner (close). They go through the same normalisation as the
+// root padding, so they keep cancelling it on every screen size.
+const actionMargins = () => ({
+  marginTop: -display.normalize(8, 'width'),
+  marginBottom: -display.normalize(12, 'width'),
+})
+const closeMargins = () => ({
+  marginTop: -display.normalize(12, 'width'),
+  marginRight: -display.normalize(12, 'width'),
 })
 
 // Explicit IconProps win: the foreground colour only fills in when the icon sets neither colour nor variant.
@@ -69,6 +76,14 @@ export const AlertContent: FC<AlertProps> = ({
   announce = false,
   borderRadius = appearance === undefined ? 0 : 12,
   size,
+  marginTop,
+  marginBottom,
+  marginLeft,
+  marginRight,
+  marginVertical,
+  marginHorizontal,
+  flex,
+  position,
 }) => {
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
@@ -106,7 +121,7 @@ export const AlertContent: FC<AlertProps> = ({
         {/* Only title and message are grouped, so a screen reader reads them as one element
             while the action stays a separate button. */}
         <Item accessible>
-          {title !== undefined && (
+          {!!title && (
             <Label color={foreground} fontWeight='bold' flex={0}>
               {title}
             </Label>
@@ -124,7 +139,7 @@ export const AlertContent: FC<AlertProps> = ({
             accessibilityRole='button'
             onPress={action.onPress}
             flex={0}
-            style={styles.action}>
+            style={[styles.action, actionMargins()]}>
             <Label color={foreground} fontWeight='bold' flex={0}>
               {action.text}
             </Label>
@@ -139,7 +154,7 @@ export const AlertContent: FC<AlertProps> = ({
           accessibilityLabel={closeAccessibilityLabel ?? formatMessage('COMMON.CLOSE')}
           onPress={onClose}
           flex={0}
-          style={styles.close}>
+          style={[styles.close, closeMargins()]}>
           <Icon name='remove-big' width={20} height={20} color={foreground} />
         </Pressable>
       )}
@@ -155,46 +170,38 @@ export const AlertContent: FC<AlertProps> = ({
     </>
   )
 
-  // Only dismissible banners animate, so the tree of a plain banner stays what it was.
-  if (onClose) {
-    return (
-      <Animated.View
-        {...rootProps}
-        // ReduceMotion.System is read synchronously by Reanimated, so even the first mount honours it.
-        entering={FadeInDown.duration(200).reduceMotion(ReduceMotion.System)}
-        exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.System)}
-        style={[
-          ItemStyles({
-            row: true,
-            includeAlignItems: true,
-            includeJustifyContent: true,
-            includeBorderRadius: true,
-            size,
-            gap: 12,
-            backgroundColor: background,
-            paddingHorizontal: 16,
-            paddingVertical: 12,
-            borderRadius,
-          }).defaultItemStyles,
-          styles.root,
-        ]}>
-        {children}
-      </Animated.View>
-    )
-  }
-
+  // The root is always the same Animated.View, so adding or removing onClose later does not remount the
+  // children. Only dismissible banners get the entering and exiting animations.
   return (
-    <Item
-      row
-      size={size}
+    <Animated.View
       {...rootProps}
-      backgroundColor={background}
-      paddingHorizontal={16}
-      paddingVertical={12}
-      gap={12}
-      borderRadius={borderRadius}
-      style={styles.root}>
+      // ReduceMotion.System is read synchronously by Reanimated, so even the first mount honours it.
+      entering={onClose ? FadeInDown.duration(200).reduceMotion(ReduceMotion.System) : undefined}
+      exiting={onClose ? FadeOut.duration(200).reduceMotion(ReduceMotion.System) : undefined}
+      style={[
+        ItemStyles({
+          row: true,
+          includeAlignItems: true,
+          includeJustifyContent: true,
+          includeBorderRadius: true,
+          size,
+          gap: 12,
+          backgroundColor: background,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          borderRadius,
+          marginTop,
+          marginBottom,
+          marginLeft,
+          marginRight,
+          marginVertical,
+          marginHorizontal,
+          flex,
+          position,
+        }).defaultItemStyles,
+        styles.root,
+      ]}>
       {children}
-    </Item>
+    </Animated.View>
   )
 }

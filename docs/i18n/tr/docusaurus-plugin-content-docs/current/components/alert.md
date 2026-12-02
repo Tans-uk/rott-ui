@@ -129,6 +129,14 @@ const [visible, setVisible] = useState(true);
 
 Banner göründüğünde sesli okunması için `announce` verin. "başlık. mesaj" metni, iOS ve Android'de `AccessibilityInfo.announceForAccessibility` ile mount'ta bir kez duyurulur. Sonraki metin değişiklikleri duyurulmaz. `announce` olmadan açık bir duyuru yapılmaz (banner yine de `alert` rolüne sahiptir).
 
+## Dış layout prop'ları {#layout-props}
+
+`Alert` ayrıca `marginTop`, `marginBottom`, `marginLeft`, `marginRight`, `marginVertical`, `marginHorizontal`, `flex` ve `position` dış layout prop'larını kabul eder. Bunlar banner'ın kendisine uygulanır; hem eski hem yeni layout'ta geçerlidir.
+
+```tsx
+<Alert size="full" text="Kaydedildi" variant="success" marginBottom={16} />
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
