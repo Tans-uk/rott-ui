@@ -19,8 +19,10 @@ describe('Alert rightIcon with onClose', () => {
     const view = await render(element)
 
     await view.rerenderAsync(element)
-    expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn.mock.calls[0]?.[0]).toContain('rightIcon')
+    // The harness also logs an unrelated SafeAreaView deprecation, so count only ours.
+    const ours = warn.mock.calls.filter(([message]) => String(message).includes('rightIcon'))
+
+    expect(ours).toHaveLength(1)
     warn.mockRestore()
   })
 })
