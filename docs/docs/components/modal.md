@@ -16,6 +16,7 @@ The Modal component provides a flexible modal system with support for full-scree
 - 🎨 Customizable backgrounds
 - 📏 Adjustable height (0-100%)
 - 🔒 Multiple modal stacking
+- 🔘 Configurable sheet radius and handle (`strip` or `pill`)
 
 ## Basic Usage
 
@@ -94,7 +95,62 @@ Modal.showModal({
 | `height` | `number` | `100` | Height % (0-100) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
+| `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. A `fullScreen` modal is square: its radius is `0` everywhere. On any other sheet the radius is now visible on the content container, including header-less sheets, which used to have square corners. |
+| `showHandle` | `boolean` | `slideToClose` | Shows the handle, independent of `slideToClose`. |
+| `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `backgroundColor` | `string \| Variant` | `'white'` | Background |
+
+## Sheet radius and handle
+
+`sheetRadius`, `showHandle` and `handleVariant` shape a bottom sheet. `sheetRadius` and `handleVariant` resolve in this order: the prop on the modal, then the `modal` section of [`rott.config`](/docs/theming/rott-config#modal) or the `config.modal` of `RottProvider` (`rott.config` wins per field), then the library default (`24` and `'strip'`). A `rott.config` value equal to the built-in default is ignored, so a `RottProvider` `config.modal` value wins over it (same as tones). `showHandle` resolves as the prop, then `slideToClose`.
+
+```tsx
+Modal.showModal({
+  id: 'sheet',
+  height: 50,
+  sheetRadius: 16,
+  handleVariant: 'pill',
+  showHandle: true, // decorative handle, no drag
+  children: <SheetContent />,
+});
+```
+
+### Handle looks
+
+- `'strip'` is the original look: a full-width dark strip (`panResponderBackgroundColor`, default `grey-800`) with a `line` icon. The `grey-800` default applies only when the handle sits inside a header; on a header-less sheet the strip band is transparent unless you pass `panResponderBackgroundColor`.
+- `'pill'` is a thin 40×4 pill centred in a 24pt transparent band, so the sheet or header colour shows through. With `slideToClose` the band is the drag area and the band is 24pt tall and a `hitSlop` extends it where nothing overlaps.
+
+Handles are decorative. The pill and the invisible band are hidden from screen readers; the strip is unchanged from before.
+
+### When the handle shows
+
+For a sheet with a `header`:
+
+| `slideToClose` | `showHandle` | Result |
+|---|---|---|
+| off | unset or `false` | No handle. |
+| off | `true` | Handle drawn, visual only: it does not respond to drag. |
+| on | unset or `true` | Handle drawn and it is the drag area. |
+| on | `false` | Nothing is drawn, but an invisible band of the variant's height keeps the drag area. |
+
+- With a `header`, the handle sits inside the header and `showHandle` defaults to `slideToClose`.
+- Without a `header`, the table above does not apply. The handle, and with `slideToClose` its drag area, exist only when `showHandle={true}` is passed explicitly. A header-less sheet with `slideToClose` and `showHandle` unset or `false` has no handle and no drag area.
+- `fullScreen` modals never draw a handle and are square (radius `0` everywhere).
+
+### App-wide defaults
+
+Set the radius and handle look once in `rott.config`. `showHandle` is per modal and is not part of the config.
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  modal: {
+    sheetRadius: 16,
+    handleVariant: 'pill',
+  },
+});
+```
 
 ## Examples
 

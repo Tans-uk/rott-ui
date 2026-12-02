@@ -9,6 +9,7 @@ import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
 import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
 import { ChipScenariosScreen } from '../../chip-scenarios';
+import { ModalScenariosScreen } from '../../modal-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
 import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
 import { ToggleRowScenariosScreen } from '../../toggle-row-scenarios';
@@ -82,6 +83,13 @@ const scenarios: Scenario[] = [
     description:
       'Plain, description, locked with and without a label, disabled, switch-only press, grouped settings list and ToggleInput.',
     Screen: ToggleRowScenariosScreen,
+  },
+  {
+    key: 'modal',
+    title: 'Modal sheet options',
+    description:
+      'Default sheet, sheetRadius with a decorative pill handle, pill with slideToClose, and slideToClose with the handle hidden.',
+    Screen: ModalScenariosScreen,
   },
 ];
 

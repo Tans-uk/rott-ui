@@ -11,7 +11,9 @@ import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
 import {theme} from '../theme'
+import {mergeModal} from '../theme/mergeModal'
 import {mergeTones} from '../theme/mergeTones'
+import {userModal} from '../theme/userModal'
 import {userTones} from '../theme/userTones'
 import {defaultThemeConfig} from './defaultThemeConfig'
 
@@ -58,6 +60,8 @@ export const RottProvider: FC<RottProviderProps> = ({
         // defaults -> provider -> rott.config, per tone and per slot, so a provider can repoint a
         // built-in slot while rott.config still wins.
         tones: mergeTones(mergeTones(defaultThemeConfig.tones, config.tones), userTones),
+        // Same layering as tones, per field.
+        modal: mergeModal(mergeModal(defaultThemeConfig.modal, config.modal), userModal),
         images: {...config.images, ...theme.images},
         icons: {...config.icons, ...theme.icons},
         fontSizes: {...config.fontSizes, ...theme.fontSizes},

@@ -284,6 +284,28 @@ import { resolveTone } from '@tansuk/rott-ui';
 const { background, foreground } = resolveTone('success', 'solid');
 ```
 
+### Modal {#modal}
+
+`modal` bölümü, [Modal](/docs/components/modal) sheet'leri için uygulama genelinde varsayılanları belirler. Her alan, tek bir modal'a verilen ilgili prop ile override edilir.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  modal: {
+    sheetRadius: 16,
+    handleVariant: 'pill',
+  },
+});
+```
+
+| Alan | Tip | Default | Açıklama |
+|------|-----|---------|----------|
+| `sheetRadius` | `number` | `24` | Bottom sheet'in üst köşe radius'u. |
+| `handleVariant` | `'strip' \| 'pill'` | `'strip'` | Sheet handle'ının görünümü. |
+
+Bir alanı verip diğerini boş bırakabilirsiniz: verilmeyen alan varsayılanını korur. `showHandle` modal başınadır, config'in parçası değildir.
+
+Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `config.modal`, sonra `rott.config` içindeki `modal` (`rott.config` kazanır). Built-in varsayılana eşit bir `rott.config` değeri (`sheetRadius` için `24`, `handleVariant` için `'strip'`) yok sayılır; bu yüzden `RottProvider` `config.modal` değeri onun önüne geçer, tone'larda olduğu gibi. Böylece varsayılanları spread eden bir config, `RottProvider`'a verilen değerleri engellemez.
+
 ## Asset Auto-Discovery {#asset-auto-discovery}
 
 Asset Auto-Discovery, görselleri ve ikonları `rott.config.ts` içinde **elle tanımlamadan** kullanmanızı sağlar. Dosyaları doğru klasörlere ekleyin; otomatik olarak kaydedilirler.

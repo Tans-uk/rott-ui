@@ -1,6 +1,6 @@
 import React, {isValidElement, useEffect, useMemo, useRef, type FC} from 'react'
 
-import {InteractionManager, Platform, Modal as RNModal} from 'react-native'
+import {InteractionManager, Platform, Modal as RNModal, StyleSheet, View} from 'react-native'
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
@@ -13,6 +13,7 @@ import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
 import {ModalProps} from '../models'
 import {ModalStyles} from '../style'
+import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {ModalContentContainer} from './ModalContainer'
 
 import {KeyboardStickyView} from 'react-native-keyboard-controller'
@@ -22,6 +23,18 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+
+const PILL_BAND_HEIGHT = 24
+/** Extends the 24pt pill band's touch area where nothing overlaps (not a 44pt guarantee). */
+const PILL_HIT_SLOP = {top: 10, bottom: 10}
+/** The strip's icon size, which is also the height of its invisible drag band. */
+const STRIP_HEIGHT = 40
+
+const handleStyles = StyleSheet.create({
+  pillBand: {height: PILL_BAND_HEIGHT},
+  stripBand: {height: STRIP_HEIGHT},
+  pill: {width: 40, height: 4, borderRadius: 2, marginTop: 8},
+})
 
 export const ModalComponent: FC<ModalProps> = ({
   id,
@@ -38,13 +51,16 @@ export const ModalComponent: FC<ModalProps> = ({
   backgroundColor = fullScreen
     ? themeConfig.colors['grey-900']
     : themeConfig.colors['neutral-alpha-100'],
-  panResponderBackgroundColor = 'grey-800',
+  panResponderBackgroundColor,
   /**
    * Set this when passing a custom Header element, so the design keeps its colours.
    *
    */
   headerBackgroundColor = 'grey-800',
   slideToClose,
+  sheetRadius,
+  showHandle,
+  handleVariant,
 
   alignItemsCenter = undefined,
   justifyContentCenter = undefined,
@@ -64,6 +80,12 @@ export const ModalComponent: FC<ModalProps> = ({
     headerTestId: 'modal-header-test-id',
     slideToCloseTestId: 'slide-to-close-button-test-id',
   }
+
+  // themeConfig is rebuilt by RottProvider each render, so read modal at render time
+  const {radius, handle, draggable, ...sheet} = resolveSheetOptions(
+    {sheetRadius, handleVariant, showHandle, slideToClose, fullScreen},
+    themeConfig.modal
+  )
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
   const interactionRef = useRef<number>(undefined)
@@ -109,6 +131,67 @@ export const ModalComponent: FC<ModalProps> = ({
       ),
     [translateY, id, modalHeightByPercentage]
   )
+
+  /** The grey-800 strip colour is a header-area default: a header-less strip stays transparent. */
+  const renderHandle = (inHeader: boolean) => {
+    const stripColor = panResponderBackgroundColor ?? (inHeader ? 'grey-800' : undefined)
+
+    return (
+      <>
+        {handle === 'visible' && sheet.handleVariant === 'strip' && (
+          <Item
+            size='full'
+            alignItemsCenter
+            justifyContentCenter
+            backgroundColor={stripColor ? colorFromVariant(stripColor) : undefined}
+            borderTopStartRadius={radius}
+            borderTopEndRadius={radius}
+            {...(draggable ? panResponder.panHandlers : undefined)}>
+            <Icon
+              testID={slideToCloseTestId}
+              variant='neutral-grey-alpha-200'
+              width={STRIP_HEIGHT}
+              height={STRIP_HEIGHT}
+              name='line'
+            />
+          </Item>
+        )}
+
+        {handle === 'visible' && sheet.handleVariant === 'pill' && (
+          <Item
+            testID={slideToCloseTestId}
+            size='full'
+            alignItemsCenter
+            accessible={false}
+            importantForAccessibility='no'
+            style={handleStyles.pillBand}
+            hitSlop={draggable ? PILL_HIT_SLOP : undefined}
+            {...(draggable ? panResponder.panHandlers : undefined)}>
+            <View
+              testID={`${slideToCloseTestId}-pill`}
+              style={[
+                handleStyles.pill,
+                {backgroundColor: themeConfig.colors['neutral-alpha-200']},
+              ]}
+            />
+          </Item>
+        )}
+
+        {/* slideToClose with the handle hidden: keep the drag area, draw nothing */}
+        {handle === 'invisible' && (
+          <Item
+            testID={slideToCloseTestId}
+            size='full'
+            accessible={false}
+            importantForAccessibility='no'
+            style={sheet.handleVariant === 'pill' ? handleStyles.pillBand : handleStyles.stripBand}
+            hitSlop={sheet.handleVariant === 'pill' ? PILL_HIT_SLOP : undefined}
+            {...panResponder.panHandlers}
+          />
+        )}
+      </>
+    )
+  }
 
   const closeModalAnimation = () => {
     if (!fullScreen && animationType === 'fade') {
@@ -164,6 +247,7 @@ export const ModalComponent: FC<ModalProps> = ({
           <Animated.View style={[ModalStyles().animatedViewStyles, animatedStyles]}>
             <ModalContentContainer
               height={modalHeightByPercentage}
+              radius={radius}
               backgroundColor={transparent ? 'transparent' : backgroundColor}
               justifyContentCenter={justifyContentCenter}
               alignItemsCenter={alignItemsCenter}
@@ -179,36 +263,15 @@ export const ModalComponent: FC<ModalProps> = ({
                         ? themeConfig.colors['grey-800']
                         : themeConfig.colors['grey-900']
                   }
-                  borderTopStartRadius={fullScreen ? 0 : 24}
-                  borderTopEndRadius={fullScreen ? 0 : 24}
+                  borderTopStartRadius={radius}
+                  borderTopEndRadius={radius}
                   justifyContentCenter={!isValidElement(header)}
                   alignItemsCenter={!isValidElement(header)}
 
                   // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
                   // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
                 >
-                  {!fullScreen && slideToClose && (
-                    <Item
-                      size='full'
-                      alignItemsCenter
-                      justifyContentCenter
-                      backgroundColor={
-                        panResponderBackgroundColor
-                          ? colorFromVariant(panResponderBackgroundColor)
-                          : undefined
-                      }
-                      borderTopStartRadius={fullScreen ? 0 : 24}
-                      borderTopEndRadius={fullScreen ? 0 : 24}
-                      {...panResponder.panHandlers}>
-                      <Icon
-                        testID={slideToCloseTestId}
-                        variant='neutral-grey-alpha-200'
-                        width={40}
-                        height={40}
-                        name='line'
-                      />
-                    </Item>
-                  )}
+                  {renderHandle(true)}
 
                   {isValidElement(header) && header}
                   {!isValidElement(header) && (
@@ -233,6 +296,9 @@ export const ModalComponent: FC<ModalProps> = ({
                   )}
                 </Item>
               )}
+
+              {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
+              {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
 
               {children}
 
