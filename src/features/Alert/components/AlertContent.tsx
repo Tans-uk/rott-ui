@@ -2,6 +2,7 @@ import React, {type FC} from 'react'
 
 import {StyleSheet} from 'react-native'
 
+import {useRottContext} from '../../../hooks'
 import {formatMessage} from '../../../libs'
 import {type CommonUiProps} from '../../../models'
 import {Icon} from '../../Icon'
@@ -69,6 +70,9 @@ export const AlertContent: FC<AlertProps> = ({
   borderRadius = appearance === undefined ? 0 : 12,
   size,
 }) => {
+  // Re-renders on a runtime language change; formatMessage below is not a hook.
+  useRottContext()
+
   const {background, foreground} = getAlertColors({appearance, tone, variant})
 
   useAutoDismiss(autoDismissMs, onClose)

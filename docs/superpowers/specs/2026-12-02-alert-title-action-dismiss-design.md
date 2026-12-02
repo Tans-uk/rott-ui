@@ -164,8 +164,7 @@ appearance, with the same `appearance` / `tone` API as `Chip`.
   - Legacy path: unchanged.
 - **`announce`:**
   - When `true`, on mount the title and message are announced with `AccessibilityInfo.announceForAccessibility`
-    on both iOS and Android. There is no live region: it is not reliably announced when the view mounts with its
-    content already in place.
+    on both iOS and Android. There is no live region.
   - Only once per mount; later text changes are not announced (my call).
   - **Announced string:** `title` and the message joined with `". "`. The message is `text`, or `text.text` when
     `text` is `LabelProps`.

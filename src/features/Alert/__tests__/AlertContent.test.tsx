@@ -2,7 +2,8 @@ import React from 'react'
 
 import {StyleSheet} from 'react-native'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, renderAsync} from '../../../__tests__/utils/testUtils'
+import {RottProvider} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Alert} from '../components'
@@ -73,6 +74,20 @@ describe('Alert new layout', () => {
       <Alert {...base} onClose={jest.fn()} closeAccessibilityLabel='Dismiss banner' />
     )
     expect(view.getByTestId('alert-close').props.accessibilityLabel).toBe('Dismiss banner')
+  })
+
+  it('relabels the X when the provider language changes at runtime', async () => {
+    // The same element is reused, so only a context subscription inside Alert can re-render it.
+    const alert = <Alert {...base} onClose={jest.fn()} />
+    const withLanguage = (name: string) => (
+      <RottProvider config={{options: {language: {name}}} as any}>{alert}</RottProvider>
+    )
+    const view = await renderAsync(withLanguage('en-US'))
+
+    expect(view.getByTestId('alert-close').props.accessibilityLabel).toBe('Close')
+
+    await view.rerenderAsync(withLanguage('tr-TR'))
+    expect(view.getByTestId('alert-close').props.accessibilityLabel).toBe('Kapat')
   })
 
   it('hides rightIcon when onClose is set', async () => {
