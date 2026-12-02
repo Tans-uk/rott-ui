@@ -1,6 +1,9 @@
 import React from 'react'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {StyleSheet, Text} from 'react-native'
+
+import {fireEvent, render, within} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {ToggleInput} from '../components'
 
 describe('Toggle Input -> icon slots', () => {
@@ -26,5 +29,140 @@ describe('Toggle Input -> icon slots', () => {
       <ToggleInput name='t' label='Bildirim' onToggle={onToggle} leftIcon={{name: 'lock'}} />
     )
     expect(getByTestId('input-field-left-icon')).toBeTruthy()
+  })
+})
+
+describe('Toggle Input -> ToggleRow delegation', () => {
+  it('toggles when the row of an element label is pressed', async () => {
+    const onToggle = jest.fn()
+    const {getByRole} = await render(
+      <ToggleInput
+        name='t'
+        label={(<Text>Custom</Text>) as unknown as string}
+        accessibilityLabel='Custom'
+        onToggle={onToggle}
+      />
+    )
+    fireEvent.press(getByRole('switch'))
+    expect(onToggle).toHaveBeenCalledWith(true)
+  })
+
+  it('renders the description, lock and badge', async () => {
+    const {getByText, getByTestId} = await render(
+      <ToggleInput
+        testID='ti'
+        name='t'
+        label='SMS'
+        description='Reminders by text'
+        locked
+        lockedLabel='Premium'
+        onToggle={jest.fn()}
+      />
+    )
+    expect(getByText('Reminders by text')).toBeTruthy()
+    expect(getByText('Premium')).toBeTruthy()
+    expect(getByTestId('t-toggle-row-test-id-lock')).toBeTruthy()
+  })
+
+  it('does not toggle when disabled, yet still reveals the input', async () => {
+    const onToggle = jest.fn()
+    const {getByText, getByRole, getByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' checked disabled onToggle={onToggle} />
+    )
+    fireEvent.press(getByText('Bildirim'))
+    fireEvent.press(getByRole('switch'))
+    expect(onToggle).not.toHaveBeenCalled()
+    expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
+  })
+
+  it('only the switch toggles with pressableRow={false}', async () => {
+    const onToggle = jest.fn()
+    const {getByText, getByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' pressableRow={false} onToggle={onToggle} />
+    )
+    fireEvent.press(getByText('Bildirim'))
+    expect(onToggle).not.toHaveBeenCalled()
+    fireEvent.press(getByTestId('toggle-container-test-id'))
+    expect(onToggle).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps its own separators and the reveal; the row draws no separator', async () => {
+    const {getByTestId, queryByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' checked bottomSeparator onToggle={jest.fn()} />
+    )
+    expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
+    expect(getByTestId('t-bottom-separator-test-id')).toBeTruthy()
+    expect(queryByTestId('t-toggle-row-test-id-separator')).toBeNull()
+  })
+})
+
+describe('Toggle Input -> geometry and labels', () => {
+  const flat = (node: any) => StyleSheet.flatten(node.props.style)
+
+  it('keeps 16/16 padding on the row', async () => {
+    const {getByRole} = await render(<ToggleInput name='t' label='A' onToggle={jest.fn()} />)
+    expect(flat(getByRole('switch'))).toMatchObject({
+      paddingHorizontal: display.normalize(16, 'width'),
+      paddingVertical: display.normalize(16, 'width'),
+    })
+  })
+
+  it('renders an InputLabelProps label and uses it as the accessibility label', async () => {
+    const {getByText, getByRole} = await render(
+      <ToggleInput name='t' label={{text: 'Alerts'}} onToggle={jest.fn()} />
+    )
+    expect(getByText('Alerts')).toBeTruthy()
+    expect(getByRole('switch', {name: 'Alerts'})).toBeTruthy()
+  })
+
+  it('resolves the switch by its stable testID and keeps the icon gap', async () => {
+    const onToggle = jest.fn()
+    const {getByTestId} = await render(
+      <ToggleInput name='t' label='A' onToggle={onToggle} rightIcon={{name: 'information'}} />
+    )
+    const sw = getByTestId('t-toggle-test-id')
+    expect(within(sw).getByTestId('toggle-container-test-id')).toBeTruthy()
+    expect(flat(within(sw).getByTestId('toggle-test-id'))).toMatchObject({
+      width: display.px(64),
+      height: display.px(32),
+    })
+    expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
+  })
+})
+
+describe('Toggle Input -> label area', () => {
+  it('adds no gap before the switch cluster', async () => {
+    const {getByTestId} = await render(<ToggleInput name='t' label='A' onToggle={jest.fn()} />)
+    let node: any = getByTestId('t-toggle-test-id').parent
+    while (node && StyleSheet.flatten(node.props.style)?.marginLeft === undefined) {
+      node = node.parent
+    }
+    expect(node === null || StyleSheet.flatten(node.props.style).marginLeft === 0).toBe(true)
+  })
+})
+
+describe('Toggle Input -> label description', () => {
+  it('uses label.description as the row description when description is not given', async () => {
+    const {getByText} = await render(
+      <ToggleInput
+        name='t'
+        onToggle={jest.fn()}
+        label={{text: 'Bildirim', description: 'Kisa aciklama'}}
+      />
+    )
+    expect(getByText('Kisa aciklama')).toBeOnTheScreen()
+  })
+
+  it('prefers the description prop over label.description', async () => {
+    const {getByText, queryByText} = await render(
+      <ToggleInput
+        name='t'
+        onToggle={jest.fn()}
+        label={{text: 'Bildirim', description: 'Kisa aciklama'}}
+        description='Prop aciklama'
+      />
+    )
+    expect(getByText('Prop aciklama')).toBeOnTheScreen()
+    expect(queryByText('Kisa aciklama')).toBeNull()
   })
 })

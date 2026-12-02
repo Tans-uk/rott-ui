@@ -217,6 +217,46 @@ override the **appearance** via `rightIcon`. The function stays locked:
 <Input name='password' type='password' rightIcon={{name: 'eye-alt'}} />
 ```
 
+#### Toggle input
+
+`type='toggle'` renders a row with a switch (built on [ToggleRow](/docs/components/toggle-row)) and reveals an input
+below it when it is on.
+
+```tsx
+<Input
+  type='toggle'
+  name='limit'
+  label='Spending limit'
+  description='Applies to card payments'
+  locked
+  lockedLabel='Required'
+  checked={enabled}
+  onToggle={setEnabled}
+  inputLabel='Limit'
+  value={limit}
+  onChangeText={setLimit}
+/>
+```
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `description` | `string \| LabelProps \| ReactNode` | - | Shown under the label. When omitted and `label` is an object with `description`, that text is used |
+| `locked` | `boolean` | `false` | Disables the switch and shows a lock icon. The input still shows |
+| `lockedLabel` | `string` | - | Badge text next to the label; shown only when `locked` |
+| `pressableRow` | `boolean` | `true` | The whole top row toggles. `false`: only the switch does |
+| `accessibilityLabel` | `string` | label text | Needed when `label` is an element |
+
+Behaviour changes for existing users:
+
+- **The whole top row toggles.** Before, only a string label did; now the row does, including an element label.
+  Icons with their own `onPress` still do not toggle. Set `pressableRow={false}` to keep switch-only presses.
+- **Pressable icons are exposed as accessibility actions.** With `pressableRow` the row is one `switch` element; a
+  `leftIcon`/`rightIcon` with an `onPress` is offered to VoiceOver and TalkBack as the row's `leftIcon` / `rightIcon`
+  action. A pressable element inside the `label` is not reachable by VoiceOver then; use `pressableRow={false}` for that.
+- **A disabled switch is dimmed**, like [Toggle](/docs/components/toggle).
+- **Bug fix:** a `label` passed as an `InputLabelProps` object used to render nothing. It now renders its `text`
+  (and `variant`).
+
 #### Control types
 
 `checkbox` and `toggle` place `leftIcon`/`rightIcon` around their content (box or

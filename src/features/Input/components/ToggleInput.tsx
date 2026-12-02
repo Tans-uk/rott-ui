@@ -1,13 +1,10 @@
 import React, {isValidElement, type FC} from 'react'
 
 import {Item} from '../../Item'
-import {Label} from '../../Label'
 import {Separator} from '../../Separator'
-import {Toggle} from '../../Toggle'
+import {ToggleRow, type ToggleRowProps} from '../../Toggle'
 import type {ToggleInputProps} from '../models'
-import {inputIconGapNormalizer} from '../utils'
 import {Input} from './Input'
-import {IconSlot} from './InputField'
 
 export const ToggleInput: FC<ToggleInputProps> = ({
   testID,
@@ -30,10 +27,36 @@ export const ToggleInput: FC<ToggleInputProps> = ({
   leftIcon,
   rightIcon,
   size,
+  description,
+  locked,
+  lockedLabel,
+  pressableRow,
+  accessibilityLabel,
   ...props
 }) => {
-  const isString = typeof label === 'string'
-  const gap = inputIconGapNormalizer(size)
+  const labelFontSize = fontSize || 'xl'
+  const title: ToggleRowProps['title'] = !label
+    ? null
+    : typeof label === 'string'
+      ? {text: label, fontSize: labelFontSize, variant: 'grey-900', maxWidth: 236}
+      : isValidElement(label)
+        ? label
+        : {
+            text: label.text,
+            variant: label.variant ?? 'grey-900',
+            fontSize: labelFontSize,
+            maxWidth: 236,
+          }
+
+  const rowDescription: ToggleRowProps['description'] =
+    description ??
+    (typeof label === 'object' && label !== null && !isValidElement(label) && label.description
+      ? {
+          text: label.description,
+          ...(label.descriptionSize !== undefined && {fontSize: label.descriptionSize}),
+          ...(label.descriptionVariant !== undefined && {variant: label.descriptionVariant}),
+        }
+      : undefined)
 
   return (
     <Item size='full' testID={testID} width={342} justifyContentCenter {...props}>
@@ -46,55 +69,26 @@ export const ToggleInput: FC<ToggleInputProps> = ({
           marginBottom='2%'
         />
       )}
-      <Item
-        row
-        alignItemsCenter
-        justifyContentSpaceBetween
+      <ToggleRow
+        testID={`${name}-toggle-row-test-id`}
+        toggleTestID={`${name}-toggle-test-id`}
+        title={title}
+        description={rowDescription}
+        checked={checked}
+        onToggle={onToggle}
+        disabled={disabled}
+        locked={locked}
+        lockedLabel={lockedLabel}
+        pressableRow={pressableRow}
+        toggleSize='md'
+        leftIcon={leftIcon}
+        rightIcon={rightIcon}
+        size={size}
+        trailingGap={0}
+        accessibilityLabel={accessibilityLabel}
         paddingHorizontal={16}
-        paddingVertical={16}>
-        {/* TODO: Toggle animasyonu label'a tıklandığında çalışmıyor, bir çözüm üretilmeli. */}
-        <Item row alignItemsCenter flex={1}>
-          {leftIcon && (
-            <IconSlot
-              testID='input-field-left-icon'
-              icon={leftIcon}
-              side='left'
-              gap={gap}
-              size={size}
-              stopPropagation
-            />
-          )}
-          {!!label && isString && (
-            <Label
-              maxWidth={236}
-              fontSize={fontSize || 'xl'}
-              onPress={() => !disabled && onToggle?.(!checked)}
-              variant='grey-900'>
-              {label}
-            </Label>
-          )}
-          {!!label && !isString && isValidElement(label) && <>{label}</>}
-        </Item>
-
-        <Item row alignItemsCenter>
-          {rightIcon && (
-            <IconSlot
-              testID='input-field-right-icon'
-              icon={rightIcon}
-              side='left'
-              gap={gap}
-              size={size}
-              stopPropagation
-            />
-          )}
-          <Toggle
-            testID={`${name}-toggle-test-id`}
-            isOn={checked}
-            disabled={disabled}
-            onToggleChange={(isChecked) => onToggle?.(isChecked)}
-          />
-        </Item>
-      </Item>
+        paddingVertical={16}
+      />
 
       {middleSeparator && disabledInput && (
         <Separator

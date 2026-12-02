@@ -33,11 +33,12 @@ exports[`Toggle -> Custom Component toggle matches the snapshot on first render 
       width={64}
     >
       <View
+        accessibilityRole="switch"
         accessibilityState={
           {
             "busy": undefined,
-            "checked": undefined,
-            "disabled": undefined,
+            "checked": false,
+            "disabled": false,
             "expanded": undefined,
             "selected": undefined,
           }

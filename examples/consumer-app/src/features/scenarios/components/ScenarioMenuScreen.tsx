@@ -11,6 +11,7 @@ import { ButtonContractScreen } from '../../button-contract';
 import { ChipScenariosScreen } from '../../chip-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
 import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
+import { ToggleRowScenariosScreen } from '../../toggle-row-scenarios';
 
 /**
  * Manual device checks. Each screen puts the cases of one change on screen, with the expected
@@ -74,6 +75,13 @@ const scenarios: Scenario[] = [
     description:
       'Legacy bar, soft and solid tones, title, action, close button, auto-dismiss and screen reader announcement.',
     Screen: AlertScenariosScreen,
+  },
+  {
+    key: 'toggle-row',
+    title: 'ToggleRow',
+    description:
+      'Plain, description, locked with and without a label, disabled, switch-only press, grouped settings list and ToggleInput.',
+    Screen: ToggleRowScenariosScreen,
   },
 ];
 

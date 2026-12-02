@@ -91,6 +91,7 @@ const sidebars: SidebarsConfig = {
         'components/tab-widget',
         'components/timer',
         'components/toggle',
+        'components/toggle-row',
       ],
     },
     {
