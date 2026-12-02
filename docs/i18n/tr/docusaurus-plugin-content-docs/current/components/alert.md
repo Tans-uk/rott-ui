@@ -114,13 +114,14 @@ const [visible, setVisible] = useState(true);
 
 - Kapatma butonunun accessibility label'ı çevrilmiş "Close" / "Kapat"'tır. Değiştirmek için `closeAccessibilityLabel` verin.
 - `onClose` verilince `rightIcon` **çizilmez**, çünkü yerini kapatma butonu alır. Development'ta bir kez uyarı loglanır.
+- Çıkış animasyonu, Alert elementinin kendisi unmount edildiğinde oynar. Alert'i doğrudan ve koşullu render edin (`{visible && <Alert ... />}`); onunla birlikte kaldırılan bir wrapper'ın içine koymayın.
 - Yalnız `onClose` olan banner'lar animasyonlanır: 200 ms fade ve kayarak giriş, parent kaldırınca 200 ms fade out. OS'un "reduce motion" ayarı dikkate alınır.
 
 ### Otomatik kapanma {#auto-dismiss}
 
 `autoDismissMs`, o kadar milisaniye sonra `onClose`'u çağırır.
 
-- `autoDismissMs` sonlu ve 0'dan büyük bir sayı olmalıdır; başka değerler yok sayılır.
+- Zamanlayıcı yalnızca 0'dan büyük, sonlu bir `autoDismissMs` ile çalışır; başka değerleri zamanlayıcı yok sayar. Prop, `0` olsa bile banner'ı yeni layout'a geçirir.
 - `onClose` gerektirir. Yoksa hiçbir şey olmaz ve development'ta uyarı loglanır.
 - **Screen reader açıkken beklemeye geçer.** Süreli bir banner kullanıcı okuyamadan kaybolurdu. VoiceOver ya da TalkBack aktifken, ayrıca uygulama bunun açık olup olmadığını öğrenmeden önce, zamanlayıcı başlamaz. Screen reader kapatılırsa tam süre sıfırdan yeniden başlar.
 

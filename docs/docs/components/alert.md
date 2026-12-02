@@ -114,13 +114,14 @@ const [visible, setVisible] = useState(true);
 
 - The close button's accessibility label is the translated "Close" / "Kapat". Pass `closeAccessibilityLabel` to override it.
 - `rightIcon` is **not drawn** when `onClose` is set, because the close button takes its place. In development a warning is logged once.
+- The exit animation plays when the Alert element itself is unmounted. Render it conditionally and directly (`{visible && <Alert ... />}`), not inside a wrapper that is removed with it.
 - Only banners with `onClose` animate: a 200 ms fade and slide in, and a 200 ms fade out when the parent removes them. The OS "reduce motion" setting is honoured.
 
 ### Auto-dismiss {#auto-dismiss}
 
 `autoDismissMs` calls `onClose` after that many milliseconds.
 
-- `autoDismissMs` must be a finite number greater than 0; any other value is ignored.
+- The timer only runs for a finite `autoDismissMs` greater than 0; any other value is ignored by the timer. The prop still switches the banner to the new layout, even as `0`.
 - It needs `onClose`. Without it nothing happens and a warning is logged in development.
 - **It waits while a screen reader is on.** A timed banner would vanish before the user could read it. The timer does not start while VoiceOver or TalkBack is active, nor before the app has learned whether one is. If the screen reader is turned off, the full delay starts again from zero.
 
