@@ -109,6 +109,10 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
 - With `pressableRow`, a `leftIcon`/`rightIcon` that has an `onPress` is exposed as an accessibility action on the row
   (`leftIcon` / `rightIcon`, labelled with the icon's `accessibilityLabel`), so VoiceOver and TalkBack users can reach
   it while the row stays one `switch` element. Running the action calls the icon's `onPress` and does not toggle.
+  Set `accessibilityLabel` on every pressable icon; without it the label falls back to the icon `name` (for example
+  `information`) and a warning is logged once in development.
+- When an icon is triggered through a screen-reader action, its `onPress` runs without an event, so handlers must not
+  rely on the event argument.
 - A pressable element you place inside `title` or `description` keeps its own press for touch users; the row does not
   toggle then. With `pressableRow` it is **not** reachable by VoiceOver, because the row is one element. Use
   `pressableRow={false}` when `title` or `description` holds something pressable.

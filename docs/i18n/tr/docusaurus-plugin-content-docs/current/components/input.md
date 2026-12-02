@@ -241,7 +241,7 @@ altında bir input gösterir.
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
-| `description` | `string \| LabelProps \| ReactNode` | - | Label'ın altında gösterilir |
+| `description` | `string \| LabelProps \| ReactNode` | - | Label'ın altında gösterilir. Verilmezse ve `label` `description` içeren bir objeyse o metin kullanılır |
 | `locked` | `boolean` | `false` | Switch'i devre dışı bırakır ve kilit ikonu gösterir. Input yine görünür |
 | `lockedLabel` | `string` | - | Label'ın yanındaki badge metni; yalnız `locked` iken gösterilir |
 | `pressableRow` | `boolean` | `true` | Üst satırın tamamı toggle eder. `false`: yalnız switch eder |

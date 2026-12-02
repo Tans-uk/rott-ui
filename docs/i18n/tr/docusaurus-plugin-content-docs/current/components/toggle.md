@@ -61,6 +61,12 @@ Devre dışı bir `Toggle` artık %40 opaklıkla çizilir. Daha önce etkin olan
 okuyucunun adlandırabilmesi için `accessibilityLabel` (ve isteğe bağlı `accessibilityHint`) verin. Switch bir ayar
 satırındaysa, tüm satırı tek bir etiketli element yapan [ToggleRow](/docs/components/toggle-row) tercih edin.
 
+## Davranış Değişikliği: Controlled Switch {#controlled-switch}
+
+Controlled bir `Toggle` (`isOn` verilmiş) artık basıldığında, parent `isOn`'u güncelleyene kadar hareket etmez. Parent
+`onToggleChange`'i yok sayarsa switch olduğu yerde kalır. Switch'i tepkili tutmak için `isOn`'u `onToggleChange`
+içinden (optimistic olarak) güncelleyin ve değişiklik başarısız olursa geri alın.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

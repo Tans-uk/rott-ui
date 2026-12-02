@@ -240,7 +240,7 @@ below it when it is on.
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `description` | `string \| LabelProps \| ReactNode` | - | Shown under the label |
+| `description` | `string \| LabelProps \| ReactNode` | - | Shown under the label. When omitted and `label` is an object with `description`, that text is used |
 | `locked` | `boolean` | `false` | Disables the switch and shows a lock icon. The input still shows |
 | `lockedLabel` | `string` | - | Badge text next to the label; shown only when `locked` |
 | `pressableRow` | `boolean` | `true` | The whole top row toggles. `false`: only the switch does |

@@ -109,7 +109,10 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
 - `pressableRow` iken `onPress`'i olan bir `leftIcon`/`rightIcon`, satırın bir accessibility action'ı olarak sunulur
   (`leftIcon` / `rightIcon`, label olarak ikonun `accessibilityLabel`'i), böylece satır tek bir `switch` elementi
   kalırken VoiceOver ve TalkBack kullanıcıları ona ulaşabilir. Action'ı çalıştırmak ikonun `onPress`'ini çağırır ve
-  toggle etmez.
+  toggle etmez. Basılabilir her ikonda `accessibilityLabel` verin; verilmezse label ikonun `name`'ine (örneğin
+  `information`) düşer ve development'ta bir kez uyarı loglanır.
+- Bir ikon ekran okuyucu action'ı ile tetiklendiğinde `onPress` event olmadan çalışır; bu yüzden handler'lar event
+  argümanına güvenmemelidir.
 - `title` veya `description` içine koyduğunuz basılabilir bir element dokunan kullanıcılar için kendi basmasını korur;
   satır o durumda toggle etmez. `pressableRow` iken satır tek element olduğundan VoiceOver ona **ulaşamaz**.
   `title` veya `description` basılabilir bir şey içeriyorsa `pressableRow={false}` kullanın.

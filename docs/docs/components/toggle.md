@@ -61,6 +61,12 @@ everywhere `Toggle` is used, including `ToggleInput`.
 `accessibilityLabel` (and optionally `accessibilityHint`) so a screen reader can name it. When the switch sits in a
 settings row, prefer [ToggleRow](/docs/components/toggle-row), which makes the whole row one labelled element.
 
+## Behaviour Change: Controlled Switch
+
+A controlled `Toggle` (`isOn` set) no longer moves on press until the parent updates `isOn`. If the parent ignores
+`onToggleChange`, the switch stays where it was. To keep the switch responsive, update `isOn` from `onToggleChange`
+(optimistically) and revert it if the change fails.
+
 ## Props
 
 | Prop | Type | Default | Description |
