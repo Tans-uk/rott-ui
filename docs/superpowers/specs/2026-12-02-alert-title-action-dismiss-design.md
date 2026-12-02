@@ -138,6 +138,10 @@ appearance, with the same `appearance` / `tone` API as `Chip`.
   `screenReaderChanged` event), the timer does not run. The banner stays until the X or the parent removes it.
   - **Until the first check resolves:** the state is unknown, and the timer does not start before
     `isScreenReaderEnabled` has answered. Tests flush that promise (my call).
+  - **No timeout fallback:** if the check never settles the timer never starts. A fallback could dismiss a banner
+    under VoiceOver, which this section forbids. Test setups that stub `isScreenReaderEnabled` must resolve.
+  - **Only when it can matter:** the hook queries and subscribes only when `autoDismissMs` is valid and `onClose`
+    is set; other banners make no native call.
   - **If the screen reader turns on while the timer runs:** the timer is cancelled (my call).
   - **If the screen reader turns off while the banner is showing:** a fresh, full-length timer starts (my call).
 

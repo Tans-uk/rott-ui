@@ -29,9 +29,11 @@ const emitScreenReader = async (enabled: boolean) => {
 }
 
 const mockScreenReader = (initial: Promise<boolean>) => {
-  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockReturnValue(initial)
+  // restoreAllMocks does not reset the spies' calls, so start every test from empty ones.
+  jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockReturnValue(initial).mockClear()
   jest
     .spyOn(AccessibilityInfo, 'addEventListener')
+    .mockClear()
     .mockImplementation((_event: string, listener: unknown) => {
       listeners.push(listener as ScreenReaderListener)
 
@@ -218,6 +220,52 @@ describe('useAutoDismiss', () => {
     expect(onClose).not.toHaveBeenCalled()
 
     await advance(1)
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('screen-reader subscription', () => {
+  beforeEach(() => {
+    listeners = []
+    jest.useFakeTimers()
+  })
+
+  afterEach(() => {
+    jest.useRealTimers()
+    jest.restoreAllMocks()
+  })
+
+  it('does not query or subscribe to the screen reader without autoDismissMs', async () => {
+    mockScreenReader(Promise.resolve(false))
+    await renderAutoDismiss({ms: undefined, onClose: jest.fn()})
+    await flushPromises()
+
+    expect(AccessibilityInfo.isScreenReaderEnabled).not.toHaveBeenCalled()
+    expect(AccessibilityInfo.addEventListener).not.toHaveBeenCalled()
+  })
+
+  it('does not query or subscribe without onClose', async () => {
+    mockScreenReader(Promise.resolve(false))
+    jest.spyOn(console, 'warn').mockImplementation(() => undefined)
+    await renderAutoDismiss({ms: 3000, onClose: undefined})
+    await flushPromises()
+
+    expect(AccessibilityInfo.isScreenReaderEnabled).not.toHaveBeenCalled()
+    expect(AccessibilityInfo.addEventListener).not.toHaveBeenCalled()
+  })
+
+  it('starts the check when the timer becomes possible later', async () => {
+    mockScreenReader(Promise.resolve(false))
+    const onClose = jest.fn()
+    const hook = await renderAutoDismiss({ms: undefined, onClose})
+
+    expect(AccessibilityInfo.isScreenReaderEnabled).not.toHaveBeenCalled()
+
+    await hook.rerenderAsync({ms: 3000, onClose})
+    await flushPromises()
+    expect(AccessibilityInfo.isScreenReaderEnabled).toHaveBeenCalledTimes(1)
+
+    await advance(3000)
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

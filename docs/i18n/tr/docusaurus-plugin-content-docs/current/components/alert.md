@@ -123,7 +123,7 @@ const [visible, setVisible] = useState(true);
 
 - Zamanlayıcı yalnızca 0'dan büyük, sonlu bir `autoDismissMs` ile çalışır; başka değerleri zamanlayıcı yok sayar.
 - `onClose` gerektirir. Yoksa hiçbir şey olmaz ve development'ta uyarı loglanır.
-- **Screen reader açıkken beklemeye geçer.** Süreli bir banner kullanıcı okuyamadan kaybolurdu. VoiceOver ya da TalkBack aktifken, ayrıca uygulama bunun açık olup olmadığını öğrenmeden önce, zamanlayıcı başlamaz. Screen reader kapatılırsa tam süre sıfırdan yeniden başlar.
+- **Screen reader açıkken beklemeye geçer.** Süreli bir banner kullanıcı okuyamadan kaybolurdu. VoiceOver ya da TalkBack aktifken, ayrıca uygulama bunun açık olup olmadığını öğrenmeden önce, zamanlayıcı başlamaz. Screen reader kapatılırsa tam süre sıfırdan yeniden başlar. Kontrol `AccessibilityInfo.isScreenReaderEnabled` ile yapılır ve yalnızca otomatik kapanabilen banner'lar için çalışır (geçerli bir `autoDismissMs` ve `onClose`). Kontrol hiç sonuçlanmazsa zamanlayıcı bilerek başlamaz; böylece banner screen reader açıkken asla kapatılmaz. `isScreenReaderEnabled`'ı stub'layan bir test kurulumu resolve olan bir promise döndürmelidir.
 
 ## Duyuru {#announce}
 

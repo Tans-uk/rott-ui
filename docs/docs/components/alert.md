@@ -123,7 +123,7 @@ const [visible, setVisible] = useState(true);
 
 - The timer only runs for a finite `autoDismissMs` greater than 0; any other value is ignored by the timer.
 - It needs `onClose`. Without it nothing happens and a warning is logged in development.
-- **It waits while a screen reader is on.** A timed banner would vanish before the user could read it. The timer does not start while VoiceOver or TalkBack is active, nor before the app has learned whether one is. If the screen reader is turned off, the full delay starts again from zero.
+- **It waits while a screen reader is on.** A timed banner would vanish before the user could read it. The timer does not start while VoiceOver or TalkBack is active, nor before the app has learned whether one is. If the screen reader is turned off, the full delay starts again from zero. The check uses `AccessibilityInfo.isScreenReaderEnabled` and is only made for banners that can auto-dismiss (a valid `autoDismissMs` plus `onClose`). If it never settles the timer never starts, on purpose, so a banner is never dismissed under a screen reader. A test setup that stubs `isScreenReaderEnabled` must return a promise that resolves.
 
 ## Announcements {#announce}
 
