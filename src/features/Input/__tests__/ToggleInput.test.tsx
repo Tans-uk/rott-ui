@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {Text} from 'react-native'
+
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {ToggleInput} from '../components'
 
@@ -26,5 +28,69 @@ describe('Toggle Input -> icon slots', () => {
       <ToggleInput name='t' label='Bildirim' onToggle={onToggle} leftIcon={{name: 'lock'}} />
     )
     expect(getByTestId('input-field-left-icon')).toBeTruthy()
+  })
+})
+
+describe('Toggle Input -> ToggleRow delegation', () => {
+  it('toggles when the row of an element label is pressed', async () => {
+    const onToggle = jest.fn()
+    const {getByRole} = await render(
+      <ToggleInput
+        name='t'
+        label={(<Text>Custom</Text>) as unknown as string}
+        accessibilityLabel='Custom'
+        onToggle={onToggle}
+      />
+    )
+    fireEvent.press(getByRole('switch'))
+    expect(onToggle).toHaveBeenCalledWith(true)
+  })
+
+  it('renders the description, lock and badge', async () => {
+    const {getByText, getByTestId} = await render(
+      <ToggleInput
+        testID='ti'
+        name='t'
+        label='SMS'
+        description='Reminders by text'
+        locked
+        lockedLabel='Premium'
+        onToggle={jest.fn()}
+      />
+    )
+    expect(getByText('Reminders by text')).toBeTruthy()
+    expect(getByText('Premium')).toBeTruthy()
+    expect(getByTestId('t-toggle-row-test-id-lock')).toBeTruthy()
+  })
+
+  it('does not toggle when disabled, yet still reveals the input', async () => {
+    const onToggle = jest.fn()
+    const {getByText, getByRole, getByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' checked disabled onToggle={onToggle} />
+    )
+    fireEvent.press(getByText('Bildirim'))
+    fireEvent.press(getByRole('switch'))
+    expect(onToggle).not.toHaveBeenCalled()
+    expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
+  })
+
+  it('only the switch toggles with pressableRow={false}', async () => {
+    const onToggle = jest.fn()
+    const {getByText, getByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' pressableRow={false} onToggle={onToggle} />
+    )
+    fireEvent.press(getByText('Bildirim'))
+    expect(onToggle).not.toHaveBeenCalled()
+    fireEvent.press(getByTestId('toggle-container-test-id'))
+    expect(onToggle).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps its own separators and the reveal; the row draws no separator', async () => {
+    const {getByTestId, queryByTestId} = await render(
+      <ToggleInput name='t' label='Bildirim' checked bottomSeparator onToggle={jest.fn()} />
+    )
+    expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
+    expect(getByTestId('t-bottom-separator-test-id')).toBeTruthy()
+    expect(queryByTestId('t-toggle-row-test-id-separator')).toBeNull()
   })
 })
