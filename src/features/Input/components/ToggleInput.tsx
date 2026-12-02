@@ -74,6 +74,7 @@ export const ToggleInput: FC<ToggleInputProps> = ({
         leftIcon={leftIcon}
         rightIcon={rightIcon}
         size={size}
+        trailingGap={0}
         accessibilityLabel={accessibilityLabel}
         paddingHorizontal={16}
         paddingVertical={16}

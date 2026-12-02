@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import {display} from '../../../utils'
 import {ToggleInput} from '../components'
 
@@ -120,7 +120,23 @@ describe('Toggle Input -> geometry and labels', () => {
     const {getByTestId} = await render(
       <ToggleInput name='t' label='A' onToggle={onToggle} rightIcon={{name: 'information'}} />
     )
-    expect(getByTestId('t-toggle-test-id')).toBeTruthy()
+    const sw = getByTestId('t-toggle-test-id')
+    expect(within(sw).getByTestId('toggle-container-test-id')).toBeTruthy()
+    expect(flat(within(sw).getByTestId('toggle-test-id'))).toMatchObject({
+      width: display.px(64),
+      height: display.px(32),
+    })
     expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
+  })
+})
+
+describe('Toggle Input -> label area', () => {
+  it('adds no gap before the switch cluster', async () => {
+    const {getByTestId} = await render(<ToggleInput name='t' label='A' onToggle={jest.fn()} />)
+    let node: any = getByTestId('t-toggle-test-id').parent
+    while (node && StyleSheet.flatten(node.props.style)?.marginLeft === undefined) {
+      node = node.parent
+    }
+    expect(node === null || StyleSheet.flatten(node.props.style).marginLeft === 0).toBe(true)
   })
 })

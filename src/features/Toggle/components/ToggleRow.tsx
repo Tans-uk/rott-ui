@@ -24,7 +24,7 @@ const switchHitSlop = (_size: 'sm' | 'md') => ({
 let warnedElementTitle = false
 
 const isLabelProps = (value: unknown): value is LabelProps =>
-  typeof value === 'object' && value !== null && !isValidElement(value)
+  typeof value === 'object' && value !== null && !Array.isArray(value) && !isValidElement(value)
 
 /** The plain text of a string or `LabelProps` value; `undefined` for an element or nothing. */
 const textOf = (value: unknown): string | undefined => {
@@ -43,10 +43,10 @@ const renderText = (
   testID?: string
 ): ReactNode => {
   if (value === undefined || value === null || value === false) return null
-  if (typeof value === 'string') {
+  if (typeof value === 'string' || typeof value === 'number') {
     return (
       <Label testID={testID} flex={0} {...defaults}>
-        {value}
+        {String(value)}
       </Label>
     )
   }
@@ -71,6 +71,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
   leftIcon,
   rightIcon,
   size,
+  trailingGap = 12,
   accessibilityLabel,
   testID,
   toggleTestID,
@@ -99,6 +100,21 @@ export const ToggleRow: FC<ToggleRowProps> = ({
         ? `${titleText}, ${lockedLabel}`
         : titleText
       : undefined)
+
+  const iconActions = [
+    ...(pressableRow && leftIcon?.onPress
+      ? [{name: 'leftIcon', label: leftIcon.accessibilityLabel ?? 'input-left-icon'}]
+      : []),
+    ...(pressableRow && rightIcon?.onPress
+      ? [{name: 'rightIcon', label: rightIcon.accessibilityLabel ?? 'input-right-icon'}]
+      : []),
+  ]
+
+  const handleAccessibilityAction = (event: {nativeEvent: {actionName: string}}) => {
+    const {actionName} = event.nativeEvent
+    if (actionName === 'leftIcon') leftIcon?.onPress?.(undefined as never)
+    else if (actionName === 'rightIcon') rightIcon?.onPress?.(undefined as never)
+  }
 
   const handleToggle = () => {
     if (!isDisabled) onToggle?.(!checked)
@@ -134,11 +150,14 @@ export const ToggleRow: FC<ToggleRowProps> = ({
         {renderText(description, {fontSize: 'sm', variant: 'grey-800'}, `${root}-description`)}
       </Item>
 
-      <Item row alignItemsCenter flex={0} marginLeft={12}>
+      <Item row alignItemsCenter flex={0} marginLeft={trailingGap}>
         {rightIcon && (
           <IconSlot
             testID='input-field-right-icon'
-            icon={rightIcon}
+            icon={{
+              ...rightIcon,
+              accessibilityLabel: rightIcon.accessibilityLabel ?? 'input-right-icon',
+            }}
             side='left'
             gap={gap}
             size={size}
@@ -152,7 +171,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
             name='lock'
             width={16}
             height={16}
-            variant='grey-200'
+            variant='grey-800'
             marginRight={8}
           />
         )}
@@ -193,7 +212,9 @@ export const ToggleRow: FC<ToggleRowProps> = ({
           accessibilityRole='switch'
           accessibilityState={{checked, disabled: isDisabled}}
           accessibilityLabel={label}
-          accessibilityHint={descriptionText}>
+          accessibilityHint={descriptionText}
+          accessibilityActions={iconActions.length > 0 ? iconActions : undefined}
+          onAccessibilityAction={iconActions.length > 0 ? handleAccessibilityAction : undefined}>
           {content}
         </Pressable>
       ) : (

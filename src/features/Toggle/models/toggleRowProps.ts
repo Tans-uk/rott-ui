@@ -34,6 +34,8 @@ export interface ToggleRowProps extends CommonUiProps {
   accessibilityLabel?: string
   /** Root testID, also the prefix of the inner ones. Defaults to `toggle-row`. */
   testID?: string
+  /** @internal Space before the trailing cluster (icon, lock, switch). Defaults to 12. Used by `ToggleInput`. */
+  trailingGap?: number
   /** @internal Overrides the switch testID (`${testID}-toggle`). Used by `ToggleInput`. */
   toggleTestID?: string
 }
