@@ -39,6 +39,16 @@ jest.mock('react-native-reanimated', () => {
     _animation: mockAnimation,
   })
 
+  // Chainable layout-animation builder: `.duration(n)` returns an object, so `entering`/`exiting` are defined.
+  const mockLayoutAnimation = (name: string) => ({
+    duration: jest.fn((ms: number) => ({
+      name,
+      ms,
+      reduceMotion: jest.fn((reduceMotion: string) => ({name, ms, reduceMotion})),
+    })),
+  })
+  const mockReduceMotion = {System: 'System', Always: 'Always', Never: 'Never'}
+
   return {
     default: {
       View: require('react-native').View,
@@ -162,7 +172,9 @@ jest.mock('react-native-reanimated', () => {
 
       // Entering/Exiting animations
       FadeIn: {duration: jest.fn()},
-      FadeOut: {duration: jest.fn()},
+      ReduceMotion: mockReduceMotion,
+      FadeInDown: mockLayoutAnimation('FadeInDown'),
+      FadeOut: mockLayoutAnimation('FadeOut'),
       SlideInLeft: {duration: jest.fn()},
       SlideInRight: {duration: jest.fn()},
       SlideInUp: {duration: jest.fn()},
@@ -193,6 +205,9 @@ jest.mock('react-native-reanimated', () => {
     interpolate: jest.fn((value) => value),
     runOnUI: jest.fn((fn) => fn),
     createAnimatedComponent: jest.fn((Component) => Component),
+    ReduceMotion: mockReduceMotion,
+    FadeInDown: mockLayoutAnimation('FadeInDown'),
+    FadeOut: mockLayoutAnimation('FadeOut'),
     Easing: {
       linear: jest.fn(),
       ease: jest.fn(),

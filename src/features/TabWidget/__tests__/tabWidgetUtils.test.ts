@@ -1,8 +1,8 @@
 import {AccessibilityInfo} from 'react-native'
 
+import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import {resolveTone, resolveToneAccent} from '../../../utils/resolveTone'
-import {useReduceMotion} from '../hooks'
 import {
   animateTo,
   DEFAULT_ANIMATION_DURATION,

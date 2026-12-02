@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
 
+import { AlertScenariosScreen } from '../../alert-scenarios';
 import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
 import EntryScreen from '../../auth/components/EntryScreen';
 import { ButtonContractScreen } from '../../button-contract';
@@ -66,6 +67,13 @@ const scenarios: Scenario[] = [
     description:
       'Segmented variant in each appearance and tone, scrolling bar, controlled index filter, pager and plain modes.',
     Screen: TabWidgetScenariosScreen,
+  },
+  {
+    key: 'alert',
+    title: 'Alert',
+    description:
+      'Legacy bar, soft and solid tones, title, action, close button, auto-dismiss and screen reader announcement.',
+    Screen: AlertScenariosScreen,
   },
 ];
 
