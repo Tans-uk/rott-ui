@@ -8,6 +8,7 @@ import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
+import {useAutoDismiss} from '../hooks'
 import type {AlertModel} from '../models'
 import {getAlertColors} from '../utils'
 
@@ -55,10 +56,13 @@ export const AlertContent: FC<AlertProps> = ({
   appearance,
   tone,
   closeAccessibilityLabel,
+  autoDismissMs,
   borderRadius = appearance === undefined ? 0 : 12,
   size,
 }) => {
   const {background, foreground} = getAlertColors({appearance, tone, variant})
+
+  useAutoDismiss(autoDismissMs, onClose)
 
   if (rightIcon && onClose && __DEV__ && !warnedRightIcon) {
     warnedRightIcon = true
