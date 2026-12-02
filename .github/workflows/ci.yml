@@ -52,9 +52,9 @@ jobs:
         run: yarn test:flashlist-v1 --maxWorkers=2
 
   build-library:
-    # The packaging check belongs to the release path; development gets lint and
-    # test only. Nothing here publishes — `yarn prepare` just builds into lib/.
-    if: github.ref == 'refs/heads/main' || github.base_ref == 'main' || github.event_name == 'merge_group'
+    # Runs on every push and pull request: releases are cut from development, so a
+    # main-only build check never ran. Nothing here publishes — `yarn prepare` just
+    # builds into lib/.
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
