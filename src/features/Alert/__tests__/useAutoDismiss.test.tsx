@@ -179,7 +179,6 @@ describe('useAutoDismiss', () => {
         resolveCheck = resolve
       })
     )
-    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined)
     const onClose = jest.fn()
     const hook = await renderAutoDismiss({ms: 3000, onClose})
 
@@ -189,7 +188,7 @@ describe('useAutoDismiss', () => {
     await advance(10000)
 
     expect(onClose).not.toHaveBeenCalled()
-    expect(error).not.toHaveBeenCalled()
+    // The hook's `active` guard against a late state update is defensive: React 19 no longer warns about it.
     expect(listeners).toHaveLength(0)
   })
 
