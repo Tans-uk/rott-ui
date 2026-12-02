@@ -11,7 +11,6 @@ import {ToggleStyles} from '../style'
 import Animated, {
   Easing,
   interpolate,
-  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -60,7 +59,7 @@ export const Toggle: FC<ToggleProps> = ({
     () => ({
       marginLeft: interpolate(animatedValue.value, [0, 1], marginRange, 'clamp'),
     }),
-    []
+    [marginRange]
   )
 
   const moveToggleBackgroundColorStyle = useAnimatedStyle(
@@ -79,8 +78,10 @@ export const Toggle: FC<ToggleProps> = ({
   }
 
   const handleToggle = (isChecked: boolean) => {
-    animateToggle(isChecked)
-    onToggleChange && runOnJS(onToggleChange)(isChecked)
+    // Controlled (`isOn` set): the `isOn` effect animates, so a parent that rejects the change
+    // leaves the thumb where it was. Uncontrolled: animate right away.
+    if (isOn === undefined) animateToggle(isChecked)
+    onToggleChange?.(isChecked)
   }
 
   useEffect(() => {

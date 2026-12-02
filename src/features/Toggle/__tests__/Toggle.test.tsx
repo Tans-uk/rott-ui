@@ -7,6 +7,8 @@ import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Toggle} from '../components'
 
+import {useAnimatedStyle, withTiming} from 'react-native-reanimated'
+
 describe('Toggle -> Custom Component', () => {
   const toggleContainerTestId = 'toggle-container-test-id'
   const toggleTestId = 'toggle-test-id'
@@ -142,5 +144,54 @@ describe('Toggle -> Custom Component', () => {
     const node = getByTestId('toggle-container-test-id')
     expect(node.props.accessibilityHint).toBe('Hint')
     expect(node.props.hitSlop).toEqual({top: 6, bottom: 6})
+  })
+
+  describe('controlled vs uncontrolled animation', () => {
+    const calls = () => (withTiming as jest.Mock).mock.calls.map((c) => c[0])
+
+    it('does not animate on press when controlled; the isOn change animates', async () => {
+      const {getByTestId, rerenderAsync} = await render(
+        <Toggle isOn={false} onToggleChange={jest.fn()} />
+      )
+      ;(withTiming as jest.Mock).mockClear()
+
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      expect(calls()).toEqual([])
+
+      await rerenderAsync(<Toggle isOn onToggleChange={jest.fn()} />)
+      expect(calls()).toEqual([1])
+    })
+
+    it('still animates on press when uncontrolled', async () => {
+      const onToggleMock = jest.fn()
+      const {getByTestId} = await render(<Toggle onToggleChange={onToggleMock} />)
+      ;(withTiming as jest.Mock).mockClear()
+
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      expect(calls()).toEqual([1])
+      expect(onToggleMock).toHaveBeenCalledWith(true)
+    })
+
+    it('still reports the new value when controlled', async () => {
+      const onToggleMock = jest.fn()
+      const {getByTestId} = await render(<Toggle isOn onToggleChange={onToggleMock} />)
+      fireEvent.press(getByTestId(toggleContainerTestId))
+      expect(onToggleMock).toHaveBeenCalledWith(false)
+    })
+  })
+
+  it('recomputes the animated thumb style when size changes', async () => {
+    const depsOf = () => {
+      const mock = useAnimatedStyle as jest.Mock
+
+      return mock.mock.calls
+        .filter((c) => Array.isArray(c[1]) && c[1].length > 0)
+        .map((c) => c[1])
+        .pop()
+    }
+    const {rerenderAsync} = await render(<Toggle isOn={false} size='sm' />)
+    const sm = depsOf()
+    await rerenderAsync(<Toggle isOn={false} size='md' />)
+    expect(depsOf()).not.toEqual(sm)
   })
 })
