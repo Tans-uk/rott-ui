@@ -18,6 +18,12 @@ const Case = ({ title, expected }: { title: string; expected: string }) => (
   </Item>
 );
 
+const Card = ({ children }: { children: React.ReactNode }) => (
+  <Item borderRadius={12} backgroundColor="white" overflowHidden>
+    {children}
+  </Item>
+);
+
 const useFlag = (initial = false) => useState(initial);
 
 export default function ToggleRowScenariosScreen() {
@@ -37,12 +43,15 @@ export default function ToggleRowScenariosScreen() {
           title="1. Plain"
           expected="Title and a switch. Tapping anywhere on the row toggles it."
         />
+        <Card>
         <ToggleRow testID="toggle-row-case-1" title="Dark mode" checked={plain} onToggle={setPlain} />
+        </Card>
 
         <Case
           title="2. With description"
           expected="A smaller grey description under the title. Tapping the row toggles it."
         />
+        <Card>
         <ToggleRow
           testID="toggle-row-case-2"
           title="Appointment reminders"
@@ -50,11 +59,13 @@ export default function ToggleRowScenariosScreen() {
           checked={described}
           onToggle={setDescribed}
         />
+        </Card>
 
         <Case
           title="3. Locked with a label"
           expected="Lock icon, a neutral Required badge next to the title and a dimmed switch. Tapping does nothing."
         />
+        <Card>
         <ToggleRow
           testID="toggle-row-case-3"
           title="Security alerts"
@@ -63,23 +74,29 @@ export default function ToggleRowScenariosScreen() {
           locked
           lockedLabel="Required"
         />
+        </Card>
 
         <Case
           title="4. Locked without a label"
           expected="Lock icon and a dimmed switch, no badge. Tapping does nothing."
         />
+        <Card>
         <ToggleRow testID="toggle-row-case-4" title="Billing notices" checked locked />
+        </Card>
 
         <Case
           title="5. Disabled"
           expected="Dimmed switch, no lock icon. Tapping does nothing."
         />
+        <Card>
         <ToggleRow testID="toggle-row-case-5" title="Newsletter" checked={false} disabled />
+        </Card>
 
         <Case
           title="6. pressableRow={false}"
           expected="Only the switch toggles; tapping the title does nothing. The switch is easy to hit."
         />
+        <Card>
         <ToggleRow
           testID="toggle-row-case-6"
           title="Share usage data"
@@ -88,12 +105,13 @@ export default function ToggleRowScenariosScreen() {
           checked={switchOnly}
           onToggle={setSwitchOnly}
         />
+        </Card>
 
         <Case
           title="7. Grouped settings list"
           expected="Three rows in one card with a hairline between them; the last row has no line."
         />
-        <Item borderRadius={12} backgroundColor="white">
+        <Card>
           <ToggleRow
             testID="toggle-row-case-7-email"
             title="E-mail"
@@ -117,12 +135,13 @@ export default function ToggleRowScenariosScreen() {
             locked
             lockedLabel="Required"
           />
-        </Item>
+        </Card>
 
         <Case
           title="8. ToggleInput with description and locked"
           expected="Wide row with description, lock icon and badge; the switch cannot change, but the input below is still editable."
         />
+        <Card>
         <ToggleInput
           type="toggle"
           name="toggle-row-case-8"
@@ -136,6 +155,7 @@ export default function ToggleRowScenariosScreen() {
           value={inputValue}
           onChangeText={setInputValue}
         />
+        </Card>
         <Item marginBottom={48} />
       </Content>
     </Container>

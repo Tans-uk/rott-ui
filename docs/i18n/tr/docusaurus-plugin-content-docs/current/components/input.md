@@ -249,8 +249,8 @@ altında bir input gösterir.
 
 Mevcut kullanıcılar için davranış değişiklikleri:
 
-- **Üst satırın tamamı toggle eder.** Daha önce yalnız string label ediyordu; artık element label dahil satırın
-  tamamı ediyor. Kendi `onPress`'i olan ikonlar yine toggle etmez. Yalnız switch'e basma davranışını korumak için
+- **Üst satırın tamamı toggle eder.** Daha önce yalnız string label toggle ediyordu; artık element label dahil satırın
+  tamamı toggle ediyor. Kendi `onPress`'i olan ikonlar yine toggle etmez. Yalnız switch'e basma davranışını korumak için
   `pressableRow={false}` verin.
 - **Devre dışı switch soluklaşır**, [Toggle](/docs/components/toggle) gibi.
 - **Bug fix:** `InputLabelProps` nesnesi olarak verilen `label` daha önce hiçbir şey render etmiyordu. Artık `text`'ini
