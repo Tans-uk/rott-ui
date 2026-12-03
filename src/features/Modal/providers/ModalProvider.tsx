@@ -5,6 +5,12 @@ import {ModalComponent} from '../components'
 import {ModalContext} from '../contexts'
 import {useModal} from '../hooks'
 import type {ModalProps} from '../models'
+import {
+  animatesSheet,
+  closingSheets,
+  enteredSheets,
+  presentedSheets,
+} from '../utils/sheetMotionState'
 
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const [modals, setModals] = useState<ModalProps[]>([])
@@ -38,6 +44,18 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       if (modalToRender?.id !== undefined) noteIssuedId(id)
 
       setModals((prevState) => {
+        // A sheet that is running its exit is logically gone: showing its id again replaces it,
+        // as an immediate hide followed by a show would. It is already on screen, so the new
+        // one must not enter again; its motion turns the exit back from where it got to.
+        const closing = prevState.find((modal) => modal.id === id && closingSheets.has(modal))
+        if (closing) {
+          const replacement = {...modalToRender, id}
+          enteredSheets.add(replacement)
+          presentedSheets.add(replacement)
+
+          return [...prevState.filter((modal) => modal !== closing), replacement]
+        }
+
         const shouldUpdate = prevState.some((modal) => modal.id === id)
         if (shouldUpdate) {
           let modalToUpdate = prevState.find((modal) => modal.id === id)
@@ -77,13 +95,46 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   // Functional updates: a hide in the same tick as a show (or another hide) applies on top of it
   // instead of overwriting it with the stack of the last render.
   const hideModal = useCallback((id?: number) => {
+    // The sheet this call marked as closing, so a repeated run of the updater (StrictMode)
+    // reaches the same result instead of treating it as closed by someone else.
+    let marked: ModalProps | undefined
+
+    setModals((prevState) => {
+      const isClosing = (modal: ModalProps) => modal !== marked && closingSheets.has(modal)
+      const live = prevState.filter((modal) => !isClosing(modal))
+      const target = id ? live.find((modal) => modal.id === id) : live.at(-1)
+
+      // A sheet on screen stays in the stack while it animates out; it removes itself at the end.
+      // One that never mounted has nothing to animate.
+      if (target && animatesSheet(target) && presentedSheets.has(target)) {
+        closingSheets.add(target)
+        marked = target
+
+        return [...prevState]
+      }
+
+      if (live.length === prevState.length) {
+        return id
+          ? prevState.filter((modal) => modal.id !== id)
+          : prevState.slice(0, prevState.length - 1)
+      }
+
+      // A closing sheet is not a target: hiding it again does nothing, and a hide without an id
+      // closes the last modal that is still open.
+      return target ? prevState.filter((modal) => modal !== target) : prevState
+    })
+  }, [])
+
+  const completeHide = useCallback((modal: ModalProps) => {
     setModals((prevState) =>
-      id ? prevState.filter((modal) => modal.id !== id) : prevState.slice(0, prevState.length - 1)
+      closingSheets.has(modal) && prevState.includes(modal)
+        ? prevState.filter((item) => item !== modal)
+        : prevState
     )
   }, [])
 
   const hasModalById = useCallback(
-    (id: number) => modals.some((modal) => modal.id === id),
+    (id: number) => modals.some((modal) => modal.id === id && !closingSheets.has(modal)),
     [modals]
   )
 
@@ -103,8 +154,18 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       hasModalById,
       hideAllModal,
       reserveModalId,
+      completeHide,
     }
-  }, [modals, showModal, updateModal, hideModal, hasModalById, hideAllModal, reserveModalId])
+  }, [
+    modals,
+    showModal,
+    updateModal,
+    hideModal,
+    hasModalById,
+    hideAllModal,
+    reserveModalId,
+    completeHide,
+  ])
 
   return (
     <ModalContext.Provider value={contextValues}>
