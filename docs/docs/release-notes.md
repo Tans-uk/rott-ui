@@ -13,6 +13,128 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.14.0
+
+**New components, and a pass over how existing ones behave.** `Badge` (with configurable theme
+tones), `Avatar`, `Chip` / `ChipGroup`, `ToggleRow` and an OTP `Input` are new. `EmptyState`,
+`CommonItem`, `AlertDialog`, `TabWidget`, `Alert`, `Toggle`, `ToggleInput` and `Modal` gain
+props. Several existing behaviours changed so that props now do what their types promised;
+they are listed first, with the migration step.
+
+### Breaking changes
+
+- **`TabWidgetProps` no longer accepts a colour `variant`.** It now extends
+  `Omit<CommonUiProps, 'variant'>`, because `variant` is now `'underline' | 'segmented'`.
+  `TabWidget` never read the old colour `variant`, so nothing changes at runtime. Migration:
+  remove a colour `variant` from `TabWidget`; the type check points at each one.
+- **`react-native-tab-view` is now an optional peer dependency.** Without it, `TabWidget`
+  renders a plain mode (no swipeable pages) and logs a one-time `__DEV__` warning; using
+  `TabWidgetItem` without it throws. Migration: keep the package installed if you want
+  swipeable pages. Metro needs `transformer.allowOptionalDependencies` (on in
+  `@react-native/metro-config`); on Expo, set the flag or install the package.
+- **`Toggle` behaves differently in three ways.**
+  - A disabled `Toggle` is dimmed (opacity 0.4); it used to look like an enabled one.
+  - A controlled `Toggle` (`isOn` set) no longer moves on press until the parent changes
+    `isOn`. Migration: update `isOn` from `onToggleChange` (optimistically, and revert on
+    failure).
+  - An uncontrolled `Toggle` (no `isOn`) now flips back off; every press used to report
+    `true`.
+- **`ToggleInput` changes.**
+  - The whole top row now toggles (`pressableRow` defaults to `true`); before, only a string
+    label did. Migration: pass `pressableRow={false}` to keep the old press area.
+  - An `InputLabelProps` object `label` now renders its `text`; it used to render nothing.
+  - Row icons (`leftIcon` / `rightIcon`) default to `grey-800` instead of the white `Icon`
+    default, which was invisible on the white row. An explicit `variant` or `color` still wins.
+- **`Modal` sheets without a header now have rounded top corners** (24, or `sheetRadius`).
+  The container's radius never reached its style before. `fullScreen` stays square.
+  Migration: if you relied on square corners, set `sheetRadius={0}`.
+- **Modal stack and `AlertDialog` changes.**
+  - `AlertDialog.show()` returns a Promise instead of `void`. Code using
+    `no-floating-promises`, and typed mocks of `AlertDialogContextModel`, may need updating.
+  - `hideModal` / `hideAllModal` apply to the latest stack, so two id-less `hideModal()` calls
+    in one tick close two modals, and an id-less hide in the same tick as a `showModal` removes
+    the modal just shown. Migration: hide by id where the order matters.
+  - Auto-issued modal ids are `max(stack ids) + 1` and restart at 1 when the stack empties;
+    `ModalContext` has a new `reserveModalId()` member.
+  - Array-form `AlertDialog` buttons used to be invisible and untappable; they now render
+    full width, and a button without a `variant` uses `danger`.
+- **`Alert` layout props now reach the root.** `marginTop`, `marginBottom`, `marginLeft`,
+  `marginRight`, `marginVertical`, `marginHorizontal`, `flex` and `position` were accepted
+  by the types but ignored. Migration: remove them from `Alert` where you did not want them
+  applied.
+- **`CommonItem` changes.**
+  - A plain-string `title` / `subTitle` no longer draws the loading skeleton bar under the
+    text; it shows only for an empty title or a `LabelProps` object without `text`.
+  - Tapping a left or right icon now calls `onPress(value)` like a row tap; it passed
+    nothing before.
+  - Rows inside a fixed-height parent no longer collapse to empty.
+  - Check selection boxes no longer collapse or clip: the right-hand box stays inside the row
+    padding and the left-hand box no longer overlaps the title.
+- **`EmptyState` changes.** React elements passed as `title` / `description` render as given
+  instead of being wrapped in the default styled `Label`. `ResultScreen` passes them through
+  without spacer elements, so title-only or description-only result screens are slightly
+  shorter. `EmptyStateProps['size']` accepts `'inline'`, so `EmptyStateProps` is no longer
+  assignable to `CommonUiProps` in generic code.
+
+### Added
+
+- **Badge and theme tones:** `Badge`, plus a `tones` section in `rott.config` and
+  `RottProvider config`, and the exported `resolveTone`. 15 new palette keys (`-100`, `-700`,
+  `-800`); no existing colour changed.
+- **EmptyState:** `icon` (a key or a render function) in a tone-tinted circle, `tone`,
+  `iconSize`, `action`, `secondaryAction` and an `inline` size.
+- **Avatar:** photo, initials or placeholder icon in a tone-tinted circle; sizes `xs` to
+  `xxl` or a number.
+- **CommonItem:** `badge`, `badgePosition`, `trailingText` and `showChevron`, and a new
+  `CommonItemGroup` (title, `inset` card, separators).
+- **AlertDialog:** `show()` resolves with the result (`true` / `false`, or the button index
+  for the array form), plus `buttonLayout`, `presentation: 'sheet'`, `dismissible`, `content`
+  and `closeOnPress`.
+- **Input:** `type="otp"` with `length`, `characters`, `onComplete`, `blurOnComplete`, error
+  state, masked mode, sizing and colour props, and SMS autofill. New i18n keys
+  `INPUT.OTP_LABEL` and `INPUT.OTP_PROGRESS`.
+- **Chip and ChipGroup:** single or multiple selection, `outline` / `soft` / `solid`
+  appearances, `count`, `onRemove`, `icon` / `leading`. New i18n key `CHIP.REMOVE`.
+- **TabWidget:** `variant="segmented"` with `appearance`, `tone` and `fit`; `pager` to make
+  the pager optional; controlled `index`; `animationDuration`.
+- **Alert:** `title`, `action`, `onClose`, `autoDismissMs`, `appearance="soft"`, `tone`,
+  `announce` and `closeAccessibilityLabel`. New i18n key `COMMON.CLOSE`. `variant` is now
+  optional.
+- **ToggleRow:** a full-width settings row with `description`, `locked`, `lockedLabel`,
+  `pressableRow` and `bottomSeparator`. `Toggle` gains `size="sm"`, switch accessibility
+  props and `hitSlop`; `ToggleInput` gains `description`, `locked`, `lockedLabel`,
+  `pressableRow` and `accessibilityLabel`.
+- **Modal:** `sheetRadius`, `showHandle` and `handleVariant` (`'strip'` or `'pill'`), with
+  app-wide defaults in a new `rott.config` `modal` section.
+- **Example app:** opens on a scenario menu; `yarn typecheck:examples` and a CI step
+  typecheck it.
+
+### Fixed
+
+- `Modal`: simultaneous `hideModal` / `showModal` calls no longer overwrite each other. A
+  dialog opened from another dialog's button now appears, and a dialog and a plain modal can
+  no longer get the same id.
+- `AlertDialog` with `dismissible` can close on an outside tap; the dialog used to cover
+  Modal's own backdrop.
+- `Toggle`: an interrupted animation no longer leaves a grey track with the thumb on the
+  right.
+- `ToggleInput`: a pressable right icon without an `accessibilityLabel` is no longer announced
+  as "input-left-icon".
+- `Alert`: the existing docs listed a wrong `variant` default, a `size` default that does not
+  exist and icon names that do not exist.
+- `EmptyState`: the title `testID` fallback read `description.testID`.
+- `Avatar`: type-checks with a consumer `rott.config` theme.
+- `Chip`: a chip disabled mid-press no longer stays dimmed; an unknown tone named like a theme
+  colour renders as neutral; a reordered multi-select value no longer scrolls the row;
+  `backgroundColor`, `borderColor` and `borderWidth` apply to the visible pill.
+
+### Documentation
+
+- New pages for Badge, Avatar, Chip, ToggleRow and the OTP input; the EmptyState page is
+  rewritten (it documented props that never existed).
+- A "Closing Modals" section on the Modal page, and a `modal` section in the `rott.config`
+  guide.
+
 ## 0.13.0
 
 **Layout props on a scrolling `Content` now reach its children.** With `scrollEnabled` or
