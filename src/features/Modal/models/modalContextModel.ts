@@ -14,4 +14,9 @@ export interface ModalContextModel {
    * render, for a caller that must know its modal's id before showing it.
    */
   reserveModalId: () => number
+  /**
+   * Removes a sheet whose exit animation has finished, by identity.
+   * @internal Called by the modal component; not part of the public API.
+   */
+  completeHide?: (modal: ModalProps) => void
 }

@@ -1,4 +1,4 @@
-import React, {isValidElement, useEffect, useMemo, useRef, type FC} from 'react'
+import React, {isValidElement, useContext, useEffect, useMemo, useRef, type FC} from 'react'
 
 import {InteractionManager, Platform, Modal as RNModal, StyleSheet, View} from 'react-native'
 
@@ -11,10 +11,13 @@ import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
+import {ModalContext} from '../contexts'
 import {ModalProps} from '../models'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
+import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
 import {ModalContentContainer} from './ModalContainer'
+import {SheetMotion} from './SheetMotion'
 
 import {KeyboardStickyView} from 'react-native-keyboard-controller'
 import Animated, {
@@ -70,6 +73,7 @@ export const ModalComponent: FC<ModalProps> = ({
   modals,
   modalContainerMarginBottom,
   sticksToKeyboard = false,
+  sheetAnimation,
   ...props
 }) => {
   const hasChildModal =
@@ -112,6 +116,15 @@ export const ModalComponent: FC<ModalProps> = ({
   const canStickToKeyboard = !fullScreen && height < 50
 
   const translateY = useSharedValue(0)
+
+  // With a sheet animation the sheet draws its own scrim and runs its own entrance and exit.
+  const sheetMotion = animatesSheet({sheetAnimation, fullScreen})
+  const {completeHide} = useContext(ModalContext)
+  // Rendered without a provider stack (tests, standalone use), the sheet's state is keyed on an
+  // object of its own.
+  const ownSheet = useRef<ModalProps>({})
+  const sheetModal = modals?.find((modal) => modal.id === id) ?? ownSheet.current
+  const sheetClosing = sheetMotion && closingSheets.has(sheetModal)
 
   const animatedStyles = useAnimatedStyle(
     () => ({
@@ -194,7 +207,11 @@ export const ModalComponent: FC<ModalProps> = ({
   }
 
   const closeModalAnimation = () => {
-    if (!fullScreen && animationType === 'fade') {
+    if (sheetMotion) {
+      // The exit runs through the provider, like any other hide, so onClose runs as it starts.
+      !!onClose && onClose()
+      Modal.hideModal(id)
+    } else if (!fullScreen && animationType === 'fade') {
       translateY.value = withTiming(modalHeightByPercentage, {duration: 250}, () => {
         !!onClose && runOnJS(onClose)()
         runOnJS(Modal.hideModal)(id)
@@ -223,28 +240,35 @@ export const ModalComponent: FC<ModalProps> = ({
     }
   }, [])
 
-  return (
-    <RNModal
-      statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-      navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-      transparent={!fullScreen}
-      animationType={animationType}
-      style={{height: modalHeightByPercentage}}
-      visible={visible}
-      onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
-      {...props}>
+  // The root instance takes over the next modal when the bottom one is removed; a sheet that
+  // inherits it must not keep the previous sheet's slide-to-close offset.
+  useEffect(() => {
+    if (sheetMotion && visible) translateY.value = 0
+  }, [id])
+
+  const renderBody = (bodyStyle: object) => (
+    <>
       {!fullScreen && (
         <Pressable
           testID={outsideTapAreaTestId}
           onPress={() => {
             if (!fullScreen && !!onClose && !disableOutsideClick) closeModalAnimation()
           }}
-          style={ModalStyles().fadedBackgroundStyles}
+          style={
+            sheetMotion
+              ? [ModalStyles().fadedBackgroundStyles, {backgroundColor: 'transparent'}]
+              : ModalStyles().fadedBackgroundStyles
+          }
         />
       )}
       <KeyboardStickyView enabled={canStickToKeyboard && sticksToKeyboard}>
-        <Content noPadding backgroundColor={themeConfig.colors['neutral-alpha-700']} row>
-          <Animated.View style={[ModalStyles().animatedViewStyles, animatedStyles]}>
+        <Content
+          noPadding
+          backgroundColor={sheetMotion ? 'transparent' : themeConfig.colors['neutral-alpha-700']}
+          row>
+          <Animated.View
+            {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
+            style={[ModalStyles().animatedViewStyles, bodyStyle]}>
             <ModalContentContainer
               height={modalHeightByPercentage}
               radius={radius}
@@ -312,6 +336,32 @@ export const ModalComponent: FC<ModalProps> = ({
           </Animated.View>
         </Content>
       </KeyboardStickyView>
+    </>
+  )
+
+  return (
+    <RNModal
+      statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+      navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+      transparent={!fullScreen}
+      animationType={sheetMotion ? 'none' : animationType}
+      style={{height: modalHeightByPercentage}}
+      visible={visible}
+      onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
+      {...props}>
+      {sheetMotion ? (
+        <SheetMotion
+          key={id}
+          modal={sheetModal}
+          closing={sheetClosing}
+          sheetHeight={modalHeightByPercentage}
+          dragY={translateY}
+          onExited={completeHide ?? (() => Modal.hideModal(id))}>
+          {renderBody}
+        </SheetMotion>
+      ) : (
+        renderBody(animatedStyles)
+      )}
     </RNModal>
   )
 }

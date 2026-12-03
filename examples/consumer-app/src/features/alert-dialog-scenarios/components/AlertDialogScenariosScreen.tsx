@@ -254,6 +254,26 @@ export default function AlertDialogScenariosScreen() {
         });
       },
     },
+    {
+      key: 'E1',
+      title: "E1 sheet with sheetAnimation 'slide-fade', dismissible",
+      expect:
+        'The sheet slides up while the scrim fades in (about 250 ms, no first-frame flash). Cancel, OK, a backdrop tap and Android back play the exit (sheet slides down, scrim fades out) Cancel and OK resolve E1 at the press (false / true); a backdrop tap and back resolve false only after the exit ends. Swiping the sheet down slides the card out first, then the scrim fades.',
+      run: () => {
+        watch(
+          'E1',
+          AlertDialog.show({
+            title: 'E1 — slide and fade',
+            text: 'Close it any way you like and watch the log.',
+            presentation: 'sheet',
+            sheetAnimation: 'slide-fade',
+            dismissible: true,
+            buttonLayout: 'vertical',
+            buttons: buttons(),
+          }),
+        );
+      },
+    },
   ];
 
   return (

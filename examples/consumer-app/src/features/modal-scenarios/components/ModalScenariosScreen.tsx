@@ -3,7 +3,8 @@ import React from 'react';
 import { Button, Container, Content, Item, Label, Modal, type ModalProps } from '@tansuk/rott-ui';
 
 /**
- * Device check for the Modal sheet options: sheetRadius, showHandle and handleVariant. Each case
+ * Device check for the Modal sheet options: sheetRadius, showHandle, handleVariant and
+ * sheetAnimation ('slide-fade'). Each case
  * states the expected result under its heading. Tap a button to open the sheet; the sheets close
  * with their own button or a backdrop tap.
  */
@@ -122,6 +123,46 @@ export default function ModalScenariosScreen() {
                 slideToClose: true,
                 showHandle: false,
                 header: { title: 'Hidden handle' },
+              })
+            }
+          >
+            Open
+          </Button>
+        </Card>
+        <Case
+          title="5. sheetAnimation 'slide-fade' with slideToClose"
+          expected="Opening: the sheet slides up while the dark scrim fades in, together, about 250 ms, with no flash on the first frame. Dragging the sheet down fades the scrim along with it; releasing past the threshold closes it, releasing short springs back and the scrim returns. Backdrop tap and Android back slide the sheet down while the scrim fades out. onClose runs when the close starts."
+        />
+        <Card>
+          <Button
+            testID="modal-case-5"
+            variant="primary"
+            size="full"
+            onPress={() =>
+              open(9105, 'Drag down: the scrim fades with the sheet.', {
+                sheetAnimation: 'slide-fade',
+                slideToClose: true,
+                handleVariant: 'pill',
+                header: { title: 'Slide and fade' },
+              })
+            }
+          >
+            Open
+          </Button>
+        </Card>
+
+        <Case
+          title="6. sheetAnimation 'slide-fade', closed by a button (Modal.hideModal)"
+          expected="Same entrance as case 5. Pressing Close inside the sheet (Modal.hideModal(id)) plays the exit: the sheet slides down while the scrim fades out, then the screen is touchable again. Without sheetAnimation the same call removes the sheet at once."
+        />
+        <Card>
+          <Button
+            testID="modal-case-6"
+            variant="primary"
+            size="full"
+            onPress={() =>
+              open(9106, 'Press Close: the exit still animates.', {
+                sheetAnimation: 'slide-fade',
               })
             }
           >

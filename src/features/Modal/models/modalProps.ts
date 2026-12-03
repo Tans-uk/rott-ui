@@ -5,6 +5,9 @@ import type {ModalProps as RNModalProps} from 'react-native'
 import type {ModalHandleVariant, Variant} from '../../../models'
 import type {HeaderProps} from '../../Header'
 
+/** How a non-fullScreen sheet enters and leaves. `'slide-fade'`: the card slides, the scrim fades. */
+export type SheetAnimation = 'slide-fade'
+
 export interface ModalProps
   extends PropsWithChildren, Omit<RNModalProps, 'transparent' | 'animated' | 'id'> {
   id?: number
@@ -54,4 +57,15 @@ export interface ModalProps
    * Ignored when the modal is taller than a set height.
    */
   sticksToKeyboard?: boolean
+
+  /**
+   * Animates the sheet itself: the card slides up while the scrim fades in, and the reverse on every
+   * close (outside tap, back, close icon, `Modal.hideModal`). With reduce motion on it only fades.
+   * While the exit runs the modal stays in `modals`, but `hasModalById` is false. `onClose` runs
+   * when the close starts.
+   *
+   * Ignored when fullScreen. When set, `animationType` is ignored (the native Modal opens without
+   * animation).
+   */
+  sheetAnimation?: SheetAnimation
 }

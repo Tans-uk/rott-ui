@@ -107,6 +107,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   presentation = 'dialog',
   content,
   dismissible,
+  sheetAnimation,
   onResult,
   session,
 }) => {
@@ -116,6 +117,8 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   const hasMoreThanTwoButtons = Array.isArray(buttons)
   const visibleButtonCount = hasMoreThanTwoButtons ? buttons.filter(Boolean).length : 0
   const isSheet = presentation === 'sheet'
+  // Modal slides the sheet in itself (with its backdrop), so the card must not slide on its own.
+  const modalAnimatesSheet = isSheet && sheetAnimation === 'slide-fade'
   const isVertical = buttonLayout === 'vertical' && !hasMoreThanTwoButtons
   // Content goes into a View, where a bare string or number crashes on device (and `0 && …` would
   // render the 0). Only elements render, also inside (nested) arrays; text must come wrapped, e.g.
@@ -133,9 +136,17 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   // Until the card is measured, the screen height; swipe-to-close then travels the card's own.
   const [sheetHeight, setSheetHeight] = useState(() => display.setHeightDevice(100))
   const slideY = useSharedValue(
-    isSheet && !dialogSession.entered ? display.setHeightDevice(100) : 0
+    isSheet && !modalAnimatesSheet && !dialogSession.entered ? display.setHeightDevice(100) : 0
   )
   useEffect(() => {
+    // Modal runs the entrance, but the sheet is on screen from here on: a replacement of the same
+    // id that animates the card itself inherits this flag and must not slide in again. Setting it
+    // in StrictMode's discarded run as well is harmless: there is no entrance of its own to skip.
+    if (modalAnimatesSheet) {
+      dialogSession.entered = true
+
+      return
+    }
     if (!isSheet || dialogSession.entered) return
     let active = true
     AccessibilityInfo.isReduceMotionEnabled()

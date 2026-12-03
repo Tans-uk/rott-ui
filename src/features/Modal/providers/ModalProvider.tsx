@@ -5,6 +5,13 @@ import {ModalComponent} from '../components'
 import {ModalContext} from '../contexts'
 import {useModal} from '../hooks'
 import type {ModalProps} from '../models'
+import {createHideModalUpdater} from '../utils/hideModalUpdater'
+import {
+  closingSheets,
+  enteredSheets,
+  presentedSheets,
+  rememberSheetProgress,
+} from '../utils/sheetMotionState'
 
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const [modals, setModals] = useState<ModalProps[]>([])
@@ -38,6 +45,18 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       if (modalToRender?.id !== undefined) noteIssuedId(id)
 
       setModals((prevState) => {
+        // A sheet that is running its exit is logically gone: showing its id again replaces it,
+        // as an immediate hide followed by a show would. It is already on screen, so the new
+        // one must not enter again; its motion turns the exit back from where it got to.
+        const closing = prevState.find((modal) => modal.id === id && closingSheets.has(modal))
+        if (closing) {
+          const replacement = {...modalToRender, id}
+          enteredSheets.add(replacement)
+          presentedSheets.add(replacement)
+
+          return [...prevState.filter((modal) => modal !== closing), replacement]
+        }
+
         const shouldUpdate = prevState.some((modal) => modal.id === id)
         if (shouldUpdate) {
           let modalToUpdate = prevState.find((modal) => modal.id === id)
@@ -77,18 +96,28 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   // Functional updates: a hide in the same tick as a show (or another hide) applies on top of it
   // instead of overwriting it with the stack of the last render.
   const hideModal = useCallback((id?: number) => {
+    // Removing a modal re-parents the ones above it, closing sheets included.
+    rememberSheetProgress(renderedModals.current)
+    setModals(createHideModalUpdater(id))
+  }, [])
+
+  const completeHide = useCallback((modal: ModalProps) => {
+    rememberSheetProgress(renderedModals.current)
     setModals((prevState) =>
-      id ? prevState.filter((modal) => modal.id !== id) : prevState.slice(0, prevState.length - 1)
+      closingSheets.has(modal) && prevState.includes(modal)
+        ? prevState.filter((item) => item !== modal)
+        : prevState
     )
   }, [])
 
   const hasModalById = useCallback(
-    (id: number) => modals.some((modal) => modal.id === id),
+    (id: number) => modals.some((modal) => modal.id === id && !closingSheets.has(modal)),
     [modals]
   )
 
   const hideAllModal = useCallback(
     (predicate: (value: ModalProps, index: number, array: ModalProps[]) => unknown) => {
+      rememberSheetProgress(renderedModals.current)
       setModals((prevState) => prevState.filter(predicate))
     },
     []
@@ -103,8 +132,18 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       hasModalById,
       hideAllModal,
       reserveModalId,
+      completeHide,
     }
-  }, [modals, showModal, updateModal, hideModal, hasModalById, hideAllModal, reserveModalId])
+  }, [
+    modals,
+    showModal,
+    updateModal,
+    hideModal,
+    hasModalById,
+    hideAllModal,
+    reserveModalId,
+    completeHide,
+  ])
 
   return (
     <ModalContext.Provider value={contextValues}>

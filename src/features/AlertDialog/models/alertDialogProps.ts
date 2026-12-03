@@ -2,7 +2,7 @@ import type {ReactNode} from 'react'
 
 import type {EmptyStateProps} from '../../EmptyState/models'
 import type {IconProps} from '../../Icon/models'
-import type {ModalProps} from '../../Modal/models'
+import type {ModalProps, SheetAnimation} from '../../Modal/models'
 import type {AlertDialogButtonProps} from './alertDialogButtonProps'
 
 export interface AlertDialogProps extends Omit<
@@ -33,5 +33,7 @@ export interface AlertDialogProps extends Omit<
   dismissible?: boolean
   buttonLayout?: 'horizontal' | 'vertical'
   presentation?: 'dialog' | 'sheet'
+  /** Only with `presentation: 'sheet'`; ignored for `'dialog'`. */
+  sheetAnimation?: SheetAnimation
   content?: ReactNode
 }

@@ -98,6 +98,7 @@ Modal.showModal({
 | `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. A `fullScreen` modal is square: its radius is `0` everywhere. On any other sheet the radius is now visible on the content container, including header-less sheets, which used to have square corners. |
 | `showHandle` | `boolean` | `slideToClose` | Shows the handle, independent of `slideToClose`. |
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
+| `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet motion: the card slides up while the scrim fades in, and the reverse on close. Ignored when `fullScreen`. When set, `animationType` is ignored. See [Sheet animation](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'white'` | Background |
 
 ## Sheet radius and handle
@@ -151,6 +152,30 @@ export const config = defineRottConfig({
   },
 });
 ```
+
+## Sheet animation {#sheet-animation}
+
+By default a sheet uses the native `animationType` of React Native's `Modal` (`'fade'`), which fades the scrim and the card together and does not slide the card on open. Set `sheetAnimation: 'slide-fade'` for platform-style sheet motion: the card slides up from the bottom edge while the scrim (the dimmed backdrop) fades in, over 250 ms, and the reverse on close.
+
+```tsx
+Modal.showModal({
+  id: 'filters',
+  height: 50,
+  sheetAnimation: 'slide-fade',
+  slideToClose: true,
+  children: <FiltersContent />,
+});
+```
+
+- **Every close animates.** Outside tap, Android back, the close icon, a `slideToClose` drag and `Modal.hideModal(id)` all play the exit. Without `sheetAnimation`, `Modal.hideModal(id)` removes the modal at once, as before.
+- **The modal leaves the stack after the exit.** While it is closing, `Modal.hasModalById(id)` is already `false` and `Modal.hideModal(id)` on it does nothing, but `modals` still lists it for about 250 ms. `Modal.hideModal()` without an `id` skips a closing modal and closes the next one. An `AlertDialog` closed without a button press resolves its Promise once the exit has finished.
+- **`onClose` runs when the close starts**, not after the slide. This applies to an outside tap, Android back and the close icon.
+- **`slideToClose` fades the scrim with the drag.** The scrim gets lighter as the card is dragged down, and a release that closes the sheet needs no further exit.
+- **Showing it again while it closes** (same `id`) replaces the closing sheet and animates it back in from where the exit had got to; the entrance does not restart from zero.
+- **`Modal.hideAllModal` stays immediate**: it removes the modals without the exit.
+- **Reduce motion:** when the device uses reduce motion, the card does not slide. Card and scrim only fade.
+- **`animationType` is ignored** when `sheetAnimation` is set: the native `Modal` opens without animation and the motion above replaces it.
+- **Ignored for `fullScreen`**: a full screen modal behaves as it does without the option.
 
 ## Examples
 
