@@ -2,6 +2,7 @@ import type {ReactNode} from 'react'
 
 import {EmptyStateProps} from '../../EmptyState'
 import type {IconProps} from '../../Icon'
+import type {SheetAnimation} from '../../Modal/models'
 import type {AlertDialogButtonProps} from './alertDialogButtonProps'
 
 export interface AlertDialogModel {
@@ -44,6 +45,13 @@ export interface AlertDialogModel {
    * @default 'dialog'
    */
   presentation?: 'dialog' | 'sheet'
+
+  /**
+   * Only with `presentation: 'sheet'`; ignored for `'dialog'`. `'slide-fade'` lets Modal animate
+   * the sheet: the card slides up while the backdrop fades in, and the reverse on every close.
+   * A closed-value result (hide, `autoClose`, outside tap, back) resolves when the exit has ended.
+   */
+  sheetAnimation?: SheetAnimation
 
   /**
    * Custom content rendered between the text and the buttons, for example an input.

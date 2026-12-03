@@ -2,7 +2,7 @@ import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithCh
 
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
-import {Modal, ModalContext, useModal, type ModalProps} from '../../Modal'
+import {Modal, ModalContext, useModal, type ModalProps, type SheetAnimation} from '../../Modal'
 import {AlertDialogComponent, type AlertDialogSession} from '../components'
 import {AlertDialogContext} from '../contexts'
 import {useAlertDialog} from '../hooks'
@@ -22,6 +22,7 @@ interface PendingDialog {
   /** The Modal options the dialog was shown with; Modal keeps them when only children change. */
   dismissible: boolean
   centred: boolean
+  sheetAnimation?: SheetAnimation
   /** Per-dialog state the component keeps across remounts. */
   session: AlertDialogSession
 }
@@ -89,6 +90,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
       const dismissible = !!alertDialogToRender?.dismissible
       // A sheet is anchored to the bottom by the dialog itself, so Modal must not centre it.
       const centred = alertDialogToRender?.presentation !== 'sheet'
+      // Only a sheet can hand its animation to Modal; a centred dialog ignores the option.
+      const sheetAnimation = centred ? undefined : alertDialogToRender?.sheetAnimation
 
       // The same id replaces the dialog on screen: the earlier Promise resolves its closed value.
       const replaced = pending.current.get(id)
@@ -106,7 +109,9 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
       if (
         replaced &&
         isTopOrQueued &&
-        (replaced.dismissible !== dismissible || replaced.centred !== centred)
+        (replaced.dismissible !== dismissible ||
+          replaced.centred !== centred ||
+          replaced.sheetAnimation !== sheetAnimation)
       ) {
         Modal.hideModal(id)
       }
@@ -119,6 +124,7 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         shownOver: renderedModals.current,
         dismissible,
         centred,
+        sheetAnimation,
         // A replacement that keeps the sheet on screen must not slide it in again on a remount.
         session: {
           entered:
@@ -146,6 +152,7 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         onClose: dismissible ? noop : undefined,
         justifyContentCenter: centred,
         alignItemsCenter: centred,
+        ...(sheetAnimation ? {sheetAnimation} : undefined),
         children: (
           <AlertDialogComponent
             {...alertDialogToRender}
