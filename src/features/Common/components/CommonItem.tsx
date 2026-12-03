@@ -165,6 +165,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                   <CheckBoxInput
                     name='checkBox'
                     variant='primary'
+                    width={24}
                     marginRight={8}
                     checked={selected}
                     disabled={selectionDisabled}
