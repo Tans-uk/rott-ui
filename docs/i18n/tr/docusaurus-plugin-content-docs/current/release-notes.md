@@ -13,6 +13,31 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.15.0 {#0150}
+
+**Kartın kaydığı, scrim'in fade olduğu bir sheet animasyonu.** `Modal` ve `AlertDialog`
+sheet'leri artık platform sheet'leri gibi açılabiliyor: kart alt kenardan yukarı kayarken
+karartılmış arka plan fade ile gelir; kapanışta tersi. Seçenek opt-in; vermeyen modal ve
+dialog'larda hiçbir şey değişmez.
+
+### Eklenenler {#added}
+
+- **`Modal`'da `sheetAnimation: 'slide-fade'`.** Scrim opacity 0 → 1 ve kartın yukarı kayması
+  birlikte (250 ms); `Modal.hideModal(id)` dahil her kapanış tersini oynatır. `slideToClose`
+  sürüklemesi scrim'i kartla birlikte soluklaştırır. Reduce motion açıksa sheet yalnız fade
+  olur. `fullScreen`'de yok sayılır; verildiğinde `animationType` yok sayılır. Kapanan sheet
+  çıkışı bitene kadar (yaklaşık 250 ms) `modals`'ta kalır; bu sırada `hasModalById` zaten
+  `false`'tur ve `onClose` kapanış başlarken çalışır.
+- **`AlertDialog` sheet'lerinde `sheetAnimation: 'slide-fade'`** (`presentation: 'sheet'`;
+  `'dialog'`'da yok sayılır). Aynı animasyon; butona basınca Promise yine basıldığı anda
+  resolve olur, diğer kapanışlar kapanış değerini çıkıştan sonra resolve eder.
+- **`SheetAnimation` type'ı** paket kökünden export ediliyor.
+
+### Dokümantasyon {#documentation}
+
+- `Modal` ve `AlertDialog` sayfaları: "Sheet animation" bölümü, İngilizce ve Türkçe.
+- Örnek uygulama: Modal ve AlertDialog senaryo ekranlarına `slide-fade` örnekleri.
+
 ## 0.14.0 {#0140}
 
 **Yeni bileşenler ve mevcut bileşenlerin davranışında bir düzenleme.** `Badge` (yapılandırılabilir
@@ -77,7 +102,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
   description'lı result ekranları biraz daha kısa. `EmptyStateProps['size']` artık `'inline'`
   kabul ediyor; bu yüzden `EmptyStateProps`, generic kodda artık `CommonUiProps`'a atanamaz.
 
-### Eklenenler {#added}
+### Eklenenler {#added-1}
 
 - **Badge ve theme tone'ları:** `Badge`, `rott.config` ve `RottProvider config` içinde
   `tones` bölümü ve export edilen `resolveTone`. 15 yeni palette anahtarı (`-100`, `-700`,
@@ -129,7 +154,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
   artık satırı scroll ettirmiyor; `backgroundColor`, `borderColor` ve `borderWidth` görünen
   pill'e uygulanıyor.
 
-### Dokümantasyon {#documentation}
+### Dokümantasyon {#documentation-1}
 
 - Badge, Avatar, Chip, ToggleRow ve OTP input için yeni sayfalar; EmptyState sayfası yeniden
   yazıldı (hiç var olmamış prop'ları anlatıyordu).
@@ -164,7 +189,7 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
 
-### Dokümantasyon {#documentation-1}
+### Dokümantasyon {#documentation-2}
 
 - Content sayfasında "Layout in Scroll Mode" bölümü var.
 - "Horizontal Layout" örneği artık scroll etmiyor.
@@ -190,7 +215,7 @@ ayarlayabiliyor.
   `ActionMenu`, `Alert`, `AlertDialog`, `Modal`, `Notification` ve `Skeleton`'daki köşe
   radius'ları. Bir ekran bu prop'ları border istemeden veriyorsa onları kaldırın.
 
-### Eklenenler {#added-1}
+### Eklenenler {#added-2}
 
 - Nesne biçimindeki `label` için `Input` label seçenekleri: `uppercase` (default `true`;
   `false` metni ve `description`'ı yazıldığı gibi bırakır), `gap` (default `0`, label ile
@@ -205,7 +230,7 @@ ayarlayabiliyor.
 - `borderColor`, ortak UI prop'larının kabul edildiği her yerde, `backgroundColor` gibi
   theme renk adlarını kabul eder.
 
-### Dokümantasyon {#documentation-2}
+### Dokümantasyon {#documentation-3}
 
 - Button sayfası `backgroundColor`'ı listeliyor ve iki rengin de theme renk adı aldığını
   söylüyor; Item sayfasında border'lı bir örnek var; Colors sayfası theme rengiyle
@@ -227,7 +252,7 @@ aralığı değişmedi (`>=1.8.0`).
   Header'ınız render'lar arasında state'ini korur. Yalnızca header'ınızı istiyorsanız
   `headerSeparator`'ı kaldırın.
 
-### Eklenenler {#added-2}
+### Eklenenler {#added-3}
 
 - `List`'te 1.x'in yanında FlashList 2.x desteği.
 - `List`'teki `skeletonCount`, `isLoading` iken kaç skeleton satırı render edileceğini
@@ -241,7 +266,7 @@ aralığı değişmedi (`>=1.8.0`).
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
   kullanır; 2.x öğeleri kendisi ölçer ve onu yok sayar.
 
-### Dokümantasyon {#documentation-3}
+### Dokümantasyon {#documentation-4}
 
 - List sayfası `estimatedItemSize`'ı artık zorunlu olarak göstermiyor ve `itemsToShow`'u
   skeleton sayısı olarak değil, belirlediği liste yüksekliği olarak anlatıyor. Yükleme
@@ -304,7 +329,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   o component başka bir nedenle yeniden render edilene kadar eski dilde kalır. Runtime
   dil değişikliğini takip etmesi gereken component'ler `useTranslator` kullanmalı.
 
-### Eklenenler {#added-3}
+### Eklenenler {#added-4}
 
 - **`Footer` paket root'undan export ediliyor.** Bir ekranın alt aksiyonları için, bir
   `Content` render eden container'dır; bu yüzden her `Content` prop'unu alır.
@@ -352,7 +377,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
 - Kütüphanenin `Array` ve `String` helper'ları artık enumerable değil; böylece
   array'leriniz ve string'leriniz üzerindeki `for...in` onları listelemeyi bırakır.
 
-### Dokümantasyon {#documentation-4}
+### Dokümantasyon {#documentation-5}
 
 - Notification sayfası var olmayan `Notification.error` ve `Notification.custom`'ı
   belgeliyordu; artık gerçek method'ları listeliyor. Pakette gelen Notification
@@ -473,7 +498,7 @@ değişmeden `56` olarak kalıyor.
   ([#9](https://github.com/Tans-uk/rott-ui/issues/9))
   Yukarıdaki breaking change notuna bakın.
 
-### Dokümantasyon {#documentation-5}
+### Dokümantasyon {#documentation-6}
 
 - Button sayfası border prop'larını, eksiksiz boyut tablosunu ve hangi
   genişliklerin sabit, hangilerinin parent'a göreli olduğunu belgeliyor.

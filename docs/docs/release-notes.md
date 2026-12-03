@@ -13,6 +13,31 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.15.0
+
+**A sheet animation where the card slides and the scrim fades.** `Modal` and `AlertDialog`
+sheets can now open the way platform sheets do: the card slides up from the bottom edge while
+the dimmed backdrop fades in, and the reverse on close. The option is opt-in; nothing changes
+for a modal or dialog that does not pass it.
+
+### Added
+
+- **`sheetAnimation: 'slide-fade'` on `Modal`.** Scrim opacity 0 → 1 and the card slides up
+  together (250 ms); every close plays the reverse, including `Modal.hideModal(id)`. A
+  `slideToClose` drag fades the scrim with the card. With reduce motion on, the sheet only
+  fades. Ignored for `fullScreen`; `animationType` is ignored while it is set. A closing sheet
+  stays in `modals` until its exit ends (about 250 ms); `hasModalById` is already `false` then,
+  and `onClose` runs as the close starts.
+- **`sheetAnimation: 'slide-fade'` on `AlertDialog` sheets** (`presentation: 'sheet'`; ignored
+  for `'dialog'`). The same animation; a button press still resolves at the press, and every
+  other close resolves its closed value after the exit.
+- **`SheetAnimation` type** exported from the package root.
+
+### Documentation
+
+- `Modal` and `AlertDialog` pages: a "Sheet animation" section, in English and Turkish.
+- Example app: `slide-fade` cases in the Modal and AlertDialog scenario screens.
+
 ## 0.14.0
 
 **New components, and a pass over how existing ones behave.** `Badge` (with configurable theme
