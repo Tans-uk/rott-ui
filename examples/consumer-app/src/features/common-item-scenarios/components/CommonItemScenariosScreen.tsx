@@ -36,6 +36,7 @@ export default function CommonItemScenariosScreen() {
   const [lastPress, setLastPress] = useState('none');
   const [radio, setRadio] = useState('b');
   const [check, setCheck] = useState('a');
+  const [checkLeft, setCheckLeft] = useState('a');
 
   return (
     <Container>
@@ -182,6 +183,29 @@ export default function CommonItemScenariosScreen() {
               onPress={() => {
                 setCheck(key);
                 setLastPress(`case 9 (${key})`);
+              }}
+            />
+          ))}
+        </Card>
+
+        <Case
+          title="9b. Check selection on the left"
+          expected="Checkbox on the left, fully visible; toggles between options on tap."
+        />
+        <Card>
+          {['a', 'b'].map((key) => (
+            <CommonItem
+              key={key}
+              testID={`common-item-case-9b-${key}`}
+              backgroundColor="white"
+              title={`Choice ${key.toUpperCase()}`}
+              showSelected
+              selectedPosition="left"
+              selectedIconType="check"
+              selected={checkLeft === key}
+              onPress={() => {
+                setCheckLeft(key);
+                setLastPress(`case 9b (${key})`);
               }}
             />
           ))}
