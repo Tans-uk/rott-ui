@@ -14,4 +14,11 @@ export interface DateInputProps
   allowClear?: boolean
   date?: Date
   icon?: IconProps
+  /**
+   * Id of the picker modal this input shows and hides. Defaults to the fixed picker ids
+   * (`ModalIdEnum.NativeDatePicker`, `ModalIdEnum.DatePickerModal`).
+   * Modal nests a modal only under modals with smaller ids, so a picker opened inside a sheet
+   * with a higher id is not drawn; pass an id larger than the sheet's.
+   */
+  modalId?: number
 }

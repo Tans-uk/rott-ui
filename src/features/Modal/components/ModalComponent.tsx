@@ -1,6 +1,22 @@
-import React, {isValidElement, useContext, useEffect, useMemo, useRef, type FC} from 'react'
+import React, {
+  isValidElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FC,
+} from 'react'
 
-import {InteractionManager, Platform, Modal as RNModal, StyleSheet, View} from 'react-native'
+import {
+  InteractionManager,
+  Keyboard,
+  Platform,
+  Modal as RNModal,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native'
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
@@ -32,6 +48,8 @@ const PILL_BAND_HEIGHT = 24
 const PILL_HIT_SLOP = {top: 10, bottom: 10}
 /** The strip's icon size, which is also the height of its invisible drag band. */
 const STRIP_HEIGHT = 40
+/** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
+const AUTO_HEIGHT_MAX_PERCENTAGE = 90
 
 const handleStyles = StyleSheet.create({
   pillBand: {height: PILL_BAND_HEIGHT},
@@ -94,9 +112,46 @@ export const ModalComponent: FC<ModalProps> = ({
   const {hasNotch, hasDynamicIsland} = useRottContext()
   const interactionRef = useRef<number>(undefined)
 
-  const {bottom} = useSafeArea()
+  const {top, bottom} = useSafeArea()
 
   const maxHeight = display.setHeightDevice(100)
+
+  const autoHeight = height === 'auto' && !fullScreen
+  const numericHeight = height === 'auto' ? 0 : height
+  const fitsKeyboard = autoHeight && sticksToKeyboard
+
+  // Only an 'auto' sheet that sticks to the keyboard follows it: the lifted sheet must stay below
+  // the top safe area, so its maximum height gives way to the keyboard.
+  const [keyboardHeight, setKeyboardHeight] = useState(0)
+  useEffect(() => {
+    if (!fitsKeyboard) return
+    setKeyboardHeight(Keyboard.isVisible?.() ? (Keyboard.metrics?.()?.height ?? 0) : 0)
+    // iOS announces the keyboard before it moves; Android only once it is there.
+    const [showEvent, hideEvent] =
+      Platform.OS === 'ios'
+        ? (['keyboardWillShow', 'keyboardWillHide'] as const)
+        : (['keyboardDidShow', 'keyboardDidHide'] as const)
+    const subscriptions = [
+      Keyboard.addListener(showEvent, (event) =>
+        setKeyboardHeight(event?.endCoordinates?.height ?? 0)
+      ),
+      Keyboard.addListener(hideEvent, () => setKeyboardHeight(0)),
+    ]
+
+    // React Native's jest setup mocks addListener without a subscription.
+    return () => subscriptions.forEach((subscription) => subscription?.remove())
+  }, [fitsKeyboard])
+
+  const autoMaxHeight = Math.min(
+    maxHeight,
+    display.setHeightDevice(AUTO_HEIGHT_MAX_PERCENTAGE) + (Platform.OS === 'android' ? bottom : 0),
+    fitsKeyboard && keyboardHeight > 0
+      ? Math.max(0, maxHeight - keyboardHeight - top)
+      : Number.POSITIVE_INFINITY
+  )
+
+  // The content decides an 'auto' sheet's height; until it is measured the cap stands in for it.
+  const [measuredHeight, setMeasuredHeight] = useState<number>()
 
   /** With height 100, or fullScreen, the device's own height is used.
    * A height between 0 and 100 is resolved against the reference device instead:
@@ -107,13 +162,20 @@ export const ModalComponent: FC<ModalProps> = ({
   const modalHeightByPercentage =
     fullScreen || height === 100
       ? maxHeight
-      : Math.min(
-          maxHeight,
-          display.setHeight(height > 100 || height < 0 ? 100 : height) +
-            (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
-        )
+      : autoHeight
+        ? autoMaxHeight
+        : Math.min(
+            maxHeight,
+            display.setHeight(numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight) +
+              (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
+          )
 
-  const canStickToKeyboard = !fullScreen && height < 50
+  /** The distance the card travels to leave the screen: the slide-fade exit and slide-to-close. */
+  const sheetHeight = autoHeight
+    ? Math.min(measuredHeight ?? autoMaxHeight, autoMaxHeight)
+    : modalHeightByPercentage
+
+  const canStickToKeyboard = !fullScreen && (autoHeight || numericHeight < 50)
 
   const translateY = useSharedValue(0)
 
@@ -135,14 +197,17 @@ export const ModalComponent: FC<ModalProps> = ({
 
   const closeAnimationDuration = 250
 
+  // Like an outside tap, a swipe also hides: an onClose that does not hide would otherwise leave the
+  // sheet in the stack, off screen but blocking touches. A second hide by id is a no-op.
   const panResponder = useMemo(
     () =>
-      PanResponderAnimation(
-        modalHeightByPercentage,
-        translateY,
-        onClose ? () => onClose() : () => Modal.hideModal(id)
-      ),
-    [translateY, id, modalHeightByPercentage]
+      PanResponderAnimation(sheetHeight, translateY, () => {
+        !!onClose && onClose()
+        // A standalone ModalComponent has no id in the provider's stack; a hide without an id
+        // would close the provider's top modal instead.
+        if (id !== undefined) Modal.hideModal(id)
+      }),
+    [translateY, id, sheetHeight, onClose]
   )
 
   /** The grey-800 strip colour is a header-area default: a header-less strip stays transparent. */
@@ -207,12 +272,14 @@ export const ModalComponent: FC<ModalProps> = ({
   }
 
   const closeModalAnimation = () => {
+    // A closing sheet is already on its way out: a further tap or back press must not close it again.
+    if (sheetClosing) return
     if (sheetMotion) {
       // The exit runs through the provider, like any other hide, so onClose runs as it starts.
       !!onClose && onClose()
       Modal.hideModal(id)
     } else if (!fullScreen && animationType === 'fade') {
-      translateY.value = withTiming(modalHeightByPercentage, {duration: 250}, () => {
+      translateY.value = withTiming(sheetHeight, {duration: 250}, () => {
         !!onClose && runOnJS(onClose)()
         runOnJS(Modal.hideModal)(id)
       })
@@ -246,7 +313,7 @@ export const ModalComponent: FC<ModalProps> = ({
     if (sheetMotion && visible) translateY.value = 0
   }, [id])
 
-  const renderBody = (bodyStyle: object) => (
+  const renderBody = (bodyStyle: object, inert = false) => (
     <>
       {!fullScreen && (
         <Pressable
@@ -268,9 +335,17 @@ export const ModalComponent: FC<ModalProps> = ({
           row>
           <Animated.View
             {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
+            {...(inert ? {pointerEvents: 'none' as const} : undefined)}
             style={[ModalStyles().animatedViewStyles, bodyStyle]}>
             <ModalContentContainer
-              height={modalHeightByPercentage}
+              height={autoHeight ? undefined : modalHeightByPercentage}
+              {...(autoHeight
+                ? {
+                    maxHeight: autoMaxHeight,
+                    onLayout: (event: LayoutChangeEvent) =>
+                      setMeasuredHeight(event.nativeEvent.layout.height),
+                  }
+                : undefined)}
               radius={radius}
               backgroundColor={transparent ? 'transparent' : backgroundColor}
               justifyContentCenter={justifyContentCenter}
@@ -354,7 +429,7 @@ export const ModalComponent: FC<ModalProps> = ({
           key={id}
           modal={sheetModal}
           closing={sheetClosing}
-          sheetHeight={modalHeightByPercentage}
+          sheetHeight={sheetHeight}
           dragY={translateY}
           onExited={completeHide ?? (() => Modal.hideModal(id))}>
           {renderBody}

@@ -251,6 +251,47 @@ const ok = await AlertDialog.show({
 - **`presentation: 'dialog'` için yok sayılır.** Ortadaki dialog mevcut davranışını korur.
 - **Yer değiştirmede değişiklik:** açık bir dialog'un `id`'siyle ve farklı bir `sheetAnimation` ile `show()` çağırmak, `dismissible` değişikliğinde olduğu gibi dialog'u gizleyip yeniden ekler. Ekranda kalan bir sheet, seçenek kaldırıldığında yeniden kayarak girmez; seçenek eklendiğinde ise slide-fade girişi baştan oynar.
 
+## Çevrilmeyen buton metinleri {#translate}
+
+Buton `text`'i varsayılan olarak bir çeviri key'idir. Metinleri çeviri araması yapmadan olduğu gibi göstermek için `translate: false` verin. Bu, her buton biçimi (object ve array) için geçerlidir ve `text` bu durumda her string'i kabul eder.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Delete item',
+  text: 'This cannot be undone.',
+  translate: false,
+  buttons: {
+    cancelButton: { text: 'Keep it' },
+    confirmButton: { text: 'Delete', variant: 'danger', closeOnPress: true },
+  },
+});
+```
+
+## Butonsuz {#no-buttons}
+
+`buttons: null` butonsuz bir dialog gösterir. `dismissible`, `autoClose` ya da `AlertDialog.hide()` ile kapatın; Promise boolean ile (`false`) resolve olur.
+
+```tsx
+AlertDialog.show({
+  title: 'Saved',
+  buttons: null,
+  autoClose: 1500,
+});
+```
+
+## `onDismiss` {#on-dismiss}
+
+`onDismiss`, dialog bir butona basılmadan kapanmaya başladığında bir kez çağrılır: dışarı dokunma, Android back, swipe, screen reader escape hareketi, `autoClose`, `AlertDialog.hide(id)` ve `AlertDialog.hide()` (`id` yoksa en üstteki bekleyen dialog'a uygulanır). Butona basıldıktan sonra, aynı `id` ile yapılan bir show dialog'u değiştirdiğinde ya da provider unmount olduğunda çağrılmaz. Promise sözleşmesi değişmez.
+
+```tsx
+await AlertDialog.show({
+  title: 'Heads up',
+  dismissible: true,
+  onDismiss: () => track('alert_dismissed'),
+  buttons: { confirmButton: { text: 'COMMON.OK', closeOnPress: true } },
+});
+```
+
 ## Sınırlamalar {#limitations}
 
 - Aynı anda açılan dialog'lar üst üste biner; queue yoktur.
@@ -264,7 +305,7 @@ const ok = await AlertDialog.show({
 | `title` | `string` | Dialog başlığı |
 | `text` | `string` | Dialog mesajı |
 | `icon` | `IconProps` | Gösterilecek ikon |
-| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` | Aksiyon butonları: array (sonuç basılan index) ya da object form (sonuç boolean) |
+| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` \| `null` | Aksiyon butonları: array (sonuç basılan index) ya da object form (sonuç boolean). `null` buton göstermez (sonuç boolean). Bkz. [Butonsuz](#no-buttons) |
 | `emptyState` | `EmptyStateProps` | Özel empty state |
 | `id` | `number` | `hide(id)` ve yer değiştirme için dialog kimliği |
 | `closeOnPress` | `boolean` | Yalnızca object form'un confirm butonu: basıldıktan sonra dialog kapanır (varsayılan `false`) |
@@ -272,6 +313,8 @@ const ok = await AlertDialog.show({
 | `buttonLayout` | `'horizontal' \| 'vertical'` | Object form buton düzeni (varsayılan `'horizontal'`) |
 | `presentation` | `'dialog' \| 'sheet'` | Ortada kart ya da alttan sheet (varsayılan `'dialog'`) |
 | `sheetAnimation` | `'slide-fade'` | Yalnızca `presentation: 'sheet'` ile: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `'dialog'` için yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation) |
+| `translate` | `boolean` | `false` buton metinlerini çeviri key'i olarak aramak yerine olduğu gibi gösterir (varsayılan `true`). Bkz. [Çevrilmeyen buton metinleri](#translate) |
+| `onDismiss` | `() => void` | Dialog bir butona basılmadan kapanmaya başladığında bir kez çağrılır. Bkz. [onDismiss](#on-dismiss) |
 | `content` | `ReactNode` | Metin ile butonlar arasındaki özel içerik |
 | `autoClose` | `number` | Dialog'u bu kadar milisaniye sonra kapatır |
 

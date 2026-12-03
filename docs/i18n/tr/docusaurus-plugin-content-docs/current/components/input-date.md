@@ -82,6 +82,24 @@ import {Input} from '@tansuk/rott-ui'
 | `minimumDate` | `Date` | Seçilebilecek en erken tarih |
 | `maximumDate` | `Date` | Seçilebilecek en geç tarih |
 | `label` | `string \| InputLabelProps` | Input label'ı |
+| `modalId` | `number` | Input'un gösterip gizlediği picker modal'ının id'sini değiştirir. Bkz. [Picker modal id'si](#modal-id) |
+
+## Picker modal id'si {#modal-id}
+
+Picker, sabit id'li bir `Modal`'da gösterilir. `SelectInput`'taki gibi kendi id'nizi vermek için `modalId` kullanın. Platformun kullandığı picker modal'ının id'sini, show'da ve her hide'da değiştirir; varsayılan id'ler aynı kalır.
+
+Modal, bir modal'ı yalnızca daha küçük id'li modal'ların altına yerleştirir; bu yüzden daha büyük id'li bir sheet'in içinden açılan picker çizilmez. Sheet'inkinden büyük bir id verin.
+
+```tsx
+<Input
+  name='birthdate'
+  type='date'
+  mode='date'
+  modalId={FORM_MODAL_ID + 1}
+  value={date}
+  onDateChange={setDate}
+/>
+```
 
 ## Min/Max Tarih ile {#with-minmax-dates}
 

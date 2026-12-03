@@ -82,6 +82,24 @@ import {Input} from '@tansuk/rott-ui'
 | `minimumDate` | `Date` | Minimum selectable date |
 | `maximumDate` | `Date` | Maximum selectable date |
 | `label` | `string \| InputLabelProps` | Input label |
+| `modalId` | `number` | Replaces the id of the picker modal the input shows and hides. See [Picker modal id](#modal-id) |
+
+## Picker modal id {#modal-id}
+
+The picker is shown in a `Modal` with a fixed id. Pass `modalId` to use your own, as on `SelectInput`. It replaces the id of whichever picker modal the platform uses, in show and in every hide; the default ids are unchanged.
+
+Modal nests a modal only under modals with smaller ids, so a picker opened from inside a sheet with a higher id is not drawn. Pass an id larger than the sheet's.
+
+```tsx
+<Input
+  name='birthdate'
+  type='date'
+  mode='date'
+  modalId={FORM_MODAL_ID + 1}
+  value={date}
+  onDateChange={setDate}
+/>
+```
 
 ## With Min/Max Dates
 

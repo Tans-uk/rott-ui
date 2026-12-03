@@ -3,12 +3,11 @@ import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithCh
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
 import {Modal, ModalContext, useModal, type ModalProps, type SheetAnimation} from '../../Modal'
+import {closingSheets} from '../../Modal/utils/sheetMotionState'
 import {AlertDialogComponent, type AlertDialogSession} from '../components'
 import {AlertDialogContext} from '../contexts'
 import {useAlertDialog} from '../hooks'
 import type {AlertDialogContextModel, AlertDialogModel, AlertDialogResult} from '../models'
-
-const noop = () => {}
 
 /** A dialog whose Promise has not resolved yet. */
 interface PendingDialog {
@@ -25,6 +24,10 @@ interface PendingDialog {
   sheetAnimation?: SheetAnimation
   /** Per-dialog state the component keeps across remounts. */
   session: AlertDialogSession
+  /** Called once when the dialog starts closing without a button press. */
+  onDismiss?: () => void
+  /** `onDismiss` has been called. */
+  dismissed: boolean
 }
 
 export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
@@ -83,6 +86,16 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
     }
   }, [])
 
+  // Calls the dialog's onDismiss once, while its Promise is still pending (so never after a button
+  // press, a same-id replacement or a provider unmount). The Promise settles when the modal leaves
+  // the stack, as before.
+  const dismissPending = (id: number) => {
+    const entry = pending.current.get(id)
+    if (!entry || entry.dismissed) return
+    entry.dismissed = true
+    entry.onDismiss?.()
+  }
+
   const showAlertDialog = ((alertDialogToRender: AlertDialogModel) =>
     new Promise<AlertDialogResult>((resolve) => {
       // The dialog needs an id it knows, so it can close itself instead of whatever modal is last.
@@ -125,6 +138,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         dismissible,
         centred,
         sheetAnimation,
+        onDismiss: alertDialogToRender?.onDismiss,
+        dismissed: false,
         // A replacement that keeps the sheet on screen must not slide it in again on a remount.
         session: {
           entered:
@@ -148,8 +163,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
         visible: true,
         disableOutsideClick: !dismissible,
         // Modal's outside-tap path only closes when onClose is set. The closed value resolves
-        // when the modal leaves the stack, so nothing else is needed here.
-        onClose: dismissible ? noop : undefined,
+        // when the modal leaves the stack; onClose only reports the dismissal.
+        onClose: dismissible ? () => dismissPending(id) : undefined,
         justifyContentCenter: centred,
         alignItemsCenter: centred,
         ...(sheetAnimation ? {sheetAnimation} : undefined),
@@ -166,7 +181,22 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
 
   // A dialog hidden in the same tick it was shown never reaches the stack; the effect above
   // resolves its closed value.
-  const hideAlertDialog = (id?: number) => Modal.hideModal(id)
+  const hideAlertDialog = (id?: number) => {
+    // Without an id Modal hides the last modal that is not already closing, dialog or not, so the
+    // dialog dismissed must be that same modal: a pending dialog shown but not rendered yet is
+    // last in Modal's stack, otherwise the last rendered modal that is still open. A plain modal
+    // above every dialog is hidden without dismissing any of them, and a dialog that is already
+    // running its exit is skipped, as Modal skips it.
+    let target = id
+    if (target === undefined) {
+      const rendered = renderedModals.current ?? []
+      const inStack = new Set(rendered.map((modal) => modal.id))
+      const queued = [...pending.current.keys()].filter((key) => !inStack.has(key)).pop()
+      target = queued ?? rendered.filter((modal) => !closingSheets.has(modal)).at(-1)?.id
+    }
+    if (target !== undefined && pending.current.has(target)) dismissPending(target)
+    Modal.hideModal(id)
+  }
 
   const testAlertDialog = () => {
     const testAlertDialogProps: AlertDialogModel = {

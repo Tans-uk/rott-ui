@@ -18,6 +18,22 @@ export interface AlertDialogModel {
         cancelButton?: AlertDialogButtonProps
         confirmButton?: AlertDialogButtonProps
       }
+    | null
+
+  /**
+   * When false, button texts are shown as given: they are not looked up in the translations.
+   * Applies to every button form.
+   * @default true
+   */
+  translate?: boolean
+
+  /**
+   * Called once when the dialog starts closing without a button press: outside tap, Android back,
+   * swipe, `autoClose`, `AlertDialog.hide(id)` and `AlertDialog.hide()`. It is not called after a
+   * button press, when a show with the same id replaces the dialog, or when the provider unmounts.
+   * The `show` Promise does not change.
+   */
+  onDismiss?: () => void
 
   /**
    * Time in milliseconds after which the AlertDialog will automatically close

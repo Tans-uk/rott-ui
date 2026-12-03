@@ -13,6 +13,61 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.16.0
+
+**More control over open modals and dialogs.** `Modal` can change its close settings while it is
+open, report when it has left the stack, and size itself to its content; `AlertDialog` can show
+button texts untranslated and report a dismissal; `DateInput` takes a picker `modalId`. Two default
+behaviours were also fixed; they are listed first, with what to check.
+
+### Fixed
+
+- **A `slideToClose` swipe now calls `onClose` and then hides the modal**, like an outside tap.
+  Before, with `onClose` set, a swipe called only `onClose`; an `onClose` that did not hide left an
+  invisible sheet in the stack that blocked touches. Check: an `onClose` that already hides by
+  `id` keeps working (the second hide finds nothing); one that deliberately keeps the sheet open
+  after a swipe now sees it close, so keep it open by not setting `slideToClose` instead.
+- **`Modal.updateModal` applies `height` and `header` without a new `children` reference.** Before,
+  an update with the same children was ignored silently. Check: calls that relied on being ignored
+  (for example updating on every render with an unchanged `height`) now take effect.
+- `Modal.updateModal(modal, id)` forwards `id`; the second argument used to be dropped.
+- A closing `slide-fade` sheet ignores touches, and further outside taps or back presses during
+  the exit do not call `onClose` again.
+
+### Added
+
+- **`updateModal` applies `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` and `onDismissed`**
+  whenever the key is present on the object (`undefined` clears it). `children`, `header` and
+  `height` keep the old value when `undefined`.
+- **`onDismissed` on `Modal`**: called once, after the modal has left the stack, whatever closed it
+  (after the exit for `slide-fade`). A closing sheet replaced by a re-show of its id is not
+  dismissed. With the default `animationType: 'fade'` the native fade may still be running.
+- **`SHEET_ANIMATION_DURATION`** (250) exported from the package root.
+- **`height: 'auto'` on `Modal`**: sized to the content, at most 90% of the device height, scrolls
+  at the cap. `sticksToKeyboard` works with it, and its cap shrinks while the keyboard is open so
+  the sheet stays below the top safe area. `height` is now typed `number | 'auto'`, so code that
+  reads `ModalProps['height']` as a number may need a narrowing.
+- **`translate: false` on `AlertDialog`**: button texts are shown as given; `text` accepts any
+  string. `buttons: null` is typed (no buttons, `Promise<boolean>`).
+- **`onDismiss` on `AlertDialog`**: called once when the dialog starts closing without a button
+  press (outside tap, back, swipe, escape, `autoClose`, `hide(id)`, `hide()`).
+- **`modalId` on `DateInput`**, replacing the id of the picker modal in show and hide.
+- When the stack empties after a `slide-fade` root sheet, the native modal closes without its own
+  fade.
+
+### Needs a device check
+
+- The empty-stack close without the native fade (iOS and Android).
+- `height: 'auto'` layout, and the keyboard cap with `sticksToKeyboard` (on Android the sheet
+  shrinks once the keyboard is fully up).
+
+### Documentation
+
+- `Modal`, `AlertDialog` and `DateInput` pages: updating an open modal, `onDismissed`, auto height,
+  `translate`, `buttons: null`, `onDismiss` and `modalId`, in English and Turkish.
+- Example app: scenarios for `updateModal` dismissibility, `onDismissed`, `height: 'auto'` with an
+  input, and `AlertDialog` `translate: false` and `onDismiss`.
+
 ## 0.15.0
 
 **A sheet animation where the card slides and the scrim fades.** `Modal` and `AlertDialog`

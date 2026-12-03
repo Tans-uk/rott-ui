@@ -12,7 +12,7 @@ import {AccessibilityInfo, ActivityIndicator, Pressable, StyleSheet} from 'react
 
 import {AlertDialog} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
-import {formatMessage} from '../../../libs'
+import {formatMessage, type TranslationLanguageTypes} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Button} from '../../Button'
@@ -108,11 +108,15 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   content,
   dismissible,
   sheetAnimation,
+  translate = true,
   onResult,
   session,
 }) => {
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
+  // The cast only satisfies formatMessage's parameter type: an unknown key is returned as is.
+  const label = (message: string) =>
+    translate ? formatMessage(message as TranslationLanguageTypes) : message
 
   const hasMoreThanTwoButtons = Array.isArray(buttons)
   const visibleButtonCount = hasMoreThanTwoButtons ? buttons.filter(Boolean).length : 0
@@ -306,7 +310,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
                 if (buttons.confirmButton?.closeOnPress) AlertDialog.hide(id)
               }}>
-              {formatMessage(buttons.confirmButton.text)}
+              {label(buttons.confirmButton.text)}
             </Button>
           )}
 
@@ -324,7 +328,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
                 AlertDialog.hide(id)
               }}>
-              {formatMessage(buttons.cancelButton.text)}
+              {label(buttons.cancelButton.text)}
             </Button>
           )}
         </Item>
@@ -345,7 +349,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
                 AlertDialog.hide(id)
               }}>
-              {formatMessage(buttons.cancelButton.text)}
+              {label(buttons.cancelButton.text)}
             </Button>
           )}
 
@@ -366,7 +370,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
                 if (buttons?.confirmButton?.closeOnPress) AlertDialog.hide(id)
               }}>
-              {formatMessage(buttons.confirmButton.text)}
+              {label(buttons.confirmButton.text)}
             </Button>
           )}
 
@@ -397,7 +401,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
 
                           AlertDialog.hide(id)
                         }}>
-                        {formatMessage(buttonText)}
+                        {label(buttonText)}
                       </Button>
                     </Item>
 

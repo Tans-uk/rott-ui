@@ -70,7 +70,11 @@ export const useModal = (modalToRender?: ModalProps, modalDependencies?: any[]) 
   useEffect(() => {
     // console.log('useEffect', 'prevDeps: ', prevDeps.current, 'modalDeps: ', modalDependencies)
     if (!isShallowEqual(prevDeps.current, modalDependencies)) {
-      updateModal(modalToRender!, modalToRender?.id)
+      // Only the content follows the deps. The close options (slideToClose, onClose, onDismissed,
+      // ...) are applied by key presence in updateModal; passing the whole object would reset
+      // them to the hook's values and undo a later Modal.updateModal that changed them.
+      const {id, header, children, height} = modalToRender ?? {}
+      updateModal((modalToRender && {id, header, children, height}) as ModalProps, id)
     }
 
     prevDeps.current = modalDependencies

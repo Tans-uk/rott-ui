@@ -4,7 +4,8 @@ import type {Variant} from '../../../models'
 export interface AlertDialogButtonProps {
   testID?: string
   variant?: Variant
-  text: TranslationLanguageTypes
+  /** A translation key, or any string: with `translate: false` the text is shown as given. */
+  text: TranslationLanguageTypes | (string & {})
   onPress?: () => void
   /**
    * Confirm button only. When true, the dialog closes after the button is pressed.

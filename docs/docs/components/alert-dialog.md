@@ -251,6 +251,47 @@ const ok = await AlertDialog.show({
 - **Ignored for `presentation: 'dialog'`.** A centred dialog keeps its current behaviour.
 - **Changing it on a replacement:** calling `show()` with an open dialog's `id` and a different `sheetAnimation` hides and re-adds the dialog, like a change of `dismissible`. A sheet that is still on screen does not slide in again when the option is removed, but adding the option plays the slide-fade entrance from the start.
 
+## Untranslated button labels {#translate}
+
+Button `text` is a translation key by default. Set `translate: false` to show the texts exactly as given, with no translation lookup. This applies to every button form (object and array), and `text` then accepts any string.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Delete item',
+  text: 'This cannot be undone.',
+  translate: false,
+  buttons: {
+    cancelButton: { text: 'Keep it' },
+    confirmButton: { text: 'Delete', variant: 'danger', closeOnPress: true },
+  },
+});
+```
+
+## No buttons {#no-buttons}
+
+`buttons: null` renders a dialog without buttons. Close it with `dismissible`, `autoClose` or `AlertDialog.hide()`; the Promise resolves with a boolean (`false`).
+
+```tsx
+AlertDialog.show({
+  title: 'Saved',
+  buttons: null,
+  autoClose: 1500,
+});
+```
+
+## `onDismiss` {#on-dismiss}
+
+`onDismiss` is called once when the dialog starts closing without a button press: an outside tap, Android back, a swipe, the screen-reader escape gesture, `autoClose`, `AlertDialog.hide(id)` and `AlertDialog.hide()` (without an `id` it applies to the topmost pending dialog). It is not called after a button press, when a show with the same `id` replaces the dialog, or when the provider unmounts. The Promise contract does not change.
+
+```tsx
+await AlertDialog.show({
+  title: 'Heads up',
+  dismissible: true,
+  onDismiss: () => track('alert_dismissed'),
+  buttons: { confirmButton: { text: 'COMMON.OK', closeOnPress: true } },
+});
+```
+
 ## Limitations {#limitations}
 
 - Dialogs opened at the same time stack on top of each other; there is no queue.
@@ -264,7 +305,7 @@ const ok = await AlertDialog.show({
 | `title` | `string` | Dialog title |
 | `text` | `string` | Dialog message |
 | `icon` | `IconProps` | Icon to display |
-| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` | Action buttons: an array (result is the pressed index) or the object form (result is a boolean) |
+| `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` \| `null` | Action buttons: an array (result is the pressed index) or the object form (result is a boolean). `null` renders no buttons (result is a boolean). See [No buttons](#no-buttons) |
 | `emptyState` | `EmptyStateProps` | Custom empty state |
 | `id` | `number` | Identifies the dialog for `hide(id)` and replacement |
 | `closeOnPress` | `boolean` | Confirm button of the object form only: closes the dialog after it is pressed (default `false`) |
@@ -272,6 +313,8 @@ const ok = await AlertDialog.show({
 | `buttonLayout` | `'horizontal' \| 'vertical'` | Object-form button layout (default `'horizontal'`) |
 | `presentation` | `'dialog' \| 'sheet'` | Centered card or bottom sheet (default `'dialog'`) |
 | `sheetAnimation` | `'slide-fade'` | Only with `presentation: 'sheet'`: the card slides up while the scrim fades in, and the reverse on close. Ignored for `'dialog'`. See [Sheet animation](#sheet-animation) |
+| `translate` | `boolean` | `false` shows button texts as given instead of looking them up as translation keys (default `true`). See [Untranslated button labels](#translate) |
+| `onDismiss` | `() => void` | Called once when the dialog starts closing without a button press. See [onDismiss](#on-dismiss) |
 | `content` | `ReactNode` | Custom content between the text and the buttons |
 | `autoClose` | `number` | Closes the dialog after this many milliseconds |
 

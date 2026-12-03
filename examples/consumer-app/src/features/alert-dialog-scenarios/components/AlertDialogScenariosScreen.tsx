@@ -274,6 +274,45 @@ export default function AlertDialogScenariosScreen() {
         );
       },
     },
+    {
+      key: 'T1',
+      title: 'T1 translate: false',
+      expect:
+        'Buttons read "Keep it" and "Delete" exactly as given (no translation lookup). T1 resolves true on Delete, false on Keep it.',
+      run: () => {
+        watch(
+          'T1',
+          AlertDialog.show({
+            title: 'T1',
+            text: 'Button texts are not translation keys.',
+            translate: false,
+            buttons: {
+              cancelButton: { text: 'Keep it' },
+              confirmButton: { text: 'Delete', variant: 'danger', closeOnPress: true },
+            },
+          }),
+        );
+      },
+    },
+    {
+      key: 'D1',
+      title: 'D1 onDismiss',
+      expect:
+        'Close it with a backdrop tap, Android back, or wait for autoClose (6 s): the log shows "D1 onDismiss" once, then "D1: resolved false". Pressing OK or Cancel logs no onDismiss.',
+      run: () => {
+        watch(
+          'D1',
+          AlertDialog.show({
+            title: 'D1',
+            text: 'Tap outside, press back, or wait.',
+            dismissible: true,
+            autoClose: 6000,
+            onDismiss: () => add('D1 onDismiss'),
+            buttons: buttons(),
+          }),
+        );
+      },
+    },
   ];
 
   return (

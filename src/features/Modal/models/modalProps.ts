@@ -16,12 +16,19 @@ export interface ModalProps
   header?: ReactNode | HeaderProps
   closeButton?: boolean
   onClose?: () => void
+  /**
+   * Called once, after the modal has left the stack, whatever closed it (`hideModal`, outside tap,
+   * back, swipe, `hideAllModal`). With `sheetAnimation` it runs when the exit animation has ended.
+   * A sheet replaced by a re-show of its id while it was closing is not dismissed.
+   */
+  onDismissed?: () => void
   disableOutsideClick?: boolean
 
   /**
-   * Must be between 0 and 100.
+   * A number must be between 0 and 100. `'auto'` sizes a non-fullScreen sheet to its content, at
+   * most 90% of the device height; the content scrolls when it reaches that.
    */
-  height?: number
+  height?: number | 'auto'
   backgroundColor?: string
   panResponderBackgroundColor?: Variant
   headerBackgroundColor?: Variant
@@ -54,7 +61,8 @@ export interface ModalProps
   children?: any
 
   /** Keeps the modal attached to the soft keyboard as it opens.
-   * Ignored when the modal is taller than a set height.
+   * Ignored when a numeric height is 50 or more. With `height: 'auto'` it always applies, and while
+   * the keyboard is open the sheet's maximum height shrinks so it stays below the top safe area.
    */
   sticksToKeyboard?: boolean
 

@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 
-import { Button, Container, Content, Item, Label, Modal, type ModalProps } from '@tansuk/rott-ui';
+import { Button, Container, Content, Input, Item, Label, Modal, type ModalProps } from '@tansuk/rott-ui';
 
 /**
  * Device check for the Modal sheet options: sheetRadius, showHandle, handleVariant and
- * sheetAnimation ('slide-fade'). Each case
+ * sheetAnimation ('slide-fade'), updateModal close settings, onDismissed and height 'auto'. Each case
  * states the expected result under its heading. Tap a button to open the sheet; the sheets close
  * with their own button or a backdrop tap.
  */
@@ -48,10 +48,48 @@ const open = (id: number, text: string, props: Partial<ModalProps>) =>
     ...props,
   });
 
+const SUBMIT_ID = 9107;
+
 export default function ModalScenariosScreen() {
+  const [log, setLog] = useState<string[]>([]);
+  const add = (line: string) =>
+    setLog(prev => [`${new Date().toISOString().slice(17, 23)} ${line}`, ...prev].slice(0, 8));
+
+  // The sheet content is captured when it opens, so the flag lives outside React state.
+  let submitting = false;
+  const toggleSubmitting = () => {
+    submitting = !submitting;
+    Modal.updateModal(
+      {
+        slideToClose: !submitting,
+        disableOutsideClick: submitting,
+        onClose: submitting ? undefined : () => Modal.hideModal(SUBMIT_ID),
+      },
+      SUBMIT_ID,
+    );
+    add(`submitting = ${submitting}`);
+  };
+
   return (
     <Container>
       <Content flex={1} scrollEnabled paddingHorizontal={16}>
+        <Item marginTop={16} paddingHorizontal={12} paddingVertical={12} backgroundColor="grey-900">
+          <Label variant="white" fontSize="sm">
+            Log (newest first)
+          </Label>
+          {log.length === 0 ? (
+            <Label variant="grey-200" fontSize="xs">
+              -
+            </Label>
+          ) : (
+            log.map((line, index) => (
+              // eslint-disable-next-line react/no-array-index-key
+              <Label key={index} variant="white" fontSize="xs" testID={`modal-log-${index}`}>
+                {line}
+              </Label>
+            ))
+          )}
+        </Item>
         <Case
           title="1. Default sheet"
           expected="24pt top corners. No handle at all, because slideToClose is off."
@@ -163,6 +201,94 @@ export default function ModalScenariosScreen() {
             onPress={() =>
               open(9106, 'Press Close: the exit still animates.', {
                 sheetAnimation: 'slide-fade',
+              })
+            }
+          >
+            Open
+          </Button>
+        </Card>
+
+        <Case
+          title="7. updateModal toggles dismissibility (submitting)"
+          expected="Starts dismissible: backdrop tap, Android back and a drag on the handle close the sheet. Press 'Toggle submitting': the log shows submitting = true and the backdrop tap, back and drag no longer close it (onClose is cleared). Press it again: dismissing works as before. No new children are passed on the update."
+        />
+        <Card>
+          <Button
+            testID="modal-case-7"
+            variant="primary"
+            size="full"
+            onPress={() =>
+              open(SUBMIT_ID, 'Toggle submitting to lock or unlock dismissing.', {
+                slideToClose: true,
+                handleVariant: 'pill',
+                header: { title: 'Submitting' },
+                children: (
+                  <Item paddingHorizontal={24} paddingVertical={24}>
+                    <Button testID="modal-case-7-toggle" variant="secondary-outline" size="full" onPress={toggleSubmitting}>
+                      Toggle submitting
+                    </Button>
+                    <Item marginTop={12} />
+                    <Button variant="primary" size="full" onPress={() => Modal.hideModal(SUBMIT_ID)}>
+                      Close
+                    </Button>
+                  </Item>
+                ),
+              })
+            }
+          >
+            Open
+          </Button>
+        </Card>
+
+        <Case
+          title="8. onDismissed"
+          expected="Close the sheet by Close, a backdrop tap, Android back or a drag. The log gets exactly one 'dismissed' line per close, after the sheet has left the stack (after the exit animation). Opening it again while it is still closing logs nothing for the replaced sheet."
+        />
+        <Card>
+          <Button
+            testID="modal-case-8"
+            variant="primary"
+            size="full"
+            onPress={() =>
+              open(9108, 'Close it any way you like.', {
+                sheetAnimation: 'slide-fade',
+                slideToClose: true,
+                handleVariant: 'pill',
+                header: { title: 'onDismissed' },
+                onDismissed: () => add('onDismissed (9108)'),
+              })
+            }
+          >
+            Open
+          </Button>
+        </Card>
+
+        <Case
+          title="9. height 'auto' with an input and sticksToKeyboard"
+          expected="The sheet is only as tall as its content, not the 40% of the other cases. Focusing the input lifts the sheet above the keyboard and it stays below the top safe area; closing the keyboard puts it back. Needs a device check on iOS and Android."
+        />
+        <Card>
+          <Button
+            testID="modal-case-9"
+            variant="primary"
+            size="full"
+            onPress={() =>
+              open(9109, '', {
+                height: 'auto',
+                sticksToKeyboard: true,
+                sheetAnimation: 'slide-fade',
+                handleVariant: 'pill',
+                slideToClose: true,
+                header: { title: 'Add a note' },
+                children: (
+                  <Item paddingHorizontal={24} paddingVertical={24}>
+                    <Input name="note" type="default" placeholder="Note" />
+                    <Item marginTop={16} />
+                    <Button variant="primary" size="full" onPress={() => Modal.hideModal(9109)}>
+                      Close
+                    </Button>
+                  </Item>
+                ),
               })
             }
           >

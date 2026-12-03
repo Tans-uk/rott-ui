@@ -92,7 +92,7 @@ Modal.showModal({
 | `id` | `number \| string` | **Zorunlu** | Modal ID'si |
 | `children` | `ReactNode` | **Zorunlu** | Modal içeriği |
 | `fullScreen` | `boolean` | `false` | Tam ekran |
-| `height` | `number` | `100` | Yükseklik yüzdesi (0-100) |
+| `height` | `number \| 'auto'` | `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). Bkz. [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
 | `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal kare köşelidir: radius her yerde `0`'dır. Diğer sheet'lerde radius artık content container'da görünür; daha önce köşeleri kare olan header'sız sheet'ler de buna dahildir. |
@@ -100,6 +100,10 @@ Modal.showModal({
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet hareketi: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `fullScreen` iken yok sayılır. Verildiğinde `animationType` yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'white'` | Arka plan |
+| `onClose` | `() => void` | - | Kullanıcı modal'ı kapatırken çağrılır (dışarı dokunma, Android back, swipe). Modal sonrasında gizlenir; `onClose`'un gizlemesi gerekmez. Bkz. [Açık modal'ı güncellemek](#update-modal) |
+| `disableOutsideClick` | `boolean` | `false` | Dışarı dokunma modal'ı kapatmaz |
+| `sticksToKeyboard` | `boolean` | - | Sheet'i soft keyboard'un üstünde tutar. 50 ve üzeri sayısal `height` için yok sayılır; `'auto'` için her zaman geçerlidir |
+| `onDismissed` | `() => void` | - | Modal stack'ten çıktıktan sonra bir kez çağrılır. Bkz. [onDismissed](#on-dismissed) |
 
 ## Sheet radius'u ve handle {#sheet-radius-and-handle}
 
@@ -176,6 +180,73 @@ Modal.showModal({
 - **Reduce motion:** cihaz reduce motion kullanıyorsa kart kaymaz. Kart ve scrim yalnızca fade olur.
 - **`animationType` yok sayılır:** `sheetAnimation` verildiğinde native `Modal` animasyonsuz açılır ve yukarıdaki hareket onun yerini alır.
 - **`fullScreen` için yok sayılır**: tam ekran modal seçenek yokmuş gibi davranır.
+
+## Açık modal'ı güncellemek {#update-modal}
+
+`Modal.updateModal(modal, id?)` zaten açık olan bir modal'ı değiştirir. Verdiğiniz object'te bulunan her alanı uygular:
+
+- `children`, `header` ve `height` `undefined` ise eski değerini korur.
+- `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` ve `onDismissed` key'i object'te varsa uygulanır; yani `{ onClose: undefined }` callback'i temizler. Olmayan key'lere dokunulmaz.
+- Güncelleme artık yeni bir `children` referansı gerektirmez: aynı children ile verilen `height` ya da `header` uygulanır.
+- Object `id` taşımıyorsa modal'ın `id`'sini ikinci argüman olarak verin.
+
+Tipik kullanım, bir istek sürerken sheet'i kilitlemektir:
+
+```tsx
+const setSubmitting = (submitting: boolean) =>
+  Modal.updateModal(
+    {
+      slideToClose: !submitting,
+      disableOutsideClick: submitting,
+      onClose: submitting ? undefined : handleCancel,
+    },
+    FORM_MODAL_ID
+  );
+```
+
+## `onDismissed` {#on-dismissed}
+
+`onDismissed`, modal stack'ten çıktıktan sonra bir kez çağrılır; neyin kapattığı fark etmez: `hideModal`, dışarı dokunma, Android back, swipe ya da `hideAllModal`. `sheetAnimation: 'slide-fade'` ile çıkış animasyonu bittiğinde çalışır. Kapanmakta olan bir sheet aynı `id` ile yeni bir `showModal` tarafından değiştirilirse dismissed sayılmaz.
+
+```tsx
+Modal.showModal({
+  id: 'filters',
+  height: 50,
+  onDismissed: () => refreshList(),
+  children: <FiltersContent />,
+});
+```
+
+:::note
+`sheetAnimation` yoksa varsayılan `animationType` `'fade'` olduğundan, `onDismissed` çağrıldığında native fade hâlâ sürüyor olabilir.
+:::
+
+`SHEET_ANIMATION_DURATION` (250, milisaniye) paket kökünden export edilir; `slide-fade` çıkışından sonra yapılacak işi zamanlamak için kullanın.
+
+## Auto height {#auto-height}
+
+`height: 'auto'` sheet'i içeriğine göre boyutlar; üst sınır cihaz yüksekliğinin %90'ıdır (sayılardaki gibi Android alt inset'i eklenir). İçerik bu sınıra ulaşınca kaydırılır. `fullScreen` modal'larda geçerli değildir.
+
+```tsx
+Modal.showModal({
+  id: 'note',
+  height: 'auto',
+  sticksToKeyboard: true,
+  sheetAnimation: 'slide-fade',
+  header: { title: 'Not ekle' },
+  children: <NoteForm />,
+});
+```
+
+- `sticksToKeyboard` `'auto'` ile çalışır. Keyboard açıkken sheet'in maksimum yüksekliği düşürülür; böylece yukarı kalkan sheet üst safe area'nın altında kalır. Android'de keyboard tam çıkınca küçülür.
+- Slide-fade yolu ve slide-to-close mesafesi ölçülen yüksekliği kullanır; sheet ölçülene kadar üst sınırı kullanır.
+- Sayısal height'lar eskisi gibi davranır.
+
+## Kapanış davranışı notları {#closing-notes}
+
+- Bir swipe (`slideToClose`) `onClose`'u çağırır ve ardından modal'ı gizler; dışarı dokunma gibi. Zaten `id` ile gizleyen bir `onClose` çalışmaya devam eder.
+- Kapanmakta olan bir `slide-fade` sheet dokunmaları yok sayar; çıkış sırasındaki ek dışarı dokunma ya da back basışları `onClose`'u yeniden çağırmaz.
+- Son `slide-fade` modal stack'ten çıkınca native modal kendi fade'i olmadan kapanır. Bunu cihazda kontrol edin.
 
 ## Örnekler {#examples}
 

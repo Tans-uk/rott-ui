@@ -12,6 +12,9 @@ export const enteredSheets = new WeakSet<ModalProps>()
 /** Sheets that were hidden and are running their exit; they leave the stack when it ends. */
 export const closingSheets = new WeakSet<ModalProps>()
 
+/** Closing sheets replaced by a re-show of their id: they leave the stack without being dismissed. */
+export const replacedSheets = new WeakSet<ModalProps>()
+
 /** The sheet draws and animates its own scrim. */
 export const animatesSheet = (modal?: Pick<ModalProps, 'sheetAnimation' | 'fullScreen'>) =>
   modal?.sheetAnimation === 'slide-fade' && !modal.fullScreen
