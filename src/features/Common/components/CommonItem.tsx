@@ -440,6 +440,8 @@ export const CommonItem: FC<CommonItemProps> = memo(
                   <CheckBoxInput
                     name='checkBox'
                     variant='primary'
+                    width={24}
+                    marginLeft={8}
                     checked={selected}
                     disabled={selectionDisabled}
                     onCheckChange={() => !!onPress && onPress(value)}
