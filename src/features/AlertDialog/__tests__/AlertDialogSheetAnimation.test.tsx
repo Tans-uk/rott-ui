@@ -155,6 +155,38 @@ describe('AlertDialog sheetAnimation slide-fade', () => {
     expect(screen.queryByTestId(DIALOG)).toBeNull()
   })
 
+  it('hide without an id skips a dialog that is already closing', async () => {
+    await render(<></>)
+    const lower = jest.fn()
+    const upper = jest.fn()
+    const sheet = (onDismiss: () => void): AlertDialogModel => ({
+      text: 'x',
+      presentation: 'sheet',
+      sheetAnimation: 'slide-fade',
+      onDismiss,
+      buttons: objectButtons(),
+    })
+    act(() => {
+      AlertDialog.show(sheet(lower))
+    })
+    act(() => {
+      AlertDialog.show(sheet(upper))
+    })
+    await settle()
+
+    act(() => AlertDialog.hide())
+    expect(upper).toHaveBeenCalledTimes(1)
+    // The upper sheet is running its exit and still in the stack; the next hide closes the lower.
+    expect(stack()).toHaveLength(2)
+
+    act(() => AlertDialog.hide())
+    expect(lower).toHaveBeenCalledTimes(1)
+    expect(upper).toHaveBeenCalledTimes(1)
+
+    await settle()
+    expect(stack()).toHaveLength(0)
+  })
+
   it('is ignored for the dialog presentation', async () => {
     const screen = await render(<></>)
     act(() => {

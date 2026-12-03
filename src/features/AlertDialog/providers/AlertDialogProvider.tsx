@@ -3,6 +3,7 @@ import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithCh
 import {alertDialogRef} from '..'
 import {ModalIdEnum} from '../../../models'
 import {Modal, ModalContext, useModal, type ModalProps, type SheetAnimation} from '../../Modal'
+import {closingSheets} from '../../Modal/utils/sheetMotionState'
 import {AlertDialogComponent, type AlertDialogSession} from '../components'
 import {AlertDialogContext} from '../contexts'
 import {useAlertDialog} from '../hooks'
@@ -181,19 +182,19 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
   // A dialog hidden in the same tick it was shown never reaches the stack; the effect above
   // resolves its closed value.
   const hideAlertDialog = (id?: number) => {
-    // Without an id Modal hides the topmost modal, so the dialog dismissed is the topmost one: a
-    // pending dialog not in the stack yet was shown last, otherwise the highest one in the stack.
+    // Without an id Modal hides the last modal that is not already closing, dialog or not, so the
+    // dialog dismissed must be that same modal: a pending dialog shown but not rendered yet is
+    // last in Modal's stack, otherwise the last rendered modal that is still open. A plain modal
+    // above every dialog is hidden without dismissing any of them, and a dialog that is already
+    // running its exit is skipped, as Modal skips it.
     let target = id
     if (target === undefined) {
-      const inStack = new Set(renderedModals.current?.map((modal) => modal.id))
+      const rendered = renderedModals.current ?? []
+      const inStack = new Set(rendered.map((modal) => modal.id))
       const queued = [...pending.current.keys()].filter((key) => !inStack.has(key)).pop()
-      target =
-        queued ??
-        [...(renderedModals.current ?? [])]
-          .reverse()
-          .find((modal) => pending.current.has(modal.id!))?.id
+      target = queued ?? rendered.filter((modal) => !closingSheets.has(modal)).at(-1)?.id
     }
-    if (target !== undefined) dismissPending(target)
+    if (target !== undefined && pending.current.has(target)) dismissPending(target)
     Modal.hideModal(id)
   }
 

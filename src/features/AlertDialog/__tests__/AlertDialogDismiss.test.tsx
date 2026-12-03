@@ -4,6 +4,7 @@ import {Keyboard, Modal as RNModal} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {Modal, modalRef} from '../../Modal'
 import {AlertDialog} from '../index'
 
 import {act, fireEvent} from '@testing-library/react-native'
@@ -121,6 +122,23 @@ describe('AlertDialog onDismiss', () => {
 
     expect(upper).toHaveBeenCalledTimes(1)
     expect(lower).not.toHaveBeenCalled()
+  })
+
+  it('hide without an id closes a plain modal above the dialog, not the dialog', async () => {
+    await render(<></>)
+    const onDismiss = jest.fn()
+    act(() => {
+      AlertDialog.show({onDismiss, buttons: buttons()})
+    })
+    act(() => {
+      Modal.showModal({visible: true, height: 50, children: <></>})
+    })
+    expect(modalRef.current?.modals).toHaveLength(2)
+
+    act(() => AlertDialog.hide())
+
+    expect(onDismiss).not.toHaveBeenCalled()
+    expect(modalRef.current?.modals).toHaveLength(1)
   })
 
   it('is called on autoClose', async () => {
