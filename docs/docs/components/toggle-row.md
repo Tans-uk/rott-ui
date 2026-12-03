@@ -88,7 +88,7 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
 | `pressableRow` | `boolean` | `true` | The whole row toggles. `false`: only the switch does |
 | `toggleSize` | `'sm' \| 'md'` | `'sm'` | Size of the switch, see [Toggle](/docs/components/toggle) |
 | `bottomSeparator` | `boolean` | `false` | A hairline under the row |
-| `leftIcon` / `rightIcon` | `InputIconProps` | - | Icon slots, same as in [Input](/docs/components/input). An icon with its own `onPress` does not toggle the row |
+| `leftIcon` / `rightIcon` | `InputIconProps` | - | Icon slots, same as in [Input](/docs/components/input). An icon with its own `onPress` does not toggle the row. An icon without `variant` or `color` defaults to `grey-800` (the `Icon` default is white, which is invisible on the row) |
 | `size` | `Size` | - | Sizes the icon slots |
 | `paddingHorizontal` | `number` | `16` | Applied to the pressable row itself |
 | `paddingVertical` | `number` | `12` | Applied to the pressable row itself |

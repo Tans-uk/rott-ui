@@ -336,3 +336,32 @@ describe('ToggleRow trailingGap, title shapes and icon labels', () => {
     expect(json).not.toContain(`"fill":"${themeConfig.colors['grey-200']}"`)
   })
 })
+
+describe('ToggleRow icon colour', () => {
+  const grey = `"fill":"${themeConfig.colors['grey-800']}"`
+  const white = `"fill":"${themeConfig.colors.white}"`
+
+  it('defaults a row icon without variant or color to grey-800', async () => {
+    const {toJSON, rerenderAsync} = await render(
+      <ToggleRow title='A' leftIcon={{name: 'information'}} />
+    )
+    expect(JSON.stringify(toJSON())).toContain(grey)
+    expect(JSON.stringify(toJSON())).not.toContain(white)
+
+    await rerenderAsync(<ToggleRow title='A' rightIcon={{name: 'information'}} />)
+    expect(JSON.stringify(toJSON())).toContain(grey)
+    expect(JSON.stringify(toJSON())).not.toContain(white)
+  })
+
+  it('lets an explicit variant or color win', async () => {
+    const {toJSON, rerenderAsync} = await render(
+      <ToggleRow title='A' leftIcon={{name: 'information', variant: 'primary'}} />
+    )
+    expect(JSON.stringify(toJSON())).not.toContain(grey)
+    expect(JSON.stringify(toJSON())).toContain(`"fill":"${themeConfig.colors.primary}"`)
+
+    await rerenderAsync(<ToggleRow title='A' rightIcon={{name: 'information', color: '#123456'}} />)
+    expect(JSON.stringify(toJSON())).toContain('"fill":"#123456"')
+    expect(JSON.stringify(toJSON())).not.toContain(grey)
+  })
+})

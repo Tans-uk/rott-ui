@@ -59,6 +59,10 @@ const renderText = (
   return <>{value}</>
 }
 
+/** Row icons default to the secondary text colour; `Icon` itself defaults to white. */
+const withDefaultColour = <T extends {variant?: unknown; color?: unknown}>(icon: T): T =>
+  icon.variant === undefined && icon.color === undefined ? {...icon, variant: 'grey-800'} : icon
+
 export const ToggleRow: FC<ToggleRowProps> = ({
   title,
   description,
@@ -139,7 +143,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
       {leftIcon && (
         <IconSlot
           testID='input-field-left-icon'
-          icon={leftIcon}
+          icon={withDefaultColour(leftIcon)}
           side='left'
           gap={gap}
           size={size}
@@ -169,7 +173,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
           <IconSlot
             testID='input-field-right-icon'
             icon={{
-              ...rightIcon,
+              ...withDefaultColour(rightIcon),
               accessibilityLabel: rightIcon.accessibilityLabel ?? rightIcon.name,
             }}
             side='left'

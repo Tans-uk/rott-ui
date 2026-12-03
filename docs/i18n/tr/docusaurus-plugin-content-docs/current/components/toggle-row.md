@@ -88,7 +88,7 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
 | `pressableRow` | `boolean` | `true` | Satırın tamamı toggle eder. `false`: yalnız switch eder |
 | `toggleSize` | `'sm' \| 'md'` | `'sm'` | Switch boyutu, bkz. [Toggle](/docs/components/toggle) |
 | `bottomSeparator` | `boolean` | `false` | Satırın altında ince çizgi |
-| `leftIcon` / `rightIcon` | `InputIconProps` | - | [Input](/docs/components/input) ile aynı ikon slot'ları. Kendi `onPress`'i olan ikon satırı toggle etmez |
+| `leftIcon` / `rightIcon` | `InputIconProps` | - | [Input](/docs/components/input) ile aynı ikon slot'ları. Kendi `onPress`'i olan ikon satırı toggle etmez. `variant` veya `color` verilmeyen ikon `grey-800` olur (`Icon`'un varsayılanı beyazdır, satırda görünmez) |
 | `size` | `Size` | - | İkon slot'larının boyutu |
 | `paddingHorizontal` | `number` | `16` | Basılabilir satırın kendisine uygulanır |
 | `paddingVertical` | `number` | `12` | Basılabilir satırın kendisine uygulanır |

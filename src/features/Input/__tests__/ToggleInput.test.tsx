@@ -3,6 +3,7 @@ import React from 'react'
 import {StyleSheet, Text} from 'react-native'
 
 import {fireEvent, render, within} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {ToggleInput} from '../components'
 
@@ -164,5 +165,26 @@ describe('Toggle Input -> label description', () => {
     )
     expect(getByText('Prop aciklama')).toBeOnTheScreen()
     expect(queryByText('Kisa aciklama')).toBeNull()
+  })
+})
+
+describe('Toggle Input -> icon colour', () => {
+  it('gives an icon the grey-800 default and lets an explicit variant win', async () => {
+    const {toJSON, rerenderAsync} = await render(
+      <ToggleInput name='t' label='A' onToggle={jest.fn()} leftIcon={{name: 'lock'}} />
+    )
+    const grey = `"fill":"${themeConfig.colors['grey-800']}"`
+    expect(JSON.stringify(toJSON())).toContain(grey)
+    expect(JSON.stringify(toJSON())).not.toContain(`"fill":"${themeConfig.colors.white}"`)
+
+    await rerenderAsync(
+      <ToggleInput
+        name='t'
+        label='A'
+        onToggle={jest.fn()}
+        leftIcon={{name: 'lock', variant: 'primary'}}
+      />
+    )
+    expect(JSON.stringify(toJSON())).not.toContain(grey)
   })
 })

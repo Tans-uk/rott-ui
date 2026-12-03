@@ -335,6 +335,28 @@ describe('Common -> Common Item', () => {
       expect(getByTestId('trailing-text-test-id')).toHaveTextContent('₺120')
     })
 
+    it('gives the right-hand checkbox a definite width so it stays inside the row', async () => {
+      // Without a width the checkbox pressable is sized by a flex: 1 cell and collapses to zero
+      // width in Yoga, which pushes the 24pt box past the row's right padding.
+      const {getByTestId} = await render(
+        <CommonItem title='x' showSelected selectedPosition='right' selectedIconType='check' />
+      )
+      const style = flat(getByTestId('checkbox-input-test-id'))
+      expect(typeof style.width).toBe('number')
+      expect(style.width).toBeGreaterThan(0)
+      expect(style.flex).toBe(0)
+    })
+
+    it('gives the left-hand checkbox a definite width so it does not overlap the title', async () => {
+      const {getByTestId} = await render(
+        <CommonItem title='x' showSelected selectedPosition='left' selectedIconType='check' />
+      )
+      const style = flat(getByTestId('checkbox-input-test-id'))
+      expect(typeof style.width).toBe('number')
+      expect(style.width).toBeGreaterThan(0)
+      expect(style.flex).toBe(0)
+    })
+
     it('sizes only the chevron icon to 20, not the pressable', async () => {
       const {getByTestId, UNSAFE_getAllByProps} = await render(<CommonItem title='x' showChevron />)
       expect(
