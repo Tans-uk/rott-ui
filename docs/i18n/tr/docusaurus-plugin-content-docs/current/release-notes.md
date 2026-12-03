@@ -13,6 +13,62 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.16.0 {#0160}
+
+**Açık modal ve dialog'lar üzerinde daha fazla kontrol.** `Modal` açıkken kapanış ayarlarını
+değiştirebiliyor, stack'ten çıktığını bildirebiliyor ve içeriğine göre boyutlanabiliyor;
+`AlertDialog` buton metinlerini çevirmeden gösterebiliyor ve dismiss'i bildirebiliyor;
+`DateInput` bir picker `modalId`'si alıyor. İki varsayılan davranış da düzeltildi; bunlar en
+başta, neyin kontrol edileceğiyle birlikte listeleniyor.
+
+### Düzeltmeler {#fixed}
+
+- **`slideToClose` swipe'ı artık `onClose`'u çağırıp ardından modal'ı gizler**, dışarı dokunma
+  gibi. Önceden `onClose` varken swipe yalnız `onClose`'u çağırıyordu; gizlemeyen bir `onClose`
+  stack'te görünmez bir sheet bırakıp dokunmaları engelliyordu. Kontrol: `id` ile zaten gizleyen
+  bir `onClose` çalışmaya devam eder (ikinci hide bir şey bulmaz); swipe sonrası sheet'i bilerek
+  açık tutan bir `onClose` artık sheet'in kapandığını görür; bunun için `slideToClose`'u vermeyin.
+- **`Modal.updateModal`, yeni bir `children` referansı olmadan `height` ve `header`'ı uygular.**
+  Önceden aynı children ile yapılan güncelleme sessizce yok sayılıyordu. Kontrol: yok sayılmaya
+  güvenen çağrılar (örneğin her render'da değişmeyen bir `height` ile güncelleme) artık etki eder.
+- `Modal.updateModal(modal, id)` `id`'yi iletir; ikinci argüman önceden düşüyordu.
+- Kapanmakta olan bir `slide-fade` sheet dokunmaları yok sayar; çıkış sırasındaki ek dışarı
+  dokunma ya da back basışları `onClose`'u yeniden çağırmaz.
+
+### Eklenenler {#added}
+
+- **`updateModal`, `slideToClose`, `disableOutsideClick`, `onClose` ve `sheetAnimation`'ı** key
+  object'te varsa uygular (`undefined` temizler). `children`, `header` ve `height`
+  `undefined` ise eski değerini korur.
+- **`Modal`'da `onDismissed`**: modal stack'ten çıktıktan sonra, neyin kapattığından bağımsız
+  olarak bir kez çağrılır (`slide-fade`'de çıkıştan sonra). Aynı `id`'nin yeniden gösterilmesiyle
+  değiştirilen kapanmakta olan sheet dismissed sayılmaz. Varsayılan `animationType: 'fade'` ile
+  native fade hâlâ sürüyor olabilir.
+- **`SHEET_ANIMATION_DURATION`** (250) paket kökünden export ediliyor.
+- **`Modal`'da `height: 'auto'`**: içeriğe göre boyutlanır, en çok cihaz yüksekliğinin %90'ı;
+  sınırda kaydırılır. `sticksToKeyboard` ile çalışır; keyboard açıkken üst sınırı küçülür, böylece
+  sheet üst safe area'nın altında kalır.
+- **`AlertDialog`'da `translate: false`**: buton metinleri olduğu gibi gösterilir; `text` her
+  string'i kabul eder. `buttons: null` type'lanır (buton yok, `Promise<boolean>`).
+- **`AlertDialog`'da `onDismiss`**: dialog bir butona basılmadan kapanmaya başladığında bir kez
+  çağrılır (dışarı dokunma, back, swipe, escape, `autoClose`, `hide(id)`, `hide()`).
+- **`DateInput`'ta `modalId`**: picker modal'ının id'sini show ve hide'da değiştirir.
+- Stack bir `slide-fade` root sheet'ten sonra boşaldığında native modal kendi fade'i olmadan
+  kapanır.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+
+- Stack boşalırken native fade olmadan kapanış (iOS ve Android).
+- `height: 'auto'` yerleşimi ve `sticksToKeyboard` ile keyboard sınırı (Android'de sheet keyboard
+  tam çıkınca küçülür).
+
+### Dokümantasyon {#documentation}
+
+- `Modal`, `AlertDialog` ve `DateInput` sayfaları: açık modal'ı güncellemek, `onDismissed`, auto
+  height, `translate`, `buttons: null`, `onDismiss` ve `modalId`, İngilizce ve Türkçe.
+- Örnek uygulama: `updateModal` ile dismiss edilebilirlik, `onDismissed`, input'lu `height: 'auto'`
+  ve `AlertDialog` `translate: false` ile `onDismiss` senaryoları.
+
 ## 0.15.0 {#0150}
 
 **Kartın kaydığı, scrim'in fade olduğu bir sheet animasyonu.** `Modal` ve `AlertDialog`
@@ -20,7 +76,7 @@ sheet'leri artık platform sheet'leri gibi açılabiliyor: kart alt kenardan yuk
 karartılmış arka plan fade ile gelir; kapanışta tersi. Seçenek opt-in; vermeyen modal ve
 dialog'larda hiçbir şey değişmez.
 
-### Eklenenler {#added}
+### Eklenenler {#added-1}
 
 - **`Modal`'da `sheetAnimation: 'slide-fade'`.** Scrim opacity 0 → 1 ve kartın yukarı kayması
   birlikte (250 ms); `Modal.hideModal(id)` dahil her kapanış tersini oynatır. `slideToClose`
@@ -33,7 +89,7 @@ dialog'larda hiçbir şey değişmez.
   resolve olur, diğer kapanışlar kapanış değerini çıkıştan sonra resolve eder.
 - **`SheetAnimation` type'ı** paket kökünden export ediliyor.
 
-### Dokümantasyon {#documentation}
+### Dokümantasyon {#documentation-1}
 
 - `Modal` ve `AlertDialog` sayfaları: "Sheet animation" bölümü, İngilizce ve Türkçe.
 - Örnek uygulama: Modal ve AlertDialog senaryo ekranlarına `slide-fade` örnekleri.
@@ -102,7 +158,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
   description'lı result ekranları biraz daha kısa. `EmptyStateProps['size']` artık `'inline'`
   kabul ediyor; bu yüzden `EmptyStateProps`, generic kodda artık `CommonUiProps`'a atanamaz.
 
-### Eklenenler {#added-1}
+### Eklenenler {#added-2}
 
 - **Badge ve theme tone'ları:** `Badge`, `rott.config` ve `RottProvider config` içinde
   `tones` bölümü ve export edilen `resolveTone`. 15 yeni palette anahtarı (`-100`, `-700`,
@@ -135,7 +191,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
 - **Örnek uygulama:** bir senaryo menüsüyle açılır; `yarn typecheck:examples` ve bir CI adımı
   onu type check eder.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - `Modal`: aynı anda yapılan `hideModal` / `showModal` çağrıları artık birbirinin üzerine
   yazmıyor. Başka bir dialog'un butonundan açılan dialog artık görünüyor, ve bir dialog ile
@@ -154,7 +210,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
   artık satırı scroll ettirmiyor; `backgroundColor`, `borderColor` ve `borderWidth` görünen
   pill'e uygulanıyor.
 
-### Dokümantasyon {#documentation-1}
+### Dokümantasyon {#documentation-2}
 
 - Badge, Avatar, Chip, ToggleRow ve OTP input için yeni sayfalar; EmptyState sayfası yeniden
   yazıldı (hiç var olmamış prop'ları anlatıyordu).
@@ -184,12 +240,12 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
     style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
     üzerinden verilen bir layout anahtarı yine dış view'da kalır.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
 
-### Dokümantasyon {#documentation-2}
+### Dokümantasyon {#documentation-3}
 
 - Content sayfasında "Layout in Scroll Mode" bölümü var.
 - "Horizontal Layout" örneği artık scroll etmiyor.
@@ -215,14 +271,14 @@ ayarlayabiliyor.
   `ActionMenu`, `Alert`, `AlertDialog`, `Modal`, `Notification` ve `Skeleton`'daki köşe
   radius'ları. Bir ekran bu prop'ları border istemeden veriyorsa onları kaldırın.
 
-### Eklenenler {#added-2}
+### Eklenenler {#added-3}
 
 - Nesne biçimindeki `label` için `Input` label seçenekleri: `uppercase` (default `true`;
   `false` metni ve `description`'ı yazıldığı gibi bırakır), `gap` (default `0`, label ile
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -230,7 +286,7 @@ ayarlayabiliyor.
 - `borderColor`, ortak UI prop'larının kabul edildiği her yerde, `backgroundColor` gibi
   theme renk adlarını kabul eder.
 
-### Dokümantasyon {#documentation-3}
+### Dokümantasyon {#documentation-4}
 
 - Button sayfası `backgroundColor`'ı listeliyor ve iki rengin de theme renk adı aldığını
   söylüyor; Item sayfasında border'lı bir örnek var; Colors sayfası theme rengiyle
@@ -252,7 +308,7 @@ aralığı değişmedi (`>=1.8.0`).
   Header'ınız render'lar arasında state'ini korur. Yalnızca header'ınızı istiyorsanız
   `headerSeparator`'ı kaldırın.
 
-### Eklenenler {#added-3}
+### Eklenenler {#added-4}
 
 - `List`'te 1.x'in yanında FlashList 2.x desteği.
 - `List`'teki `skeletonCount`, `isLoading` iken kaç skeleton satırı render edileceğini
@@ -260,13 +316,13 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
   kullanır; 2.x öğeleri kendisi ölçer ve onu yok sayar.
 
-### Dokümantasyon {#documentation-4}
+### Dokümantasyon {#documentation-5}
 
 - List sayfası `estimatedItemSize`'ı artık zorunlu olarak göstermiyor ve `itemsToShow`'u
   skeleton sayısı olarak değil, belirlediği liste yüksekliği olarak anlatıyor. Yükleme
@@ -329,7 +385,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   o component başka bir nedenle yeniden render edilene kadar eski dilde kalır. Runtime
   dil değişikliğini takip etmesi gereken component'ler `useTranslator` kullanmalı.
 
-### Eklenenler {#added-4}
+### Eklenenler {#added-5}
 
 - **`Footer` paket root'undan export ediliyor.** Bir ekranın alt aksiyonları için, bir
   `Content` render eden container'dır; bu yüzden her `Content` prop'unu alır.
@@ -337,7 +393,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-4}
+### Düzeltmeler {#fixed-5}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -377,7 +433,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
 - Kütüphanenin `Array` ve `String` helper'ları artık enumerable değil; böylece
   array'leriniz ve string'leriniz üzerindeki `for...in` onları listelemeyi bırakır.
 
-### Dokümantasyon {#documentation-5}
+### Dokümantasyon {#documentation-6}
 
 - Notification sayfası var olmayan `Notification.error` ve `Notification.custom`'ı
   belgeliyordu; artık gerçek method'ları listeliyor. Pakette gelen Notification
@@ -463,7 +519,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-5}
+### Düzeltmeler {#fixed-6}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))
@@ -498,7 +554,7 @@ değişmeden `56` olarak kalıyor.
   ([#9](https://github.com/Tans-uk/rott-ui/issues/9))
   Yukarıdaki breaking change notuna bakın.
 
-### Dokümantasyon {#documentation-6}
+### Dokümantasyon {#documentation-7}
 
 - Button sayfası border prop'larını, eksiksiz boyut tablosunu ve hangi
   genişliklerin sabit, hangilerinin parent'a göreli olduğunu belgeliyor.
