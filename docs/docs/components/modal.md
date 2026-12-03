@@ -92,7 +92,7 @@ Modal.showModal({
 | `id` | `number \| string` | **Required** | Modal ID |
 | `children` | `ReactNode` | **Required** | Modal content |
 | `fullScreen` | `boolean` | `false` | Full screen |
-| `height` | `number` | `100` | Height % (0-100) |
+| `height` | `number \| 'auto'` | `100` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). See [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
 | `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. A `fullScreen` modal is square: its radius is `0` everywhere. On any other sheet the radius is now visible on the content container, including header-less sheets, which used to have square corners. |
@@ -100,6 +100,10 @@ Modal.showModal({
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet motion: the card slides up while the scrim fades in, and the reverse on close. Ignored when `fullScreen`. When set, `animationType` is ignored. See [Sheet animation](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'white'` | Background |
+| `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. See [Updating an open modal](#update-modal) |
+| `disableOutsideClick` | `boolean` | `false` | An outside tap does not close the modal |
+| `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Ignored for a numeric `height` of 50 or more; always applies to `'auto'` |
+| `onDismissed` | `() => void` | - | Called once, after the modal has left the stack. See [onDismissed](#on-dismissed) |
 
 ## Sheet radius and handle
 
@@ -176,6 +180,73 @@ Modal.showModal({
 - **Reduce motion:** when the device uses reduce motion, the card does not slide. Card and scrim only fade.
 - **`animationType` is ignored** when `sheetAnimation` is set: the native `Modal` opens without animation and the motion above replaces it.
 - **Ignored for `fullScreen`**: a full screen modal behaves as it does without the option.
+
+## Updating an open modal {#update-modal}
+
+`Modal.updateModal(modal, id?)` changes a modal that is already open. It applies every field that is present on the object you pass:
+
+- `children`, `header` and `height` keep the old value when they are `undefined`.
+- `slideToClose`, `disableOutsideClick`, `onClose` and `sheetAnimation` apply whenever the key is present, so `{ onClose: undefined }` clears the callback. Keys that are absent are left alone.
+- The update no longer needs a new `children` reference: a `height` or `header` passed with the same children is applied.
+- Pass the modal's `id` as the second argument when the object does not carry it.
+
+A typical use is locking a sheet while a request runs:
+
+```tsx
+const setSubmitting = (submitting: boolean) =>
+  Modal.updateModal(
+    {
+      slideToClose: !submitting,
+      disableOutsideClick: submitting,
+      onClose: submitting ? undefined : handleCancel,
+    },
+    FORM_MODAL_ID
+  );
+```
+
+## `onDismissed` {#on-dismissed}
+
+`onDismissed` is called once, after the modal has left the stack, whatever closed it: `hideModal`, an outside tap, Android back, a swipe or `hideAllModal`. With `sheetAnimation: 'slide-fade'` it runs when the exit animation has ended. A closing sheet that is replaced by a new `showModal` with the same `id` is not dismissed.
+
+```tsx
+Modal.showModal({
+  id: 'filters',
+  height: 50,
+  onDismissed: () => refreshList(),
+  children: <FiltersContent />,
+});
+```
+
+:::note
+Without `sheetAnimation` the default `animationType` is `'fade'`, so the native fade may still be running when `onDismissed` fires.
+:::
+
+`SHEET_ANIMATION_DURATION` (250, in milliseconds) is exported from the package root; use it to time work that should follow a `slide-fade` exit.
+
+## Auto height {#auto-height}
+
+`height: 'auto'` sizes the sheet to its content, up to 90% of the device height (plus the Android bottom inset, as for numbers). The content scrolls once it reaches that cap. It does not apply to `fullScreen` modals.
+
+```tsx
+Modal.showModal({
+  id: 'note',
+  height: 'auto',
+  sticksToKeyboard: true,
+  sheetAnimation: 'slide-fade',
+  header: { title: 'Add a note' },
+  children: <NoteForm />,
+});
+```
+
+- `sticksToKeyboard` works with `'auto'`. While the keyboard is open, the sheet's maximum height is reduced so the lifted sheet stays below the top safe area. On Android it shrinks once the keyboard is fully up.
+- The slide-fade travel and the slide-to-close distance use the measured height; until the sheet has been measured they use the cap.
+- Numeric heights behave as before.
+
+## Closing behaviour notes {#closing-notes}
+
+- A swipe (`slideToClose`) calls `onClose` and then hides the modal, like an outside tap. An `onClose` that already hides by `id` still works.
+- A closing `slide-fade` sheet ignores touches, and further outside taps or back presses during the exit do not call `onClose` again.
+- When the last `slide-fade` modal leaves the stack, the native modal closes without its own fade. Check this on a device.
 
 ## Examples
 
