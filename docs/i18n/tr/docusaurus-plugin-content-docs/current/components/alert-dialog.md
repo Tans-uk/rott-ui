@@ -249,7 +249,7 @@ const ok = await AlertDialog.show({
 - **Swipe-to-close, `slideToClose` ile bir `Modal`'dan farklıdır.** `dismissible` bir sheet aşağı swipe edildiğinde önce kart dışarı kayar, sonra scrim 250 ms boyunca fade olur. `slideToClose` ile bir `Modal`'da scrim drag ile birlikte fade olur.
 - **Reduce motion:** kart kaymaz; kart ve scrim yalnızca fade olur.
 - **`presentation: 'dialog'` için yok sayılır.** Ortadaki dialog mevcut davranışını korur.
-- **Yer değiştirmede değişiklik:** açık bir dialog'un `id`'siyle ve farklı bir `sheetAnimation` ile `show()` çağırmak, `dismissible` değişikliğinde olduğu gibi dialog'u gizleyip yeniden ekler.
+- **Yer değiştirmede değişiklik:** açık bir dialog'un `id`'siyle ve farklı bir `sheetAnimation` ile `show()` çağırmak, `dismissible` değişikliğinde olduğu gibi dialog'u gizleyip yeniden ekler. Ekranda kalan bir sheet, seçenek kaldırıldığında yeniden kayarak girmez; seçenek eklendiğinde ise slide-fade girişi baştan oynar.
 
 ## Sınırlamalar {#limitations}
 

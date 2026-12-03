@@ -139,7 +139,15 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
     isSheet && !modalAnimatesSheet && !dialogSession.entered ? display.setHeightDevice(100) : 0
   )
   useEffect(() => {
-    if (!isSheet || modalAnimatesSheet || dialogSession.entered) return
+    // Modal runs the entrance, but the sheet is on screen from here on: a replacement of the same
+    // id that animates the card itself inherits this flag and must not slide in again. Setting it
+    // in StrictMode's discarded run as well is harmless: there is no entrance of its own to skip.
+    if (modalAnimatesSheet) {
+      dialogSession.entered = true
+
+      return
+    }
+    if (!isSheet || dialogSession.entered) return
     let active = true
     AccessibilityInfo.isReduceMotionEnabled()
       .catch(() => false)

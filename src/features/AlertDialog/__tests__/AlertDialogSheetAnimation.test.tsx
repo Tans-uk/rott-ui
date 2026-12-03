@@ -44,6 +44,14 @@ const settle = async () => {
 
 const stack = () => modalRef.current?.modals ?? []
 
+/**
+ * Lets settled Promises reach their handlers without a macrotask. An async act() waits with
+ * setImmediate, and Node may run the exit's setTimeout(0) before it, ending the exit too early.
+ */
+const flushPromises = async () => {
+  for (let i = 0; i < 3; i++) await Promise.resolve()
+}
+
 /** The card's own entrance: its slide from below the screen to 0 over 250 ms. */
 const cardSlideCalls = () =>
   (withTiming as jest.Mock).mock.calls.filter(
@@ -111,9 +119,7 @@ describe('AlertDialog sheetAnimation slide-fade', () => {
 
     act(() => fireEvent.press(screen.getByTestId(CONFIRM)))
     // The pressed value resolves at the press, as without the option...
-    await act(async () => {
-      await Promise.resolve()
-    })
+    await flushPromises()
     expect(spy).toHaveBeenCalledWith(true)
     // ...while the sheet stays drawn until its exit has run.
     expect(screen.getByTestId(DIALOG)).toBeTruthy()
@@ -140,9 +146,7 @@ describe('AlertDialog sheetAnimation slide-fade', () => {
     const spy = track(promise)
 
     act(() => AlertDialog.hide(40))
-    await act(async () => {
-      await Promise.resolve()
-    })
+    await flushPromises()
     expect(spy).not.toHaveBeenCalled()
     expect(screen.getByTestId(DIALOG)).toBeTruthy()
 
@@ -179,6 +183,30 @@ describe('AlertDialog sheetAnimation slide-fade', () => {
     expect('sheetAnimation' in lastShowModalArg()).toBe(false)
     expect(screen.queryByTestId(SCRIM)).toBeNull()
     expect(cardSlideCalls()).toHaveLength(1)
+  })
+
+  it('a replacement without the option does not slide the card in again', async () => {
+    await render(<></>)
+    act(() => {
+      AlertDialog.show({
+        id: 42,
+        text: 'x',
+        presentation: 'sheet',
+        sheetAnimation: 'slide-fade',
+        buttons: objectButtons(),
+      })
+    })
+    await settle()
+
+    act(() => {
+      AlertDialog.show({id: 42, text: 'y', presentation: 'sheet', buttons: objectButtons()})
+    })
+    await settle()
+
+    expect(stack()).toHaveLength(1)
+    expect(stack()[0]?.sheetAnimation).toBeUndefined()
+    // The sheet is already on screen: the replacement card starts in place and does not slide.
+    expect(cardSlideCalls()).toHaveLength(0)
   })
 
   it('a replacement that changes sheetAnimation takes the new Modal options', async () => {

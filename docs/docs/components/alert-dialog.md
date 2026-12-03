@@ -249,7 +249,7 @@ const ok = await AlertDialog.show({
 - **Swipe-to-close differs from a `Modal` with `slideToClose`.** A `dismissible` sheet swiped down slides the card out first, then the scrim fades over 250 ms. In a `Modal` with `slideToClose` the scrim fades with the drag.
 - **Reduce motion:** the card does not slide; card and scrim only fade.
 - **Ignored for `presentation: 'dialog'`.** A centred dialog keeps its current behaviour.
-- **Changing it on a replacement:** calling `show()` with an open dialog's `id` and a different `sheetAnimation` hides and re-adds the dialog, like a change of `dismissible`.
+- **Changing it on a replacement:** calling `show()` with an open dialog's `id` and a different `sheetAnimation` hides and re-adds the dialog, like a change of `dismissible`. A sheet that is still on screen does not slide in again when the option is removed, but adding the option plays the slide-fade entrance from the start.
 
 ## Limitations {#limitations}
 
