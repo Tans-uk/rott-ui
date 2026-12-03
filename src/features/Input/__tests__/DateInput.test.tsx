@@ -1,6 +1,8 @@
 import React from 'react'
 
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {ModalIdEnum} from '../../../models'
+import {Modal} from '../../Modal'
 import {DateInput} from '../components'
 
 import {startOfDay} from 'date-fns'
@@ -251,5 +253,61 @@ describe('Date Input -> Custom Input', () => {
     fireEvent.press(getByTestId('date-input-button'))
 
     expect(queryByTestId(dateInputModalTestId)).toBeNull()
+  })
+
+  describe('modalId', () => {
+    const NATIVE = ModalIdEnum.NativeDatePicker
+    const LIST = ModalIdEnum.DatePickerModal
+
+    it('opens and confirms the native picker under the default id', async () => {
+      const {getByTestId} = await render(<DateInput name='test' mode='date' />)
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      expect(Modal.hasModalById(NATIVE)).toBe(true)
+
+      fireEvent.press(getByTestId(dateInputConfirmButtonTestId))
+      await waitFor(() => expect(Modal.hasModalById(NATIVE)).toBe(false))
+    })
+
+    it('opens and confirms the native picker under the custom id', async () => {
+      const {getByTestId} = await render(<DateInput name='test' mode='date' modalId={77} />)
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      expect(Modal.hasModalById(77)).toBe(true)
+      expect(Modal.hasModalById(NATIVE)).toBe(false)
+
+      fireEvent.press(getByTestId(dateInputConfirmButtonTestId))
+      await waitFor(() => expect(Modal.hasModalById(77)).toBe(false))
+    })
+
+    it('opens the list picker under the default id', async () => {
+      const {getByTestId} = await render(
+        <DateInput name='test' mode='modal-date' data={[{label: 'Today', value: new Date()}]} />
+      )
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      expect(Modal.hasModalById(LIST)).toBe(true)
+    })
+
+    it('opens the list picker under the custom id and swaps to the native picker under it', async () => {
+      const {getByTestId, getAllByTestId} = await render(
+        <DateInput
+          name='test'
+          mode='modal-date'
+          modalId={78}
+          data={[{label: 'Today', value: new Date()}]}
+        />
+      )
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      expect(Modal.hasModalById(78)).toBe(true)
+      expect(Modal.hasModalById(LIST)).toBe(false)
+
+      // The last list row is "select date": it hides the list and opens the native picker.
+      const rows = getAllByTestId('date-input-modal-picker-item-test-id')
+      fireEvent.press(rows[rows.length - 1]!)
+      await waitFor(() => expect(getByTestId(dateInputModalTestId)).toBeVisible())
+      expect(Modal.hasModalById(NATIVE)).toBe(false)
+    })
   })
 })

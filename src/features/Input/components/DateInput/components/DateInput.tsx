@@ -83,6 +83,7 @@ export const DateInput: FC<DateInputProps> = ({
   viewType = 'input',
   leftIcon,
   rightIcon,
+  modalId,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -94,6 +95,9 @@ export const DateInput: FC<DateInputProps> = ({
   const selectedItem = useRef<DataModel>(undefined)
   // Date the native picker shows; one per instance, so two inputs never share it.
   const pickerDate = useRef<Date>(toPickerDate(value))
+
+  const nativePickerId = modalId ?? ModalIdEnum.NativeDatePicker
+  const listPickerId = modalId ?? ModalIdEnum.DatePickerModal
 
   const handleConfirmPress = (date?: Date | DataModel) => {
     let validDate: Date
@@ -119,7 +123,7 @@ export const DateInput: FC<DateInputProps> = ({
 
     onDateChange?.(validDate)
     selectedItem.current = isDataModel ? {...date, value: validDate} : {label: '', value: validDate}
-    Modal.hideModal(ModalIdEnum.NativeDatePicker)
+    Modal.hideModal(nativePickerId)
   }
 
   const handleClearPress = () => {
@@ -158,11 +162,11 @@ export const DateInput: FC<DateInputProps> = ({
   const showNativeDatePicker = () => {
     pickerDate.current = toPickerDate(value)
     showModal({
-      id: ModalIdEnum.NativeDatePicker,
+      id: nativePickerId,
       testID: 'date-input-modal',
       visible: true,
       height: modalHeightCalculator(),
-      onClose: () => hideModal(ModalIdEnum.NativeDatePicker),
+      onClose: () => hideModal(nativePickerId),
       disableOutsideClick: false,
       backgroundColor: themeConfig.colors.white,
       header: (
@@ -217,13 +221,13 @@ export const DateInput: FC<DateInputProps> = ({
 
   const showModalDatePicker = () =>
     showModal({
-      id: ModalIdEnum.DatePickerModal,
+      id: listPickerId,
       testID: 'date-input-modal-picker-test-id',
       visible: true,
       height: modalHeightCalculator(data?.length),
       slideToClose: true,
       closeButton: false,
-      onClose: () => hideModal(ModalIdEnum.DatePickerModal),
+      onClose: () => hideModal(listPickerId),
       headerBackgroundColor: 'grey-900',
       panResponderBackgroundColor: 'grey-900',
       backgroundColor: themeConfig.colors['grey-900'],
@@ -240,7 +244,7 @@ export const DateInput: FC<DateInputProps> = ({
           borderColor: themeConfig.colors.primary,
           borderRadius: 24,
           alignItemsCenter: true,
-          onPress: () => hideModal(ModalIdEnum.DatePickerModal),
+          onPress: () => hideModal(listPickerId),
         },
         title: formatMessage('COMMON.TRANSACTION.DATE'),
       },
@@ -261,7 +265,7 @@ export const DateInput: FC<DateInputProps> = ({
                       hideRightIcon: true,
                       label: formatMessage('COMMON.SELECT.DATE'),
                       action: () => {
-                        hideModal(ModalIdEnum.DatePickerModal)
+                        hideModal(listPickerId)
                         showNativeDatePicker()
                       },
                     },
