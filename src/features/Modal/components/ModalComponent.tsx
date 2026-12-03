@@ -203,7 +203,9 @@ export const ModalComponent: FC<ModalProps> = ({
     () =>
       PanResponderAnimation(sheetHeight, translateY, () => {
         !!onClose && onClose()
-        Modal.hideModal(id)
+        // A standalone ModalComponent has no id in the provider's stack; a hide without an id
+        // would close the provider's top modal instead.
+        if (id !== undefined) Modal.hideModal(id)
       }),
     [translateY, id, sheetHeight, onClose]
   )

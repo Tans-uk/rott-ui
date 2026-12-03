@@ -29,6 +29,7 @@ const UPDATABLE_CLOSE_FIELDS = [
   'disableOutsideClick',
   'onClose',
   'sheetAnimation',
+  'onDismissed',
 ] as const
 
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
@@ -82,6 +83,9 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
           modalToUpdate!.header = modalToRender!.header
           modalToUpdate!.children = modalToRender!.children
+          // A re-show that passes onDismissed takes it over; without the key the old one stays,
+          // like the other options this path keeps.
+          if ('onDismissed' in modalToRender) modalToUpdate!.onDismissed = modalToRender.onDismissed
           modalToUpdate = modalToRender
 
           return [...prevState]
@@ -114,22 +118,49 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
     })
   }, [])
 
+  // Modals a hide removed in a state update. A modal shown and hidden before React commits never
+  // appears in a committed stack, so the commit diff below cannot see it leave; the effect reads
+  // this set instead. A Set of objects keeps a re-run updater (StrictMode, a rebase) idempotent.
+  const droppedModals = useRef(new Set<ModalProps>())
+  // Modals whose onDismissed has run, so a late re-run of an updater cannot report one again.
+  const dismissedModals = useRef(new WeakSet<ModalProps>())
+
+  const trackDropped = useCallback(
+    (updater: (prevState: ModalProps[]) => ModalProps[]) => (prevState: ModalProps[]) => {
+      const next = updater(prevState)
+      prevState.forEach((modal) => {
+        if (!next.includes(modal)) droppedModals.current.add(modal)
+      })
+
+      return next
+    },
+    []
+  )
+
   // Functional updates: a hide in the same tick as a show (or another hide) applies on top of it
   // instead of overwriting it with the stack of the last render.
-  const hideModal = useCallback((id?: number) => {
-    // Removing a modal re-parents the ones above it, closing sheets included.
-    rememberSheetProgress(renderedModals.current)
-    setModals(createHideModalUpdater(id))
-  }, [])
+  const hideModal = useCallback(
+    (id?: number) => {
+      // Removing a modal re-parents the ones above it, closing sheets included.
+      rememberSheetProgress(renderedModals.current)
+      setModals(trackDropped(createHideModalUpdater(id)))
+    },
+    [trackDropped]
+  )
 
-  const completeHide = useCallback((modal: ModalProps) => {
-    rememberSheetProgress(renderedModals.current)
-    setModals((prevState) =>
-      closingSheets.has(modal) && prevState.includes(modal)
-        ? prevState.filter((item) => item !== modal)
-        : prevState
-    )
-  }, [])
+  const completeHide = useCallback(
+    (modal: ModalProps) => {
+      rememberSheetProgress(renderedModals.current)
+      setModals(
+        trackDropped((prevState) =>
+          closingSheets.has(modal) && prevState.includes(modal)
+            ? prevState.filter((item) => item !== modal)
+            : prevState
+        )
+      )
+    },
+    [trackDropped]
+  )
 
   const hasModalById = useCallback(
     (id: number) => modals.some((modal) => modal.id === id && !closingSheets.has(modal)),
@@ -139,25 +170,36 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const hideAllModal = useCallback(
     (predicate: (value: ModalProps, index: number, array: ModalProps[]) => unknown) => {
       rememberSheetProgress(renderedModals.current)
-      setModals((prevState) => prevState.filter(predicate))
+      setModals(trackDropped((prevState) => prevState.filter(predicate)))
     },
-    []
+    [trackDropped]
   )
+
+  // When the last modal leaves, the root renders without props and the native modal would fall back
+  // to its fade, blocking touches while it runs. A sheet has already animated itself out. Written
+  // after commit, so a render React discards cannot leave the value of a stack never shown.
+  const rootAnimatedSheet = useRef(false)
 
   // onDismissed runs here, after the commit that removed the modal, never inside a state updater.
   const previousModals = useRef(modals)
   useEffect(() => {
-    const removed = previousModals.current.filter(
-      (modal) => !modals.includes(modal) && !replacedSheets.has(modal)
-    )
-    previousModals.current = modals
-    removed.forEach((modal) => modal.onDismissed?.())
-  }, [modals])
+    if (modals.length) rootAnimatedSheet.current = animatesSheet(modals[0])
 
-  // When the last modal leaves, the root renders without props and the native modal would fall back
-  // to its fade, blocking touches while it runs. A sheet has already animated itself out.
-  const rootAnimatedSheet = useRef(false)
-  if (modals.length) rootAnimatedSheet.current = animatesSheet(modals[0])
+    const removed = new Set(previousModals.current.filter((modal) => !modals.includes(modal)))
+    // A dropped modal still in the stack was kept by a later run of its updater; one in the
+    // previous stack is already in the diff. The rest never reached a committed stack.
+    droppedModals.current.forEach((modal) => {
+      if (!modals.includes(modal)) removed.add(modal)
+    })
+    droppedModals.current.clear()
+    previousModals.current = modals
+
+    removed.forEach((modal) => {
+      if (replacedSheets.has(modal) || dismissedModals.current.has(modal)) return
+      dismissedModals.current.add(modal)
+      modal.onDismissed?.()
+    })
+  }, [modals])
 
   const contextValues = useMemo(() => {
     return {

@@ -3,7 +3,8 @@ import React from 'react'
 import {AccessibilityInfo, Modal as RNModal, StyleSheet, Text} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
-import {Modal, modalRef, SHEET_ANIMATION_DURATION, type ModalProps} from '../index'
+import {ModalComponent} from '../components'
+import {Modal, modalRef, SHEET_ANIMATION_DURATION, useModal, type ModalProps} from '../index'
 import {PanResponderAnimation} from '../utils'
 
 import {useSharedValue, withTiming} from 'react-native-reanimated'
@@ -367,6 +368,133 @@ describe('Modal consumer requests', () => {
 
       await settle()
       expect(stackIds()).toEqual([])
+    })
+  })
+
+  describe('review fixes', () => {
+    it('a re-show of an existing id replaces onDismissed only when the key is passed', async () => {
+      const old = jest.fn()
+      const replacement = jest.fn()
+      await render(<></>)
+      show(plain({id: 5, onDismissed: old}))
+      show(plain({id: 5, onDismissed: replacement}))
+      // No key: the current callback stays.
+      show(plain({id: 5}))
+
+      act(() => Modal.hideModal(5))
+
+      expect(old).not.toHaveBeenCalled()
+      expect(replacement).toHaveBeenCalledTimes(1)
+    })
+
+    it('updateModal applies onDismissed by presence', async () => {
+      const old = jest.fn()
+      const replacement = jest.fn()
+      await render(<></>)
+      show(plain({id: 5, onDismissed: old}))
+
+      update({id: 5, onDismissed: replacement})
+      act(() => Modal.hideModal(5))
+      expect(old).not.toHaveBeenCalled()
+      expect(replacement).toHaveBeenCalledTimes(1)
+
+      show(plain({id: 6, onDismissed: old}))
+      update({id: 6, onDismissed: undefined})
+      act(() => Modal.hideModal(6))
+      expect(old).not.toHaveBeenCalled()
+    })
+
+    it('onDismissed runs once for a modal shown and hidden before a render', async () => {
+      const byId = jest.fn()
+      const anonymous = jest.fn()
+      const all = jest.fn()
+      await render(<></>)
+
+      act(() => {
+        Modal.showModal(plain({id: 5, onDismissed: byId}))
+        Modal.hideModal(5)
+      })
+      act(() => {
+        Modal.showModal(plain({onDismissed: anonymous}))
+        Modal.hideModal()
+      })
+      act(() => {
+        Modal.showModal(plain({onDismissed: all}))
+        Modal.hideAllModal(() => false)
+      })
+      await settle()
+
+      expect(stackIds()).toEqual([])
+      expect(byId).toHaveBeenCalledTimes(1)
+      expect(anonymous).toHaveBeenCalledTimes(1)
+      expect(all).toHaveBeenCalledTimes(1)
+    })
+
+    it('onDismissed is not called twice when the removal is also committed', async () => {
+      const onDismissed = jest.fn()
+      await render(<></>)
+      show(plain({id: 5, onDismissed}))
+
+      act(() => Modal.hideModal(5))
+      // A later commit must not report it again.
+      show(plain({id: 6}))
+      act(() => Modal.hideModal(6))
+
+      expect(onDismissed).toHaveBeenCalledTimes(1)
+    })
+
+    it('useModal re-applies only header, children and height on a deps change', async () => {
+      const onClose = jest.fn()
+      const Consumer = ({dep}: {dep: number}) => {
+        const modal = useModal(
+          {
+            id: 9,
+            visible: true,
+            height: 50,
+            disableOutsideClick: false,
+            onClose,
+            children: <Text testID='content'>{`dep ${dep}`}</Text>,
+          },
+          [dep]
+        )
+        React.useEffect(() => {
+          if (dep === 1) modal.showModal()
+        }, [])
+
+        return null
+      }
+      const screen = await render(<Consumer dep={1} />)
+      expect(stackIds()).toEqual([9])
+
+      // A manual lock after the show.
+      update({disableOutsideClick: true}, 9)
+      await screen.rerenderAsync(<Consumer dep={2} />)
+
+      expect(screen.getByText('dep 2')).toBeTruthy()
+      fireEvent.press(screen.getByTestId(OUTSIDE))
+      await settle()
+      expect(onClose).not.toHaveBeenCalled()
+      expect(stackIds()).toEqual([9])
+    })
+
+    it("a swipe on a standalone ModalComponent does not hide the provider's modal", async () => {
+      const onClose = jest.fn()
+      await render(
+        <ModalComponent visible height={30} slideToClose onClose={onClose}>
+          {children}
+        </ModalComponent>
+      )
+      show(plain({height: 50}))
+      expect(stackIds()).toEqual([1])
+
+      // The standalone sheet is the 30% one: its pan responder travels 253.2 (844 × 30%).
+      const calls = (PanResponderAnimation as jest.Mock).mock.calls.filter(
+        ([height]) => Math.round(height) === 253
+      )
+      act(() => calls[calls.length - 1]![2]())
+
+      expect(onClose).toHaveBeenCalledTimes(1)
+      expect(stackIds()).toEqual([1])
     })
   })
 })
