@@ -3,6 +3,7 @@ import React, {useEffect, useRef, type FC, type ReactNode} from 'react'
 import {AccessibilityInfo, StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
+import {SHEET_ANIMATION_DURATION} from '../constants'
 import type {ModalProps} from '../models'
 import {
   closingSheets,
@@ -20,8 +21,6 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 
-const SHEET_MOTION_DURATION = 250
-
 interface SheetMotionProps {
   /** The modal's object in the provider's stack: the key of its entered / closing state. */
   modal: ModalProps
@@ -32,8 +31,11 @@ interface SheetMotionProps {
   dragY: SharedValue<number>
   /** Called once the exit has finished, to take the modal out of the stack. */
   onExited: (modal: ModalProps) => void
-  /** Renders the outside-tap area and the sheet; `bodyStyle` goes on the view that holds the card. */
-  children: (bodyStyle: object) => ReactNode
+  /**
+   * Renders the outside-tap area and the sheet; `bodyStyle` goes on the view that holds the card,
+   * which takes no touches while `closing` is set.
+   */
+  children: (bodyStyle: object, closing: boolean) => ReactNode
 }
 
 /**
@@ -101,7 +103,7 @@ export const SheetMotion: FC<SheetMotionProps> = ({
         reduceMotion.value = reduce ? 1 : 0
         if (entered || enteredSheets.has(modal) || closingSheets.has(modal)) return
         enteredSheets.add(modal)
-        progress.value = withTiming(1, {duration: SHEET_MOTION_DURATION})
+        progress.value = withTiming(1, {duration: SHEET_ANIMATION_DURATION})
       })
 
     return () => {
@@ -129,14 +131,14 @@ export const SheetMotion: FC<SheetMotionProps> = ({
         return
       }
 
-      progress.value = withTiming(0, {duration: SHEET_MOTION_DURATION}, (finished) => {
+      progress.value = withTiming(0, {duration: SHEET_ANIMATION_DURATION}, (finished) => {
         // Cancelled by a re-show of the same id, which keeps the sheet on purpose.
         if (finished) runOnJS(finish)()
       })
     } else if (wasClosing.current) {
       // Shown again while it was leaving: turn back from where the exit got to.
       wasClosing.current = false
-      progress.value = withTiming(1, {duration: SHEET_MOTION_DURATION})
+      progress.value = withTiming(1, {duration: SHEET_ANIMATION_DURATION})
     }
   }, [closing])
 
@@ -151,7 +153,7 @@ export const SheetMotion: FC<SheetMotionProps> = ({
           scrimStyle,
         ]}
       />
-      {children(bodyStyle)}
+      {children(bodyStyle, closing)}
     </>
   )
 }

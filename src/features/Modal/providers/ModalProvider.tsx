@@ -1,4 +1,12 @@
-import React, {useCallback, useMemo, useRef, useState, type FC, type PropsWithChildren} from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FC,
+  type PropsWithChildren,
+} from 'react'
 
 import {modalRef} from '..'
 import {ModalComponent} from '../components'
@@ -7,11 +15,21 @@ import {useModal} from '../hooks'
 import type {ModalProps} from '../models'
 import {createHideModalUpdater} from '../utils/hideModalUpdater'
 import {
+  animatesSheet,
   closingSheets,
   enteredSheets,
   presentedSheets,
   rememberSheetProgress,
+  replacedSheets,
 } from '../utils/sheetMotionState'
+
+/** The fields `updateModal` applies when they are present on the passed object, even as undefined. */
+const UPDATABLE_CLOSE_FIELDS = [
+  'slideToClose',
+  'disableOutsideClick',
+  'onClose',
+  'sheetAnimation',
+] as const
 
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const [modals, setModals] = useState<ModalProps[]>([])
@@ -51,6 +69,7 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
         const closing = prevState.find((modal) => modal.id === id && closingSheets.has(modal))
         if (closing) {
           const replacement = {...modalToRender, id}
+          replacedSheets.add(closing)
           enteredSheets.add(replacement)
           presentedSheets.add(replacement)
 
@@ -74,24 +93,26 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
     [reserveModalId, noteIssuedId]
   )
 
-  const updateModal = useCallback(
-    (modalToRender: ModalProps, id?: number) => {
-      setModals((prevState) => {
-        const modalToUpdate = prevState.find(
-          (modal) => modal.id === id || modal.id === modalToRender?.id
-        )
+  // Mutates the modal in place, so its identity (and the sheet motion state keyed on it) survives.
+  const updateModal = useCallback((modalToRender: ModalProps, id?: number) => {
+    setModals((prevState) => {
+      const modalToUpdate = prevState.find(
+        (modal) => modal.id === id || modal.id === modalToRender?.id
+      )
 
-        if (modalToRender && modalToUpdate && modalToUpdate.children !== modalToRender.children) {
-          modalToUpdate.header = modalToRender?.header ?? modalToUpdate?.header
-          modalToUpdate.children = modalToRender?.children ?? modalToUpdate?.children
-          modalToUpdate.height = modalToRender.height ?? modalToUpdate?.height
-        }
+      if (modalToRender && modalToUpdate) {
+        modalToUpdate.header = modalToRender.header ?? modalToUpdate.header
+        modalToUpdate.children = modalToRender.children ?? modalToUpdate.children
+        modalToUpdate.height = modalToRender.height ?? modalToUpdate.height
+        // Presence, not value, decides: passing undefined clears the field.
+        UPDATABLE_CLOSE_FIELDS.forEach((key) => {
+          if (key in modalToRender) Object.assign(modalToUpdate, {[key]: modalToRender[key]})
+        })
+      }
 
-        return [...prevState]
-      })
-    },
-    [modals]
-  )
+      return [...prevState]
+    })
+  }, [])
 
   // Functional updates: a hide in the same tick as a show (or another hide) applies on top of it
   // instead of overwriting it with the stack of the last render.
@@ -123,6 +144,21 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
     []
   )
 
+  // onDismissed runs here, after the commit that removed the modal, never inside a state updater.
+  const previousModals = useRef(modals)
+  useEffect(() => {
+    const removed = previousModals.current.filter(
+      (modal) => !modals.includes(modal) && !replacedSheets.has(modal)
+    )
+    previousModals.current = modals
+    removed.forEach((modal) => modal.onDismissed?.())
+  }, [modals])
+
+  // When the last modal leaves, the root renders without props and the native modal would fall back
+  // to its fade, blocking touches while it runs. A sheet has already animated itself out.
+  const rootAnimatedSheet = useRef(false)
+  if (modals.length) rootAnimatedSheet.current = animatesSheet(modals[0])
+
   const contextValues = useMemo(() => {
     return {
       modals,
@@ -150,7 +186,12 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
       <InitializeModalRef />
       {children}
 
-      {modals && <ModalComponent {...modals[0]} modals={modals} />}
+      {modals && (
+        <ModalComponent
+          {...(!modals.length && rootAnimatedSheet.current ? {animationType: 'none'} : modals[0])}
+          modals={modals}
+        />
+      )}
     </ModalContext.Provider>
   )
 }
