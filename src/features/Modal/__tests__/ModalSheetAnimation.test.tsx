@@ -249,6 +249,73 @@ describe('Modal sheetAnimation slide-fade', () => {
     expect(flat(screen.getByTestId(BODY)).transform[0].translateY).toBe(0)
   })
 
+  it('with height 0 the sheet only fades and still runs its exit', async () => {
+    const screen = await render(<></>)
+    show(sheet('a', {height: 0}))
+
+    expect(Number.isFinite(flat(screen.getByTestId(SCRIM)).opacity)).toBe(true)
+    await settle()
+    expect(timingCalls(1)).toHaveLength(1)
+
+    rerenderStack()
+    const scrimOpacity = flat(screen.getByTestId(SCRIM)).opacity
+    expect(Number.isFinite(scrimOpacity)).toBe(true)
+    expect(scrimOpacity).toBe(1)
+    const body = flat(screen.getByTestId(BODY))
+    expect(body.transform[0].translateY).toBe(0)
+    expect(body.opacity).toBe(1)
+
+    act(() => Modal.hideModal(1))
+    // The exit animates instead of being skipped as if a drag had already moved the card out.
+    expect(timingCalls(0)).toHaveLength(1)
+    expect(stackIds()).toEqual([1])
+    expect(screen.getByTestId('a')).toBeTruthy()
+
+    await settle()
+    expect(stackIds()).toEqual([])
+  })
+
+  it('a closing sheet re-parented by the exit below it continues from where its exit got to', async () => {
+    // Exits stop part-way (progress 0.4) until the test finishes them, like a frame mid-animation.
+    const exits: ((finished: boolean) => void)[] = []
+    ;(withTiming as jest.Mock).mockImplementation((value, _config, callback) => {
+      if (value === 0) {
+        exits.push(callback)
+
+        return 0.4
+      }
+      if (callback) setTimeout(() => callback(true), 0)
+
+      return value
+    })
+
+    const screen = await render(<></>)
+    show(sheet('a'))
+    show(sheet('b'))
+    await settle()
+
+    act(() => Modal.hideModal(2))
+    act(() => Modal.hideModal(1))
+    expect(exits).toHaveLength(2)
+
+    // A's exit ends: B is remounted under the root instance while it is still closing.
+    act(() => exits[1]!(true))
+
+    expect(stackIds()).toEqual([2])
+    // The first frame of the remount draws B where its exit was, not fully shown.
+    expect(flat(screen.getByTestId(SCRIM)).opacity).toBeCloseTo(0.4)
+    // One new exit, continuing from there; no entrance.
+    expect(timingCalls(0)).toHaveLength(3)
+    expect(timingCalls(1)).toHaveLength(2)
+
+    // useSharedValue cancels the unmounted instance's exit, so it reports an unfinished end.
+    act(() => exits[0]!(false))
+    expect(stackIds()).toEqual([2])
+
+    act(() => exits[2]!(true))
+    expect(stackIds()).toEqual([])
+  })
+
   it('is ignored for a fullScreen modal', async () => {
     const screen = await render(<></>)
     show(sheet('a', {fullScreen: true, animationType: 'slide'}))

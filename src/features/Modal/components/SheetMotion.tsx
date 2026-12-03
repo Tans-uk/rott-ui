@@ -4,7 +4,13 @@ import {AccessibilityInfo, StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import type {ModalProps} from '../models'
-import {closingSheets, enteredSheets, presentedSheets} from '../utils/sheetMotionState'
+import {
+  closingSheets,
+  enteredSheets,
+  liveSheetProgress,
+  presentedSheets,
+  sheetProgress,
+} from '../utils/sheetMotionState'
 
 import Animated, {
   runOnJS,
@@ -44,33 +50,46 @@ export const SheetMotion: FC<SheetMotionProps> = ({
   children,
 }) => {
   // Read at mount: a sheet that already entered (a remount while it stays on screen) starts shown,
-  // so there is no frame without it.
-  const progress = useSharedValue(enteredSheets.has(modal) ? 1 : 0)
+  // so there is no frame without it; one remounted while it closes starts where its exit got to.
+  const progress = useSharedValue(
+    closingSheets.has(modal) && sheetProgress.has(modal)
+      ? sheetProgress.get(modal)!
+      : enteredSheets.has(modal)
+        ? 1
+        : 0
+  )
   const reduceMotion = useSharedValue(0)
+
+  // A sheet without a height (Modal's default height is 0) has no distance to travel: it fades
+  // like a sheet under reduce motion, and its scrim must not divide by that height.
+  const hasTravel = sheetHeight > 0
 
   const scrimStyle = useAnimatedStyle(
     () => ({
-      opacity: progress.value * (1 - Math.min(Math.max(dragY.value / sheetHeight, 0), 1)),
+      opacity:
+        progress.value * (hasTravel ? 1 - Math.min(Math.max(dragY.value / sheetHeight, 0), 1) : 1),
     }),
     [sheetHeight]
   )
 
-  // The drag offset always applies; the entrance adds its own travel unless motion is reduced,
-  // in which case the card only fades.
-  const bodyStyle = useAnimatedStyle(
-    () => ({
+  // The drag offset always applies; the entrance adds its own travel unless motion is reduced
+  // (or there is no travel), in which case the card only fades.
+  const bodyStyle = useAnimatedStyle(() => {
+    const fadeOnly = reduceMotion.value || !hasTravel
+
+    return {
       transform: [
         {
-          translateY: dragY.value + (reduceMotion.value ? 0 : (1 - progress.value) * sheetHeight),
+          translateY: dragY.value + (fadeOnly ? 0 : (1 - progress.value) * sheetHeight),
         },
       ],
-      opacity: reduceMotion.value ? progress.value : 1,
-    }),
-    [sheetHeight]
-  )
+      opacity: fadeOnly ? progress.value : 1,
+    }
+  }, [sheetHeight])
 
   useEffect(() => {
     presentedSheets.add(modal)
+    liveSheetProgress.set(modal, progress)
     const entered = enteredSheets.has(modal)
     let active = true
     // Asked on every mount, also when the entrance is not replayed, so the exit honours it.
@@ -87,6 +106,11 @@ export const SheetMotion: FC<SheetMotionProps> = ({
 
     return () => {
       active = false
+      // A remount in the same commit has already registered its own value.
+      if (liveSheetProgress.get(modal) === progress) liveSheetProgress.delete(modal)
+      // For a remount in a later commit. One in this commit has already rendered, from the value
+      // the provider noted before the stack changed (rememberSheetProgress).
+      if (closingSheets.has(modal)) sheetProgress.set(modal, progress.value)
     }
   }, [])
 
@@ -96,8 +120,9 @@ export const SheetMotion: FC<SheetMotionProps> = ({
       wasClosing.current = true
       const finish = () => onExited(modal)
 
-      // A slide-to-close drag has already moved the card out: nothing left to animate.
-      if (dragY.value >= sheetHeight) {
+      // A slide-to-close drag has already moved the card out: nothing left to animate. Without a
+      // height a drag offset of 0 would pass this check, so such a sheet always runs its exit.
+      if (hasTravel && dragY.value >= sheetHeight) {
         progress.value = 0
         finish()
 

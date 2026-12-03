@@ -15,3 +15,20 @@ export const closingSheets = new WeakSet<ModalProps>()
 /** The sheet draws and animates its own scrim. */
 export const animatesSheet = (modal?: Pick<ModalProps, 'sheetAnimation' | 'fullScreen'>) =>
   modal?.sheetAnimation === 'slide-fade' && !modal.fullScreen
+
+/** Where a closing sheet's exit had got to when it was last noted; a remount continues from there. */
+export const sheetProgress = new WeakMap<ModalProps, number>()
+/** The progress shared value of each sheet whose motion is mounted. */
+export const liveSheetProgress = new WeakMap<ModalProps, {readonly value: number}>()
+
+/**
+ * Notes where each closing sheet's exit has got to. Called before a stack change that can
+ * re-parent sheets: the remounted motion renders before the old one unmounts, and a shared value
+ * must not be read during a render, so its starting point has to be known beforehand.
+ */
+export const rememberSheetProgress = (modals: readonly ModalProps[]) => {
+  modals.forEach((modal) => {
+    const live = closingSheets.has(modal) ? liveSheetProgress.get(modal) : undefined
+    if (live) sheetProgress.set(modal, live.value)
+  })
+}
