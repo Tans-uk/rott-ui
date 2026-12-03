@@ -186,7 +186,7 @@ Modal.showModal({
 `Modal.updateModal(modal, id?)` zaten açık olan bir modal'ı değiştirir. Verdiğiniz object'te bulunan her alanı uygular:
 
 - `children`, `header` ve `height` `undefined` ise eski değerini korur.
-- `slideToClose`, `disableOutsideClick`, `onClose` ve `sheetAnimation` key'i object'te varsa uygulanır; yani `{ onClose: undefined }` callback'i temizler. Olmayan key'lere dokunulmaz.
+- `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` ve `onDismissed` key'i object'te varsa uygulanır; yani `{ onClose: undefined }` callback'i temizler. Olmayan key'lere dokunulmaz.
 - Güncelleme artık yeni bir `children` referansı gerektirmez: aynı children ile verilen `height` ya da `header` uygulanır.
 - Object `id` taşımıyorsa modal'ın `id`'sini ikinci argüman olarak verin.
 

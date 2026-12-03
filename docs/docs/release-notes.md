@@ -36,7 +36,7 @@ behaviours were also fixed; they are listed first, with what to check.
 
 ### Added
 
-- **`updateModal` applies `slideToClose`, `disableOutsideClick`, `onClose` and `sheetAnimation`**
+- **`updateModal` applies `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` and `onDismissed`**
   whenever the key is present on the object (`undefined` clears it). `children`, `header` and
   `height` keep the old value when `undefined`.
 - **`onDismissed` on `Modal`**: called once, after the modal has left the stack, whatever closed it
@@ -45,7 +45,8 @@ behaviours were also fixed; they are listed first, with what to check.
 - **`SHEET_ANIMATION_DURATION`** (250) exported from the package root.
 - **`height: 'auto'` on `Modal`**: sized to the content, at most 90% of the device height, scrolls
   at the cap. `sticksToKeyboard` works with it, and its cap shrinks while the keyboard is open so
-  the sheet stays below the top safe area.
+  the sheet stays below the top safe area. `height` is now typed `number | 'auto'`, so code that
+  reads `ModalProps['height']` as a number may need a narrowing.
 - **`translate: false` on `AlertDialog`**: button texts are shown as given; `text` accepts any
   string. `buttons: null` is typed (no buttons, `Promise<boolean>`).
 - **`onDismiss` on `AlertDialog`**: called once when the dialog starts closing without a button

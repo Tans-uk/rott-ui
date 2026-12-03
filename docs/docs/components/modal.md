@@ -186,7 +186,7 @@ Modal.showModal({
 `Modal.updateModal(modal, id?)` changes a modal that is already open. It applies every field that is present on the object you pass:
 
 - `children`, `header` and `height` keep the old value when they are `undefined`.
-- `slideToClose`, `disableOutsideClick`, `onClose` and `sheetAnimation` apply whenever the key is present, so `{ onClose: undefined }` clears the callback. Keys that are absent are left alone.
+- `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` and `onDismissed` apply whenever the key is present, so `{ onClose: undefined }` clears the callback. Keys that are absent are left alone.
 - The update no longer needs a new `children` reference: a `height` or `header` passed with the same children is applied.
 - Pass the modal's `id` as the second argument when the object does not carry it.
 

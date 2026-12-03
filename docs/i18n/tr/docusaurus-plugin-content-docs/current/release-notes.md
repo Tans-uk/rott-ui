@@ -37,7 +37,7 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 
 ### Eklenenler {#added}
 
-- **`updateModal`, `slideToClose`, `disableOutsideClick`, `onClose` ve `sheetAnimation`'ı** key
+- **`updateModal`, `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` ve `onDismissed`'ı** key
   object'te varsa uygular (`undefined` temizler). `children`, `header` ve `height`
   `undefined` ise eski değerini korur.
 - **`Modal`'da `onDismissed`**: modal stack'ten çıktıktan sonra, neyin kapattığından bağımsız
@@ -47,7 +47,8 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 - **`SHEET_ANIMATION_DURATION`** (250) paket kökünden export ediliyor.
 - **`Modal`'da `height: 'auto'`**: içeriğe göre boyutlanır, en çok cihaz yüksekliğinin %90'ı;
   sınırda kaydırılır. `sticksToKeyboard` ile çalışır; keyboard açıkken üst sınırı küçülür, böylece
-  sheet üst safe area'nın altında kalır.
+  sheet üst safe area'nın altında kalır. `height` artık `number | 'auto'` olarak type'lanıyor;
+  `ModalProps['height']`'ı number olarak okuyan kodda bir narrowing gerekebilir.
 - **`AlertDialog`'da `translate: false`**: buton metinleri olduğu gibi gösterilir; `text` her
   string'i kabul eder. `buttons: null` type'lanır (buton yok, `Promise<boolean>`).
 - **`AlertDialog`'da `onDismiss`**: dialog bir butona basılmadan kapanmaya başladığında bir kez
