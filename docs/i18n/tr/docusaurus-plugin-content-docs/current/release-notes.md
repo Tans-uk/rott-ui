@@ -13,6 +13,128 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.14.0 {#0140}
+
+**Yeni bileşenler ve mevcut bileşenlerin davranışında bir düzenleme.** `Badge` (yapılandırılabilir
+theme tone'larıyla), `Avatar`, `Chip` / `ChipGroup`, `ToggleRow` ve OTP `Input` yeni. `EmptyState`,
+`CommonItem`, `AlertDialog`, `TabWidget`, `Alert`, `Toggle`, `ToggleInput` ve `Modal` yeni prop'lar
+kazandı. Prop'ların type'larının vaat ettiğini yapması için bazı mevcut davranışlar değişti;
+bunlar migration adımıyla birlikte en başta listeleniyor.
+
+### Breaking change'ler {#breaking-changes}
+
+- **`TabWidgetProps` artık renk `variant`'ı kabul etmiyor.** Artık `Omit<CommonUiProps, 'variant'>`
+  extend ediyor, çünkü `variant` artık `'underline' | 'segmented'`. `TabWidget` eski renk
+  `variant`'ını hiç okumuyordu, bu yüzden runtime'da bir şey değişmez. Migration: `TabWidget`'tan
+  renk `variant`'ını kaldırın; type check her birini gösterir.
+- **`react-native-tab-view` artık opsiyonel bir peer dependency.** Paket yoksa `TabWidget` düz
+  moda (swipe edilebilir sayfa olmadan) düşer ve bir kez `__DEV__` uyarısı loglar;
+  `TabWidgetItem`'ı paketsiz kullanmak hata fırlatır. Migration: swipe edilebilir sayfa
+  istiyorsanız paketi kurulu tutun. Metro'nun `transformer.allowOptionalDependencies` ayarı
+  gerekir (`@react-native/metro-config`'te açıktır); Expo'da bu ayarı açın veya paketi kurun.
+- **`Toggle` üç şekilde farklı davranıyor.**
+  - Disabled bir `Toggle` soluk görünür (opacity 0.4); eskiden enabled olandan farksızdı.
+  - Controlled bir `Toggle` (`isOn` verilmiş) parent `isOn`'u değiştirene kadar basınca
+    hareket etmez. Migration: `isOn`'u `onToggleChange` içinden güncelleyin (iyimser olarak,
+    hata olursa geri alarak).
+  - Uncontrolled bir `Toggle` (`isOn` yok) artık tekrar kapanır; her basış eskiden `true`
+    bildiriyordu.
+- **`ToggleInput` değişiklikleri.**
+  - Üst satırın tamamı artık toggle ediyor (`pressableRow` default'u `true`); eskiden yalnızca
+    string label ediyordu. Migration: eski basma alanı için `pressableRow={false}` verin.
+  - `InputLabelProps` nesnesi olan bir `label` artık `text`'ini render ediyor; eskiden hiçbir
+    şey render etmiyordu.
+  - Satır ikonları (`leftIcon` / `rightIcon`), beyaz satırda görünmeyen beyaz `Icon`
+    default'u yerine `grey-800` olur. Açıkça verilen `variant` veya `color` yine geçerlidir.
+- **Header'sız `Modal` sheet'lerinin üst köşeleri artık yuvarlak** (24, ya da `sheetRadius`).
+  Container'ın radius'u eskiden style'a ulaşmıyordu. `fullScreen` köşeli kalır. Migration:
+  köşeli köşelere güveniyorsanız `sheetRadius={0}` verin.
+- **Modal stack'i ve `AlertDialog` değişiklikleri.**
+  - `AlertDialog.show()` artık `void` yerine Promise döndürüyor. `no-floating-promises` kullanan
+    kod ve `AlertDialogContextModel`'in type'lı mock'ları güncelleme gerektirebilir.
+  - `hideModal` / `hideAllModal` en güncel stack üzerinde çalışır; bu yüzden aynı tick'teki iki
+    id'siz `hideModal()` iki modal kapatır, ve bir `showModal` ile aynı tick'teki id'siz hide,
+    az önce gösterilen modal'ı kaldırır. Migration: sıranın önemli olduğu yerde id ile hide edin.
+  - Otomatik verilen modal id'leri `max(stack id'leri) + 1` olur ve stack boşalınca 1'den
+    yeniden başlar; `ModalContext`'e yeni `reserveModalId()` üyesi eklendi.
+  - Array formundaki `AlertDialog` butonları eskiden görünmez ve dokunulamazdı; artık tam
+    genişlikte render ediliyor ve `variant`'sız bir buton `danger` kullanıyor.
+- **`Alert` layout prop'ları artık root'a ulaşıyor.** `marginTop`, `marginBottom`, `marginLeft`,
+  `marginRight`, `marginVertical`, `marginHorizontal`, `flex` ve `position` type'larda kabul
+  ediliyordu ama yok sayılıyordu. Migration: uygulanmasını istemediğiniz yerlerde `Alert`'ten
+  kaldırın.
+- **`CommonItem` değişiklikleri.**
+  - Düz string `title` / `subTitle` artık metnin altına loading skeleton çubuğu çizmez; skeleton
+    yalnızca boş title veya `text`'siz bir `LabelProps` nesnesinde görünür.
+  - Sol veya sağ ikona dokunmak artık satıra dokunmak gibi `onPress(value)` çağırıyor;
+    eskiden hiçbir şey geçirmiyordu.
+  - Sabit yükseklikli bir parent içindeki satırlar artık boşalıp çökmüyor.
+  - Check seçim kutuları artık çökmüyor ve kırpılmıyor: sağdaki kutu satırın padding'i içinde
+    kalıyor, soldaki kutu title ile üst üste binmiyor.
+- **`EmptyState` değişiklikleri.** `title` / `description` olarak verilen React element'leri
+  default stilli `Label` içine sarılmak yerine verildiği gibi render ediliyor. `ResultScreen`
+  bunları spacer element'ler olmadan geçiriyor; bu yüzden yalnız title'lı veya yalnız
+  description'lı result ekranları biraz daha kısa. `EmptyStateProps['size']` artık `'inline'`
+  kabul ediyor; bu yüzden `EmptyStateProps`, generic kodda artık `CommonUiProps`'a atanamaz.
+
+### Eklenenler {#added}
+
+- **Badge ve theme tone'ları:** `Badge`, `rott.config` ve `RottProvider config` içinde
+  `tones` bölümü ve export edilen `resolveTone`. 15 yeni palette anahtarı (`-100`, `-700`,
+  `-800`); mevcut hiçbir renk değişmedi.
+- **EmptyState:** tone ile renklendirilen bir daire içinde `icon` (bir anahtar veya render
+  function), `tone`, `iconSize`, `action`, `secondaryAction` ve `inline` boyut.
+- **Avatar:** tone ile renklendirilen dairede fotoğraf, baş harfler veya placeholder ikon;
+  `xs`'ten `xxl`'e boyutlar ya da bir sayı.
+- **CommonItem:** `badge`, `badgePosition`, `trailingText` ve `showChevron`; ayrıca yeni
+  `CommonItemGroup` (title, `inset` kart, ayırıcılar).
+- **AlertDialog:** `show()` sonuçla resolve olur (`true` / `false`, array formunda buton
+  index'i); ayrıca `buttonLayout`, `presentation: 'sheet'`, `dismissible`, `content` ve
+  `closeOnPress`.
+- **Input:** `type="otp"`; `length`, `characters`, `onComplete`, `blurOnComplete`, hata
+  durumu, maskeli mod, boyut ve renk prop'ları ve SMS autofill. Yeni i18n anahtarları
+  `INPUT.OTP_LABEL` ve `INPUT.OTP_PROGRESS`.
+- **Chip ve ChipGroup:** tekli veya çoklu seçim, `outline` / `soft` / `solid` görünümleri,
+  `count`, `onRemove`, `icon` / `leading`. Yeni i18n anahtarı `CHIP.REMOVE`.
+- **TabWidget:** `appearance`, `tone` ve `fit` ile `variant="segmented"`; pager'ı opsiyonel
+  yapan `pager`; controlled `index`; `animationDuration`.
+- **Alert:** `title`, `action`, `onClose`, `autoDismissMs`, `appearance="soft"`, `tone`,
+  `announce` ve `closeAccessibilityLabel`. Yeni i18n anahtarı `COMMON.CLOSE`. `variant`
+  artık opsiyonel.
+- **ToggleRow:** `description`, `locked`, `lockedLabel`, `pressableRow` ve `bottomSeparator`
+  olan tam genişlikte ayarlar satırı. `Toggle` `size="sm"`, switch accessibility prop'ları ve
+  `hitSlop` kazandı; `ToggleInput` `description`, `locked`, `lockedLabel`, `pressableRow` ve
+  `accessibilityLabel` kazandı.
+- **Modal:** `sheetRadius`, `showHandle` ve `handleVariant` (`'strip'` veya `'pill'`); uygulama
+  genelindeki default'lar yeni `rott.config` `modal` bölümünde.
+- **Örnek uygulama:** bir senaryo menüsüyle açılır; `yarn typecheck:examples` ve bir CI adımı
+  onu type check eder.
+
+### Düzeltmeler {#fixed}
+
+- `Modal`: aynı anda yapılan `hideModal` / `showModal` çağrıları artık birbirinin üzerine
+  yazmıyor. Başka bir dialog'un butonundan açılan dialog artık görünüyor, ve bir dialog ile
+  düz bir modal artık aynı id'yi alamaz.
+- `dismissible` olan `AlertDialog` dışarı dokunuşla kapanabiliyor; dialog eskiden Modal'ın
+  kendi backdrop'unu örtüyordu.
+- `Toggle`: yarıda kesilen bir animasyon artık thumb sağdayken gri bir track bırakmıyor.
+- `ToggleInput`: `accessibilityLabel`'ı olmayan, basılabilir bir sağ ikon artık
+  "input-left-icon" olarak okunmuyor.
+- `Alert`: mevcut dokümanda yanlış bir `variant` default'u, var olmayan bir `size` default'u
+  ve var olmayan ikon adları vardı.
+- `EmptyState`: title `testID` fallback'i `description.testID`'yi okuyordu.
+- `Avatar`: consumer `rott.config` theme'iyle type check'ten geçiyor.
+- `Chip`: basış sırasında disabled olan chip artık soluk kalmıyor; bir theme rengi adını
+  taşıyan bilinmeyen tone neutral olarak render ediliyor; sırası değişen multi-select değeri
+  artık satırı scroll ettirmiyor; `backgroundColor`, `borderColor` ve `borderWidth` görünen
+  pill'e uygulanıyor.
+
+### Dokümantasyon {#documentation}
+
+- Badge, Avatar, Chip, ToggleRow ve OTP input için yeni sayfalar; EmptyState sayfası yeniden
+  yazıldı (hiç var olmamış prop'ları anlatıyordu).
+- Modal sayfasında "Closing Modals" bölümü ve `rott.config` rehberinde `modal` bölümü.
+
 ## 0.13.0 {#0130}
 
 **Scroll eden bir `Content`'te layout prop'ları artık child'lara ulaşıyor.**
@@ -20,7 +142,7 @@ migration adımıyla birlikte listelenir.
 `row` ve `flexWrap` gibi prop'lar, tek child'ı scroll view olan dış view'a uygulanıyordu.
 Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
 
-### Breaking change'ler {#breaking-changes}
+### Breaking change'ler {#breaking-changes-1}
 
 - **Layout prop'ları artık scroll eden bir `Content`'e uygulanıyor.** `scrollEnabled` veya
   `keyboardAvoidingView` ile `gap`, `alignItems*`, `justifyContent*`, `row` ve `flexWrap`,
@@ -37,12 +159,12 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
     style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
     üzerinden verilen bir layout anahtarı yine dış view'da kalır.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
 
-### Dokümantasyon {#documentation}
+### Dokümantasyon {#documentation-1}
 
 - Content sayfasında "Layout in Scroll Mode" bölümü var.
 - "Horizontal Layout" örneği artık scroll etmiyor.
@@ -58,7 +180,7 @@ ve renkleri theme renk adlarını kabul ediyor. `Button`, border ve dolgu rengin
 adlarını çözüyor. `Input` label'ları büyük/küçük harfini koruyabiliyor ve kendi boşluklarını
 ayarlayabiliyor.
 
-### Breaking change'ler {#breaking-changes-1}
+### Breaking change'ler {#breaking-changes-2}
 
 - **Border prop'ları artık render ediliyor.** `borderWidth` ve `borderColor`, `Item`'ın ve
   ortak UI prop'larını alan diğer bileşenlerin style'ına hiç ulaşmıyordu; `Item` ayrıca
@@ -68,14 +190,14 @@ ayarlayabiliyor.
   `ActionMenu`, `Alert`, `AlertDialog`, `Modal`, `Notification` ve `Skeleton`'daki köşe
   radius'ları. Bir ekran bu prop'ları border istemeden veriyorsa onları kaldırın.
 
-### Eklenenler {#added}
+### Eklenenler {#added-1}
 
 - Nesne biçimindeki `label` için `Input` label seçenekleri: `uppercase` (default `true`;
   `false` metni ve `description`'ı yazıldığı gibi bırakır), `gap` (default `0`, label ile
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -83,7 +205,7 @@ ayarlayabiliyor.
 - `borderColor`, ortak UI prop'larının kabul edildiği her yerde, `backgroundColor` gibi
   theme renk adlarını kabul eder.
 
-### Dokümantasyon {#documentation-1}
+### Dokümantasyon {#documentation-2}
 
 - Button sayfası `backgroundColor`'ı listeliyor ve iki rengin de theme renk adı aldığını
   söylüyor; Item sayfasında border'lı bir örnek var; Colors sayfası theme rengiyle
@@ -96,7 +218,7 @@ ayarlayabiliyor.
 yalnızca New Architecture'da çalışır; eski mimarideki uygulamalar 1.x'te kalır. Peer
 aralığı değişmedi (`>=1.8.0`).
 
-### Breaking change'ler {#breaking-changes-2}
+### Breaking change'ler {#breaking-changes-3}
 
 - **`headerSeparator` ve `footerSeparator` kendi header ve footer'ınızın yanında çizilir.**
   `ListHeaderComponent`'i `headerSeparator` ile birlikte verdiğinizde header'ınız
@@ -105,7 +227,7 @@ aralığı değişmedi (`>=1.8.0`).
   Header'ınız render'lar arasında state'ini korur. Yalnızca header'ınızı istiyorsanız
   `headerSeparator`'ı kaldırın.
 
-### Eklenenler {#added-1}
+### Eklenenler {#added-2}
 
 - `List`'te 1.x'in yanında FlashList 2.x desteği.
 - `List`'teki `skeletonCount`, `isLoading` iken kaç skeleton satırı render edileceğini
@@ -113,13 +235,13 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
   kullanır; 2.x öğeleri kendisi ölçer ve onu yok sayar.
 
-### Dokümantasyon {#documentation-2}
+### Dokümantasyon {#documentation-3}
 
 - List sayfası `estimatedItemSize`'ı artık zorunlu olarak göstermiyor ve `itemsToShow`'u
   skeleton sayısı olarak değil, belirlediği liste yüksekliği olarak anlatıyor. Yükleme
@@ -140,7 +262,7 @@ bug'lar ve birkaç sessiz hata. Her fix bir regression test ile gelir ve test se
 artık crash'leri gizleyen `React.useContext` mock'unu yapmıyor. Bazı fix'ler bir
 uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release'tir.
 
-### Breaking change'ler {#breaking-changes-3}
+### Breaking change'ler {#breaking-changes-4}
 
 - **Bildirimler artık uygulamayı bloklamıyor.** Bir toast görünürken uygulamadaki her
   touch yok sayılıyordu. Uygulama artık default olarak etkileşimli kalıyor. Eski
@@ -182,7 +304,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   o component başka bir nedenle yeniden render edilene kadar eski dilde kalır. Runtime
   dil değişikliğini takip etmesi gereken component'ler `useTranslator` kullanmalı.
 
-### Eklenenler {#added-2}
+### Eklenenler {#added-3}
 
 - **`Footer` paket root'undan export ediliyor.** Bir ekranın alt aksiyonları için, bir
   `Content` render eden container'dır; bu yüzden her `Content` prop'unu alır.
@@ -190,7 +312,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -230,7 +352,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
 - Kütüphanenin `Array` ve `String` helper'ları artık enumerable değil; böylece
   array'leriniz ve string'leriniz üzerindeki `for...in` onları listelemeyi bırakır.
 
-### Dokümantasyon {#documentation-3}
+### Dokümantasyon {#documentation-4}
 
 - Notification sayfası var olmayan `Notification.error` ve `Notification.custom`'ı
   belgeliyordu; artık gerçek method'ları listeliyor. Pakette gelen Notification
@@ -255,7 +377,7 @@ saydığı iki prop ve iddia ettiği boyutta olmayan bir boyut token'ı. Her iki
 da sessizdi: kod type-check'ten geçiyor, render ediliyor ve hiçbir uyarı
 vermiyordu, ama yanlış style üretiyordu.
 
-### Breaking change'ler {#breaking-changes-4}
+### Breaking change'ler {#breaking-changes-5}
 
 **`size="full"` artık sabit bir genişlik değil, container'ına göre belirleniyor.**
 
@@ -316,7 +438,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-4}
+### Düzeltmeler {#fixed-5}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))
@@ -351,7 +473,7 @@ değişmeden `56` olarak kalıyor.
   ([#9](https://github.com/Tans-uk/rott-ui/issues/9))
   Yukarıdaki breaking change notuna bakın.
 
-### Dokümantasyon {#documentation-4}
+### Dokümantasyon {#documentation-5}
 
 - Button sayfası border prop'larını, eksiksiz boyut tablosunu ve hangi
   genişliklerin sabit, hangilerinin parent'a göreli olduğunu belgeliyor.
