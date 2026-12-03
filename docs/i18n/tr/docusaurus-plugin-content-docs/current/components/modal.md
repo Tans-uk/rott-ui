@@ -98,6 +98,7 @@ Modal.showModal({
 | `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal kare köşelidir: radius her yerde `0`'dır. Diğer sheet'lerde radius artık content container'da görünür; daha önce köşeleri kare olan header'sız sheet'ler de buna dahildir. |
 | `showHandle` | `boolean` | `slideToClose` | Handle'ı gösterir; `slideToClose`'dan bağımsızdır. |
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
+| `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet hareketi: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `fullScreen` iken yok sayılır. Verildiğinde `animationType` yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'white'` | Arka plan |
 
 ## Sheet radius'u ve handle {#sheet-radius-and-handle}
@@ -151,6 +152,30 @@ export const config = defineRottConfig({
   },
 });
 ```
+
+## Sheet animasyonu {#sheet-animation}
+
+Varsayılan olarak sheet, React Native `Modal`'ının native `animationType`'ını (`'fade'`) kullanır: scrim ve kart birlikte fade olur, kart açılırken kaymaz. Platform tarzı sheet hareketi için `sheetAnimation: 'slide-fade'` verin: kart alt kenardan yukarı kayarken scrim (karartılmış arka plan) 250 ms boyunca fade ile belirir, kapanırken tersi olur.
+
+```tsx
+Modal.showModal({
+  id: 'filters',
+  height: 50,
+  sheetAnimation: 'slide-fade',
+  slideToClose: true,
+  children: <FiltersContent />,
+});
+```
+
+- **Her kapanış animasyonludur.** Dışarı dokunma, Android back, kapatma ikonu, `slideToClose` drag'i ve `Modal.hideModal(id)` çıkış animasyonunu oynatır. `sheetAnimation` yokken `Modal.hideModal(id)` modal'ı eskisi gibi hemen kaldırır.
+- **Modal, stack'ten çıkıştan sonra ayrılır.** Kapanırken `Modal.hasModalById(id)` zaten `false`'tur ve o modal için `Modal.hideModal(id)` bir şey yapmaz; ama `modals` onu yaklaşık 250 ms daha listeler. `id` verilmeden çağrılan `Modal.hideModal()` kapanmakta olan modal'ı atlar ve bir sonrakini kapatır. Buton dışında bir yolla kapanan `AlertDialog`, Promise'ini çıkış bittikten sonra resolve eder.
+- **`onClose`, kapanış başladığında çalışır**, kayma bittikten sonra değil. Bu; dışarı dokunma, Android back ve kapatma ikonu için geçerlidir.
+- **`slideToClose` scrim'i drag ile birlikte fade eder.** Kart aşağı çekildikçe scrim açılır; sheet'i kapatan bir bırakma için ayrıca çıkış animasyonu gerekmez.
+- **Kapanırken yeniden göstermek** (aynı `id`) kapanan sheet'in yerini alır ve çıkışın kaldığı yerden geri animasyonla girer; giriş sıfırdan başlamaz.
+- **`Modal.hideAllModal` hemen çalışır**: modal'ları çıkış animasyonu olmadan kaldırır.
+- **Reduce motion:** cihaz reduce motion kullanıyorsa kart kaymaz. Kart ve scrim yalnızca fade olur.
+- **`animationType` yok sayılır:** `sheetAnimation` verildiğinde native `Modal` animasyonsuz açılır ve yukarıdaki hareket onun yerini alır.
+- **`fullScreen` için yok sayılır**: tam ekran modal seçenek yokmuş gibi davranır.
 
 ## Örnekler {#examples}
 

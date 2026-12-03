@@ -226,6 +226,31 @@ const ok = await AlertDialog.show({
 
 The drag handle and the swipe-down gesture appear only when `dismissible` is `true`. Without it the sheet closes through its buttons only.
 
+### Sheet animation {#sheet-animation}
+
+By default the sheet card slides up but the scrim (the dimmed backdrop) is at full strength from the first frame, and on close everything disappears at once. Set `sheetAnimation: 'slide-fade'` for platform-style motion: the card slides up while the scrim fades in, over 250 ms, and the reverse on close.
+
+```tsx
+const ok = await AlertDialog.show({
+  title: 'Share report',
+  text: 'Send the report to your team?',
+  presentation: 'sheet',
+  sheetAnimation: 'slide-fade',
+  dismissible: true,
+  buttons: {
+    cancelButton: { text: 'COMMON.CANCEL' },
+    confirmButton: { text: 'COMMON.CONTINUE', variant: 'primary', closeOnPress: true },
+  },
+});
+```
+
+- **Every close animates.** Buttons, `closeOnPress`, `autoClose`, an outside tap, Android back, `AlertDialog.hide(id)` and `Modal.hideModal(id)` all play the exit.
+- **When the Promise resolves.** A button press resolves at the press, as without the option; the sheet then animates out. Every other close (`AlertDialog.hide`, `autoClose`, backdrop tap, back, swipe, escape) resolves the closed value once the exit has finished and the dialog has left the modal stack, about 250 ms after the close started. While it is closing, `Modal.hasModalById(id)` is already `false`, but `modals` still lists it.
+- **Swipe-to-close differs from a `Modal` with `slideToClose`.** A `dismissible` sheet swiped down slides the card out first, then the scrim fades over 250 ms. In a `Modal` with `slideToClose` the scrim fades with the drag.
+- **Reduce motion:** the card does not slide; card and scrim only fade.
+- **Ignored for `presentation: 'dialog'`.** A centred dialog keeps its current behaviour.
+- **Changing it on a replacement:** calling `show()` with an open dialog's `id` and a different `sheetAnimation` hides and re-adds the dialog, like a change of `dismissible`.
+
 ## Limitations {#limitations}
 
 - Dialogs opened at the same time stack on top of each other; there is no queue.
@@ -246,6 +271,7 @@ The drag handle and the swipe-down gesture appear only when `dismissible` is `tr
 | `dismissible` | `boolean` | Outside tap and Android back close the dialog (default `false`) |
 | `buttonLayout` | `'horizontal' \| 'vertical'` | Object-form button layout (default `'horizontal'`) |
 | `presentation` | `'dialog' \| 'sheet'` | Centered card or bottom sheet (default `'dialog'`) |
+| `sheetAnimation` | `'slide-fade'` | Only with `presentation: 'sheet'`: the card slides up while the scrim fades in, and the reverse on close. Ignored for `'dialog'`. See [Sheet animation](#sheet-animation) |
 | `content` | `ReactNode` | Custom content between the text and the buttons |
 | `autoClose` | `number` | Closes the dialog after this many milliseconds |
 
