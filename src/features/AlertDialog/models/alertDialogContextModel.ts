@@ -16,7 +16,10 @@ export interface AlertDialogContextModel {
   ): Promise<number | undefined>
   show(
     alertDialogToRender: AlertDialogModel & {
-      buttons?: {cancelButton?: AlertDialogButtonProps; confirmButton?: AlertDialogButtonProps}
+      buttons?: {
+        cancelButton?: AlertDialogButtonProps
+        confirmButton?: AlertDialogButtonProps
+      } | null
     }
   ): Promise<boolean>
   show(alertDialogToRender: AlertDialogModel): Promise<AlertDialogResult>

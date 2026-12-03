@@ -29,6 +29,9 @@ export interface AlertDialogProps extends Omit<
         cancelButton?: AlertDialogButtonProps
         confirmButton?: AlertDialogButtonProps
       }
+    | null
+  translate?: boolean
+  onDismiss?: () => void
   showActivityIndicator?: boolean
   dismissible?: boolean
   buttonLayout?: 'horizontal' | 'vertical'
