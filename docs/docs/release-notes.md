@@ -22,15 +22,15 @@ them.
 - **`Input type="otp"` now opens the keyboard on a tap anywhere on its cells, including between
   them.** When a parent shrink-wraps the input (for example `alignItemsCenter`) and no `cellWidth`
   is set, the row and the hidden field collapsed to a narrow strip while the cells drew at their
-  full width, so on iOS only taps in the middle of the row reached the field. The row now keeps a
-  minimum width of all cells plus their gaps (`length × 44 + gaps`), so the field covers every
-  cell. Check: in a shrink-wrapping parent the input now reports its real width to layout, so
+  full width, so on iOS and Android only taps in the middle of the row reached the field. The row
+  now keeps a minimum width of all cells plus their gaps (`length × 44 + gaps`), so the field covers
+  every cell. Check: in a shrink-wrapping parent the input now reports its real width to layout, so
   anything placed beside it moves to make room; full-width layouts and `cellWidth` are unchanged.
 
 ### Needs a device check
 
-- In a centred parent, the first tap on each cell and between cells opens the keyboard on iOS and
-  Android.
+- Checked on the iOS simulator and the Android emulator in Debug builds; a Release build on real
+  devices is still to check.
 
 ## 0.16.0
 
