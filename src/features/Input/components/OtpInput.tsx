@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState, type FC} from 'react'
 
-import {AccessibilityInfo, StyleSheet, Text, TextInput, View} from 'react-native'
+import {AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, View} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
@@ -322,7 +322,14 @@ export const OtpInput: FC<OtpInputProps> = ({
   }
 
   return (
-    <View>
+    // iOS does not make the hidden field first responder for taps across the whole row, so a
+    // tap anywhere focuses it explicitly. Taps landing on the field itself still go to it,
+    // which keeps the long-press menu and code autofill working.
+    <Pressable
+      accessible={false}
+      onPress={() => {
+        if (isEditable) inputRef.current?.focus()
+      }}>
       <View
         testID='otp-input-row-test-id'
         importantForAccessibility='no-hide-descendants'
@@ -367,6 +374,6 @@ export const OtpInput: FC<OtpInputProps> = ({
         selectionColor='transparent'
         style={styles.field}
       />
-    </View>
+    </Pressable>
   )
 }

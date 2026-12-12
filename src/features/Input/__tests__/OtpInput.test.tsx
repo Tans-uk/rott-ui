@@ -336,6 +336,37 @@ describe('OtpInput', () => {
     })
   })
 
+  describe('tapping the row', () => {
+    // RN's jest setup already mocks TextInput.prototype.focus, so spyOn returns that shared mock
+    // and its calls leak across tests unless cleared.
+    const spyOnFocus = () => jest.spyOn(TextInput.prototype, 'focus').mockClear()
+    const pressRoot = (screen: any) => fireEvent.press(screen.getByTestId(ROW, HIDDEN).parent)
+
+    it('focuses the hidden field on a tap anywhere on the row', async () => {
+      const screen = await render(<OtpInput name='otp' />)
+      const focusSpy = spyOnFocus()
+      pressRoot(screen)
+
+      expect(focusSpy).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not focus the field when disabled', async () => {
+      const screen = await render(<OtpInput name='otp' disabled />)
+      const focusSpy = spyOnFocus()
+      pressRoot(screen)
+
+      expect(focusSpy).not.toHaveBeenCalled()
+    })
+
+    it('does not focus the field when editable is false', async () => {
+      const screen = await render(<OtpInput name='otp' editable={false} />)
+      const focusSpy = spyOnFocus()
+      pressRoot(screen)
+
+      expect(focusSpy).not.toHaveBeenCalled()
+    })
+  })
+
   it('keeps the caret at the end after typing and on focus', async () => {
     const screen = await render(<OtpInput name='otp' />)
     const field = screen.getByTestId(FIELD)
