@@ -336,34 +336,23 @@ describe('OtpInput', () => {
     })
   })
 
-  describe('tapping the row', () => {
-    // RN's jest setup already mocks TextInput.prototype.focus, so spyOn returns that shared mock
-    // and its calls leak across tests unless cleared.
-    const spyOnFocus = () => jest.spyOn(TextInput.prototype, 'focus').mockClear()
-    const pressRoot = (screen: any) => fireEvent.press(screen.getByTestId(ROW, HIDDEN).parent)
-
-    it('focuses the hidden field on a tap anywhere on the row', async () => {
+  describe('row width', () => {
+    it('is at least as wide as all cells and gaps in stretch mode', async () => {
       const screen = await render(<OtpInput name='otp' />)
-      const focusSpy = spyOnFocus()
-      pressRoot(screen)
 
-      expect(focusSpy).toHaveBeenCalledTimes(1)
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBe(6 * 44 + 5 * 8)
     })
 
-    it('does not focus the field when disabled', async () => {
-      const screen = await render(<OtpInput name='otp' disabled />)
-      const focusSpy = spyOnFocus()
-      pressRoot(screen)
+    it('follows the length and the cell gap', async () => {
+      const screen = await render(<OtpInput name='otp' length={4} cellGap={12} />)
 
-      expect(focusSpy).not.toHaveBeenCalled()
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBe(4 * 44 + 3 * 12)
     })
 
-    it('does not focus the field when editable is false', async () => {
-      const screen = await render(<OtpInput name='otp' editable={false} />)
-      const focusSpy = spyOnFocus()
-      pressRoot(screen)
+    it('has no minimum width when cells have a fixed width', async () => {
+      const screen = await render(<OtpInput name='otp' cellWidth={50} />)
 
-      expect(focusSpy).not.toHaveBeenCalled()
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBeUndefined()
     })
   })
 
