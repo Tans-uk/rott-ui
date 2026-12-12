@@ -13,6 +13,22 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.16.1 {#0161}
+
+**OTP input her dokunuşta focus alıyor.** Bir düzeltme release'i; API değişikliği yok.
+
+### Düzeltmeler {#fixed}
+
+- **`Input type="otp"` artık hücre satırının herhangi bir yerine dokunulduğunda field'ına focus
+  verir.** iOS'ta yalnız satırın ortasındaki dar bir şeride yapılan dokunuşlar gizli field'a focus
+  veriyordu; bu yüzden ilk ya da son hücreye dokunmak klavyeyi açmıyordu. Input `disabled` ya da
+  `editable={false}` iken yine focus almaz. Doğrudan field'a denk gelen dokunuşlar eskisi gibi
+  davranır; uzun basma menüsü ve SMS kod autofill'i değişmedi.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+
+- iOS'ta her hücreye ilk dokunuş klavyeyi açar; Android eskisi gibi davranır.
+
 ## 0.16.0 {#0160}
 
 **Açık modal ve dialog'lar üzerinde daha fazla kontrol.** `Modal` açıkken kapanış ayarlarını
@@ -21,7 +37,7 @@ değiştirebiliyor, stack'ten çıktığını bildirebiliyor ve içeriğine gör
 `DateInput` bir picker `modalId`'si alıyor. İki varsayılan davranış da düzeltildi; bunlar en
 başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - **`slideToClose` swipe'ı artık `onClose`'u çağırıp ardından modal'ı gizler**, dışarı dokunma
   gibi. Önceden `onClose` varken swipe yalnız `onClose`'u çağırıyordu; gizlemeyen bir `onClose`
@@ -57,7 +73,7 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 - Stack bir `slide-fade` root sheet'ten sonra boşaldığında native modal kendi fade'i olmadan
   kapanır.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
 
 - Stack boşalırken native fade olmadan kapanış (iOS ve Android).
 - `height: 'auto'` yerleşimi ve `sticksToKeyboard` ile keyboard sınırı (Android'de sheet keyboard
@@ -192,7 +208,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
 - **Örnek uygulama:** bir senaryo menüsüyle açılır; `yarn typecheck:examples` ve bir CI adımı
   onu type check eder.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - `Modal`: aynı anda yapılan `hideModal` / `showModal` çağrıları artık birbirinin üzerine
   yazmıyor. Başka bir dialog'un butonundan açılan dialog artık görünüyor, ve bir dialog ile
@@ -241,7 +257,7 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
     style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
     üzerinden verilen bir layout anahtarı yine dış view'da kalır.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
@@ -279,7 +295,7 @@ ayarlayabiliyor.
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -317,7 +333,7 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-4}
+### Düzeltmeler {#fixed-5}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
@@ -394,7 +410,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-5}
+### Düzeltmeler {#fixed-6}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -520,7 +536,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-6}
+### Düzeltmeler {#fixed-7}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))

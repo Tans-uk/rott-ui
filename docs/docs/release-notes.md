@@ -13,6 +13,22 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.16.1
+
+**OTP input focuses on any tap.** A fix release; no API changes.
+
+### Fixed
+
+- **`Input type="otp"` now focuses its field on a tap anywhere on the cell row.** On iOS, only taps
+  in a narrow strip in the middle of the row focused the hidden field, so tapping the first or last
+  cell did not open the keyboard. The input is still not focused while `disabled` or
+  `editable={false}`. Taps that land on the field itself behave as before, so the long-press menu
+  and SMS code autofill are unchanged.
+
+### Needs a device check
+
+- A first tap on each cell opens the keyboard on iOS; Android behaves as before.
+
 ## 0.16.0
 
 **More control over open modals and dialogs.** `Modal` can change its close settings while it is
