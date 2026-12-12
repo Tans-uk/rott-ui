@@ -29,8 +29,8 @@ them.
 
 ### Needs a device check
 
-- Checked on the iOS simulator and the Android emulator in Debug builds; a Release build on real
-  devices is still to check.
+- Checked on the iOS simulator (Debug and Release) and the Android emulator (Debug). An Android
+  Release build and real devices are still to check.
 
 ## 0.16.0
 

@@ -30,8 +30,8 @@ migration adımıyla birlikte listelenir.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
-- iOS simulator'da ve Android emulator'da Debug build ile kontrol edildi; gerçek cihazda Release
-  build kontrolü henüz yapılmadı.
+- iOS simulator'da (Debug ve Release) ve Android emulator'da (Debug) kontrol edildi. Android
+  Release build ve gerçek cihaz kontrolü henüz yapılmadı.
 
 ## 0.16.0 {#0160}
 
