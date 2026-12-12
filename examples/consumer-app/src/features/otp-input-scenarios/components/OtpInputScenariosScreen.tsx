@@ -24,6 +24,7 @@ export default function OtpInputScenariosScreen() {
   const [value3, setValue3] = useState('');
   const [error, setError] = useState<string | undefined>();
   const [value4, setValue4] = useState('');
+  const [value8, setValue8] = useState('');
 
   const onComplete = (value: string) => {
     const line = `complete: ${value}`;
@@ -146,6 +147,20 @@ export default function OtpInputScenariosScreen() {
           expected="keyboard closes on the 6th digit."
         />
         <Input testID="otp-case-7" name="otp7" type="otp" blurOnComplete />
+
+        <Case
+          title="8. Centred parent (cells at minimum width)"
+          expected="the first tap on any box, or between boxes, opens the keyboard."
+        />
+        <Content noPadding scrollEnabled={false} alignItemsCenter gap={20}>
+          <Input
+            testID="otp-case-8"
+            name="otp8"
+            type="otp"
+            value={value8}
+            onChangeText={setValue8}
+          />
+        </Content>
 
         <Item marginBottom={96} />
       </Content>
