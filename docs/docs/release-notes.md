@@ -19,15 +19,18 @@ them.
 
 ### Fixed
 
-- **`Input type="otp"` now focuses its field on a tap anywhere on the cell row.** On iOS, only taps
-  in a narrow strip in the middle of the row focused the hidden field, so tapping the first or last
-  cell did not open the keyboard. The input is still not focused while `disabled` or
-  `editable={false}`. Taps that land on the field itself behave as before, so the long-press menu
-  and SMS code autofill are unchanged.
+- **`Input type="otp"` now opens the keyboard on a tap anywhere on its cells, including between
+  them.** When a parent shrink-wraps the input (for example `alignItemsCenter`) and no `cellWidth`
+  is set, the row and the hidden field collapsed to a narrow strip while the cells drew at their
+  full width, so on iOS only taps in the middle of the row reached the field. The row now keeps a
+  minimum width of all cells plus their gaps (`length × 44 + gaps`), so the field covers every
+  cell. Check: in a shrink-wrapping parent the input now reports its real width to layout, so
+  anything placed beside it moves to make room; full-width layouts and `cellWidth` are unchanged.
 
 ### Needs a device check
 
-- A first tap on each cell opens the keyboard on iOS; Android behaves as before.
+- In a centred parent, the first tap on each cell and between cells opens the keyboard on iOS and
+  Android.
 
 ## 0.16.0
 

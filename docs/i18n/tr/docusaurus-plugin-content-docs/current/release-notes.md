@@ -19,15 +19,19 @@ migration adımıyla birlikte listelenir.
 
 ### Düzeltmeler {#fixed}
 
-- **`Input type="otp"` artık hücre satırının herhangi bir yerine dokunulduğunda field'ına focus
-  verir.** iOS'ta yalnız satırın ortasındaki dar bir şeride yapılan dokunuşlar gizli field'a focus
-  veriyordu; bu yüzden ilk ya da son hücreye dokunmak klavyeyi açmıyordu. Input `disabled` ya da
-  `editable={false}` iken yine focus almaz. Doğrudan field'a denk gelen dokunuşlar eskisi gibi
-  davranır; uzun basma menüsü ve SMS kod autofill'i değişmedi.
+- **`Input type="otp"` artık hücrelerinin herhangi bir yerine, aralarına da dokunulduğunda klavyeyi
+  açar.** Bir parent input'u içeriğine göre daralttığında (örneğin `alignItemsCenter`) ve
+  `cellWidth` verilmediğinde satır ve gizli field dar bir şeride iniyor, hücreler ise tam
+  genişlikte çiziliyordu; bu yüzden iOS'ta yalnız satırın ortasına yapılan dokunuşlar field'a
+  ulaşıyordu. Satır artık tüm hücrelerin ve aralıklarının toplamı kadar minimum genişlik tutar
+  (`length × 44 + aralıklar`), böylece field her hücreyi kaplar. Kontrol: daraltan bir parent'ta
+  input artık gerçek genişliğini layout'a bildirir, yanına konan öğeler yer açmak için kayar;
+  tam genişlikteki layout'lar ve `cellWidth` değişmedi.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
-- iOS'ta her hücreye ilk dokunuş klavyeyi açar; Android eskisi gibi davranır.
+- Ortalanmış bir parent'ta her hücreye ve hücre aralarına ilk dokunuş iOS'ta ve Android'de
+  klavyeyi açar.
 
 ## 0.16.0 {#0160}
 
