@@ -7,6 +7,8 @@ description: One-time code input with one cell per character
 
 A verification code input that shows one cell per character. A single hidden text field sits under
 the cells, so SMS autofill, paste and the system keyboard work the way they do for any other input.
+A tap anywhere on the row focuses the field and opens the keyboard, unless the input is `disabled` or
+`editable={false}`.
 
 ## Features
 

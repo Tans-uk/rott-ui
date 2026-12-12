@@ -336,6 +336,26 @@ describe('OtpInput', () => {
     })
   })
 
+  describe('row width', () => {
+    it('is at least as wide as all cells and gaps in stretch mode', async () => {
+      const screen = await render(<OtpInput name='otp' />)
+
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBe(6 * 44 + 5 * 8)
+    })
+
+    it('follows the length and the cell gap', async () => {
+      const screen = await render(<OtpInput name='otp' length={4} cellGap={12} />)
+
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBe(4 * 44 + 3 * 12)
+    })
+
+    it('has no minimum width when cells have a fixed width', async () => {
+      const screen = await render(<OtpInput name='otp' cellWidth={50} />)
+
+      expect(flatten(screen.getByTestId(ROW, HIDDEN)).minWidth).toBeUndefined()
+    })
+  })
+
   it('keeps the caret at the end after typing and on focus', async () => {
     const screen = await render(<OtpInput name='otp' />)
     const field = screen.getByTestId(FIELD)

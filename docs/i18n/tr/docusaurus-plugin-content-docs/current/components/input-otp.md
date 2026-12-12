@@ -7,6 +7,8 @@ description: Her karakter için ayrı bir hücre gösteren tek kullanımlık kod
 
 Her karakter için bir hücre gösteren doğrulama kodu input'u. Hücrelerin altında tek bir gizli text field
 bulunur; bu yüzden SMS autofill, paste ve sistem klavyesi diğer input'lardaki gibi çalışır.
+Satırın herhangi bir yerine dokunmak field'a focus verir ve klavyeyi açar; input `disabled` ya da
+`editable={false}` ise açmaz.
 
 ## Özellikler {#features}
 

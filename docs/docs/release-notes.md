@@ -13,6 +13,25 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.16.1
+
+**OTP input focuses on any tap.** A fix release; no API changes.
+
+### Fixed
+
+- **`Input type="otp"` now opens the keyboard on a tap anywhere on its cells, including between
+  them.** When a parent shrink-wraps the input (for example `alignItemsCenter`) and no `cellWidth`
+  is set, the row and the hidden field collapsed to a narrow strip while the cells drew at their
+  full width, so on iOS and Android only taps in the middle of the row reached the field. The row
+  now keeps a minimum width of all cells plus their gaps (`length × 44 + gaps`), so the field covers
+  every cell. Check: in a shrink-wrapping parent the input now reports its real width to layout, so
+  anything placed beside it moves to make room; full-width layouts and `cellWidth` are unchanged.
+
+### Needs a device check
+
+- Checked on the iOS simulator (Debug and Release) and the Android emulator (Debug). An Android
+  Release build and real devices are still to check.
+
 ## 0.16.0
 
 **More control over open modals and dialogs.** `Modal` can change its close settings while it is

@@ -283,6 +283,7 @@ export const OtpInput: FC<OtpInputProps> = ({
     theme === 'light' ? themeConfig.colors.white : themeConfig.colors['grey-800']
   const placeholderColor = placeholderTextColor ?? themeConfig.colors['grey-500']
   const stretch = cellWidth === undefined
+  const gap = cellGap ?? DEFAULT_CELL_GAP
 
   const cellStyle = {
     height: cellHeight ?? DEFAULT_CELL_HEIGHT,
@@ -329,7 +330,12 @@ export const OtpInput: FC<OtpInputProps> = ({
         accessibilityElementsHidden
         style={[
           styles.row,
-          {gap: cellGap ?? DEFAULT_CELL_GAP, justifyContent: ALIGNMENT[cellAlign]},
+          {gap, justifyContent: ALIGNMENT[cellAlign]},
+          // In a parent that shrink-wraps (e.g. alignItems center) the flex cells overflow a
+          // collapsed row. The minimum width keeps the row, and the hidden field laid over it,
+          // as wide as the cells so every tap lands on the field (iOS ignores touches outside a
+          // view's bounds).
+          stretch && {minWidth: length * MIN_CELL_WIDTH + (length - 1) * gap},
         ]}>
         {cells}
       </View>

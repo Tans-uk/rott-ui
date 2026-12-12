@@ -27,6 +27,9 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
               "gap": 8,
               "justifyContent": "center",
             },
+            {
+              "minWidth": 304,
+            },
           ]
         }
         testID="otp-input-row-test-id"
