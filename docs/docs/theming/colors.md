@@ -166,7 +166,7 @@ Ensure sufficient color contrast for accessibility:
 - **Large text**: 3:1 contrast ratio
 - **Interactive elements**: 3:1 contrast ratio
 
-Rott UI's default colors are designed to meet WCAG AA standards.
+Not every default color meets these on white. See [Color Contrast](/docs/guides/accessibility#color-contrast) for the ratios.
 
 ## Best Practices
 

@@ -16,7 +16,6 @@ Tüm Rott UI component'lerinde şunlar bulunur:
 - ✅ Erişilebilirlik etiketleri ve ipuçları
 - ✅ Klavye navigation desteği
 - ✅ Ekran okuyucu uyumluluğu
-- ✅ Yeterli renk kontrastı
 - ✅ Minimum dokunma alanları (44x44)
 
 ## Button Erişilebilirliği {#button-accessibility}
@@ -100,12 +99,19 @@ Yalnızca ikon içeren butonlara her zaman etiket ekleyin:
 
 ## Renk Kontrastı {#color-contrast}
 
-Rott UI'ın default renkleri WCAG AA standartlarını karşılar:
+WCAG AA, normal metin için 4.5:1, büyük metin için 3:1 ister. Her default renk beyaz üzerinde bunu karşılamaz:
 
-- Beyaz üzerinde Primary: 4.5:1 ✅
-- Beyaz üzerinde Danger: 4.5:1 ✅
-- Beyaz üzerinde Success: 4.5:1 ✅
-- Beyaz üzerinde Grey-900: 7:1 ✅
+| Beyaz üzerinde renk | Kontrast | Metin için |
+|------|------|------|
+| `grey-900` | 11.25:1 | Her boyut |
+| `danger-700` | 6.47:1 | Her boyut |
+| `success-700` | 5.48:1 | Her boyut |
+| `primary-700` | 5.41:1 | Her boyut |
+| `danger` | 3.34:1 | Yalnızca büyük metin |
+| `primary` | 2.78:1 | Hayır |
+| `success` | 2.65:1 | Hayır |
+
+Açık arka plan üzerindeki renkli metin için `-700` ya da `-800` renklerini kullanın.
 
 ### Kontrastı Test Etme {#testing-contrast}
 
@@ -213,7 +219,7 @@ Ayarlar → Erişilebilirlik → TalkBack
 
 Rott UI, WCAG 2.1 AA seviyesini karşılamanıza yardımcı olur:
 
-- ✅ Algılanabilir: Yeterli kontrast, metin alternatifleri
+- ✅ Algılanabilir: Metin alternatifleri; [renk kontrastını](#color-contrast) kendiniz kontrol edin
 - ✅ Kullanılabilir: Klavyeyle erişilebilir, yeterli süre
 - ✅ Anlaşılabilir: Okunabilir, öngörülebilir
 - ✅ Sağlam: Yardımcı teknolojilerle uyumlu

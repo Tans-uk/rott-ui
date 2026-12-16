@@ -58,7 +58,7 @@ import { Container } from '@tansuk/rott-ui';
 | `noPadding` | `boolean` | `false` | Remove padding |
 | `center` | `boolean` | `false` | Center content |
 | `isModalScreen` | `boolean` | `false` | Modal configuration |
-| `fullScreen` | `boolean` | `false` | Disable safe areas |
+| `disableSafeAreaView` | `boolean` | `false` | Remove the space for the top safe area |
 | `closeOnClick` | `boolean` | `false` | Backdrop press enabled |
 | `showStatusBar` | `boolean` | `false` | Show the status bar; it is hidden unless set |
 

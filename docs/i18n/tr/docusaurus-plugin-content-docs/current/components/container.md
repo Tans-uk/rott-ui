@@ -58,7 +58,7 @@ import { Container } from '@tansuk/rott-ui';
 | `noPadding` | `boolean` | `false` | Padding'i kaldırır |
 | `center` | `boolean` | `false` | İçeriği ortalar |
 | `isModalScreen` | `boolean` | `false` | Modal config'i |
-| `fullScreen` | `boolean` | `false` | Safe area'ları devre dışı bırakır |
+| `disableSafeAreaView` | `boolean` | `false` | Üst safe area boşluğunu kaldırır |
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |
 | `showStatusBar` | `boolean` | `false` | Status bar'ı gösterir; set edilmediği sürece gizlidir |
 
