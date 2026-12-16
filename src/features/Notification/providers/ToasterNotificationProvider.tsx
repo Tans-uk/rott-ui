@@ -80,7 +80,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor='rgba(209, 94, 83, 1)'
+              variantColor={themeConfig.colors['danger-notification'] as string}
               iconElement={notificationIcon('information-circle', 'danger-notification')}
               onPress={onPress}
               onClose={onHide}
@@ -90,7 +90,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor='rgba(255, 173, 50, 1)'
+              variantColor={themeConfig.colors['warning-notification'] as string}
               iconElement={notificationIcon('information-circle', 'warning-notification')}
               onPress={onPress}
               onClose={onHide}
@@ -100,7 +100,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor='rgba(77, 175, 234, 1)'
+              variantColor={themeConfig.colors['info-notification'] as string}
               iconElement={notificationIcon('information-circle', 'info-notification')}
               onPress={onPress}
               onClose={onHide}
