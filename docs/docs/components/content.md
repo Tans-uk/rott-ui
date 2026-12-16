@@ -96,25 +96,40 @@ Content's defaults (indicators, `bounces`, `overScrollMode`, `contentInsetAdjust
 Infinite scroll, loading more items near the bottom:
 
 ```tsx
+const loading = useRef(false)
+
+const loadNextPage = async () => {
+  // onScroll keeps firing near the end, so load one page at a time
+  if (loading.current) return
+  loading.current = true
+  try {
+    await loadMore()
+  } finally {
+    loading.current = false
+  }
+}
+
 <Content
   scrollEnabled
   scrollViewProps={{
-    scrollEventThrottle: 16,
     onScroll: ({nativeEvent: {contentOffset, contentSize, layoutMeasurement}}) => {
       const distanceToEnd = contentSize.height - layoutMeasurement.height - contentOffset.y
-      if (distanceToEnd < 200) loadMore()
+      if (distanceToEnd < 200) loadNextPage()
     },
   }}>
   {items}
 </Content>
 ```
 
+Scroll events arrive about every 16 ms; the inner scroll view sets that rate itself, so `scrollEventThrottle` has no effect.
+
 Scrolling from code with a ref:
 
 ```tsx
-import type {KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller'
+import {useRef, type ComponentRef} from 'react'
+import type {KeyboardAwareScrollView} from 'react-native-keyboard-controller'
 
-const scrollRef = useRef<KeyboardAwareScrollViewRef>(null)
+const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
 
 <Content scrollEnabled scrollViewProps={{ref: scrollRef}}>
   {items}

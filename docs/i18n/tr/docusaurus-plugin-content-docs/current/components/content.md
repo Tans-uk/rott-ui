@@ -96,25 +96,40 @@ Content'in varsayılanları (indicator'lar, `bounces`, `overScrollMode`, `conten
 Infinite scroll, listenin sonuna yaklaşınca daha fazla item yükleme:
 
 ```tsx
+const loading = useRef(false)
+
+const loadNextPage = async () => {
+  // onScroll sona yakınken sürekli tetiklenir; aynı anda tek sayfa yükleyin
+  if (loading.current) return
+  loading.current = true
+  try {
+    await loadMore()
+  } finally {
+    loading.current = false
+  }
+}
+
 <Content
   scrollEnabled
   scrollViewProps={{
-    scrollEventThrottle: 16,
     onScroll: ({nativeEvent: {contentOffset, contentSize, layoutMeasurement}}) => {
       const distanceToEnd = contentSize.height - layoutMeasurement.height - contentOffset.y
-      if (distanceToEnd < 200) loadMore()
+      if (distanceToEnd < 200) loadNextPage()
     },
   }}>
   {items}
 </Content>
 ```
 
+Scroll event'leri yaklaşık 16 ms'de bir gelir; bu hızı içteki scroll view kendisi belirler, yani `scrollEventThrottle` etkisizdir.
+
 Kod ile scroll etmek için ref:
 
 ```tsx
-import type {KeyboardAwareScrollViewRef} from 'react-native-keyboard-controller'
+import {useRef, type ComponentRef} from 'react'
+import type {KeyboardAwareScrollView} from 'react-native-keyboard-controller'
 
-const scrollRef = useRef<KeyboardAwareScrollViewRef>(null)
+const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
 
 <Content scrollEnabled scrollViewProps={{ref: scrollRef}}>
   {items}

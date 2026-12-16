@@ -48,7 +48,8 @@ Only for `type="default"` with `multiline`. Single-line output must stay identic
   normalized like everywhere else (through `commonUiStyleProperties`) and not forwarded as a raw prop. It wins
   over `minHeight` when smaller.
 - `textAlignVertical` defaults to `'top'`; a consumer value wins.
-- A consumer `style` still replaces the whole text style, as today.
+- A consumer `style` still replaces the whole text style, as today. The rules above are then off: the
+  props are forwarded and icons stay centred, so existing styled fields do not change.
 - Left/right icons: with a multiline field they sit on the first text line instead of the vertical centre.
   Icon centre = `paddingVertical + lineHeight / 2`.
 - `keyboard="alphanumeric"` strips line breaks today. When multiline, keep `\n`.

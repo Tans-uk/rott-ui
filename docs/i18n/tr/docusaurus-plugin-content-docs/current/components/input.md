@@ -122,7 +122,8 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 - Metin üstten başlar. Değiştirmek için `textAlignVertical` verin.
 - `leftIcon` ve `rightIcon` dikey ortada değil, ilk metin satırında durur.
 - `keyboard="alphanumeric"` ile satır sonları korunur.
-- Verdiğiniz `style`, tek satırlı moddaki gibi tüm text style'ın yerine geçer.
+- Verdiğiniz `style`, tek satırlı moddaki gibi tüm text style'ın yerine geçer. Bu durumda yukarıdaki
+  text area davranışı kapanır: prop'lar native input'a olduğu gibi gider, icon'lar dikey ortada kalır.
 
 ## Validation {#validation}
 

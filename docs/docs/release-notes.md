@@ -30,8 +30,9 @@ fix moves default labels slightly; it is listed first, with what to check.
   the text still starts 4dp to the right of the label there.
 - **`Input type="default" multiline` is no longer stuck at the single-line height.** See "Multiline"
   below. Check: an existing multiline field without a `style` now gets taller and grows as the user
-  types; pass `maxHeight` to limit it. A `style` you pass still replaces the whole text style, so
-  those fields keep their own height.
+  types; pass `maxHeight` to limit it. Multiline fields with their own `style` behave as before.
+- `Input type="default"` keeps its text style when `style` is passed as `undefined`; it used to lose
+  its height, font and colour.
 
 ### Added
 

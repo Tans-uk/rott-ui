@@ -55,7 +55,7 @@ export default function TextAreaScenariosScreen() {
         flex={1}
         scrollEnabled
         paddingHorizontal={16}
-        scrollViewProps={{ onScroll, ref: scrollRef, scrollEventThrottle: 16 }}
+        scrollViewProps={{ onScroll, ref: scrollRef }}
       >
         <Label testID="text-area-scroll-offset" variant="white" fontSize="md">
           {`Scroll offset: ${offset}`}
@@ -64,7 +64,7 @@ export default function TextAreaScenariosScreen() {
         <Case
           id="text-area-case-1"
           title="1. Multiline, numberOfLines 4, border, placeholder, label"
-          expected="starts four lines tall; the label lines up with the placeholder text; the text starts at the top."
+          expected="starts four lines tall; the label lines up with the placeholder text (on Android the text is 4dp further right); the text starts at the top."
         />
         <Input
           testID="text-area-case-1"
@@ -147,7 +147,7 @@ export default function TextAreaScenariosScreen() {
         <Case
           id="text-area-case-5"
           title="5. Label inset: border, border, then the default"
-          expected="the two labels side by side start at the left edge of their borders; the label below lines up with its text."
+          expected="the two labels side by side start at the left edge of their borders; the label below lines up with its text (on Android the text is 4dp further right)."
         />
         <Item row gap={8}>
           <Item flex={1}>

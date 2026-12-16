@@ -30,8 +30,10 @@ düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğ
   kendi 4dp yatay padding'ini ekler; bu yüzden metin orada hâlâ label'ın 4dp sağından başlar.
 - **`Input type="default" multiline` artık tek satır yüksekliğinde takılı kalmıyor.** Aşağıdaki
   "Multiline" maddesine bakın. Kontrol: `style` verilmemiş mevcut bir multiline alan artık daha
-  yüksek ve kullanıcı yazdıkça büyüyor; sınırlamak için `maxHeight` verin. Verdiğiniz `style` yine
-  tüm text style'ın yerine geçer, yani o alanlar kendi yüksekliğini korur.
+  yüksek ve kullanıcı yazdıkça büyüyor; sınırlamak için `maxHeight` verin. Kendi `style`'ı olan
+  multiline alanlar eskisi gibi davranır.
+- `Input type="default"`, `style` `undefined` verildiğinde text style'ını korur; önceden yüksekliğini,
+  fontunu ve rengini kaybediyordu.
 
 ### Eklenenler {#added}
 

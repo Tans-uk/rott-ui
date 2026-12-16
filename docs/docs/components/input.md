@@ -120,7 +120,8 @@ starts at `rows` lines and grows as the user types.
 - Text starts at the top. Pass `textAlignVertical` to change that.
 - `leftIcon` and `rightIcon` sit on the first line of text instead of the vertical centre.
 - With `keyboard="alphanumeric"`, line breaks are kept.
-- A `style` you pass replaces the whole text style, as in single-line mode.
+- A `style` you pass replaces the whole text style, as in single-line mode. The text area handling
+  above is then off: the props go to the native input as they are, and icons stay vertically centred.
 
 ## Validation
 
