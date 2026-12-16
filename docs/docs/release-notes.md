@@ -214,11 +214,13 @@ your code:
 
 ### Needs a device check
 
-- Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes and a
-  modal without `visible`. Android and real devices are still to check.
-- Still to check on iOS and Android, simulator and device: that the linked Public Sans files load
-  (including `ş ğ ı İ`), that an empty `List` shows the sleeping dog, and the readable text colours on
-  `secondary`, `warning` and `info` surfaces.
+- Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
+  modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
+  bundled `rott-*` image renders. Android and real devices are still to check.
+- Still to check on iOS and Android, simulator and device: that an empty `List` shows the sleeping
+  dog and the other default empty states, and the readable text colours on `secondary`, `warning`
+  and `info` surfaces. Public Sans and the bundled images are still to check on Android and real
+  devices.
 
 ## 0.17.0
 
