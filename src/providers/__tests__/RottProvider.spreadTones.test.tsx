@@ -8,15 +8,20 @@ jest.unmock('../../providers')
 jest.unmock('../../theme')
 jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: true})
 
-/** Renders RottProvider in an isolated registry whose rott.config is `rottConfig`. */
+/**
+ * Renders RottProvider in an isolated registry whose rott.config is `rottConfig`, then unmounts it.
+ * The `/pure` entry point does not register auto cleanup hooks, which cannot be registered from
+ * inside a test; the explicit unmount leaves nothing mounted.
+ */
 const renderWithRottConfig = (rottConfig: object, config: object) => {
   let live: typeof import('../RottProvider') | undefined
   jest.isolateModules(() => {
     jest.doMock('rott.config', () => ({config: rottConfig}), {virtual: true})
     live = require('../RottProvider')
-    const {render} = require('@testing-library/react-native')
+    const {render} = require('@testing-library/react-native/pure')
     const Provider = live!.RottProvider
-    render(<Provider config={config} />)
+    const {unmount} = render(<Provider config={config} />)
+    unmount()
   })
 
   return live!

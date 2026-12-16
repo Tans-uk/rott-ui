@@ -258,7 +258,21 @@ jest.mock('react-native-safe-area-context', () => {
   }
 })
 
-jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter')
+// An automock's addListener returns undefined, but the real one returns a subscription and
+// callers (KeyboardAvoidingView, Keyboard) call remove() on it when they unmount. addListener is
+// a plain function, not a jest.fn, so resetAllMocks cannot strip the subscription.
+jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
+  class NativeEventEmitter {
+    addListener(_eventType: string, _listener: unknown, _context?: unknown) {
+      return {remove() {}}
+    }
+    emit = jest.fn()
+    removeAllListeners = jest.fn()
+    listenerCount = jest.fn(() => 0)
+  }
+
+  return {__esModule: true, default: NativeEventEmitter}
+})
 jest.mock('react-native/Libraries/Interaction/InteractionManager', () => {
   return {
     runAfterInteractions: jest.fn(),
