@@ -333,3 +333,80 @@ describe('Input -> type otp', () => {
     expect(queryByText('Wrong pin')).toBeNull()
   })
 })
+
+describe('Input -> label inset', () => {
+  const defaultLabel = 'Test Label'
+  const defaultName = 'input'
+  const rowPadding = (rendered: Awaited<ReturnType<typeof render>>) =>
+    StyleSheet.flatten(rendered.getByTestId('input-label-row-test-id').props.style)
+      ?.paddingHorizontal
+
+  // The field wrapper is the closest ancestor of the text input that carries horizontal padding.
+  const fieldPadding = (rendered: Awaited<ReturnType<typeof render>>) => {
+    let node = rendered.getByTestId('default-input-test-id').parent
+
+    while (node) {
+      const padding = StyleSheet.flatten(node.props?.style)?.paddingHorizontal
+
+      if (padding !== undefined) return padding
+      node = node.parent
+    }
+
+    return undefined
+  }
+
+  it('lines the label up with the field padding by default', async () => {
+    const rendered = await render(
+      <Input type='default' name={defaultName} label={{text: defaultLabel}} />
+    )
+
+    expect(rowPadding(rendered)).toBe(fieldPadding(rendered))
+    expect(rowPadding(rendered)).toBe(display.normalize(16, 'width'))
+  })
+
+  it('treats inset field the same as the default', async () => {
+    const rendered = await render(
+      <Input type='default' name={defaultName} label={{text: defaultLabel, inset: 'field'}} />
+    )
+
+    expect(rowPadding(rendered)).toBe(fieldPadding(rendered))
+  })
+
+  it('puts the label flush with the border for inset border', async () => {
+    const rendered = await render(
+      <Input type='default' name={defaultName} label={{text: defaultLabel, inset: 'border'}} />
+    )
+
+    expect(rowPadding(rendered)).toBe(0)
+  })
+
+  it('normalizes a number inset like other spacing props', async () => {
+    const rendered = await render(
+      <Input type='default' name={defaultName} label={{text: defaultLabel, inset: 24}} />
+    )
+
+    expect(rowPadding(rendered)).toBe(display.normalize(24, 'width'))
+  })
+
+  it('keeps the otp label flush by default', async () => {
+    const rendered = await render(<Input type='otp' name='otp' label={{text: defaultLabel}} />)
+
+    expect(rowPadding(rendered) ?? 0).toBe(0)
+  })
+
+  it('keeps the otp label flush for inset field', async () => {
+    const rendered = await render(
+      <Input type='otp' name='otp' label={{text: defaultLabel, inset: 'field'}} />
+    )
+
+    expect(rowPadding(rendered) ?? 0).toBe(0)
+  })
+
+  it('applies an explicit number inset on otp', async () => {
+    const rendered = await render(
+      <Input type='otp' name='otp' label={{text: defaultLabel, inset: 12}} />
+    )
+
+    expect(rowPadding(rendered)).toBe(display.normalize(12, 'width'))
+  })
+})

@@ -13,6 +13,7 @@ import { ChipScenariosScreen } from '../../chip-scenarios';
 import { CommonItemScenariosScreen } from '../../common-item-scenarios';
 import { ModalScenariosScreen } from '../../modal-scenarios';
 import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
+import { TextAreaScenariosScreen } from '../../text-area-scenarios';
 import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
 import { ToggleRowScenariosScreen } from '../../toggle-row-scenarios';
 
@@ -57,6 +58,13 @@ const scenarios: Scenario[] = [
     description:
       'Input type="otp": length, characters, masking, error, sizing, disabled and blurOnComplete.',
     Screen: OtpInputScenariosScreen,
+  },
+  {
+    key: 'text-area',
+    title: 'Text area and label inset',
+    description:
+      'Input multiline (rows, growth, maxHeight, icons), label inset, and Content scrollViewProps.',
+    Screen: TextAreaScenariosScreen,
   },
   {
     key: 'chip',

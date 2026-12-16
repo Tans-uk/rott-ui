@@ -11,7 +11,7 @@ import {Pressable} from '../../Pressable'
 import {Separator} from '../../Separator'
 import type {InputProps} from '../models'
 import {InputStyles} from '../styles'
-import {InputStyleNormalizer} from '../utils'
+import {INPUT_FIELD_PADDING} from '../utils/fieldPadding'
 import {AmountInput} from './AmountInput/components/AmountInput'
 import {CheckBoxInput} from './CheckBoxInput'
 import {CreditCardInput} from './CreditCardInput'
@@ -164,6 +164,12 @@ export const Input: FC<InputProps> = memo((props) => {
   }
   const variant = variantCalculation()
 
+  const fieldPadding = type !== 'toggle' && !isOtp ? INPUT_FIELD_PADDING : 0
+  const labelInset = isLabelObject ? label.inset : undefined
+  // Item normalizes spacing props, so the row gets the raw value.
+  const labelPadding =
+    labelInset === 'border' ? 0 : typeof labelInset === 'number' ? labelInset : fieldPadding
+
   const labelUppercase = !isLabelObject || label.uppercase !== false
   const labelCase = (text?: string) =>
     labelUppercase ? text?.toLocaleUpperCase(language?.name) : text
@@ -179,7 +185,7 @@ export const Input: FC<InputProps> = memo((props) => {
           <Item
             testID='input-label-row-test-id'
             row
-            paddingHorizontal={isOtp ? 0 : InputStyleNormalizer({size: size}).paddingHorizontal}
+            paddingHorizontal={labelPadding}
             marginBottom={isLabelObject ? label.gap : undefined}
             alignItemsCenter>
             <Label
@@ -233,7 +239,7 @@ export const Input: FC<InputProps> = memo((props) => {
         )}
 
         <Item
-          paddingHorizontal={type !== 'toggle' && !isOtp ? 16 : 0}
+          paddingHorizontal={fieldPadding}
           borderWidth={isOtp ? undefined : border?.width}
           borderRadius={isOtp ? undefined : border?.radius}
           borderColor={isOtp ? undefined : colorFromVariant(border?.variant)}

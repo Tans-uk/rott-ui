@@ -13,11 +13,52 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.17.0 {#0170}
+
+**Text area'lar, label hizası ve scroll erişimi.** `Input` artık `multiline`'ı gerçekten destekliyor,
+label'ı alanın border'ına yaslanabiliyor ve `Content` içteki scroll view'a erişim veriyor. Bir görsel
+düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğiyle birlikte en başta.
+
+### Düzeltmeler {#fixed}
+
+- **`Input` label'ları artık her ekran boyutunda alanlarıyla aynı girintiyi kullanıyor.** Label'ın girintisi
+  iki kez, alanınki bir kez ölçekleniyordu; bu yüzden yalnız 390×844 ekranda örtüşüyorlardı. Label
+  telefonlarda yaklaşık 2–3 point (430×932: 20'den 18'e; 375×667: 13'ten 16'ya), tabletlerde daha
+  fazla kayar (1024×1366: 69'dan 42'ye). Kontrol: `Input` label'ı içeren snapshot'larda
+  `paddingHorizontal` değişir; eski girintiye göre elle hizaladığınız bir label küçük bir ayar
+  isteyebilir. `otp` label'ları yerinden oynamaz. Android'de native text field, önceden olduğu gibi
+  kendi 4dp yatay padding'ini ekler; bu yüzden metin orada hâlâ label'ın 4dp sağından başlar.
+- **`Input type="default" multiline` artık tek satır yüksekliğinde takılı kalmıyor.** Aşağıdaki
+  "Multiline" maddesine bakın. Kontrol: `style` verilmemiş mevcut bir multiline alan artık daha
+  yüksek ve kullanıcı yazdıkça büyüyor; sınırlamak için `maxHeight` verin. Kendi `style`'ı olan
+  multiline alanlar eskisi gibi davranır.
+- `Input type="default"`, `style` `undefined` verildiğinde text style'ını korur; önceden yüksekliğini,
+  fontunu ve rengini kaybediyordu.
+
+### Eklenenler {#added}
+
+- **Multiline text area'lar.** `multiline` ile `rows` (ya da `numberOfLines`) görünen en az satır
+  sayısıdır, alan metniyle birlikte büyür, `maxHeight` verilirse sınırdan sonra içinde kayar. Metin
+  üstten başlar, icon'lar ilk satırda durur, minimum yükseklik sistem font boyutunu izler ve
+  `keyboard="alphanumeric"` satır sonlarını korur. Bkz. [Input](./components/input.md#multiline).
+- **Label `inset`**: `'field'` (varsayılan) label'ı alanın içindeki metinle hizalar, `'border'` alanın
+  dış kenarına yaslar, number girintiyi doğrudan belirler.
+- **`Content` `scrollViewProps`**: içteki scroll view'ın `onScroll`, `ref`, `onMomentumScrollEnd` ve
+  diğer prop'ları; infinite scroll ya da koddan scroll etmek için. `children`,
+  `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace` `Content`'in
+  kontrolünde kalır. Bkz. [Content](./components/content.md#scroll-events-and-ref).
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+
+- iOS simulator'da ve Android emulator'da (Debug) kontrol edildi: satır sayısı, büyüme, `maxHeight`,
+  icon'lar, label inset'leri, `onScroll` ve `scrollTo`. Release build'ler, gerçek cihazlar, tabletler
+  ve büyük sistem font boyutları henüz kontrol edilmedi.
+
 ## 0.16.1 {#0161}
 
 **OTP input her dokunuşta focus alıyor.** Bir düzeltme release'i; API değişikliği yok.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - **`Input type="otp"` artık hücrelerinin herhangi bir yerine, aralarına da dokunulduğunda klavyeyi
   açar.** Bir parent input'u içeriğine göre daralttığında (örneğin `alignItemsCenter`) ve
@@ -28,7 +69,7 @@ migration adımıyla birlikte listelenir.
   input artık gerçek genişliğini layout'a bildirir, yanına konan öğeler yer açmak için kayar; tam
   genişlikteki layout'lar ve `cellWidth` değişmedi.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
 
 - iOS simulator'da (Debug ve Release) ve Android emulator'da (Debug) kontrol edildi. Android
   Release build ve gerçek cihaz kontrolü henüz yapılmadı.
@@ -41,7 +82,7 @@ değiştirebiliyor, stack'ten çıktığını bildirebiliyor ve içeriğine gör
 `DateInput` bir picker `modalId`'si alıyor. İki varsayılan davranış da düzeltildi; bunlar en
 başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - **`slideToClose` swipe'ı artık `onClose`'u çağırıp ardından modal'ı gizler**, dışarı dokunma
   gibi. Önceden `onClose` varken swipe yalnız `onClose`'u çağırıyordu; gizlemeyen bir `onClose`
@@ -55,7 +96,7 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 - Kapanmakta olan bir `slide-fade` sheet dokunmaları yok sayar; çıkış sırasındaki ek dışarı
   dokunma ya da back basışları `onClose`'u yeniden çağırmaz.
 
-### Eklenenler {#added}
+### Eklenenler {#added-1}
 
 - **`updateModal`, `slideToClose`, `disableOutsideClick`, `onClose`, `sheetAnimation` ve `onDismissed`'ı** key
   object'te varsa uygular (`undefined` temizler). `children`, `header` ve `height`
@@ -77,7 +118,7 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 - Stack bir `slide-fade` root sheet'ten sonra boşaldığında native modal kendi fade'i olmadan
   kapanır.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-2}
 
 - Stack boşalırken native fade olmadan kapanış (iOS ve Android).
 - `height: 'auto'` yerleşimi ve `sticksToKeyboard` ile keyboard sınırı (Android'de sheet keyboard
@@ -97,7 +138,7 @@ sheet'leri artık platform sheet'leri gibi açılabiliyor: kart alt kenardan yuk
 karartılmış arka plan fade ile gelir; kapanışta tersi. Seçenek opt-in; vermeyen modal ve
 dialog'larda hiçbir şey değişmez.
 
-### Eklenenler {#added-1}
+### Eklenenler {#added-2}
 
 - **`Modal`'da `sheetAnimation: 'slide-fade'`.** Scrim opacity 0 → 1 ve kartın yukarı kayması
   birlikte (250 ms); `Modal.hideModal(id)` dahil her kapanış tersini oynatır. `slideToClose`
@@ -179,7 +220,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
   description'lı result ekranları biraz daha kısa. `EmptyStateProps['size']` artık `'inline'`
   kabul ediyor; bu yüzden `EmptyStateProps`, generic kodda artık `CommonUiProps`'a atanamaz.
 
-### Eklenenler {#added-2}
+### Eklenenler {#added-3}
 
 - **Badge ve theme tone'ları:** `Badge`, `rott.config` ve `RottProvider config` içinde
   `tones` bölümü ve export edilen `resolveTone`. 15 yeni palette anahtarı (`-100`, `-700`,
@@ -212,7 +253,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
 - **Örnek uygulama:** bir senaryo menüsüyle açılır; `yarn typecheck:examples` ve bir CI adımı
   onu type check eder.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - `Modal`: aynı anda yapılan `hideModal` / `showModal` çağrıları artık birbirinin üzerine
   yazmıyor. Başka bir dialog'un butonundan açılan dialog artık görünüyor, ve bir dialog ile
@@ -261,7 +302,7 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
     style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
     üzerinden verilen bir layout anahtarı yine dış view'da kalır.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
@@ -292,14 +333,14 @@ ayarlayabiliyor.
   `ActionMenu`, `Alert`, `AlertDialog`, `Modal`, `Notification` ve `Skeleton`'daki köşe
   radius'ları. Bir ekran bu prop'ları border istemeden veriyorsa onları kaldırın.
 
-### Eklenenler {#added-3}
+### Eklenenler {#added-4}
 
 - Nesne biçimindeki `label` için `Input` label seçenekleri: `uppercase` (default `true`;
   `false` metni ve `description`'ı yazıldığı gibi bırakır), `gap` (default `0`, label ile
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed-4}
+### Düzeltmeler {#fixed-5}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -329,7 +370,7 @@ aralığı değişmedi (`>=1.8.0`).
   Header'ınız render'lar arasında state'ini korur. Yalnızca header'ınızı istiyorsanız
   `headerSeparator`'ı kaldırın.
 
-### Eklenenler {#added-4}
+### Eklenenler {#added-5}
 
 - `List`'te 1.x'in yanında FlashList 2.x desteği.
 - `List`'teki `skeletonCount`, `isLoading` iken kaç skeleton satırı render edileceğini
@@ -337,7 +378,7 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-5}
+### Düzeltmeler {#fixed-6}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
@@ -406,7 +447,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   o component başka bir nedenle yeniden render edilene kadar eski dilde kalır. Runtime
   dil değişikliğini takip etmesi gereken component'ler `useTranslator` kullanmalı.
 
-### Eklenenler {#added-5}
+### Eklenenler {#added-6}
 
 - **`Footer` paket root'undan export ediliyor.** Bir ekranın alt aksiyonları için, bir
   `Content` render eden container'dır; bu yüzden her `Content` prop'unu alır.
@@ -414,7 +455,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-6}
+### Düzeltmeler {#fixed-7}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -540,7 +581,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-7}
+### Düzeltmeler {#fixed-8}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))

@@ -87,6 +87,59 @@ When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `ju
 </Content>
 ```
 
+## Scroll events and ref {#scroll-events-and-ref}
+
+`scrollViewProps` passes props to the inner scroll view, which is where `onScroll`, `ref` and similar props belong. It is ignored when neither `scrollEnabled` nor `keyboardAvoidingView` is set.
+
+Content's defaults (indicators, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`) can be overridden. These keys cannot be set through `scrollViewProps`: `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. Use `contentContainerStyle`, `refreshControl` and `keyboardVerticalOffset` on `Content` instead.
+
+Infinite scroll, loading more items near the bottom:
+
+```tsx
+const loading = useRef(false)
+
+const loadNextPage = async () => {
+  // onScroll keeps firing near the end, so load one page at a time
+  if (loading.current) return
+  loading.current = true
+  try {
+    await loadMore()
+  } finally {
+    loading.current = false
+  }
+}
+
+<Content
+  scrollEnabled
+  scrollViewProps={{
+    onScroll: ({nativeEvent: {contentOffset, contentSize, layoutMeasurement}}) => {
+      const distanceToEnd = contentSize.height - layoutMeasurement.height - contentOffset.y
+      if (distanceToEnd < 200) loadNextPage()
+    },
+  }}>
+  {items}
+</Content>
+```
+
+Scroll events arrive about every 16 ms; the inner scroll view sets that rate itself, so `scrollEventThrottle` has no effect.
+
+Scrolling from code with a ref:
+
+```tsx
+import {useRef, type ComponentRef} from 'react'
+import type {KeyboardAwareScrollView} from 'react-native-keyboard-controller'
+
+const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
+
+<Content scrollEnabled scrollViewProps={{ref: scrollRef}}>
+  {items}
+</Content>
+
+scrollRef.current?.scrollTo({y: 0, animated: true})
+```
+
+A `ref` on `Content` itself still points at the outer `View`. Pass the scroll view ref through `scrollViewProps`.
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -98,6 +151,7 @@ When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `ju
 | `keyboardAvoidingView` | `boolean` | `false` | Keyboard avoidance |
 | `scrollEnabled` | `boolean` | `false` | Enable scrolling |
 | `refreshControl` | `ReactElement` | - | Pull-to-refresh |
+| `scrollViewProps` | `ContentScrollViewProps` | - | Props for the inner scroll view (`onScroll`, `ref`, ...). Excludes `children`, `contentContainerStyle`, `refreshControl`, `enabled`, `extraKeyboardSpace` |
 | `hasBottomMenu` | `boolean` | `false` | Bottom menu spacing |
 
 ## Example

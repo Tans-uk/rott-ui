@@ -1,9 +1,11 @@
 import React from 'react'
 
-import {StyleSheet} from 'react-native'
+import {RefreshControl, StyleSheet, View} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {Content} from '../components'
+
+import {fireEvent} from '@testing-library/react-native'
 
 describe('Content -> Custom Component', () => {
   const testId = {
@@ -126,5 +128,114 @@ describe('Content -> scroll mode layout props (#27)', () => {
     const {getByTestId} = await render(<Content testID='content' gap={20} alignItemsCenter />)
 
     expect(read(getByTestId('content'), 'style')).toMatchObject({gap: 20, alignItems: 'center'})
+  })
+})
+
+describe('Content -> scrollViewProps (#53)', () => {
+  const scrollEvent = {nativeEvent: {contentOffset: {y: 120}}}
+
+  it.each([
+    ['scrollEnabled', {scrollEnabled: true}, 'scroll-view-test-id'],
+    ['keyboardAvoidingView', {keyboardAvoidingView: true}, 'keyboard-avoiding-view-test-id'],
+  ])('delivers onScroll to the inner scroll view with %s', async (_name, modeProps, scrollId) => {
+    const onScroll = jest.fn()
+    const {getByTestId} = await render(
+      <Content
+        testID='content'
+        {...modeProps}
+        scrollViewProps={{onScroll, scrollEventThrottle: 16}}
+      />
+    )
+
+    expect(getByTestId(scrollId).props.onScroll).toBe(onScroll)
+    expect(getByTestId(scrollId).props.scrollEventThrottle).toBe(16)
+
+    fireEvent.scroll(getByTestId(scrollId), scrollEvent)
+
+    expect(onScroll).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps scrollViewProps off the outer view', async () => {
+    const onScroll = jest.fn()
+    const {getByTestId} = await render(
+      <Content testID='content' scrollEnabled scrollViewProps={{onScroll}} />
+    )
+    const outer = getByTestId('content')
+
+    expect(outer.props.onScroll).toBeUndefined()
+    expect(outer.props).not.toHaveProperty('scrollViewProps')
+  })
+
+  // The jest mock renders KeyboardAwareScrollView as the plain React Native ScrollView, so this proves
+  // the ref lands on a scroll view instance (not the outer View), not on the real KeyboardAwareScrollViewRef.
+  it('points a ref inside scrollViewProps at the inner scroll view', async () => {
+    const ref = React.createRef<any>()
+    const outerRef = React.createRef<any>()
+    const {getByTestId} = await render(
+      <Content
+        testID='content'
+        scrollEnabled
+        {...({ref: outerRef} as any)}
+        scrollViewProps={{ref}}
+      />
+    )
+
+    expect(ref.current).toBeTruthy()
+    expect(typeof ref.current.scrollTo).toBe('function')
+    expect(ref.current).not.toBe(outerRef.current)
+    expect(getByTestId('scroll-view-test-id')).toBeTruthy()
+  })
+
+  it('lets a default be overridden', async () => {
+    const {getByTestId} = await render(
+      <Content
+        scrollEnabled
+        scrollViewProps={{bounces: false, showsVerticalScrollIndicator: true, testID: 'custom'}}
+      />
+    )
+    const scroll = getByTestId('custom')
+
+    expect(scroll.props.bounces).toBe(false)
+    expect(scroll.props.showsVerticalScrollIndicator).toBe(true)
+  })
+
+  it('keeps the owned keys even when they are passed through a cast', async () => {
+    const refreshControl = <RefreshControl refreshing={false} />
+    const injected = {
+      contentContainerStyle: {backgroundColor: 'red'},
+      refreshControl: <RefreshControl refreshing />,
+      enabled: true,
+      extraKeyboardSpace: 999,
+      children: null,
+    } as any
+    const {getByTestId} = await render(
+      <Content
+        scrollEnabled
+        refreshControl={refreshControl}
+        keyboardVerticalOffset={10}
+        scrollViewProps={injected}>
+        <View testID='child' />
+      </Content>
+    )
+    const scroll = getByTestId('scroll-view-test-id')
+
+    expect(StyleSheet.flatten(scroll.props.contentContainerStyle)).not.toHaveProperty(
+      'backgroundColor'
+    )
+    expect(scroll.props.refreshControl.props.refreshing).toBe(false)
+    expect(scroll.props.enabled).toBe(false)
+    expect(scroll.props.extraKeyboardSpace).toBe(10)
+    expect(getByTestId('child')).toBeTruthy()
+  })
+
+  it('ignores scrollViewProps when the content does not scroll', async () => {
+    const onScroll = jest.fn()
+    const {getByTestId, queryByTestId} = await render(
+      <Content testID='content' scrollViewProps={{onScroll}} />
+    )
+
+    expect(queryByTestId('scroll-view-test-id')).toBeNull()
+    expect(getByTestId('content').props.onScroll).toBeUndefined()
+    expect(getByTestId('content').props).not.toHaveProperty('scrollViewProps')
   })
 })

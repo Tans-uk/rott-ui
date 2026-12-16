@@ -1,9 +1,10 @@
 import React, {useCallback, type FC} from 'react'
 
-import {StyleSheet, TextInput} from 'react-native'
+import {Platform, StyleSheet, TextInput, useWindowDimensions} from 'react-native'
 
 import type {DefaultInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {multilineMetrics} from '../utils/multilineMetrics'
 import {InputField} from './InputField'
 
 export const DefaultInput: FC<DefaultInputProps> = ({
@@ -16,14 +17,24 @@ export const DefaultInput: FC<DefaultInputProps> = ({
   leftIcon,
   rightIcon,
   keyboard = 'default',
+  style,
   onChangeText,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
   touched: _touched,
   renderSeparator: _renderSeparator,
-  ...props
+  ...allProps
 }) => {
+  const {fontScale: systemFontScale} = useWindowDimensions()
+  const multiline = !!allProps.multiline
+  // A consumer style replaces the kit style, so the text-area handling below, which only
+  // makes sense together with that style, is skipped.
+  const textArea = multiline && style == null
+  const {rows, numberOfLines, maxHeight: _maxHeight, ...multilineProps} = allProps
+  // A text area grows past its row count, so React Native's own cap on the lines
+  // (numberOfLines, rows) must not reach the native input.
+  const props = textArea ? multilineProps : allProps
   const handleChangeText = useCallback(
     (value: string) => {
       if (keyboard === 'default') {
@@ -39,7 +50,10 @@ export const DefaultInput: FC<DefaultInputProps> = ({
 
         return
       } else if (keyboard === 'alphanumeric') {
-        const formattedValue = value.replace(/[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .]/g, '')
+        const formattedValue = value.replace(
+          multiline ? /[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .\n]/g : /[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .]/g,
+          ''
+        )
         // Alphanumeric Input Max Karakter Verilmemis ise
         if (!props?.maxLength) {
           onChangeText?.(formattedValue)
@@ -55,8 +69,25 @@ export const DefaultInput: FC<DefaultInputProps> = ({
         )
       }
     },
-    [props?.maxLength, onChangeText, keyboard]
+    [props?.maxLength, onChangeText, keyboard, multiline]
   )
+
+  const {allowFontScaling, maxFontSizeMultiplier} = allProps
+  const fontScale =
+    allowFontScaling === false
+      ? 1
+      : typeof maxFontSizeMultiplier === 'number' && maxFontSizeMultiplier >= 1
+        ? Math.min(systemFontScale, maxFontSizeMultiplier)
+        : systemFontScale
+  const multilineStyleProps = textArea
+    ? {
+        multiline,
+        rows: rows ?? numberOfLines,
+        fontScale,
+        maxHeight: allProps.maxHeight,
+        textAlignVertical: allProps.textAlignVertical,
+      }
+    : undefined
 
   const textInput = (
     <TextInput
@@ -65,9 +96,18 @@ export const DefaultInput: FC<DefaultInputProps> = ({
       keyboardType='default'
       autoCapitalize='none'
       placeholder={placeholder ?? (typeof label === 'string' ? label : undefined)}
-      style={StyleSheet.flatten([
-        InputStyles({fontSize, theme, size, includeBorderRadius: true}).defaultTextInputStyle,
-      ])}
+      style={
+        style ??
+        StyleSheet.flatten([
+          InputStyles({
+            fontSize,
+            theme,
+            size,
+            includeBorderRadius: true,
+            ...multilineStyleProps,
+          }).defaultTextInputStyle,
+        ])
+      }
       onChangeText={handleChangeText}
       {...props}
     />
@@ -75,8 +115,20 @@ export const DefaultInput: FC<DefaultInputProps> = ({
 
   if (!leftIcon && !rightIcon) return textInput
 
+  // Android centres the text itself for textAlignVertical 'center', so the icons follow it;
+  // iOS ignores that prop and the text stays on the first line.
+  const textCentredByPlatform = Platform.OS === 'android' && allProps.textAlignVertical === 'center'
+
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
+    <InputField
+      size={size}
+      leftIcon={leftIcon}
+      rightIcon={rightIcon}
+      iconCenterY={
+        multilineStyleProps && !textCentredByPlatform
+          ? multilineMetrics({fontSize, size, fontScale}).firstLineCenter
+          : undefined
+      }>
       {textInput}
     </InputField>
   )

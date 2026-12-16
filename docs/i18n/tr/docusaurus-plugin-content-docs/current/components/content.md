@@ -87,6 +87,59 @@ function MyScreen() {
 </Content>
 ```
 
+## Scroll event'leri ve ref {#scroll-events-and-ref}
+
+`scrollViewProps`, içteki scroll view'a prop geçirir; `onScroll`, `ref` gibi prop'lar buradan verilir. `scrollEnabled` ya da `keyboardAvoidingView` verilmediyse yok sayılır.
+
+Content'in varsayılanları (indicator'lar, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`) override edilebilir. Şu key'ler `scrollViewProps` ile verilemez: `children`, `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace`. Bunlar için `Content` üzerindeki `contentContainerStyle`, `refreshControl` ve `keyboardVerticalOffset` kullanılır.
+
+Infinite scroll, listenin sonuna yaklaşınca daha fazla item yükleme:
+
+```tsx
+const loading = useRef(false)
+
+const loadNextPage = async () => {
+  // onScroll sona yakınken sürekli tetiklenir; aynı anda tek sayfa yükleyin
+  if (loading.current) return
+  loading.current = true
+  try {
+    await loadMore()
+  } finally {
+    loading.current = false
+  }
+}
+
+<Content
+  scrollEnabled
+  scrollViewProps={{
+    onScroll: ({nativeEvent: {contentOffset, contentSize, layoutMeasurement}}) => {
+      const distanceToEnd = contentSize.height - layoutMeasurement.height - contentOffset.y
+      if (distanceToEnd < 200) loadNextPage()
+    },
+  }}>
+  {items}
+</Content>
+```
+
+Scroll event'leri yaklaşık 16 ms'de bir gelir; bu hızı içteki scroll view kendisi belirler, yani `scrollEventThrottle` etkisizdir.
+
+Kod ile scroll etmek için ref:
+
+```tsx
+import {useRef, type ComponentRef} from 'react'
+import type {KeyboardAwareScrollView} from 'react-native-keyboard-controller'
+
+const scrollRef = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null)
+
+<Content scrollEnabled scrollViewProps={{ref: scrollRef}}>
+  {items}
+</Content>
+
+scrollRef.current?.scrollTo({y: 0, animated: true})
+```
+
+`Content` üzerindeki `ref` hâlâ dıştaki `View`'a bağlanır. Scroll view ref'ini `scrollViewProps` içinden verin.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
@@ -98,6 +151,7 @@ function MyScreen() {
 | `keyboardAvoidingView` | `boolean` | `false` | Keyboard avoidance |
 | `scrollEnabled` | `boolean` | `false` | Kaydırmayı etkinleştirir |
 | `refreshControl` | `ReactElement` | - | Pull-to-refresh |
+| `scrollViewProps` | `ContentScrollViewProps` | - | İçteki scroll view'a giden prop'lar (`onScroll`, `ref`, ...). `children`, `contentContainerStyle`, `refreshControl`, `enabled`, `extraKeyboardSpace` hariç |
 | `hasBottomMenu` | `boolean` | `false` | Alt menü boşluğu |
 
 ## Örnek {#example}
