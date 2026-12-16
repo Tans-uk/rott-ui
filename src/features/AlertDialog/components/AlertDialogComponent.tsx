@@ -251,7 +251,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
             secondaryAction={emptyState?.secondaryAction}
             size={emptyState?.size}
             width={emptyState?.width ?? 152}
-            height={emptyState?.width ?? 152}
+            height={emptyState?.height ?? emptyState?.width ?? 152}
           />
         )}
 

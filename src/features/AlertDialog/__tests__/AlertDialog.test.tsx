@@ -1,7 +1,10 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {display} from '../../../utils'
 import {AlertDialogComponent} from '../components/AlertDialogComponent'
 import type {AlertDialogProps} from '../models'
 
@@ -140,5 +143,37 @@ describe('AlertDialogComponent', () => {
     expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
       'rott-sad'
     )
+  })
+
+  describe('empty state size', () => {
+    const imageSize = async (emptyState: object) => {
+      const {getByTestId} = await render(
+        <AlertDialogComponent title='Title' text='Text' emptyState={emptyState} />
+      )
+      const style = StyleSheet.flatten(getByTestId('empty-state-image-test-id').props.style)
+
+      return {width: style.width, height: style.height}
+    }
+
+    it('uses the height an app asks for', async () => {
+      expect(await imageSize({width: 100, height: 60})).toEqual({
+        width: display.normalize(100),
+        height: display.normalize(60),
+      })
+    })
+
+    it('lets the height follow the width when only the width is given', async () => {
+      expect(await imageSize({width: 100})).toEqual({
+        width: display.normalize(100),
+        height: display.normalize(100),
+      })
+    })
+
+    it('falls back to 152 by 152 when neither is given', async () => {
+      expect(await imageSize({})).toEqual({
+        width: display.normalize(152),
+        height: display.normalize(152),
+      })
+    })
   })
 })
