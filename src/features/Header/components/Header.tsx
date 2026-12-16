@@ -58,7 +58,7 @@ export const Header: FC<HeaderProps> = ({
     backgroundColor !== 'transparent' &&
     Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)
   const onColor: Variant = hasVariantBackground
-    ? ((textcolorFromVariant(backgroundColor as Variant) ?? 'white') as Variant)
+    ? (textcolorFromVariant(backgroundColor as Variant) as Variant)
     : 'white'
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)

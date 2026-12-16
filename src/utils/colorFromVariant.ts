@@ -25,28 +25,28 @@ export const textcolorFromVariant = (variant: Variant = 'primary') => {
   switch (variant) {
     // OUTLINE MAIN
     case 'primary-outline':
-      return themeConfig.colors.primary
+      return themeColorOrDefault('primary')
     case 'secondary-outline':
-      return themeConfig.colors.secondary
+      return themeColorOrDefault('secondary')
     case 'white':
     case 'grey-100':
     case 'secondary':
     case 'warning':
-      return themeConfig.colors['grey-900']
+      return themeColorOrDefault('grey-900')
 
     // OUTLINE SEMANTIC
     case 'danger-outline':
-      return themeConfig.colors.danger
+      return themeColorOrDefault('danger')
     case 'success-outline':
-      return themeConfig.colors.success
+      return themeColorOrDefault('success')
     case 'info-outline':
-      return themeConfig.colors.info
+      return themeColorOrDefault('info')
     case 'warning-outline':
-      return themeConfig.colors.warning
+      return themeColorOrDefault('warning')
     case 'transparent':
-      return themeConfig.colors['grey-900']
+      return themeColorOrDefault('grey-900')
 
     default:
-      return themeConfig.colors.white
+      return themeColorOrDefault('white')
   }
 }
