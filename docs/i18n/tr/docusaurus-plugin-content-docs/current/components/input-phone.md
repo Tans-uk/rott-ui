@@ -5,14 +5,13 @@ description: Maskelemeli telefon numarası input'u
 
 # Phone Input
 
-Özelleştirilebilir maskeleme ve biçimlendirme sunan telefon numarası input'u.
+Built-in Türkiye maskesi ve rehberden seçim sunan telefon numarası input'u.
 
 ## Özellikler {#features}
 
-- 📱 Telefon numarası maskeleme
-- 🌍 Uluslararası format desteği
+- 📱 Built-in `0(XXX) XXX XX XX` maskesi
+- 📇 Rehberden numara seçme
 - ⌨️ Sayısal klavye
-- 🎭 Özel maske pattern'leri
 
 ## Temel Kullanım {#basic-usage}
 
@@ -22,7 +21,6 @@ import {Input} from '@tansuk/rott-ui'
 <Input
   name='phone'
   type='phone'
-  mask='+1 ([000]) [000]-[0000]'
   value={phone}
   onChangeText={setPhone}
 />
@@ -35,52 +33,28 @@ import {Input} from '@tansuk/rott-ui'
   name='phone'
   type='phone'
   label='Phone Number'
-  mask='+1 ([000]) [000]-[0000]'
-  placeholder='+1 (555) 123-4567'
   value={phone}
   onChangeText={setPhone}
 />
 ```
 
-## Özel Maskeler {#custom-masks}
+## Format {#format}
 
-### ABD Formatı {#us-format}
+Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Rehberden seçilen numaradaki `+90`, `90` ya da `0` ön ekinin yerini bu `0` alır.
+
+Başka formattaki numaralar için [`type='numeric'`](/docs/components/input-numeric) ya da `type='default'` kullanın ve metni kendiniz biçimlendirin.
+
+## Rehberden Seçim {#contacts-picker}
+
+Sağdaki ikon rehberi açar. Android'de önce `READ_CONTACTS` iznini ister. `selectContacts={false}` ile kapatabilirsiniz:
+
 ```tsx
 <Input
   name='phone'
   type='phone'
-  mask='+1 ([000]) [000]-[0000]'
-  placeholder='+1 (555) 123-4567'
-/>
-```
-
-### Türkiye Formatı {#turkish-format}
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='+90 ([000]) [000] [00] [00]'
-  placeholder='+90 (555) 123 45 67'
-/>
-```
-
-### Birleşik Krallık Formatı {#uk-format}
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='+44 [0000] [000000]'
-  placeholder='+44 7700 900123'
-/>
-```
-
-### Basit Format {#simple-format}
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='([000]) [000]-[0000]'
-  placeholder='(555) 123-4567'
+  selectContacts={false}
+  value={phone}
+  onChangeText={setPhone}
 />
 ```
 
@@ -90,18 +64,11 @@ import {Input} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Zorunlu** - Input tanımlayıcısı |
 | `type` | `'phone'` | **Zorunlu** - 'phone' olmalıdır |
-| `mask` | `string` | **Zorunlu** - Telefon maske pattern'i |
 | `value` | `string` | Mevcut değer |
-| `onChangeText` | `(text: string) => void` | Değişiklik handler'ı |
-| `placeholder` | `string` | Placeholder metni |
+| `onChangeText` | `(text: string) => void` | Değişiklik handler'ı; maskesiz olarak `0` ve rakamları alır |
+| `selectContacts` | `boolean` | Rehber ikonunu gösterir. Varsayılan `true` |
+| `placeholder` | `string` | Placeholder metni. Varsayılan `0(XXX) XXX XX XX` |
 | `label` | `string \| InputLabelProps` | Input label'ı |
-
-## Maske Pattern'i {#mask-pattern}
-
-Maskenizde şu karakterleri kullanın:
-- `[0]` - Tek rakam (0-9)
-- `[000]` - Üç rakam
-- `()`, `-`, ` `, `+` - Sabit karakterler
 
 ## Validation Örneği {#validation-example}
 
@@ -111,7 +78,7 @@ import * as Yup from 'yup'
 
 const PhoneSchema = Yup.object().shape({
   phone: Yup.string()
-    .matches(/^\+?[1-9]\d{1,14}$/, 'Invalid phone')
+    .matches(/^0\d{10}$/, 'Invalid phone')
     .required('Required'),
 })
 
@@ -119,15 +86,15 @@ const PhoneSchema = Yup.object().shape({
   initialValues={{phone: ''}}
   validationSchema={PhoneSchema}
   onSubmit={handleSubmit}>
-  {({handleChange, values, errors, touched}) => (
+  {({handleChange, handleBlur, values, errors, touched}) => (
     <Input
       name='phone'
       type='phone'
-      mask='+1 ([000]) [000]-[0000]'
       label='Phone'
       value={values.phone}
       onChangeText={handleChange('phone')}
-      errorMessage={touched.phone ? errors.phone : ''}
+      onBlur={handleBlur('phone')}
+      errorMessage={errors.phone}
       touched={touched.phone}
     />
   )}

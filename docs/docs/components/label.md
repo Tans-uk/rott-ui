@@ -60,8 +60,8 @@ fallback when there are no children).
 ## Font Weight
 
 ```tsx
-<Label text="Regular" fontWeight="regular" />
-<Label text="Medium" fontWeight="medium" />
+<Label text="Regular" fontWeight="normal" />
+<Label text="Medium" fontWeight={500} />
 <Label text="Bold" fontWeight="bold" />
 ```
 
@@ -70,7 +70,7 @@ fallback when there are no children).
 ```tsx
 <Label text="Left Aligned" />
 <Label text="Center Aligned" textCenter />
-<Label text="Right Aligned" textAlign="right" />
+<Label text="Right Aligned" style={{ textAlign: 'right' }} />
 ```
 
 ## Text Truncation
@@ -87,9 +87,9 @@ fallback when there are no children).
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `text` | `string` | - | Text to display (fallback when no `children` are passed) |
-| `variant` | `Variant` | `'grey-900'` | Color variant |
-| `fontSize` | `FontSize` | `'md'` | Font size |
-| `fontWeight` | `FontWeight` | `'regular'` | Font weight |
+| `variant` | `Variant` | `'black'` | Color variant |
+| `fontSize` | `Size \| 'xxxl' \| string \| number` | `'md'` | Font size: a preset, a `fontSizes` key from the theme, or a number |
+| `fontWeight` | `FontWeight` | - | `100`-`900`, `'normal'` or `'bold'` |
 | `textCenter` | `boolean` | `false` | Center align |
 | `numberOfLines` | `number` | - | Max lines |
 

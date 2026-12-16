@@ -23,17 +23,17 @@ import { BottomMenu, BottomMenuItemModel } from '@tansuk/rott-ui';
 
 const menuItems: BottomMenuItemModel[] = [
   {
-    icon: { name: 'HOME', noStroke: true },
+    icon: { name: 'banking', noStroke: true },
     title: 'Home',
     onPress: () => navigation.navigate('Home'),
   },
   {
-    icon: { name: 'SEARCH', noStroke: true },
+    icon: { name: 'search', noStroke: true },
     title: 'Search',
     onPress: () => navigation.navigate('Search'),
   },
   {
-    icon: { name: 'USER', noStroke: true },
+    icon: { name: 'user', noStroke: true },
     title: 'Profile',
     onPress: () => navigation.navigate('Profile'),
   },
@@ -47,17 +47,17 @@ const menuItems: BottomMenuItemModel[] = [
 ```tsx
 const menuItems: BottomMenuItemModel[] = [
   {
-    icon: { name: 'HOME' },
+    icon: { name: 'banking' },
     title: 'Home',
     onPress: () => {},
   },
   {
-    image: { name: 'QR_BUTTON', width: 56, height: 56 },
+    image: { name: 'qr-button', width: 56, height: 56 },
     containerStyle: { top: -24 }, // Elevated button
     onPress: () => {},
   },
   {
-    icon: { name: 'USER' },
+    icon: { name: 'user' },
     title: 'Profile',
     onPress: () => {},
   },
@@ -91,10 +91,10 @@ const menuItems: BottomMenuItemModel[] = [
 ```tsx
 const [activeTab, setActiveTab] = useState('home');
 
-const menuItems = [
+const menuItems: BottomMenuItemModel[] = [
   {
     icon: { 
-      name: 'HOME', 
+      name: 'banking', 
       variant: activeTab === 'home' ? 'primary' : 'grey-800' 
     },
     title: 'Home',
@@ -102,7 +102,7 @@ const menuItems = [
   },
   {
     icon: { 
-      name: 'SEARCH', 
+      name: 'search', 
       variant: activeTab === 'search' ? 'primary' : 'grey-800' 
     },
     title: 'Search',
@@ -110,7 +110,7 @@ const menuItems = [
   },
   {
     icon: { 
-      name: 'USER', 
+      name: 'user', 
       variant: activeTab === 'profile' ? 'primary' : 'grey-800' 
     },
     title: 'Profile',
@@ -124,25 +124,25 @@ const menuItems = [
 ### With Elevated Center Button
 
 ```tsx
-const menuItems = [
-  { icon: { name: 'HOME' }, title: 'Home', onPress: () => {} },
-  { icon: { name: 'SEARCH' }, title: 'Search', onPress: () => {} },
+const menuItems: BottomMenuItemModel[] = [
+  { icon: { name: 'banking' }, title: 'Home', onPress: () => {} },
+  { icon: { name: 'search' }, title: 'Search', onPress: () => {} },
   {
-    image: { name: 'SCAN_QR', width: 56, height: 56 },
+    image: { name: 'qr-button', width: 56, height: 56 },
     containerStyle: { top: -24 },
     onPress: () => openQRScanner(),
   },
-  { icon: { name: 'NOTIFICATION' }, title: 'Alerts', onPress: () => {} },
-  { icon: { name: 'USER' }, title: 'Profile', onPress: () => {} },
+  { icon: { name: 'notification' }, title: 'Alerts', onPress: () => {} },
+  { icon: { name: 'user' }, title: 'Profile', onPress: () => {} },
 ];
 ```
 
 ### With Phone Link
 
 ```tsx
-const menuItems = [
+const menuItems: BottomMenuItemModel[] = [
   {
-    icon: { name: 'PHONE' },
+    icon: { name: 'calling' },
     title: 'Call Support',
     phone: '+1234567890',
   },

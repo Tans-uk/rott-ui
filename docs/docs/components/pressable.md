@@ -44,7 +44,7 @@ import { Pressable } from '@tansuk/rott-ui';
   animated
   onPress={handlePress}
 >
-  <Icon name="STAR" width={24} height={24} />
+  <Icon name="star" width={24} height={24} />
 </Pressable>
 ```
 
@@ -52,7 +52,7 @@ import { Pressable } from '@tansuk/rott-ui';
 
 ```tsx
 <Pressable row alignItemsCenter onPress={handlePress}>
-  <Icon name="ARROW_RIGHT" width={20} height={20} />
+  <Icon name="arrow-right" width={20} height={20} />
   <Label text="Next" marginLeft={8} />
 </Pressable>
 ```
@@ -64,8 +64,8 @@ import { Pressable } from '@tansuk/rott-ui';
 | `children` | `ReactNode` | - | Content |
 | `text` | `string` | - | Text to display |
 | `textStyle` | `TextStyle` | - | Text style |
-| `textVariant` | `Variant` | - | Text color |
-| `textSize` | `FontSize` | - | Text size |
+| `textVariant` | `Variant` | `'grey-900'` | Text color |
+| `textSize` | `Size` | `'md'` | Text size |
 | `textWeight` | `FontWeight` | - | Text weight |
 | `animated` | `boolean` | `false` | Enable animation |
 | `row` | `boolean` | `false` | Row layout |
@@ -85,7 +85,7 @@ import { Pressable } from '@tansuk/rott-ui';
   onPress={() => navigation.navigate('Details')}
 >
   <Label text="Item Title" />
-  <Icon name="CHEVRON_RIGHT" width={20} height={20} />
+  <Icon name="chevron-right" width={20} height={20} />
 </Pressable>
 ```
 
@@ -93,7 +93,8 @@ import { Pressable } from '@tansuk/rott-ui';
 
 ```tsx
 <Pressable
-  padding={16}
+  paddingHorizontal={16}
+  paddingVertical={16}
   borderRadius={12}
   backgroundColor="white"
   marginBottom={12}
@@ -117,6 +118,6 @@ import { Pressable } from '@tansuk/rott-ui';
   backgroundColor="primary"
   onPress={handleAction}
 >
-  <Icon name="PLUS" width={24} height={24} variant="white" />
+  <Icon name="plus" width={24} height={24} variant="white" />
 </Pressable>
 ```

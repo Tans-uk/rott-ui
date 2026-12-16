@@ -25,24 +25,24 @@ Icon component'i SVG dosyalarını React component'leri olarak render eder. Bunu
 ```tsx
 import {Icon} from '@tansuk/rott-ui'
 
-;<Icon name='MENU' width={24} height={24} />
+;<Icon name='burgermenu' width={24} height={24} />
 ```
 
 ## İkon Boyutları {#icon-sizes}
 
 ```tsx
-<Icon name="STAR" width={16} height={16} />
-<Icon name="STAR" width={24} height={24} />
-<Icon name="STAR" width={32} height={32} />
-<Icon name="STAR" width={48} height={48} />
+<Icon name="star" width={16} height={16} />
+<Icon name="star" width={24} height={24} />
+<Icon name="star" width={32} height={32} />
+<Icon name="star" width={48} height={48} />
 ```
 
 ## Renk Variant'ları {#color-variants}
 
 ```tsx
-<Icon name="HEART" width={24} height={24} variant="primary" />
-<Icon name="HEART" width={24} height={24} variant="danger" />
-<Icon name="HEART" width={24} height={24} variant="success" />
+<Icon name="star" width={24} height={24} variant="primary" />
+<Icon name="star" width={24} height={24} variant="danger" />
+<Icon name="star" width={24} height={24} variant="success" />
 ```
 
 ## Stroke ve Fill {#stroke-vs-fill}
@@ -51,66 +51,69 @@ import {Icon} from '@tansuk/rott-ui'
 {
   /* Stroke modu (dış çizgi) */
 }
-;<Icon name='HEART' width={24} height={24} mode='stroke' />
+;<Icon name='star' width={24} height={24} mode='stroke' />
 
 {
   /* Fill modu (dolu) */
 }
-;<Icon name='HEART' width={24} height={24} mode='fill' />
+;<Icon name='star' width={24} height={24} mode='fill' />
 ```
 
 ## Mevcut İkonlar {#available-icons}
 
+İkon adları küçük harfli ve tirelidir, büyük/küçük harfe duyarlıdır: bilinmeyen bir ad hiçbir şey render etmez.
+
 ### Arayüz İkonları {#interface-icons}
 
-- MENU, CLOSE, REMOVE, PLUS, MINUS
-- ARROW_LEFT, ARROW_RIGHT, CHEVRON_LEFT, CHEVRON_RIGHT
-- CHECK, CHECK_CIRCLE, REMOVE_CIRCLE
-- SEARCH, FILTER, SETTINGS
-- USER, NOTIFICATION, MAIL
-- STAR, HEART, EYE
-- LOCK, LOCATION, CALENDAR
-- CAMERA, GALLERY, QR
-- Ve 90+ ikon daha...
+- `burgermenu`, `menu-dot`, `remove`, `remove-big`, `plus`, `minus`
+- `arrow-left`, `arrow-right`, `chevron-left`, `chevron-right`
+- `tick`, `check-circle`, `remove-circle`, `warning-circle`, `information-circle`
+- `search`, `filter`, `settings`
+- `user`, `notification`, `mail`
+- `star`, `star-fill`, `eye`, `eye-disable`
+- `lock`, `location`, `calendar`
+- `camera`, `gallery`, `qr`
+- Ve daha fazlası; `name` TypeScript'te otomatik tamamlanır
 
 ### Para Birimi İkonları {#currency-icons}
 
-- MONEY_ADD, MONEY_REMOVE, MONEY_TRANSFER
-- CREDIT_CARD, WALLET
+- `money-add`, `money-remove`, `money-transfer`
+- `credit-card`, `menu-wallet`
+- `tl`, `usd`, `euro`, `gbp`
 
 ## Props {#props}
 
 | Prop          | Tip                  | Default      | Açıklama          |
 | ------------- | -------------------- | ------------ | ----------------- |
 | `name`        | `IconKeys`           | **Zorunlu**  | İkon adı          |
-| `width`       | `number`             | `24`         | İkon genişliği    |
-| `height`      | `number`             | `24`         | İkon yüksekliği   |
-| `variant`     | `Variant`            | `'grey-900'` | Renk variant'ı    |
-| `mode`        | `'stroke' \| 'fill'` | `'stroke'`   | Render modu       |
-| `strokeWidth` | `number`             | `2`          | Stroke kalınlığı  |
+| `width`       | `number`             | `16`         | İkon genişliği    |
+| `height`      | `number`             | `16`         | İkon yüksekliği   |
+| `variant`     | `Variant`            | `'white'`    | Renk variant'ı    |
+| `mode`        | `'stroke' \| 'fill'` | `'fill'`     | Render modu       |
+| `strokeWidth` | `number`             | `'fill'` için `0`, `'stroke'` için `1` | Stroke kalınlığı  |
 
 ## Örnekler {#examples}
 
 ### Navigation {#navigation}
 
 ```tsx
-<Icon name="ARROW_LEFT" width={24} height={24} />
-<Icon name="MENU" width={24} height={24} />
-<Icon name="CLOSE" width={24} height={24} />
+<Icon name="arrow-left" width={24} height={24} />
+<Icon name="burgermenu" width={24} height={24} />
+<Icon name="remove-big" width={24} height={24} />
 ```
 
 ### Aksiyonlar {#actions}
 
 ```tsx
-<Icon name="PLUS" width={20} height={20} variant="primary" />
-<Icon name="REMOVE" width={20} height={20} variant="danger" />
-<Icon name="CHECK" width={20} height={20} variant="success" />
+<Icon name="plus" width={20} height={20} variant="primary" />
+<Icon name="remove" width={20} height={20} variant="danger" />
+<Icon name="tick" width={20} height={20} variant="success" />
 ```
 
 ### Butonlarda {#in-buttons}
 
 ```tsx
-<Button variant='primary' leftIcon={{name: 'PLUS', width: 20, height: 20}}>
+<Button variant='primary' leftIcon={{name: 'plus', width: 20, height: 20}}>
   Add Item
 </Button>
 ```
@@ -120,8 +123,8 @@ import {Icon} from '@tansuk/rott-ui'
 ```tsx
 <Header
   title='Settings'
-  leftIcon={[{name: 'ARROW_LEFT', onPress: () => navigation.goBack()}]}
-  rightIcon={[{name: 'SEARCH', onPress: () => {}}]}
+  leftIcon={{name: 'arrow-left', onPress: () => navigation.goBack()}}
+  rightIcon={{name: 'search', onPress: () => {}}}
 />
 ```
 

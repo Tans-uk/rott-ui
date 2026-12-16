@@ -14,11 +14,13 @@ Image component for displaying images with theme integration.
 import { Image } from '@tansuk/rott-ui';
 
 <Image 
-  name="LOGO"
+  name="company-logo"
   width={100}
   height={100}
 />
 ```
+
+`company-logo` is an image of your own, see [Custom Images](#custom-images-auto-discovery).
 
 ## With Source
 
@@ -48,7 +50,7 @@ Plus all React Native Image props.
 ### Logo
 
 ```tsx
-<Image name="COMPANY_LOGO" width={120} height={40} />
+<Image name="company-logo" width={120} height={40} />
 ```
 
 ### Avatar
@@ -67,7 +69,7 @@ Plus all React Native Image props.
 ```tsx
 <Image 
   source={{ uri: product.imageUrl }}
-  width="100%"
+  style={{ width: '100%' }}
   height={200}
   resizeMode="cover"
   borderRadius={12}

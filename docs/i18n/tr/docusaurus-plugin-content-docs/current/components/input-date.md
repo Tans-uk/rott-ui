@@ -18,16 +18,25 @@ Platformun native UI'ını kullanan tarih ve tarih-saat picker'ı.
 ## Temel Kullanım {#basic-usage}
 
 ```tsx
+import {format} from 'date-fns'
 import {Input} from '@tansuk/rott-ui'
+
+const [date, setDate] = useState<Date>()
 
 <Input
   name='birthdate'
   type='date'
   mode='date'
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
+
+`value` bir string'dir, `onDateChange` ise size bir `Date` verir:
+
+- Alan, `value`'yu verdiğiniz gibi gösterir; bu yüzden okunmasını istediğiniz biçimde formatlayın.
+- Picker aynı string'i `new Date(value)` ile okur; JavaScript'in parse edebildiği bir tarih olmalıdır. `yyyy-MM-dd` değeri cihazın saat diliminde yorumlanır.
+- `value` ile mount olan bir input, `onDateChange`'i o tarihle bir kez çağırır.
 
 ## Tarih Modları {#date-modes}
 
@@ -39,7 +48,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='date'
   label='Birth Date'
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
@@ -52,7 +61,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='time'
   label='Appointment Time'
-  value={time}
+  value={time && format(time, "yyyy-MM-dd'T'HH:mm")}
   onDateChange={setTime}
 />
 ```
@@ -65,7 +74,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='datetime'
   label='Appointment'
-  value={datetime}
+  value={datetime && format(datetime, "yyyy-MM-dd'T'HH:mm")}
   onDateChange={setDatetime}
 />
 ```
@@ -76,8 +85,9 @@ import {Input} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Zorunlu** - Input tanımlayıcısı |
 | `type` | `'date'` | **Zorunlu** - 'date' olmalıdır |
-| `mode` | `'date' \| 'time' \| 'datetime'` | Picker modu |
-| `value` | `Date` | Mevcut tarih değeri |
+| `mode` | `'date' \| 'time' \| 'datetime' \| 'modal-date' \| 'modal-time' \| 'modal-datetime'` | Picker modu. `modal-*` modları önce `data`'daki hızlı seçenekleri gösterir |
+| `value` | `string` | Mevcut değer, verildiği gibi gösterilir |
+| `data` | `DataModel[]` | `modal-*` modları için hızlı seçenekler (`{ label, value }`) |
 | `onDateChange` | `(date: Date) => void` | Tarih değişikliği handler'ı |
 | `minimumDate` | `Date` | Seçilebilecek en erken tarih |
 | `maximumDate` | `Date` | Seçilebilecek en geç tarih |
@@ -96,7 +106,7 @@ Modal, bir modal'ı yalnızca daha küçük id'li modal'ların altına yerleşti
   type='date'
   mode='date'
   modalId={FORM_MODAL_ID + 1}
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
@@ -113,7 +123,7 @@ maxDate.setFullYear(maxDate.getFullYear() + 1)
   type='date'
   mode='date'
   label='Event Date'
-  value={eventDate}
+  value={eventDate && format(eventDate, 'yyyy-MM-dd')}
   onDateChange={setEventDate}
   minimumDate={today}
   maximumDate={maxDate}
@@ -132,7 +142,7 @@ const [date, setDate] = useState(new Date())
     name='date'
     type='date'
     mode='date'
-    value={date}
+    value={format(date, 'yyyy-MM-dd')}
     onDateChange={setDate}
   />
   
@@ -146,6 +156,7 @@ const [date, setDate] = useState(new Date())
 ## Validation Örneği {#validation-example}
 
 ```tsx
+import {format} from 'date-fns'
 import {Formik} from 'formik'
 import * as Yup from 'yup'
 
@@ -165,7 +176,7 @@ const DateSchema = Yup.object().shape({
       type='date'
       mode='date'
       label='Birth Date'
-      value={values.birthdate}
+      value={format(values.birthdate, 'yyyy-MM-dd')}
       onDateChange={(date) => setFieldValue('birthdate', date)}
       errorMessage={touched.birthdate ? errors.birthdate : ''}
     />
@@ -185,7 +196,7 @@ eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18)
   mode='date'
   label='Birth Date (18+ only)'
   maximumDate={eighteenYearsAgo}
-  value={birthdate}
+  value={birthdate && format(birthdate, 'yyyy-MM-dd')}
   onDateChange={setBirthdate}
 />
 ```

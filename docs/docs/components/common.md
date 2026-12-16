@@ -17,7 +17,6 @@ A versatile list item with icon, title, subtitle, and actions.
 - 🖼️ Left/right icons
 - 📝 Title, subtitle, description
 - ☑️ Selection states
-- ⭐ Favorite support
 - 💀 Skeleton support
 - 🏷️ Badges, trailing text and a chevron
 
@@ -43,6 +42,7 @@ import { CommonItem } from '@tansuk/rott-ui';
 <CommonItem
   title="Option 1"
   showSelected
+  selectedPosition="right"
   selected={selectedOption === 'option1'}
   selectedIconType="check"
   onPress={() => setSelectedOption('option1')}
@@ -124,8 +124,11 @@ import { Avatar, CommonItem } from '@tansuk/rott-ui';
 ```tsx
 <CommonItem
   title="Favorite Item"
-  favorite={isFavorite}
-  onFavoritePress={() => setIsFavorite(!isFavorite)}
+  rightIcon={{
+    name: isFavorite ? 'star-fill' : 'star',
+    variant: 'secondary',
+    onPress: () => setIsFavorite(!isFavorite),
+  }}
 />
 ```
 
@@ -182,8 +185,8 @@ Single-row wrapper used inside CommonItem. To group several rows, use [CommonIte
 | `showChevron` | `boolean` | Shows `chevron-right` in the right slot unless `rightIcon` is set. Default `false` |
 | `showSelected` | `boolean` | Show selection |
 | `selected` | `boolean` | Selected state |
+| `selectedPosition` | `'left' \| 'right'` | Where the selection indicator goes; without it none is drawn |
 | `selectedIconType` | `'check' \| 'radio'` | Selection icon |
-| `favorite` | `boolean` | Favorite state |
 | `onPress` | `() => void` | Press handler |
 
 ### CommonItemGroup Props

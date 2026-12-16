@@ -1,31 +1,55 @@
 ---
 title: Search Input
-description: Autocomplete destekli arama input'u
+description: Default input'tan oluşturulan arama alanı
 ---
 
 # Search Input
 
-Autocomplete ve öneri desteği sunan arama input'u.
+Ayrı bir arama input tipi yoktur. Arama alanını `type='default'`, bir ikon ve klavyedeki arama tuşu ile oluşturun.
 
 ## Temel Kullanım {#basic-usage}
 
 ```tsx
-<Input name='search' type='search' placeholder='Search...' />
+<Input
+  name='search'
+  type='default'
+  placeholder='Search...'
+  returnKeyType='search'
+  value={query}
+  onChangeText={setQuery}
+  onSubmitEditing={handleSearch}
+/>
 ```
 
 ## İkon ile {#with-icon}
 
 ```tsx
-<Input name='search' type='search' placeholder='Search products' leftIcon={{name: 'SEARCH', width: 20, height: 20}} />
+<Input
+  name='search'
+  type='default'
+  placeholder='Search products'
+  leftIcon={{name: 'search', width: 20, height: 20, variant: 'grey-800'}}
+/>
 ```
 
-## Özellikler {#features}
+## Temizle Butonu ile {#with-a-clear-button}
 
-- Arama klavyesi
-- Temizle butonu
-- Autocomplete desteği
-- Debounce'lu arama
+```tsx
+<Input
+  name='search'
+  type='default'
+  placeholder='Search products'
+  value={query}
+  onChangeText={setQuery}
+  rightIcon={query ? {name: 'remove-big', width: 16, height: 16, variant: 'grey-800', onPress: () => setQuery('')} : undefined}
+/>
+```
+
+## Seçenek Listesinde Arama {#searching-a-list-of-options}
+
+Kullanıcının sabit bir seçenek listesinde arama yapması için `searchable` ile bir [Select Input](/docs/components/input-select) kullanın.
 
 ## İlgili Sayfalar {#related}
 
 - **[Input](/docs/components/input)**
+- **[Select Input](/docs/components/input-select)**

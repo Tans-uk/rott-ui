@@ -52,7 +52,7 @@ import { List } from '@tansuk/rott-ui';
   data={items}
   renderItem={renderItem}
   emptyState={{
-    icon: { name: 'SEARCH', width: 64, height: 64 },
+    icon: 'search',
     title: 'No Items',
     description: 'No items found',
   }}
@@ -68,8 +68,8 @@ import { List } from '@tansuk/rott-ui';
   renderItem={renderItem}
   isLoading={isLoading}
   listSkeletonItem={
-    <Item padding={16}>
-      <Skeleton show width="100%" height={60} />
+    <Item paddingHorizontal={16} paddingVertical={16}>
+      <Skeleton show width={358} height={60} />
     </Item>
   }
   skeletonCount={5}
@@ -146,7 +146,7 @@ const items = [
   renderItem={({ item }) => (
     <CommonItem
       title={item.title}
-      rightIcon="CHEVRON_RIGHT"
+      rightIcon="chevron-right"
       onPress={() => openItem(item)}
     />
   )}
@@ -187,16 +187,16 @@ function ProductList() {
 <List
   data={items}
   renderItem={({ item }) => (
-    <Item padding={16}>
+    <Item paddingHorizontal={16} paddingVertical={16}>
       <Label text={item.title} fontSize="lg" marginBottom={8} />
       <Label text={item.description} fontSize="sm" variant="grey-800" />
     </Item>
   )}
   isLoading={isLoading}
   listSkeletonItem={
-    <Item padding={16}>
-      <Skeleton show width="80%" height={20} marginBottom={8} />
-      <Skeleton show width="60%" height={16} />
+    <Item paddingHorizontal={16} paddingVertical={16} gap={8}>
+      <Skeleton show width={280} height={20} />
+      <Skeleton show width={210} height={16} />
     </Item>
   }
   skeletonCount={5}
@@ -205,6 +205,8 @@ function ProductList() {
 ```
 
 ### Kaydırılabilir Liste {#swipeable-list}
+
+`SwipeableItem`, size ait bir swipe wrapper'ını temsil eder; library'nin parçası değildir.
 
 ```tsx
 <List

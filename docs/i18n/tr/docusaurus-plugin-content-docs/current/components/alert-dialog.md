@@ -49,7 +49,7 @@ AlertDialog.show({
   title: 'Success',
   text: 'Your changes have been saved',
   icon: {
-    name: 'CHECK_CIRCLE',
+    name: 'check-circle',
     variant: 'success',
     width: 48,
     height: 48,
@@ -71,7 +71,7 @@ AlertDialog.show({
   title: 'Delete Account',
   text: 'This action cannot be undone. Are you sure?',
   icon: {
-    name: 'WARNING',
+    name: 'warning-circle',
     variant: 'danger',
     width: 48,
     height: 48,
@@ -80,13 +80,11 @@ AlertDialog.show({
     {
       text: 'Cancel',
       variant: 'secondary-outline',
-      size: 'full',
       onPress: () => AlertDialog.hide(),
     },
     {
       text: 'Delete',
       variant: 'danger',
-      size: 'full',
       onPress: handleDelete,
     },
   ],
@@ -341,7 +339,7 @@ const confirmDelete = () => {
 AlertDialog.show({
   title: 'Success',
   text: 'Your payment was processed successfully',
-  icon: { name: 'CHECK_CIRCLE', variant: 'success' },
+  icon: { name: 'check-circle', variant: 'success' },
   buttons: [{ text: 'OK', variant: 'primary' }],
 });
 ```
@@ -352,7 +350,7 @@ AlertDialog.show({
 AlertDialog.show({
   title: 'Error',
   text: 'Something went wrong. Please try again.',
-  icon: { name: 'WARNING', variant: 'danger' },
+  icon: { name: 'warning-circle', variant: 'danger' },
   buttons: [{ text: 'Retry', variant: 'primary', onPress: retry }],
 });
 ```

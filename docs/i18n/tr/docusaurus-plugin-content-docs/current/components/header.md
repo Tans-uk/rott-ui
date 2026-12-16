@@ -14,7 +14,6 @@ Header component'i; logo, başlık ve aksiyon butonları içeren bir navigation 
 - 📝 Başlık gösterimi
 - 🔘 Sol/sağ aksiyonlar
 - 🔙 Geri butonu
-- ❌ Kapatma butonu
 - 📏 Özel yükseklik
 
 ## Temel Kullanım {#basic-usage}
@@ -27,8 +26,10 @@ import { Header } from '@tansuk/rott-ui';
 
 ## Logo ile {#with-logo}
 
+`logo` bir görselin adıdır; burada [asset auto-discovery](/docs/theming/rott-config#asset-auto-discovery) ile kaydedilmiş `company-logo.png`.
+
 ```tsx
-<Header height={40} logo="COMPANY_LOGO" />
+<Header height={40} logo="company-logo" />
 ```
 
 ## Aksiyonlarla {#with-actions}
@@ -36,33 +37,40 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Settings"
-  leftElement={<Icon name="MENU" width={24} height={24} />}
-  rightElement={<Icon name="SETTINGS" width={24} height={24} />}
+  leftElement={<Icon name="burgermenu" width={24} height={24} />}
+  rightElement={<Icon name="settings" width={24} height={24} />}
 />
 ```
 
 ## Birden Fazla İkon {#multiple-icons}
 
+`leftIcon` ve `rightIcon` birer ikon alır. Daha fazlası için kendi element'inizi verin:
+
 ```tsx
 <Header
   title="Messages"
-  leftIcon={[
-    { name: 'ARROW_LEFT', onPress: () => navigation.goBack() },
-  ]}
-  rightIcon={[
-    { name: 'SEARCH', onPress: () => {} },
-    { name: 'MORE', onPress: () => {} },
-  ]}
+  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+  rightElement={
+    <Item row gap={16}>
+      <Pressable onPress={() => {}}>
+        <Icon name="search" width={24} height={24} />
+      </Pressable>
+      <Pressable onPress={() => {}}>
+        <Icon name="menu-dot" width={24} height={24} />
+      </Pressable>
+    </Item>
+  }
 />
 ```
 
 ## Kapatma Butonu {#close-button}
 
+Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
+
 ```tsx
 <Header
   title="Modal Title"
-  closeButton
-  onClose={() => navigation.goBack()}
+  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack() }}
 />
 ```
 
@@ -70,17 +78,16 @@ import { Header } from '@tansuk/rott-ui';
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
-| `title` | `string` | - | Header başlığı |
+| `title` | `string \| LabelProps` | - | Header başlığı |
 | `height` | `number` | `56` | Header yüksekliği |
 | `back` | `boolean` | `false` | Solda bir geri kontrolü gösterir |
 | `goBackFunction` | `() => void` | theme config'indeki `goBack` | Geri kontrolüne basıldığında çağrılır |
 | `preventGoBack` | `boolean` | `false` | Geri kontrolünün navigate etmesini engeller |
-| `logo` | `string` | - | Logo adı |
+| `logo` | `ImageTypes` | - | Logo görselinin adı; başlığın yerine gösterilir |
 | `leftElement` | `ReactNode` | - | Sol element |
 | `rightElement` | `ReactNode` | - | Sağ element |
-| `leftIcon` | `HeaderIconProps[]` | - | Sol ikonlar |
-| `rightIcon` | `HeaderIconProps[]` | - | Sağ ikonlar |
-| `closeButton` | `boolean` | `false` | Kapatma butonunu gösterir |
+| `leftIcon` | `HeaderIconProps` | - | Sol ikon; isteğe bağlı `onPress` alır |
+| `rightIcon` | `HeaderIconProps` | - | Sağ ikon; isteğe bağlı `onPress` alır |
 
 ## Örnekler {#examples}
 
@@ -89,8 +96,8 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Home"
-  leftIcon={[{ name: 'MENU', onPress: () => navigation.openDrawer() }]}
-  rightIcon={[{ name: 'NOTIFICATION', onPress: () => {} }]}
+  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
+  rightIcon={{ name: 'notification', onPress: () => {} }}
 />
 ```
 
@@ -99,8 +106,7 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Edit Profile"
-  closeButton
-  onClose={() => Modal.hideModal('edit-profile')}
-  rightIcon={[{ name: 'CHECK', onPress: handleSave }]}
+  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID) }}
+  rightIcon={{ name: 'tick', onPress: handleSave }}
 />
 ```

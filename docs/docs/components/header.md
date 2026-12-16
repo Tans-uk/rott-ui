@@ -14,7 +14,6 @@ The Header component provides a navigation bar with logo, title, and action butt
 - 📝 Title display
 - 🔘 Left/right actions
 - 🔙 Back button
-- ❌ Close button
 - 📏 Custom height
 
 ## Basic Usage
@@ -27,8 +26,10 @@ import { Header } from '@tansuk/rott-ui';
 
 ## With Logo
 
+`logo` is the name of an image, here `company-logo.png` registered by [asset auto-discovery](/docs/theming/rott-config#asset-auto-discovery).
+
 ```tsx
-<Header height={40} logo="COMPANY_LOGO" />
+<Header height={40} logo="company-logo" />
 ```
 
 ## With Actions
@@ -36,33 +37,40 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Settings"
-  leftElement={<Icon name="MENU" width={24} height={24} />}
-  rightElement={<Icon name="SETTINGS" width={24} height={24} />}
+  leftElement={<Icon name="burgermenu" width={24} height={24} />}
+  rightElement={<Icon name="settings" width={24} height={24} />}
 />
 ```
 
 ## Multiple Icons
 
+`leftIcon` and `rightIcon` take one icon each. For more, pass your own element:
+
 ```tsx
 <Header
   title="Messages"
-  leftIcon={[
-    { name: 'ARROW_LEFT', onPress: () => navigation.goBack() },
-  ]}
-  rightIcon={[
-    { name: 'SEARCH', onPress: () => {} },
-    { name: 'MORE', onPress: () => {} },
-  ]}
+  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+  rightElement={
+    <Item row gap={16}>
+      <Pressable onPress={() => {}}>
+        <Icon name="search" width={24} height={24} />
+      </Pressable>
+      <Pressable onPress={() => {}}>
+        <Icon name="menu-dot" width={24} height={24} />
+      </Pressable>
+    </Item>
+  }
 />
 ```
 
 ## Close Button
 
+Header has no close prop; use an icon with an `onPress`:
+
 ```tsx
 <Header
   title="Modal Title"
-  closeButton
-  onClose={() => navigation.goBack()}
+  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack() }}
 />
 ```
 
@@ -70,17 +78,16 @@ import { Header } from '@tansuk/rott-ui';
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `title` | `string` | - | Header title |
+| `title` | `string \| LabelProps` | - | Header title |
 | `height` | `number` | `56` | Header height |
 | `back` | `boolean` | `false` | Show a back control on the left |
 | `goBackFunction` | `() => void` | `goBack` from the theme config | Called when the back control is pressed |
 | `preventGoBack` | `boolean` | `false` | Keep the back control from navigating |
-| `logo` | `string` | - | Logo name |
+| `logo` | `ImageTypes` | - | Name of the logo image; shown instead of the title |
 | `leftElement` | `ReactNode` | - | Left element |
 | `rightElement` | `ReactNode` | - | Right element |
-| `leftIcon` | `HeaderIconProps[]` | - | Left icons |
-| `rightIcon` | `HeaderIconProps[]` | - | Right icons |
-| `closeButton` | `boolean` | `false` | Show close button |
+| `leftIcon` | `HeaderIconProps` | - | Left icon, with an optional `onPress` |
+| `rightIcon` | `HeaderIconProps` | - | Right icon, with an optional `onPress` |
 
 ## Examples
 
@@ -89,8 +96,8 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Home"
-  leftIcon={[{ name: 'MENU', onPress: () => navigation.openDrawer() }]}
-  rightIcon={[{ name: 'NOTIFICATION', onPress: () => {} }]}
+  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
+  rightIcon={{ name: 'notification', onPress: () => {} }}
 />
 ```
 
@@ -99,8 +106,7 @@ import { Header } from '@tansuk/rott-ui';
 ```tsx
 <Header
   title="Edit Profile"
-  closeButton
-  onClose={() => Modal.hideModal('edit-profile')}
-  rightIcon={[{ name: 'CHECK', onPress: handleSave }]}
+  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID) }}
+  rightIcon={{ name: 'tick', onPress: handleSave }}
 />
 ```

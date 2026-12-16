@@ -23,15 +23,27 @@ Modal component'i; tam ekran ve kısmi modal'ları, kaydırarak kapatma gesture'
 ```tsx
 import { Modal } from '@tansuk/rott-ui';
 
+const MY_MODAL_ID = 1;
+
 // Modal'ı göster
 Modal.showModal({
-  id: 'my-modal',
+  id: MY_MODAL_ID,
+  visible: true,
+  height: 50,
   children: <MyModalContent />,
 });
 
 // Modal'ı gizle
-Modal.hideModal('my-modal');
+Modal.hideModal(MY_MODAL_ID);
 ```
+
+`visible: true` zorunludur: verilmezse modal stack'e eklenir ama çizilmez. Partial modal'a `height` de verin.
+
+### Modal id'leri {#modal-ids}
+
+Id'ler sayıdır. Sıradaki boş id'yi almak için `id` vermeyin; modal'ı sonradan gizlemek ya da güncellemek için verin.
+
+Başka bir modal'ın üstünde açılan modal'ın id'si alttakinden büyük olmalıdır. Date input'lar picker'larını `40` ya da `41`, select input'lar listelerini `50` id'siyle açar; bu yüzden onları içeren modal'a daha küçük bir id verin ya da input'a `modalId` geçin.
 
 ## Kısmi Modal {#partial-modal}
 
@@ -39,7 +51,8 @@ Bottom sheet tarzı modal:
 
 ```tsx
 Modal.showModal({
-  id: 'settings',
+  id: 2,
+  visible: true,
   height: 70, // Ekran yüksekliğinin %70'i
   slideToClose: true,
   children: <SettingsContent />,
@@ -49,14 +62,17 @@ Modal.showModal({
 ## Header ile {#with-header}
 
 ```tsx
+const PROFILE_MODAL_ID = 3;
+
 Modal.showModal({
-  id: 'profile',
+  id: PROFILE_MODAL_ID,
+  visible: true,
   height: 80,
   header: {
     title: 'Edit Profile',
     rightIcon: {
-      name: 'CLOSE',
-      onPress: () => Modal.hideModal('profile'),
+      name: 'remove-big',
+      onPress: () => Modal.hideModal(PROFILE_MODAL_ID),
     },
   },
   children: <ProfileForm />,
@@ -67,12 +83,11 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'fullscreen',
+  id: 4,
+  visible: true,
   fullScreen: true,
-  header: {
-    title: 'Details',
-    closeButton: true,
-  },
+  closeButton: true,
+  header: { title: 'Details' },
   children: <DetailsContent />,
 });
 ```
@@ -89,18 +104,20 @@ Modal.showModal({
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
-| `id` | `number \| string` | **Zorunlu** | Modal ID'si |
+| `id` | `number` | sıradaki boş id | Modal ID'si. Bkz. [Modal id'leri](#modal-ids) |
+| `visible` | `boolean` | `false` | Modal'ın çizilmesi için `true` olmalıdır |
 | `children` | `ReactNode` | **Zorunlu** | Modal içeriği |
 | `fullScreen` | `boolean` | `false` | Tam ekran |
-| `height` | `number \| 'auto'` | `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). Bkz. [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). Bkz. [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
+| `closeButton` | `boolean` | `false` | `HeaderProps` ile verilen header'ın sağında kapatma ikonu gösterir |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
 | `sheetRadius` | `number` | `rott.config` içindeki `modal.sheetRadius`, yoksa `24` | Sheet'in üst köşe radius'u. `fullScreen` modal kare köşelidir: radius her yerde `0`'dır. Diğer sheet'lerde radius artık content container'da görünür; daha önce köşeleri kare olan header'sız sheet'ler de buna dahildir. |
 | `showHandle` | `boolean` | `slideToClose` | Handle'ı gösterir; `slideToClose`'dan bağımsızdır. |
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet hareketi: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `fullScreen` iken yok sayılır. Verildiğinde `animationType` yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation). |
-| `backgroundColor` | `string \| Variant` | `'white'` | Arka plan |
-| `onClose` | `() => void` | - | Kullanıcı modal'ı kapatırken çağrılır (dışarı dokunma, Android back, swipe). Modal sonrasında gizlenir; `onClose`'un gizlemesi gerekmez. Bkz. [Açık modal'ı güncellemek](#update-modal) |
+| `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `fullScreen` iken `'grey-900'` | Arka plan |
+| `onClose` | `() => void` | - | Kullanıcı modal'ı kapatırken çağrılır (dışarı dokunma, Android back, swipe). Modal sonrasında gizlenir; `onClose`'un gizlemesi gerekmez. Dışarı dokunma, modal'ı yalnızca `onClose` verildiğinde kapatır. Bkz. [Açık modal'ı güncellemek](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | Dışarı dokunma modal'ı kapatmaz |
 | `sticksToKeyboard` | `boolean` | - | Sheet'i soft keyboard'un üstünde tutar. 50 ve üzeri sayısal `height` için yok sayılır; `'auto'` için her zaman geçerlidir |
 | `onDismissed` | `() => void` | - | Modal stack'ten çıktıktan sonra bir kez çağrılır. Bkz. [onDismissed](#on-dismissed) |
@@ -111,7 +128,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'sheet',
+  id: 5,
+  visible: true,
   height: 50,
   sheetRadius: 16,
   handleVariant: 'pill',
@@ -163,7 +181,8 @@ Varsayılan olarak sheet, React Native `Modal`'ının native `animationType`'ın
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 50,
   sheetAnimation: 'slide-fade',
   slideToClose: true,
@@ -210,7 +229,8 @@ const setSubmitting = (submitting: boolean) =>
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 50,
   onDismissed: () => refreshList(),
   children: <FiltersContent />,
@@ -229,7 +249,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'note',
+  id: 7,
+  visible: true,
   height: 'auto',
   sticksToKeyboard: true,
   sheetAnimation: 'slide-fade',
@@ -254,7 +275,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'confirm',
+  id: 8,
+  visible: true,
   height: 40,
   header: { title: 'Confirm Action' },
   children: (
@@ -275,7 +297,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 80,
   slideToClose: true,
   header: { title: 'Filters' },

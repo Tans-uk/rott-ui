@@ -93,14 +93,14 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 ```tsx
 <Button 
   variant="primary"
-  leftIcon={{ name: 'PLUS', width: 20, height: 20 }}
+  leftIcon={{ name: 'plus', width: 20, height: 20 }}
 >
   Add Item
 </Button>
 
 <Button 
   variant="primary"
-  rightIcon={{ name: 'ARROW_RIGHT', width: 20, height: 20 }}
+  rightIcon={{ name: 'arrow-right', width: 20, height: 20 }}
 >
   Continue
 </Button>
@@ -151,7 +151,7 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
   size="full"
   variant="primary"
   fontSize="lg"
-  leftIcon={{ name: 'USER', width: 20, height: 20 }}
+  leftIcon={{ name: 'user', width: 20, height: 20 }}
   onPress={handleLogin}
 >
   Sign In
@@ -163,7 +163,7 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
 ```tsx
 <Button
   variant="danger"
-  leftIcon={{ name: 'REMOVE', width: 20, height: 20 }}
+  leftIcon={{ name: 'remove', width: 20, height: 20 }}
   onPress={() => {
     AlertDialog.show({
       title: 'Confirm Delete',

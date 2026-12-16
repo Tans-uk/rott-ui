@@ -18,16 +18,25 @@ Date and datetime picker with native platform UI.
 ## Basic Usage
 
 ```tsx
+import {format} from 'date-fns'
 import {Input} from '@tansuk/rott-ui'
+
+const [date, setDate] = useState<Date>()
 
 <Input
   name='birthdate'
   type='date'
   mode='date'
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
+
+`value` is a string, while `onDateChange` gives you a `Date`:
+
+- The field shows `value` exactly as you pass it, so format it the way it should read.
+- The picker reads the same string with `new Date(value)`, so it must be a date JavaScript can parse. A `yyyy-MM-dd` value is taken in the device's time zone.
+- An input that mounts with a `value` calls `onDateChange` once with that date.
 
 ## Date Modes
 
@@ -39,7 +48,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='date'
   label='Birth Date'
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
@@ -52,7 +61,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='time'
   label='Appointment Time'
-  value={time}
+  value={time && format(time, "yyyy-MM-dd'T'HH:mm")}
   onDateChange={setTime}
 />
 ```
@@ -65,7 +74,7 @@ import {Input} from '@tansuk/rott-ui'
   type='date'
   mode='datetime'
   label='Appointment'
-  value={datetime}
+  value={datetime && format(datetime, "yyyy-MM-dd'T'HH:mm")}
   onDateChange={setDatetime}
 />
 ```
@@ -76,8 +85,9 @@ import {Input} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Required** - Input identifier |
 | `type` | `'date'` | **Required** - Must be 'date' |
-| `mode` | `'date' \| 'time' \| 'datetime'` | Picker mode |
-| `value` | `Date` | Current date value |
+| `mode` | `'date' \| 'time' \| 'datetime' \| 'modal-date' \| 'modal-time' \| 'modal-datetime'` | Picker mode. The `modal-*` modes first show the quick choices in `data` |
+| `value` | `string` | Current value, shown as given |
+| `data` | `DataModel[]` | Quick choices (`{ label, value }`) for the `modal-*` modes |
 | `onDateChange` | `(date: Date) => void` | Date change handler |
 | `minimumDate` | `Date` | Minimum selectable date |
 | `maximumDate` | `Date` | Maximum selectable date |
@@ -96,7 +106,7 @@ Modal nests a modal only under modals with smaller ids, so a picker opened from 
   type='date'
   mode='date'
   modalId={FORM_MODAL_ID + 1}
-  value={date}
+  value={date && format(date, 'yyyy-MM-dd')}
   onDateChange={setDate}
 />
 ```
@@ -113,7 +123,7 @@ maxDate.setFullYear(maxDate.getFullYear() + 1)
   type='date'
   mode='date'
   label='Event Date'
-  value={eventDate}
+  value={eventDate && format(eventDate, 'yyyy-MM-dd')}
   onDateChange={setEventDate}
   minimumDate={today}
   maximumDate={maxDate}
@@ -132,7 +142,7 @@ const [date, setDate] = useState(new Date())
     name='date'
     type='date'
     mode='date'
-    value={date}
+    value={format(date, 'yyyy-MM-dd')}
     onDateChange={setDate}
   />
   
@@ -146,6 +156,7 @@ const [date, setDate] = useState(new Date())
 ## Validation Example
 
 ```tsx
+import {format} from 'date-fns'
 import {Formik} from 'formik'
 import * as Yup from 'yup'
 
@@ -165,7 +176,7 @@ const DateSchema = Yup.object().shape({
       type='date'
       mode='date'
       label='Birth Date'
-      value={values.birthdate}
+      value={format(values.birthdate, 'yyyy-MM-dd')}
       onDateChange={(date) => setFieldValue('birthdate', date)}
       errorMessage={touched.birthdate ? errors.birthdate : ''}
     />
@@ -185,7 +196,7 @@ eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18)
   mode='date'
   label='Birth Date (18+ only)'
   maximumDate={eighteenYearsAgo}
-  value={birthdate}
+  value={birthdate && format(birthdate, 'yyyy-MM-dd')}
   onDateChange={setBirthdate}
 />
 ```

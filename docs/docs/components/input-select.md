@@ -14,12 +14,13 @@ Dropdown select input for choosing from predefined options.
   name='country'
   type='select'
   placeholder='Select country'
-  options={[
+  list={[
     {label: 'United States', value: 'us'},
     {label: 'Turkey', value: 'tr'},
     {label: 'United Kingdom', value: 'uk'},
   ]}
-  onSelect={setCountry}
+  value={country}
+  onSelectChange={setCountry}
 />
 ```
 
@@ -30,8 +31,28 @@ Dropdown select input for choosing from predefined options.
   name='category'
   type='select'
   label='Category'
-  options={categories}
-  onSelect={handleSelect}
+  list={categories}
+  searchable
+  onSelectChange={handleSelect}
+/>
+```
+
+## Multiple Selection
+
+`type='multiSelect'` lets the user pick several options. Set the initial selection with `defaultValue`.
+
+```tsx
+<Input
+  name='cities'
+  type='multiSelect'
+  label='Cities'
+  list={[
+    {label: 'Istanbul', value: 'ist'},
+    {label: 'Ankara', value: 'ank'},
+    {label: 'Izmir', value: 'izm'},
+  ]}
+  defaultValue={['ist']}
+  onSelectChange={(values) => setCities(values)}
 />
 ```
 
@@ -39,8 +60,21 @@ Dropdown select input for choosing from predefined options.
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `options` | `Array<{label, value}>` | Select options |
-| `onSelect` | `(value) => void` | Selection handler |
+| `list` | `SelectProps[]` | Select options |
+| `onSelectChange` | `(value: string) => void`, `(value: string[]) => void` | Selection handler; gets one value for `'select'` and all selected values for `'multiSelect'` |
+| `value` | `string` | Selected value of a `'select'` |
+| `defaultValue` | `string`, `string[]` | Initially selected value, or values for `'multiSelect'` |
+| `searchable` | `boolean` | Show a search field above the options. Default `false` |
+| `modalId` | `number` | Id of the modal that shows the options. Default `50` |
+
+### SelectProps
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `label` | `string` | **Required** - Text of the option |
+| `value` | `string` | **Required** - Value of the option |
+| `description` | `string` | Second line; shown in the list with `showDescription` |
+| `disabled` | `boolean` | The option cannot be selected |
 
 ## Related
 

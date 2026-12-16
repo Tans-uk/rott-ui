@@ -6,135 +6,192 @@ description: Sonuç ve onay ekranları
 
 # Result
 
-Result, başarı, hata veya bilgilendirme amaçlı sonuç ekranlarını aksiyonlarla birlikte gösterir.
+`ResultScreen`, bir işlemin sonucunu görsel, başlık, açıklama ve aksiyon butonlarıyla gösteren tam bir ekrandır.
 
 ## Özellikler {#features}
 
-- ✅ Birden fazla variant (success, error, warning, info)
-- 🖼️ İkon desteği
+- ✅ Başarı, hata, uyarı ya da bilgi görseli
 - 📝 Başlık ve açıklama
 - 🔘 Aksiyon butonları
-- 🎨 Özelleştirilebilir
+- 🧭 Navigation ekranı olarak çalışır
 
 ## Temel Kullanım {#basic-usage}
 
 ```tsx
-import { Result } from '@tansuk/rott-ui';
+import { ResultScreen } from '@tansuk/rott-ui';
 
-<Result
-  variant="success"
-  title="Success"
-  description="Your payment was processed successfully"
-  actions={[
-    {
-      text: 'Done',
-      variant: 'primary',
-      onPress: () => navigation.navigate('Home'),
+<ResultScreen
+  route={{
+    params: {
+      state: 'general-check',
+      header: 'Payment',
+      title: 'Success',
+      description: 'Your payment was processed successfully',
+      actions: [
+        {
+          title: 'Done',
+          variant: 'primary',
+          action: () => navigation.navigate('Home'),
+        },
+      ],
     },
-  ]}
+  }}
 />
 ```
 
-## Variant'lar {#variants}
+`ResultScreen` her şeyi `route.params` içinden okur; başka prop almaz.
+
+## Navigation Ekranı Olarak {#as-a-navigation-screen}
+
+Navigator'ınıza kaydedin, ardından içeriği route param'ları olarak verin:
 
 ```tsx
-<Result variant="success" title="Success" description="Operation completed" />
-<Result variant="error" title="Error" description="Something went wrong" />
-<Result variant="warning" title="Warning" description="Please review" />
-<Result variant="info" title="Info" description="Additional information" />
+import { ResultScreen } from '@tansuk/rott-ui';
+import { createStackNavigator } from '@react-navigation/stack';
+
+const Stack = createStackNavigator();
+
+function RootNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="Home" component={HomeScreen} />
+      <Stack.Screen name="Result" component={ResultScreen} />
+    </Stack.Navigator>
+  );
+}
 ```
 
-## Özel İkon ile {#with-custom-icon}
+```tsx
+import type { ResultScreenParamModel } from '@tansuk/rott-ui';
+
+const params: ResultScreenParamModel = {
+  state: 'general-check',
+  title: 'Payment Successful',
+  description: 'Your order has been confirmed',
+  actions: [
+    { title: 'View Order', variant: 'primary', action: viewOrder },
+    { title: 'Continue Shopping', variant: 'secondary-outline', action: continueShopping },
+  ],
+};
+
+navigation.navigate('Result', params);
+```
+
+`actions` fonksiyon taşır; React Navigation bunları development'ta non-serializable param olarak bildirir. Bunu önlemek için `ResultScreen`'i kendi ekranınızdan render edin ve `route`'u [Temel Kullanım](#basic-usage) bölümündeki gibi orada oluşturun.
+
+## State'ler {#states}
+
+`state`, gösterilecek görselin adıdır. Built-in bir görsel ya da [`rott.config`](/docs/theming/rott-config#asset-auto-discovery) ile eklediğiniz kendi görselinizi kullanın:
 
 ```tsx
-<Result
-  variant="success"
-  iconName="CHECK_CIRCLE"
-  title="Payment Successful"
-  description="Your order has been confirmed"
-  actions={[
-    { text: 'View Order', variant: 'primary', onPress: viewOrder },
-    { text: 'Continue Shopping', variant: 'secondary-outline', onPress: continueShopping },
-  ]}
-/>
+<ResultScreen route={{ params: { state: 'general-check', title: 'Success', description: 'Operation completed' } }} />
+<ResultScreen route={{ params: { state: 'general-alert', title: 'Error', description: 'Something went wrong' } }} />
+<ResultScreen route={{ params: { state: 'general-warning', title: 'Warning', description: 'Please review' } }} />
+<ResultScreen route={{ params: { state: 'general-info', title: 'Info', description: 'Additional information' } }} />
 ```
 
 ## Props {#props}
 
 | Prop | Tip | Açıklama |
 |------|------|-------------|
-| `variant` | `'success' \| 'error' \| 'warning' \| 'info'` | Sonuç tipi |
-| `iconName` | `IconKeys` | Gösterilecek ikon |
-| `title` | `string \| JSX.Element` | Sonuç başlığı |
-| `description` | `string \| JSX.Element` | Sonuç açıklaması |
-| `actions` | `ResultActionsProps[]` | Aksiyon butonları |
-| `headerTitle` | `string` | Header başlığı |
-| `headerLogo` | `string` | Header logosu |
+| `route` | `{ params: ResultScreenParamModel }` | **Zorunlu** - Navigation route'u; yalnızca `params` okunur |
+
+### ResultScreenParamModel {#resultscreenparammodel}
+
+| Param | Tip | Açıklama |
+|------|------|-------------|
+| `state` | `ImageTypes` | **Zorunlu** - Görsel adı |
+| `header` | `string` | Header bar'daki başlık |
+| `title` | `string` | Sonuç başlığı |
+| `description` | `string` | Sonuç açıklaması |
+| `actions` | `ResultActionModel[]` | Altta alt alta dizilen aksiyon butonları |
+| `isFastTransfer` | `boolean` | Butonların altında FAST logosunu gösterir |
+
+### ResultActionModel {#resultactionmodel}
+
+| Prop | Tip | Açıklama |
+|------|------|-------------|
+| `title` | `string` | **Zorunlu** - Buton metni |
+| `action` | `() => void` | **Zorunlu** - Butona basıldığında çağrılır |
+| `variant` | `Variant` | Buton variant'ı. Varsayılan `'primary'` |
+| `testID` | `string` | Butonun test tanımlayıcısı |
 
 ## Örnekler {#examples}
 
 ### Ödeme Başarılı {#payment-success}
 
 ```tsx
-<Result
-  variant="success"
-  title="Payment Successful"
-  description="Your payment of $99.99 has been processed"
-  actions={[
-    {
-      text: 'View Receipt',
-      variant: 'primary',
-      onPress: () => navigation.navigate('Receipt'),
+<ResultScreen
+  route={{
+    params: {
+      state: 'general-check',
+      title: 'Payment Successful',
+      description: 'Your payment of $99.99 has been processed',
+      actions: [
+        {
+          title: 'View Receipt',
+          variant: 'primary',
+          action: () => navigation.navigate('Receipt'),
+        },
+        {
+          title: 'Back to Home',
+          variant: 'secondary-outline',
+          action: () => navigation.navigate('Home'),
+        },
+      ],
     },
-    {
-      text: 'Back to Home',
-      variant: 'secondary-outline',
-      onPress: () => navigation.navigate('Home'),
-    },
-  ]}
+  }}
 />
 ```
 
 ### Hata Ekranı {#error-screen}
 
 ```tsx
-<Result
-  variant="error"
-  title="Payment Failed"
-  description="We couldn't process your payment. Please try again."
-  actions={[
-    {
-      text: 'Retry',
-      variant: 'primary',
-      onPress: retryPayment,
+<ResultScreen
+  route={{
+    params: {
+      state: 'card-error-1',
+      title: 'Payment Failed',
+      description: "We couldn't process your payment. Please try again.",
+      actions: [
+        {
+          title: 'Retry',
+          variant: 'primary',
+          action: retryPayment,
+        },
+        {
+          title: 'Cancel',
+          variant: 'secondary-outline',
+          action: () => navigation.goBack(),
+        },
+      ],
     },
-    {
-      text: 'Cancel',
-      variant: 'secondary-outline',
-      onPress: () => navigation.goBack(),
-    },
-  ]}
+  }}
 />
 ```
 
 ### Doğrulama Bekleniyor {#verification-pending}
 
 ```tsx
-<Result
-  variant="warning"
-  title="Verification Pending"
-  description="Please check your email to verify your account"
-  actions={[
-    {
-      text: 'Resend Email',
-      variant: 'primary',
-      onPress: resendVerification,
+<ResultScreen
+  route={{
+    params: {
+      state: 'general-warning',
+      title: 'Verification Pending',
+      description: 'Please check your email to verify your account',
+      actions: [
+        {
+          title: 'Resend Email',
+          variant: 'primary',
+          action: resendVerification,
+        },
+        {
+          title: 'Change Email',
+          variant: 'secondary-outline',
+          action: changeEmail,
+        },
+      ],
     },
-    {
-      text: 'Change Email',
-      variant: 'secondary-outline',
-      onPress: changeEmail,
-    },
-  ]}
+  }}
 />
 ```

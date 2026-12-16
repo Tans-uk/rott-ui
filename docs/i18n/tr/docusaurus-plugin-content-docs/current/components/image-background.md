@@ -38,7 +38,7 @@ Standart React Native ImageBackground prop'ları.
   resizeMode="cover"
 >
   <Container center>
-    <Image name="LOGO" width={120} height={120} />
+    <Image name="company-logo" width={120} height={120} />
     <Label text="Welcome" fontSize="3xl" fontWeight="bold" variant="white" />
   </Container>
 </ImageBackground>

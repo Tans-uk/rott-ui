@@ -29,7 +29,7 @@ import { Item } from '@tansuk/rott-ui';
 
 ```tsx
 <Item row alignItemsCenter>
-  <Icon name="STAR" width={20} height={20} />
+  <Icon name="star" width={20} height={20} />
   <Label text="Rating" marginLeft={8} />
 </Item>
 ```
@@ -71,7 +71,8 @@ Bunlara ek olarak tüm `CommonUiProps` desteklenir.
 
 ```tsx
 <Item 
-  padding={16}
+  paddingHorizontal={16}
+  paddingVertical={16}
   backgroundColor="white"
   borderRadius={12}
   marginBottom={12}
@@ -87,7 +88,7 @@ Bunlara ek olarak tüm `CommonUiProps` desteklenir.
 theme renk adını ya da literal bir rengi kabul eder.
 
 ```tsx
-<Item padding={16} borderWidth={1} borderColor="grey-200" borderRadius={12}>
+<Item paddingHorizontal={16} paddingVertical={16} borderWidth={1} borderColor="grey-200" borderRadius={12}>
   <Label text="Border'lı kart" />
 </Item>
 ```
@@ -103,10 +104,10 @@ theme renk adını ya da literal bir rengi kabul eder.
   paddingVertical={12}
 >
   <Item row alignItemsCenter>
-    <Icon name="USER" width={24} height={24} marginRight={12} />
+    <Icon name="user" width={24} height={24} marginRight={12} />
     <Label text="User Name" />
   </Item>
-  <Icon name="CHEVRON_RIGHT" width={20} height={20} />
+  <Icon name="chevron-right" width={20} height={20} />
 </Item>
 ```
 
@@ -115,8 +116,8 @@ theme renk adını ya da literal bir rengi kabul eder.
 ```tsx
 <Item row flexWrap="wrap">
   {items.map((item) => (
-    <Item key={item.id} width="50%" padding={8}>
-      <Image source={item.image} width="100%" height={150} />
+    <Item key={item.id} width="50%" paddingHorizontal={8} paddingVertical={8}>
+      <Image source={item.image} style={{ width: '100%' }} height={150} />
       <Label text={item.title} marginTop={8} />
     </Item>
   ))}

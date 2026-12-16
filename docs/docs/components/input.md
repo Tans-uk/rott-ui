@@ -14,7 +14,7 @@ The Input component supports 14+ different input types including text, email, pa
 - ✅ Validation support
 - 🎭 Input masking
 - 📅 Date/DateTime pickers
-- 🔍 Search with autocomplete
+- 🔍 Select lists with search
 - 💰 Amount input
 - ☑️ Checkbox variant
 - 🎨 Light/dark themes
@@ -50,7 +50,7 @@ Each input type has its own dedicated page with specific props, examples, and be
 - **[Password](/docs/components/input-password)** - Password with show/hide
 - **[Phone](/docs/components/input-phone)** - Phone number with masking
 - **[PIN](/docs/components/input-pin)** - PIN/OTP input
-- **[Search](/docs/components/input-search)** - Search with autocomplete
+- **[Search](/docs/components/input-search)** - Search field built from the default input
 - **[Select](/docs/components/input-select)** - Dropdown select
 
 ## With Labels
@@ -142,7 +142,7 @@ starts at `rows` lines and grows as the user types.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `string` | **Required** | Input identifier |
-| `type` | `InputType` | `'default'` | Input type |
+| `type` | `InputType` | **Required** | Input type |
 | `value` | `string` | - | Input value |
 | `onChangeText` | `(text: string) => void` | - | Change handler |
 | `placeholder` | `string` | - | Placeholder text |
@@ -181,7 +181,7 @@ import {Input} from '@tansuk/rott-ui'
 <Input name='password' type='password' label='Password' />
 
 // Phone with masking
-<Input name='phone' type='phone' mask='+1 ([000]) [000]-[0000]' />
+<Input name='phone' type='phone' />
 ```
 
 ### Bordered inputs
@@ -191,8 +191,8 @@ underline `Separator` (a box and an underline are mutually exclusive). To keep
 the underline as well, pass `renderSeparator` explicitly:
 
 ```tsx
-<Input name='boxed' border={{width: 1, radius: 8, variant: 'grey-200'}} />
-<Input name='boxed-with-line' border={{width: 1}} renderSeparator />
+<Input name='boxed' type='default' border={{width: 1, radius: 8, variant: 'grey-200'}} />
+<Input name='boxed-with-line' type='default' border={{width: 1}} renderSeparator />
 ```
 
 ### Leading & trailing icons
@@ -209,12 +209,13 @@ on which icons are present:
 // Both slots — text sits between the two icons
 <Input
   name='search'
+  type='default'
   leftIcon={{name: 'search'}}
-  rightIcon={{name: 'close', onPress: clear}}
+  rightIcon={{name: 'remove-big', onPress: clear}}
 />
 
 // No icons — text spans the full width
-<Input name='plain' />
+<Input name='plain' type='default' />
 ```
 
 The gap between an icon and the text is spacing-aware (a multiple of 4, scaled
@@ -226,8 +227,8 @@ Icons accept `variant` and `color` to tint them via props (no need to bake the
 color into the SVG). `color` takes precedence over `variant`:
 
 ```tsx
-<Input name='email' leftIcon={{name: 'mail', variant: 'primary'}} />
-<Input name='locked' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
+<Input name='email' type='email' leftIcon={{name: 'mail', variant: 'primary'}} />
+<Input name='locked' type='default' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
 ```
 
 #### Pressable icons
@@ -235,7 +236,7 @@ color into the SVG). `color` takes precedence over `variant`:
 Pass `onPress` to make a slot interactive (rendered as an accessible button):
 
 ```tsx
-<Input name='amount' rightIcon={{name: 'info', onPress: showHelp}} />
+<Input name='iban' type='default' rightIcon={{name: 'information-circle', onPress: showHelp}} />
 ```
 
 #### Built-in trailing icons
@@ -252,7 +253,7 @@ override the **appearance** via `rightIcon`. The function stays locked:
 
 ```tsx
 // Swap the eye's look, keep the show/hide function
-<Input name='password' type='password' rightIcon={{name: 'eye-alt'}} />
+<Input name='password' type='password' rightIcon={{name: 'eye', variant: 'primary'}} />
 ```
 
 #### Toggle input
