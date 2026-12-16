@@ -74,7 +74,9 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` or
     `white`) on a variant that is not an outline takes the readable text colour for that background.
   - `Alert`, `InputValidation` and `Header` with a built-in background (not `transparent`) do the
-    same. A `Header` with `transparent` or a literal colour keeps white.
+    same. A `Header` keeps white with `transparent`, with an `*-outline` background (transparent
+    too), with `defaultBackgroundColor` (the bar is `grey-800` then, whatever `backgroundColor`
+    says) and with a literal colour.
   - Text on `secondary` and `warning` is now `grey-900`, and on `info` it is white (it was
     `grey-900`), because those are the readable pairs for the new colours.
   - An explicit `color`, `variant` or icon `variant` always wins. Migration: if you relied on white

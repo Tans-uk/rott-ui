@@ -34,7 +34,7 @@ migration adımıyla birlikte listelenir.
 - **`isFastTransfer`, `ButtonGroup` ve `ResultScreen`'den kaldırıldı.** Artık paketle gelmeyen bir ödeme ağı logosunu gösteriyordu. Migration: prop'u kaldırın; kendi resminizi `ButtonGroup`'un `image` prop'u ile verin.
 - **Metin, ikon ve spinner üzerinde durdukları yüzeyi izler.** Eskiden beyaza sabitlerdi.
   - `Button` ikonları ve yükleme spinner'ı label rengini alır. Outline olmayan bir variant'ta solid built-in bir `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` veya `white`) veren `Button`, o arka plan için okunaklı metin rengini alır.
-  - Built-in bir arka planı olan (`transparent` olmayan) `Alert`, `InputValidation` ve `Header` aynısını yapar. `transparent` ya da literal bir renk veren `Header` beyaz kalır.
+  - Built-in bir arka planı olan (`transparent` olmayan) `Alert`, `InputValidation` ve `Header` aynısını yapar. `Header`; `transparent`, `*-outline` arka plan (o da transparent'tır), `defaultBackgroundColor` (bu durumda bar `backgroundColor` ne derse desin `grey-800`'dür) ve literal renk ile beyaz kalır.
   - `secondary` ve `warning` üzerindeki metin artık `grey-900`, `info` üzerinde beyaz (eskiden `grey-900`); çünkü yeni renkler için okunaklı çiftler bunlardır.
   - Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır. Migration: bu arka planlardan birinde beyaz içeriğe güveniyorsanız `color="white"` (ya da ikon `variant`'ı) verin.
 

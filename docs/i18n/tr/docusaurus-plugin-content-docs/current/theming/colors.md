@@ -74,7 +74,7 @@ Dört toast renginin hepsi theme'den gelir; bu yüzden `colors` içinde değişt
 
 ### Renk Üzerindeki Metin {#text-on-a-colour}
 
-Renkli bir yüzeydeki metin, ikon ve spinner, üzerinde okunaklı kalan bir renk alır. `secondary`, `warning`, `white` ve `grey-100` üzerinde `grey-900`, diğer solid variant'larda `white` olur. Bu, arka planı built-in bir renk olduğunda `Button` (label, ikonlar ve spinner), `Alert`, `InputValidation` ve `Header` için geçerlidir. `backgroundColor="transparent"` veya literal bir renk veren `Header` beyaz içerik korur. Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır.
+Renkli bir yüzeydeki metin, ikon ve spinner, `primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint`, `white`, `grey-100`, `grey-900` ve `grey-800` üzerinde okunaklı kalan (en az 4.5:1) bir renk alır. `secondary`, `warning`, `white` ve `grey-100` üzerinde `grey-900`, diğerlerinde `white` olur. `primary-100` gibi açık tone'lar ve `grey-200` beyaz metin alır, bu orada okunaklı değildir: metnin kendi `variant` ya da `color`'ını verin. Bu, arka planı built-in bir renk olduğunda `Button` (label, ikonlar ve spinner), `Alert`, `InputValidation` ve `Header` için geçerlidir. `Header`; `backgroundColor="transparent"`, `*-outline` arka plan (o da transparent'tır), `defaultBackgroundColor` (bar `grey-800`'dür) ve literal renk ile beyaz içerik korur. Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır.
 
 ### Outline Variant'ları {#outline-variants}
 

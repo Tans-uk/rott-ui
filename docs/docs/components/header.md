@@ -34,7 +34,7 @@ import { Header } from '@tansuk/rott-ui';
 
 ## Colours
 
-The title, subtitle and icons are white by default. When `backgroundColor` is a built-in colour of your theme, they take the colour that is readable on it: dark on `secondary`, `warning`, `white` and `grey-100`, white on the others. With `backgroundColor="transparent"` or a literal colour such as `"#123456"` they stay white. A `variant` on an icon or a `variant` or `color` on the title always wins.
+The title, subtitle and icons are white by default. On `primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint`, `white`, `grey-100`, `grey-900` and `grey-800` they take the colour that is readable on it (at least 4.5:1): dark on `secondary`, `warning`, `white` and `grey-100`, white on the others. Light tones such as `primary-100`, and `grey-200`, get white, which is not readable there: pass the title's own `variant` (and the icons' `variant`). They stay white with `backgroundColor="transparent"`, with an `*-outline` background (transparent too), with `defaultBackgroundColor` (the bar is `grey-800`, whatever `backgroundColor` says) and with a literal colour such as `"#123456"`. A `variant` on an icon or a `variant` or `color` on the title always wins.
 
 ```tsx
 <Header title="Home" backgroundColor="secondary" />

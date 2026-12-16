@@ -74,7 +74,7 @@ All four toast colours come from the theme, so you can change them in `colors`:
 
 ### Text on a Colour
 
-Text, icons and spinners on a coloured surface take a colour that stays readable on it. On `secondary`, `warning`, `white` and `grey-100` they are `grey-900`; on the other solid variants they are `white`. This applies to `Button` (label, icons and spinner), `Alert`, `InputValidation` and `Header` when their background is a built-in colour. A `Header` with `backgroundColor="transparent"` or a literal colour keeps white content. An explicit `color`, `variant` or icon `variant` always wins.
+Text, icons and spinners on a coloured surface take a colour that stays readable on it (at least 4.5:1) on `primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint`, `white`, `grey-100`, `grey-900` and `grey-800`. On `secondary`, `warning`, `white` and `grey-100` they are `grey-900`; on the others they are `white`. Light tones such as `primary-100`, and `grey-200`, get white text, which is not readable there: pass the text's own `variant` or `color`. This applies to `Button` (label, icons and spinner), `Alert`, `InputValidation` and `Header` when their background is a built-in colour. A `Header` keeps white content with `backgroundColor="transparent"`, with an `*-outline` background (transparent too), with `defaultBackgroundColor` (the bar is `grey-800`) and with a literal colour. An explicit `color`, `variant` or icon `variant` always wins.
 
 ### Outline Variants
 
