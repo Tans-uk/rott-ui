@@ -59,22 +59,22 @@ ActionMenu.showActionMenu({
 
 ```ts
 ActionMenu.showActionMenu({
-  title: formatMessage('DASHBOARD.CARD.SEND'),
-  subTitle: formatMessage('DASHBOARD.CARD.SEND'),
+  title: formatMessage('ACTION.MENU.TITLE'),
+  subTitle: formatMessage('ACTION.MENU.TITLE'),
   maxItem: 7,
   data: [
     {
-      title: formatMessage('DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'),
-      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'.toSeoFriendly(),
+      title: formatMessage('ACTION.MENU.OPEN.PROFILE'),
+      name: 'ACTION.MENU.OPEN.PROFILE'.toSeoFriendly(),
       action: () => {
-        redirect('AccountTransferScreen')
+        redirect('ProfileScreen')
       },
     },
     {
-      title: formatMessage('DASHBOARD.BUTTON.MONEY.TRANSFER.TO.MOBILE'),
-      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'.toSeoFriendly(),
+      title: formatMessage('ACTION.MENU.OPEN.SETTINGS'),
+      name: 'ACTION.MENU.OPEN.SETTINGS'.toSeoFriendly(),
       action: () => {
-        redirect('MobileTransferScreen')
+        redirect('SettingsScreen')
       },
     },
   ],

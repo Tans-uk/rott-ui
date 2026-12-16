@@ -185,4 +185,17 @@ describe('bundled assets', () => {
 
     expect(iconFiles).toEqual(ICON_KEYS)
   })
+
+  it('points every generated require at an existing file', () => {
+    const providersDir = path.resolve(__dirname, '../providers')
+    const source = fs.readFileSync(path.join(providersDir, 'defaultThemeConfig.ts'), 'utf8')
+    const required = [...source.matchAll(/require\('([^']+)'\)/g)].map(
+      (match) => match[1] as string
+    )
+
+    expect(required).toHaveLength(
+      Object.keys(defaultThemeConfig.images).length + Object.keys(defaultThemeConfig.icons).length
+    )
+    expect(required.filter((file) => !fs.existsSync(path.resolve(providersDir, file)))).toEqual([])
+  })
 })

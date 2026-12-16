@@ -164,7 +164,7 @@ Touched kullanim ornegi. `onBlur` ile birlikte kullanilmalidir.
 ```tsx
 <Input
   testID='record-name-input-test-id'
-  label={translator('TRANSFER.TO.MOBILE.PAYMENT.RECORD.NAME')}
+  label={translator('FORM.RECORD.NAME')}
   type='default'
   name='recordName'
   placeholder={translator('INPUT.RECORDNAME')}
@@ -185,8 +185,8 @@ const [addToQuickTransactions, setAddToQuickTransactions] = useState<boolean>(fa
 ```tsx
 <Input
   testID='record-name-input-test-id'
-  label={translator('TRANSFER.TO.ACCOUNT.PAYMENT.RECORDED.TRANSFER')}
-  inputLabel={translator('TRANSFER.TO.ACCOUNT.PAYMENT.RECORD.NAME')}
+  label={translator('FORM.RECORD.SAVED')}
+  inputLabel={translator('FORM.RECORD.NAME')}
   type='toggle'
   name='record-name'
   value={recordName}
@@ -210,9 +210,9 @@ const [addToQuickTransactions, setAddToQuickTransactions] = useState<boolean>(fa
 ```tsx
 <Input
   testID='central-branch-id-test-id'
-  label={translator('TRANSFER.TO.NAME.COD.BRANCH.INPUT.CENTRAL.BRANCH')}
+  label={translator('FORM.SELECT.BRANCH')}
   placeholder={translator('INPUT.SELECT.INPUT', {
-    name: translator('TRANSFER.TO.NAME.COD.BRANCH.INPUT.CENTRAL.BRANCH'),
+    name: translator('FORM.SELECT.BRANCH'),
   })}
   type='select'
   list={

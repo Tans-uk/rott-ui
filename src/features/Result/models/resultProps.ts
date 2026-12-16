@@ -7,7 +7,7 @@ import type {Size, Variant} from '../../../models'
 import type {ResultActionModel} from './resultActionModel'
 
 /**
- * Result Data Tipi
+ * Result action data
  *
  * @property {string} title - Heading text
  * @property {string} name - actionName, required by tests. *Example:* ```action-name```
@@ -15,21 +15,21 @@ import type {ResultActionModel} from './resultActionModel'
  *
  * Example:
  *```
- * const resultData: ResultDataProps[] = [
+ * const resultData: ResultActionModel[] = [
  *   {
- *     name: 'dekont-gonder',
- *     title: 'Dekont Gonder',
+ *     name: 'view-details',
+ *     title: 'View details',
  *     action: () => {
  *       // eslint-disable-next-line no-console
- *       console.log('Dekont Gonder');
+ *       console.log('View details');
  *     },
  *   },
  *   {
- *     name: 'yeni-islem',
- *     title: 'Yeni Islem',
+ *     name: 'new-order',
+ *     title: 'New order',
  *     action: () => {
  *       // eslint-disable-next-line no-console
- *       console.log('Yeni Islem');
+ *       console.log('New order');
  *     },
  *   },
  * ];
