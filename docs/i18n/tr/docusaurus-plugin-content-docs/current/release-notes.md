@@ -170,10 +170,12 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
-  bir `rott-*` görselinin çizilmesi. Android ve gerçek cihazlar henüz kontrol edilmedi.
-- iOS ve Android'de, simulator ve cihazda henüz kontrol edilmedi: boş bir `List`'in uyuyan köpeği ve diğer
-  default empty state'leri göstermesi ile `secondary`, `warning` ve `info` yüzeylerindeki okunaklı metin
-  renkleri. Public Sans ve paketlenmiş görseller Android'de ve gerçek cihazlarda henüz kontrol edilmedi.
+  bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
+  göstermesi, ayrıca `secondary` ve `warning` yüzeylerinde metin, ikon ve spinner'ın okunaklı olması.
+  Android ve gerçek cihazlar henüz kontrol edilmedi.
+- Henüz kontrol edilmedi: Android'de ve gerçek cihazlarda yukarıdakilerin hepsi (Public Sans, paketlenmiş
+  görseller, default empty state'ler ve okunaklı renkler); iOS'ta legacy `Alert` dışındaki `info`
+  yüzeylerindeki okunaklı renkler.
 
 ## 0.17.0 {#0170}
 

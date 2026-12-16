@@ -218,11 +218,12 @@ your code:
 
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
-  bundled `rott-*` image renders. Android and real devices are still to check.
-- Still to check on iOS and Android, simulator and device: that an empty `List` shows the sleeping
-  dog and the other default empty states, and the readable text colours on `secondary`, `warning`
-  and `info` surfaces. Public Sans and the bundled images are still to check on Android and real
-  devices.
+  bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the
+  curious one, and that text, icons and the spinner are readable on `secondary` and `warning`
+  surfaces. Android and real devices are still to check.
+- Still to check: on Android and real devices, everything above (Public Sans, the bundled images,
+  the default empty states and the readable colours); on iOS, the readable colours on `info`
+  surfaces beyond the legacy `Alert`.
 
 ## 0.17.0
 
