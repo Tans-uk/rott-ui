@@ -33,6 +33,21 @@ const config = {
         }
       }
 
+      // The library sits next to the example, so two copies of react-native exist: the root one
+      // (used by the library's own assets) and this app's. Metro's asset transformer adds a
+      // require of the registry itself and the alias does not reach it, so library images would
+      // register in one registry while Image reads the other and render nothing. Pin both
+      // registry modules to this app's copy.
+      if (
+        moduleName === 'react-native/Libraries/Image/AssetRegistry' ||
+        moduleName === '@react-native/assets-registry/registry'
+      ) {
+        return {
+          type: 'sourceFile',
+          filePath: require.resolve(moduleName, { paths: [__dirname] }),
+        }
+      }
+
       if (moduleName === '@tansuk/rott-ui') {
         return {
           type: 'sourceFile',

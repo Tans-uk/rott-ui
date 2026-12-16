@@ -19,7 +19,7 @@ export default function EntryScreen() {
     <Container noPadding>
       <Header title="Sign in" />
 
-      <Content flex={1} scrollEnabled paddingHorizontal={24}>
+      <Content flex={1} scrollEnabled paddingHorizontal={24} backgroundColor="white">
         <Item alignItemsCenter marginTop={24} marginBottom={24}>
           <Image name="rott-happy" width={160} height={160} />
         </Item>
@@ -43,7 +43,7 @@ export default function EntryScreen() {
           marginTop={16}
         />
 
-        <Label variant="grey-200" fontSize="xs" marginTop={8}>
+        <Label variant="grey-900" fontSize="xs" marginTop={8}>
           Şifreni mi unuttun? İğdır, çığ, gömüş
         </Label>
 
