@@ -16,7 +16,6 @@ Tüm Rott UI component'lerinde şunlar bulunur:
 - ✅ Erişilebilirlik etiketleri ve ipuçları
 - ✅ Klavye navigation desteği
 - ✅ Ekran okuyucu uyumluluğu
-- ✅ Yeterli renk kontrastı
 - ✅ Minimum dokunma alanları (44x44)
 
 ## Button Erişilebilirliği {#button-accessibility}
@@ -39,7 +38,7 @@ Yalnızca ikon içeren butonlara her zaman etiket ekleyin:
 ```tsx
 <Button
   circle
-  leftIcon={{name: 'CLOSE', width: 24, height: 24}}
+  leftIcon={{name: 'remove-big', width: 24, height: 24}}
   accessibilityLabel='Close modal'
   accessibilityRole='button'
   onPress={handleClose}
@@ -91,21 +90,28 @@ Yalnızca ikon içeren butonlara her zaman etiket ekleyin:
     isOn={enabled}
     onToggleChange={setEnabled}
     accessibilityLabel='Enable notifications'
-    accessibilityRole='switch'
-    accessibilityState={{checked: enabled}}
   />
   <Label text='Notifications' marginLeft={12} />
 </Item>
 ```
 
+`Toggle`, `switch` role'ünü ve checked state'ini kendisi ayarlar.
+
 ## Renk Kontrastı {#color-contrast}
 
-Rott UI'ın default renkleri WCAG AA standartlarını karşılar:
+WCAG AA, normal metin için 4.5:1, büyük metin için 3:1 ister. Her default renk beyaz üzerinde bunu karşılamaz:
 
-- Beyaz üzerinde Primary: 4.5:1 ✅
-- Beyaz üzerinde Danger: 4.5:1 ✅
-- Beyaz üzerinde Success: 4.5:1 ✅
-- Beyaz üzerinde Grey-900: 7:1 ✅
+| Beyaz üzerinde renk | Kontrast | Metin için |
+|------|------|------|
+| `grey-900` | 11.25:1 | Her boyut |
+| `danger-700` | 6.47:1 | Her boyut |
+| `success-700` | 5.48:1 | Her boyut |
+| `primary-700` | 5.41:1 | Her boyut |
+| `danger` | 3.34:1 | Yalnızca büyük metin |
+| `primary` | 2.78:1 | Hayır |
+| `success` | 2.65:1 | Hayır |
+
+Açık arka plan üzerindeki renkli metin için `-700` ya da `-800` renklerini kullanın.
 
 ### Kontrastı Test Etme {#testing-contrast}
 
@@ -125,13 +131,16 @@ Dokunma alanlarının en az 44x44 olmasını sağlayın:
 
 ```tsx
 // İyi
-<Button width={44} height={44} circle>
-  <Icon name="STAR" />
-</Button>
+<Button
+  circle
+  size={{width: 44, height: 44}}
+  leftIcon={{name: 'star', width: 24, height: 24}}
+  accessibilityLabel="Add to favorites"
+/>
 
 // Çok küçük (kaçının)
 <Pressable width={20} height={20}>
-  <Icon name="STAR" />
+  <Icon name="star" />
 </Pressable>
 ```
 
@@ -139,9 +148,11 @@ Dokunma alanlarının en az 44x44 olmasını sağlayın:
 
 ### İçeriği Gruplama {#grouping-content}
 
+`accessible`, grubu ekran okuyucu için tek bir element yapar:
+
 ```tsx
-<Item accessibilityRole='group'>
-  <Label text='User Profile' accessibilityRole='header' />
+<Item accessible accessibilityLabel='User profile, John Doe, john@example.com'>
+  <Label text='User Profile' />
   <Label text='John Doe' />
   <Label text='john@example.com' />
 </Item>
@@ -208,7 +219,7 @@ Ayarlar → Erişilebilirlik → TalkBack
 
 Rott UI, WCAG 2.1 AA seviyesini karşılamanıza yardımcı olur:
 
-- ✅ Algılanabilir: Yeterli kontrast, metin alternatifleri
+- ✅ Algılanabilir: Metin alternatifleri; [renk kontrastını](#color-contrast) kendiniz kontrol edin
 - ✅ Kullanılabilir: Klavyeyle erişilebilir, yeterli süre
 - ✅ Anlaşılabilir: Okunabilir, öngörülebilir
 - ✅ Sağlam: Yardımcı teknolojilerle uyumlu

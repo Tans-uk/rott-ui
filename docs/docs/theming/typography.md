@@ -54,32 +54,29 @@ Override at component level:
 
 Rott UI uses the Markpro font family by default:
 
-- **MarkproRegular** - Regular weight
-- **MarkproBold** - Bold weight
-- **MarkproMedium** - Medium weight
-- **MarkproLight** - Light weight
+- `Markpro-ExtraLight`
+- `Markpro-Light`
+- `Markpro-Book`
+- `Markpro`
+- `Markpro-Medium` (default of `Label`)
+- `Markpro-Bold`
+- `Markpro-Heavy`
+- `Markpro-Black`
 
 ### Using Font Families
 
 ```tsx
-<Label text="Regular" fontFamily="MarkproRegular" />
-<Label text="Bold" fontFamily="MarkproBold" />
-<Label text="Medium" fontFamily="MarkproMedium" />
+<Label text="Book" fontFamily="Markpro-Book" />
+<Label text="Bold" fontFamily="Markpro-Bold" />
+<Label text="Medium" fontFamily="Markpro-Medium" />
 ```
 
 ### Custom Fonts
 
-Add custom fonts via `rott.config.ts`:
+`fontFamily` takes the Markpro faces above. To use a font of your own, link it to the app and pass it through `style`:
 
-```typescript title="rott.config.ts"
-export const config = defineRottConfig({
-  fontFamilies: {
-    regular: 'Inter-Regular',
-    medium: 'Inter-Medium',
-    bold: 'Inter-Bold',
-    light: 'Inter-Light',
-  },
-} as const);
+```tsx
+<Label text="Custom font" style={{ fontFamily: 'Inter-Bold' }} />
 ```
 
 ## Font Weights
@@ -87,24 +84,25 @@ export const config = defineRottConfig({
 ### Using Font Weight
 
 ```tsx
-<Label text="Regular" fontWeight="regular" />
-<Label text="Medium" fontWeight="medium" />
+<Label text="Light" fontWeight={400} />
+<Label text="Book" fontWeight={500} />
+<Label text="Medium" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
-<Label text="Light" fontWeight="light" />
 ```
 
 ### Font Weight Mapping
 
-Font weights automatically map to font families:
+Without a `fontFamily`, `fontWeight` picks the Markpro face:
 
-```typescript
-fontWeights: {
-  regular: 'MarkproRegular',
-  medium: 'MarkproMedium',
-  bold: 'MarkproBold',
-  light: 'MarkproLight',
-}
-```
+| `fontWeight` | `fontFamily` |
+|------|------|
+| `100`, `200`, `300` | `Markpro-ExtraLight` |
+| `400` | `Markpro-Light` |
+| `500` | `Markpro-Book` |
+| `600`, `'normal'` | `Markpro-Medium` |
+| `700`, `'bold'` | `Markpro-Bold` |
+| `800` | `Markpro-Heavy` |
+| `900` | `Markpro-Black` |
 
 ## Typography Scale
 
@@ -147,16 +145,16 @@ Add custom letter spacing:
 
 ```tsx
 <Label text="Bold Text" fontWeight="bold" />
-<Label text="Medium Text" fontWeight="medium" />
-<Label text="Light Text" fontWeight="light" />
+<Label text="Medium Text" fontWeight={600} />
+<Label text="Light Text" fontWeight={400} />
 ```
 
 ### Alignment
 
 ```tsx
-<Label text="Left" textAlign="left" />
+<Label text="Left" style={{ textAlign: 'left' }} />
 <Label text="Center" textCenter />
-<Label text="Right" textAlign="right" />
+<Label text="Right" style={{ textAlign: 'right' }} />
 ```
 
 ### Truncation
@@ -183,10 +181,11 @@ Add custom letter spacing:
 ```tsx
 <Input
   name="email"
+  type="email"
   label={{
     text: "Email",
-    fontSize: "lg",
-    fontWeight: "bold",
+    size: "lg",
+    fontFamily: "Markpro-Bold",
   }}
 />
 ```

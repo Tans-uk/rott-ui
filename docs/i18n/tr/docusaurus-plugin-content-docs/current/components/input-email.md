@@ -52,6 +52,7 @@ import {Input} from '@tansuk/rott-ui'
   onChangeText={setEmail}
   errorMessage={errors.email}
   touched={touched.email}
+  onBlur={() => setTouched({...touched, email: true})}
 />
 ```
 
@@ -101,13 +102,14 @@ const EmailSchema = Yup.object().shape({
   initialValues={{email: ''}}
   validationSchema={EmailSchema}
   onSubmit={handleSubmit}>
-  {({handleChange, values, errors, touched}) => (
+  {({handleChange, handleBlur, values, errors, touched}) => (
     <Input
       name='email'
       type='email'
       label='Email'
       value={values.email}
       onChangeText={handleChange('email')}
+      onBlur={handleBlur('email')}
       errorMessage={touched.email ? errors.email : ''}
       touched={touched.email}
     />

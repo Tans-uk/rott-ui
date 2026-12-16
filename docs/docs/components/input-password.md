@@ -52,6 +52,7 @@ import {Input} from '@tansuk/rott-ui'
   onChangeText={setPassword}
   errorMessage={errors.password}
   touched={touched.password}
+  onBlur={() => setTouched({...touched, password: true})}
 />
 ```
 
@@ -135,7 +136,7 @@ const PasswordSchema = Yup.object().shape({
   initialValues={{password: ''}}
   validationSchema={PasswordSchema}
   onSubmit={handleSubmit}>
-  {({handleChange, values, errors, touched}) => (
+  {({handleChange, handleBlur, values, errors, touched}) => (
     <Input
       name='password'
       type='password'
@@ -143,6 +144,7 @@ const PasswordSchema = Yup.object().shape({
       placeholder='Min 8 characters'
       value={values.password}
       onChangeText={handleChange('password')}
+      onBlur={handleBlur('password')}
       errorMessage={touched.password ? errors.password : ''}
       touched={touched.password}
     />
@@ -168,6 +170,8 @@ const PasswordSchema = Yup.object().shape({
   value={confirmPassword}
   onChangeText={setConfirmPassword}
   errorMessage={password !== confirmPassword ? 'Passwords must match' : ''}
+  touched={confirmTouched}
+  onBlur={() => setConfirmTouched(true)}
 />
 ```
 

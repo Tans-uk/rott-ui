@@ -14,12 +14,13 @@ description: Dropdown seçim input'u
   name='country'
   type='select'
   placeholder='Select country'
-  options={[
+  list={[
     {label: 'United States', value: 'us'},
     {label: 'Turkey', value: 'tr'},
     {label: 'United Kingdom', value: 'uk'},
   ]}
-  onSelect={setCountry}
+  value={country}
+  onSelectChange={setCountry}
 />
 ```
 
@@ -30,8 +31,28 @@ description: Dropdown seçim input'u
   name='category'
   type='select'
   label='Category'
-  options={categories}
-  onSelect={handleSelect}
+  list={categories}
+  searchable
+  onSelectChange={handleSelect}
+/>
+```
+
+## Çoklu Seçim {#multiple-selection}
+
+`type='multiSelect'`, kullanıcının birden fazla seçenek seçmesini sağlar. İlk seçimi `defaultValue` ile verin.
+
+```tsx
+<Input
+  name='cities'
+  type='multiSelect'
+  label='Cities'
+  list={[
+    {label: 'Istanbul', value: 'ist'},
+    {label: 'Ankara', value: 'ank'},
+    {label: 'Izmir', value: 'izm'},
+  ]}
+  defaultValue={['ist']}
+  onSelectChange={(values) => setCities(values)}
 />
 ```
 
@@ -39,8 +60,21 @@ description: Dropdown seçim input'u
 
 | Prop | Tip | Açıklama |
 |------|------|-------------|
-| `options` | `Array<{label, value}>` | Seçenek listesi |
-| `onSelect` | `(value) => void` | Seçim handler'ı |
+| `list` | `SelectProps[]` | Seçenek listesi |
+| `onSelectChange` | `(value: string) => void`, `(value: string[]) => void` | Seçim handler'ı; `'select'` için tek değer, `'multiSelect'` için seçili tüm değerleri alır |
+| `value` | `string` | `'select'` için seçili değer |
+| `defaultValue` | `string`, `string[]` | Başlangıçta seçili değer, `'multiSelect'` için değerler |
+| `searchable` | `boolean` | Seçeneklerin üstünde arama alanı gösterir. Varsayılan `false` |
+| `modalId` | `number` | Seçenekleri gösteren modal'ın id'si. Varsayılan `50` |
+
+### SelectProps {#selectprops}
+
+| Prop | Tip | Açıklama |
+|------|------|-------------|
+| `label` | `string` | **Zorunlu** - Seçeneğin metni |
+| `value` | `string` | **Zorunlu** - Seçeneğin değeri |
+| `description` | `string` | İkinci satır; listede `showDescription` ile gösterilir |
+| `disabled` | `boolean` | Seçenek seçilemez |
 
 ## İlgili Sayfalar {#related}
 

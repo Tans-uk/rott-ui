@@ -20,7 +20,7 @@ import { RottProvider } from '@tansuk/rott-ui';
 <RottProvider
   config={{
     options: {
-      language: 'en', // veya 'tr'
+      language: { name: 'en-US' }, // veya 'tr-TR'
     },
   }}
 >
@@ -33,7 +33,7 @@ import { RottProvider } from '@tansuk/rott-ui';
 ### useTranslator Hook'u {#usetranslator-hook}
 
 ```tsx
-import { useTranslator } from '@tansuk/rott-ui';
+import { Button, Label, useTranslator } from '@tansuk/rott-ui';
 
 function MyComponent() {
   const { translator } = useTranslator();
@@ -61,7 +61,7 @@ function MyComponent() {
   const intl = useIntl();
 
   return (
-    <Label text={intl.formatMessage({ id: 'welcome' })} />
+    <Label text={intl.formatMessage({ id: 'app.welcome' })} />
   );
 }
 ```
@@ -96,28 +96,34 @@ function MyComponent() {
 
 ### Mesajları Yükleme {#load-messages}
 
+`IntlProvider`'ınızı `RottProvider`'ın içine koyun. `RottProvider` kendi `IntlProvider`'ını render eder; bu da üstündeki provider'ları gizler:
+
 ```tsx
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
+import { RottProvider, languageMessages } from '@tansuk/rott-ui';
 import enMessages from './i18n/en-US.json';
 import trMessages from './i18n/tr-TR.json';
 
 const messages = {
-  'en': enMessages,
-  'tr': trMessages,
+  'en-US': { ...languageMessages['en-US'], ...enMessages },
+  'tr-TR': { ...languageMessages['tr-TR'], ...trMessages },
 };
 
 function App() {
-  const [locale, setLocale] = useState('en');
+  const [locale, setLocale] = useState<keyof typeof messages>('en-US');
 
   return (
-    <IntlProvider locale={locale} messages={messages[locale]}>
-      <RottProvider>
+    <RottProvider config={{ options: { language: { name: locale } } }}>
+      <IntlProvider locale={locale} messages={messages[locale]}>
         <YourApp />
-      </RottProvider>
-    </IntlProvider>
+      </IntlProvider>
+    </RottProvider>
   );
 }
 ```
+
+`Modal`, `AlertDialog` ve diğer overlay'lerle gösterilen içerik, sizin `IntlProvider`'ınızın üstünde render edilir. Metinleri vermeden önce çevirin ya da içeriği kendi provider'ınızla sarın.
 
 ## Biçimlendirme {#formatting}
 
@@ -153,22 +159,41 @@ const message = intl.formatMessage(
 
 ## Dil Değiştirici {#language-switcher}
 
+Dil, `RottProvider` config'inden gelir; bu yüzden onu provider'ın üstünde state'te tutun:
+
 ```tsx
-function LanguageSwitcher() {
-  const { language, setLanguage } = useRottContext();
+import { useMemo, useState } from 'react';
+import { Button, Item, RottProvider, useRottContext } from '@tansuk/rott-ui';
+
+function App() {
+  const [languageName, setLanguageName] = useState('en-US');
+  const config = useMemo(
+    () => ({ options: { language: { name: languageName } } }),
+    [languageName]
+  );
+
+  return (
+    <RottProvider config={config}>
+      <LanguageSwitcher onChange={setLanguageName} />
+    </RottProvider>
+  );
+}
+
+function LanguageSwitcher({ onChange }) {
+  const { language } = useRottContext();
 
   return (
     <Item row>
       <Button
-        variant={language === 'en' ? 'primary' : 'secondary-outline'}
-        onPress={() => setLanguage('en')}
+        variant={language.name === 'en-US' ? 'primary' : 'secondary-outline'}
+        onPress={() => onChange('en-US')}
       >
         English
       </Button>
       <Button
-        variant={language === 'tr' ? 'primary' : 'secondary-outline'}
+        variant={language.name === 'tr-TR' ? 'primary' : 'secondary-outline'}
         marginLeft={8}
-        onPress={() => setLanguage('tr')}
+        onPress={() => onChange('tr-TR')}
       >
         Türkçe
       </Button>

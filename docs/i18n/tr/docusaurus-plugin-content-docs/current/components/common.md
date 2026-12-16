@@ -17,7 +17,6 @@ Common, CommonItem, CommonItemGroup ve CommonItemContainer gibi yeniden kullanı
 - 🖼️ Sol/sağ ikonlar
 - 📝 Başlık, alt başlık, açıklama
 - ☑️ Seçim state'leri
-- ⭐ Favori desteği
 - 💀 Skeleton desteği
 - 🏷️ Badge'ler, trailing text ve chevron
 
@@ -43,6 +42,7 @@ import { CommonItem } from '@tansuk/rott-ui';
 <CommonItem
   title="Option 1"
   showSelected
+  selectedPosition="right"
   selected={selectedOption === 'option1'}
   selectedIconType="check"
   onPress={() => setSelectedOption('option1')}
@@ -124,8 +124,11 @@ import { Avatar, CommonItem } from '@tansuk/rott-ui';
 ```tsx
 <CommonItem
   title="Favorite Item"
-  favorite={isFavorite}
-  onFavoritePress={() => setIsFavorite(!isFavorite)}
+  rightIcon={{
+    name: isFavorite ? 'star-fill' : 'star',
+    variant: 'secondary',
+    onPress: () => setIsFavorite(!isFavorite),
+  }}
 />
 ```
 
@@ -182,8 +185,8 @@ CommonItem'ın içinde kullanılan tek satırlık wrapper. Birden çok satırı 
 | `showChevron` | `boolean` | `rightIcon` yoksa sağ slota `chevron-right` çizer. Varsayılan `false` |
 | `showSelected` | `boolean` | Seçimi gösterir |
 | `selected` | `boolean` | Seçili state'i |
+| `selectedPosition` | `'left' \| 'right'` | Seçim göstergesinin yeri; verilmezse gösterge çizilmez |
 | `selectedIconType` | `'check' \| 'radio'` | Seçim ikonu |
-| `favorite` | `boolean` | Favori state'i |
 | `onPress` | `() => void` | Basma handler'ı |
 
 ### CommonItemGroup Prop'ları {#commonitemgroup-props}

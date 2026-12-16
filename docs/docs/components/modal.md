@@ -23,15 +23,27 @@ The Modal component provides a flexible modal system with support for full-scree
 ```tsx
 import { Modal } from '@tansuk/rott-ui';
 
+const MY_MODAL_ID = 1;
+
 // Show modal
 Modal.showModal({
-  id: 'my-modal',
+  id: MY_MODAL_ID,
+  visible: true,
+  height: 50,
   children: <MyModalContent />,
 });
 
 // Hide modal
-Modal.hideModal('my-modal');
+Modal.hideModal(MY_MODAL_ID);
 ```
+
+`visible: true` is required: without it the modal joins the stack but is not drawn. Give a partial modal a `height` as well.
+
+### Modal ids {#modal-ids}
+
+Ids are numbers. Leave `id` out to get the next free one, or set it to hide or update that modal later.
+
+A modal opened on top of another one needs a larger id than the one below it. Date inputs open their picker with id `40` or `41` and select inputs with id `50`, so give a modal that contains them a smaller id, or pass `modalId` to the input.
 
 ## Partial Modal
 
@@ -39,7 +51,8 @@ Bottom sheet style modal:
 
 ```tsx
 Modal.showModal({
-  id: 'settings',
+  id: 2,
+  visible: true,
   height: 70, // 70% of screen height
   slideToClose: true,
   children: <SettingsContent />,
@@ -49,14 +62,17 @@ Modal.showModal({
 ## With Header
 
 ```tsx
+const PROFILE_MODAL_ID = 3;
+
 Modal.showModal({
-  id: 'profile',
+  id: PROFILE_MODAL_ID,
+  visible: true,
   height: 80,
   header: {
     title: 'Edit Profile',
     rightIcon: {
-      name: 'CLOSE',
-      onPress: () => Modal.hideModal('profile'),
+      name: 'remove-big',
+      onPress: () => Modal.hideModal(PROFILE_MODAL_ID),
     },
   },
   children: <ProfileForm />,
@@ -67,12 +83,11 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'fullscreen',
+  id: 4,
+  visible: true,
   fullScreen: true,
-  header: {
-    title: 'Details',
-    closeButton: true,
-  },
+  closeButton: true,
+  header: { title: 'Details' },
   children: <DetailsContent />,
 });
 ```
@@ -89,18 +104,20 @@ Modal.showModal({
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `id` | `number \| string` | **Required** | Modal ID |
+| `id` | `number` | next free id | Modal ID. See [Modal ids](#modal-ids) |
+| `visible` | `boolean` | `false` | Must be `true` for the modal to be drawn |
 | `children` | `ReactNode` | **Required** | Modal content |
 | `fullScreen` | `boolean` | `false` | Full screen |
-| `height` | `number \| 'auto'` | `100` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). See [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). See [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
+| `closeButton` | `boolean` | `false` | Shows a close icon on the right of a `HeaderProps` header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
 | `sheetRadius` | `number` | `modal.sheetRadius` from `rott.config`, else `24` | Top corner radius of a sheet. A `fullScreen` modal is square: its radius is `0` everywhere. On any other sheet the radius is now visible on the content container, including header-less sheets, which used to have square corners. |
 | `showHandle` | `boolean` | `slideToClose` | Shows the handle, independent of `slideToClose`. |
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet motion: the card slides up while the scrim fades in, and the reverse on close. Ignored when `fullScreen`. When set, `animationType` is ignored. See [Sheet animation](#sheet-animation). |
-| `backgroundColor` | `string \| Variant` | `'white'` | Background |
-| `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. See [Updating an open modal](#update-modal) |
+| `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `'grey-900'` with `fullScreen` | Background |
+| `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. An outside tap closes the modal only when `onClose` is set. See [Updating an open modal](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | An outside tap does not close the modal |
 | `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Ignored for a numeric `height` of 50 or more; always applies to `'auto'` |
 | `onDismissed` | `() => void` | - | Called once, after the modal has left the stack. See [onDismissed](#on-dismissed) |
@@ -111,7 +128,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'sheet',
+  id: 5,
+  visible: true,
   height: 50,
   sheetRadius: 16,
   handleVariant: 'pill',
@@ -163,7 +181,8 @@ By default a sheet uses the native `animationType` of React Native's `Modal` (`'
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 50,
   sheetAnimation: 'slide-fade',
   slideToClose: true,
@@ -210,7 +229,8 @@ const setSubmitting = (submitting: boolean) =>
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 50,
   onDismissed: () => refreshList(),
   children: <FiltersContent />,
@@ -229,7 +249,8 @@ Without `sheetAnimation` the default `animationType` is `'fade'`, so the native 
 
 ```tsx
 Modal.showModal({
-  id: 'note',
+  id: 7,
+  visible: true,
   height: 'auto',
   sticksToKeyboard: true,
   sheetAnimation: 'slide-fade',
@@ -254,7 +275,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'confirm',
+  id: 8,
+  visible: true,
   height: 40,
   header: { title: 'Confirm Action' },
   children: (
@@ -275,7 +297,8 @@ Modal.showModal({
 
 ```tsx
 Modal.showModal({
-  id: 'filters',
+  id: 6,
+  visible: true,
   height: 80,
   slideToClose: true,
   header: { title: 'Filters' },

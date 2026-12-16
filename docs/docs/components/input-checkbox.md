@@ -10,17 +10,29 @@ Checkbox for boolean values.
 ## Basic Usage
 
 ```tsx
-<Input name='agree' type='checkbox' value={agreed.toString()} onChangeText={(val) => setAgreed(val === 'true')} />
+<Input name='agree' type='checkbox' checked={agreed} onCheckChange={setAgreed} />
 ```
 
 ## With Label
 
 ```tsx
-<Item row alignItemsCenter>
-  <Input name='terms' type='checkbox' value={agreed.toString()} onChangeText={(val) => setAgreed(val === 'true')} />
-  <Label text='I agree to terms' marginLeft={8} />
-</Item>
+<Input
+  name='terms'
+  type='checkbox'
+  description='I agree to terms'
+  checked={agreed}
+  onCheckChange={setAgreed}
+/>
 ```
+
+## Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `checked` | `boolean` | Checked state; the parent owns it |
+| `onCheckChange` | `(checked: boolean) => void` | Called with the new value on press |
+| `description` | `ReactNode` | Text or element next to the box; pressing it toggles too |
+| `disabled` | `boolean` | Presses do nothing |
 
 ## Related
 

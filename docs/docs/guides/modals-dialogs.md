@@ -19,13 +19,12 @@ import { Modal, Button, Content, Label } from '@tansuk/rott-ui';
 
 const showSettings = () => {
   Modal.showModal({
-    id: 'settings',
+    id: 1,
+    visible: true,
     height: 70,
     slideToClose: true,
-    header: {
-      title: 'Settings',
-      closeButton: true,
-    },
+    closeButton: true,
+    header: { title: 'Settings' },
     children: (
       <Content paddingHorizontal={24}>
         <Label text="Settings content" />
@@ -40,12 +39,15 @@ const showSettings = () => {
 ### Full Screen Modal
 
 ```tsx
+const DETAILS_MODAL_ID = 2;
+
 Modal.showModal({
-  id: 'details',
+  id: DETAILS_MODAL_ID,
+  visible: true,
   fullScreen: true,
   header: {
     title: 'Details',
-    leftIcon: [{ name: 'ARROW_LEFT', onPress: () => Modal.hideModal('details') }],
+    leftIcon: { name: 'arrow-left', onPress: () => Modal.hideModal(DETAILS_MODAL_ID) },
   },
   children: <DetailsScreen />,
 });
@@ -68,13 +70,11 @@ const confirmDelete = () => {
       {
         text: 'Cancel',
         variant: 'secondary-outline',
-        size: 'full',
         onPress: () => AlertDialog.hide(),
       },
       {
         text: 'Delete',
         variant: 'danger',
-        size: 'full',
         onPress: () => {
           handleDelete();
           AlertDialog.hide();
@@ -92,7 +92,7 @@ AlertDialog.show({
   title: 'Success',
   text: 'Your changes have been saved successfully',
   icon: {
-    name: 'CHECK_CIRCLE',
+    name: 'check-circle',
     variant: 'success',
     width: 48,
     height: 48,
@@ -101,7 +101,6 @@ AlertDialog.show({
     {
       text: 'OK',
       variant: 'primary',
-      size: 'full',
       onPress: () => AlertDialog.hide(),
     },
   ],
@@ -122,19 +121,28 @@ const showActions = () => {
     title: 'Choose Action',
     data: [
       {
+        name: 'edit',
         title: 'Edit',
-        icon: { name: 'EDIT' },
-        onPress: () => handleEdit(),
+        action: () => {
+          ActionMenu.hideActionMenu();
+          handleEdit();
+        },
       },
       {
+        name: 'share',
         title: 'Share',
-        icon: { name: 'SHARE' },
-        onPress: () => handleShare(),
+        action: () => {
+          ActionMenu.hideActionMenu();
+          handleShare();
+        },
       },
       {
+        name: 'delete',
         title: 'Delete',
-        icon: { name: 'REMOVE', variant: 'danger' },
-        onPress: () => confirmDelete(),
+        action: () => {
+          ActionMenu.hideActionMenu();
+          confirmDelete();
+        },
       },
     ],
   });
@@ -148,13 +156,14 @@ const showActions = () => {
 ```tsx
 const showEditProfile = () => {
   Modal.showModal({
-    id: 'edit-profile',
+    id: 3,
+    visible: true,
     height: 80,
     sticksToKeyboard: true,
     header: {
       title: 'Edit Profile',
       rightIcon: {
-        name: 'CHECK',
+        name: 'tick',
         onPress: handleSave,
       },
     },
@@ -174,7 +183,8 @@ const showEditProfile = () => {
 ```tsx
 const showFilters = () => {
   Modal.showModal({
-    id: 'filters',
+    id: 4,
+    visible: true,
     height: 75,
     slideToClose: true,
     header: { title: 'Filters' },
@@ -196,7 +206,7 @@ const showFilters = () => {
           name="category" 
           type="select" 
           label="Category"
-          options={categories}
+          list={categories}
           marginBottom={24}
         />
         <Button variant="primary" size="full" onPress={applyFilters}>
@@ -213,20 +223,18 @@ const showFilters = () => {
 ```tsx
 const showImageViewer = (imageUrl) => {
   Modal.showModal({
-    id: 'image-viewer',
+    id: 5,
+    visible: true,
     fullScreen: true,
     backgroundColor: 'black',
-    header: {
-      closeButton: true,
-      backgroundColor: 'transparent',
-    },
+    closeButton: true,
+    header: { backgroundColor: 'transparent' },
     children: (
       <Container center noPadding>
         <Image 
           source={{ uri: imageUrl }}
           resizeMode="contain"
-          width="100%"
-          height="100%"
+          style={{ width: '100%', height: '100%' }}
         />
       </Container>
     ),

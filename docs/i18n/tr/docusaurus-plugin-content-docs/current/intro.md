@@ -50,7 +50,7 @@ import {
 export default function MyScreen() {
   return (
     <Container noPadding>
-      <Header height={40} logo="MY_LOGO" />
+      <Header title="My App" />
       
       <Content flex={1} paddingHorizontal={24}>
         <Input

@@ -106,6 +106,7 @@ describe('Input', () => {
         type="email"
         errorMessage="Invalid email"
         touched
+        onBlur={() => {}}
       />
     );
 
@@ -139,11 +140,13 @@ describe('LoginForm', () => {
           <>
             <Input
               name="email"
+              type="email"
               placeholder="Email"
               onChangeText={handleChange('email')}
             />
             <Input
               name="password"
+              type="password"
               placeholder="Password"
               onChangeText={handleChange('password')}
             />
@@ -206,7 +209,7 @@ it('matches snapshot', () => {
 ### Do's ✅
 
 - Test user interactions, not implementation
-- Use data-testid for complex queries
+- Use `testID` for complex queries
 - Test error states and edge cases
 - Mock external dependencies
 - Use snapshot tests sparingly

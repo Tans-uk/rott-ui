@@ -20,13 +20,15 @@ Separator creates visual dividers between content sections.
 ```tsx
 import { Separator } from '@tansuk/rott-ui';
 
-<Separator />
+<Separator size="full" />
 ```
+
+Pass `size="full"` to a horizontal separator: without it, it is 1 wide.
 
 ## Horizontal
 
 ```tsx
-<Separator orientation="horizontal" width="100%" height={1} />
+<Separator orientation="horizontal" size="full" height={1} />
 ```
 
 ## Vertical
@@ -38,16 +40,16 @@ import { Separator } from '@tansuk/rott-ui';
 ## Custom Color
 
 ```tsx
-<Separator variant="primary" />
-<Separator variant="danger" />
-<Separator variant="grey-200" />
+<Separator size="full" variant="primary" />
+<Separator size="full" variant="danger" />
+<Separator size="full" variant="grey-200" />
 ```
 
 ## Custom Opacity
 
 ```tsx
-<Separator opacity={0.5} />
-<Separator opacity={0.2} />
+<Separator size="full" opacity={0.5} />
+<Separator size="full" opacity={0.2} />
 ```
 
 ## Props
@@ -55,9 +57,10 @@ import { Separator } from '@tansuk/rott-ui';
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Orientation |
-| `width` | `number \| string` | `'100%'` | Width |
-| `height` | `number \| string` | `1` | Height |
-| `variant` | `Variant` | `'grey-200'` | Color variant |
+| `size` | `Size` | - | Length as a share of the parent; `'full'` fills a column |
+| `width` | `number` | `1` | Width |
+| `height` | `number` | `1` | Height |
+| `variant` | `Variant` | `'primary'` | Color variant |
 | `opacity` | `number` | `1` | Opacity (0-1) |
 
 ## Examples
@@ -68,11 +71,11 @@ import { Separator } from '@tansuk/rott-ui';
 <Item paddingVertical={12}>
   <Label text="Item 1" />
 </Item>
-<Separator />
+<Separator size="full" />
 <Item paddingVertical={12}>
   <Label text="Item 2" />
 </Item>
-<Separator />
+<Separator size="full" />
 <Item paddingVertical={12}>
   <Label text="Item 3" />
 </Item>
@@ -82,7 +85,7 @@ import { Separator } from '@tansuk/rott-ui';
 
 ```tsx
 <Input name="email" type="email" />
-<Separator marginVertical={16} />
+<Separator size="full" marginVertical={16} />
 <Input name="password" type="password" />
 ```
 

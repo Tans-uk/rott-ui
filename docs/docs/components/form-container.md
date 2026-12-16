@@ -39,7 +39,7 @@ import { FormContainer } from '@tansuk/rott-ui';
 
 ```tsx
 <FormContainer hasError>
-  <Input name="email" type="email" errorMessage="Invalid email" touched />
+  <Input name="email" type="email" errorMessage="Invalid email" touched onBlur={validateEmail} />
 </FormContainer>
 ```
 

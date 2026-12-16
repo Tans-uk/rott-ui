@@ -14,7 +14,7 @@ ActionMenu, kullanıcının aralarından seçim yapabileceği bir aksiyon listes
 - 📝 Başlık ve alt başlık
 - 🎯 Aksiyon listesi
 - 📏 Maksimum öğe sınırı
-- 👆 Kaydırarak kapatma
+- 👆 Cancel butonuyla ya da dışarı dokunarak kapanır
 
 ## Temel Kullanım {#basic-usage}
 
@@ -25,18 +25,26 @@ ActionMenu.showActionMenu({
   title: 'Choose Action',
   data: [
     {
+      name: 'edit',
       title: 'Edit',
-      icon: { name: 'EDIT' },
-      onPress: () => handleEdit(),
+      action: () => {
+        ActionMenu.hideActionMenu();
+        handleEdit();
+      },
     },
     {
+      name: 'delete',
       title: 'Delete',
-      icon: { name: 'REMOVE', variant: 'danger' },
-      onPress: () => handleDelete(),
+      action: () => {
+        ActionMenu.hideActionMenu();
+        handleDelete();
+      },
     },
   ],
 });
 ```
+
+Menü, aksiyon çalıştıktan sonra açık kalır. Kapatmak için aksiyonun içinde `ActionMenu.hideActionMenu()` çağırın.
 
 ## Alt Başlık ile {#with-subtitle}
 
@@ -45,9 +53,9 @@ ActionMenu.showActionMenu({
   title: 'Share Options',
   subTitle: 'Choose how to share this content',
   data: [
-    { title: 'Copy Link', icon: { name: 'COPY' }, onPress: copyLink },
-    { title: 'Share via Email', icon: { name: 'MAIL' }, onPress: shareEmail },
-    { title: 'Share on Social', icon: { name: 'SHARE' }, onPress: shareSocial },
+    { name: 'copy-link', title: 'Copy Link', action: copyLink },
+    { name: 'share-email', title: 'Share via Email', action: shareEmail },
+    { name: 'share-social', title: 'Share on Social', action: shareSocial },
   ],
 });
 ```
@@ -64,14 +72,23 @@ ActionMenu.showActionMenu({
 
 ## Props {#props}
 
+| Prop | Tip | Default | Açıklama |
+|------|------|---------|-------------|
+| `title` | `string \| null` | - | Menü başlığı |
+| `subTitle` | `string \| null` | - | Menü alt başlığı |
+| `data` | `ActionModel[]` | - | Aksiyon öğeleri |
+| `maxItem` | `number` | `4` | Maksimum görünür öğe sayısı; daha fazlasında liste kaydırılır |
+| `itemHeight` | `number` | `56` | Tek bir öğenin yüksekliği |
+
+### ActionModel {#actionmodel}
+
 | Prop | Tip | Açıklama |
 |------|------|-------------|
-| `title` | `string` | Menü başlığı |
-| `subTitle` | `string` | Menü alt başlığı |
-| `data` | `ActionModel[]` | Aksiyon öğeleri |
-| `maxItem` | `number` | Maksimum görünür öğe sayısı |
-| `visible` | `boolean` | Görünürlük state'i |
-| `onClose` | `() => void` | Kapatma handler'ı |
+| `name` | `string` | **Zorunlu** - Öğeyi tanımlar; testID'si `action-menu-data-<name>-test-id` olur |
+| `title` | `string` | **Zorunlu** - Menüde gösterilen metin |
+| `action` | `() => void` | **Zorunlu** - Öğeye basıldığında çağrılır |
+
+Öğeler yalnızca metin gösterir; ikonları ya da renk variant'ları yoktur.
 
 ## Örnekler {#examples}
 
@@ -81,9 +98,9 @@ ActionMenu.showActionMenu({
 ActionMenu.showActionMenu({
   title: 'File Options',
   data: [
-    { title: 'Download', icon: { name: 'DOWNLOAD' }, onPress: download },
-    { title: 'Share', icon: { name: 'SHARE' }, onPress: share },
-    { title: 'Delete', icon: { name: 'REMOVE', variant: 'danger' }, onPress: deleteFile },
+    { name: 'download', title: 'Download', action: download },
+    { name: 'share', title: 'Share', action: share },
+    { name: 'delete', title: 'Delete', action: deleteFile },
   ],
 });
 ```
@@ -95,9 +112,9 @@ ActionMenu.showActionMenu({
   title: 'Profile',
   subTitle: 'Manage your account',
   data: [
-    { title: 'Edit Profile', icon: { name: 'USER' }, onPress: editProfile },
-    { title: 'Settings', icon: { name: 'SETTINGS' }, onPress: openSettings },
-    { title: 'Logout', icon: { name: 'EXIT', variant: 'danger' }, onPress: logout },
+    { name: 'edit-profile', title: 'Edit Profile', action: editProfile },
+    { name: 'settings', title: 'Settings', action: openSettings },
+    { name: 'logout', title: 'Logout', action: logout },
   ],
 });
 ```

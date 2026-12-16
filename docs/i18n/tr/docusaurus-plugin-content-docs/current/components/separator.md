@@ -20,13 +20,15 @@ Separator, içerik bölümleri arasında görsel ayırıcılar oluşturur.
 ```tsx
 import { Separator } from '@tansuk/rott-ui';
 
-<Separator />
+<Separator size="full" />
 ```
+
+Yatay separator'a `size="full"` verin: verilmezse genişliği 1 olur.
 
 ## Yatay {#horizontal}
 
 ```tsx
-<Separator orientation="horizontal" width="100%" height={1} />
+<Separator orientation="horizontal" size="full" height={1} />
 ```
 
 ## Dikey {#vertical}
@@ -38,16 +40,16 @@ import { Separator } from '@tansuk/rott-ui';
 ## Özel Renk {#custom-color}
 
 ```tsx
-<Separator variant="primary" />
-<Separator variant="danger" />
-<Separator variant="grey-200" />
+<Separator size="full" variant="primary" />
+<Separator size="full" variant="danger" />
+<Separator size="full" variant="grey-200" />
 ```
 
 ## Özel Opaklık {#custom-opacity}
 
 ```tsx
-<Separator opacity={0.5} />
-<Separator opacity={0.2} />
+<Separator size="full" opacity={0.5} />
+<Separator size="full" opacity={0.2} />
 ```
 
 ## Props {#props}
@@ -55,9 +57,10 @@ import { Separator } from '@tansuk/rott-ui';
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Yön |
-| `width` | `number \| string` | `'100%'` | Genişlik |
-| `height` | `number \| string` | `1` | Yükseklik |
-| `variant` | `Variant` | `'grey-200'` | Renk variant'ı |
+| `size` | `Size` | - | Parent'a oranla uzunluk; `'full'` bir column'u doldurur |
+| `width` | `number` | `1` | Genişlik |
+| `height` | `number` | `1` | Yükseklik |
+| `variant` | `Variant` | `'primary'` | Renk variant'ı |
 | `opacity` | `number` | `1` | Opaklık (0-1) |
 
 ## Örnekler {#examples}
@@ -68,11 +71,11 @@ import { Separator } from '@tansuk/rott-ui';
 <Item paddingVertical={12}>
   <Label text="Item 1" />
 </Item>
-<Separator />
+<Separator size="full" />
 <Item paddingVertical={12}>
   <Label text="Item 2" />
 </Item>
-<Separator />
+<Separator size="full" />
 <Item paddingVertical={12}>
   <Label text="Item 3" />
 </Item>
@@ -82,7 +85,7 @@ import { Separator } from '@tansuk/rott-ui';
 
 ```tsx
 <Input name="email" type="email" />
-<Separator marginVertical={16} />
+<Separator size="full" marginVertical={16} />
 <Input name="password" type="password" />
 ```
 

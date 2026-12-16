@@ -14,7 +14,7 @@ ActionMenu displays a bottom sheet with a list of actions for the user to choose
 - 📝 Title and subtitle
 - 🎯 Action list
 - 📏 Max items limit
-- 👆 Slide to close
+- 👆 Closes from its Cancel button or an outside tap
 
 ## Basic Usage
 
@@ -25,18 +25,26 @@ ActionMenu.showActionMenu({
   title: 'Choose Action',
   data: [
     {
+      name: 'edit',
       title: 'Edit',
-      icon: { name: 'EDIT' },
-      onPress: () => handleEdit(),
+      action: () => {
+        ActionMenu.hideActionMenu();
+        handleEdit();
+      },
     },
     {
+      name: 'delete',
       title: 'Delete',
-      icon: { name: 'REMOVE', variant: 'danger' },
-      onPress: () => handleDelete(),
+      action: () => {
+        ActionMenu.hideActionMenu();
+        handleDelete();
+      },
     },
   ],
 });
 ```
+
+The menu stays open after an action runs. Call `ActionMenu.hideActionMenu()` in the action to close it.
 
 ## With Subtitle
 
@@ -45,9 +53,9 @@ ActionMenu.showActionMenu({
   title: 'Share Options',
   subTitle: 'Choose how to share this content',
   data: [
-    { title: 'Copy Link', icon: { name: 'COPY' }, onPress: copyLink },
-    { title: 'Share via Email', icon: { name: 'MAIL' }, onPress: shareEmail },
-    { title: 'Share on Social', icon: { name: 'SHARE' }, onPress: shareSocial },
+    { name: 'copy-link', title: 'Copy Link', action: copyLink },
+    { name: 'share-email', title: 'Share via Email', action: shareEmail },
+    { name: 'share-social', title: 'Share on Social', action: shareSocial },
   ],
 });
 ```
@@ -64,14 +72,23 @@ ActionMenu.showActionMenu({
 
 ## Props
 
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `string \| null` | - | Menu title |
+| `subTitle` | `string \| null` | - | Menu subtitle |
+| `data` | `ActionModel[]` | - | Action items |
+| `maxItem` | `number` | `4` | Max visible items; with more, the list scrolls |
+| `itemHeight` | `number` | `56` | Height of one item |
+
+### ActionModel
+
 | Prop | Type | Description |
 |------|------|-------------|
-| `title` | `string` | Menu title |
-| `subTitle` | `string` | Menu subtitle |
-| `data` | `ActionModel[]` | Action items |
-| `maxItem` | `number` | Max visible items |
-| `visible` | `boolean` | Visibility state |
-| `onClose` | `() => void` | Close handler |
+| `name` | `string` | **Required** - Identifies the item; its testID is `action-menu-data-<name>-test-id` |
+| `title` | `string` | **Required** - Text shown in the menu |
+| `action` | `() => void` | **Required** - Called when the item is pressed |
+
+Items show text only; they have no icon or color variant.
 
 ## Examples
 
@@ -81,9 +98,9 @@ ActionMenu.showActionMenu({
 ActionMenu.showActionMenu({
   title: 'File Options',
   data: [
-    { title: 'Download', icon: { name: 'DOWNLOAD' }, onPress: download },
-    { title: 'Share', icon: { name: 'SHARE' }, onPress: share },
-    { title: 'Delete', icon: { name: 'REMOVE', variant: 'danger' }, onPress: deleteFile },
+    { name: 'download', title: 'Download', action: download },
+    { name: 'share', title: 'Share', action: share },
+    { name: 'delete', title: 'Delete', action: deleteFile },
   ],
 });
 ```
@@ -95,9 +112,9 @@ ActionMenu.showActionMenu({
   title: 'Profile',
   subTitle: 'Manage your account',
   data: [
-    { title: 'Edit Profile', icon: { name: 'USER' }, onPress: editProfile },
-    { title: 'Settings', icon: { name: 'SETTINGS' }, onPress: openSettings },
-    { title: 'Logout', icon: { name: 'EXIT', variant: 'danger' }, onPress: logout },
+    { name: 'edit-profile', title: 'Edit Profile', action: editProfile },
+    { name: 'settings', title: 'Settings', action: openSettings },
+    { name: 'logout', title: 'Logout', action: logout },
   ],
 });
 ```

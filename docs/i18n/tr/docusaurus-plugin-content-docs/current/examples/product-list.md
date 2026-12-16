@@ -20,15 +20,24 @@ import {
   Input,
   CommonItem,
   Button,
+  Item,
   Modal,
-  Label,
-  EmptyState,
+  Notification,
   Skeleton,
 } from '@tansuk/rott-ui';
 
+type Product = {
+  id: string;
+  name: string;
+  price: number;
+  description: string;
+};
+
+const FILTERS_MODAL_ID = 1;
+
 export default function ProductListScreen({ navigation }) {
-  const [products, setProducts] = useState([]);
-  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -48,7 +57,7 @@ export default function ProductListScreen({ navigation }) {
       setProducts(data);
       setFilteredProducts(data);
     } catch (error) {
-      Notification.error('Failed to load products');
+      Notification.danger('Failed to load products');
     } finally {
       setIsLoading(false);
     }
@@ -74,7 +83,8 @@ export default function ProductListScreen({ navigation }) {
 
   const showFilters = () => {
     Modal.showModal({
-      id: 'filters',
+      id: FILTERS_MODAL_ID,
+      visible: true,
       height: 70,
       slideToClose: true,
       header: { title: 'Filters' },
@@ -96,7 +106,7 @@ export default function ProductListScreen({ navigation }) {
             name="category" 
             type="select" 
             label="Category"
-            options={[
+            list={[
               { label: 'All', value: 'all' },
               { label: 'Electronics', value: 'electronics' },
               { label: 'Clothing', value: 'clothing' },
@@ -108,7 +118,7 @@ export default function ProductListScreen({ navigation }) {
             size="full"
             onPress={() => {
               applyFilters();
-              Modal.hideModal('filters');
+              Modal.hideModal(FILTERS_MODAL_ID);
             }}
           >
             Apply Filters
@@ -122,8 +132,8 @@ export default function ProductListScreen({ navigation }) {
     <Container noPadding>
       <Header
         title="Products"
-        leftIcon={[{ name: 'MENU', onPress: () => navigation.openDrawer() }]}
-        rightIcon={[{ name: 'CART', onPress: () => navigation.navigate('Cart') }]}
+        leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
+        rightIcon={{ name: 'notification', onPress: () => navigation.navigate('Notifications') }}
       />
       
       <Content flex={1} noPadding>
@@ -131,7 +141,7 @@ export default function ProductListScreen({ navigation }) {
           <Item row>
             <Input
               name="search"
-              type="search"
+              type="default"
               placeholder="Search products..."
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -140,7 +150,7 @@ export default function ProductListScreen({ navigation }) {
             />
             <Button
               variant="primary-outline"
-              leftIcon={{ name: 'FILTER', width: 20, height: 20 }}
+              leftIcon={{ name: 'filter', width: 20, height: 20 }}
               onPress={showFilters}
             >
               Filters
@@ -155,22 +165,21 @@ export default function ProductListScreen({ navigation }) {
               title={item.name}
               subTitle={`$${item.price}`}
               description={item.description}
-              leftIcon="PRODUCT"
-              rightIcon="CHEVRON_RIGHT"
+              showChevron
               onPress={() => navigation.navigate('ProductDetails', { id: item.id })}
             />
           )}
           isLoading={isLoading}
           listSkeletonItem={
-            <Item padding={16}>
-              <Skeleton show width="80%" height={20} marginBottom={8} />
-              <Skeleton show width="40%" height={16} marginBottom={8} />
-              <Skeleton show width="60%" height={14} />
+            <Item paddingHorizontal={16} paddingVertical={16} gap={8}>
+              <Skeleton show width={280} height={20} />
+              <Skeleton show width={140} height={16} />
+              <Skeleton show width={210} height={14} />
             </Item>
           }
-          itemsToShow={5}
+          skeletonCount={5}
           emptyState={{
-            icon: { name: 'SEARCH', width: 64, height: 64 },
+            icon: 'search',
             title: 'No Products Found',
             description: 'Try adjusting your search or filters',
           }}

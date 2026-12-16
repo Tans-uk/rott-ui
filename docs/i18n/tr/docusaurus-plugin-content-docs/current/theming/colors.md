@@ -54,11 +54,11 @@ Tüm renklerin şeffaf arka planlı outline variant'ları vardır:
 Overlay'ler için yarı saydam renkler:
 
 ```tsx
-<Item backgroundColor="neutral-alpha-900">90% opacity</Item>
-<Item backgroundColor="neutral-alpha-700">75% opacity</Item>
-<Item backgroundColor="neutral-alpha-400">40% opacity</Item>
-<Item backgroundColor="neutral-alpha-200">15% opacity</Item>
-<Item backgroundColor="neutral-alpha-100">10% opacity</Item>
+<Item backgroundColor="neutral-alpha-900"><Label text="90% opacity" /></Item>
+<Item backgroundColor="neutral-alpha-700"><Label text="75% opacity" /></Item>
+<Item backgroundColor="neutral-alpha-400"><Label text="40% opacity" /></Item>
+<Item backgroundColor="neutral-alpha-200"><Label text="15% opacity" /></Item>
+<Item backgroundColor="neutral-alpha-100"><Label text="10% opacity" /></Item>
 ```
 
 ## Özel Renkler {#custom-colors}
@@ -66,7 +66,7 @@ Overlay'ler için yarı saydam renkler:
 Özel renkleri `rott.config.ts` üzerinden ekleyin:
 
 ```typescript title="rott.config.ts"
-import { defineRottConfig } from '@tansuk/rott-ui';
+import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
   colors: {
@@ -94,8 +94,8 @@ Ardından autocomplete ile kullanın:
 ```tsx
 <Button variant="brandPrimary">Brand Button</Button>
 <Label variant="accentPurple">Purple Text</Label>
-<Item backgroundColor="darkBackground">Dark Item</Item>
-<Item borderWidth={1} borderColor="inputBorder">Bordered Item</Item>
+<Item backgroundColor="darkBackground"><Label text="Dark Item" /></Item>
+<Item borderWidth={1} borderColor="inputBorder"><Label text="Bordered Item" /></Item>
 ```
 
 ## Component'lerde Renk Kullanımı {#color-usage-in-components}
@@ -106,7 +106,7 @@ Ardından autocomplete ile kullanın:
 <Button variant="primary">Primary</Button>
 <Button variant="danger">Delete</Button>
 <Button variant="success">Confirm</Button>
-<Button backgroundColor="custom" color="white">Custom</Button>
+<Button backgroundColor="brandPrimary" color="white">Custom</Button>
 ```
 
 ### Label {#label}
@@ -120,41 +120,42 @@ Ardından autocomplete ile kullanın:
 ### Icon {#icon}
 
 ```tsx
-<Icon name="STAR" variant="warning" />
-<Icon name="CHECK" variant="success" />
-<Icon name="CLOSE" variant="danger" />
+<Icon name="star" variant="warning" />
+<Icon name="tick" variant="success" />
+<Icon name="remove-big" variant="danger" />
 ```
 
 ### Alert {#alert}
 
 ```tsx
-<Alert variant="danger" text="Error message" />
-<Alert variant="success" text="Success message" />
-<Alert variant="warning" text="Warning message" />
-<Alert variant="info" text="Info message" />
+<Alert size="full" variant="danger" text="Error message" />
+<Alert size="full" variant="success" text="Success message" />
+<Alert size="full" variant="warning" text="Warning message" />
+<Alert size="full" variant="info" text="Info message" />
 ```
 
 ## Renk Utility'leri {#color-utilities}
 
-### colorFromVariant {#colorfromvariant}
+### themeConfig {#themeconfig}
 
-Variant adından renk değerini alın:
+Bir rengin değerini adıyla okuyun. `RottProvider` `themeConfig`'i güncellediği için render sırasında okuyun:
 
 ```tsx
-import { colorFromVariant } from '@tansuk/rott-ui';
+import { themeConfig } from '@tansuk/rott-ui';
 
-const primaryColor = colorFromVariant('primary'); // '#00a9ce'
-const customColor = colorFromVariant('brandPrimary'); // Özel renginiz
+function Banner() {
+  return <View style={{ backgroundColor: themeConfig.colors.primary }} />;
+}
 ```
 
-### textcolorFromVariant {#textcolorfromvariant}
+### resolveTone {#resolvetone}
 
-Bir variant için uygun metin rengini alın:
+Bir [tone](/docs/theming/rott-config#tones) için uyumlu arka plan ve metin rengini alın:
 
 ```tsx
-import { textcolorFromVariant } from '@tansuk/rott-ui';
+import { resolveTone } from '@tansuk/rott-ui';
 
-const textColor = textcolorFromVariant('primary'); // Arka plana göre beyaz veya siyah döndürür
+const { background, foreground } = resolveTone('success', 'solid');
 ```
 
 ## Erişilebilirlik {#accessibility}
@@ -165,7 +166,7 @@ Erişilebilirlik için yeterli renk kontrastı sağlayın:
 - **Büyük metin**: 3:1 kontrast oranı
 - **Etkileşimli öğeler**: 3:1 kontrast oranı
 
-Rott UI'ın default renkleri WCAG AA standartlarını karşılayacak şekilde tasarlanmıştır.
+Her default renk beyaz üzerinde bunları karşılamaz. Oranlar için bkz. [Renk Kontrastı](/docs/guides/accessibility#color-contrast).
 
 ## En İyi Uygulamalar {#best-practices}
 

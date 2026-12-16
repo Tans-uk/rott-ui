@@ -54,32 +54,29 @@ Component seviyesinde override edin:
 
 Rott UI default olarak Markpro font ailesini kullanır:
 
-- **MarkproRegular** - Normal kalınlık
-- **MarkproBold** - Kalın
-- **MarkproMedium** - Orta kalınlık
-- **MarkproLight** - İnce
+- `Markpro-ExtraLight`
+- `Markpro-Light`
+- `Markpro-Book`
+- `Markpro`
+- `Markpro-Medium` (`Label`'ın varsayılanı)
+- `Markpro-Bold`
+- `Markpro-Heavy`
+- `Markpro-Black`
 
 ### Font Ailelerini Kullanma {#using-font-families}
 
 ```tsx
-<Label text="Regular" fontFamily="MarkproRegular" />
-<Label text="Bold" fontFamily="MarkproBold" />
-<Label text="Medium" fontFamily="MarkproMedium" />
+<Label text="Book" fontFamily="Markpro-Book" />
+<Label text="Bold" fontFamily="Markpro-Bold" />
+<Label text="Medium" fontFamily="Markpro-Medium" />
 ```
 
 ### Özel Fontlar {#custom-fonts}
 
-Özel fontları `rott.config.ts` üzerinden ekleyin:
+`fontFamily` yukarıdaki Markpro font'larını alır. Kendi font'unuzu kullanmak için onu uygulamaya ekleyin ve `style` ile verin:
 
-```typescript title="rott.config.ts"
-export const config = defineRottConfig({
-  fontFamilies: {
-    regular: 'Inter-Regular',
-    medium: 'Inter-Medium',
-    bold: 'Inter-Bold',
-    light: 'Inter-Light',
-  },
-} as const);
+```tsx
+<Label text="Custom font" style={{ fontFamily: 'Inter-Bold' }} />
 ```
 
 ## Font Kalınlıkları {#font-weights}
@@ -87,24 +84,25 @@ export const config = defineRottConfig({
 ### Font Kalınlığını Kullanma {#using-font-weight}
 
 ```tsx
-<Label text="Regular" fontWeight="regular" />
-<Label text="Medium" fontWeight="medium" />
+<Label text="Light" fontWeight={400} />
+<Label text="Book" fontWeight={500} />
+<Label text="Medium" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
-<Label text="Light" fontWeight="light" />
 ```
 
 ### Font Kalınlığı Eşlemesi {#font-weight-mapping}
 
-Font kalınlıkları otomatik olarak font ailelerine eşlenir:
+`fontFamily` verilmediğinde `fontWeight`, Markpro font'unu seçer:
 
-```typescript
-fontWeights: {
-  regular: 'MarkproRegular',
-  medium: 'MarkproMedium',
-  bold: 'MarkproBold',
-  light: 'MarkproLight',
-}
-```
+| `fontWeight` | `fontFamily` |
+|------|------|
+| `100`, `200`, `300` | `Markpro-ExtraLight` |
+| `400` | `Markpro-Light` |
+| `500` | `Markpro-Book` |
+| `600`, `'normal'` | `Markpro-Medium` |
+| `700`, `'bold'` | `Markpro-Bold` |
+| `800` | `Markpro-Heavy` |
+| `900` | `Markpro-Black` |
 
 ## Tipografi Ölçeği {#typography-scale}
 
@@ -147,16 +145,16 @@ fontWeights: {
 
 ```tsx
 <Label text="Bold Text" fontWeight="bold" />
-<Label text="Medium Text" fontWeight="medium" />
-<Label text="Light Text" fontWeight="light" />
+<Label text="Medium Text" fontWeight={600} />
+<Label text="Light Text" fontWeight={400} />
 ```
 
 ### Hizalama {#alignment}
 
 ```tsx
-<Label text="Left" textAlign="left" />
+<Label text="Left" style={{ textAlign: 'left' }} />
 <Label text="Center" textCenter />
-<Label text="Right" textAlign="right" />
+<Label text="Right" style={{ textAlign: 'right' }} />
 ```
 
 ### Kırpma {#truncation}
@@ -183,10 +181,11 @@ fontWeights: {
 ```tsx
 <Input
   name="email"
+  type="email"
   label={{
     text: "Email",
-    fontSize: "lg",
-    fontWeight: "bold",
+    size: "lg",
+    fontFamily: "Markpro-Bold",
   }}
 />
 ```

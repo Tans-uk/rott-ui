@@ -20,8 +20,10 @@ import {
   Content,
   Input,
   Button,
+  Item,
   Label,
   Notification,
+  Pressable,
 } from '@tansuk/rott-ui';
 
 const LoginSchema = Yup.object().shape({
@@ -45,7 +47,7 @@ export default function LoginScreen({ navigation }) {
       Notification.success('Login successful');
       navigation.navigate('Home');
     } catch (error) {
-      Notification.error(error.message || 'Login failed');
+      Notification.danger(error instanceof Error ? error.message : 'Login failed');
     } finally {
       setIsLoading(false);
     }
@@ -53,10 +55,7 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <Container noPadding>
-      <Header
-        height={40}
-        logo="APP_LOGO"
-      />
+      <Header title="Sign In" />
       
       <Content 
         flex={1} 

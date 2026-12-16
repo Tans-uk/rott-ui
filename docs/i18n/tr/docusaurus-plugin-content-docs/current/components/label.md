@@ -60,8 +60,8 @@ fallback olarak kullanılır).
 ## Font Kalınlığı {#font-weight}
 
 ```tsx
-<Label text="Regular" fontWeight="regular" />
-<Label text="Medium" fontWeight="medium" />
+<Label text="Light" fontWeight={400} />
+<Label text="Medium" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
 ```
 
@@ -70,7 +70,7 @@ fallback olarak kullanılır).
 ```tsx
 <Label text="Left Aligned" />
 <Label text="Center Aligned" textCenter />
-<Label text="Right Aligned" textAlign="right" />
+<Label text="Right Aligned" style={{ textAlign: 'right' }} />
 ```
 
 ## Metin Kısaltma {#text-truncation}
@@ -87,9 +87,9 @@ fallback olarak kullanılır).
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `text` | `string` | - | Gösterilecek metin (`children` verilmediğinde fallback) |
-| `variant` | `Variant` | `'grey-900'` | Renk variant'ı |
-| `fontSize` | `FontSize` | `'md'` | Font boyutu |
-| `fontWeight` | `FontWeight` | `'regular'` | Font kalınlığı |
+| `variant` | `Variant` | `'black'` | Renk variant'ı |
+| `fontSize` | `Size \| 'xxxl' \| string \| number` | `'md'` | Font boyutu: hazır bir boyut, theme'deki bir `fontSizes` anahtarı ya da sayı |
+| `fontWeight` | `FontWeight` | - | `100`-`900`, `'normal'` ya da `'bold'` |
 | `textCenter` | `boolean` | `false` | Ortaya hizalar |
 | `numberOfLines` | `number` | - | Maksimum satır sayısı |
 

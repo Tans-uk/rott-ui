@@ -48,7 +48,7 @@ import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 Autocomplete destekli, type-safe theming için bir `rott.config.ts` dosyası oluşturun:
 
 ```tsx title="rott.config.ts"
-import { defineRottConfig } from '@tansuk/rott-ui';
+import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
   colors: {
@@ -105,7 +105,7 @@ colors: {
 
 ### Tipografi {#typography}
 
-Fontları, boyutları ve kalınlıkları ayarlayın:
+Font boyutlarını ayarlayın:
 
 ```typescript
 fontSizes: {
@@ -117,28 +117,13 @@ fontSizes: {
   xxl: 24,
   xxxl: 36,
 }
-
-fontFamilies: {
-  regular: 'YourFont-Regular',
-  bold: 'YourFont-Bold',
-  medium: 'YourFont-Medium',
-}
 ```
 
 [Tipografi hakkında daha fazla bilgi →](/docs/theming/typography)
 
 ### Spacing {#spacing}
 
-Referans cihaza dayalı responsive spacing:
-
-```typescript
-referenceDevice: {
-  width: 390,
-  height: 844,
-}
-```
-
-Tüm spacing değerleri, gerçek cihaz boyutlarına göre otomatik olarak ölçeklenir.
+Spacing değerleri 390 × 844'lük bir referans cihaza göre yazılır ve gerçek cihaz boyutlarına ölçeklenir. Referans cihaz sabittir.
 
 [Spacing hakkında daha fazla bilgi →](/docs/theming/spacing)
 
@@ -151,7 +136,7 @@ Tüm component'ler theme variant'larını kabul eder:
 ```tsx
 <Button variant="primary">Primary</Button>
 <Label variant="danger">Error</Label>
-<Icon name="STAR" variant="warning" />
+<Icon name="star" variant="warning" />
 ```
 
 ### Özel Renkler {#custom-colors}
@@ -160,8 +145,8 @@ Renkleri component seviyesinde override edin:
 
 ```tsx
 <Button 
-  backgroundColor="custom-color"
-  color="text-color"
+  backgroundColor="#123456"
+  color="white"
 >
   Custom Button
 </Button>

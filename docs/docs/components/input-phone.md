@@ -5,14 +5,13 @@ description: Phone number input with masking
 
 # Phone Input
 
-Phone number input with customizable masking and formatting.
+Phone number input with a built-in Turkish mask and a contacts picker.
 
 ## Features
 
-- 📱 Phone number masking
-- 🌍 International format support
+- 📱 Built-in `0(XXX) XXX XX XX` mask
+- 📇 Pick a number from the contacts
 - ⌨️ Numeric keyboard
-- 🎭 Custom mask patterns
 
 ## Basic Usage
 
@@ -22,7 +21,6 @@ import {Input} from '@tansuk/rott-ui'
 <Input
   name='phone'
   type='phone'
-  mask='+1 ([000]) [000]-[0000]'
   value={phone}
   onChangeText={setPhone}
 />
@@ -35,52 +33,28 @@ import {Input} from '@tansuk/rott-ui'
   name='phone'
   type='phone'
   label='Phone Number'
-  mask='+1 ([000]) [000]-[0000]'
-  placeholder='+1 (555) 123-4567'
   value={phone}
   onChangeText={setPhone}
 />
 ```
 
-## Custom Masks
+## Format
 
-### US Format
+The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A `+90`, `90` or `0` prefix on a number picked from the contacts is replaced by that `0`.
+
+For numbers in another format, use [`type='numeric'`](/docs/components/input-numeric) or `type='default'` and format the text yourself.
+
+## Contacts Picker
+
+The icon on the right opens the contacts picker. On Android it asks for the `READ_CONTACTS` permission first. Turn it off with `selectContacts={false}`:
+
 ```tsx
 <Input
   name='phone'
   type='phone'
-  mask='+1 ([000]) [000]-[0000]'
-  placeholder='+1 (555) 123-4567'
-/>
-```
-
-### Turkish Format
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='+90 ([000]) [000] [00] [00]'
-  placeholder='+90 (555) 123 45 67'
-/>
-```
-
-### UK Format
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='+44 [0000] [000000]'
-  placeholder='+44 7700 900123'
-/>
-```
-
-### Simple Format
-```tsx
-<Input
-  name='phone'
-  type='phone'
-  mask='([000]) [000]-[0000]'
-  placeholder='(555) 123-4567'
+  selectContacts={false}
+  value={phone}
+  onChangeText={setPhone}
 />
 ```
 
@@ -90,18 +64,11 @@ import {Input} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Required** - Input identifier |
 | `type` | `'phone'` | **Required** - Must be 'phone' |
-| `mask` | `string` | **Required** - Phone mask pattern |
 | `value` | `string` | Current value |
-| `onChangeText` | `(text: string) => void` | Change handler |
-| `placeholder` | `string` | Placeholder text |
+| `onChangeText` | `(text: string) => void` | Change handler; receives `0` and the digits, without the mask |
+| `selectContacts` | `boolean` | Show the contacts picker icon. Default `true` |
+| `placeholder` | `string` | Placeholder text. Default `0(XXX) XXX XX XX` |
 | `label` | `string \| InputLabelProps` | Input label |
-
-## Mask Pattern
-
-Use these characters in your mask:
-- `[0]` - Single digit (0-9)
-- `[000]` - Three digits
-- `()`, `-`, ` `, `+` - Literal characters
 
 ## Validation Example
 
@@ -111,7 +78,7 @@ import * as Yup from 'yup'
 
 const PhoneSchema = Yup.object().shape({
   phone: Yup.string()
-    .matches(/^\+?[1-9]\d{1,14}$/, 'Invalid phone')
+    .matches(/^0\d{10}$/, 'Invalid phone')
     .required('Required'),
 })
 
@@ -119,15 +86,15 @@ const PhoneSchema = Yup.object().shape({
   initialValues={{phone: ''}}
   validationSchema={PhoneSchema}
   onSubmit={handleSubmit}>
-  {({handleChange, values, errors, touched}) => (
+  {({handleChange, handleBlur, values, errors, touched}) => (
     <Input
       name='phone'
       type='phone'
-      mask='+1 ([000]) [000]-[0000]'
       label='Phone'
       value={values.phone}
       onChangeText={handleChange('phone')}
-      errorMessage={touched.phone ? errors.phone : ''}
+      onBlur={handleBlur('phone')}
+      errorMessage={errors.phone}
       touched={touched.phone}
     />
   )}

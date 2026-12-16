@@ -20,7 +20,7 @@ export default function App() {
     <RottProvider
       config={{
         options: {
-          language: 'en',
+          language: { name: 'en-US' },
         },
       }}
     >
@@ -51,9 +51,8 @@ export default function LoginScreen() {
   return (
     <Container noPadding>
       <Header
-        height={40}
-        logo="COMPANY_LOGO"
-        leftElement={<Icon name="MENU" height={24} width={24} />}
+        title="My App"
+        leftElement={<Icon name="burgermenu" height={24} width={24} />}
       />
       
       <Content flex={1} paddingHorizontal={24} paddingTop={40}>

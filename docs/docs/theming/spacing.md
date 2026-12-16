@@ -10,20 +10,13 @@ Rott UI provides a responsive spacing system that automatically scales based on 
 
 ## Reference Device
 
-All spacing is calculated relative to a reference device:
-
-```typescript
-referenceDevice: {
-  width: 390,   // iPhone 12/13 width
-  height: 844,  // iPhone 12/13 height
-}
-```
+All spacing is calculated relative to a 390 × 844 reference device (iPhone 12/13). The reference device is fixed.
 
 Spacing values automatically scale on different devices to maintain consistent visual proportions.
 
 ## Common UI Props
 
-All components support common spacing props:
+All components support common spacing props. There is no `margin` or `padding` shorthand; set the horizontal and vertical props.
 
 ### Margins
 
@@ -34,19 +27,17 @@ All components support common spacing props:
 <Button marginRight={8}>Right Margin</Button>
 <Button marginHorizontal={16}>Horizontal Margin</Button>
 <Button marginVertical={24}>Vertical Margin</Button>
-<Button margin={16}>All Sides</Button>
 ```
 
 ### Padding
 
 ```tsx
-<Content paddingTop={16}>Top Padding</Content>
-<Content paddingBottom={24}>Bottom Padding</Content>
-<Content paddingLeft={8}>Left Padding</Content>
-<Content paddingRight={8}>Right Padding</Content>
-<Content paddingHorizontal={16}>Horizontal Padding</Content>
-<Content paddingVertical={24}>Vertical Padding</Content>
-<Content padding={16}>All Sides</Content>
+<Content paddingTop={16}><Label text="Top Padding" /></Content>
+<Content paddingBottom={24}><Label text="Bottom Padding" /></Content>
+<Content paddingLeft={8}><Label text="Left Padding" /></Content>
+<Content paddingRight={8}><Label text="Right Padding" /></Content>
+<Content paddingHorizontal={16}><Label text="Horizontal Padding" /></Content>
+<Content paddingVertical={24}><Label text="Vertical Padding" /></Content>
 ```
 
 ## Spacing Scale
@@ -68,20 +59,20 @@ Recommended spacing values for consistency:
 
 ### Percentage-Based Sizing
 
-```tsx
-import { setWidth, setHeight } from '@tansuk/rott-ui';
+`size` sets the width as a share of the parent: `xs` 10%, `sm` 25%, `md` 50%, `lg` 75%, `xl` 85%, `xxl` 92.5%, `full` 100%. For any other percentage use `style`; `width` takes numbers only and ignores a string. [Button](/docs/components/button#sizes) has its own sizes.
 
-<Item width={setWidth(50)}>50% width</Item>
-<Item height={setHeight(30)}>30% height</Item>
+```tsx
+<Item size="md"><Label text="50% of the parent" /></Item>
+<Item style={{ width: '30%' }}><Label text="30% of the parent" /></Item>
 ```
 
 ### Pixel Normalization
 
-```tsx
-import { px, heightPixel } from '@tansuk/rott-ui';
+Numeric size, margin and padding props are scaled to the device for you. Values in `style` are used as given:
 
-<Item width={px(200)}>Normalized width</Item>
-<Item height={heightPixel(100)}>Normalized height</Item>
+```tsx
+<Item width={200} height={100} />             // scaled
+<Item style={{ width: 200, height: 100 }} />  // not scaled
 ```
 
 ## Layout Props
@@ -89,23 +80,23 @@ import { px, heightPixel } from '@tansuk/rott-ui';
 ### Flex
 
 ```tsx
-<Content flex={1}>Takes available space</Content>
-<Item flex={2}>Takes 2x space</Item>
+<Content flex={1}><Label text="Takes available space" /></Content>
+<Item flex={2}><Label text="Takes 2x space" /></Item>
 ```
 
 ### Dimensions
 
 ```tsx
-<Item width={200} height={100}>Fixed size</Item>
-<Item width="100%" height={50}>Full width</Item>
+<Item width={200} height={100}><Label text="Fixed size" /></Item>
+<Item size="full" height={50}><Label text="Full width" /></Item>
 ```
 
 ### Alignment
 
 ```tsx
-<Content alignItemsCenter>Center items</Content>
-<Content justifyContentCenter>Center content</Content>
-<Content justifyContentSpaceBetween>Space between</Content>
+<Content alignItemsCenter><Label text="Center items" /></Content>
+<Content justifyContentCenter><Label text="Center content" /></Content>
+<Content justifyContentSpaceBetween><Label text="Space between" /></Content>
 ```
 
 ## Spacing Patterns
@@ -114,8 +105,8 @@ import { px, heightPixel } from '@tansuk/rott-ui';
 
 ```tsx
 <Content paddingHorizontal={24}>
-  <Input name="email" marginBottom={16} />
-  <Input name="password" marginBottom={24} />
+  <Input name="email" type="email" marginBottom={16} />
+  <Input name="password" type="password" marginBottom={24} />
   <Button size="full" marginTop={8}>Submit</Button>
 </Content>
 ```
@@ -124,7 +115,8 @@ import { px, heightPixel } from '@tansuk/rott-ui';
 
 ```tsx
 <Item 
-  padding={16} 
+  paddingHorizontal={16}
+  paddingVertical={16}
   marginHorizontal={16} 
   marginVertical={8}
   borderRadius={12}
@@ -149,11 +141,11 @@ import { px, heightPixel } from '@tansuk/rott-ui';
 ## Border Radius
 
 ```tsx
-<Item borderRadius={4}>Small radius</Item>
-<Item borderRadius={8}>Medium radius</Item>
-<Item borderRadius={12}>Large radius</Item>
-<Item borderRadius={24}>Extra large radius</Item>
-<Item borderRadius={999}>Pill shape</Item>
+<Item borderRadius={4}><Label text="Small radius" /></Item>
+<Item borderRadius={8}><Label text="Medium radius" /></Item>
+<Item borderRadius={12}><Label text="Large radius" /></Item>
+<Item borderRadius={24}><Label text="Extra large radius" /></Item>
+<Item borderRadius={999}><Label text="Pill shape" /></Item>
 ```
 
 ## Best Practices

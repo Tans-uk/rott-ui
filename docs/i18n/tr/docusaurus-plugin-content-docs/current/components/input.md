@@ -14,7 +14,7 @@ Input component'i; metin, e-posta, şifre, tarih, telefon, IBAN, kredi kartı ve
 - ✅ Validation desteği
 - 🎭 Input maskeleme
 - 📅 Date/DateTime picker'ları
-- 🔍 Autocomplete destekli arama
+- 🔍 Aramalı seçim listeleri
 - 💰 Tutar input'u
 - ☑️ Checkbox variant'ı
 - 🎨 Light/dark theme'ler
@@ -50,7 +50,7 @@ Her input tipinin kendine özgü prop'ları, örnekleri ve en iyi uygulamaları 
 - **[Password](/docs/components/input-password)** - Göster/gizle özellikli şifre
 - **[Phone](/docs/components/input-phone)** - Maskelemeli telefon numarası
 - **[PIN](/docs/components/input-pin)** - PIN/OTP input'u
-- **[Search](/docs/components/input-search)** - Autocomplete destekli arama
+- **[Search](/docs/components/input-search)** - Default input'tan oluşturulan arama alanı
 - **[Select](/docs/components/input-select)** - Dropdown seçim
 
 ## Label ile {#with-labels}
@@ -136,6 +136,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
   onChangeText={setEmail}
   errorMessage={errors.email}
   touched={touched.email}
+  onBlur={() => setTouched({...touched, email: true})}
 />
 ```
 
@@ -144,12 +145,12 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `name` | `string` | **Zorunlu** | Input tanımlayıcısı |
-| `type` | `InputType` | `'default'` | Input tipi |
+| `type` | `InputType` | **Zorunlu** | Input tipi |
 | `value` | `string` | - | Input değeri |
 | `onChangeText` | `(text: string) => void` | - | Değişiklik handler'ı |
 | `placeholder` | `string` | - | Placeholder metni |
 | `label` | `string \| InputLabelProps` | - | Input label'ı |
-| `errorMessage` | `string` | - | Hata mesajı |
+| `errorMessage` | `string` | - | Hata mesajı; `touched` true olduğunda ve `onBlur` verildiğinde gösterilir. `type="otp"` hemen gösterir |
 | `touched` | `boolean` | `false` | Touched state'i |
 | `theme` | `'light' \| 'dark'` | `'light'` | Theme |
 | `disabled` | `boolean` | `false` | Devre dışı state'i |
@@ -183,7 +184,7 @@ import {Input} from '@tansuk/rott-ui'
 <Input name='password' type='password' label='Password' />
 
 // Maskelemeli telefon
-<Input name='phone' type='phone' mask='+1 ([000]) [000]-[0000]' />
+<Input name='phone' type='phone' />
 ```
 
 ### Border'lı input'lar {#bordered-inputs}
@@ -193,8 +194,8 @@ import {Input} from '@tansuk/rott-ui'
 çizgiyi de korumak için `renderSeparator` prop'unu açıkça verin:
 
 ```tsx
-<Input name='boxed' border={{width: 1, radius: 8, variant: 'grey-200'}} />
-<Input name='boxed-with-line' border={{width: 1}} renderSeparator />
+<Input name='boxed' type='default' border={{width: 1, radius: 8, variant: 'grey-200'}} />
+<Input name='boxed-with-line' type='default' border={{width: 1}} renderSeparator />
 ```
 
 ### Baştaki ve sondaki ikonlar {#leading--trailing-icons}
@@ -211,12 +212,13 @@ olarak büyür veya küçülür:
 // İki slot da dolu — metin iki ikonun arasında durur
 <Input
   name='search'
+  type='default'
   leftIcon={{name: 'search'}}
-  rightIcon={{name: 'close', onPress: clear}}
+  rightIcon={{name: 'remove-big', onPress: clear}}
 />
 
 // İkon yok — metin tüm genişliği kaplar
-<Input name='plain' />
+<Input name='plain' type='default' />
 ```
 
 İkon ile metin arasındaki boşluk spacing'e duyarlıdır (4'ün katıdır ve `size`'a
@@ -228,8 +230,8 @@ göre ölçeklenir).
 (rengi SVG'nin içine gömmeniz gerekmez). `color`, `variant`'a göre önceliklidir:
 
 ```tsx
-<Input name='email' leftIcon={{name: 'mail', variant: 'primary'}} />
-<Input name='locked' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
+<Input name='email' type='email' leftIcon={{name: 'mail', variant: 'primary'}} />
+<Input name='locked' type='default' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
 ```
 
 #### Basılabilir ikonlar {#pressable-icons}
@@ -237,7 +239,7 @@ göre ölçeklenir).
 Bir slot'u etkileşimli yapmak için `onPress` verin (erişilebilir bir buton olarak render edilir):
 
 ```tsx
-<Input name='amount' rightIcon={{name: 'info', onPress: showHelp}} />
+<Input name='iban' type='default' rightIcon={{name: 'information-circle', onPress: showHelp}} />
 ```
 
 #### Built-in sondaki ikonlar {#built-in-trailing-icons}
@@ -254,7 +256,7 @@ Bir slot'u etkileşimli yapmak için `onPress` verin (erişilebilir bir buton ol
 
 ```tsx
 // Gözün görünümünü değiştirin, göster/gizle işlevini koruyun
-<Input name='password' type='password' rightIcon={{name: 'eye-alt'}} />
+<Input name='password' type='password' rightIcon={{name: 'eye', variant: 'primary'}} />
 ```
 
 #### Toggle input {#toggle-input}

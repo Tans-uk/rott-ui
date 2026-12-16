@@ -48,7 +48,7 @@ import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 Create a `rott.config.ts` file for type-safe theming with autocomplete:
 
 ```tsx title="rott.config.ts"
-import { defineRottConfig } from '@tansuk/rott-ui';
+import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
   colors: {
@@ -105,7 +105,7 @@ colors: {
 
 ### Typography
 
-Configure fonts, sizes, and weights:
+Configure font sizes:
 
 ```typescript
 fontSizes: {
@@ -117,28 +117,13 @@ fontSizes: {
   xxl: 24,
   xxxl: 36,
 }
-
-fontFamilies: {
-  regular: 'YourFont-Regular',
-  bold: 'YourFont-Bold',
-  medium: 'YourFont-Medium',
-}
 ```
 
 [Learn more about typography →](/docs/theming/typography)
 
 ### Spacing
 
-Responsive spacing based on reference device:
-
-```typescript
-referenceDevice: {
-  width: 390,
-  height: 844,
-}
-```
-
-All spacing values are automatically scaled based on the actual device dimensions.
+Spacing values are written for a 390 × 844 reference device and scaled to the actual device dimensions. The reference device is fixed.
 
 [Learn more about spacing →](/docs/theming/spacing)
 
@@ -151,7 +136,7 @@ All components accept theme variants:
 ```tsx
 <Button variant="primary">Primary</Button>
 <Label variant="danger">Error</Label>
-<Icon name="STAR" variant="warning" />
+<Icon name="star" variant="warning" />
 ```
 
 ### Custom Colors
@@ -160,8 +145,8 @@ Override colors at component level:
 
 ```tsx
 <Button 
-  backgroundColor="custom-color"
-  color="text-color"
+  backgroundColor="#123456"
+  color="white"
 >
   Custom Button
 </Button>

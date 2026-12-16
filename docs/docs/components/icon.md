@@ -25,24 +25,24 @@ The Icon component renders SVG files as React components. This requires `react-n
 ```tsx
 import {Icon} from '@tansuk/rott-ui'
 
-;<Icon name='MENU' width={24} height={24} />
+;<Icon name='burgermenu' width={24} height={24} />
 ```
 
 ## Icon Sizes
 
 ```tsx
-<Icon name="STAR" width={16} height={16} />
-<Icon name="STAR" width={24} height={24} />
-<Icon name="STAR" width={32} height={32} />
-<Icon name="STAR" width={48} height={48} />
+<Icon name="star" width={16} height={16} />
+<Icon name="star" width={24} height={24} />
+<Icon name="star" width={32} height={32} />
+<Icon name="star" width={48} height={48} />
 ```
 
 ## Color Variants
 
 ```tsx
-<Icon name="HEART" width={24} height={24} variant="primary" />
-<Icon name="HEART" width={24} height={24} variant="danger" />
-<Icon name="HEART" width={24} height={24} variant="success" />
+<Icon name="star" width={24} height={24} variant="primary" />
+<Icon name="star" width={24} height={24} variant="danger" />
+<Icon name="star" width={24} height={24} variant="success" />
 ```
 
 ## Stroke vs Fill
@@ -51,66 +51,69 @@ import {Icon} from '@tansuk/rott-ui'
 {
   /* Stroke mode (outline) */
 }
-;<Icon name='HEART' width={24} height={24} mode='stroke' />
+;<Icon name='star' width={24} height={24} mode='stroke' />
 
 {
   /* Fill mode (solid) */
 }
-;<Icon name='HEART' width={24} height={24} mode='fill' />
+;<Icon name='star' width={24} height={24} mode='fill' />
 ```
 
 ## Available Icons
 
+Icon names are lowercase and hyphenated, and they are case-sensitive: an unknown name renders nothing.
+
 ### Interface Icons
 
-- MENU, CLOSE, REMOVE, PLUS, MINUS
-- ARROW_LEFT, ARROW_RIGHT, CHEVRON_LEFT, CHEVRON_RIGHT
-- CHECK, CHECK_CIRCLE, REMOVE_CIRCLE
-- SEARCH, FILTER, SETTINGS
-- USER, NOTIFICATION, MAIL
-- STAR, HEART, EYE
-- LOCK, LOCATION, CALENDAR
-- CAMERA, GALLERY, QR
-- And 90+ more...
+- `burgermenu`, `menu-dot`, `remove`, `remove-big`, `plus`, `minus`
+- `arrow-left`, `arrow-right`, `chevron-left`, `chevron-right`
+- `tick`, `check-circle`, `remove-circle`, `warning-circle`, `information-circle`
+- `search`, `filter`, `settings`
+- `user`, `notification`, `mail`
+- `star`, `star-fill`, `eye`, `eye-disable`
+- `lock`, `location`, `calendar`
+- `camera`, `gallery`, `qr`
+- And more; `name` autocompletes in TypeScript
 
 ### Currency Icons
 
-- MONEY_ADD, MONEY_REMOVE, MONEY_TRANSFER
-- CREDIT_CARD, WALLET
+- `money-add`, `money-remove`, `money-transfer`
+- `credit-card`, `menu-wallet`
+- `tl`, `usd`, `euro`, `gbp`
 
 ## Props
 
 | Prop          | Type                 | Default      | Description   |
 | ------------- | -------------------- | ------------ | ------------- |
 | `name`        | `IconKeys`           | **Required** | Icon name     |
-| `width`       | `number`             | `24`         | Icon width    |
-| `height`      | `number`             | `24`         | Icon height   |
-| `variant`     | `Variant`            | `'grey-900'` | Color variant |
-| `mode`        | `'stroke' \| 'fill'` | `'stroke'`   | Render mode   |
-| `strokeWidth` | `number`             | `2`          | Stroke width  |
+| `width`       | `number`             | `16`         | Icon width    |
+| `height`      | `number`             | `16`         | Icon height   |
+| `variant`     | `Variant`            | `'white'`    | Color variant |
+| `mode`        | `'stroke' \| 'fill'` | `'fill'`     | Render mode   |
+| `strokeWidth` | `number`             | `0` for `'fill'`, `1` for `'stroke'` | Stroke width  |
 
 ## Examples
 
 ### Navigation
 
 ```tsx
-<Icon name="ARROW_LEFT" width={24} height={24} />
-<Icon name="MENU" width={24} height={24} />
-<Icon name="CLOSE" width={24} height={24} />
+<Icon name="arrow-left" width={24} height={24} />
+<Icon name="burgermenu" width={24} height={24} />
+<Icon name="remove-big" width={24} height={24} />
 ```
 
 ### Actions
 
 ```tsx
-<Icon name="PLUS" width={20} height={20} variant="primary" />
-<Icon name="REMOVE" width={20} height={20} variant="danger" />
-<Icon name="CHECK" width={20} height={20} variant="success" />
+<Icon name="plus" width={20} height={20} variant="primary" />
+<Icon name="remove" width={20} height={20} variant="danger" />
+<Icon name="tick" width={20} height={20} variant="success" />
 ```
 
 ### In Buttons
 
 ```tsx
-<Button variant='primary' leftIcon={{name: 'PLUS', width: 20, height: 20}}>
+<Button variant='primary' leftIcon={{name: 'plus', width: 20, height: 20}}>
   Add Item
 </Button>
 ```
@@ -120,8 +123,8 @@ import {Icon} from '@tansuk/rott-ui'
 ```tsx
 <Header
   title='Settings'
-  leftIcon={[{name: 'ARROW_LEFT', onPress: () => navigation.goBack()}]}
-  rightIcon={[{name: 'SEARCH', onPress: () => {}}]}
+  leftIcon={{name: 'arrow-left', onPress: () => navigation.goBack()}}
+  rightIcon={{name: 'search', onPress: () => {}}}
 />
 ```
 

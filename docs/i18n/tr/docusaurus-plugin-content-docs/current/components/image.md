@@ -14,11 +14,13 @@ Görselleri theme entegrasyonuyla göstermek için kullanılan Image component'i
 import { Image } from '@tansuk/rott-ui';
 
 <Image 
-  name="LOGO"
+  name="company-logo"
   width={100}
   height={100}
 />
 ```
+
+`company-logo` size ait bir görseldir, bkz. [Özel Görseller](#custom-images-auto-discovery).
 
 ## Source ile {#with-source}
 
@@ -48,7 +50,7 @@ Bunlara ek olarak tüm React Native Image prop'ları desteklenir.
 ### Logo {#logo}
 
 ```tsx
-<Image name="COMPANY_LOGO" width={120} height={40} />
+<Image name="company-logo" width={120} height={40} />
 ```
 
 ### Avatar {#avatar}
@@ -67,7 +69,7 @@ Bunlara ek olarak tüm React Native Image prop'ları desteklenir.
 ```tsx
 <Image 
   source={{ uri: product.imageUrl }}
-  width="100%"
+  style={{ width: '100%' }}
   height={200}
   resizeMode="cover"
   borderRadius={12}

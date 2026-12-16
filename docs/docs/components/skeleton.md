@@ -45,6 +45,8 @@ import { Skeleton } from '@tansuk/rott-ui';
 | `radius` | `number` | `4` | Border radius |
 | `noAnimation` | `boolean` | `false` | Disable animation |
 
+`width` and `height` are numbers; percentages are not supported. Skeleton takes no margin props, so space skeletons with `gap` on the parent `Item`.
+
 ## Examples
 
 ### Loading Card
@@ -52,10 +54,10 @@ import { Skeleton } from '@tansuk/rott-ui';
 ```tsx
 function LoadingCard() {
   return (
-    <Item padding={16} backgroundColor="white" borderRadius={12}>
-      <Skeleton show={true} width="100%" height={200} radius={8} marginBottom={12} />
-      <Skeleton show={true} width="80%" height={20} marginBottom={8} />
-      <Skeleton show={true} width="60%" height={16} />
+    <Item paddingHorizontal={16} paddingVertical={16} gap={8} backgroundColor="white" borderRadius={12}>
+      <Skeleton show={true} width={326} height={200} radius={8} />
+      <Skeleton show={true} width={260} height={20} />
+      <Skeleton show={true} width={196} height={16} />
     </Item>
   );
 }
@@ -68,11 +70,11 @@ function LoadingList() {
   return (
     <>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Item key={i} row paddingVertical={12} paddingHorizontal={16}>
-          <Skeleton show={true} width={48} height={48} radius={24} marginRight={12} />
-          <Item flex={1}>
-            <Skeleton show={true} width="70%" height={16} marginBottom={8} />
-            <Skeleton show={true} width="50%" height={14} />
+        <Item key={i} row gap={12} paddingVertical={12} paddingHorizontal={16}>
+          <Skeleton show={true} width={48} height={48} radius={24} />
+          <Item flex={1} gap={8}>
+            <Skeleton show={true} width={210} height={16} />
+            <Skeleton show={true} width={150} height={14} />
           </Item>
         </Item>
       ))}
