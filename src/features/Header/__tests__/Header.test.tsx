@@ -354,6 +354,36 @@ describe('Header -> readable on a built-in background', () => {
     ).toBe(themeConfig.colors['grey-900'])
   })
 
+  it('keeps white text when defaultBackgroundColor wins over a light backgroundColor', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header
+        title='Dark bar'
+        defaultBackgroundColor
+        backgroundColor='white'
+        leftIcon={{name: 'arrow-left'}}
+      />
+    )
+
+    expect(getByText('Dark bar')).toHaveStyle({color: themeConfig.colors.white})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors.white)
+  })
+
+  it.each(['primary-outline', 'danger-outline', 'white-outline'] as const)(
+    'keeps white title and icons on a %s background, which is transparent',
+    async (backgroundColor) => {
+      const {getByText, getByTestId} = await render(
+        <Header title='Outline' backgroundColor={backgroundColor} leftIcon={{name: 'arrow-left'}} />
+      )
+
+      expect(getByText('Outline')).toHaveStyle({color: themeConfig.colors.white})
+      expect(
+        within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+      ).toBe(themeConfig.colors.white)
+    }
+  )
+
   it('keeps white text on the default background', async () => {
     const {getByText} = await render(<Header title='Light' defaultBackgroundColor />)
 

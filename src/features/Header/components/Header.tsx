@@ -51,11 +51,14 @@ export const Header: FC<HeaderProps> = ({
   height = 56,
   ...props
 }) => {
-  // Titles and icons follow a built-in background so they stay readable. Transparent usually
-  // sits over a dark picture, and a literal colour is unknown, so both keep white.
+  // Titles and icons follow a built-in background so they stay readable. Over a dark picture
+  // (transparent, or an outline colour, which is transparent too) and on the default dark bar
+  // they keep white, and so do literal colours, which are unknown.
   const hasVariantBackground =
+    !defaultBackgroundColor &&
     !!backgroundColor &&
     backgroundColor !== 'transparent' &&
+    !backgroundColor.endsWith('-outline') &&
     Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)
   const onColor: Variant = hasVariantBackground
     ? (textcolorFromVariant(backgroundColor as Variant) as Variant)
