@@ -38,24 +38,7 @@ Set the default language for your app:
 <RottProvider
   config={{
     options: {
-      language: 'en', // 'en' or 'tr'
-    },
-  }}
->
-  <YourApp />
-</RottProvider>
-```
-
-### Device Features
-
-Override automatic device detection:
-
-```tsx
-<RottProvider
-  config={{
-    options: {
-      hasNotch: true,
-      hasDynamicIsland: false,
+      language: { name: 'en-US' }, // 'en-US' or 'tr-TR'
     },
   }}
 >
@@ -68,7 +51,7 @@ Override automatic device detection:
 Provide a custom theme configuration:
 
 ```tsx
-import { defaultThemeConfig } from '@tansuk/rott-ui';
+import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 
 <RottProvider
   config={{
@@ -123,9 +106,7 @@ export default function App() {
       config={{
         ...defaultThemeConfig,
         options: {
-          language: 'en',
-          hasNotch: true,
-          hasDynamicIsland: false,
+          language: { name: 'en-US' },
         },
         colors: {
           ...defaultThemeConfig.colors,
@@ -151,9 +132,7 @@ export default function App() {
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| `options.language` | `string` | `'en'` | App language |
-| `options.hasNotch` | `boolean` | Auto-detected | Device has notch |
-| `options.hasDynamicIsland` | `boolean` | Auto-detected | Device has Dynamic Island |
+| `options.language` | `Language` | `{ name: 'en-US' }` | App language: `'en-US'` or `'tr-TR'`. Any other name falls back to `'en-US'` |
 | `colors` | `Record<string, string>` | `defaultThemeConfig.colors` | Color palette |
 | `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Image assets |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | Icon assets |

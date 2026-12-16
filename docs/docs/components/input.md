@@ -134,6 +134,7 @@ starts at `rows` lines and grows as the user types.
   onChangeText={setEmail}
   errorMessage={errors.email}
   touched={touched.email}
+  onBlur={() => setTouched({...touched, email: true})}
 />
 ```
 
@@ -147,7 +148,7 @@ starts at `rows` lines and grows as the user types.
 | `onChangeText` | `(text: string) => void` | - | Change handler |
 | `placeholder` | `string` | - | Placeholder text |
 | `label` | `string \| InputLabelProps` | - | Input label |
-| `errorMessage` | `string` | - | Error message |
+| `errorMessage` | `string` | - | Error message, shown when `touched` is true and `onBlur` is set. `type="otp"` shows it at once |
 | `touched` | `boolean` | `false` | Touched state |
 | `theme` | `'light' \| 'dark'` | `'light'` | Theme |
 | `disabled` | `boolean` | `false` | Disabled state |

@@ -50,12 +50,8 @@ function ScreenWithHeader({ navigation }) {
     <Container noPadding>
       <Header
         title="Screen Title"
-        leftIcon={[
-          { name: 'ARROW_LEFT', onPress: () => navigation.goBack() },
-        ]}
-        rightIcon={[
-          { name: 'SEARCH', onPress: () => navigation.navigate('Search') },
-        ]}
+        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+        rightIcon={{ name: 'search', onPress: () => navigation.navigate('Search') }}
       />
       <Content flex={1}>
         {/* İçerik */}
@@ -76,7 +72,7 @@ function AppNavigator() {
 ## Tab Widget ile Navigation {#tab-widget-navigation}
 
 ```tsx
-import { TabWidget } from '@tansuk/rott-ui';
+import { Container, Header, TabWidget } from '@tansuk/rott-ui';
 
 function ProductScreen() {
   return (
@@ -99,29 +95,30 @@ function ProductScreen() {
 
 ```tsx
 import { createDrawerNavigator } from '@react-navigation/drawer';
+import { CommonItem, CommonItemGroup, Content } from '@tansuk/rott-ui';
 
 const Drawer = createDrawerNavigator();
 
 function DrawerContent({ navigation }) {
   return (
     <Content flex={1}>
-      <CommonItemContainer>
+      <CommonItemGroup>
         <CommonItem
           title="Home"
-          leftIcon="HOME"
+          leftIcon="banking"
           onPress={() => navigation.navigate('Home')}
         />
         <CommonItem
           title="Settings"
-          leftIcon="SETTINGS"
+          leftIcon="settings"
           onPress={() => navigation.navigate('Settings')}
         />
         <CommonItem
           title="Logout"
-          leftIcon="EXIT"
+          leftIcon="menu-exit"
           onPress={handleLogout}
         />
-      </CommonItemContainer>
+      </CommonItemGroup>
     </Content>
   );
 }
@@ -140,12 +137,11 @@ function AppNavigator() {
 ```tsx
 function showModalScreen() {
   Modal.showModal({
-    id: 'modal-screen',
+    id: 1,
+    visible: true,
     fullScreen: true,
-    header: {
-      title: 'Modal Screen',
-      closeButton: true,
-    },
+    closeButton: true,
+    header: { title: 'Modal Screen' },
     children: <ModalScreenContent />,
   });
 }

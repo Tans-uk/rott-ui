@@ -13,17 +13,17 @@ Tab navigation, toggle'lar ve aksiyon öğeleri içeren eksiksiz bir ayarlar ekr
 ```tsx
 import React, { useState } from 'react';
 import {
+  AlertDialog,
   Container,
   Header,
   TabWidget,
   Content,
   CommonItem,
-  CommonItemContainer,
+  CommonItemGroup,
   Toggle,
   Item,
   Label,
   Button,
-  Modal,
   Notification,
 } from '@tansuk/rott-ui';
 
@@ -54,9 +54,7 @@ export default function SettingsScreen({ navigation }) {
     <Container noPadding>
       <Header
         title="Settings"
-        leftIcon={[
-          { name: 'ARROW_LEFT', onPress: () => navigation.goBack() },
-        ]}
+        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
       />
       
       <TabWidget
@@ -64,29 +62,29 @@ export default function SettingsScreen({ navigation }) {
         tabs={[
           // Hesap tab'ı
           <Content paddingTop={16}>
-            <CommonItemContainer>
+            <CommonItemGroup>
               <CommonItem
                 title="Edit Profile"
                 subTitle="Update your personal information"
-                leftIcon="USER"
-                rightIcon="CHEVRON_RIGHT"
+                leftIcon="user"
+                showChevron
                 onPress={() => navigation.navigate('EditProfile')}
               />
               <CommonItem
                 title="Change Password"
                 subTitle="Update your password"
-                leftIcon="LOCK"
-                rightIcon="CHEVRON_RIGHT"
+                leftIcon="lock"
+                showChevron
                 onPress={() => navigation.navigate('ChangePassword')}
               />
               <CommonItem
                 title="Payment Methods"
                 subTitle="Manage your payment methods"
-                leftIcon="CREDIT_CARD"
-                rightIcon="CHEVRON_RIGHT"
+                leftIcon="credit-card"
+                showChevron
                 onPress={() => navigation.navigate('PaymentMethods')}
               />
-            </CommonItemContainer>
+            </CommonItemGroup>
             
             <Button
               variant="danger"
@@ -101,7 +99,7 @@ export default function SettingsScreen({ navigation }) {
           
           // Gizlilik tab'ı
           <Content paddingTop={16}>
-            <CommonItemContainer>
+            <CommonItemGroup>
               <Item 
                 row 
                 justifyContentSpaceBetween 
@@ -110,7 +108,7 @@ export default function SettingsScreen({ navigation }) {
                 paddingVertical={12}
               >
                 <Item flex={1}>
-                  <Label text="Biometric Login" fontWeight="medium" marginBottom={4} />
+                  <Label text="Biometric Login" fontWeight={600} marginBottom={4} />
                   <Label text="Use Face ID or fingerprint" fontSize="sm" variant="grey-800" />
                 </Item>
                 <Toggle isOn={biometric} onToggleChange={setBiometric} />
@@ -118,23 +116,23 @@ export default function SettingsScreen({ navigation }) {
               
               <CommonItem
                 title="Privacy Policy"
-                leftIcon="DOCUMENT"
-                rightIcon="EXTERNAL_LINK"
+                leftIcon="menu-document-text"
+                rightIcon="external-link"
                 onPress={() => openPrivacyPolicy()}
               />
               
               <CommonItem
                 title="Terms of Service"
-                leftIcon="DOCUMENT"
-                rightIcon="EXTERNAL_LINK"
+                leftIcon="menu-document-text"
+                rightIcon="external-link"
                 onPress={() => openTerms()}
               />
-            </CommonItemContainer>
+            </CommonItemGroup>
           </Content>,
           
           // Bildirimler tab'ı
           <Content paddingTop={16}>
-            <CommonItemContainer>
+            <CommonItemGroup>
               <Item 
                 row 
                 justifyContentSpaceBetween 
@@ -143,7 +141,7 @@ export default function SettingsScreen({ navigation }) {
                 paddingVertical={12}
               >
                 <Item flex={1}>
-                  <Label text="Push Notifications" fontWeight="medium" marginBottom={4} />
+                  <Label text="Push Notifications" fontWeight={600} marginBottom={4} />
                   <Label text="Receive push notifications" fontSize="sm" variant="grey-800" />
                 </Item>
                 <Toggle isOn={notifications} onToggleChange={setNotifications} />
@@ -152,17 +150,17 @@ export default function SettingsScreen({ navigation }) {
               <CommonItem
                 title="Email Notifications"
                 subTitle="Receive email updates"
-                rightIcon="CHEVRON_RIGHT"
+                showChevron
                 onPress={() => navigation.navigate('EmailSettings')}
               />
               
               <CommonItem
                 title="SMS Notifications"
                 subTitle="Receive SMS alerts"
-                rightIcon="CHEVRON_RIGHT"
+                showChevron
                 onPress={() => navigation.navigate('SMSSettings')}
               />
-            </CommonItemContainer>
+            </CommonItemGroup>
           </Content>,
         ]}
       />

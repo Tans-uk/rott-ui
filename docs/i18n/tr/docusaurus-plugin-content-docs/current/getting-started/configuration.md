@@ -38,24 +38,7 @@ Uygulamanızın default dilini belirleyin:
 <RottProvider
   config={{
     options: {
-      language: 'en', // 'en' veya 'tr'
-    },
-  }}
->
-  <YourApp />
-</RottProvider>
-```
-
-### Cihaz Özellikleri {#device-features}
-
-Otomatik cihaz algılamayı override edin:
-
-```tsx
-<RottProvider
-  config={{
-    options: {
-      hasNotch: true,
-      hasDynamicIsland: false,
+      language: { name: 'en-US' }, // 'en-US' veya 'tr-TR'
     },
   }}
 >
@@ -68,7 +51,7 @@ Otomatik cihaz algılamayı override edin:
 Özel bir theme config'i verin:
 
 ```tsx
-import { defaultThemeConfig } from '@tansuk/rott-ui';
+import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 
 <RottProvider
   config={{
@@ -124,9 +107,7 @@ export default function App() {
       config={{
         ...defaultThemeConfig,
         options: {
-          language: 'en',
-          hasNotch: true,
-          hasDynamicIsland: false,
+          language: { name: 'en-US' },
         },
         colors: {
           ...defaultThemeConfig.colors,
@@ -152,9 +133,7 @@ export default function App() {
 
 | Seçenek | Tip | Default | Açıklama |
 |--------|------|---------|-------------|
-| `options.language` | `string` | `'en'` | Uygulama dili |
-| `options.hasNotch` | `boolean` | Otomatik algılanır | Cihazda notch olup olmadığı |
-| `options.hasDynamicIsland` | `boolean` | Otomatik algılanır | Cihazda Dynamic Island olup olmadığı |
+| `options.language` | `Language` | `{ name: 'en-US' }` | Uygulama dili: `'en-US'` ya da `'tr-TR'`. Başka bir ad `'en-US'`e düşer |
 | `colors` | `Record<string, string>` | `defaultThemeConfig.colors` | Renk paleti |
 | `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Görsel asset'leri |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | İkon asset'leri |

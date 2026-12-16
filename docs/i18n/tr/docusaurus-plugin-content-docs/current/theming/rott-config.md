@@ -410,14 +410,11 @@ export const config = defineRottConfig({
 
 ### Font Özelleştirme {#font-customization}
 
+Font boyutlarını burada ayarlayın. Kendi font'unuz için bkz. [Özel Fontlar](/docs/theming/typography#custom-fonts).
+
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
-  fontFamilies: {
-    regular: 'YourFont-Regular',
-    bold: 'YourFont-Bold',
-    medium: 'YourFont-Medium',
-  },
   fontSizes: {
     xs: 10,
     sm: 12,
@@ -430,32 +427,14 @@ export const config = defineRottConfig({
 } as const);
 ```
 
-### Referans Cihaz {#reference-device}
-
-Responsive ölçekleme için referans cihazı özelleştirin:
-
-```typescript
-export const config = defineRottConfig({
-  referenceDevice: {
-    width: 375,  // iPhone SE genişliği
-    height: 667, // iPhone SE yüksekliği
-  },
-  colors: { /* ... */ },
-} as const);
-```
-
 ## Tam Örnek {#complete-example}
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
-  referenceDevice: {
-    width: 390,
-    height: 844,
-  },
   options: {
-    language: 'en',
+    language: { name: 'en-US' },
   },
   colors: {
     // Marka renkleri
@@ -487,11 +466,6 @@ export const config = defineRottConfig({
   icons: {
     customHome: require('./assets/icons/home.svg'),
     customProfile: require('./assets/icons/profile.svg'),
-  },
-  fontFamilies: {
-    regular: 'Inter-Regular',
-    medium: 'Inter-Medium',
-    bold: 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,
@@ -529,6 +503,8 @@ export const config = defineRottConfig({
     colors: { brandPrimary: '#123456' }
   }}
 >
+  <YourApp />
+</RottProvider>
 ```
 
 Şuna geçin:

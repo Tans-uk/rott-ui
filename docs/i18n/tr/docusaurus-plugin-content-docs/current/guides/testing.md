@@ -106,6 +106,7 @@ describe('Input', () => {
         type="email"
         errorMessage="Invalid email"
         touched
+        onBlur={() => {}}
       />
     );
 
@@ -139,11 +140,13 @@ describe('LoginForm', () => {
           <>
             <Input
               name="email"
+              type="email"
               placeholder="Email"
               onChangeText={handleChange('email')}
             />
             <Input
               name="password"
+              type="password"
               placeholder="Password"
               onChangeText={handleChange('password')}
             />
@@ -206,7 +209,7 @@ it('matches snapshot', () => {
 ### Yapılması Gerekenler ✅ {#dos-}
 
 - Implementation'ı değil, kullanıcı etkileşimlerini test edin
-- Karmaşık query'ler için data-testid kullanın
+- Karmaşık query'ler için `testID` kullanın
 - Hata state'lerini ve edge case'leri test edin
 - Harici dependency'leri mock'layın
 - Snapshot testlerini ölçülü kullanın

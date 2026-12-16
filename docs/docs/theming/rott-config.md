@@ -412,14 +412,11 @@ export const config = defineRottConfig({
 
 ### Font Customization
 
+Set the font sizes here. For a font face of your own, see [Custom Fonts](/docs/theming/typography#custom-fonts).
+
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
-  fontFamilies: {
-    regular: 'YourFont-Regular',
-    bold: 'YourFont-Bold',
-    medium: 'YourFont-Medium',
-  },
   fontSizes: {
     xs: 10,
     sm: 12,
@@ -432,32 +429,14 @@ export const config = defineRottConfig({
 } as const);
 ```
 
-### Reference Device
-
-Customize the reference device for responsive scaling:
-
-```typescript
-export const config = defineRottConfig({
-  referenceDevice: {
-    width: 375,  // iPhone SE width
-    height: 667, // iPhone SE height
-  },
-  colors: { /* ... */ },
-} as const);
-```
-
 ## Complete Example
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
-  referenceDevice: {
-    width: 390,
-    height: 844,
-  },
   options: {
-    language: 'en',
+    language: { name: 'en-US' },
   },
   colors: {
     // Brand colors
@@ -489,11 +468,6 @@ export const config = defineRottConfig({
   icons: {
     customHome: require('./assets/icons/home.svg'),
     customProfile: require('./assets/icons/profile.svg'),
-  },
-  fontFamilies: {
-    regular: 'Inter-Regular',
-    medium: 'Inter-Medium',
-    bold: 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,
@@ -531,6 +505,8 @@ If you're currently using runtime configuration:
     colors: { brandPrimary: '#123456' }
   }}
 >
+  <YourApp />
+</RottProvider>
 ```
 
 Migrate to:

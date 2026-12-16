@@ -170,7 +170,7 @@ const DateSchema = Yup.object().shape({
   initialValues={{birthdate: new Date()}}
   validationSchema={DateSchema}
   onSubmit={handleSubmit}>
-  {({setFieldValue, values, errors, touched}) => (
+  {({setFieldValue, handleBlur, values, errors, touched}) => (
     <Input
       name='birthdate'
       type='date'
@@ -179,6 +179,8 @@ const DateSchema = Yup.object().shape({
       value={format(values.birthdate, 'yyyy-MM-dd')}
       onDateChange={(date) => setFieldValue('birthdate', date)}
       errorMessage={touched.birthdate ? errors.birthdate : ''}
+      touched={touched.birthdate}
+      onBlur={handleBlur('birthdate')}
     />
   )}
 </Formik>

@@ -60,8 +60,8 @@ fallback when there are no children).
 ## Font Weight
 
 ```tsx
-<Label text="Regular" fontWeight="normal" />
-<Label text="Medium" fontWeight={500} />
+<Label text="Light" fontWeight={400} />
+<Label text="Medium" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
 ```
 

@@ -20,7 +20,7 @@ import { RottProvider } from '@tansuk/rott-ui';
 <RottProvider
   config={{
     options: {
-      language: 'en', // or 'tr'
+      language: { name: 'en-US' }, // or 'tr-TR'
     },
   }}
 >
@@ -33,7 +33,7 @@ import { RottProvider } from '@tansuk/rott-ui';
 ### useTranslator Hook
 
 ```tsx
-import { useTranslator } from '@tansuk/rott-ui';
+import { Button, Label, useTranslator } from '@tansuk/rott-ui';
 
 function MyComponent() {
   const { translator } = useTranslator();
@@ -60,7 +60,7 @@ function MyComponent() {
   const intl = useIntl();
 
   return (
-    <Label text={intl.formatMessage({ id: 'welcome' })} />
+    <Label text={intl.formatMessage({ id: 'app.welcome' })} />
   );
 }
 ```
@@ -95,28 +95,34 @@ function MyComponent() {
 
 ### Load Messages
 
+Put your `IntlProvider` inside `RottProvider`. `RottProvider` renders an `IntlProvider` of its own, which hides any provider above it:
+
 ```tsx
+import { useState } from 'react';
 import { IntlProvider } from 'react-intl';
+import { RottProvider, languageMessages } from '@tansuk/rott-ui';
 import enMessages from './i18n/en-US.json';
 import trMessages from './i18n/tr-TR.json';
 
 const messages = {
-  'en': enMessages,
-  'tr': trMessages,
+  'en-US': { ...languageMessages['en-US'], ...enMessages },
+  'tr-TR': { ...languageMessages['tr-TR'], ...trMessages },
 };
 
 function App() {
-  const [locale, setLocale] = useState('en');
+  const [locale, setLocale] = useState<keyof typeof messages>('en-US');
 
   return (
-    <IntlProvider locale={locale} messages={messages[locale]}>
-      <RottProvider>
+    <RottProvider config={{ options: { language: { name: locale } } }}>
+      <IntlProvider locale={locale} messages={messages[locale]}>
         <YourApp />
-      </RottProvider>
-    </IntlProvider>
+      </IntlProvider>
+    </RottProvider>
   );
 }
 ```
+
+Content shown through `Modal`, `AlertDialog` and the other overlays renders above your `IntlProvider`. Translate the texts before you pass them, or wrap the content in your provider.
 
 ## Formatting
 
@@ -152,22 +158,41 @@ const message = intl.formatMessage(
 
 ## Language Switcher
 
+The language comes from the `RottProvider` config, so keep it in state above the provider:
+
 ```tsx
-function LanguageSwitcher() {
-  const { language, setLanguage } = useRottContext();
+import { useMemo, useState } from 'react';
+import { Button, Item, RottProvider, useRottContext } from '@tansuk/rott-ui';
+
+function App() {
+  const [languageName, setLanguageName] = useState('en-US');
+  const config = useMemo(
+    () => ({ options: { language: { name: languageName } } }),
+    [languageName]
+  );
+
+  return (
+    <RottProvider config={config}>
+      <LanguageSwitcher onChange={setLanguageName} />
+    </RottProvider>
+  );
+}
+
+function LanguageSwitcher({ onChange }) {
+  const { language } = useRottContext();
 
   return (
     <Item row>
       <Button
-        variant={language === 'en' ? 'primary' : 'secondary-outline'}
-        onPress={() => setLanguage('en')}
+        variant={language.name === 'en-US' ? 'primary' : 'secondary-outline'}
+        onPress={() => onChange('en-US')}
       >
         English
       </Button>
       <Button
-        variant={language === 'tr' ? 'primary' : 'secondary-outline'}
+        variant={language.name === 'tr-TR' ? 'primary' : 'secondary-outline'}
         marginLeft={8}
-        onPress={() => setLanguage('tr')}
+        onPress={() => onChange('tr-TR')}
       >
         Türkçe
       </Button>

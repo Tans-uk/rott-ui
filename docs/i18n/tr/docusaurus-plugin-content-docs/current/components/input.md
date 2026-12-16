@@ -136,6 +136,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
   onChangeText={setEmail}
   errorMessage={errors.email}
   touched={touched.email}
+  onBlur={() => setTouched({...touched, email: true})}
 />
 ```
 
@@ -149,7 +150,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | `onChangeText` | `(text: string) => void` | - | Değişiklik handler'ı |
 | `placeholder` | `string` | - | Placeholder metni |
 | `label` | `string \| InputLabelProps` | - | Input label'ı |
-| `errorMessage` | `string` | - | Hata mesajı |
+| `errorMessage` | `string` | - | Hata mesajı; `touched` true olduğunda ve `onBlur` verildiğinde gösterilir. `type="otp"` hemen gösterir |
 | `touched` | `boolean` | `false` | Touched state'i |
 | `theme` | `'light' \| 'dark'` | `'light'` | Theme |
 | `disabled` | `boolean` | `false` | Devre dışı state'i |

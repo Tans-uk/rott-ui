@@ -39,7 +39,7 @@ Always provide labels for icon-only buttons:
 ```tsx
 <Button
   circle
-  leftIcon={{name: 'CLOSE', width: 24, height: 24}}
+  leftIcon={{name: 'remove-big', width: 24, height: 24}}
   accessibilityLabel='Close modal'
   accessibilityRole='button'
   onPress={handleClose}
@@ -91,12 +91,12 @@ Always provide labels for icon-only buttons:
     isOn={enabled}
     onToggleChange={setEnabled}
     accessibilityLabel='Enable notifications'
-    accessibilityRole='switch'
-    accessibilityState={{checked: enabled}}
   />
   <Label text='Notifications' marginLeft={12} />
 </Item>
 ```
+
+`Toggle` sets the `switch` role and the checked state itself.
 
 ## Color Contrast
 
@@ -125,13 +125,16 @@ Ensure minimum 44x44 touch targets:
 
 ```tsx
 // Good
-<Button width={44} height={44} circle>
-  <Icon name="STAR" />
-</Button>
+<Button
+  circle
+  size={{width: 44, height: 44}}
+  leftIcon={{name: 'star', width: 24, height: 24}}
+  accessibilityLabel="Add to favorites"
+/>
 
 // Too small (avoid)
 <Pressable width={20} height={20}>
-  <Icon name="STAR" />
+  <Icon name="star" />
 </Pressable>
 ```
 
@@ -139,9 +142,11 @@ Ensure minimum 44x44 touch targets:
 
 ### Grouping Content
 
+`accessible` makes the group one element for the screen reader:
+
 ```tsx
-<Item accessibilityRole='group'>
-  <Label text='User Profile' accessibilityRole='header' />
+<Item accessible accessibilityLabel='User profile, John Doe, john@example.com'>
+  <Label text='User Profile' />
   <Label text='John Doe' />
   <Label text='john@example.com' />
 </Item>

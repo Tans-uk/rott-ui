@@ -118,6 +118,8 @@ function LoginForm() {
 }
 ```
 
+`Input`, `errorMessage`'ı yalnızca `touched` true olduğunda ve bir `onBlur` handler'ı verildiğinde gösterir.
+
 ## Karmaşık Form Örneği {#complex-form-example}
 
 ```tsx
@@ -127,7 +129,7 @@ import * as Yup from 'yup';
 const RegistrationSchema = Yup.object().shape({
   name: Yup.string().min(2, 'Too short').required('Required'),
   email: Yup.string().email('Invalid email').required('Required'),
-  phone: Yup.string().matches(/^\+?[1-9]\d{1,14}$/, 'Invalid phone').required('Required'),
+  phone: Yup.string().matches(/^0\d{10}$/, 'Invalid phone').required('Required'),
   password: Yup.string().min(8, 'Too short').required('Required'),
   confirmPassword: Yup.string()
     .oneOf([Yup.ref('password')], 'Passwords must match')
@@ -145,7 +147,7 @@ function RegistrationForm() {
       Notification.success('Registration successful');
       navigation.navigate('Home');
     } catch (error) {
-      Notification.error('Registration failed');
+      Notification.danger('Registration failed');
     } finally {
       setIsLoading(false);
     }
@@ -165,7 +167,7 @@ function RegistrationForm() {
         validationSchema={RegistrationSchema}
         onSubmit={handleSubmit}
       >
-        {({ handleChange, handleSubmit, values, errors, touched, setFieldValue }) => (
+        {({ handleChange, handleBlur, handleSubmit, values, errors, touched, setFieldValue }) => (
           <>
             <Input
               name="name"
@@ -173,6 +175,7 @@ function RegistrationForm() {
               label="Full Name"
               value={values.name}
               onChangeText={handleChange('name')}
+              onBlur={handleBlur('name')}
               errorMessage={touched.name ? errors.name : ''}
               touched={touched.name}
             />
@@ -183,6 +186,7 @@ function RegistrationForm() {
               label="Email"
               value={values.email}
               onChangeText={handleChange('email')}
+              onBlur={handleBlur('email')}
               errorMessage={touched.email ? errors.email : ''}
               touched={touched.email}
             />
@@ -191,9 +195,9 @@ function RegistrationForm() {
               name="phone"
               type="phone"
               label="Phone"
-              mask="+1 ([000]) [000]-[0000]"
               value={values.phone}
               onChangeText={handleChange('phone')}
+              onBlur={handleBlur('phone')}
               errorMessage={touched.phone ? errors.phone : ''}
               touched={touched.phone}
             />
@@ -204,6 +208,7 @@ function RegistrationForm() {
               label="Password"
               value={values.password}
               onChangeText={handleChange('password')}
+              onBlur={handleBlur('password')}
               errorMessage={touched.password ? errors.password : ''}
               touched={touched.password}
             />
@@ -214,23 +219,19 @@ function RegistrationForm() {
               label="Confirm Password"
               value={values.confirmPassword}
               onChangeText={handleChange('confirmPassword')}
+              onBlur={handleBlur('confirmPassword')}
               errorMessage={touched.confirmPassword ? errors.confirmPassword : ''}
               touched={touched.confirmPassword}
             />
 
-            <Item row alignItemsCenter marginTop={16}>
-              <Input
-                name="agreedToTerms"
-                type="checkbox"
-                value={values.agreedToTerms.toString()}
-                onChangeText={(val) => setFieldValue('agreedToTerms', val === 'true')}
-              />
-              <Label 
-                text="I agree to the terms and conditions"
-                fontSize="sm"
-                marginLeft={8}
-              />
-            </Item>
+            <Input
+              name="agreedToTerms"
+              type="checkbox"
+              description="I agree to the terms and conditions"
+              checked={values.agreedToTerms}
+              onCheckChange={(checked) => setFieldValue('agreedToTerms', checked)}
+              marginTop={16}
+            />
             {touched.agreedToTerms && errors.agreedToTerms && (
               <Label 
                 text={errors.agreedToTerms}
@@ -307,7 +308,7 @@ function DynamicForm() {
           <Button
             variant="danger-outline"
             circle
-            leftIcon={{ name: 'REMOVE', width: 20, height: 20 }}
+            leftIcon={{ name: 'remove', width: 20, height: 20 }}
             onPress={() => removeField(field.id)}
           />
         </Item>
