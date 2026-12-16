@@ -105,7 +105,7 @@ colors: {
 
 ### Typography
 
-Configure font sizes:
+Configure font sizes and the font behind each weight:
 
 ```typescript
 fontSizes: {
@@ -116,6 +116,11 @@ fontSizes: {
   xl: 18,
   xxl: 24,
   xxxl: 36,
+},
+
+fontFamilies: {
+  'Markpro-Medium': 'YourFont-Medium',
+  'Markpro-Bold': 'YourFont-Bold',
 }
 ```
 
@@ -123,7 +128,7 @@ fontSizes: {
 
 ### Spacing
 
-Spacing values are written for a 390 × 844 reference device and scaled to the actual device dimensions. The reference device is fixed.
+Spacing values are written for a 390 × 844 reference device and scaled to the actual device dimensions. [Change it](/docs/theming/rott-config#reference-device) if your designs use another size.
 
 [Learn more about spacing →](/docs/theming/spacing)
 

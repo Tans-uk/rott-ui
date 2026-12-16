@@ -102,7 +102,9 @@ describe("Modal height: 'auto'", () => {
     show(modal({height: 50}))
 
     const container = screen.UNSAFE_getByType(ModalContentContainer)
-    expect(container.props.height).toBe(display.setHeight(50))
+    // Real pixels: the reference-unit height scaled once, drawn through style.
+    expect(container.props.height).toBe(display.normalize(display.setHeight(50)))
+    expect(flat(containerHost(screen)).height).toBe(display.normalize(display.setHeight(50)))
     expect(container.props.maxHeight).toBeUndefined()
     expect(containerHost(screen).props.onLayout).toBeUndefined()
     const scroll = screen.UNSAFE_getByType(ScrollView)

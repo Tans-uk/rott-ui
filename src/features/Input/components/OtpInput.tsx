@@ -4,6 +4,7 @@ import {AccessibilityInfo, StyleSheet, Text, TextInput, View} from 'react-native
 
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
+import {resolveFontFamily} from '../../../utils/resolveFontFamily'
 import type {OtpCellAlign, OtpInputProps} from '../models'
 import {normalizeOtpLength, sanitizeOtp} from '../utils/sanitizeOtp'
 
@@ -37,10 +38,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  cellText: {
-    fontFamily: 'Markpro-Medium',
-    fontSize: 22,
   },
   cursor: {
     position: 'absolute',
@@ -292,6 +289,8 @@ export const OtpInput: FC<OtpInputProps> = ({
     ...(stretch ? {flex: 1, minWidth: MIN_CELL_WIDTH} : {width: cellWidth}),
   }
 
+  // Resolved at render time so the configured font map applies.
+  const cellTextStyle = {fontFamily: resolveFontFamily('Markpro-Medium'), fontSize: 22}
   const cells = []
   for (let i = 0; i < length; i++) {
     const character = currentValue[i]
@@ -306,10 +305,7 @@ export const OtpInput: FC<OtpInputProps> = ({
         accessibilityElementsHidden
         style={[styles.cell, cellStyle, {borderColor: colorFromVariant(borderVariant(i))}]}>
         <Text
-          style={[
-            styles.cellText,
-            {color: character === undefined ? placeholderColor : textColor},
-          ]}>
+          style={[cellTextStyle, {color: character === undefined ? placeholderColor : textColor}]}>
           {content}
         </Text>
         {isActive && (

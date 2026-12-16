@@ -24,18 +24,20 @@ const styles = StyleSheet.create({
   // Text is >=14 high; 16 + 16 vertical padding gives a 44pt tap area.
   link: {paddingVertical: 16, paddingHorizontal: 12},
   linkAfterAction: {marginTop: 4},
-  button: {
-    width: undefined,
-    minWidth: display.px(171),
-    maxWidth: display.px(280),
-    paddingHorizontal: display.px(24),
-  },
-  // No minWidth so the button can shrink inside a narrow container.
-  buttonInline: {
-    width: undefined,
-    maxWidth: display.px(280),
-    paddingHorizontal: display.px(24),
-  },
+})
+
+// Scaled at render time so the active reference device applies.
+const buttonStyle = () => ({
+  width: undefined,
+  minWidth: display.px(171),
+  maxWidth: display.px(280),
+  paddingHorizontal: display.px(24),
+})
+// No minWidth so the button can shrink inside a narrow container.
+const buttonInlineStyle = () => ({
+  width: undefined,
+  maxWidth: display.px(280),
+  paddingHorizontal: display.px(24),
 })
 
 /** Primary button (sizes to its label, 171-280pt) and optional link action below the description. Renders nothing without actions. */
@@ -63,7 +65,7 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
           variant={action.variant}
           flex={0}
           size={{height: 'md'}}
-          style={inline ? styles.buttonInline : styles.button}
+          style={inline ? buttonInlineStyle() : buttonStyle()}
           onPress={action.onPress}
         />
       )}

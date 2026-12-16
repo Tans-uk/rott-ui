@@ -7,12 +7,20 @@ import type {ToneSlots} from './tone.type'
 export type ModalHandleVariant = 'strip' | 'pill'
 
 export interface ThemeConfig {
+  /**
+   * The device the design was drawn for. Sizes scale by the window size relative to this device,
+   * and `display.setWidth` / `display.setHeight` take their percentages of it. Defaults to
+   * 390x844; an invalid width or height (not a finite number above 0) falls back to the default
+   * for that field. Per field, rott.config wins over RottProvider `config`.
+   */
   referenceDevice: {
     width: number
     height: number
   }
   options?: {
+    /** @deprecated Has no effect and will be removed in a future release. Read the detected value with `useRottContext`. */
     hasNotch?: boolean
+    /** @deprecated Has no effect and will be removed in a future release. Read the detected value with `useRottContext`. */
     hasDynamicIsland?: boolean
     language?: Language
   }
@@ -27,7 +35,13 @@ export interface ThemeConfig {
   images: Record<string, ImageSourcePropType>
   icons: Record<string, ImageSourcePropType>
   fontSizes: Record<string, number>
+  /**
+   * Maps a Markpro face name to the font to use instead, for example
+   * `{'Markpro-Bold': 'Inter-Bold'}`. Applies wherever the kit sets one of its own fonts; a font
+   * given through `style` is used as it is. Per key, rott.config wins over RottProvider `config`.
+   */
   fontFamilies: Record<string, string>
+  /** @deprecated Has no effect and will be removed in a future release. */
   fontWeights: Record<string, string | number>
   goBack: () => void
 }

@@ -232,6 +232,23 @@ describe('Modal sheetAnimation slide-fade', () => {
     expect(flat(screen.getByTestId(SCRIM)).opacity).toBe(1)
   })
 
+  it('showing the id of a closing sheet without visible draws the replacement', async () => {
+    const screen = await render(<></>)
+    show(sheet('a', {id: 5}))
+    await settle()
+
+    act(() => Modal.hideModal(5))
+    // No visible: the replacement must still be visible, not left undefined.
+    const {visible: _visible, ...withoutVisible} = sheet('b', {id: 5})
+    show(withoutVisible)
+    await settle()
+
+    expect(stack()).toHaveLength(1)
+    expect(stack()[0]?.visible).toBe(true)
+    expect(Modal.hasModalById(5)).toBe(true)
+    expect(screen.getByTestId('b')).toBeTruthy()
+  })
+
   it('a sheet re-parented when the one below it closes does not enter again', async () => {
     const screen = await render(<></>)
     show(sheet('a'))

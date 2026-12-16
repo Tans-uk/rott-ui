@@ -2,6 +2,7 @@ import React, {useEffect, useMemo, useRef, useState, type FC} from 'react'
 
 import {View, type Insets} from 'react-native'
 
+import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
@@ -52,11 +53,14 @@ export const Toggle: FC<ToggleProps> = ({
   const currentOn = isOn ?? internalOn
   const lastDefinedOn = useRef(isOn)
   const animatedValue = useSharedValue(isOn === true ? 1 : 0)
-  const marginRange = useMemo(
-    () => (size === 'sm' ? [display.px(3), display.px(23)] : [display.px(4), display.px(36)]),
-    [size]
-  )
-  const styles = useMemo(() => ToggleStyles(size), [size])
+  // The sizes below follow the reference device, which a config change moves under a mounted Toggle.
+  const config = useRottContext()
+  const [marginStart, marginEnd] =
+    size === 'sm' ? [display.px(3), display.px(23)] : [display.px(4), display.px(36)]
+  // Keyed on the two numbers, so useAnimatedStyle gets a new range only when they change.
+  const marginRange = useMemo(() => [marginStart, marginEnd], [marginStart, marginEnd])
+  // ToggleStyles reads the config itself, so it is rebuilt whenever the provider's context changes.
+  const styles = useMemo(() => ToggleStyles(size), [size, config])
   const trackWidth = size === 'sm' ? 52 : 64
 
   const moveToggleStyle = useAnimatedStyle(

@@ -1,5 +1,6 @@
 import React, {memo, type FC, type PropsWithChildren} from 'react'
 
+import {useRottContext} from '../../../hooks/useRottContext'
 import type {Theme} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {Item} from '../../Item'
@@ -14,6 +15,9 @@ interface FormContainerProps extends PropsWithChildren {
 
 export const FormContainer: FC<FormContainerProps> = memo(
   ({hasError, children, theme = 'light', marginBottom, marginTop, noPadding}) => {
+    // Re-renders on a config change (e.g. the reference device); memo would otherwise keep old sizes.
+    useRottContext()
+
     return (
       <Item
         overflowHidden

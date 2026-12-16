@@ -6,38 +6,48 @@ import display from './display'
 import {justifyContentConvert} from './justifyContentConverter'
 import {sizeToPercentage} from './sizeToPercentage'
 
+const PERCENTAGE = /^(\d+(\.\d+)?|\.\d+)%$/
+
+/**
+ * `'50%'`, `'33.3%'`: the only strings the dimension props accept; they pass through unscaled.
+ * Internal: exported for the kit's own components, not from the package entry.
+ */
+export const isPercentage = (value: unknown): value is `${number}%` =>
+  typeof value === 'string' && PERCENTAGE.test(value)
+
 export const commonUiStyleProperties = (props?: any) => {
   const styles: Record<string, any> = {}
+  const base = props?.heightNormalizeBased ? 'height' : 'width'
 
   // Width handling
   if (typeof props?.width === 'number') styles.width = display.normalize(props?.width)
+  else if (isPercentage(props?.width)) styles.width = props.width
   else if (props?.size) styles.width = sizeToPercentage(props?.size)
 
   // Height handling
-  if (typeof props?.height === 'number') {
-    styles.height = display.normalize(
-      props?.height,
-      props.heightNormalizeBased ? 'height' : 'width'
-    )
-  }
+  if (typeof props?.height === 'number') styles.height = display.normalize(props.height, base)
+  else if (isPercentage(props?.height)) styles.height = props.height
 
   // Max/Min dimensions
   if (typeof props?.maxWidth === 'number') styles.maxWidth = display.normalize(props?.maxWidth)
+  else if (isPercentage(props?.maxWidth)) styles.maxWidth = props.maxWidth
 
-  if (typeof props?.height === 'number' || typeof props?.maxHeight === 'number') {
-    styles.maxHeight = display.normalize(
-      props?.maxHeight ?? props?.height,
-      props.heightNormalizeBased ? 'height' : 'width'
-    )
+  // A numeric height also caps the height, unless a maxHeight is given.
+  if (typeof props?.maxHeight === 'number') {
+    styles.maxHeight = display.normalize(props.maxHeight, base)
+  } else if (isPercentage(props?.maxHeight)) {
+    styles.maxHeight = props.maxHeight
+  } else if (typeof props?.height === 'number') {
+    styles.maxHeight = display.normalize(props.height, base)
   }
 
   if (typeof props?.minWidth === 'number') styles.minWidth = display.normalize(props?.minWidth)
+  else if (isPercentage(props?.minWidth)) styles.minWidth = props.minWidth
 
   if (typeof props?.minHeight === 'number') {
-    styles.minHeight = display.normalize(
-      props?.minHeight,
-      props.heightNormalizeBased ? 'height' : 'width'
-    )
+    styles.minHeight = display.normalize(props.minHeight, base)
+  } else if (isPercentage(props?.minHeight)) {
+    styles.minHeight = props.minHeight
   }
 
   // Background color

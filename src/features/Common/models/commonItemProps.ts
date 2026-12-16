@@ -33,6 +33,7 @@ export interface CommonItemProps extends CommonUiProps {
   selectionDisabled?: boolean
   selectedIconType?: 'check' | 'radio'
   selected?: boolean
+  /** @deprecated Has no effect and will be removed in a future release. */
   favorite?: boolean
   onPress?: (value?: any) => Promise<void> | void | undefined
   value?: any

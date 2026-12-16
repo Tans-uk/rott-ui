@@ -3,6 +3,7 @@ import React from 'react'
 import {AccessibilityInfo, Modal as RNModal, StyleSheet, Text} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {ModalComponent} from '../components'
 import {Modal, modalRef, SHEET_ANIMATION_DURATION, useModal, type ModalProps} from '../index'
 import {PanResponderAnimation} from '../utils'
@@ -346,9 +347,10 @@ describe('Modal consumer requests', () => {
       show(plain({height: 100, children: <Text testID='below'>below</Text>}))
       show(plain({height: 50, slideToClose: true, onClose}))
 
-      // The sheet on top is the 50% one: its pan responder travels 422 (844 × 50%).
+      // The sheet on top is the 50% one: its pan responder travels the height it is drawn at,
+      // which is 50% of the reference height (422), in real pixels.
       const calls = (PanResponderAnimation as jest.Mock).mock.calls.filter(
-        ([height]) => height === 422
+        ([height]) => height === display.normalize(display.setHeight(50))
       )
       act(() => calls[calls.length - 1]![2]())
 
@@ -487,9 +489,10 @@ describe('Modal consumer requests', () => {
       show(plain({height: 50}))
       expect(stackIds()).toEqual([1])
 
-      // The standalone sheet is the 30% one: its pan responder travels 253.2 (844 × 30%).
+      // The standalone sheet is the 30% one: its pan responder travels the height it is drawn at,
+      // which is 30% of the reference height (253.2), in real pixels.
       const calls = (PanResponderAnimation as jest.Mock).mock.calls.filter(
-        ([height]) => Math.round(height) === 253
+        ([height]) => height === display.normalize(display.setHeight(30))
       )
       act(() => calls[calls.length - 1]![2]())
 

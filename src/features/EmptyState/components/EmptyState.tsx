@@ -12,12 +12,9 @@ import {EmptyStateIcon} from './EmptyStateIcon'
 
 declare const __DEV__: boolean
 
-const DESCRIPTION_MAX_WIDTH = display.px(280)
-
 const styles = StyleSheet.create({
   iconFull: {marginBottom: 20},
   iconInline: {marginBottom: 12},
-  iconDescription: {maxWidth: DESCRIPTION_MAX_WIDTH},
 })
 
 /**
@@ -57,6 +54,8 @@ export const EmptyState: FC<EmptyStateProps> = ({
   const hasIcon = icon !== undefined
 
   const conflict = hasIcon && name !== undefined
+  // Scaled at render time so the active reference device applies.
+  const descriptionStyle = hasIcon ? {maxWidth: display.px(280)} : undefined
 
   useEffect(() => {
     if (conflict && typeof __DEV__ !== 'undefined' && __DEV__) {
@@ -117,7 +116,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
       )}
 
       {description && !(descriptionObject && descriptionObject.text === undefined) && (
-        <Item alignItemsCenter style={hasIcon ? styles.iconDescription : undefined}>
+        <Item alignItemsCenter style={descriptionStyle}>
           {typeof description === 'string' || descriptionObject ? (
             <Label
               marginBottom={8}

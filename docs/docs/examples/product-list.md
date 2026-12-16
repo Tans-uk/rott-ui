@@ -84,7 +84,6 @@ export default function ProductListScreen({ navigation }) {
   const showFilters = () => {
     Modal.showModal({
       id: FILTERS_MODAL_ID,
-      visible: true,
       height: 70,
       slideToClose: true,
       header: { title: 'Filters' },

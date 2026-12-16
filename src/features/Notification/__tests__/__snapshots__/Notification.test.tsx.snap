@@ -62,7 +62,6 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
         backgroundColor="info-notification"
         borderBottomStartRadius={4}
         borderTopStartRadius={4}
-        height="100%"
         justifyContentCenter={true}
         left={0}
         style={

@@ -76,7 +76,7 @@ export const List: FC<ListProps<any>> = forwardRef(
     {
       renderSeparator,
       data,
-      width = '100%',
+      width,
       estimatedItemSize,
       style,
       horizontal = false,

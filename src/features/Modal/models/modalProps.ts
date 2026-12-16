@@ -11,6 +11,11 @@ export type SheetAnimation = 'slide-fade'
 export interface ModalProps
   extends PropsWithChildren, Omit<RNModalProps, 'transparent' | 'animated' | 'id'> {
   id?: number
+  /**
+   * `Modal.showModal` draws a modal that has no `visible` (absent or undefined) as visible. Pass
+   * `visible: false` to put it in the stack without drawing it.
+   */
+  visible?: boolean
   fullScreen?: boolean
 
   header?: ReactNode | HeaderProps

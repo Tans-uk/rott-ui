@@ -18,11 +18,11 @@ Getting these wrong produces code that compiles, runs, and silently misbehaves.
 | Thing | Correct value | Common mistake |
 |---|---|---|
 | Icon / image names | lowercase kebab-case: `arrow-right`, `remove-circle`, `money-add` | `ARROW_RIGHT`, `arrowRight` — will not resolve |
-| `language` in provider config | an object: `{name: 'en'}` | `'en'` — silently falls back to the default locale |
+| `language` in provider config | an object: `{name: 'en-US'}` | `'en-US'` — silently falls back to the default locale |
 | Runtime config resolution | Babel `module-resolver` alias is **required** | `tsconfig.json` `paths` alone — compile-time only, fails at runtime |
 | Reanimated Babel plugin | must be **last** in the plugin list | placing it earlier breaks worklets |
 | `size="full"` | `100%` of the parent (since 0.9.0) | assuming a fixed pixel width |
-| Available locales | `en`, `tr` | anything else falls back to default |
+| Available locales | `en-US`, `tr-TR` | `en`, `tr` — fall back to `en-US` |
 
 Everything below is verified against the source of this repository.
 
@@ -133,11 +133,10 @@ export default function App() {
     <RottProvider
       config={{
         options: {
-          // `language` is an object, not a string. A bare 'en' leaves
+          // `language` is an object, not a string. A bare 'en-US' leaves
           // language.name undefined and the provider falls back silently.
-          language: {name: 'en'},
-          hasNotch: false,
-          hasDynamicIsland: false,
+          // Supported names: 'en-US' and 'tr-TR'; anything else falls back to 'en-US'.
+          language: {name: 'en-US'},
         },
       }}>
       {/* app content */}

@@ -5,8 +5,6 @@
 | title    | string                | Başlık alanı                                                                                                                   |
 | subTitle | string                | Alt başlık alanı                                                                                                               |
 | data     | ActionMenuDataProps[] | veri listesi                                                                                                                   |
-| visible  | boolean               | ActionMenu komponentin bulunduğu yerdeki Show state i                                                                          |
-| onClose  | function              | Modal kapatıldığında tetiklenen fonksiyondur. Komponentin kullanıldığu yerdeki state ini bu fonksiyon ile güncelleyebilirsiniz |
 | maxItem  | number                | Ekranda gorunmesi istenen item sayisi                                                                                          |
 
 #### State Örneği
@@ -48,15 +46,13 @@ const actionMenuData: ActionMenuDataProps[] = [
 
 #### Örnek Kullanım - 1
 
-```tsx
-// Action Menu Kullanımı. Ekranda Herhangi Bir Yere Yerleştirilebilir.
-<ActionMenu
-  title='Test Title'
-  subTitle='Test Sub Title'
-  data={actionMenuData}
-  visible={showActionMenu}
-  onClose={() => setShowActionMenu(false)}
-/>
+```ts
+// Action Menu Kullanımı. Komponent yerleştirilmez; kodun herhangi bir yerinden açılır.
+ActionMenu.showActionMenu({
+  title: 'Test Title',
+  subTitle: 'Test Sub Title',
+  data: actionMenuData,
+})
 ```
 
 #### Örnek Kullanım - 2

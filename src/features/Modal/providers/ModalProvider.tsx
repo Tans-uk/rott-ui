@@ -32,6 +32,10 @@ const UPDATABLE_CLOSE_FIELDS = [
   'onDismissed',
 ] as const
 
+/** `visible: true` for a modal shown without `visible`; an explicit `false` is kept, and nothing is added without a modal. */
+const shownByDefault = (modal?: ModalProps): Pick<ModalProps, 'visible'> =>
+  modal && modal.visible === undefined ? {visible: true} : {}
+
 export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
   const [modals, setModals] = useState<ModalProps[]>([])
 
@@ -69,7 +73,7 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
         // one must not enter again; its motion turns the exit back from where it got to.
         const closing = prevState.find((modal) => modal.id === id && closingSheets.has(modal))
         if (closing) {
-          const replacement = {...modalToRender, id}
+          const replacement = {...modalToRender, id, ...shownByDefault(modalToRender)}
           replacedSheets.add(closing)
           enteredSheets.add(replacement)
           presentedSheets.add(replacement)
@@ -83,6 +87,8 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
           modalToUpdate!.header = modalToRender!.header
           modalToUpdate!.children = modalToRender!.children
+          // Showing an id again shows it: a hidden one appears, and an explicit false hides it.
+          modalToUpdate!.visible = modalToRender.visible ?? true
           // A re-show that passes onDismissed takes it over; without the key the old one stays,
           // like the other options this path keeps.
           if ('onDismissed' in modalToRender) modalToUpdate!.onDismissed = modalToRender.onDismissed
@@ -90,7 +96,7 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
           return [...prevState]
         } else {
-          return [...prevState, {...modalToRender, id}]
+          return [...prevState, {...modalToRender, id, ...shownByDefault(modalToRender)}]
         }
       })
     },

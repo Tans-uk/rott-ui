@@ -1,5 +1,10 @@
 import {display} from '../../../utils'
 
+/**
+ * The modal height as a percentage of the reference device's height. Every size here is a
+ * reference unit, as are `itemHeight` and `separatorTotalHeight`: the kit's `height` props scale
+ * them to the real device themselves, so nothing is scaled before the percentage is taken.
+ */
 export const modalHeightNormalizer = (
   dataLength: number,
   titleExist: boolean,
@@ -9,10 +14,10 @@ export const modalHeightNormalizer = (
   itemHeight: number
 ) => {
   const showItemCount = dataLength > maxItem ? maxItem : dataLength
-  const headerHeight = display.px(56)
-  const cancelButtonHeight = display.px(56)
-  const cancelButtonMarginTop = display.px(16)
-  const listBottomPosition = display.px(24)
+  const headerHeight = 56
+  const cancelButtonHeight = 56
+  const cancelButtonMarginTop = 16
+  const listBottomPosition = 24
 
   return (
     ((showItemCount * itemHeight +

@@ -73,10 +73,25 @@ Rott UI default olarak Markpro font ailesini kullanır:
 
 ### Özel Fontlar {#custom-fonts}
 
-`fontFamily` yukarıdaki Markpro font'larını alır. Kendi font'unuzu kullanmak için onu uygulamaya ekleyin ve `style` ile verin:
+Font'larınızı uygulamaya ekleyin, ardından `fontFamilies` ile Markpro font'larını onlara eşleyin. Tüm component'ler bu eşlemeye uyar; vermediğiniz font Markpro kalır:
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  fontFamilies: {
+    'Markpro-Medium': 'Inter-Medium',
+    'Markpro-Bold': 'Inter-Bold',
+  },
+} as const);
+```
+
+Key'ler yukarıda listelenen font'lardır; kit en çok `Markpro-Medium` ve `Markpro-Bold` kullanır. `fontFamilies`'i `RottProvider` config'inde de verebilirsiniz; key bazında `rott.config` kazanır.
+
+Tek bir metin için font'u `style` ile verin:
 
 ```tsx
-<Label text="Custom font" style={{ fontFamily: 'Inter-Bold' }} />
+<Label text="Custom font" style={{ fontFamily: 'Inter-Black' }} />
 ```
 
 ## Font Kalınlıkları {#font-weights}

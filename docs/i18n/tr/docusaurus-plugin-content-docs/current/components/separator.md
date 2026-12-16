@@ -58,8 +58,8 @@ Yatay separator'a `size="full"` verin: verilmezse genişliği 1 olur.
 |------|------|---------|-------------|
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Yön |
 | `size` | `Size` | - | Parent'a oranla uzunluk; `'full'` bir column'u doldurur |
-| `width` | `number` | `1` | Genişlik |
-| `height` | `number` | `1` | Yükseklik |
+| `width` | `number \| string` | `1` | Genişlik |
+| `height` | `number \| string` | `1` | Yükseklik |
 | `variant` | `Variant` | `'primary'` | Renk variant'ı |
 | `opacity` | `number` | `1` | Opaklık (0-1) |
 

@@ -17,6 +17,7 @@ interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
   closeOnClick?: boolean
   disableSafeAreaView?: boolean
   isModalScreen?: boolean
+  /** @deprecated Has no effect and will be removed in a future release. Use `disableSafeAreaView` to remove the top inset. */
   fullScreen?: boolean
 }
 
@@ -53,7 +54,7 @@ export const Container: FC<ContainerProps> = ({
           noPadding,
           disableSafeAreaView,
           isModalScreen,
-          height: fullScreen ? '100%' : height,
+          height: fullScreen ? undefined : height,
           includeAlignItems: true,
           includeJustifyContent: true,
           includeBorderRadius: true,

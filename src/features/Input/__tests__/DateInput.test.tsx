@@ -1,8 +1,9 @@
 import React from 'react'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {act, fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {ModalIdEnum} from '../../../models'
-import {Modal} from '../../Modal'
+import {RottProvider} from '../../../providers'
+import {Modal, modalRef} from '../../Modal'
 import {DateInput} from '../components'
 
 import {startOfDay} from 'date-fns'
@@ -308,6 +309,53 @@ describe('Date Input -> Custom Input', () => {
       fireEvent.press(rows[rows.length - 1]!)
       await waitFor(() => expect(getByTestId(dateInputModalTestId)).toBeVisible())
       expect(Modal.hasModalById(NATIVE)).toBe(false)
+    })
+  })
+
+  describe('list picker height', () => {
+    const LIST = ModalIdEnum.DatePickerModal
+    const items = [{label: 'Today', value: new Date()}]
+
+    const openedHeight = async (
+      referenceDevice: {width: number; height: number} | undefined,
+      data: typeof items
+    ) => {
+      const {getByTestId} = await render(<DateInput name='test' mode='modal-date' data={data} />, {
+        wrapper: ({children}: {children: React.ReactNode}) => (
+          <RottProvider config={referenceDevice ? {referenceDevice} : undefined}>
+            {children}
+          </RottProvider>
+        ),
+      })
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      // Lets the list finish its own updates before the test ends.
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+
+      return modalRef.current?.modals.find((modal) => modal.id === LIST)?.height as number
+    }
+
+    it('keeps the default reference result: 3 rows of 52 plus the header, as a percentage of 844', async () => {
+      const height = await openedHeight(undefined, items)
+
+      // 12.1 + 156 / 8.44 before the reference height was read from the config
+      expect(Math.abs(height - (12.1 + 156 / 8.44))).toBeLessThan(0.05)
+    })
+
+    it('follows the configured reference height', async () => {
+      const height = await openedHeight({width: 430, height: 932}, items)
+
+      expect(height).toBeCloseTo((102 + 156) / 9.32, 5)
+    })
+
+    it('caps at 100', async () => {
+      const many = Array.from({length: 40}, (_, index) => ({
+        label: `Day ${index}`,
+        value: new Date(),
+      }))
+
+      expect(await openedHeight(undefined, many)).toBe(100)
     })
   })
 })

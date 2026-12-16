@@ -2,10 +2,14 @@ import type {ConsumerIconKeys, ConsumerImageKeys} from '../models/consumerKeys.i
 import type {ThemeConfig} from '../models/themeConfig.interface'
 import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {consumerAssets} from '../utils/consumerAssets'
+import {mergeFontFamilies} from './mergeFontFamilies'
 import {mergeModal} from './mergeModal'
+import {mergeReferenceDevice} from './mergeReferenceDevice'
 import {mergeTones} from './mergeTones'
 import {userConfig, userConfigResolved} from './userConfig'
+import {userFontFamilies} from './userFontFamilies'
 import {userModal} from './userModal'
+import {userReferenceDevice} from './userReferenceDevice'
 import {userTones} from './userTones'
 
 declare const __DEV__: boolean
@@ -80,6 +84,8 @@ export const theme = {
   ...baseConfig,
   tones: mergeTones(defaultThemeConfig.tones, userTones),
   modal: mergeModal(defaultThemeConfig.modal, userModal),
+  referenceDevice: mergeReferenceDevice(defaultThemeConfig.referenceDevice, userReferenceDevice),
+  fontFamilies: mergeFontFamilies(defaultThemeConfig.fontFamilies, userFontFamilies),
   images: mergeAssets(imagesBase, consumerAssets.images),
   icons: mergeAssets(iconsBase, consumerAssets.icons),
 } as any

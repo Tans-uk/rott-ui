@@ -58,8 +58,8 @@ Pass `size="full"` to a horizontal separator: without it, it is 1 wide.
 |------|------|---------|-------------|
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Orientation |
 | `size` | `Size` | - | Length as a share of the parent; `'full'` fills a column |
-| `width` | `number` | `1` | Width |
-| `height` | `number` | `1` | Height |
+| `width` | `number \| string` | `1` | Width |
+| `height` | `number \| string` | `1` | Height |
 | `variant` | `Variant` | `'primary'` | Color variant |
 | `opacity` | `number` | `1` | Opacity (0-1) |
 

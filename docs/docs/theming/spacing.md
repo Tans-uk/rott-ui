@@ -10,7 +10,7 @@ Rott UI provides a responsive spacing system that automatically scales based on 
 
 ## Reference Device
 
-All spacing is calculated relative to a 390 × 844 reference device (iPhone 12/13). The reference device is fixed.
+All spacing is calculated relative to a 390 × 844 reference device (iPhone 12/13). To use another one, set [`referenceDevice`](/docs/theming/rott-config#reference-device).
 
 Spacing values automatically scale on different devices to maintain consistent visual proportions.
 
@@ -59,11 +59,11 @@ Recommended spacing values for consistency:
 
 ### Percentage-Based Sizing
 
-`size` sets the width as a share of the parent: `xs` 10%, `sm` 25%, `md` 50%, `lg` 75%, `xl` 85%, `xxl` 92.5%, `full` 100%. For any other percentage use `style`; `width` takes numbers only and ignores a string. [Button](/docs/components/button#sizes) has its own sizes.
+`size` sets the width as a share of the parent: `xs` 10%, `sm` 25%, `md` 50%, `lg` 75%, `xl` 85%, `xxl` 92.5%, `full` 100%. For any other percentage pass it to `width`; `height` and the `min*`/`max*` props take percentages too. Other strings are ignored. [Button](/docs/components/button#sizes) has its own sizes.
 
 ```tsx
 <Item size="md"><Label text="50% of the parent" /></Item>
-<Item style={{ width: '30%' }}><Label text="30% of the parent" /></Item>
+<Item width="30%"><Label text="30% of the parent" /></Item>
 ```
 
 ### Pixel Normalization

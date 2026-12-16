@@ -1,5 +1,3 @@
-import display from './display'
-
 export * from './alignItemsConverter'
 export * from './commonUiStyleProperties'
 export * from './fontSizeNormalizer'
@@ -7,5 +5,6 @@ export * from './justifyContentConverter'
 export * from './sizeToPercentage'
 export * from './colorFromVariant'
 export * from './searchTextNormalizer'
-export {display}
+// Re-exported as a live binding: display and RottProvider import each other.
+export {default as display} from './display'
 export * from './resolveTone'

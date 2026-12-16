@@ -28,7 +28,6 @@ const MY_MODAL_ID = 1;
 // Show modal
 Modal.showModal({
   id: MY_MODAL_ID,
-  visible: true,
   height: 50,
   children: <MyModalContent />,
 });
@@ -37,7 +36,11 @@ Modal.showModal({
 Modal.hideModal(MY_MODAL_ID);
 ```
 
-`visible: true` is required: without it the modal joins the stack but is not drawn. Give a partial modal a `height` as well.
+Give a partial modal a `height`; without one it has no height.
+
+:::note
+Before 0.18.0 a modal was drawn only when you passed `visible: true`.
+:::
 
 ### Modal ids {#modal-ids}
 
@@ -52,7 +55,6 @@ Bottom sheet style modal:
 ```tsx
 Modal.showModal({
   id: 2,
-  visible: true,
   height: 70, // 70% of screen height
   slideToClose: true,
   children: <SettingsContent />,
@@ -66,7 +68,6 @@ const PROFILE_MODAL_ID = 3;
 
 Modal.showModal({
   id: PROFILE_MODAL_ID,
-  visible: true,
   height: 80,
   header: {
     title: 'Edit Profile',
@@ -84,7 +85,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 4,
-  visible: true,
   fullScreen: true,
   closeButton: true,
   header: { title: 'Details' },
@@ -105,7 +105,7 @@ Modal.showModal({
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | `number` | next free id | Modal ID. See [Modal ids](#modal-ids) |
-| `visible` | `boolean` | `false` | Must be `true` for the modal to be drawn |
+| `visible` | `boolean` | `true` | `false` keeps the modal in the stack without drawing it |
 | `children` | `ReactNode` | **Required** | Modal content |
 | `fullScreen` | `boolean` | `false` | Full screen |
 | `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). See [Auto height](#auto-height) |
@@ -129,7 +129,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 5,
-  visible: true,
   height: 50,
   sheetRadius: 16,
   handleVariant: 'pill',
@@ -182,7 +181,6 @@ By default a sheet uses the native `animationType` of React Native's `Modal` (`'
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 50,
   sheetAnimation: 'slide-fade',
   slideToClose: true,
@@ -230,7 +228,6 @@ const setSubmitting = (submitting: boolean) =>
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 50,
   onDismissed: () => refreshList(),
   children: <FiltersContent />,
@@ -250,7 +247,6 @@ Without `sheetAnimation` the default `animationType` is `'fade'`, so the native 
 ```tsx
 Modal.showModal({
   id: 7,
-  visible: true,
   height: 'auto',
   sticksToKeyboard: true,
   sheetAnimation: 'slide-fade',
@@ -276,7 +272,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 8,
-  visible: true,
   height: 40,
   header: { title: 'Confirm Action' },
   children: (
@@ -298,7 +293,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 80,
   slideToClose: true,
   header: { title: 'Filters' },
