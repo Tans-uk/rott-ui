@@ -110,7 +110,6 @@ export const ModalComponent: FC<ModalProps> = ({
   )
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
-  const interactionRef = useRef<number>(undefined)
 
   const {top, bottom} = useSafeArea()
 
@@ -293,23 +292,28 @@ export const ModalComponent: FC<ModalProps> = ({
     }
   }
   useEffect(() => {
-    if (visible) translateY.value = 0
-    else {
-      interactionRef.current = InteractionManager?.createInteractionHandle()
-      setTimeout(
-        () =>
-          interactionRef.current &&
-          InteractionManager.clearInteractionHandle(interactionRef.current),
-        closeAnimationDuration
-      )
+    if (visible) {
+      translateY.value = 0
+
+      return undefined
+    }
+
+    // The handle lasts for the close animation. Whichever comes first, the timer or this effect's
+    // cleanup (the modal shows again, or unmounts), clears it, and only once.
+    const handle = InteractionManager?.createInteractionHandle()
+    let cleared = false
+    const clear = () => {
+      if (cleared || handle === undefined) return
+      cleared = true
+      InteractionManager.clearInteractionHandle(handle)
+    }
+    const timer = setTimeout(clear, closeAnimationDuration)
+
+    return () => {
+      clearTimeout(timer)
+      clear()
     }
   }, [visible])
-
-  useEffect(() => {
-    return () => {
-      interactionRef.current && InteractionManager.clearInteractionHandle(interactionRef.current)
-    }
-  }, [])
 
   // The root instance takes over the next modal when the bottom one is removed; a sheet that
   // inherits it must not keep the previous sheet's slide-to-close offset.
