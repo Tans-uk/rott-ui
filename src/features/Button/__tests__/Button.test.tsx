@@ -402,4 +402,75 @@ describe('Button -> content colour follows the label', () => {
   })
 })
 
+describe('Button -> content colour follows a built-in backgroundColor', () => {
+  const iconFill = (getByTestId: any, id: string) =>
+    within(getByTestId(id)).getByTestId('mock-icon').props.fill
+
+  const contentColours = async (props: Record<string, unknown>) => {
+    const {getByTestId, getByText} = await render(
+      <Button leftIcon={{name: 'remove-circle'}} {...props}>
+        Label
+      </Button>
+    )
+    const label = StyleSheet.flatten(getByText('Label').props.style).color
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(label)
+
+    const loading = await render(
+      <Button isLoading loadingText='Wait' {...props}>
+        Label
+      </Button>
+    )
+
+    expect(loading.getByTestId('button-loading-indicator-test-id').props.color).toBe(label)
+    expect(StyleSheet.flatten(loading.getByText('Wait').props.style).color).toBe(label)
+
+    return label
+  }
+
+  it('gives a warning background grey-900 content on the default variant', async () => {
+    expect(await contentColours({backgroundColor: 'warning'})).toBe(colorFromVariant('grey-900'))
+  })
+
+  it('gives a primary background white content on the white variant', async () => {
+    expect(await contentColours({variant: 'white', backgroundColor: 'primary'})).toBe(
+      colorFromVariant('white')
+    )
+  })
+
+  it('keeps the outline colour when the variant is an outline', async () => {
+    expect(await contentColours({variant: 'primary-outline', backgroundColor: 'white'})).toBe(
+      colorFromVariant('primary')
+    )
+  })
+
+  it('leaves transparent and literal backgrounds on the variant colour', async () => {
+    expect(await contentColours({variant: 'warning', backgroundColor: 'transparent'})).toBe(
+      colorFromVariant('grey-900')
+    )
+    expect(await contentColours({variant: 'secondary', backgroundColor: '#112233'})).toBe(
+      colorFromVariant('grey-900')
+    )
+    expect(await contentColours({variant: 'primary', backgroundColor: 'grey-100'})).toBe(
+      colorFromVariant('white')
+    )
+  })
+
+  it('lets an explicit colour win', async () => {
+    expect(await contentColours({backgroundColor: 'warning', color: 'danger'})).toBe(
+      colorFromVariant('danger')
+    )
+  })
+
+  it('lets an explicit icon variant win', async () => {
+    const {getByTestId} = await render(
+      <Button backgroundColor='warning' leftIcon={{name: 'remove-circle', variant: 'primary'}}>
+        Label
+      </Button>
+    )
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(colorFromVariant('primary'))
+  })
+})
+
 commonUiTestExtension(<Button testID={testId.buttonTestId} />, testId.buttonTestId)

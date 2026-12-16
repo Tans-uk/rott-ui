@@ -1,12 +1,7 @@
 import {StyleSheet} from 'react-native'
 
-import {
-  colorFromVariant,
-  commonUiStyleProperties,
-  display,
-  textcolorFromVariant,
-} from '../../../utils'
-import {buttonSizeNormalizer} from '../utils'
+import {colorFromVariant, commonUiStyleProperties, display} from '../../../utils'
+import {buttonContentColor, buttonSizeNormalizer} from '../utils'
 
 export const ButtonStyles = (props?: any) => {
   const isOutline = props?.variant?.includes('outline')
@@ -77,7 +72,7 @@ export const ButtonStyles = (props?: any) => {
       backgroundColor: colorFromVariant(props?.backgroundColor || props?.variant),
     },
     buttonTextStyle: {
-      color: props?.color ? colorFromVariant(props?.color) : textcolorFromVariant(props?.variant),
+      color: buttonContentColor(props ?? {}),
       textAlignVertical: 'center',
       flexShrink: 1,
     },

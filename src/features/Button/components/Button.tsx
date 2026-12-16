@@ -3,14 +3,14 @@ import React, {type FC} from 'react'
 import {ActivityIndicator, StyleSheet, TouchableOpacity} from 'react-native'
 
 import {Size, type Variant} from '../../../models'
-import {colorFromVariant, display, textcolorFromVariant} from '../../../utils'
+import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {Image} from '../../Image'
 import {Label} from '../../Label'
 import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
-import {buttonSizeNormalizer} from '../utils'
+import {buttonContentColor, buttonSizeNormalizer} from '../utils'
 
 export const Button: FC<ButtonProps> = ({
   variant = 'primary',
@@ -55,7 +55,11 @@ export const Button: FC<ButtonProps> = ({
 }) => {
   const {rippleElement, rippleContainerStyles, handleRipplePressIn} = useRippleAnimation()
   // Icons and the spinner follow the label colour, so they stay readable on every variant.
-  const contentColor = color ? colorFromVariant(color) : textcolorFromVariant(variant)
+  const contentColor = buttonContentColor({
+    variant,
+    color,
+    backgroundColor: props.backgroundColor,
+  })
 
   return (
     <TouchableOpacity
@@ -140,7 +144,9 @@ export const Button: FC<ButtonProps> = ({
               : buttonSizeNormalizer(size).fontSize
           }
           fontWeight={fontWeight}
-          style={ButtonStyles({color, variant}).buttonTextStyle}>
+          style={
+            ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
+          }>
           {children ?? text}
         </Label>
       )}
@@ -152,7 +158,9 @@ export const Button: FC<ButtonProps> = ({
       {isLoading && loadingText && (
         <Label
           testID='button-loading-text-test-id'
-          style={ButtonStyles({color, variant}).buttonTextStyle}
+          style={
+            ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
+          }
           marginLeft={8}>
           {loadingText}
         </Label>
