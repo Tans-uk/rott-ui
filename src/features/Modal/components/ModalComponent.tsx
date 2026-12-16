@@ -300,12 +300,14 @@ export const ModalComponent: FC<ModalProps> = ({
 
     // The handle lasts for the close animation. Whichever comes first, the timer or this effect's
     // cleanup (the modal shows again, or unmounts), clears it, and only once.
-    const handle = InteractionManager?.createInteractionHandle()
+    // Read once: after a test environment is torn down, reading it again from the timer throws.
+    const manager = InteractionManager
+    const handle = manager?.createInteractionHandle()
     let cleared = false
     const clear = () => {
       if (cleared || handle === undefined) return
       cleared = true
-      InteractionManager.clearInteractionHandle(handle)
+      manager.clearInteractionHandle(handle)
     }
     const timer = setTimeout(clear, closeAnimationDuration)
 
