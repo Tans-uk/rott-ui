@@ -14,13 +14,13 @@ EmptyState shows an empty or result screen: an image or a tone-tinted icon circl
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="general-search"
+  name="rott-curious"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
 ```
 
-`name` is one of your registered image assets (see [Image](./image.md)). The image is drawn at 220 x 220 unless you pass `width` and `height`.
+`name` is a registered image: one of the four bundled images (`rott-happy`, `rott-sad`, `rott-curious`, `rott-asleep`) or one of your own (see [Image](./image.md)). `EmptyState` has no default image; `List`, `SelectInput` and `AlertDialog` pass their own. The image is drawn at 220 x 220 unless you pass `width` and `height`.
 
 ## Icon Circle
 
@@ -88,7 +88,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 ```tsx
 <EmptyState
-  name="no-internet"
+  name="rott-sad"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}

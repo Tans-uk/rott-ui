@@ -115,33 +115,33 @@ Default paleti genişleten özel renkler tanımlayın:
 export const config = defineRottConfig({
   colors: {
     // Marka renkleriniz
-    brandPrimary: '#00a9ce',
-    brandSecondary: '#ffc72c',
-    brandAccent: '#3fb618',
+    brandPrimary: '#a33c08',
+    brandSecondary: '#eba75e',
+    brandAccent: '#1c8236',
     
     // Component'e özel renkler
     buttonPrimary: '#0098b8',
     buttonSecondary: '#f5bb00',
     
     // Semantik renkler
-    errorRed: '#f65353',
-    successGreen: '#3fb618',
-    warningOrange: '#ff7518',
+    errorRed: '#d11f3a',
+    successGreen: '#1c8236',
+    warningOrange: '#e0a100',
     
     // Arka plan renkleri
     backgroundLight: '#ffffff',
     backgroundDark: '#1a1a1a',
     
     // Metin renkleri
-    textPrimary: '#223f46',
-    textSecondary: '#a1adaf',
+    textPrimary: '#1f1915',
+    textSecondary: '#a2968a',
   },
 } as const);
 ```
 
 ### Görseller {#images}
 
-Theme'inize özel görseller ekleyin:
+Rott UI dört görsel ile gelir: `rott-happy`, `rott-sad`, `rott-curious` ve `rott-asleep` (bkz. [Image](/docs/components/image#bundled-images)). Theme'inize kendi görsellerinizi ekleyin:
 
 ```typescript
 export const config = defineRottConfig({
@@ -386,9 +386,26 @@ export const config = defineRottConfig({} as const);
 
 Boş config ile:
 
-- **Görseller ve İkonlar**: Yalnızca `src/assets/` taramanızdan gelen asset'ler (kütüphanenin default asset'leri olmadan)
+- **Görseller ve İkonlar**: Yalnızca `src/assets/` taramanızdan gelen asset'ler (kütüphanenin default asset'leri olmadan; yani paketle gelen görseller de yok)
 - **Renkler, fontlar vb.**: Default theme değerleri kullanılmaya devam eder
 - **Autocomplete**: `Image` ve `Icon` için yalnızca kendi asset adlarınız görünür
+
+Kütüphanenin kendiliğinden çizdiği empty state'ler paketle gelen `rott-asleep` (`List`) ve `rott-curious` (`SelectInput` ve `AlertDialog`) görsellerini kullanır. Boş config paketle gelen hiçbir görseli kaydetmez; bu yüzden o empty state'ler resim göstermez ve development'ta `Image`, eksik her ad için bir uyarı loglar: `no image is registered under "rott-asleep"`. Resimleri geri getirmek için paketle gelen görselleri kaydedin ya da kendi görselinizin veya ikonunuzun adını verin:
+
+```typescript title="rott.config.ts"
+import { defaultThemeConfig } from '@tansuk/rott-ui';
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  // Paketle gelen dört görsel: rott-happy, rott-sad, rott-curious, rott-asleep
+  images: { ...defaultThemeConfig.images },
+} as const);
+```
+
+```tsx
+<List data={items} renderItem={renderItem} emptyState={{ name: 'my-empty-list' }} />
+<List data={items} renderItem={renderItem} emptyState={{ icon: 'search', title: 'No items' }} />
+```
 
 Boş config, config'in hiç olmamasıyla aynı şey değildir. `rott.config` runtime'da çözümlenemezse (opsiyonel Metro veya Babel adımı atlandıysa) kütüphane default'larına döner: default görseller ve ikonlar, taranan asset'lerinizle birlikte kullanılır.
 
@@ -410,14 +427,14 @@ export const config = defineRottConfig({
 
 ### Font Özelleştirme {#font-customization}
 
-Font boyutlarını ayarlayın ve Markpro font'larını kendi font'larınıza eşleyin. Bkz. [Özel Fontlar](/docs/theming/typography#custom-fonts).
+Font boyutlarını ayarlayın ve font rollerini kendi font'larınıza eşleyin. Bkz. [Özel Fontlar](/docs/theming/typography#custom-fonts).
 
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
   fontFamilies: {
-    'Markpro-Medium': 'YourFont-Medium',
-    'Markpro-Bold': 'YourFont-Bold',
+    medium: 'YourFont-Medium',
+    bold: 'YourFont-Bold',
   },
   fontSizes: {
     xs: 10,
@@ -457,9 +474,9 @@ export const config = defineRottConfig({
   },
   colors: {
     // Marka renkleri
-    brandPrimary: '#00a9ce',
-    brandSecondary: '#ffc72c',
-    brandAccent: '#3fb618',
+    brandPrimary: '#a33c08',
+    brandSecondary: '#eba75e',
+    brandAccent: '#1c8236',
     
     // UI renkleri
     uiBackground: '#ffffff',
@@ -467,15 +484,15 @@ export const config = defineRottConfig({
     uiBorder: '#e0e0e0',
     
     // Metin renkleri
-    textPrimary: '#223f46',
-    textSecondary: '#a1adaf',
+    textPrimary: '#1f1915',
+    textSecondary: '#a2968a',
     textDisabled: '#cccccc',
     
     // Semantik renkler
-    errorRed: '#f65353',
-    successGreen: '#3fb618',
-    warningOrange: '#ff7518',
-    infoBlue: '#3fb6d2',
+    errorRed: '#d11f3a',
+    successGreen: '#1c8236',
+    warningOrange: '#e0a100',
+    infoBlue: '#2870b5',
   },
   images: {
     logo: require('./assets/images/logo.png'),
@@ -487,8 +504,8 @@ export const config = defineRottConfig({
     customProfile: require('./assets/icons/profile.svg'),
   },
   fontFamilies: {
-    'Markpro-Medium': 'Inter-Medium',
-    'Markpro-Bold': 'Inter-Bold',
+    medium: 'Inter-Medium',
+    bold: 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,

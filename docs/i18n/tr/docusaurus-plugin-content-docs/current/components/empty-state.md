@@ -14,13 +14,13 @@ EmptyState; bir görsel ya da tone renkli bir icon dairesi, başlık, açıklama
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="general-search"
+  name="rott-curious"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
 ```
 
-`name`, kayıtlı image asset'lerinizden biridir ([Image](./image.md) sayfasına bakın). `width` ve `height` vermezseniz görsel 220 x 220 çizilir.
+`name`, kayıtlı bir görseldir: paketle gelen dört görselden (`rott-happy`, `rott-sad`, `rott-curious`, `rott-asleep`) biri ya da kendi görselleriniz ([Image](./image.md) sayfasına bakın). `EmptyState`'in default görseli yoktur; `List`, `SelectInput` ve `AlertDialog` kendi görsellerini verir. `width` ve `height` vermezseniz görsel 220 x 220 çizilir.
 
 ## Icon Dairesi {#icon-circle}
 
@@ -88,7 +88,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 ```tsx
 <EmptyState
-  name="no-internet"
+  name="rott-sad"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}

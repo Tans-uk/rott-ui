@@ -11,7 +11,7 @@ import clsx from 'clsx'
 
 /**
  * A static reproduction of what Rott UI actually renders — the library's own
- * primary (rgba(0, 169, 206, 1)), its 8px radius, its size ladder. A component
+ * primary (rgba(163, 60, 8, 1)), its 8px radius, its size ladder. A component
  * library's homepage should show components; this is the cheapest honest way to
  * do that without booting a React Native runtime in the browser.
  */

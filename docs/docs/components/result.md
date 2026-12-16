@@ -10,7 +10,7 @@ description: Result and confirmation screens
 
 ## Features
 
-- ✅ Success, error, warning or info image
+- ✅ A bundled image or one of your own
 - 📝 Title and description
 - 🔘 Action buttons
 - 🧭 Works as a navigation screen
@@ -23,7 +23,7 @@ import { ResultScreen } from '@tansuk/rott-ui';
 <ResultScreen
   route={{
     params: {
-      state: 'general-check',
+      state: 'rott-happy',
       header: 'Payment',
       title: 'Success',
       description: 'Your payment was processed successfully',
@@ -65,7 +65,7 @@ function RootNavigator() {
 import type { ResultScreenParamModel } from '@tansuk/rott-ui';
 
 const params: ResultScreenParamModel = {
-  state: 'general-check',
+  state: 'rott-happy',
   title: 'Payment Successful',
   description: 'Your order has been confirmed',
   actions: [
@@ -81,14 +81,16 @@ navigation.navigate('Result', params);
 
 ## States
 
-`state` is the name of the image to show. Use a built-in image, or one of your own from [`rott.config`](/docs/theming/rott-config#asset-auto-discovery):
+`state` is the name of the image to show. Use one of the four [bundled images](/docs/components/image#bundled-images), or one of your own from [`rott.config`](/docs/theming/rott-config#asset-auto-discovery):
 
 ```tsx
-<ResultScreen route={{ params: { state: 'general-check', title: 'Success', description: 'Operation completed' } }} />
-<ResultScreen route={{ params: { state: 'general-alert', title: 'Error', description: 'Something went wrong' } }} />
-<ResultScreen route={{ params: { state: 'general-warning', title: 'Warning', description: 'Please review' } }} />
-<ResultScreen route={{ params: { state: 'general-info', title: 'Info', description: 'Additional information' } }} />
+<ResultScreen route={{ params: { state: 'rott-happy', title: 'Success', description: 'Operation completed' } }} />
+<ResultScreen route={{ params: { state: 'rott-sad', title: 'Error', description: 'Something went wrong' } }} />
+<ResultScreen route={{ params: { state: 'rott-curious', title: 'Warning', description: 'Please review' } }} />
+<ResultScreen route={{ params: { state: 'rott-asleep', title: 'Nothing yet', description: 'Check back later' } }} />
 ```
+
+The bundled images are not registered with an [empty `rott.config`](/docs/theming/rott-config#empty-config); `Image` then logs a warning in development and the screen shows no picture.
 
 ## Props
 
@@ -100,12 +102,11 @@ navigation.navigate('Result', params);
 
 | Param | Type | Description |
 |------|------|-------------|
-| `state` | `ImageTypes` | **Required** - Image name |
+| `state` | `ImageTypes` | **Required** - Image name, for example `'rott-happy'` |
 | `header` | `string` | Title in the header bar |
 | `title` | `string` | Result title |
 | `description` | `string` | Result description |
 | `actions` | `ResultActionModel[]` | Action buttons, stacked at the bottom |
-| `isFastTransfer` | `boolean` | Shows the FAST logo under the buttons |
 
 ### ResultActionModel
 
@@ -114,6 +115,7 @@ navigation.navigate('Result', params);
 | `title` | `string` | **Required** - Button text |
 | `action` | `() => void` | **Required** - Called when the button is pressed |
 | `variant` | `Variant` | Button variant. Default `'primary'` |
+| `name` | `string` | Accepted by the type; `ResultScreen` does not read it |
 | `testID` | `string` | Test identifier of the button |
 
 ## Examples
@@ -124,7 +126,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'general-check',
+      state: 'rott-happy',
       title: 'Payment Successful',
       description: 'Your payment of $99.99 has been processed',
       actions: [
@@ -150,7 +152,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'card-error-1',
+      state: 'rott-sad',
       title: 'Payment Failed',
       description: "We couldn't process your payment. Please try again.",
       actions: [
@@ -176,7 +178,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'general-warning',
+      state: 'rott-curious',
       title: 'Verification Pending',
       description: 'Please check your email to verify your account',
       actions: [

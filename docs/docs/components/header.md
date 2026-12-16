@@ -32,6 +32,14 @@ import { Header } from '@tansuk/rott-ui';
 <Header height={40} logo="company-logo" />
 ```
 
+## Colours
+
+The title, subtitle and icons are white by default. When `backgroundColor` is a built-in colour of your theme, they take the colour that is readable on it: dark on `secondary`, `warning`, `white` and `grey-100`, white on the others. With `backgroundColor="transparent"` or a literal colour such as `"#123456"` they stay white. A `variant` on an icon or a `variant` or `color` on the title always wins.
+
+```tsx
+<Header title="Home" backgroundColor="secondary" />
+```
+
 ## With Actions
 
 ```tsx

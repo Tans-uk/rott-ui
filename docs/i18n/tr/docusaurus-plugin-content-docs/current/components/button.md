@@ -54,6 +54,14 @@ ayıran tek şey border'dır ve WCAG 2.1 SC 1.4.11 bu sınırda en az 3:1 kontra
 </Button>
 ```
 
+### Label, İkon ve Spinner Rengi {#label-icon-and-spinner-colour}
+
+Label, ikonlar ve yükleme spinner'ı tek bir rengi paylaşır; böylece her variant'ta okunaklı kalırlar:
+
+- `secondary`, `warning` ve `white` üzerinde renk `grey-900`, diğer solid variant'larda `white` olur. `*-outline` variant'larında variant rengidir.
+- Outline olmayan bir variant'ta, solid built-in bir `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` veya `white`) o arka plan için rengi belirler; yani `<Button backgroundColor="secondary">` koyu içerik alır.
+- Açıkça verilen `color` ya da ikon üzerindeki `variant` her zaman kazanır.
+
 ## Boyutlar {#sizes}
 
 ```tsx
@@ -133,7 +141,8 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
 | `backgroundColor` | `string` | variant rengi | Dolgu rengi: theme renk adı ya da literal renk |
 | `isLoading` | `boolean` | `false` | Spinner gösterir ve basmaları yok sayar |
 | `loadingText` | `string` | - | Yükleme metni |
-| `fontFamily` | `FontFamily` | `fontWeight` verilmediyse `'Markpro-Bold'` | Label font family'si |
+| `color` | `string` | yüzeyde okunaklı renk | Label, ikon ve spinner rengi: bir theme renk adı ya da literal renk |
+| `fontFamily` | `FontFamily` | `fontWeight` verilmediyse `'bold'` | Label font [rolü](/docs/theming/typography#font-roles) ya da font adı |
 | `disabled` | `boolean` | `false` | Devre dışı state'i |
 | `circle` | `boolean` | `false` | Yuvarlak buton |
 | `leftIcon` | `ButtonIconProps` | - | Sol ikon |

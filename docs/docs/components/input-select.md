@@ -66,6 +66,7 @@ Dropdown select input for choosing from predefined options.
 | `defaultValue` | `string`, `string[]` | Initially selected value, or values for `'multiSelect'` |
 | `searchable` | `boolean` | Show a search field above the options. Default `false` |
 | `modalId` | `number` | Id of the modal that shows the options. Default `50` |
+| `emptyState` | `EmptyStateProps` | Shown when no option matches the search. Default: the bundled `rott-curious` image. With an [empty `rott.config`](/docs/theming/rott-config#empty-config) no bundled image is registered, so pass your own `name` or an `icon` |
 
 ### SelectProps
 

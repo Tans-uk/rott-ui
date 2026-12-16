@@ -79,20 +79,20 @@ Renk paletinizi semantik adlarla tanımlayın:
 ```typescript
 colors: {
   // Marka renkleri
-  primary: '#00a9ce',
-  secondary: '#ffc72c',
+  primary: '#a33c08',
+  secondary: '#eba75e',
   
   // Semantik renkler
-  danger: '#f65353',
-  success: '#3fb618',
-  warning: '#ff7518',
-  info: '#3fb6d2',
+  danger: '#d11f3a',
+  success: '#1c8236',
+  warning: '#e0a100',
+  info: '#2870b5',
   
   // Nötr renkler
-  'grey-900': '#223f46',
-  'grey-800': '#3d585e',
-  'grey-200': '#a1adaf',
-  'grey-100': '#eaeff0',
+  'grey-900': '#1f1915',
+  'grey-800': '#33291f',
+  'grey-200': '#a2968a',
+  'grey-100': '#f3eee7',
   white: '#ffffff',
   black: '#111111',
   
@@ -105,7 +105,7 @@ colors: {
 
 ### Tipografi {#typography}
 
-Font boyutlarını ve her kalınlığın kullandığı font'u ayarlayın:
+Font boyutlarını ve her [rolün](/docs/theming/typography#font-roles) kullandığı font'u ayarlayın:
 
 ```typescript
 fontSizes: {
@@ -119,8 +119,8 @@ fontSizes: {
 },
 
 fontFamilies: {
-  'Markpro-Medium': 'YourFont-Medium',
-  'Markpro-Bold': 'YourFont-Bold',
+  medium: 'YourFont-Medium',
+  bold: 'YourFont-Bold',
 }
 ```
 

@@ -134,10 +134,10 @@ export default function App() {
 |--------|------|---------|-------------|
 | `options.language` | `Language` | `{ name: 'en-US' }` | App language: `'en-US'` or `'tr-TR'`. Any other name falls back to `'en-US'` |
 | `colors` | `Record<string, string>` | `defaultThemeConfig.colors` | Color palette |
-| `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Image assets |
+| `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Image assets; the defaults are the four [bundled images](/docs/components/image#bundled-images) |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | Icon assets |
 | `fontSizes` | `Record<string, number>` | `defaultThemeConfig.fontSizes` | Font sizes |
-| `fontFamilies` | `Record<string, string>` | Markpro | [Your own fonts](/docs/theming/typography#custom-fonts), keyed by Markpro face |
+| `fontFamilies` | `Record<string, string>` | Public Sans, and Bricolage Grotesque for `display` | [Your own fonts](/docs/theming/typography#custom-fonts), keyed by [role](/docs/theming/typography#font-roles) (`light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold`, `display`) |
 | `referenceDevice` | `{ width, height }` | `390` × `844` | [Screen size](/docs/theming/rott-config#reference-device) your values are written for |
 | `goBack` | `() => void` | - | Custom back handler |
 

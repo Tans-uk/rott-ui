@@ -135,10 +135,10 @@ export default function App() {
 |--------|------|---------|-------------|
 | `options.language` | `Language` | `{ name: 'en-US' }` | Uygulama dili: `'en-US'` ya da `'tr-TR'`. Başka bir ad `'en-US'`e düşer |
 | `colors` | `Record<string, string>` | `defaultThemeConfig.colors` | Renk paleti |
-| `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Görsel asset'leri |
+| `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Görsel asset'leri; default'lar paketle gelen dört [görseldir](/docs/components/image#bundled-images) |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | İkon asset'leri |
 | `fontSizes` | `Record<string, number>` | `defaultThemeConfig.fontSizes` | Font boyutları |
-| `fontFamilies` | `Record<string, string>` | Markpro | Markpro font adına göre [kendi font'larınız](/docs/theming/typography#custom-fonts) |
+| `fontFamilies` | `Record<string, string>` | Public Sans, `display` için Bricolage Grotesque | [Kendi font'larınız](/docs/theming/typography#custom-fonts), [rol](/docs/theming/typography#font-roles) bazında (`light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold`, `display`) |
 | `referenceDevice` | `{ width, height }` | `390` × `844` | Değerlerinizin yazıldığı [ekran boyutu](/docs/theming/rott-config#reference-device) |
 | `goBack` | `() => void` | - | Özel geri handler'ı |
 

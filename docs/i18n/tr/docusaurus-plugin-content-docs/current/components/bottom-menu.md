@@ -44,6 +44,8 @@ const menuItems: BottomMenuItemModel[] = [
 
 ## Görsellerle {#with-images}
 
+`scan-button` size ait bir görseldir, bkz. [Özel Görseller](./image.md#custom-images-auto-discovery).
+
 ```tsx
 const menuItems: BottomMenuItemModel[] = [
   {
@@ -52,7 +54,7 @@ const menuItems: BottomMenuItemModel[] = [
     onPress: () => {},
   },
   {
-    image: { name: 'qr-button', width: 56, height: 56 },
+    image: { name: 'scan-button', width: 56, height: 56 },
     containerStyle: { top: -24 }, // Yükseltilmiş buton
     onPress: () => {},
   },
@@ -128,7 +130,7 @@ const menuItems: BottomMenuItemModel[] = [
   { icon: { name: 'banking' }, title: 'Home', onPress: () => {} },
   { icon: { name: 'search' }, title: 'Search', onPress: () => {} },
   {
-    image: { name: 'qr-button', width: 56, height: 56 },
+    image: { name: 'scan-button', width: 56, height: 56 },
     containerStyle: { top: -24 },
     onPress: () => openQRScanner(),
   },

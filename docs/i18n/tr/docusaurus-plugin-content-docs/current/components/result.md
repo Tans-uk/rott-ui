@@ -10,7 +10,7 @@ description: Sonuç ve onay ekranları
 
 ## Özellikler {#features}
 
-- ✅ Başarı, hata, uyarı ya da bilgi görseli
+- ✅ Paketle gelen bir görsel ya da kendi görseliniz
 - 📝 Başlık ve açıklama
 - 🔘 Aksiyon butonları
 - 🧭 Navigation ekranı olarak çalışır
@@ -23,7 +23,7 @@ import { ResultScreen } from '@tansuk/rott-ui';
 <ResultScreen
   route={{
     params: {
-      state: 'general-check',
+      state: 'rott-happy',
       header: 'Payment',
       title: 'Success',
       description: 'Your payment was processed successfully',
@@ -65,7 +65,7 @@ function RootNavigator() {
 import type { ResultScreenParamModel } from '@tansuk/rott-ui';
 
 const params: ResultScreenParamModel = {
-  state: 'general-check',
+  state: 'rott-happy',
   title: 'Payment Successful',
   description: 'Your order has been confirmed',
   actions: [
@@ -81,14 +81,16 @@ navigation.navigate('Result', params);
 
 ## State'ler {#states}
 
-`state`, gösterilecek görselin adıdır. Built-in bir görsel ya da [`rott.config`](/docs/theming/rott-config#asset-auto-discovery) ile eklediğiniz kendi görselinizi kullanın:
+`state`, gösterilecek görselin adıdır. Paketle gelen dört [görselden](/docs/components/image#bundled-images) birini ya da [`rott.config`](/docs/theming/rott-config#asset-auto-discovery) ile eklediğiniz kendi görselinizi kullanın:
 
 ```tsx
-<ResultScreen route={{ params: { state: 'general-check', title: 'Success', description: 'Operation completed' } }} />
-<ResultScreen route={{ params: { state: 'general-alert', title: 'Error', description: 'Something went wrong' } }} />
-<ResultScreen route={{ params: { state: 'general-warning', title: 'Warning', description: 'Please review' } }} />
-<ResultScreen route={{ params: { state: 'general-info', title: 'Info', description: 'Additional information' } }} />
+<ResultScreen route={{ params: { state: 'rott-happy', title: 'Success', description: 'Operation completed' } }} />
+<ResultScreen route={{ params: { state: 'rott-sad', title: 'Error', description: 'Something went wrong' } }} />
+<ResultScreen route={{ params: { state: 'rott-curious', title: 'Warning', description: 'Please review' } }} />
+<ResultScreen route={{ params: { state: 'rott-asleep', title: 'Nothing yet', description: 'Check back later' } }} />
 ```
+
+Paketle gelen görseller [boş `rott.config`](/docs/theming/rott-config#empty-config) ile kayıtlı değildir; `Image` bu durumda development'ta uyarı loglar ve ekran resim göstermez.
 
 ## Props {#props}
 
@@ -100,12 +102,11 @@ navigation.navigate('Result', params);
 
 | Param | Tip | Açıklama |
 |------|------|-------------|
-| `state` | `ImageTypes` | **Zorunlu** - Görsel adı |
+| `state` | `ImageTypes` | **Zorunlu** - Görsel adı, örneğin `'rott-happy'` |
 | `header` | `string` | Header bar'daki başlık |
 | `title` | `string` | Sonuç başlığı |
 | `description` | `string` | Sonuç açıklaması |
 | `actions` | `ResultActionModel[]` | Altta alt alta dizilen aksiyon butonları |
-| `isFastTransfer` | `boolean` | Butonların altında FAST logosunu gösterir |
 
 ### ResultActionModel {#resultactionmodel}
 
@@ -114,6 +115,7 @@ navigation.navigate('Result', params);
 | `title` | `string` | **Zorunlu** - Buton metni |
 | `action` | `() => void` | **Zorunlu** - Butona basıldığında çağrılır |
 | `variant` | `Variant` | Buton variant'ı. Varsayılan `'primary'` |
+| `name` | `string` | Tip kabul eder; `ResultScreen` bunu okumaz |
 | `testID` | `string` | Butonun test tanımlayıcısı |
 
 ## Örnekler {#examples}
@@ -124,7 +126,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'general-check',
+      state: 'rott-happy',
       title: 'Payment Successful',
       description: 'Your payment of $99.99 has been processed',
       actions: [
@@ -150,7 +152,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'card-error-1',
+      state: 'rott-sad',
       title: 'Payment Failed',
       description: "We couldn't process your payment. Please try again.",
       actions: [
@@ -176,7 +178,7 @@ navigation.navigate('Result', params);
 <ResultScreen
   route={{
     params: {
-      state: 'general-warning',
+      state: 'rott-curious',
       title: 'Verification Pending',
       description: 'Please check your email to verify your account',
       actions: [

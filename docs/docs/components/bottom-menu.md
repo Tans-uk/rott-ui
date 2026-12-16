@@ -44,6 +44,8 @@ const menuItems: BottomMenuItemModel[] = [
 
 ## With Images
 
+`scan-button` is an image of your own, see [Custom Images](./image.md#custom-images-auto-discovery).
+
 ```tsx
 const menuItems: BottomMenuItemModel[] = [
   {
@@ -52,7 +54,7 @@ const menuItems: BottomMenuItemModel[] = [
     onPress: () => {},
   },
   {
-    image: { name: 'qr-button', width: 56, height: 56 },
+    image: { name: 'scan-button', width: 56, height: 56 },
     containerStyle: { top: -24 }, // Elevated button
     onPress: () => {},
   },
@@ -128,7 +130,7 @@ const menuItems: BottomMenuItemModel[] = [
   { icon: { name: 'banking' }, title: 'Home', onPress: () => {} },
   { icon: { name: 'search' }, title: 'Search', onPress: () => {} },
   {
-    image: { name: 'qr-button', width: 56, height: 56 },
+    image: { name: 'scan-button', width: 56, height: 56 },
     containerStyle: { top: -24 },
     onPress: () => openQRScanner(),
   },

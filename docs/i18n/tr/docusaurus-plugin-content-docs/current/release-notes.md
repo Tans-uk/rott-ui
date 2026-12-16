@@ -15,10 +15,110 @@ migration adımıyla birlikte listelenir.
 
 ## 0.18.0 {#0180}
 
-**Yok sayılan seçenekler artık çalışıyor.** Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar
-yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Bunlardan birini
-etkisiz hâlde zaten veren bir uygulamada artık uygulandığı görülür; neyin kontrol edileceği her birinin
-yanında yazıyor.
+**Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
+
+### Breaking change'ler {#breaking-changes}
+
+- **Default renkler değişti.** `primary` artık pas rengi (`#A33C08`, eskiden camgöbeği), `secondary` tan (`#EBA75E`, eskiden sarı). Griler, `danger`, `success`, `warning`, `info`, `mint`, primary, warning ve danger tone'ları, `success-notification` ve neutral alpha renkleri de değişti; tam liste [Renkler](./theming/colors.md) sayfasında. Migration: eski görünümü korumak için [Önceki renkleri koruyun](#keep-the-previous-colours) bölümündeki paleti `rott.config.ts` dosyanıza koyun. Renk içeren snapshot testleri değişir. Kontrol edin: yeni `primary` koyudur; bu yüzden `primary-outline` ve primary renkli metin veya ikonlar, default `Container` (`grey-800`) gibi koyu bir yüzeyde zor okunur: yaklaşık 2,2:1 (eski primary'de yaklaşık 2,8:1 idi). Orada solid `primary` ya da `secondary-outline` kullanın; bkz. [Koyu Yüzeyler](./theming/colors.md#dark-surfaces).
+- **Default font'lar değişti ve `fontFamilies` rol bazında.** Önceki default font'un yerini Public Sans aldı; Bricolage Grotesque ExtraBold ise isteğe bağlı `display` rolüdür. Önceki default font'un dosyaları paketten çıkarıldı. Yedi rol: `light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold` ve `display`; bkz. [Tipografi](./theming/typography.md#font-roles). Migration:
+  - Yeni font'ları iOS ve Android projelerinize bağlayın; aksi halde metin sistem font'unu gösterir. Adımlar [Font'ları Uygulamanıza Bağlayın](./theming/typography.md#link-the-fonts-to-your-app) bölümünde.
+  - Önceki font'un adlarıyla key'lenmiş bir `fontFamilies` eşlemesi artık bir şey yapmaz. Rol bazında yazın, örneğin `{ medium: 'Inter-Medium', bold: 'Inter-Bold' }`.
+  - Rol olmayan bir font adı olduğu gibi kullanılır: uygulamanız o font'u bağlıyorsa `fontFamily="Inter-Black"` çalışmaya devam eder. Önceki default font'u korumak için dosyalarını kendiniz bağlayın ve her rolü istediğiniz font'a eşleyin, örneğin `{ light: 'YourFont-Light', regular: 'YourFont-Book' }`.
+  - `fontWeight` farklı bir font seçer: `400` artık `regular` (eskiden bir light font'tu), `500` `medium`, `600` ve `'normal'` `semiBold`, `800` ve `900` `extraBold`. Aynı kalınlıkta metin biraz farklı görünebilir.
+- **Paketle gelen görseller ve yükleme animasyonu kaldırıldı.** Rott UI artık dört görselle gelir: `rott-happy`, `rott-sad`, `rott-curious` ve `rott-asleep`. Diğerleri önceki bir uygulamadan kalma artwork'tü ve animasyonla birlikte kaldırıldı. Kaldırılmış bir adla `Image name="..."` hiçbir şey çizmez; development'ta ad başına bir kez `no image is registered under "<name>"` uyarısı loglar. Migration:
+  - Kullandığınız görselleri `src/assets/images/` içine koyun (dosya adıyla bulunurlar, bkz. [Asset Auto-Discovery](./theming/rott-config.md#asset-auto-discovery)) ya da `rott.config.ts` içinde `images` altına kaydedin: `images: { 'my-logo': require('./assets/my-logo.png') }`.
+  - `ResultScreen` `state`, `EmptyState` `name`, `Header` `logo` ve `image` prop'ları aynı adları alır.
+  - Default empty state'ler değişti: `List` `rott-asleep`, `SelectInput` ve `AlertDialog` `rott-curious` gösterir.
+  - Boş bir `rott.config` (`defineRottConfig({})`) paketle gelen hiçbir görseli kaydetmez. O default empty state'ler bu durumda resim göstermez ve yukarıdaki uyarıyı loglar. Dört görseli geri getirmek için `images: { ...defaultThemeConfig.images }` ekleyin ya da kendi `name`'inizi veya bir `icon` verin. Bkz. [Boş Config](./theming/rott-config.md#empty-config).
+- **On bir ikon kaldırıldı.** Beşi önceki bir uygulamanın logolarıydı. Diğer altısı `fast-icon`, `qr-menu`, `menu-money-transfer`, `Global`, `near-map` ve `near-bulleted-list`. Migration: `near-map` yerine `location-map`, `near-bulleted-list` yerine `bulleted-list` kullanın (kopyalarıydılar); diğerleri için `src/assets/icons/svg/` altına kendi SVG'nizi ekleyin. Kaldırılmış bir ikon adı hiçbir şey çizmez.
+- **`isFastTransfer`, `ButtonGroup` ve `ResultScreen`'den kaldırıldı.** Artık paketle gelmeyen bir ödeme ağı logosunu gösteriyordu. Migration: prop'u kaldırın; kendi resminizi `ButtonGroup`'un `image` prop'u ile verin.
+- **Metin, ikon ve spinner üzerinde durdukları yüzeyi izler.** Eskiden beyaza sabitlerdi.
+  - `Button` ikonları ve yükleme spinner'ı label rengini alır. Outline olmayan bir variant'ta solid built-in bir `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` veya `white`) veren `Button`, o arka plan için okunaklı metin rengini alır.
+  - Built-in bir arka planı olan (`transparent` olmayan) `Alert`, `InputValidation` ve `Header` aynısını yapar. `transparent` ya da literal bir renk veren `Header` beyaz kalır.
+  - `secondary` ve `warning` üzerindeki metin artık `grey-900`, `info` üzerinde beyaz (eskiden `grey-900`); çünkü yeni renkler için okunaklı çiftler bunlardır.
+  - Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır. Migration: bu arka planlardan birinde beyaz içeriğe güveniyorsanız `color="white"` (ya da ikon `variant`'ı) verin.
+
+### Önceki renkleri koruyun {#keep-the-previous-colours}
+
+`colors` değerleriniz default paletin yerini alır; bu yüzden her rengi listeleyen bir config eski görünümü tone'lar dahil aynen geri getirir. Bu `rott.config.ts` dosyasını kopyalayın ve yalnızca değiştirmek istediğinizi değiştirin:
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  colors: {
+    // PRIMARY
+    primary: 'rgba(0, 169, 206, 1)',
+    secondary: 'rgba(255, 199, 44, 1)',
+    'grey-900': 'rgba(34, 63, 70, 1)',
+    'grey-800': 'rgba(61, 88, 94, 1)',
+    'grey-200': 'rgba(161, 173, 175, 1)',
+    'grey-100': 'rgba(234, 239, 240, 1)',
+    white: 'rgba(255, 255, 255, 1)',
+    black: 'rgba(17, 17, 17, 1)',
+
+    // SEMANTIC
+    danger: 'rgba(246, 83, 83, 1)',
+    success: 'rgba(63, 182, 24, 1)',
+    info: 'rgba(63, 182, 210, 1)',
+    warning: 'rgba(255, 117, 24, 1)',
+    mint: 'rgba(32, 150, 110, 1)',
+
+    'success-notification': 'rgba(72, 193, 181, 1)',
+    'danger-notification': 'rgba(209, 94, 83, 1)',
+    'warning-notification': 'rgba(255, 173, 50, 1)',
+    'info-notification': 'rgba(77, 175, 234, 1)',
+
+    // TONES
+    'primary-100': '#D6F4FA',
+    'primary-800': '#035E73',
+    'primary-700': '#04748C',
+    'success-100': '#D1FAE5',
+    'success-800': '#065F46',
+    'success-700': '#047857',
+    'warning-100': '#FEF3C7',
+    'warning-800': '#92400E',
+    'warning-700': '#B45309',
+    'danger-100': '#FEE2E2',
+    'danger-800': '#991B1B',
+    'danger-700': '#B91C1C',
+    'info-100': '#DBEAFE',
+    'info-800': '#1E40AF',
+    'info-700': '#1D4ED8',
+
+    // NEUTRAL/ALPHA
+    'neutral-alpha-900': 'rgba(34, 63, 70, 0.9)',
+    'neutral-alpha-700': 'rgba(34, 63, 70, 0.75)',
+    'neutral-alpha-400': 'rgba(34, 63, 70, 0.40)',
+    'neutral-alpha-300': 'rgba(34, 63, 70, 0.30)',
+    'neutral-alpha-200': 'rgba(34, 63, 70, 0.15)',
+    'neutral-alpha-100': 'rgba(34, 63, 70, 0.10)',
+    'neutral-shadow-300': 'rgba(6, 14, 16, 0.30)',
+
+    'neutral-red-alpha-300': 'rgba(228, 65, 96, 0.30)',
+    'neutral-green-alpha-300': 'rgba(68, 238, 162, 0.30)',
+    'neutral-grey-alpha-200': 'rgba(234, 239, 240, 0.15)',
+    'neutral-blue-soft': 'rgba(130, 222, 243, 1)',
+    'neutral-blue-alpha': 'rgba(99, 115, 129, 1)',
+
+    // GRADIENT
+    'primary-outline': 'transparent',
+    'secondary-outline': 'transparent',
+    'success-outline': 'transparent',
+    'info-outline': 'transparent',
+    'warning-outline': 'transparent',
+    'danger-outline': 'transparent',
+    'white-outline': 'transparent',
+
+    // SEPERATOR COLOR
+    'seperator-grey-200': 'rgba(79, 100, 104, 1)',
+
+    transparent: 'rgba(0, 0, 0, 0)',
+  },
+} as const);
+```
+
+Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkleri (yani palet ne olursa olsun `secondary` butonun metni koyu, `info` butonun metni beyazdır; değiştirmek için `color` verin) ve font'lar (yukarıdaki font migration'ına bakın).
 
 ### Değişiklikler {#changed}
 
@@ -26,15 +126,19 @@ yanında yazıyor.
   `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
   ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
   korumak için key'i kaldırın.
-- **`fontFamilies` etkili oluyor.** Tüm component'lerde Markpro font'larını kendi font'larınıza eşler,
-  örneğin `'Markpro-Bold': 'Inter-Bold'`. Kontrol edin: zaten verdiğiniz bir eşleme, uygulamaya eklenmiş
-  font'ların adlarını içermelidir. `bold` gibi Markpro font'u olmayan key'ler yine bir şey yapmaz. Bkz.
+- **`fontFamilies` etkili oluyor.** Her font rolünü kendi font'unuza eşler, örneğin `bold: 'Inter-Bold'`,
+  tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
+  font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
   [Özel Fontlar](./theming/typography.md#custom-fonts).
 - **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
   ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
   `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
 - **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
   hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
+- **Dört toast renginin hepsi theme'den geliyor.** `success-notification`, `danger-notification`,
+  `warning-notification` ve `info-notification`, ilgili toast'ın rengini belirler; toast'lar eskiden sabit
+  değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
+  default success toast'ı teal yerine yeşildir (`#5CC98A`).
 
 ### Düzeltmeler {#fixed}
 
@@ -44,6 +148,7 @@ yanında yazıyor.
   modal'ın en altına yerleştirdiğiniz içerik.
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
+- `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
 
 ### Deprecated {#deprecated}
 
@@ -60,6 +165,9 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar ve
   `visible` verilmeyen modal. Android ve gerçek cihazlar henüz kontrol edilmedi.
+- iOS ve Android'de, simulator ve cihazda henüz kontrol edilmedi: bağlanan Public Sans dosyalarının
+  yüklenmesi (`ş ğ ı İ` dahil), boş bir `List`'in uyuyan köpeği göstermesi ve `secondary`, `warning` ile `info`
+  yüzeylerindeki okunaklı metin renkleri.
 
 ## 0.17.0 {#0170}
 
@@ -212,7 +320,7 @@ theme tone'larıyla), `Avatar`, `Chip` / `ChipGroup`, `ToggleRow` ve OTP `Input`
 kazandı. Prop'ların type'larının vaat ettiğini yapması için bazı mevcut davranışlar değişti;
 bunlar migration adımıyla birlikte en başta listeleniyor.
 
-### Breaking change'ler {#breaking-changes}
+### Breaking change'ler {#breaking-changes-1}
 
 - **`TabWidgetProps` artık renk `variant`'ı kabul etmiyor.** Artık `Omit<CommonUiProps, 'variant'>`
   extend ediyor, çünkü `variant` artık `'underline' | 'segmented'`. `TabWidget` eski renk
@@ -333,7 +441,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
 `row` ve `flexWrap` gibi prop'lar, tek child'ı scroll view olan dış view'a uygulanıyordu.
 Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
 
-### Breaking change'ler {#breaking-changes-1}
+### Breaking change'ler {#breaking-changes-2}
 
 - **Layout prop'ları artık scroll eden bir `Content`'e uygulanıyor.** `scrollEnabled` veya
   `keyboardAvoidingView` ile `gap`, `alignItems*`, `justifyContent*`, `row` ve `flexWrap`,
@@ -371,7 +479,7 @@ ve renkleri theme renk adlarını kabul ediyor. `Button`, border ve dolgu rengin
 adlarını çözüyor. `Input` label'ları büyük/küçük harfini koruyabiliyor ve kendi boşluklarını
 ayarlayabiliyor.
 
-### Breaking change'ler {#breaking-changes-2}
+### Breaking change'ler {#breaking-changes-3}
 
 - **Border prop'ları artık render ediliyor.** `borderWidth` ve `borderColor`, `Item`'ın ve
   ortak UI prop'larını alan diğer bileşenlerin style'ına hiç ulaşmıyordu; `Item` ayrıca
@@ -409,7 +517,7 @@ ayarlayabiliyor.
 yalnızca New Architecture'da çalışır; eski mimarideki uygulamalar 1.x'te kalır. Peer
 aralığı değişmedi (`>=1.8.0`).
 
-### Breaking change'ler {#breaking-changes-3}
+### Breaking change'ler {#breaking-changes-4}
 
 - **`headerSeparator` ve `footerSeparator` kendi header ve footer'ınızın yanında çizilir.**
   `ListHeaderComponent`'i `headerSeparator` ile birlikte verdiğinizde header'ınız
@@ -453,7 +561,7 @@ bug'lar ve birkaç sessiz hata. Her fix bir regression test ile gelir ve test se
 artık crash'leri gizleyen `React.useContext` mock'unu yapmıyor. Bazı fix'ler bir
 uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release'tir.
 
-### Breaking change'ler {#breaking-changes-4}
+### Breaking change'ler {#breaking-changes-5}
 
 - **Bildirimler artık uygulamayı bloklamıyor.** Bir toast görünürken uygulamadaki her
   touch yok sayılıyordu. Uygulama artık default olarak etkileşimli kalıyor. Eski
@@ -568,7 +676,7 @@ saydığı iki prop ve iddia ettiği boyutta olmayan bir boyut token'ı. Her iki
 da sessizdi: kod type-check'ten geçiyor, render ediliyor ve hiçbir uyarı
 vermiyordu, ama yanlış style üretiyordu.
 
-### Breaking change'ler {#breaking-changes-5}
+### Breaking change'ler {#breaking-changes-6}
 
 **`size="full"` artık sabit bir genişlik değil, container'ına göre belirleniyor.**
 

@@ -22,6 +22,23 @@ import { Image } from '@tansuk/rott-ui';
 
 `company-logo` size ait bir görseldir, bkz. [Özel Görseller](#custom-images-auto-discovery).
 
+## Paketle Gelen Görseller {#bundled-images}
+
+Rott UI, Rottweiler'ının dört illüstrasyonuyla gelir. [Boş config](/docs/theming/rott-config#empty-config) kullanmıyorsanız kayıtlıdırlar.
+
+| Ad | Default olarak kullanıldığı yer |
+|------|-------------|
+| `rott-happy` | Hiçbiri; kendi ekranlarınız için, örneğin bir `ResultScreen` `state`'i |
+| `rott-sad` | Hiçbiri; kendi ekranlarınız için |
+| `rott-curious` | `SelectInput` ve `AlertDialog` default empty state'i |
+| `rott-asleep` | `List` default empty state'i |
+
+```tsx
+<Image name="rott-happy" width={160} height={160} />
+```
+
+Pakette başka görsel yoktur. Kaldırılan bir görseli kullanan bir uygulamanız varsa [0.18.0 release notes](/docs/release-notes#0180) sayfasına bakın.
+
 ## Source ile {#with-source}
 
 ```tsx
@@ -37,7 +54,7 @@ import { Image } from '@tansuk/rott-ui';
 
 | Prop | Tip | Açıklama |
 |------|------|-------------|
-| `name` | `ImageTypes` | Theme'deki görsel adı |
+| `name` | `ImageTypes` | Theme'deki görsel adı; büyük/küçük harf ayırt edilmez. Development'ta kayıtlı görseli olmayan bir ad, ad başına bir kez `no image is registered under "<name>"` uyarısı loglar |
 | `source` | `ImageSourcePropType` | Bir `require()` sonucu, bir `{ uri }` objesi ya da source dizisi; `name`'i override eder. Kendi `cache` değeri olmayan bir http(s) `{ uri }` source'u `cache: 'reload'` ile yüklenir |
 | `width` | `number` | Görsel genişliği |
 | `height` | `number` | Görsel yüksekliği |
@@ -81,8 +98,8 @@ Bunlara ek olarak tüm React Native Image prop'ları desteklenir.
 Metro config'inizde `withRottAssets` kullanıldığında, `src/assets/images/` içindeki görseller dosya adlarıyla (uzantı olmadan) otomatik olarak kullanılabilir hâle gelir:
 
 ```tsx
-// src/assets/images/cindoruk.png → name="cindoruk"
-<Image name="cindoruk" width={100} height={100} />
+// src/assets/images/my-logo.png → name="my-logo"
+<Image name="my-logo" width={100} height={100} />
 ```
 
 Ayrıntılar için [rott.config.ts - Asset Auto-Discovery](/docs/theming/rott-config#asset-auto-discovery) bölümüne bakın.

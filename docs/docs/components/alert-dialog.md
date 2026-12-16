@@ -304,7 +304,7 @@ await AlertDialog.show({
 | `text` | `string` | Dialog message |
 | `icon` | `IconProps` | Icon to display |
 | `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` \| `null` | Action buttons: an array (result is the pressed index) or the object form (result is a boolean). `null` renders no buttons (result is a boolean). See [No buttons](#no-buttons) |
-| `emptyState` | `EmptyStateProps` | Custom empty state |
+| `emptyState` | `EmptyStateProps` | Empty state drawn above the text. Without a `name` or `icon` it shows the bundled `rott-curious` image. Its size is `width` and `height` (default 152; `height` falls back to `width`) |
 | `id` | `number` | Identifies the dialog for `hide(id)` and replacement |
 | `closeOnPress` | `boolean` | Confirm button of the object form only: closes the dialog after it is pressed (default `false`) |
 | `dismissible` | `boolean` | Outside tap and Android back close the dialog (default `false`) |

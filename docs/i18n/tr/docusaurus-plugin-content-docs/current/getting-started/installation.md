@@ -77,6 +77,10 @@ buildscript {
 }
 ```
 
+### Font'lar {#fonts}
+
+Rott UI, Public Sans'ı (ve `display` metin için Bricolage Grotesque'i) kullanır. Font dosyaları `node_modules/@tansuk/rott-ui/src/assets/fonts` içindedir ve uygulamanız bunları iOS ve Android'de bağlamalıdır; aksi halde metin sistem font'unu gösterir. Bkz. [Font'ları Uygulamanıza Bağlayın](/docs/theming/typography#link-the-fonts-to-your-app).
+
 ## SVG İkon Desteğini Ayarlayın {#configure-svg-icon-support}
 
 Rott UI'ın built-in ikonları ve özel SVG ikonlarınız React component'i olarak yüklenir. React Native, SVG import'larını kendiliğinden desteklemez; bu yüzden `react-native-svg-transformer` package'ını kurmanız ve Metro config'inizi güncellemeniz gerekir.

@@ -15,9 +15,155 @@ them.
 
 ## 0.18.0
 
-**Options that were ignored now work.** The theme's reference device and fonts take effect, sizes
-accept percentages, and a modal no longer needs `visible: true` to be drawn. An app that already
-passed one of these without effect will see it apply; what to check is listed with each.
+**A new default look, and options that were ignored now work.** The default colours, fonts and
+bundled images change to a Rottweiler theme, and nothing from the app Rott UI grew out of stays in
+the package. The theme's reference device and fonts take effect, sizes accept percentages, and a
+modal no longer needs `visible: true` to be drawn. What to check is listed with each change.
+
+### Breaking changes
+
+- **The default colours changed.** `primary` is rust (`#A33C08`, was cyan) and `secondary` is tan
+  (`#EBA75E`, was yellow). The greys, `danger`, `success`, `warning`, `info`, `mint`, the primary,
+  warning and danger tones, `success-notification` and the neutral alpha colours changed too; the
+  full list is in [Colors](./theming/colors.md). Migration: to keep the old look, put the palette
+  from [Keep the previous colours](#keep-the-previous-colours) in your `rott.config.ts`. Snapshot
+  tests that contain a colour change. Check: the new `primary` is dark, so `primary-outline` and
+  primary-coloured text or icons are hard to read on a dark surface such as the default `Container`
+  (`grey-800`): about 2.2:1, where the old primary had about 2.8:1. Use a solid `primary` or
+  `secondary-outline` there; see [Dark Surfaces](./theming/colors.md#dark-surfaces).
+- **The default fonts changed, and `fontFamilies` is keyed by role.** Public Sans replaces the
+  previous default font, and Bricolage Grotesque ExtraBold is the opt-in `display` role. The files
+  of the previous default font are gone from the package. The seven roles are `light`, `regular`,
+  `medium`, `semiBold`, `bold`, `extraBold` and `display`; see [Typography](./theming/typography.md#font-roles).
+  Migration:
+  - Link the new fonts to your iOS and Android projects, or text shows the system font. The steps
+    are in [Link the Fonts to Your App](./theming/typography.md#link-the-fonts-to-your-app).
+  - A `fontFamilies` map keyed by the previous font's face names does nothing now. Key it by role,
+    for example `{ medium: 'Inter-Medium', bold: 'Inter-Bold' }`.
+  - A font name that is not a role is used as it is: `fontFamily="Inter-Black"` still works if your
+    app links that font. To keep the previous default font, link its files yourself and map each role
+    to the face you want, for example `{ light: 'YourFont-Light', regular: 'YourFont-Book' }`.
+  - `fontWeight` picks a different face: `400` is now `regular` (it was a light face), `500` is
+    `medium`, `600` and `'normal'` are `semiBold`, `800` and `900` are `extraBold`. Text may look
+    slightly different at the same weight.
+- **The bundled images and the loading animation are gone.** Rott UI now bundles four images:
+  `rott-happy`, `rott-sad`, `rott-curious` and `rott-asleep`. The others were artwork from an
+  earlier app and were removed, together with the animation. `Image name="..."` with a removed name
+  draws nothing, and in development it logs one warning per name:
+  `no image is registered under "<name>"`. Migration:
+  - Put the images you used in `src/assets/images/` (they are found by file name, see
+    [Asset Auto-Discovery](./theming/rott-config.md#asset-auto-discovery)), or register them under
+    `images` in `rott.config.ts`: `images: { 'my-logo': require('./assets/my-logo.png') }`.
+  - `ResultScreen` `state`, `EmptyState` `name`, `Header` `logo` and `image` props take the same names.
+  - The default empty states changed: `List` shows `rott-asleep`, and `SelectInput` and
+    `AlertDialog` show `rott-curious`.
+  - An empty `rott.config` (`defineRottConfig({})`) registers no bundled images. Those default empty
+    states then show no picture and log the warning above. Add `images: { ...defaultThemeConfig.images }`
+    to get the four images back, or pass your own `name` or an `icon`. See
+    [Empty Config](./theming/rott-config.md#empty-config).
+- **Eleven icons are gone.** Five were the logos of an earlier app. The other six are `fast-icon`,
+  `qr-menu`, `menu-money-transfer`, `Global`, `near-map` and `near-bulleted-list`. Migration: use
+  `location-map` for `near-map` and `bulleted-list` for `near-bulleted-list` (they were
+  duplicates); for the rest, add your own SVG under `src/assets/icons/svg/`. A removed icon name
+  renders nothing.
+- **`isFastTransfer` is removed from `ButtonGroup` and `ResultScreen`.** It showed a payment-network
+  logo that is no longer bundled. Migration: remove the prop, and pass your own picture with
+  `ButtonGroup`'s `image` prop.
+- **Text, icons and spinners follow the surface they sit on.** They used to be fixed to white.
+  - `Button` icons and the loading spinner take the label colour. A `Button` with a solid built-in
+    `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` or
+    `white`) on a variant that is not an outline takes the readable text colour for that background.
+  - `Alert`, `InputValidation` and `Header` with a built-in background (not `transparent`) do the
+    same. A `Header` with `transparent` or a literal colour keeps white.
+  - Text on `secondary` and `warning` is now `grey-900`, and on `info` it is white (it was
+    `grey-900`), because those are the readable pairs for the new colours.
+  - An explicit `color`, `variant` or icon `variant` always wins. Migration: if you relied on white
+    content on one of these backgrounds, pass `color="white"` (or the icon `variant`).
+
+### Keep the previous colours
+
+Your `colors` replace the default palette, so a config that lists every colour restores the old look
+exactly, including the tones. Copy this `rott.config.ts` and change only what you want to change:
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  colors: {
+    // PRIMARY
+    primary: 'rgba(0, 169, 206, 1)',
+    secondary: 'rgba(255, 199, 44, 1)',
+    'grey-900': 'rgba(34, 63, 70, 1)',
+    'grey-800': 'rgba(61, 88, 94, 1)',
+    'grey-200': 'rgba(161, 173, 175, 1)',
+    'grey-100': 'rgba(234, 239, 240, 1)',
+    white: 'rgba(255, 255, 255, 1)',
+    black: 'rgba(17, 17, 17, 1)',
+
+    // SEMANTIC
+    danger: 'rgba(246, 83, 83, 1)',
+    success: 'rgba(63, 182, 24, 1)',
+    info: 'rgba(63, 182, 210, 1)',
+    warning: 'rgba(255, 117, 24, 1)',
+    mint: 'rgba(32, 150, 110, 1)',
+
+    'success-notification': 'rgba(72, 193, 181, 1)',
+    'danger-notification': 'rgba(209, 94, 83, 1)',
+    'warning-notification': 'rgba(255, 173, 50, 1)',
+    'info-notification': 'rgba(77, 175, 234, 1)',
+
+    // TONES
+    'primary-100': '#D6F4FA',
+    'primary-800': '#035E73',
+    'primary-700': '#04748C',
+    'success-100': '#D1FAE5',
+    'success-800': '#065F46',
+    'success-700': '#047857',
+    'warning-100': '#FEF3C7',
+    'warning-800': '#92400E',
+    'warning-700': '#B45309',
+    'danger-100': '#FEE2E2',
+    'danger-800': '#991B1B',
+    'danger-700': '#B91C1C',
+    'info-100': '#DBEAFE',
+    'info-800': '#1E40AF',
+    'info-700': '#1D4ED8',
+
+    // NEUTRAL/ALPHA
+    'neutral-alpha-900': 'rgba(34, 63, 70, 0.9)',
+    'neutral-alpha-700': 'rgba(34, 63, 70, 0.75)',
+    'neutral-alpha-400': 'rgba(34, 63, 70, 0.40)',
+    'neutral-alpha-300': 'rgba(34, 63, 70, 0.30)',
+    'neutral-alpha-200': 'rgba(34, 63, 70, 0.15)',
+    'neutral-alpha-100': 'rgba(34, 63, 70, 0.10)',
+    'neutral-shadow-300': 'rgba(6, 14, 16, 0.30)',
+
+    'neutral-red-alpha-300': 'rgba(228, 65, 96, 0.30)',
+    'neutral-green-alpha-300': 'rgba(68, 238, 162, 0.30)',
+    'neutral-grey-alpha-200': 'rgba(234, 239, 240, 0.15)',
+    'neutral-blue-soft': 'rgba(130, 222, 243, 1)',
+    'neutral-blue-alpha': 'rgba(99, 115, 129, 1)',
+
+    // GRADIENT
+    'primary-outline': 'transparent',
+    'secondary-outline': 'transparent',
+    'success-outline': 'transparent',
+    'info-outline': 'transparent',
+    'warning-outline': 'transparent',
+    'danger-outline': 'transparent',
+    'white-outline': 'transparent',
+
+    // SEPERATOR COLOR
+    'seperator-grey-200': 'rgba(79, 100, 104, 1)',
+
+    transparent: 'rgba(0, 0, 0, 0)',
+  },
+} as const);
+```
+
+Two things a palette cannot restore: the readable text colours above (so a `secondary` button has
+dark text and an `info` button has white text, whatever the palette; pass `color` to change it), and
+the fonts (see the font migration above).
 
 ### Changed
 
@@ -25,15 +171,19 @@ passed one of these without effect will see it apply; what to check is listed wi
   `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
   paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
   look.
-- **`fontFamilies` takes effect.** It maps the Markpro faces to your own fonts, for example
-  `'Markpro-Bold': 'Inter-Bold'`, in every component. Check: a map you already pass must name fonts
-  that are linked to the app. Keys that are not Markpro faces, such as `bold`, still do nothing. See
-  [Custom Fonts](./theming/typography.md#custom-fonts).
+- **`fontFamilies` takes effect.** It maps each font role to your own font, for example
+  `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
+  must name fonts that are linked to the app. A key that is not a role, such as a font face name,
+  does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
 - **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
   the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
   margin, `width="100%"` is wider than its parent, so drop the width there.
 - **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
   out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
+- **All four toast colours come from the theme.** `success-notification`, `danger-notification`,
+  `warning-notification` and `info-notification` now set the colour of the matching toast; the
+  toasts used fixed values before. Check: a toast whose colour you changed through those names now
+  follows them, and the default success toast is green (`#5CC98A`) instead of teal.
 
 ### Fixed
 
@@ -43,6 +193,7 @@ passed one of these without effect will see it apply; what to check is listed wi
   at the very bottom of such a modal.
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
+- `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
 
 ### Deprecated
 
@@ -60,6 +211,9 @@ your code:
 
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes and a
   modal without `visible`. Android and real devices are still to check.
+- Still to check on iOS and Android, simulator and device: that the linked Public Sans files load
+  (including `ş ğ ı İ`), that an empty `List` shows the sleeping dog, and the readable text colours on
+  `secondary`, `warning` and `info` surfaces.
 
 ## 0.17.0
 

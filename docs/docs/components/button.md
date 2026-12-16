@@ -55,6 +55,14 @@ least 3:1 contrast on that boundary.
 </Button>
 ```
 
+### Label, Icon and Spinner Colour
+
+The label, the icons and the loading spinner share one colour, so they stay readable on every variant:
+
+- On `secondary`, `warning` and `white` the colour is `grey-900`; on the other solid variants it is `white`. On `*-outline` variants it is the variant colour.
+- A solid built-in `backgroundColor` (`primary`, `secondary`, `danger`, `success`, `warning`, `info`, `mint` or `white`) on a non-outline variant sets the colour for that background, so `<Button backgroundColor="secondary">` gets dark content.
+- An explicit `color`, or a `variant` on an icon, always wins.
+
 ## Sizes
 
 ```tsx
@@ -135,7 +143,8 @@ presses, so a slow request cannot be submitted twice.
 | `backgroundColor` | `string` | variant color | Fill color: a theme color name or a literal color |
 | `isLoading` | `boolean` | `false` | Shows a spinner and ignores presses |
 | `loadingText` | `string` | - | Loading text |
-| `fontFamily` | `FontFamily` | `'Markpro-Bold'` unless `fontWeight` is set | Label font family |
+| `color` | `string` | readable on the surface | Label, icon and spinner colour: a theme color name or a literal color |
+| `fontFamily` | `FontFamily` | `'bold'` unless `fontWeight` is set | Label font [role](/docs/theming/typography#font-roles) or font name |
 | `disabled` | `boolean` | `false` | Disabled state |
 | `circle` | `boolean` | `false` | Circular button |
 | `leftIcon` | `ButtonIconProps` | - | Left icon |

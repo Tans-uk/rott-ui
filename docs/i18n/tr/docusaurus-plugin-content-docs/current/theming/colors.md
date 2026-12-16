@@ -10,33 +10,71 @@ Rott UI, semantik adlandırma ve özel renk desteğiyle kapsamlı bir renk siste
 
 ## Default Renk Paleti {#default-color-palette}
 
+Default palet bir Rottweiler'ın tüylerinden gelir: pas rengi, tan ve sıcak siyahlar. Component'ler bu renkleri adıyla okur; `rott.config.ts` içinde birini değiştirdiğinizde tüm component'ler onu izler. Önceki (camgöbeği ve sarı) paleti korumak için bkz. [Önceki renkleri koruyun](/docs/release-notes#keep-the-previous-colours).
+
 ### Marka Renkleri {#brand-colors}
 
 ```tsx
-<Button variant="primary">Primary</Button>      // #00a9ce (Camgöbeği)
-<Button variant="secondary">Secondary</Button>  // #ffc72c (Sarı)
+<Button variant="primary">Primary</Button>      // #A33C08 (Pas)
+<Button variant="secondary">Secondary</Button>  // #EBA75E (Tan)
 ```
 
 ### Semantik Renkler {#semantic-colors}
 
 ```tsx
-<Button variant="danger">Danger</Button>    // #f65353 (Kırmızı)
-<Button variant="success">Success</Button>  // #3fb618 (Yeşil)
-<Button variant="warning">Warning</Button>  // #ff7518 (Turuncu)
-<Button variant="info">Info</Button>        // #3fb6d2 (Mavi)
-<Button variant="mint">Mint</Button>        // #20966e (Nane yeşili)
+<Button variant="danger">Danger</Button>    // #D11F3A (Kırmızı)
+<Button variant="success">Success</Button>  // #1C8236 (Yeşil)
+<Button variant="warning">Warning</Button>  // #E0A100 (Kehribar)
+<Button variant="info">Info</Button>        // #2870B5 (Mavi)
+<Button variant="mint">Mint</Button>        // #187A5A (Nane yeşili)
 ```
 
 ### Nötr Renkler {#neutral-colors}
 
 ```tsx
-<Button variant="grey-900">Dark Grey</Button>   // #223f46
-<Button variant="grey-800">Grey</Button>        // #3d585e
-<Button variant="grey-200">Light Grey</Button>  // #a1adaf
-<Button variant="grey-100">Lightest</Button>    // #eaeff0
-<Button variant="white">White</Button>          // #ffffff
+<Button variant="grey-900">Dark Grey</Button>   // #1F1915
+<Button variant="grey-800">Grey</Button>        // #33291F
+<Button variant="grey-200">Light Grey</Button>  // #A2968A
+<Button variant="grey-100">Lightest</Button>    // #F3EEE7
+<Button variant="white">White</Button>          // #FFFFFF
 <Button variant="black">Black</Button>          // #111111
 ```
+
+### Tone'lar {#tones}
+
+[Tone'lar](/docs/theming/rott-config#tones), `-100` (arka plan), `-800` (ön plan) ve `-700` (solid arka plan) renklerinden oluşur:
+
+| Tone | `-100` | `-800` | `-700` |
+|------|--------|--------|--------|
+| `primary` | `#F8E2D4` | `#7A2C05` | `#A33C08` |
+| `success` | `#D1FAE5` | `#065F46` | `#047857` |
+| `warning` | `#FDF1BF` | `#634A00` | `#856300` |
+| `danger` | `#FFE3E7` | `#97122B` | `#B8142F` |
+| `info` | `#DBEAFE` | `#1E40AF` | `#1D4ED8` |
+
+### Bildirim Renkleri {#notification-colors}
+
+Dört toast renginin hepsi theme'den gelir; bu yüzden `colors` içinde değiştirebilirsiniz:
+
+| Renk | Default |
+|-------|---------|
+| `success-notification` | `#5CC98A` |
+| `danger-notification` | `#D15E53` |
+| `warning-notification` | `#FFAD32` |
+| `info-notification` | `#4DAFEA` |
+
+### Koyu Yüzeyler {#dark-surfaces}
+
+`Container` default olarak `grey-800` (`#33291F`) rengindedir ve `primary` (`#A33C08`) koyudur: `primary-outline` ile primary renkli metin veya ikonlar üzerinde yalnızca yaklaşık 2,2:1 kontrasta ulaşır (önceki camgöbeği primary, önceki `grey-800` üzerinde yaklaşık 2,8:1 idi). Koyu bir yüzeyde solid `primary` buton (pas rengi üzerinde beyaz metin 6,5:1) ya da tan renkli (`#EBA75E`) `secondary-outline` kullanın; ikincisi yaklaşık 6,9:1'e ulaşır.
+
+```tsx
+<Button variant="primary">Save</Button>
+<Button variant="secondary-outline">Cancel</Button>
+```
+
+### Renk Üzerindeki Metin {#text-on-a-colour}
+
+Renkli bir yüzeydeki metin, ikon ve spinner, üzerinde okunaklı kalan bir renk alır. `secondary`, `warning`, `white` ve `grey-100` üzerinde `grey-900`, diğer solid variant'larda `white` olur. Bu, arka planı built-in bir renk olduğunda `Button` (label, ikonlar ve spinner), `Alert`, `InputValidation` ve `Header` için geçerlidir. `backgroundColor="transparent"` veya literal bir renk veren `Header` beyaz içerik korur. Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır.
 
 ### Outline Variant'ları {#outline-variants}
 
@@ -81,10 +119,10 @@ export const config = defineRottConfig({
     darkSurface: '#2a2a2a',
     
     // Component'e özel
-    buttonPrimary: '#00a9ce',
-    buttonSecondary: '#ffc72c',
+    buttonPrimary: '#a33c08',
+    buttonSecondary: '#eba75e',
     inputBorder: '#e0e0e0',
-    inputFocus: '#00a9ce',
+    inputFocus: '#a33c08',
   },
 } as const);
 ```

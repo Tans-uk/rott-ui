@@ -77,6 +77,10 @@ buildscript {
 }
 ```
 
+### Fonts
+
+Rott UI uses Public Sans (and Bricolage Grotesque for `display` text). The font files are in `node_modules/@tansuk/rott-ui/src/assets/fonts`, and your app must link them on iOS and Android, or text shows the system font. See [Link the Fonts to Your App](/docs/theming/typography#link-the-fonts-to-your-app).
+
 ## Configure SVG Icon Support
 
 Rott UI's built-in icons and custom SVG icons are loaded as React components. React Native does not support SVG imports out of the box, so you need to install `react-native-svg-transformer` and update your Metro configuration.

@@ -25,7 +25,7 @@ import { Alert } from '@tansuk/rott-ui';
 
 ## Basic Usage
 
-Without any of the props listed under [Opting into the new layout](#new-layout), `Alert` renders exactly as before: a bar with the variant colour as background, white text and icons, and square corners.
+Without any of the props listed under [Opting into the new layout](#new-layout), `Alert` renders exactly as before: a bar with the variant colour as background, square corners, and text and icons in the colour that is readable on it: white on most variants, dark on `secondary` and `warning`. A `variant` or `color` that you set on the text or an icon wins.
 
 ```tsx
 <Alert size="full" text="This is an alert message" variant="info" />
@@ -61,7 +61,7 @@ Icon names are keys of the theme `icons` map.
 
 ## Opting into the new layout {#new-layout}
 
-Setting any of a non-empty `title`, `action`, `onClose`, an `autoDismissMs` greater than 0, `appearance` or `announce={true}` switches the banner to the new layout: title, action and close button, 12 pt vertical padding and a 12 pt gap between the parts. Colours stay as before (the `variant` colour with white text) until you also set `appearance`, which switches to tone-based colours and a default corner radius of 12. `tone` alone does not switch the layout and only has an effect together with `appearance`. Falsy values do not switch it: `title=""`, `announce={false}` and `autoDismissMs={0}` (or any value that is not a finite number greater than 0) keep the original layout. Alerts that set none of these props are unchanged.
+Setting any of a non-empty `title`, `action`, `onClose`, an `autoDismissMs` greater than 0, `appearance` or `announce={true}` switches the banner to the new layout: title, action and close button, 12 pt vertical padding and a 12 pt gap between the parts. Colours stay as before (the `variant` colour, with readable text) until you also set `appearance`, which switches to tone-based colours and a default corner radius of 12. `tone` alone does not switch the layout and only has an effect together with `appearance`. Falsy values do not switch it: `title=""`, `announce={false}` and `autoDismissMs={0}` (or any value that is not a finite number greater than 0) keep the original layout. Alerts that set none of these props are unchanged.
 
 ## Appearance and tone {#appearance-and-tone}
 

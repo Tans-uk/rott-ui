@@ -304,7 +304,7 @@ await AlertDialog.show({
 | `text` | `string` | Dialog mesajı |
 | `icon` | `IconProps` | Gösterilecek ikon |
 | `buttons` | `AlertDialogButtonProps[]` \| `{ cancelButton?, confirmButton? }` \| `null` | Aksiyon butonları: array (sonuç basılan index) ya da object form (sonuç boolean). `null` buton göstermez (sonuç boolean). Bkz. [Butonsuz](#no-buttons) |
-| `emptyState` | `EmptyStateProps` | Özel empty state |
+| `emptyState` | `EmptyStateProps` | Metnin üstünde çizilen empty state. `name` ya da `icon` verilmezse paketle gelen `rott-curious` görselini gösterir. Boyutu `width` ve `height`'tır (default 152; `height` verilmezse `width`'e düşer) |
 | `id` | `number` | `hide(id)` ve yer değiştirme için dialog kimliği |
 | `closeOnPress` | `boolean` | Yalnızca object form'un confirm butonu: basıldıktan sonra dialog kapanır (varsayılan `false`) |
 | `dismissible` | `boolean` | Dışarı dokunma ve Android back dialog'u kapatır (varsayılan `false`) |

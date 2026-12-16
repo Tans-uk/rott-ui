@@ -32,6 +32,14 @@ import { Header } from '@tansuk/rott-ui';
 <Header height={40} logo="company-logo" />
 ```
 
+## Renkler {#colours}
+
+Başlık, alt başlık ve ikonlar default olarak beyazdır. `backgroundColor` theme'inizin built-in bir rengiyse, üzerinde okunaklı olan rengi alırlar: `secondary`, `warning`, `white` ve `grey-100` üzerinde koyu, diğerlerinde beyaz. `backgroundColor="transparent"` ya da `"#123456"` gibi literal bir renkle beyaz kalırlar. Bir ikondaki `variant` ya da başlıktaki `variant` veya `color` her zaman kazanır.
+
+```tsx
+<Header title="Home" backgroundColor="secondary" />
+```
+
 ## Aksiyonlarla {#with-actions}
 
 ```tsx

@@ -66,6 +66,7 @@ description: Dropdown seçim input'u
 | `defaultValue` | `string`, `string[]` | Başlangıçta seçili değer, `'multiSelect'` için değerler |
 | `searchable` | `boolean` | Seçeneklerin üstünde arama alanı gösterir. Varsayılan `false` |
 | `modalId` | `number` | Seçenekleri gösteren modal'ın id'si. Varsayılan `50` |
+| `emptyState` | `EmptyStateProps` | Aramayla hiçbir seçenek eşleşmediğinde gösterilir. Default: paketle gelen `rott-curious` görseli. [Boş `rott.config`](/docs/theming/rott-config#empty-config) ile paketle gelen görsel kayıtlı olmadığından kendi `name`'inizi ya da bir `icon` verin |
 
 ### SelectProps {#selectprops}
 

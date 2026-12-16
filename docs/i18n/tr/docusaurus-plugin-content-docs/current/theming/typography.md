@@ -6,7 +6,7 @@ description: Font boyutları, aileleri ve kalınlıkları
 
 # Tipografi
 
-Rott UI; önceden tanımlı font boyutları, aileleri ve kalınlıklarıyla responsive bir tipografi sistemi sunar.
+Rott UI; önceden tanımlı font boyutları, rolleri ve kalınlıklarıyla responsive bir tipografi sistemi sunar.
 
 ## Font Boyutları {#font-sizes}
 
@@ -50,43 +50,103 @@ Component seviyesinde override edin:
 
 ## Font Aileleri {#font-families}
 
-### Default Fontlar {#default-fonts}
+### Font Rolleri {#font-roles}
 
-Rott UI default olarak Markpro font ailesini kullanır:
+Component'ler bir font dosyasının adını vermez; bir **rol** adı verir ve theme'deki `fontFamilies` her rolü bir font'a eşler. Rott UI iki font ile gelir; ikisi de SIL Open Font License altındadır ve Türkçe karakterleri (`ş ğ ı İ ç ö ü`) içerir:
 
-- `Markpro-ExtraLight`
-- `Markpro-Light`
-- `Markpro-Book`
-- `Markpro`
-- `Markpro-Medium` (`Label`'ın varsayılanı)
-- `Markpro-Bold`
-- `Markpro-Heavy`
-- `Markpro-Black`
+- Metin için **Public Sans**.
+- Display metin için **Bricolage Grotesque** ExtraBold.
+
+| Rol | Default font | Kullanıldığı yer |
+|------|--------------|----------|
+| `light` | `PublicSans-Light` | `fontWeight` 100 ile 300 |
+| `regular` | `PublicSans-Regular` | `fontWeight` 400 |
+| `medium` | `PublicSans-Medium` | `Label` varsayılanı, `fontWeight` 500 |
+| `semiBold` | `PublicSans-SemiBold` | `fontWeight` 600 ve `'normal'` |
+| `bold` | `PublicSans-Bold` | `Button` label'ı, `Header` başlığı, `fontWeight` 700 ve `'bold'` |
+| `extraBold` | `PublicSans-ExtraBold` | `fontWeight` 800 ve 900 |
+| `display` | `BricolageGrotesque-ExtraBold` | Varsayılan olarak hiçbiri; `fontFamily="display"` ile açılır |
+
+`display` isteğe bağlıdır: hiçbir component kendiliğinden ona geçmez, bu yüzden layout'lar kaymaz.
 
 ### Font Ailelerini Kullanma {#using-font-families}
 
 ```tsx
-<Label text="Book" fontFamily="Markpro-Book" />
-<Label text="Bold" fontFamily="Markpro-Bold" />
-<Label text="Medium" fontFamily="Markpro-Medium" />
+<Label text="Regular" fontFamily="regular" />
+<Label text="Bold" fontFamily="bold" />
+<Label text="Big headline" fontFamily="display" fontSize="3xl" />
 ```
+
+Rol olmayan bir ad olduğu gibi kullanılır; `fontFamily="Inter-Black"` uygulamanıza eklediğiniz `Inter-Black` font'unu ister.
+
+### Font'ları Uygulamanıza Bağlayın {#link-the-fonts-to-your-app}
+
+Font dosyaları paketin içinde, `node_modules/@tansuk/rott-ui/src/assets/fonts` klasöründedir. React Native bunları kendiliğinden yüklemez: bağlamayan bir uygulama sistem font'unu gösterir. Yedi `.ttf` dosyasını bağlayın (`PublicSans-Light`, `-Regular`, `-Medium`, `-SemiBold`, `-Bold`, `-ExtraBold` ve `BricolageGrotesque-ExtraBold`). Rollerin kullandığı font adı, dosya adıdır.
+
+**`react-native-asset` ile.** `.ttf` dosyalarını projenizde bir klasöre kopyalayın (örneğin `assets/fonts`), klasörü `react-native.config.js` içine yazın ve aracı çalıştırın:
+
+```js title="react-native.config.js"
+module.exports = {
+  assets: ['./assets/fonts'],
+};
+```
+
+```bash
+npx react-native-asset
+```
+
+Araç dosyaları native projelere kopyalar ve bağladıklarının bir manifest'ini tutar (bkz. [dokümantasyonu](https://github.com/unimonkiez/react-native-asset)). Font'ların geldiğini Xcode'da ve APK'da kontrol edin.
+
+**Dosyaları kopyalamadan.** Bu repository'deki örnek uygulama native build'leri paket klasörüne yönlendirir; böylece binary dosyalar tek yerde durur:
+
+- iOS: yedi dosyayı Xcode projesine referans olarak ekleyin (Add Files to ..., "Copy items if needed" kapalı, uygulama target'ının Resources'una), ardından adlarını `Info.plist` içine yazın:
+
+  ```xml title="ios/YourApp/Info.plist"
+  <key>UIAppFonts</key>
+  <array>
+    <string>BricolageGrotesque-ExtraBold.ttf</string>
+    <string>PublicSans-Bold.ttf</string>
+    <string>PublicSans-ExtraBold.ttf</string>
+    <string>PublicSans-Light.ttf</string>
+    <string>PublicSans-Medium.ttf</string>
+    <string>PublicSans-Regular.ttf</string>
+    <string>PublicSans-SemiBold.ttf</string>
+  </array>
+  ```
+
+- Android: dosyaları build sırasında APK'nın `assets/fonts` klasörüne kopyalayın. Android'de font adı dosya adıdır.
+
+  ```groovy title="android/app/build.gradle"
+  def rottFontsDir = layout.buildDirectory.dir("generated/rott-fonts")
+  tasks.register("copyRottFonts", Copy) {
+      from("${rootDir}/../node_modules/@tansuk/rott-ui/src/assets/fonts") { include "*.ttf" }
+      into(rottFontsDir.map { it.dir("fonts") })
+  }
+  tasks.configureEach { task -> if (task.name == "preBuild") task.dependsOn("copyRottFonts") }
+
+  android {
+      sourceSets { main { assets.srcDir(rottFontsDir) } }
+  }
+  ```
+
+Bağladıktan sonra native uygulamayı yeniden build edin; Metro tek başına font'ları almaz.
 
 ### Özel Fontlar {#custom-fonts}
 
-Font'larınızı uygulamaya ekleyin, ardından `fontFamilies` ile Markpro font'larını onlara eşleyin. Tüm component'ler bu eşlemeye uyar; vermediğiniz font Markpro kalır:
+Kendi font'larınızı aynı şekilde bağlayın, ardından `fontFamilies` ile rolleri onlara eşleyin. Tüm component'ler bu eşlemeye uyar; vermediğiniz rol default'unu korur:
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
   fontFamilies: {
-    'Markpro-Medium': 'Inter-Medium',
-    'Markpro-Bold': 'Inter-Bold',
+    medium: 'Inter-Medium',
+    bold: 'Inter-Bold',
   },
 } as const);
 ```
 
-Key'ler yukarıda listelenen font'lardır; kit en çok `Markpro-Medium` ve `Markpro-Bold` kullanır. `fontFamilies`'i `RottProvider` config'inde de verebilirsiniz; key bazında `rott.config` kazanır.
+Key'ler yukarıdaki rollerdir; kit en çok `medium` ve `bold` kullanır. `fontFamilies`'i `RottProvider` config'inde de verebilirsiniz; key bazında `rott.config` kazanır. Rollerin yalnızca bir kısmını eşlemek serbesttir; ancak o zaman uygulamanın hem kendi font'larına hem de eşlemediği roller için Public Sans dosyalarına ihtiyacı olur.
 
 Tek bir metin için font'u `style` ile verin:
 
@@ -99,25 +159,25 @@ Tek bir metin için font'u `style` ile verin:
 ### Font Kalınlığını Kullanma {#using-font-weight}
 
 ```tsx
-<Label text="Light" fontWeight={400} />
-<Label text="Book" fontWeight={500} />
-<Label text="Medium" fontWeight="normal" />
+<Label text="Light" fontWeight={300} />
+<Label text="Regular" fontWeight={400} />
+<Label text="Medium" fontWeight={500} />
+<Label text="Semi bold" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
 ```
 
 ### Font Kalınlığı Eşlemesi {#font-weight-mapping}
 
-`fontFamily` verilmediğinde `fontWeight`, Markpro font'unu seçer:
+`fontFamily` verilmediğinde `fontWeight` rolü seçer. İkisi de verilmeyen bir `Label` `medium` kullanır. `fontFamily` her zaman `fontWeight`'e üstün gelir.
 
-| `fontWeight` | `fontFamily` |
-|------|------|
-| `100`, `200`, `300` | `Markpro-ExtraLight` |
-| `400` | `Markpro-Light` |
-| `500` | `Markpro-Book` |
-| `600`, `'normal'` | `Markpro-Medium` |
-| `700`, `'bold'` | `Markpro-Bold` |
-| `800` | `Markpro-Heavy` |
-| `900` | `Markpro-Black` |
+| `fontWeight` | Rol | Font |
+|------|------|------|
+| `100`, `200`, `300` | `light` | `PublicSans-Light` |
+| `400` | `regular` | `PublicSans-Regular` |
+| `500` | `medium` | `PublicSans-Medium` |
+| `600`, `'normal'` | `semiBold` | `PublicSans-SemiBold` |
+| `700`, `'bold'` | `bold` | `PublicSans-Bold` |
+| `800`, `900` | `extraBold` | `PublicSans-ExtraBold` |
 
 ## Tipografi Ölçeği {#typography-scale}
 
@@ -200,7 +260,7 @@ Tek bir metin için font'u `style` ile verin:
   label={{
     text: "Email",
     size: "lg",
-    fontFamily: "Markpro-Bold",
+    fontFamily: "bold",
   }}
 />
 ```
