@@ -243,9 +243,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         alignItemsCenter>
         {emptyState && (
           <EmptyState
-            name={
-              emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'general-warning')
-            }
+            name={emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious')}
             icon={emptyState?.icon}
             tone={emptyState?.tone}
             iconSize={emptyState?.iconSize}

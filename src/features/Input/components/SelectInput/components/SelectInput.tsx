@@ -55,7 +55,7 @@ export const SelectInput: FC<SelectInputProps> = ({
   showSelected = false,
   showDescription = false,
   emptyState = {
-    name: 'list-error-empty-state',
+    name: 'rott-curious',
   },
   readOnly,
   onTouched,

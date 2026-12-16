@@ -32,7 +32,7 @@ interface ResultScreenProps {
 }
 
 export const ResultScreen: FC<ResultScreenProps> = ({route: {params}}) => {
-  const {header, state, title, description, actions, isFastTransfer} = params
+  const {header, state, title, description, actions} = params
 
   return (
     <Container noPadding testID='result-container-test-id'>
@@ -63,7 +63,6 @@ export const ResultScreen: FC<ResultScreenProps> = ({route: {params}}) => {
             }
           }) ?? []
         }
-        isFastTransfer={isFastTransfer}
       />
     </Container>
   )

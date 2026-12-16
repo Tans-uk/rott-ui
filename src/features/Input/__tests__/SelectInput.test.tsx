@@ -496,4 +496,19 @@ describe('Select Input -> Custom Input', () => {
     expect(selectedElement.children[0]).toBe('Apple')
     expect(selectedDescElementRerender.children[0]).toBe('Apple Desc')
   })
+
+  it('shows the rott-curious image when the list is empty', async () => {
+    const {
+      select: {selectTestId, selectSelectionTestId},
+    } = testId
+    const {getByTestId} = await render(
+      <SelectInput name='test' testID={selectTestId} list={[]} label={defaultLabel} />
+    )
+
+    fireEvent.press(getByTestId(selectSelectionTestId))
+
+    const image = await waitFor(() => getByTestId('empty-state-image-test-id'))
+
+    expect(JSON.stringify(image.props.source)).toContain('rott-curious')
+  })
 })

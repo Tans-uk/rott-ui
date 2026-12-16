@@ -63,5 +63,4 @@ export interface ResultScreenParamModel {
   description?: string
   actions?: ResultActionModel[]
   fontSize?: Size
-  isFastTransfer?: boolean
 }

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import {render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {Image} from '../components'
 import type {ImageTypes} from '../models'
 
@@ -93,5 +94,54 @@ describe('Image -> Custom Component', () => {
     const {getByTestId} = await render(<Image testID={imageTestId} source={source} />)
 
     expect(getByTestId(imageTestId)).toHaveProp('source', source)
+  })
+
+  describe('an image name nothing is registered under', () => {
+    let warn: jest.SpyInstance
+
+    beforeEach(() => {
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      warn.mockRestore()
+      delete (themeConfig.images as Record<string, unknown>)['registered-in-config']
+    })
+
+    it('renders without throwing and warns once, naming the image and rott.config', async () => {
+      const {imageTestId} = testId
+      const {getByTestId, rerenderAsync} = await render(
+        <Image testID={imageTestId} name={'not-registered' as ImageTypes} />
+      )
+
+      expect(getByTestId(imageTestId)).toBeOnTheScreen()
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('not-registered')
+      expect(warn.mock.calls[0][0]).toContain('rott.config')
+
+      await rerenderAsync(<Image testID={imageTestId} name={'not-registered' as ImageTypes} />)
+
+      expect(warn).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not warn for an image registered through rott.config images', async () => {
+      const {imageTestId} = testId
+      ;(themeConfig.images as Record<string, unknown>)['registered-in-config'] = 7
+      const {getByTestId} = await render(
+        <Image testID={imageTestId} name={'registered-in-config' as ImageTypes} />
+      )
+
+      expect(getByTestId(imageTestId)).toHaveProp('source', 7)
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('does not warn when a source is given', async () => {
+      const {imageTestId} = testId
+      await render(
+        <Image testID={imageTestId} name={'also-not-registered' as ImageTypes} source={3} />
+      )
+
+      expect(warn).not.toHaveBeenCalled()
+    })
   })
 })

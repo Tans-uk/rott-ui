@@ -121,4 +121,24 @@ describe('AlertDialogComponent', () => {
     expect(cancelButton).toBeOnTheScreen()
     expect(backButton).toBeOnTheScreen()
   })
+
+  it('falls back to the rott-curious image for an empty state without a name', async () => {
+    const {getByTestId} = await render(
+      <AlertDialogComponent title='Title' text='Text' emptyState={{}} />
+    )
+
+    expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
+      'rott-curious'
+    )
+  })
+
+  it('keeps the image an app asks for', async () => {
+    const {getByTestId} = await render(
+      <AlertDialogComponent title='Title' text='Text' emptyState={{name: 'rott-sad'}} />
+    )
+
+    expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
+      'rott-sad'
+    )
+  })
 })
