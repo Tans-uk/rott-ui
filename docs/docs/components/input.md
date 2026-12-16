@@ -88,6 +88,9 @@ In a stacked form, a `gap` smaller than `marginTop` keeps each label with its ow
 
 For `type="otp"` there is no field padding, so the default inset is `0`. Pass a number to inset it.
 
+On Android the native text field adds 4dp of its own side padding, so the text starts 4dp to the right
+of a `'field'` label there.
+
 ## Multiline
 
 Add `multiline` to a `type="default"` input to get a text area. The field has no fixed height: it

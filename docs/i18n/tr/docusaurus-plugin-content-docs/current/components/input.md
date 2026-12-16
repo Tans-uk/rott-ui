@@ -90,6 +90,9 @@ gruplar.
 `type="otp"` için alan padding'i olmadığından varsayılan inset `0`'dır. İçeri almak için bir number
 verin.
 
+Android'de native text field kendi 4dp yatay padding'ini ekler; bu yüzden metin orada `'field'`
+label'ının 4dp sağından başlar.
+
 ## Multiline {#multiline}
 
 `type="default"` bir input'a `multiline` ekleyince text area elde edersiniz. Alanın sabit bir
