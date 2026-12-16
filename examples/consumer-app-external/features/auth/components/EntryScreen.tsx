@@ -5,7 +5,6 @@ import {
   Container,
   Content,
   Header,
-  Image,
   Input,
   Item,
   Label,
@@ -20,9 +19,7 @@ export default function EntryScreen() {
       <Header title="Sign in" />
 
       <Content flex={1} scrollEnabled paddingHorizontal={24} backgroundColor="white">
-        <Item alignItemsCenter marginTop={24} marginBottom={24}>
-          <Image name="rott-happy" width={160} height={160} />
-        </Item>
+        <Item marginTop={24} />
 
         <Input
           name="email"

@@ -72,20 +72,7 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
-
-/**
- * Fonts: the library's own fonts (src/assets/fonts) are copied into the APK's assets/fonts at
- * build time, so the binaries live in one place only. On Android the file name is the family name.
- */
-def rottFontsDir = layout.buildDirectory.dir("generated/rott-fonts")
-tasks.register("copyRottFonts", Copy) {
-    from("${rootDir}/../../../src/assets/fonts") { include "*.ttf" }
-    into(rottFontsDir.map { it.dir("fonts") })
-}
-tasks.configureEach { task -> if (task.name == "preBuild") task.dependsOn("copyRottFonts") }
-
 android {
-    sourceSets { main { assets.srcDir(rottFontsDir) } }
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
