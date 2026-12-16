@@ -29,7 +29,7 @@ const Case = ({ id, title, expected }: { id: string; title: string; expected: st
 );
 
 const BORDER = { width: 1, variant: 'grey-200', radius: 8 } as const;
-const ICON = { name: 'information-circle' } as const;
+const ICON = { name: 'information-circle', variant: 'grey-900' } as const;
 
 export default function TextAreaScenariosScreen() {
   const scrollRef = useRef<
@@ -203,6 +203,9 @@ export default function TextAreaScenariosScreen() {
         />
 
         <Item marginTop={32} marginBottom={32}>
+          <Label testID="text-area-scroll-offset-bottom" variant="white" fontSize="md">
+            {`Scroll offset: ${offset}`}
+          </Label>
           <Button
             variant="primary"
             testID="text-area-scroll-to-top"
