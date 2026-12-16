@@ -48,9 +48,10 @@ export const Image: FC<ImageProps> = ({variant, size, style, source, name, ...pr
       missingName !== undefined &&
       typeof __DEV__ !== 'undefined' &&
       __DEV__ &&
-      !warnedMissingImages.has(missingName)
+      !warnedMissingImages.has(missingName.toLowerCase())
     ) {
-      warnedMissingImages.add(missingName)
+      // Lookup ignores case, so the once-per-name key does too.
+      warnedMissingImages.add(missingName.toLowerCase())
       console.warn(
         `[rott-ui] Image: no image is registered under "${missingName}". Register it under \`images\` in rott.config.`
       )

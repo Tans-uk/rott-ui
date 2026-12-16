@@ -125,6 +125,18 @@ describe('Image -> Custom Component', () => {
       expect(warn).toHaveBeenCalledTimes(1)
     })
 
+    it('warns once for a missing name that is written in different cases', async () => {
+      const {imageTestId} = testId
+      const {rerenderAsync} = await render(
+        <Image testID={imageTestId} name={'Case-Ghost' as ImageTypes} />
+      )
+
+      await rerenderAsync(<Image testID={imageTestId} name={'case-ghost' as ImageTypes} />)
+      await rerenderAsync(<Image testID={imageTestId} name={'CASE-GHOST' as ImageTypes} />)
+
+      expect(warn).toHaveBeenCalledTimes(1)
+    })
+
     it('does not warn for an image registered through rott.config images', async () => {
       const {imageTestId} = testId
       ;(themeConfig.images as Record<string, unknown>)['registered-in-config'] = 7

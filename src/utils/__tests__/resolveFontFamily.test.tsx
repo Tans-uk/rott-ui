@@ -43,6 +43,14 @@ describe('resolveFontFamily', () => {
     expect(resolveFontFamily('Custom')).toBe('Custom')
   })
 
+  it('does not resolve names inherited from Object.prototype', async () => {
+    await renderAsync(<RottProvider />)
+
+    expect(resolveFontFamily('constructor')).toBe('constructor')
+    expect(resolveFontFamily('toString')).toBe('toString')
+    expect(resolveFontFamily('__proto__')).toBe('__proto__')
+  })
+
   it('does not follow a chain of mappings', async () => {
     await renderAsync(
       <RottProvider config={{fontFamilies: {A: 'B', B: 'C'}} as {fontFamilies: any}} />
