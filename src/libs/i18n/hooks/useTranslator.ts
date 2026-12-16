@@ -18,7 +18,7 @@ export const useTranslator = (): {
   /**
    *
    * @param {TranslationLanguageTypes} key The key written in the language file. Example: Common.Hello -> Outputs "Merhaba" in Turkish, "Hello" in English.
-   * @param {Record<string, PrimitiveType | any | undefined>} extraMessages If the key in the language file requires extra parameters, they should be provided as an object. Example: {name: 'Cindoruk'}.
+   * @param {Record<string, PrimitiveType | any | undefined>} extraMessages If the key in the language file requires extra parameters, they should be provided as an object. Example: {name: 'Ada'}.
    *
    * @returns {string} Returns the translation corresponding to the given key in the selected language. If the key does not exist in the selected language file, returns "failed".
    *

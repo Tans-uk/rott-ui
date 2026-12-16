@@ -9,7 +9,7 @@ describe('Image -> Custom Component', () => {
   const testId = {
     imageTestId: 'image-test-id',
   }
-  const testIconName: ImageTypes = 'pttbank-white'
+  const testIconName: ImageTypes = 'rott-happy'
 
   it('matches the image element snapshot', async () => {
     const {imageTestId} = testId
@@ -106,6 +106,7 @@ describe('Image -> Custom Component', () => {
     afterEach(() => {
       warn.mockRestore()
       delete (themeConfig.images as Record<string, unknown>)['registered-in-config']
+      delete (themeConfig.images as Record<string, unknown>)['general-check']
     })
 
     it('renders without throwing and warns once, naming the image and rott.config', async () => {
@@ -132,6 +133,28 @@ describe('Image -> Custom Component', () => {
       )
 
       expect(getByTestId(imageTestId)).toHaveProp('source', 7)
+      expect(warn).not.toHaveBeenCalled()
+    })
+
+    it('warns once for a name that used to be built in and is no longer bundled', async () => {
+      const {imageTestId} = testId
+      const {getByTestId} = await render(
+        <Image testID={imageTestId} name={'general-check' as ImageTypes} />
+      )
+
+      expect(getByTestId(imageTestId)).toBeOnTheScreen()
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn.mock.calls[0][0]).toContain('general-check')
+    })
+
+    it('renders a former built-in name without a warning once rott.config registers it', async () => {
+      const {imageTestId} = testId
+      ;(themeConfig.images as Record<string, unknown>)['general-check'] = 11
+      const {getByTestId} = await render(
+        <Image testID={imageTestId} name={'general-check' as ImageTypes} />
+      )
+
+      expect(getByTestId(imageTestId)).toHaveProp('source', 11)
       expect(warn).not.toHaveBeenCalled()
     })
 

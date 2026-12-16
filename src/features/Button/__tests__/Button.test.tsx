@@ -91,7 +91,7 @@ describe('Button -> Custom Component', () => {
   it('renders the correct image when the left image prop is given', async () => {
     const {buttonTestId, buttonText, buttonLeftImageTestId} = testId
     const {getByTestId} = await render(
-      <Button testID={buttonTestId} leftImage={{name: 'left-arrow-icon', absolute: true}}>
+      <Button testID={buttonTestId} leftImage={{name: 'rott-happy', absolute: true}}>
         {buttonText}
       </Button>
     )
@@ -148,7 +148,7 @@ describe('Button -> Custom Component', () => {
   it('renders the correct image when the right image prop is given', async () => {
     const {buttonTestId, buttonText, buttonRightImageTestId} = testId
     const {getByTestId} = await render(
-      <Button testID={buttonTestId} rightImage={{name: 'right-arrow-icon', absolute: true}}>
+      <Button testID={buttonTestId} rightImage={{name: 'rott-happy', absolute: true}}>
         {buttonText}
       </Button>
     )

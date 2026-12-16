@@ -10,7 +10,7 @@ describe('ResultScreen Test', () => {
   const mockDetailElement = {
     texts: {
       header: 'Test Title Header',
-      state: 'money-transfer-1' as ImageTypes,
+      state: 'rott-happy' as ImageTypes,
       title: 'Test Title',
       description: 'Test Description',
       actionText: 'Test Action Text',
@@ -179,7 +179,7 @@ describe('ResultScreen Test', () => {
   describe('title and description pass-through', () => {
     const base = {
       header: 'Header',
-      state: 'money-transfer-1' as ImageTypes,
+      state: 'rott-happy' as ImageTypes,
       actions: [{title: 'Action', action: () => {}, testID: 'a'}],
     }
 

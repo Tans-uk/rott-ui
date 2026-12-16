@@ -185,8 +185,8 @@ const [addToQuickTransactions, setAddToQuickTransactions] = useState<boolean>(fa
 ```tsx
 <Input
   testID='record-name-input-test-id'
-  label={translator('TRANSFER.TO.PTT.ACCOUNT.PAYMENT.RECORDED.TRANSFER')}
-  inputLabel={translator('TRANSFER.TO.PTT.ACCOUNT.PAYMENT.RECORD.NAME')}
+  label={translator('TRANSFER.TO.ACCOUNT.PAYMENT.RECORDED.TRANSFER')}
+  inputLabel={translator('TRANSFER.TO.ACCOUNT.PAYMENT.RECORD.NAME')}
   type='toggle'
   name='record-name'
   value={recordName}

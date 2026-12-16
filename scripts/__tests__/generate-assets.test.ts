@@ -25,7 +25,7 @@ function writeFile(dir: string, relativePath: string, content = ''): void {
 
 describe('deriveKey', () => {
   it('strips extension from a png file', () => {
-    expect(deriveKey('/some/path/cindoruk.png')).toBe('cindoruk')
+    expect(deriveKey('/some/path/photo.png')).toBe('photo')
   })
 
   it('strips extension from an svg file', () => {

@@ -64,15 +64,15 @@ ActionMenu.showActionMenu({
   maxItem: 7,
   data: [
     {
-      title: formatMessage('DASHBOARD.BUTTON.MONEY.TRANSFER.TO.PTT.ACCOUNT'),
-      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.PTT.ACCOUNT'.toSeoFriendly(),
+      title: formatMessage('DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'),
+      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'.toSeoFriendly(),
       action: () => {
-        redirect('PTTAccountTransferScreen')
+        redirect('AccountTransferScreen')
       },
     },
     {
       title: formatMessage('DASHBOARD.BUTTON.MONEY.TRANSFER.TO.MOBILE'),
-      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.PTT.ACCOUNT'.toSeoFriendly(),
+      name: 'DASHBOARD.BUTTON.MONEY.TRANSFER.TO.ACCOUNT'.toSeoFriendly(),
       action: () => {
         redirect('MobileTransferScreen')
       },

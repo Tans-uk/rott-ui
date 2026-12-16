@@ -24,7 +24,7 @@ describe('Header -> Custom Component', () => {
   }
 
   const IMG: {logo: ImageTypes; rightIcon: IconKeys} = {
-    logo: 'pttbank-white',
+    logo: 'rott-happy',
     rightIcon: 'remove-circle',
   }
   const headerText = 'Test Başlık'
@@ -265,7 +265,7 @@ describe('Header -> Custom Component', () => {
     const {component} = testId
     const {queryByTestId} = await render(
       <Header testID={component} title={headerText}>
-        <Icon testID='header-children-icon-test-id' name='hgs' />
+        <Icon testID='header-children-icon-test-id' name='star' />
       </Header>
     )
 

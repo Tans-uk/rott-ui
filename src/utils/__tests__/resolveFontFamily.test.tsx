@@ -39,7 +39,7 @@ describe('resolveFontFamily', () => {
     await renderAsync(<RottProvider />)
 
     // an app that still links its own copy of a font keeps working
-    expect(resolveFontFamily('Markpro-Bold')).toBe('Markpro-Bold')
+    expect(resolveFontFamily('Inter-Bold')).toBe('Inter-Bold')
     expect(resolveFontFamily('Custom')).toBe('Custom')
   })
 

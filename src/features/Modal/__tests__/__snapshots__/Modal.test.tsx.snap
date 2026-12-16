@@ -314,7 +314,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                             height={24}
                             source={
                               {
-                                "testUri": "../../../src/assets/images/logo/pttbank-black-colored.png",
+                                "testUri": "../../../src/assets/images/rott/rott-happy.png",
                               }
                             }
                             style={
