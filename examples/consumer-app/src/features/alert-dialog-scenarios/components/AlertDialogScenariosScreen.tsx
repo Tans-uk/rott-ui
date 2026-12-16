@@ -346,7 +346,7 @@ export default function AlertDialogScenariosScreen() {
             ))
           )}
         </Item>
-        <Button variant="transparent" onPress={() => setLog([])}>
+        <Button variant="transparent" color="white" onPress={() => setLog([])}>
           Clear log
         </Button>
 
