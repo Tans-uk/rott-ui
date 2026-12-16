@@ -19,7 +19,7 @@ import {
 
 const SectionTitle = ({children}: {children: string}) => (
   <Item marginTop={24} marginBottom={8}>
-    <Label fontSize="lg" fontFamily="Markpro-Medium" variant="white">
+    <Label fontSize="lg" fontFamily="medium" variant="white">
       {children}
     </Label>
   </Item>
