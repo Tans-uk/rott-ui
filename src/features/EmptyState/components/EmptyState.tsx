@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
  * @param description Description text
  * @param title Heading text
  * @param action Primary button below the description (`text`, `onPress`, optional `variant`, `testID`)
- * @param secondaryAction Link-style action under the primary one (`text`, `onPress`, optional `testID`)
+ * @param secondaryAction Link-style action under the primary one (`text`, `onPress`, optional `variant`, `testID`)
  *
  * @returns The rendered empty state
  */
@@ -71,6 +71,17 @@ export const EmptyState: FC<EmptyStateProps> = ({
     description && typeof description === 'object' && !isValidElement(description)
       ? (description as any)
       : undefined
+
+  // The library's own white text means the app gives the screen a dark surface, where the
+  // primary link would not be readable.
+  const showsDefaultTitle =
+    !!title &&
+    (typeof title === 'string' ||
+      (!!titleObject && titleObject.text !== undefined && !titleObject.variant))
+  const showsDefaultDescription =
+    !!description &&
+    (typeof description === 'string' ||
+      (!!descriptionObject && descriptionObject.text !== undefined && !descriptionObject.variant))
 
   return (
     <Item
@@ -134,7 +145,12 @@ export const EmptyState: FC<EmptyStateProps> = ({
         </Item>
       )}
 
-      <EmptyStateActions action={action} secondaryAction={secondaryAction} size={size} />
+      <EmptyStateActions
+        action={action}
+        secondaryAction={secondaryAction}
+        size={size}
+        onDarkSurface={showsDefaultTitle || showsDefaultDescription}
+      />
     </Item>
   )
 }

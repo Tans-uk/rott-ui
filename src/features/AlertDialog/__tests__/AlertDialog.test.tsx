@@ -4,6 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {AlertDialogComponent} from '../components/AlertDialogComponent'
 import type {AlertDialogProps} from '../models'
@@ -142,6 +143,20 @@ describe('AlertDialogComponent', () => {
 
     expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
       'rott-sad'
+    )
+  })
+
+  it('keeps the primary link colour on its white surface', async () => {
+    const {getByTestId} = await render(
+      <AlertDialogComponent
+        title='Title'
+        text='Text'
+        emptyState={{secondaryAction: {text: 'Help', onPress: jest.fn(), testID: 'help'}}}
+      />
+    )
+
+    expect(StyleSheet.flatten(getByTestId('help').props.style).color).toBe(
+      themeConfig.colors.primary
     )
   })
 

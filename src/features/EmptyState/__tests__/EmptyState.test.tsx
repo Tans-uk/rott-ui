@@ -2,8 +2,10 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
+import {contrast} from '../../../__tests__/utils/contrast'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Label} from '../../Label'
@@ -418,6 +420,77 @@ describe('EmptyState -> Custom Component', () => {
       expect(onPress).toHaveBeenCalledTimes(1)
       const json = JSON.stringify(toJSON())
       expect(json.indexOf('"retry"')).toBeLessThan(json.indexOf('"help"'))
+    })
+
+    describe('link colour', () => {
+      const linkColor = (node: {props: {style?: unknown}}) =>
+        (StyleSheet.flatten(node.props.style as object) as {color?: string}).color
+      const link = {text: 'Destek', onPress: jest.fn(), testID: 'help'}
+
+      it.each([
+        ['a title', {title: 'Nothing here'}],
+        ['a description', {description: 'Nothing here'}],
+        ['a title object without a variant', {title: {text: 'Nothing here'}}],
+        ['a description object without a variant', {description: {text: 'Nothing here'}}],
+      ] as const)(
+        'is secondary, readable on the dark default surface, with %s',
+        async (_n, extra) => {
+          const {getByTestId} = await render(
+            <EmptyState icon='information-circle' secondaryAction={link} {...extra} />
+          )
+          const color = linkColor(getByTestId('help'))
+
+          expect(color).toBe(themeConfig.colors.secondary)
+          expect(
+            contrast(color as string, themeConfig.colors['grey-800'] as string)
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      )
+
+      it('is primary without a title or description, as on a white surface', async () => {
+        const {getByTestId} = await render(
+          <EmptyState icon='information-circle' secondaryAction={link} />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('is primary when the app chose the text colour', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={{text: 'Nothing here', variant: 'grey-900'}}
+            description={{text: 'Nothing here', variant: 'grey-900'}}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('is primary when the app renders the title itself', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={<Text>Nothing here</Text>}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('uses the variant of the link action over every default', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title='Nothing here'
+            secondaryAction={{...link, variant: 'danger'}}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.danger)
+      })
     })
 
     it('renders no actions without props', async () => {
