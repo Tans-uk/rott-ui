@@ -1,9 +1,9 @@
 import React, {useCallback, type FC} from 'react'
 
-import {StyleSheet, TextInput} from 'react-native'
+import {StyleSheet, TextInput, useWindowDimensions} from 'react-native'
 
 import type {DefaultInputProps} from '../models'
-import {InputStyles} from '../styles'
+import {InputStyles, multilineMetrics} from '../styles'
 import {InputField} from './InputField'
 
 export const DefaultInput: FC<DefaultInputProps> = ({
@@ -22,8 +22,14 @@ export const DefaultInput: FC<DefaultInputProps> = ({
   border: _border,
   touched: _touched,
   renderSeparator: _renderSeparator,
-  ...props
+  ...allProps
 }) => {
+  const {fontScale: systemFontScale} = useWindowDimensions()
+  const multiline = !!allProps.multiline
+  const {rows, numberOfLines, maxHeight: _maxHeight, ...multilineProps} = allProps
+  // A multiline field grows past its row count, so React Native's own cap on the lines
+  // (numberOfLines, rows) must not reach the native input.
+  const props = multiline ? multilineProps : allProps
   const handleChangeText = useCallback(
     (value: string) => {
       if (keyboard === 'default') {
@@ -39,7 +45,10 @@ export const DefaultInput: FC<DefaultInputProps> = ({
 
         return
       } else if (keyboard === 'alphanumeric') {
-        const formattedValue = value.replace(/[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .]/g, '')
+        const formattedValue = value.replace(
+          multiline ? /[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .\n]/g : /[^a-zA-ZğüşıöçĞÜŞİÖÇ0-9 .]/g,
+          ''
+        )
         // Alphanumeric Input Max Karakter Verilmemis ise
         if (!props?.maxLength) {
           onChangeText?.(formattedValue)
@@ -55,8 +64,25 @@ export const DefaultInput: FC<DefaultInputProps> = ({
         )
       }
     },
-    [props?.maxLength, onChangeText, keyboard]
+    [props?.maxLength, onChangeText, keyboard, multiline]
   )
+
+  const {allowFontScaling, maxFontSizeMultiplier} = allProps
+  const fontScale =
+    allowFontScaling === false
+      ? 1
+      : typeof maxFontSizeMultiplier === 'number' && maxFontSizeMultiplier >= 1
+        ? Math.min(systemFontScale, maxFontSizeMultiplier)
+        : systemFontScale
+  const multilineStyleProps = multiline
+    ? {
+        multiline,
+        rows: rows ?? numberOfLines,
+        fontScale,
+        maxHeight: allProps.maxHeight,
+        textAlignVertical: allProps.textAlignVertical,
+      }
+    : undefined
 
   const textInput = (
     <TextInput
@@ -66,7 +92,13 @@ export const DefaultInput: FC<DefaultInputProps> = ({
       autoCapitalize='none'
       placeholder={placeholder ?? (typeof label === 'string' ? label : undefined)}
       style={StyleSheet.flatten([
-        InputStyles({fontSize, theme, size, includeBorderRadius: true}).defaultTextInputStyle,
+        InputStyles({
+          fontSize,
+          theme,
+          size,
+          includeBorderRadius: true,
+          ...multilineStyleProps,
+        }).defaultTextInputStyle,
       ])}
       onChangeText={handleChangeText}
       {...props}
@@ -76,7 +108,15 @@ export const DefaultInput: FC<DefaultInputProps> = ({
   if (!leftIcon && !rightIcon) return textInput
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
+    <InputField
+      size={size}
+      leftIcon={leftIcon}
+      rightIcon={rightIcon}
+      iconCenterY={
+        multilineStyleProps
+          ? multilineMetrics({fontSize, size, fontScale}).firstLineCenter
+          : undefined
+      }>
       {textInput}
     </InputField>
   )

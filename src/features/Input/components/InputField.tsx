@@ -3,6 +3,7 @@ import React, {type FC, type PropsWithChildren} from 'react'
 import {type GestureResponderEvent} from 'react-native'
 
 import {type Size} from '../../../models'
+import {display} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
@@ -15,6 +16,11 @@ interface InputFieldProps extends PropsWithChildren {
   rightIcon?: InputIconProps
   /** Stops an icon press bubbling to the root for types with a root Pressable, such as checkbox and toggle. */
   stopPropagation?: boolean
+  /**
+   * Distance from the top of the field to the vertical centre of the icons, in real pixels.
+   * When set, the icons sit there instead of at the vertical centre of the row.
+   */
+  iconCenterY?: number
 }
 
 export interface IconSlotProps {
@@ -24,20 +30,36 @@ export interface IconSlotProps {
   size?: Size
   stopPropagation?: boolean
   testID: string
+  centerY?: number
 }
 
-export const IconSlot: FC<IconSlotProps> = ({icon, side, gap, size, stopPropagation, testID}) => {
+export const IconSlot: FC<IconSlotProps> = ({
+  icon,
+  side,
+  gap,
+  size,
+  stopPropagation,
+  testID,
+  centerY,
+}) => {
   const {onPress, width, height, accessibilityLabel, ...iconProps} = icon
   const spacing = side === 'left' ? {marginRight: gap} : {marginLeft: gap}
   const fallback = InputStyleNormalizer({size}).icon
 
-  const iconElement = (
-    <Icon width={width ?? fallback.width} height={height ?? fallback.height} {...iconProps} />
-  )
+  const iconWidth = width ?? fallback.width
+  const iconHeight = height ?? fallback.height
+  // Icon normalizes its size with display.px, so the offset is worked out from the real size.
+  // The result is real pixels and goes through style, which is not normalized again.
+  const top =
+    centerY === undefined
+      ? undefined
+      : {marginTop: Math.max(0, centerY - display.px(iconHeight) / 2)}
+
+  const iconElement = <Icon width={iconWidth} height={iconHeight} {...iconProps} />
 
   if (!onPress) {
     return (
-      <Item testID={testID} flex={0} {...spacing}>
+      <Item testID={testID} flex={0} {...spacing} style={top}>
         {iconElement}
       </Item>
     )
@@ -52,6 +74,7 @@ export const IconSlot: FC<IconSlotProps> = ({icon, side, gap, size, stopPropagat
       accessibilityRole='button'
       accessibilityLabel={accessibilityLabel ?? `input-${side}-icon`}
       {...spacing}
+      style={top}
       onPress={(event: GestureResponderEvent) => {
         if (stopPropagation) event?.stopPropagation?.()
         onPress(event)
@@ -71,12 +94,15 @@ export const InputField: FC<InputFieldProps> = ({
   leftIcon,
   rightIcon,
   stopPropagation,
+  iconCenterY,
   children,
 }) => {
   const gap = inputIconGapNormalizer(size)
 
   return (
-    <Item row alignItemsCenter>
+    <Item
+      row
+      {...(iconCenterY === undefined ? {alignItemsCenter: true} : {alignItemsFlexStart: true})}>
       {leftIcon && (
         <IconSlot
           testID='input-field-left-icon'
@@ -85,6 +111,7 @@ export const InputField: FC<InputFieldProps> = ({
           gap={gap}
           size={size}
           stopPropagation={stopPropagation}
+          centerY={iconCenterY}
         />
       )}
 
@@ -98,6 +125,7 @@ export const InputField: FC<InputFieldProps> = ({
           gap={gap}
           size={size}
           stopPropagation={stopPropagation}
+          centerY={iconCenterY}
         />
       )}
     </Item>
