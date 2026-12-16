@@ -60,7 +60,7 @@ estimated.
 | ...of which reference undefined identifiers (`date`, `setDate`, `handleSubmit`) | 72 |
 | Invalid icon/logo references in docs (`MENU`, `PLUS`, `COMPANY_LOGO`, …) | 58, across 15 files |
 | Real icon keys | kebab-case (`burgermenu`, `arrow-right`), never SCREAMING_SNAKE |
-| `Markpro` font-family literals in `src/features/**/*.tsx` | 17 (`Markpro-Medium` ×9, `Markpro-Bold` ×7, `Markpro` ×1) |
+| Literals of the previous default font family in `src/features/**/*.tsx` | 17 (the medium face ×9, the bold face ×7, the plain face ×1) |
 | Hardcoded `borderRadius` values in component JSX | 4, 8, 13, 16, 24 |
 | Hardcoded padding/margin props in component JSX | 51 |
 | Style files routing through `commonUiStyleProperties` | 16 (all of them) |
@@ -212,7 +212,7 @@ autocomplete gains the token keys.
 ### 2a.3 Font family: from name to weight
 
 `fontFamilies` changes meaning. Today it is a useless identity map
-(`{Markpro: 'Markpro'}`). It becomes a weight-to-family map:
+(`{PreviousFont: 'PreviousFont'}`, one entry that maps the font to itself). It becomes a weight-to-family map:
 
 ```ts
 fontFamilies: {
@@ -240,8 +240,8 @@ intended, and is documented in the migration notes so it does not arrive as a
 surprise.
 
 The conversion is **not mechanical.** `src/features/AlertDialog/components/AlertDialogComponent.tsx:110`
-sets `fontFamily='Markpro'` and `fontWeight={500}` simultaneously, while the
-normalizer maps 500 to `Markpro-Book` — the codebase already disagrees with
+sets the plain face of the previous default font and `fontWeight={500}` simultaneously, while the
+normalizer maps 500 to its book face — the codebase already disagrees with
 itself. Each of the 17 call sites is decided individually. The implementation
 plan carries this as its own reviewed step.
 

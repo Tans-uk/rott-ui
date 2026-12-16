@@ -43,7 +43,7 @@ disagree ("Ayşe Nur Demir" → `AD` in one, `AN` in the other). `Avatar` gives 
   `name?: string`, `source?: ImageSourcePropType`, `size?: Size | number`, `tone?: TThemeTone` (default `'primary'`),
   `icon?: IconKeys` (default `'user'`), `accessibilityLabel?: string`. The shared `backgroundColor`/`color` override the tone.
 - Colours from `resolveTone(tone, 'soft')`: circle background `.background`, initials and icon `.foreground`.
-- Initials and icon glyph at `round(diameter * 0.4)`; initials font `Markpro-Bold`.
+- Initials and icon glyph at `round(diameter * 0.4)`; initials font the bold face of the previous default font.
 - Blank or whitespace-only `name` counts as no name.
 - Accessibility: one element, `accessibilityRole="image"`, label defaults to `name` (no label when there is no name);
   initials and icon hidden from the reader.

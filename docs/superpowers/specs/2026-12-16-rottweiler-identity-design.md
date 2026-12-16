@@ -4,13 +4,13 @@ Status: colours (palette A), font pair and asset scope chosen by the maintainer 
 
 ## Why
 
-Rott UI is named after a Rottweiler, but its defaults still come from the bank app it grew out of: colours, logos, illustrations, campaign photos and a commercial typeface. None of it belongs in an open source package.
+Rott UI is named after a Rottweiler, but its defaults still come from an earlier app it grew out of: colours, logos, illustrations, campaign photos and a commercial typeface. None of it belongs in an open source package.
 
 ## Goals
 
-1. No bank branding in the published package: logos, emblem, toll and payment-network marks, cards, photos, illustrations, animation.
+1. No branding of the earlier app in the published package: logos, emblem, payment-network marks, cards, photos, illustrations, animation.
 2. Default colours from the Rottweiler's coat.
-3. Markpro replaced by two Google fonts under the SIL Open Font License.
+3. The previous default font replaced by two Google fonts under the SIL Open Font License.
 4. Apps can keep their current look by setting values in `rott.config.ts`.
 
 Not goals: redesigning component layouts, dark mode, rebuilding the example app (separate plan), rewriting git history.
@@ -50,7 +50,7 @@ Text on a solid variant must reach 4.5:1. White works on `primary`, `danger`, `s
 
 Public Sans for text, Bricolage Grotesque for display. Both cover Turkish.
 
-`feat/theme-config-takes-effect` makes `themeConfig.fontFamilies` work, as a map keyed by Markpro names. Those keys are replaced by roles before anything is released:
+`feat/theme-config-takes-effect` makes `themeConfig.fontFamilies` work, as a map keyed by the previous font's face names. Those keys are replaced by roles before anything is released:
 
 | Role | Default |
 |---|---|
@@ -68,8 +68,8 @@ Weights map 100-300 `light`, 400 `regular`, 500 `medium`, 600 and `normal` `semi
 
 ### Assets
 
-- Delete every file under `src/assets/images`, `src/assets/fonts/Markpro*` and `src/assets/animations`.
-- Delete icons `amblem`, `amblem-two`, `hgs`, `hgs-o`, `menu-hgs`, `fast-icon`, `qr-menu`, `menu-money-transfer`, `Global`, `near-map`, `near-bulleted-list`. The last two duplicate `location-map` and `bulleted-list`.
+- Delete every file under `src/assets/images`, the font files of the previous default font and `src/assets/animations`.
+- Delete the five logo icons of the earlier app, and the icons `fast-icon`, `qr-menu`, `menu-money-transfer`, `Global`, `near-map`, `near-bulleted-list`. The last two duplicate `location-map` and `bulleted-list`.
 - Add `rott-happy`, `rott-sad`, `rott-curious`, `rott-asleep` (sources in `assets/rott-illustrations/`).
 - Component defaults: `List` empty state `rott-asleep`; `SelectInput` and its modal `rott-curious`; `AlertDialog` fallback `rott-curious`.
 - Remove `isFastTransfer` from `ButtonGroup` and `ResultScreen`; `ButtonGroup` already takes `image`.
@@ -81,5 +81,5 @@ A breaking change, so a minor version: 0.18.0, together with `feat/theme-config-
 ## Approaches considered
 
 1. **Replace the defaults in one release (chosen).** One migration for apps. Larger diff, mostly snapshots.
-2. **Ship the old look as an optional preset.** Easier upgrade, but the bank's identity stays in the package.
+2. **Ship the old look as an optional preset.** Easier upgrade, but the earlier app's identity stays in the package.
 3. **Only delete marked logos.** Small, but leaves the photos, illustrations and typeface.

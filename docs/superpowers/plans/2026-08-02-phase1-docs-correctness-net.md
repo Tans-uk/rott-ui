@@ -989,11 +989,11 @@ column is a real key verified to exist in `src/providers/defaultThemeConfig.ts`.
 | `USER` | `user` | icon |
 | `STAR` | `star` | icon |
 | `HEART` | `star` | icon — no heart icon exists in the set |
-| `LOGO` | `amblem` | icon |
-| `COMPANY_LOGO` (on `<Icon>`) | `amblem` | icon |
-| `COMPANY_LOGO` (on `logo=`) | `hgs-logo` | image |
-| `APP_LOGO` | `hgs-logo` | image |
-| `MY_LOGO` | `hgs-logo` | image |
+| `LOGO` | an icon of the earlier app's logo | icon |
+| `COMPANY_LOGO` (on `<Icon>`) | an icon of the earlier app's logo | icon |
+| `COMPANY_LOGO` (on `logo=`) | an image of the earlier app's logo | image |
+| `APP_LOGO` | an image of the earlier app's logo | image |
+| `MY_LOGO` | an image of the earlier app's logo | image |
 
 Both single and double quoted forms occur (`name='HEART'` as well as
 `name="HEART"`). Handle both.

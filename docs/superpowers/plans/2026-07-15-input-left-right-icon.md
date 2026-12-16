@@ -416,7 +416,7 @@ git commit -m "feat(input): ortak InputField layout bileseni ekle"
 
       // TODO: Android sorunu çözüldükten sonra bakılması gerekiyor.
       letterSpacing: props?.letterSpacing ?? 0.5,
-      fontFamily: 'Markpro-Medium',
+      fontFamily: 'PreviousFont-Medium',
     } as any,
 ```
 
