@@ -166,7 +166,7 @@ Erişilebilirlik için yeterli renk kontrastı sağlayın:
 - **Büyük metin**: 3:1 kontrast oranı
 - **Etkileşimli öğeler**: 3:1 kontrast oranı
 
-Rott UI'ın default renkleri WCAG AA standartlarını karşılayacak şekilde tasarlanmıştır.
+Her default renk beyaz üzerinde bunları karşılamaz. Oranlar için bkz. [Renk Kontrastı](/docs/guides/accessibility#color-contrast).
 
 ## En İyi Uygulamalar {#best-practices}
 

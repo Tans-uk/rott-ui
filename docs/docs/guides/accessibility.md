@@ -16,7 +16,6 @@ All Rott UI components include:
 - ✅ Accessibility labels and hints
 - ✅ Keyboard navigation support
 - ✅ Screen reader compatibility
-- ✅ Sufficient color contrast
 - ✅ Minimum touch targets (44x44)
 
 ## Button Accessibility
@@ -100,12 +99,19 @@ Always provide labels for icon-only buttons:
 
 ## Color Contrast
 
-Rott UI's default colors meet WCAG AA standards:
+WCAG AA asks for 4.5:1 for normal text and 3:1 for large text. Not every default color reaches that on white:
 
-- Primary on white: 4.5:1 ✅
-- Danger on white: 4.5:1 ✅
-- Success on white: 4.5:1 ✅
-- Grey-900 on white: 7:1 ✅
+| Color on white | Contrast | Use for text |
+|------|------|------|
+| `grey-900` | 11.25:1 | Any size |
+| `danger-700` | 6.47:1 | Any size |
+| `success-700` | 5.48:1 | Any size |
+| `primary-700` | 5.41:1 | Any size |
+| `danger` | 3.34:1 | Large text only |
+| `primary` | 2.78:1 | No |
+| `success` | 2.65:1 | No |
+
+For colored text on a light background, use the `-700` or `-800` colors.
 
 ### Testing Contrast
 
@@ -213,7 +219,7 @@ Settings → Accessibility → TalkBack
 
 Rott UI helps you meet WCAG 2.1 Level AA:
 
-- ✅ Perceivable: Sufficient contrast, text alternatives
+- ✅ Perceivable: Text alternatives; check [color contrast](#color-contrast) yourself
 - ✅ Operable: Keyboard accessible, enough time
 - ✅ Understandable: Readable, predictable
 - ✅ Robust: Compatible with assistive technologies
