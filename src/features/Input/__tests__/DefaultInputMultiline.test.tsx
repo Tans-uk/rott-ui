@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {Dimensions, StyleSheet} from 'react-native'
+import {Dimensions, Platform, StyleSheet} from 'react-native'
 
 import {render, userEvent} from '../../../__tests__/utils/testUtils'
 import {display} from '../../../utils'
@@ -169,6 +169,52 @@ describe('DefaultInput -> multiline', () => {
     expect(styleOf(getByTestId(INPUT_ID))).toEqual(CONSUMER_STYLE)
   })
 
+  it('treats an undefined style as no style, single-line and multiline', async () => {
+    const single = await render(<DefaultInput name='t' style={undefined} />)
+    const plain = await render(<DefaultInput name='t' />)
+    const multi = await render(
+      <DefaultInput name='t' multiline numberOfLines={4} style={undefined} />
+    )
+    const multiPlain = await render(<DefaultInput name='t' multiline numberOfLines={4} />)
+
+    expect(styleOf(single.getByTestId(INPUT_ID))).toEqual(styleOf(plain.getByTestId(INPUT_ID)))
+    expect(styleOf(single.getByTestId(INPUT_ID)).height).toBeDefined()
+    expect(styleOf(multi.getByTestId(INPUT_ID))).toEqual(styleOf(multiPlain.getByTestId(INPUT_ID)))
+    expect(styleOf(multi.getByTestId(INPUT_ID)).minHeight).toBeDefined()
+  })
+
+  it('passes a consumer style through unchanged', async () => {
+    const {getByTestId} = await render(<DefaultInput name='t' multiline style={CONSUMER_STYLE} />)
+
+    expect(getByTestId(INPUT_ID).props.style).toBe(CONSUMER_STYLE)
+  })
+
+  it('forwards numberOfLines, rows and maxHeight when a consumer style is given', async () => {
+    const {getByTestId} = await render(
+      <DefaultInput
+        name='t'
+        multiline
+        rows={3}
+        numberOfLines={4}
+        maxHeight={120}
+        style={CONSUMER_STYLE}
+      />
+    )
+    const props = getByTestId(INPUT_ID).props
+
+    expect(props.numberOfLines).toBe(4)
+    expect(props.rows).toBe(3)
+    expect(props.maxHeight).toBe(120)
+    expect(props.multiline).toBe(true)
+  })
+
+  it('does not export multilineMetrics from the Input feature', () => {
+    expect(require('..').multilineMetrics).toBeUndefined()
+    expect(require('../styles').multilineMetrics).toBeUndefined()
+    expect(require('../utils').multilineMetrics).toBeUndefined()
+    expect(require('..').InputStyles).toBeDefined()
+  })
+
   it('uses the same vertical padding as the field wrapper uses horizontally', async () => {
     const {getByTestId} = await render(<Input name='t' type='default' multiline />)
     let node = getByTestId(INPUT_ID).parent
@@ -209,6 +255,56 @@ describe('DefaultInput -> multiline', () => {
     })
   })
 
+  describe('icons with a consumer style or textAlignVertical', () => {
+    const icon = {name: 'lock'} as any
+    const originalOS = Platform.OS
+
+    afterEach(() => {
+      Platform.OS = originalOS
+    })
+
+    it('centres icons when a consumer style is given', async () => {
+      const {getByTestId} = await render(
+        <DefaultInput name='t' multiline style={CONSUMER_STYLE} leftIcon={icon} rightIcon={icon} />
+      )
+      const left = getByTestId('input-field-left-icon')
+      const right = getByTestId('input-field-right-icon')
+
+      expect(rowOf(left).alignItems).toBe('center')
+      expect(styleOf(left).marginTop).toBeUndefined()
+      expect(styleOf(right).marginTop).toBeUndefined()
+    })
+
+    it('keeps icons centred on Android when textAlignVertical is center', async () => {
+      Platform.OS = 'android'
+      const {getByTestId} = await render(
+        <DefaultInput name='t' multiline textAlignVertical='center' leftIcon={icon} />
+      )
+      const left = getByTestId('input-field-left-icon')
+
+      expect(rowOf(left).alignItems).toBe('center')
+      expect(styleOf(left).marginTop).toBeUndefined()
+    })
+
+    it('keeps the first-line position on iOS when textAlignVertical is center', async () => {
+      Platform.OS = 'ios'
+      const {getByTestId} = await render(
+        <DefaultInput name='t' multiline textAlignVertical='center' leftIcon={icon} />
+      )
+      const left = getByTestId('input-field-left-icon')
+
+      expect(rowOf(left).alignItems).toBe('flex-start')
+      expect(styleOf(left).marginTop).toBeGreaterThan(0)
+    })
+
+    it('keeps the first-line position on Android with the default top alignment', async () => {
+      Platform.OS = 'android'
+      const {getByTestId} = await render(<DefaultInput name='t' multiline leftIcon={icon} />)
+
+      expect(rowOf(getByTestId('input-field-left-icon')).alignItems).toBe('flex-start')
+    })
+  })
+
   describe('alphanumeric keyboard', () => {
     it('strips line breaks when single-line', async () => {
       const onChangeText = jest.fn()
@@ -218,6 +314,22 @@ describe('DefaultInput -> multiline', () => {
 
       getByTestId(INPUT_ID).props.onChangeText('ab\ncd')
       expect(onChangeText).toHaveBeenCalledWith('abcd')
+    })
+
+    it('keeps line breaks when multiline with a consumer style', async () => {
+      const onChangeText = jest.fn()
+      const {getByTestId} = await render(
+        <DefaultInput
+          name='t'
+          multiline
+          keyboard='alphanumeric'
+          style={CONSUMER_STYLE}
+          onChangeText={onChangeText}
+        />
+      )
+
+      getByTestId(INPUT_ID).props.onChangeText('ab\ncd!')
+      expect(onChangeText).toHaveBeenCalledWith('ab\ncd')
     })
 
     it('keeps line breaks when multiline', async () => {
