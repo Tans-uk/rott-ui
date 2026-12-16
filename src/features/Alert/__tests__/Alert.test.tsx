@@ -1,7 +1,12 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
+import {contrast} from '../../../__tests__/utils/contrast'
 import {render} from '../../../__tests__/utils/testUtils'
 import {Alert} from '../components'
+
+import {within} from '@testing-library/react-native'
 
 describe('Alert component', () => {
   const testId = {
@@ -96,5 +101,50 @@ describe('Alert component', () => {
     expect(alertComponent).toBeOnTheScreen()
     expect(leftIconComponent).toBeOnTheScreen()
     expect(rightIconComponent).toBeOnTheScreen()
+  })
+
+  describe('legacy bar readability', () => {
+    it.each(['primary', 'secondary', 'danger', 'success', 'warning', 'info', 'mint'] as const)(
+      'text and icons on %s reach 4.5:1',
+      async (variant) => {
+        const {getByTestId, getByText} = await render(
+          <Alert
+            text='Readable'
+            size='full'
+            variant={variant}
+            leftIcon={{name: 'warning-error'}}
+            rightIcon={{name: 'warning-error'}}
+          />
+        )
+        const background = StyleSheet.flatten(getByTestId('alert-test-id').props.style)
+          .backgroundColor as string
+        const text = StyleSheet.flatten(getByText('Readable').props.style).color as string
+
+        expect(contrast(background, text)).toBeGreaterThanOrEqual(4.5)
+        for (const id of ['alert-left-icon', 'alert-right-icon']) {
+          expect(
+            contrast(
+              background,
+              within(getByTestId(id)).getByTestId('mock-icon').props.fill as string
+            )
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    )
+
+    it('lets an explicit icon variant win', async () => {
+      const {getByTestId} = await render(
+        <Alert
+          text='x'
+          size='full'
+          variant='warning'
+          leftIcon={{name: 'warning-error', variant: 'primary'}}
+        />
+      )
+
+      expect(within(getByTestId('alert-left-icon')).getByTestId('mock-icon').props.fill).toBe(
+        'rgba(163, 60, 8, 1)'
+      )
+    })
   })
 })

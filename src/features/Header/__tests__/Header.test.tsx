@@ -322,3 +322,19 @@ describe('Header -> Custom Component', () => {
     expect(goBackFunction).not.toHaveBeenCalled()
   })
 })
+
+describe('Header -> readable on a built-in background', () => {
+  it('uses the dark text colour on a secondary background and white by default', async () => {
+    const {getByText} = await render(
+      <Header title='Dark' backgroundColor='secondary' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Dark')).toHaveStyle({color: themeConfig.colors['grey-900']})
+  })
+
+  it('keeps white text on the default background', async () => {
+    const {getByText} = await render(<Header title='Light' defaultBackgroundColor />)
+
+    expect(getByText('Light')).toHaveStyle({color: themeConfig.colors.white})
+  })
+})

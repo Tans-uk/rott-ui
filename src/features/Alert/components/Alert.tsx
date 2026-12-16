@@ -1,6 +1,7 @@
 import React, {type FC} from 'react'
 
-import {colorFromVariant} from '../../../utils'
+import {type Variant} from '../../../models'
+import {colorFromVariant, textcolorFromVariant} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -30,6 +31,9 @@ export const Alert: FC<AlertProps> = (props) => {
     position,
   } = props
 
+  // Readable on the bar: text and icons follow the variant, as they do on a Button.
+  const onColor = textcolorFromVariant(variant) as Variant
+
   return (
     <Item
       row
@@ -54,12 +58,12 @@ export const Alert: FC<AlertProps> = (props) => {
           testID='alert-left-icon'
           width={24}
           height={24}
-          variant='white'
+          variant={onColor}
           marginRight={8}
           {...leftIcon}
         />
       )}
-      <Label variant='white' flexShrink={1} {...(typeof text === 'object' ? {...text} : null)}>
+      <Label variant={onColor} flexShrink={1} {...(typeof text === 'object' ? {...text} : null)}>
         {typeof text === 'string' ? text : text.text}
       </Label>
 
@@ -68,7 +72,7 @@ export const Alert: FC<AlertProps> = (props) => {
           testID='alert-right-icon'
           width={24}
           height={24}
-          variant='white'
+          variant={onColor}
           marginLeft={8}
           {...rightIcon}
         />

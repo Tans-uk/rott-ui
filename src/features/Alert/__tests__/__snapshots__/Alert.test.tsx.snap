@@ -40,7 +40,7 @@ exports[`Alert component matches the snapshot once rendered 1`] = `
         flexShrink={1}
         style={
           {
-            "color": "rgba(255, 255, 255, 1)",
+            "color": "rgba(31, 25, 21, 1)",
             "flexShrink": 1,
             "fontFamily": "PublicSans-Medium",
             "fontSize": 14,

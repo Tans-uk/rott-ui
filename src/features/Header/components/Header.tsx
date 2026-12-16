@@ -1,6 +1,8 @@
 import React, {isValidElement, type FC} from 'react'
 
+import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
+import {textcolorFromVariant} from '../../../utils'
 import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
@@ -49,6 +51,11 @@ export const Header: FC<HeaderProps> = ({
   height = 56,
   ...props
 }) => {
+  // Titles and icons follow the background variant, so they stay readable on every built-in one.
+  const onColor: Variant =
+    defaultBackgroundColor || !backgroundColor
+      ? 'white'
+      : (textcolorFromVariant(backgroundColor) as Variant)
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)
 
@@ -101,7 +108,7 @@ export const Header: FC<HeaderProps> = ({
                 width={24}
                 height={24}
                 strokeWidth={back ? 2 : leftIcon?.strokeWidth}
-                variant={(leftIcon as IconProps)?.variant}
+                variant={(leftIcon as IconProps)?.variant ?? onColor}
                 mode={(leftIcon as IconProps)?.mode}
                 noStroke={(leftIcon as IconProps)?.noStroke}
                 {...(typeof leftIcon === 'object' ? (leftIcon as IconProps) : {})}
@@ -132,7 +139,7 @@ export const Header: FC<HeaderProps> = ({
               fontSize='lg'
               fontFamily='bold'
               justifyContentCenter
-              variant='white'
+              variant={onColor}
               numberOfLines={1}
               {...(typeof title === 'object' ? {...title} : null)}>
               {typeof title === 'string' ? title : title.text}
@@ -145,7 +152,7 @@ export const Header: FC<HeaderProps> = ({
               fontSize='md'
               justifyContentCenter
               fontFamily='bold'
-              variant='white'
+              variant={onColor}
               numberOfLines={1}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
               {typeof subTitle === 'string' ? subTitle : subTitle.text}
@@ -182,7 +189,7 @@ export const Header: FC<HeaderProps> = ({
                   width={24}
                   height={24}
                   strokeWidth={back ? 2 : rightIcon?.strokeWidth}
-                  variant={(rightIcon as IconProps)?.variant}
+                  variant={(rightIcon as IconProps)?.variant ?? onColor}
                   mode={(rightIcon as IconProps)?.mode}
                   noStroke={(rightIcon as IconProps)?.noStroke}
                   {...(typeof rightIcon === 'object' ? (rightIcon as IconProps) : {})}
