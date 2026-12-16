@@ -31,6 +31,7 @@ export const Content: FC<ContentProps> = ({
   refreshControl,
   contentContainerStyle,
   boxShadow,
+  scrollViewProps,
   ...props
 }) => {
   const {bottom} = useSafeArea()
@@ -89,16 +90,18 @@ export const Content: FC<ContentProps> = ({
           testID={`${keyboardAvoidingView ? 'keyboard-avoiding-view' : 'scroll-view'}-test-id`}
           showsVerticalScrollIndicator={false}
           showsHorizontalScrollIndicator={false}
+          contentInsetAdjustmentBehavior='always' // ios only
+          overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
+          bounces={scrollEnabled} // ios only
+          // Consumer props override the defaults above but never the keys below
+          {...scrollViewProps}
           contentContainerStyle={StyleSheet.flatten([
             contentStyles.scrollViewStyle,
             contentStyles.layoutStyle,
             contentContainerStyle,
           ])}
-          contentInsetAdjustmentBehavior='always' // ios only
           enabled={keyboardAvoidingView}
           refreshControl={refreshControl}
-          overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
-          bounces={scrollEnabled} // ios only
           extraKeyboardSpace={keyboardVerticalOffset}>
           {children}
         </KeyboardAwareScrollView>

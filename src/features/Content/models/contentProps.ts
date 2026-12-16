@@ -1,8 +1,23 @@
-import type {PropsWithChildren} from 'react'
+import type {ComponentPropsWithRef, PropsWithChildren} from 'react'
 
 import type {StyleProp, ViewProps, ViewStyle} from 'react-native'
 
 import {type CommonUiProps} from '../../../models'
+
+import type {KeyboardAwareScrollView} from 'react-native-keyboard-controller'
+
+// Keys Content sets itself; they are not accepted (or applied) through scrollViewProps
+export type ContentScrollViewOwnedKeys =
+  | 'children'
+  | 'contentContainerStyle'
+  | 'refreshControl'
+  | 'enabled'
+  | 'extraKeyboardSpace'
+
+export type ContentScrollViewProps = Omit<
+  ComponentPropsWithRef<typeof KeyboardAwareScrollView>,
+  ContentScrollViewOwnedKeys
+>
 
 export interface ContentProps extends PropsWithChildren, CommonUiProps, ViewProps {
   row?: boolean
@@ -16,4 +31,6 @@ export interface ContentProps extends PropsWithChildren, CommonUiProps, ViewProp
   contentContainerStyle?: StyleProp<ViewStyle>
   hasBottomMenu?: boolean
   useBottomInset?: boolean
+  /** Props for the inner scroll view. Ignored unless `scrollEnabled` or `keyboardAvoidingView` is set. */
+  scrollViewProps?: ContentScrollViewProps
 }
