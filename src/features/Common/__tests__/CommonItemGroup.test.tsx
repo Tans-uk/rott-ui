@@ -176,7 +176,19 @@ describe('Common -> CommonItemGroup', () => {
   })
 
   it.each([
-    ['percentage height', {height: '50%'}],
+    ['50%', '50%'],
+    ['33.3%', '33.3%'],
+  ])('makes the card fill the wrapper for a percentage height of %s', async (_name, height) => {
+    const {getByTestId} = await render(
+      <CommonItemGroup height={height as any} testID='g'>
+        {row('a')}
+      </CommonItemGroup>
+    )
+    expect(flat(getByTestId('g-card')).flex).toBe(1)
+  })
+
+  it.each([
+    ['a zero percentage height', {height: '0%'}],
     ['minHeight', {minHeight: 200}],
   ])('does not fill the wrapper for %s', async (_name, layout) => {
     const {getByTestId} = await render(

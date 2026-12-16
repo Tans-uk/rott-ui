@@ -1,6 +1,7 @@
 import React, {Children, Fragment, isValidElement, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks/useRottContext'
+import {isPercentage} from '../../../utils/commonUiStyleProperties'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Separator} from '../../Separator'
@@ -78,7 +79,11 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
     relative,
     heightNormalizeBased: cardProps.heightNormalizeBased,
   }
-  const fillsWrapper = !!flex || !!flexGrow || (typeof height === 'number' && height > 0)
+  const fillsWrapper =
+    !!flex ||
+    !!flexGrow ||
+    (typeof height === 'number' && height > 0) ||
+    (isPercentage(height) && parseFloat(height) > 0)
 
   return (
     <CommonItemGroupContext.Provider value>

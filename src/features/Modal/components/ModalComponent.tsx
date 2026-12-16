@@ -153,9 +153,11 @@ export const ModalComponent: FC<ModalProps> = ({
   // The content decides an 'auto' sheet's height; until it is measured the cap stands in for it.
   const [measuredHeight, setMeasuredHeight] = useState<number>()
 
-  /** With height 100, or fullScreen, the device's own height is used.
-   * A height between 0 and 100 is resolved against the reference device instead:
-   * height 50 becomes 422, the reference device being 844 tall.
+  /** The height the card is drawn at, in real pixels (ModalContentContainer applies it as is).
+   * With height 100, or fullScreen, the device's own height is used.
+   * A height between 0 and 100 is a percentage of the reference device's height, converted to
+   * real pixels like any other reference unit: height 50 on the default reference device (844 tall)
+   * is 422 reference units, scaled by the window width over the reference width.
    * If the result exceeds the actual device height, it is capped at 100%.
    * On Android the bottom inset is added on top.
    */
@@ -166,8 +168,10 @@ export const ModalComponent: FC<ModalProps> = ({
         ? autoMaxHeight
         : Math.min(
             maxHeight,
-            display.setHeight(numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight) +
-              (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
+            display.normalize(
+              display.setHeight(numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight),
+              'width'
+            ) + (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
           )
 
   /** The distance the card travels to leave the screen: the slide-fade exit and slide-to-close. */

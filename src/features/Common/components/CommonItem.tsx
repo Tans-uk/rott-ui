@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {isValidElement, memo, useContext, type FC} from 'react'
 
+import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
 import {Badge} from '../../Badge'
@@ -73,6 +74,8 @@ export const CommonItem: FC<CommonItemProps> = memo(
     value,
     ...props
   }) => {
+    // Re-renders on a config change (e.g. the reference device); memo would otherwise keep old sizes.
+    useRottContext()
     const inGroup = useContext(CommonItemGroupContext)
     const badges = (badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]).map(
       (item, index) => ({key: `${index}-${item.label}`, props: item})

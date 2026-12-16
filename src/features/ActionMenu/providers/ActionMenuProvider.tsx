@@ -2,7 +2,6 @@ import React, {useCallback, useMemo, type FC, type PropsWithChildren} from 'reac
 
 import {ActionMenuContext, actionMenuRef} from '..'
 import {themeConfig} from '../../../providers'
-import {display} from '../../../utils'
 import {Modal} from '../../Modal'
 import {ActionMenuComponent, ActionMenuHeaderComponent} from '../components'
 import {useActionMenu} from '../hooks'
@@ -14,10 +13,8 @@ export const ActionMenuProvider: FC<PropsWithChildren> = ({children}) => {
     const ITEM_HEIGHT = actionMenuProps.itemHeight === undefined ? 56 : actionMenuProps.itemHeight
     const MAX_ITEM = actionMenuProps.maxItem === undefined ? 4 : actionMenuProps.maxItem
 
-    const SEPARATOR_TOTAL_HEIGHT =
-      (actionMenuProps.data?.length ?? 0) > MAX_ITEM
-        ? MAX_ITEM * display.px(1)
-        : (actionMenuProps.data?.length ?? 0) * display.px(1)
+    // Reference units, like ITEM_HEIGHT: 1 per visible separator.
+    const SEPARATOR_TOTAL_HEIGHT = Math.min(actionMenuProps.data?.length ?? 0, MAX_ITEM)
 
     const modalHeightPercentage = modalHeightNormalizer(
       actionMenuProps.data?.length ?? 0,

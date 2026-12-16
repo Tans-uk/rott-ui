@@ -11,6 +11,10 @@ interface ModalContainerProps extends Omit<ModalProps, 'height'> {
   onPress?: (event: GestureResponderEvent) => void
   /** Top corner radius, already resolved (0 for fullScreen, which is square). */
   radius: number
+  /**
+   * The card's height in real pixels, not reference units: it goes into `style`, which the kit's
+   * `height` prop (a reference unit, scaled again) would not.
+   */
   height?: number
   /**
    * Set for a sheet sized to its content (`height: 'auto'`): no fixed height, at most this tall,
@@ -39,15 +43,16 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
   return (
     <Pressable
       onPress={onPress}
-      height={height}
       backgroundColor={backgroundColor}
       borderTopStartRadius={radius}
       borderTopEndRadius={radius}
       // Pressable's style builder never applies the radius props, so put them in its style. The
-      // content cap is a real device height, so it bypasses the builder's normalisation too.
+      // fixed height and the content cap are real device heights, so they bypass the builder's
+      // normalisation too. A fixed height also caps itself, as a numeric height prop does.
       style={{
         borderTopStartRadius: radius,
         borderTopEndRadius: radius,
+        ...(height !== undefined ? {height, maxHeight: height} : undefined),
         ...(fitsContent ? {maxHeight} : undefined),
       }}
       {...(onLayout ? {onLayout} : undefined)}

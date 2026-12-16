@@ -149,9 +149,11 @@ export const DateInput: FC<DateInputProps> = ({
   const modalHeightCalculator = (dataCount?: number) => {
     if (dataCount === 0 || !dataCount) return 30
 
-    const headerHeightInPercentage = 12.1 // 102 / 8.44
+    // One percent of the reference device's height; the modal height is a percentage of it.
+    const onePercent = display.setHeight(1)
+    const headerHeightInPercentage = 102 / onePercent
     const dataHeight = (dataCount + 2) * 52 // +1 for the default date picker item
-    const calculatedModalHeightPercentage = dataHeight / 8.44 + headerHeightInPercentage
+    const calculatedModalHeightPercentage = dataHeight / onePercent + headerHeightInPercentage
 
     return calculatedModalHeightPercentage >= 100 ? 100 : calculatedModalHeightPercentage
   }

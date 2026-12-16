@@ -70,4 +70,47 @@ describe('Modal.showModal -> visible default', () => {
 
     expect(stack().map((modal) => modal.visible)).toEqual([true])
   })
+
+  it('shows a hidden modal again without visible', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({id: 3, visible: false, height: 100, children: content('a')})
+    })
+    expect(screen.queryByTestId('a')).toBeNull()
+
+    act(() => {
+      Modal.showModal({id: 3, height: 100, children: content('b')})
+    })
+
+    expect(stack().map((modal) => modal.visible)).toEqual([true])
+    expect(screen.getByTestId('b')).toBeTruthy()
+  })
+
+  it('shows a hidden modal again with visible: true', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({id: 3, visible: false, height: 100, children: content('a')})
+    })
+    act(() => {
+      Modal.showModal({id: 3, visible: true, height: 100, children: content('b')})
+    })
+
+    expect(stack().map((modal) => modal.visible)).toEqual([true])
+    expect(screen.getByTestId('b')).toBeTruthy()
+  })
+
+  it('hides a shown modal when it is shown again with visible: false', async () => {
+    const screen = await render(<></>)
+    act(() => {
+      Modal.showModal({id: 3, height: 100, children: content('a')})
+    })
+    expect(screen.getByTestId('a')).toBeTruthy()
+
+    act(() => {
+      Modal.showModal({id: 3, visible: false, height: 100, children: content('b')})
+    })
+
+    expect(stack().map((modal) => modal.visible)).toEqual([false])
+    expect(screen.queryByTestId('b')).toBeNull()
+  })
 })

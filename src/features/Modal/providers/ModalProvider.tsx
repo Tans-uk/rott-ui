@@ -87,6 +87,8 @@ export const ModalProvider: FC<PropsWithChildren> = ({children}) => {
 
           modalToUpdate!.header = modalToRender!.header
           modalToUpdate!.children = modalToRender!.children
+          // Showing an id again shows it: a hidden one appears, and an explicit false hides it.
+          modalToUpdate!.visible = modalToRender.visible ?? true
           // A re-show that passes onDismissed takes it over; without the key the old one stays,
           // like the other options this path keeps.
           if ('onDismissed' in modalToRender) modalToUpdate!.onDismissed = modalToRender.onDismissed

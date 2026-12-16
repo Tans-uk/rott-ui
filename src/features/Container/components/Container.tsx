@@ -17,6 +17,7 @@ interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
   closeOnClick?: boolean
   disableSafeAreaView?: boolean
   isModalScreen?: boolean
+  /** @deprecated Has no effect and will be removed in a future release. Use `disableSafeAreaView` to remove the top inset. */
   fullScreen?: boolean
 }
 

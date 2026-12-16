@@ -8,8 +8,11 @@ import {sizeToPercentage} from './sizeToPercentage'
 
 const PERCENTAGE = /^(\d+(\.\d+)?|\.\d+)%$/
 
-/** `'50%'`, `'33.3%'`: the only strings the dimension props accept; they pass through unscaled. */
-const isPercentage = (value: unknown): value is `${number}%` =>
+/**
+ * `'50%'`, `'33.3%'`: the only strings the dimension props accept; they pass through unscaled.
+ * Internal: exported for the kit's own components, not from the package entry.
+ */
+export const isPercentage = (value: unknown): value is `${number}%` =>
   typeof value === 'string' && PERCENTAGE.test(value)
 
 export const commonUiStyleProperties = (props?: any) => {
