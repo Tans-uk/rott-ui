@@ -28,7 +28,6 @@ const MY_MODAL_ID = 1;
 // Modal'ı göster
 Modal.showModal({
   id: MY_MODAL_ID,
-  visible: true,
   height: 50,
   children: <MyModalContent />,
 });
@@ -37,7 +36,11 @@ Modal.showModal({
 Modal.hideModal(MY_MODAL_ID);
 ```
 
-`visible: true` zorunludur: verilmezse modal stack'e eklenir ama çizilmez. Partial modal'a `height` de verin.
+Partial modal'a `height` verin; verilmezse yüksekliği olmaz.
+
+:::note
+0.18.0 öncesinde bir modal yalnızca `visible: true` verildiğinde çizilirdi.
+:::
 
 ### Modal id'leri {#modal-ids}
 
@@ -52,7 +55,6 @@ Bottom sheet tarzı modal:
 ```tsx
 Modal.showModal({
   id: 2,
-  visible: true,
   height: 70, // Ekran yüksekliğinin %70'i
   slideToClose: true,
   children: <SettingsContent />,
@@ -66,7 +68,6 @@ const PROFILE_MODAL_ID = 3;
 
 Modal.showModal({
   id: PROFILE_MODAL_ID,
-  visible: true,
   height: 80,
   header: {
     title: 'Edit Profile',
@@ -84,7 +85,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 4,
-  visible: true,
   fullScreen: true,
   closeButton: true,
   header: { title: 'Details' },
@@ -105,7 +105,7 @@ Modal.showModal({
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `id` | `number` | sıradaki boş id | Modal ID'si. Bkz. [Modal id'leri](#modal-ids) |
-| `visible` | `boolean` | `false` | Modal'ın çizilmesi için `true` olmalıdır |
+| `visible` | `boolean` | `true` | `false`, modal'ı çizmeden stack'te tutar |
 | `children` | `ReactNode` | **Zorunlu** | Modal içeriği |
 | `fullScreen` | `boolean` | `false` | Tam ekran |
 | `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). Bkz. [Auto height](#auto-height) |
@@ -129,7 +129,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 5,
-  visible: true,
   height: 50,
   sheetRadius: 16,
   handleVariant: 'pill',
@@ -182,7 +181,6 @@ Varsayılan olarak sheet, React Native `Modal`'ının native `animationType`'ın
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 50,
   sheetAnimation: 'slide-fade',
   slideToClose: true,
@@ -230,7 +228,6 @@ const setSubmitting = (submitting: boolean) =>
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 50,
   onDismissed: () => refreshList(),
   children: <FiltersContent />,
@@ -250,7 +247,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 7,
-  visible: true,
   height: 'auto',
   sticksToKeyboard: true,
   sheetAnimation: 'slide-fade',
@@ -276,7 +272,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 8,
-  visible: true,
   height: 40,
   header: { title: 'Confirm Action' },
   children: (
@@ -298,7 +293,6 @@ Modal.showModal({
 ```tsx
 Modal.showModal({
   id: 6,
-  visible: true,
   height: 80,
   slideToClose: true,
   header: { title: 'Filters' },

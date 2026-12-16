@@ -20,7 +20,6 @@ import { Modal, Button, Content, Label } from '@tansuk/rott-ui';
 const showSettings = () => {
   Modal.showModal({
     id: 1,
-    visible: true,
     height: 70,
     slideToClose: true,
     closeButton: true,
@@ -43,7 +42,6 @@ const DETAILS_MODAL_ID = 2;
 
 Modal.showModal({
   id: DETAILS_MODAL_ID,
-  visible: true,
   fullScreen: true,
   header: {
     title: 'Details',
@@ -157,7 +155,6 @@ const showActions = () => {
 const showEditProfile = () => {
   Modal.showModal({
     id: 3,
-    visible: true,
     height: 80,
     sticksToKeyboard: true,
     header: {
@@ -184,7 +181,6 @@ const showEditProfile = () => {
 const showFilters = () => {
   Modal.showModal({
     id: 4,
-    visible: true,
     height: 75,
     slideToClose: true,
     header: { title: 'Filters' },
@@ -224,7 +220,6 @@ const showFilters = () => {
 const showImageViewer = (imageUrl) => {
   Modal.showModal({
     id: 5,
-    visible: true,
     fullScreen: true,
     backgroundColor: 'black',
     closeButton: true,

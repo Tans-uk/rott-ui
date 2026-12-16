@@ -137,6 +137,8 @@ export default function App() {
 | `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Image assets |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | Icon assets |
 | `fontSizes` | `Record<string, number>` | `defaultThemeConfig.fontSizes` | Font sizes |
+| `fontFamilies` | `Record<string, string>` | Markpro | [Your own fonts](/docs/theming/typography#custom-fonts), keyed by Markpro face |
+| `referenceDevice` | `{ width, height }` | `390` × `844` | [Screen size](/docs/theming/rott-config#reference-device) your values are written for |
 | `goBack` | `() => void` | - | Custom back handler |
 
 ## Device Detection

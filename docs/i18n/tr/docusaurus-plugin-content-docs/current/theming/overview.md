@@ -105,7 +105,7 @@ colors: {
 
 ### Tipografi {#typography}
 
-Font boyutlarını ayarlayın:
+Font boyutlarını ve her kalınlığın kullandığı font'u ayarlayın:
 
 ```typescript
 fontSizes: {
@@ -116,6 +116,11 @@ fontSizes: {
   xl: 18,
   xxl: 24,
   xxxl: 36,
+},
+
+fontFamilies: {
+  'Markpro-Medium': 'YourFont-Medium',
+  'Markpro-Bold': 'YourFont-Bold',
 }
 ```
 
@@ -123,7 +128,7 @@ fontSizes: {
 
 ### Spacing {#spacing}
 
-Spacing değerleri 390 × 844'lük bir referans cihaza göre yazılır ve gerçek cihaz boyutlarına ölçeklenir. Referans cihaz sabittir.
+Spacing değerleri 390 × 844'lük bir referans cihaza göre yazılır ve gerçek cihaz boyutlarına ölçeklenir. Tasarımlarınız başka bir boyut kullanıyorsa [değiştirin](/docs/theming/rott-config#reference-device).
 
 [Spacing hakkında daha fazla bilgi →](/docs/theming/spacing)
 

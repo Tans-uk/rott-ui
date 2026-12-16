@@ -73,10 +73,25 @@ Rott UI uses the Markpro font family by default:
 
 ### Custom Fonts
 
-`fontFamily` takes the Markpro faces above. To use a font of your own, link it to the app and pass it through `style`:
+Link your fonts to the app, then map the Markpro faces to them with `fontFamilies`. Every component follows the map, and a face you leave out stays Markpro:
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  fontFamilies: {
+    'Markpro-Medium': 'Inter-Medium',
+    'Markpro-Bold': 'Inter-Bold',
+  },
+} as const);
+```
+
+The keys are the faces listed above; the kit uses `Markpro-Medium` and `Markpro-Bold` most. You can also pass `fontFamilies` in the `RottProvider` config; `rott.config` wins per key.
+
+For a single text, pass the font through `style`:
 
 ```tsx
-<Label text="Custom font" style={{ fontFamily: 'Inter-Bold' }} />
+<Label text="Custom font" style={{ fontFamily: 'Inter-Black' }} />
 ```
 
 ## Font Weights

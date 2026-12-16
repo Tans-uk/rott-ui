@@ -138,7 +138,6 @@ function AppNavigator() {
 function showModalScreen() {
   Modal.showModal({
     id: 1,
-    visible: true,
     fullScreen: true,
     closeButton: true,
     header: { title: 'Modal Screen' },

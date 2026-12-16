@@ -138,6 +138,8 @@ export default function App() {
 | `images` | `Record<string, ImageSource>` | `defaultThemeConfig.images` | Görsel asset'leri |
 | `icons` | `Record<string, ImageSource>` | `defaultThemeConfig.icons` | İkon asset'leri |
 | `fontSizes` | `Record<string, number>` | `defaultThemeConfig.fontSizes` | Font boyutları |
+| `fontFamilies` | `Record<string, string>` | Markpro | Markpro font adına göre [kendi font'larınız](/docs/theming/typography#custom-fonts) |
+| `referenceDevice` | `{ width, height }` | `390` × `844` | Değerlerinizin yazıldığı [ekran boyutu](/docs/theming/rott-config#reference-device) |
 | `goBack` | `() => void` | - | Özel geri handler'ı |
 
 ## Cihaz Algılama {#device-detection}

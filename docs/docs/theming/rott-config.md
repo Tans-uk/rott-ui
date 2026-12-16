@@ -412,11 +412,15 @@ export const config = defineRottConfig({
 
 ### Font Customization
 
-Set the font sizes here. For a font face of your own, see [Custom Fonts](/docs/theming/typography#custom-fonts).
+Set the font sizes, and map the Markpro faces to your own fonts. See [Custom Fonts](/docs/theming/typography#custom-fonts).
 
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
+  fontFamilies: {
+    'Markpro-Medium': 'YourFont-Medium',
+    'Markpro-Bold': 'YourFont-Bold',
+  },
   fontSizes: {
     xs: 10,
     sm: 12,
@@ -428,6 +432,21 @@ export const config = defineRottConfig({
   },
 } as const);
 ```
+
+### Reference Device
+
+Sizes, margins and paddings are written for a reference device and scaled to the actual screen. The default is 390 × 844. Text sizes do not scale with it, except button text. Set it to the size your designs are drawn at:
+
+```typescript
+export const config = defineRottConfig({
+  referenceDevice: {
+    width: 375,
+    height: 812,
+  },
+} as const);
+```
+
+You can also pass `referenceDevice` in the `RottProvider` config. Precedence per field is the same as for [Modal](#modal): default, then `RottProvider`, then `rott.config`.
 
 ## Complete Example
 
@@ -468,6 +487,10 @@ export const config = defineRottConfig({
   icons: {
     customHome: require('./assets/icons/home.svg'),
     customProfile: require('./assets/icons/profile.svg'),
+  },
+  fontFamilies: {
+    'Markpro-Medium': 'Inter-Medium',
+    'Markpro-Bold': 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,

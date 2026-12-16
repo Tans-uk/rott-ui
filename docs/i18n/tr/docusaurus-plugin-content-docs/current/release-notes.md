@@ -13,6 +13,44 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.18.0 {#0180}
+
+**Yok sayılan seçenekler artık çalışıyor.** Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar
+yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Bunlardan birini
+etkisiz hâlde zaten veren bir uygulamada artık uygulandığı görülür; neyin kontrol edileceği her birinin
+yanında yazıyor.
+
+### Değişiklikler {#changed}
+
+- **`referenceDevice` etkili oluyor.** Boyutlar her zaman 390×844'ten ölçekleniyordu. Kontrol edin:
+  `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
+  ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
+  korumak için key'i kaldırın.
+- **`fontFamilies` etkili oluyor.** Tüm component'lerde Markpro font'larını kendi font'larınıza eşler,
+  örneğin `'Markpro-Bold': 'Inter-Bold'`. Kontrol edin: zaten verdiğiniz bir eşleme, uygulamaya eklenmiş
+  font'ların adlarını içermelidir. `bold` gibi Markpro font'u olmayan key'ler yine bir şey yapmaz. Bkz.
+  [Özel Fontlar](./theming/typography.md#custom-fonts).
+- **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
+  ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
+  `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
+- **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
+  hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
+
+### Deprecated {#deprecated}
+
+Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırılacaklar; kodunuzdan çıkarın:
+
+- Theme config'inde `options.hasNotch` ve `options.hasDynamicIsland`. Değerler algılanır;
+  `useRottContext` ile okuyun.
+- Theme config'inde `fontWeights`.
+- `CommonItem` üzerinde `favorite`.
+- `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+
+- iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar ve
+  `visible` verilmeyen modal. Android ve gerçek cihazlar henüz kontrol edilmedi.
+
 ## 0.17.0 {#0170}
 
 **Text area'lar, label hizası ve scroll erişimi.** `Input` artık `multiline`'ı gerçekten destekliyor,
@@ -48,7 +86,7 @@ düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğ
   `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace` `Content`'in
   kontrolünde kalır. Bkz. [Content](./components/content.md#scroll-events-and-ref).
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
 
 - iOS simulator'da ve Android emulator'da (Debug) kontrol edildi: satır sayısı, büyüme, `maxHeight`,
   icon'lar, label inset'leri, `onScroll` ve `scrollTo`. Release build'ler, gerçek cihazlar, tabletler
@@ -69,7 +107,7 @@ düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğ
   input artık gerçek genişliğini layout'a bildirir, yanına konan öğeler yer açmak için kayar; tam
   genişlikteki layout'lar ve `cellWidth` değişmedi.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-2}
 
 - iOS simulator'da (Debug ve Release) ve Android emulator'da (Debug) kontrol edildi. Android
   Release build ve gerçek cihaz kontrolü henüz yapılmadı.
@@ -118,7 +156,7 @@ başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 - Stack bir `slide-fade` root sheet'ten sonra boşaldığında native modal kendi fade'i olmadan
   kapanır.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-2}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-3}
 
 - Stack boşalırken native fade olmadan kapanış (iOS ve Android).
 - `height: 'auto'` yerleşimi ve `sticksToKeyboard` ile keyboard sınırı (Android'de sheet keyboard

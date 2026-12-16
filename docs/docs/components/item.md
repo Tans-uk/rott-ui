@@ -116,7 +116,7 @@ takes a theme color name or a literal color.
 ```tsx
 <Item row flexWrap="wrap">
   {items.map((item) => (
-    <Item key={item.id} size="md" paddingHorizontal={8} paddingVertical={8}>
+    <Item key={item.id} width="50%" paddingHorizontal={8} paddingVertical={8}>
       <Image source={item.image} style={{ width: '100%' }} height={150} />
       <Label text={item.title} marginTop={8} />
     </Item>

@@ -410,11 +410,15 @@ export const config = defineRottConfig({
 
 ### Font Özelleştirme {#font-customization}
 
-Font boyutlarını burada ayarlayın. Kendi font'unuz için bkz. [Özel Fontlar](/docs/theming/typography#custom-fonts).
+Font boyutlarını ayarlayın ve Markpro font'larını kendi font'larınıza eşleyin. Bkz. [Özel Fontlar](/docs/theming/typography#custom-fonts).
 
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
+  fontFamilies: {
+    'Markpro-Medium': 'YourFont-Medium',
+    'Markpro-Bold': 'YourFont-Bold',
+  },
   fontSizes: {
     xs: 10,
     sm: 12,
@@ -426,6 +430,21 @@ export const config = defineRottConfig({
   },
 } as const);
 ```
+
+### Referans Cihaz {#reference-device}
+
+Boyutlar, margin'ler ve padding'ler bir referans cihaza göre yazılır ve gerçek ekrana ölçeklenir. Varsayılan 390 × 844'tür. Buton metni dışında metin boyutları onunla ölçeklenmez. Tasarımlarınızın çizildiği boyuta ayarlayın:
+
+```typescript
+export const config = defineRottConfig({
+  referenceDevice: {
+    width: 375,
+    height: 812,
+  },
+} as const);
+```
+
+`referenceDevice`'ı `RottProvider` config'inde de verebilirsiniz. Alan bazında öncelik [Modal](#modal) ile aynıdır: varsayılan, sonra `RottProvider`, sonra `rott.config`.
 
 ## Tam Örnek {#complete-example}
 
@@ -466,6 +485,10 @@ export const config = defineRottConfig({
   icons: {
     customHome: require('./assets/icons/home.svg'),
     customProfile: require('./assets/icons/profile.svg'),
+  },
+  fontFamilies: {
+    'Markpro-Medium': 'Inter-Medium',
+    'Markpro-Bold': 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,

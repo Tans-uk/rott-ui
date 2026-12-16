@@ -13,6 +13,44 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.18.0
+
+**Options that were ignored now work.** The theme's reference device and fonts take effect, sizes
+accept percentages, and a modal no longer needs `visible: true` to be drawn. An app that already
+passed one of these without effect will see it apply; what to check is listed with each.
+
+### Changed
+
+- **`referenceDevice` takes effect.** Sizes were always scaled from 390×844. Check: if your
+  `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
+  paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
+  look.
+- **`fontFamilies` takes effect.** It maps the Markpro faces to your own fonts, for example
+  `'Markpro-Bold': 'Inter-Bold'`, in every component. Check: a map you already pass must name fonts
+  that are linked to the app. Keys that are not Markpro faces, such as `bold`, still do nothing. See
+  [Custom Fonts](./theming/typography.md#custom-fonts).
+- **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
+  the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
+  margin, `width="100%"` is wider than its parent, so drop the width there.
+- **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
+  out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
+
+### Deprecated
+
+These options never had an effect. They will be removed in a future release, so remove them from
+your code:
+
+- `options.hasNotch` and `options.hasDynamicIsland` in the theme config. The values are detected;
+  read them with `useRottContext`.
+- `fontWeights` in the theme config.
+- `favorite` on `CommonItem`.
+- `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
+
+### Needs a device check
+
+- Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes and a
+  modal without `visible`. Android and real devices are still to check.
+
 ## 0.17.0
 
 **Text areas, label alignment and scroll access.** `Input` supports `multiline` properly, its label

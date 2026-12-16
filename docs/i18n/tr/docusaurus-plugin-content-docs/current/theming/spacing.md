@@ -10,7 +10,7 @@ Rott UI, cihaz boyutlarına göre otomatik olarak ölçeklenen responsive bir sp
 
 ## Referans Cihaz {#reference-device}
 
-Tüm spacing değerleri 390 × 844'lük bir referans cihaza (iPhone 12/13) göre hesaplanır. Referans cihaz sabittir.
+Tüm spacing değerleri 390 × 844'lük bir referans cihaza (iPhone 12/13) göre hesaplanır. Başka bir cihaz kullanmak için [`referenceDevice`](/docs/theming/rott-config#reference-device) ayarlayın.
 
 Spacing değerleri, tutarlı görsel oranları korumak için farklı cihazlarda otomatik olarak ölçeklenir.
 
@@ -59,11 +59,11 @@ Tutarlılık için önerilen spacing değerleri:
 
 ### Yüzde Bazlı Boyutlandırma {#percentage-based-sizing}
 
-`size`, genişliği parent'ın oranı olarak ayarlar: `xs` %10, `sm` %25, `md` %50, `lg` %75, `xl` %85, `xxl` %92,5, `full` %100. Başka bir yüzde için `style` kullanın; `width` yalnızca sayı alır, string değeri yok sayar. [Button](/docs/components/button#sizes)'ın kendi boyutları vardır.
+`size`, genişliği parent'ın oranı olarak ayarlar: `xs` %10, `sm` %25, `md` %50, `lg` %75, `xl` %85, `xxl` %92,5, `full` %100. Başka bir yüzdeyi `width`'e verin; `height` ve `min*`/`max*` prop'ları da yüzde alır. Diğer string'ler yok sayılır. [Button](/docs/components/button#sizes)'ın kendi boyutları vardır.
 
 ```tsx
 <Item size="md"><Label text="50% of the parent" /></Item>
-<Item style={{ width: '30%' }}><Label text="30% of the parent" /></Item>
+<Item width="30%"><Label text="30% of the parent" /></Item>
 ```
 
 ### Piksel Normalizasyonu {#pixel-normalization}
