@@ -51,11 +51,15 @@ export const Header: FC<HeaderProps> = ({
   height = 56,
   ...props
 }) => {
-  // Titles and icons follow the background variant, so they stay readable on every built-in one.
-  const onColor: Variant =
-    defaultBackgroundColor || !backgroundColor
-      ? 'white'
-      : (textcolorFromVariant(backgroundColor) as Variant)
+  // Titles and icons follow a built-in background so they stay readable. Transparent usually
+  // sits over a dark picture, and a literal colour is unknown, so both keep white.
+  const hasVariantBackground =
+    !!backgroundColor &&
+    backgroundColor !== 'transparent' &&
+    Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)
+  const onColor: Variant = hasVariantBackground
+    ? ((textcolorFromVariant(backgroundColor as Variant) ?? 'white') as Variant)
+    : 'white'
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)
 

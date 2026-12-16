@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {Icon, type IconKeys} from '../../Icon'
 import type {ImageTypes} from '../../Image'
@@ -330,6 +330,28 @@ describe('Header -> readable on a built-in background', () => {
     )
 
     expect(getByText('Dark')).toHaveStyle({color: themeConfig.colors['grey-900']})
+  })
+
+  it('keeps white title and icons on a transparent background', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header title='Over image' backgroundColor='transparent' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Over image')).toHaveStyle({color: themeConfig.colors.white})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors.white)
+  })
+
+  it('uses grey-900 title and icons on a white background', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header title='Plain' backgroundColor='white' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Plain')).toHaveStyle({color: themeConfig.colors['grey-900']})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors['grey-900'])
   })
 
   it('keeps white text on the default background', async () => {
