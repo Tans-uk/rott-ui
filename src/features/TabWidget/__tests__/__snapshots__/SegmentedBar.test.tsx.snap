@@ -92,7 +92,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             style={
               {
                 "color": "rgba(34, 63, 70, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 12,
                 "fontWeight": 700,
                 "textAlign": "auto",
@@ -157,7 +157,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             style={
               {
                 "color": "rgba(34, 63, 70, 0.75)",
-                "fontFamily": "Markpro-Light",
+                "fontFamily": "PublicSans-Regular",
                 "fontSize": 12,
                 "fontWeight": 400,
                 "textAlign": "auto",
@@ -222,7 +222,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             style={
               {
                 "color": "rgba(34, 63, 70, 0.75)",
-                "fontFamily": "Markpro-Light",
+                "fontFamily": "PublicSans-Regular",
                 "fontSize": 12,
                 "fontWeight": 400,
                 "textAlign": "auto",

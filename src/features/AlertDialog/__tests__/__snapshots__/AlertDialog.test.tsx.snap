@@ -67,7 +67,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
           style={
             {
               "color": "rgba(34, 63, 70, 1)",
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 18,
               "fontWeight": undefined,
               "textAlign": "center",
@@ -147,7 +147,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
             style={
               {
                 "color": "rgba(34, 63, 70, 1)",
-                "fontFamily": "Markpro",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 16,
                 "fontWeight": undefined,
                 "textAlign": "center",
@@ -238,7 +238,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
               {
                 "color": "rgba(246, 83, 83, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 26,
                 "fontWeight": 500,
                 "textAlign": "center",
@@ -316,7 +316,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
               {
                 "color": "rgba(0, 169, 206, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 26,
                 "fontWeight": 500,
                 "textAlign": "center",

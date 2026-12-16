@@ -103,7 +103,7 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
               {
                 "color": "rgba(255, 255, 255, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 26,
                 "fontWeight": undefined,
                 "textAlign": "center",
@@ -168,7 +168,7 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
               {
                 "color": "rgba(255, 199, 44, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 26,
                 "fontWeight": undefined,
                 "textAlign": "center",

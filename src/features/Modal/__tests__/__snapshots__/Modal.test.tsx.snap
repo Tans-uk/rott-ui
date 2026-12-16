@@ -439,7 +439,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                       style={
                         {
                           "color": "rgba(17, 17, 17, 1)",
-                          "fontFamily": "Markpro-Medium",
+                          "fontFamily": "PublicSans-Medium",
                           "fontSize": 14,
                           "fontWeight": undefined,
                           "textAlign": "auto",

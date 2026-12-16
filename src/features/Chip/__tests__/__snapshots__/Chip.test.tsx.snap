@@ -102,7 +102,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
           style={
             {
               "color": "#035E73",
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 14,
               "fontWeight": 700,
               "textAlign": "auto",
@@ -115,7 +115,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
           style={
             {
               "color": "#035E73",
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 14,
               "fontWeight": 700,
               "marginLeft": 6,

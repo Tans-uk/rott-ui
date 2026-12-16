@@ -111,7 +111,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           style={
             {
               "color": "rgba(34, 63, 70, 1)",
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": "bold",
               "textAlign": "center",
@@ -192,7 +192,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           style={
             {
               "color": "rgba(34, 63, 70, 1)",
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": "bold",
               "textAlign": "center",

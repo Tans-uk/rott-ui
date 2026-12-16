@@ -271,16 +271,16 @@ describe('Button -> Custom Component', () => {
 
   it('uses the fontFamily it is given', async () => {
     const {buttonText} = testId
-    const {getByText} = await render(<Button fontFamily='Markpro-Light'>{buttonText}</Button>)
+    const {getByText} = await render(<Button fontFamily='Inter-Light'>{buttonText}</Button>)
 
-    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Markpro-Light'})
+    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Inter-Light'})
   })
 
-  it('keeps Markpro-Bold when neither fontFamily nor fontWeight is given', async () => {
+  it('keeps the bold font when neither fontFamily nor fontWeight is given', async () => {
     const {buttonText} = testId
     const {getByText} = await render(<Button>{buttonText}</Button>)
 
-    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Markpro-Bold'})
+    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'PublicSans-Bold'})
   })
 
   it('ignores presses while loading', async () => {

@@ -82,7 +82,7 @@ exports[`CheckBox Input -> Custom Input matches the snapshot on the checkbox inp
                 "color": "rgba(255, 255, 255, 1)",
                 "flex": 1,
                 "flexDirection": "row",
-                "fontFamily": "Markpro-Medium",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 18,
                 "height": "auto",
                 "letterSpacing": 0.5,

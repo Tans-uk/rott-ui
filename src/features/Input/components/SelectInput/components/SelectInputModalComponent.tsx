@@ -85,7 +85,7 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
                 text: item.description,
                 variant: item.disabled ? 'grey-200' : 'white',
                 fontSize: 'sm',
-                fontFamily: 'Markpro-Medium',
+                fontFamily: 'medium',
                 marginTop: 4,
               }
             : undefined

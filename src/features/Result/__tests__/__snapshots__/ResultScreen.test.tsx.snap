@@ -118,7 +118,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
                 style={
                   {
                     "color": "rgba(255, 255, 255, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 16,
                     "fontWeight": undefined,
                     "textAlign": "center",
@@ -223,7 +223,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Bold",
+                      "fontFamily": "PublicSans-Bold",
                       "fontSize": 18,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -250,7 +250,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Medium",
+                      "fontFamily": "PublicSans-Medium",
                       "fontSize": 16,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -345,7 +345,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
                   {
                     "color": "rgba(255, 255, 255, 1)",
                     "flexShrink": 1,
-                    "fontFamily": "Markpro-Medium",
+                    "fontFamily": "PublicSans-SemiBold",
                     "fontSize": 26,
                     "fontWeight": 600,
                     "textAlign": "center",
@@ -546,7 +546,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                 style={
                   {
                     "color": "rgba(255, 255, 255, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 16,
                     "fontWeight": undefined,
                     "textAlign": "center",
@@ -653,7 +653,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Medium",
+                      "fontFamily": "PublicSans-Medium",
                       "fontSize": 16,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -748,7 +748,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   {
                     "color": "rgba(255, 255, 255, 1)",
                     "flexShrink": 1,
-                    "fontFamily": "Markpro-Medium",
+                    "fontFamily": "PublicSans-SemiBold",
                     "fontSize": 26,
                     "fontWeight": 600,
                     "textAlign": "center",
@@ -949,7 +949,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                 style={
                   {
                     "color": "rgba(255, 255, 255, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 16,
                     "fontWeight": undefined,
                     "textAlign": "center",
@@ -1138,7 +1138,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   {
                     "color": "rgba(255, 255, 255, 1)",
                     "flexShrink": 1,
-                    "fontFamily": "Markpro-Medium",
+                    "fontFamily": "PublicSans-SemiBold",
                     "fontSize": 26,
                     "fontWeight": 600,
                     "textAlign": "center",
@@ -1339,7 +1339,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                 style={
                   {
                     "color": "rgba(255, 255, 255, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 16,
                     "fontWeight": undefined,
                     "textAlign": "center",
@@ -1444,7 +1444,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Bold",
+                      "fontFamily": "PublicSans-Bold",
                       "fontSize": 18,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -1471,7 +1471,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Medium",
+                      "fontFamily": "PublicSans-Medium",
                       "fontSize": 16,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -1566,7 +1566,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   {
                     "color": "rgba(255, 255, 255, 1)",
                     "flexShrink": 1,
-                    "fontFamily": "Markpro-Medium",
+                    "fontFamily": "PublicSans-SemiBold",
                     "fontSize": 26,
                     "fontWeight": 600,
                     "textAlign": "center",
@@ -1767,7 +1767,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                 style={
                   {
                     "color": "rgba(255, 255, 255, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 16,
                     "fontWeight": undefined,
                     "textAlign": "center",
@@ -1872,7 +1872,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   style={
                     {
                       "color": "rgba(255, 255, 255, 1)",
-                      "fontFamily": "Markpro-Bold",
+                      "fontFamily": "PublicSans-Bold",
                       "fontSize": 18,
                       "fontWeight": undefined,
                       "marginBottom": 16,
@@ -1967,7 +1967,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
                   {
                     "color": "rgba(255, 255, 255, 1)",
                     "flexShrink": 1,
-                    "fontFamily": "Markpro-Medium",
+                    "fontFamily": "PublicSans-SemiBold",
                     "fontSize": 26,
                     "fontWeight": 600,
                     "textAlign": "center",

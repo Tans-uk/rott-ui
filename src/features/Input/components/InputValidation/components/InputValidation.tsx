@@ -33,7 +33,7 @@ export const InputValidation: FC<InputValidationProps> = ({
       <Label
         testID={`${name}-error-label-test-id`}
         fontSize='md'
-        fontFamily='Markpro-Medium'
+        fontFamily='medium'
         variant='white'
         paddingRight={8}
         flex={1}

@@ -102,7 +102,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
             <Label
               variant={titleObject?.variant ?? 'white'}
               fontSize={titleObject?.fontSize ?? 'xl'}
-              fontFamily={titleObject?.fontFamily ?? 'Markpro-Bold'}
+              fontFamily={titleObject?.fontFamily ?? 'bold'}
               fontWeight={titleObject?.fontWeight ?? 400}
               testID={titleObject?.testID ?? 'empty-state-title-test-id'}
               textCenter
@@ -122,7 +122,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
               marginBottom={8}
               variant={descriptionObject?.variant ?? 'white'}
               fontSize={descriptionObject?.fontSize ?? 'lg'}
-              fontFamily={descriptionObject?.fontFamily ?? 'Markpro-Medium'}
+              fontFamily={descriptionObject?.fontFamily ?? 'medium'}
               fontWeight={descriptionObject?.fontWeight ?? 400}
               textCenter
               testID={descriptionObject?.testID ?? 'empty-state-desc-test-id'}>

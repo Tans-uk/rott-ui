@@ -54,7 +54,7 @@
 | descriptionSize    | `Size`                | :white_large_square: | `md`             | Açıklama Text Boyutu                                                         |
 | descriptionVariant | `Variant`             | :white_large_square: | `theme color`    | Aciklama Rengi Ozellestirilebilir. Aksi Taktirde Theme ye gore atanacaktir   |
 | theme              | `Theme`               | :white_large_square: | `dark`           | Tema                                                                         |
-| fontFamily         | `FontFamily`          | :white_large_square: | `Markpro`        | Font                                                                         |
+| fontFamily         | `FontFamily`          | :white_large_square: | `medium`         | Font                                                                         |
 | icon               | `InputLabelIconProps` | :white_large_square: | `undefined`      | Icon                                                                         |
 
 ### InputLabelIconProps
@@ -133,7 +133,7 @@ label icin ozellestirme ekstralari asagidaki gibi artirilabilir
     text: translator('INPUT.PASSWORD'),
     variant: 'danger',
     size: 'xs',
-    fontFamily: 'Markpro-Light',
+    fontFamily: 'light',
     description: 'hey',
     icon: {
       name: 'settings',

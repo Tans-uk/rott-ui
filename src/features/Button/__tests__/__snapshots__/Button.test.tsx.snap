@@ -69,7 +69,7 @@ exports[`Button -> Custom Component matches the button snapshot 1`] = `
           {
             "color": "rgba(255, 255, 255, 1)",
             "flexShrink": 1,
-            "fontFamily": "Markpro-Bold",
+            "fontFamily": "PublicSans-Bold",
             "fontSize": 26,
             "fontWeight": undefined,
             "textAlign": "center",

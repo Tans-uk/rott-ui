@@ -7,7 +7,7 @@ export const DateInputStyles = () =>
   StyleSheet.create({
     pressableTextStyle: {
       letterSpacing: 0.5,
-      fontFamily: resolveFontFamily('Markpro-Medium'),
+      fontFamily: resolveFontFamily('medium'),
     },
     dateInputHeaderStyle: {
       borderTopStartRadius: 24,

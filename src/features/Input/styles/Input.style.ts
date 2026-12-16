@@ -17,7 +17,7 @@ export const InputStyles = (props?: any) => {
 
     // TODO: revisit once the Android issue is fixed.
     letterSpacing: props?.letterSpacing ?? 0.5,
-    fontFamily: resolveFontFamily('Markpro-Medium'),
+    fontFamily: resolveFontFamily('medium'),
   } as any
 
   if (props?.multiline) {

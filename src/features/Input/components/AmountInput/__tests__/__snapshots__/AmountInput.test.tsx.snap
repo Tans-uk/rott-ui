@@ -63,7 +63,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               style={
                 {
                   "color": "rgba(161, 173, 175, 1)",
-                  "fontFamily": "Markpro-Medium",
+                  "fontFamily": "PublicSans-Medium",
                   "fontSize": 18,
                   "height": 89,
                   "letterSpacing": 0.5,
@@ -89,7 +89,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
                 style={
                   {
                     "color": "rgba(161, 173, 175, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 18,
                     "fontWeight": "bold",
                     "textAlign": "auto",
@@ -112,7 +112,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               style={
                 {
                   "color": "rgba(161, 173, 175, 1)",
-                  "fontFamily": "Markpro-Medium",
+                  "fontFamily": "PublicSans-Medium",
                   "fontSize": 18,
                   "height": 89,
                   "letterSpacing": 0.5,

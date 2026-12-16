@@ -99,7 +99,7 @@ exports[`Common -> Common Item matches the snapshot on the common item's first r
               style={
                 {
                   "color": "rgba(34, 63, 70, 1)",
-                  "fontFamily": "Markpro-Medium",
+                  "fontFamily": "PublicSans-SemiBold",
                   "fontSize": 16,
                   "fontWeight": 600,
                   "textAlign": "auto",

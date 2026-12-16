@@ -90,7 +90,7 @@ exports[`TabWidget modes matches the plain underline bar snapshot 1`] = `
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 12,
                 "fontWeight": undefined,
                 "textAlign": "auto",
@@ -160,7 +160,7 @@ exports[`TabWidget modes matches the plain underline bar snapshot 1`] = `
             style={
               {
                 "color": "rgba(99, 115, 129, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 12,
                 "fontWeight": undefined,
                 "textAlign": "auto",
@@ -230,7 +230,7 @@ exports[`TabWidget modes matches the plain underline bar snapshot 1`] = `
             style={
               {
                 "color": "rgba(99, 115, 129, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 12,
                 "fontWeight": undefined,
                 "textAlign": "auto",

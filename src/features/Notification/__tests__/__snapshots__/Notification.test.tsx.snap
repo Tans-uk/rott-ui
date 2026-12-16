@@ -129,7 +129,7 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 14,
                 "fontWeight": 500,
                 "textAlign": "auto",
@@ -144,7 +144,7 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 12,
                 "fontWeight": 500,
                 "marginTop": 8,

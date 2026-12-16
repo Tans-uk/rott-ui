@@ -252,7 +252,7 @@ export const SelectInput: FC<SelectInputProps> = ({
             <Label
               testID='select-input-selected-item-test-id'
               fontSize={fontSize ?? InputStyleNormalizer({size}).placeholderSize}
-              fontFamily='Markpro-Medium'
+              fontFamily='medium'
               variant={textVariant}
               style={SelectInputStyles().pressableTextStyle}
               numberOfLines={1}>
@@ -274,7 +274,7 @@ export const SelectInput: FC<SelectInputProps> = ({
               fontSize={
                 descriptionFontSize ?? fontSize ?? InputStyleNormalizer({size}).placeholderSize
               }
-              fontFamily='Markpro-Medium'
+              fontFamily='medium'
               variant={textVariant}>
               {selectItem?.description ?? description}
             </Label>

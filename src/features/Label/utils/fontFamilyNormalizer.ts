@@ -1,26 +1,25 @@
-import type {FontWeight} from '../models'
+import type {FontRole, FontWeight} from '../models'
 
-export const fontFamilyNormalizer = (weight: FontWeight = 500) => {
+export const fontFamilyNormalizer = (weight: FontWeight = 500): FontRole => {
   switch (weight) {
     case 100:
     case 200:
     case 300:
-      return 'Markpro-ExtraLight'
+      return 'light'
     case 400:
-      return 'Markpro-Light'
+      return 'regular'
     case 500:
-      return 'Markpro-Book'
+      return 'medium'
     case 600:
     case 'normal':
-      return 'Markpro-Medium'
+      return 'semiBold'
     case 700:
     case 'bold':
-      return 'Markpro-Bold'
+      return 'bold'
     case 800:
-      return 'Markpro-Heavy'
     case 900:
-      return 'Markpro-Black'
+      return 'extraBold'
     default:
-      return 'Markpro-Medium'
+      return 'semiBold'
   }
 }

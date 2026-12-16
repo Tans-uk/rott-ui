@@ -72,7 +72,7 @@ exports[`Date Input -> Custom Input matches the snapshot on first render 1`] = `
               "color": "rgba(255, 255, 255, 1)",
               "flex": 1,
               "flexDirection": "column",
-              "fontFamily": "Markpro-Medium",
+              "fontFamily": "PublicSans-Medium",
               "fontSize": 18,
               "height": 89,
               "justifyContent": "center",
@@ -87,7 +87,7 @@ exports[`Date Input -> Custom Input matches the snapshot on first render 1`] = `
             style={
               {
                 "color": "rgba(161, 173, 175, 1)",
-                "fontFamily": "Markpro-Medium",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 16,
                 "fontWeight": undefined,
                 "letterSpacing": 0.5,

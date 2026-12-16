@@ -191,7 +191,7 @@ export const Input: FC<InputProps> = memo((props) => {
             <Label
               testID='input-label-test-id'
               fontSize={isLabelObject && label.size ? label.size : 'xs'}
-              fontFamily={isLabelObject && label.fontFamily ? label.fontFamily : 'Markpro-Bold'}
+              fontFamily={isLabelObject && label.fontFamily ? label.fontFamily : 'bold'}
               style={{letterSpacing: 0.5}}
               variant={
                 isLabelObject
@@ -207,7 +207,7 @@ export const Input: FC<InputProps> = memo((props) => {
               <Label
                 testID='input-label-description-test-id'
                 fontSize={label.descriptionSize ?? 'xs'}
-                fontFamily={label.fontFamily ?? 'Markpro-Medium'}
+                fontFamily={label.fontFamily ?? 'medium'}
                 variant={label.descriptionVariant ?? 'grey-200'}
                 marginLeft={4}>
                 {`(${labelCase(label.description)})`}

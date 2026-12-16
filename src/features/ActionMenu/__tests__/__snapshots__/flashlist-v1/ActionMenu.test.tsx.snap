@@ -529,7 +529,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                             style={
                               {
                                 "color": "rgba(34, 63, 70, 1)",
-                                "fontFamily": "Markpro-Book",
+                                "fontFamily": "PublicSans-Medium",
                                 "fontSize": 16,
                                 "fontWeight": 500,
                                 "textAlign": "auto",
@@ -621,7 +621,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                             style={
                               {
                                 "color": "rgba(34, 63, 70, 1)",
-                                "fontFamily": "Markpro-Book",
+                                "fontFamily": "PublicSans-Medium",
                                 "fontSize": 16,
                                 "fontWeight": 500,
                                 "textAlign": "auto",
@@ -713,7 +713,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                             style={
                               {
                                 "color": "rgba(34, 63, 70, 1)",
-                                "fontFamily": "Markpro-Book",
+                                "fontFamily": "PublicSans-Medium",
                                 "fontSize": 16,
                                 "fontWeight": 500,
                                 "textAlign": "auto",
@@ -805,7 +805,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                             style={
                               {
                                 "color": "rgba(34, 63, 70, 1)",
-                                "fontFamily": "Markpro-Book",
+                                "fontFamily": "PublicSans-Medium",
                                 "fontSize": 16,
                                 "fontWeight": 500,
                                 "textAlign": "auto",
@@ -910,7 +910,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
             {
               "color": "rgba(255, 255, 255, 1)",
               "flexShrink": 1,
-              "fontFamily": "Markpro-Bold",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 26,
               "fontWeight": undefined,
               "textAlign": "center",

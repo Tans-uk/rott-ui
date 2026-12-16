@@ -262,7 +262,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                             testID='subtitle-test-id'
                             variant={(subTitle as LabelProps)?.variant ?? 'grey-900'}
                             fontSize={(subTitle as LabelProps)?.fontSize ?? 'md'}
-                            fontFamily={(subTitle as LabelProps)?.fontFamily ?? 'Markpro-Medium'}
+                            fontFamily={(subTitle as LabelProps)?.fontFamily ?? 'medium'}
                             fontWeight={(subTitle as LabelProps)?.fontWeight ?? 600}
                             marginTop={(subTitle as LabelProps)?.marginTop ?? 8}
                             {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
@@ -297,7 +297,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                         testID='description-test-id'
                         variant={(description as LabelProps)?.variant ?? 'grey-900'}
                         fontSize={(description as LabelProps)?.fontSize ?? 'md'}
-                        fontFamily={(description as LabelProps)?.fontFamily ?? 'Markpro-Medium'}
+                        fontFamily={(description as LabelProps)?.fontFamily ?? 'medium'}
                         fontWeight={(description as LabelProps)?.fontWeight ?? 600}
                         marginTop={(description as LabelProps)?.marginTop ?? 8}
                         {...(typeof description === 'object' ? {...description} : null)}>

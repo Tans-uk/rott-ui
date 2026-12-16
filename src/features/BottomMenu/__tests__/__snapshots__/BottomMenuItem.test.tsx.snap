@@ -85,7 +85,7 @@ exports[`Component -> BottomMenuItem matches the bottom menu item component snap
         style={
           {
             "color": "rgba(34, 63, 70, 1)",
-            "fontFamily": "Markpro-Bold",
+            "fontFamily": "PublicSans-Bold",
             "fontSize": 10,
             "fontWeight": "bold",
             "textAlign": "center",

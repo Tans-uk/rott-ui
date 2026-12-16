@@ -132,7 +132,7 @@ export const Button: FC<ButtonProps> = ({
         <Label
           numberOfLines={1}
           textCenter
-          fontFamily={fontFamily ?? (fontWeight ? undefined : 'Markpro-Bold')}
+          fontFamily={fontFamily ?? (fontWeight ? undefined : 'bold')}
           fontSize={
             typeof size === 'object'
               ? buttonSizeNormalizer(size.height as Size).fontSize

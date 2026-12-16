@@ -50,7 +50,7 @@ exports[`Input -> Custom Input input matches the snapshot on first render 1`] = 
             style={
               {
                 "color": "rgba(34, 63, 70, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 10,
                 "fontWeight": undefined,
                 "letterSpacing": 0.5,
@@ -86,7 +86,7 @@ exports[`Input -> Custom Input input matches the snapshot on first render 1`] = 
             style={
               {
                 "color": "rgba(34, 63, 70, 1)",
-                "fontFamily": "Markpro-Medium",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 16,
                 "height": 76,
                 "letterSpacing": 0.5,

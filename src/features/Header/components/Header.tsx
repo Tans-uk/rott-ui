@@ -130,7 +130,7 @@ export const Header: FC<HeaderProps> = ({
               testID='header-title-test-id'
               textCenter
               fontSize='lg'
-              fontFamily='Markpro-Bold'
+              fontFamily='bold'
               justifyContentCenter
               variant='white'
               numberOfLines={1}
@@ -144,7 +144,7 @@ export const Header: FC<HeaderProps> = ({
               textCenter
               fontSize='md'
               justifyContentCenter
-              fontFamily='Markpro-Bold'
+              fontFamily='bold'
               variant='white'
               numberOfLines={1}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
