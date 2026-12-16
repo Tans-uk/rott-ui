@@ -35,6 +35,15 @@ passed one of these without effect will see it apply; what to check is listed wi
 - **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
   out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
 
+### Fixed
+
+- **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
+  drawn at the device height scaled by its width, so they ran past the bottom on wide phones (430
+  wide: about 10%) and stopped short on narrow ones (375 wide: about 4%). Check: content you placed
+  at the very bottom of such a modal.
+- Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
+- The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
+
 ### Deprecated
 
 These options never had an effect. They will be removed in a future release, so remove them from
@@ -44,6 +53,7 @@ your code:
   read them with `useRottContext`.
 - `fontWeights` in the theme config.
 - `favorite` on `CommonItem`.
+- `fullScreen` on `Container`. Use `disableSafeAreaView` to remove the top inset.
 - `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
 
 ### Needs a device check

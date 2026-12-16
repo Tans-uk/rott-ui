@@ -36,6 +36,15 @@ yanında yazıyor.
 - **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
   hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
 
+### Düzeltmeler {#fixed}
+
+- **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
+  genişliğe göre ölçeklenerek çiziliyordu; bu yüzden geniş telefonlarda alttan taşıyor (430 genişlik:
+  yaklaşık %10), dar telefonlarda kısa kalıyordu (375 genişlik: yaklaşık %4). Kontrol edin: böyle bir
+  modal'ın en altına yerleştirdiğiniz içerik.
+- `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
+- `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
+
 ### Deprecated {#deprecated}
 
 Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırılacaklar; kodunuzdan çıkarın:
@@ -44,6 +53,7 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   `useRottContext` ile okuyun.
 - Theme config'inde `fontWeights`.
 - `CommonItem` üzerinde `favorite`.
+- `Container` üzerinde `fullScreen`. Üst boşluğu kaldırmak için `disableSafeAreaView` kullanın.
 - `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
@@ -57,7 +67,7 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 label'ı alanın border'ına yaslanabiliyor ve `Content` içteki scroll view'a erişim veriyor. Bir görsel
 düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğiyle birlikte en başta.
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - **`Input` label'ları artık her ekran boyutunda alanlarıyla aynı girintiyi kullanıyor.** Label'ın girintisi
   iki kez, alanınki bir kez ölçekleniyordu; bu yüzden yalnız 390×844 ekranda örtüşüyorlardı. Label
@@ -96,7 +106,7 @@ düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğ
 
 **OTP input her dokunuşta focus alıyor.** Bir düzeltme release'i; API değişikliği yok.
 
-### Düzeltmeler {#fixed-1}
+### Düzeltmeler {#fixed-2}
 
 - **`Input type="otp"` artık hücrelerinin herhangi bir yerine, aralarına da dokunulduğunda klavyeyi
   açar.** Bir parent input'u içeriğine göre daralttığında (örneğin `alignItemsCenter`) ve
@@ -120,7 +130,7 @@ değiştirebiliyor, stack'ten çıktığını bildirebiliyor ve içeriğine gör
 `DateInput` bir picker `modalId`'si alıyor. İki varsayılan davranış da düzeltildi; bunlar en
 başta, neyin kontrol edileceğiyle birlikte listeleniyor.
 
-### Düzeltmeler {#fixed-2}
+### Düzeltmeler {#fixed-3}
 
 - **`slideToClose` swipe'ı artık `onClose`'u çağırıp ardından modal'ı gizler**, dışarı dokunma
   gibi. Önceden `onClose` varken swipe yalnız `onClose`'u çağırıyordu; gizlemeyen bir `onClose`
@@ -291,7 +301,7 @@ bunlar migration adımıyla birlikte en başta listeleniyor.
 - **Örnek uygulama:** bir senaryo menüsüyle açılır; `yarn typecheck:examples` ve bir CI adımı
   onu type check eder.
 
-### Düzeltmeler {#fixed-3}
+### Düzeltmeler {#fixed-4}
 
 - `Modal`: aynı anda yapılan `hideModal` / `showModal` çağrıları artık birbirinin üzerine
   yazmıyor. Başka bir dialog'un butonundan açılan dialog artık görünüyor, ve bir dialog ile
@@ -340,7 +350,7 @@ Artık child'ları, scroll olmayan durumdaki gibi yerleştiriyorlar.
     style'ları için `contentContainerStyle` kullanın; prop'ları geçersiz kılar. `style`
     üzerinden verilen bir layout anahtarı yine dış view'da kalır.
 
-### Düzeltmeler {#fixed-4}
+### Düzeltmeler {#fixed-5}
 
 - Scroll modundaki `Content`, child'larını scroll olmayan durumdakiyle aynı şekilde
   yerleştirir ([#27](https://github.com/Tans-uk/rott-ui/issues/27)).
@@ -378,7 +388,7 @@ ayarlayabiliyor.
   alanı arasındaki boşluk) ve `marginTop` (default `16`, label'ın üstündeki boşluk).
   Default'lar bugünkü görünümü korur.
 
-### Düzeltmeler {#fixed-5}
+### Düzeltmeler {#fixed-6}
 
 - `Button`, `borderColor` ve `backgroundColor`'da theme renk adlarını çözer. Bunları
   olduğu gibi iletiyordu; bu yüzden `"surface"` gibi bir ad React Native'e geçersiz bir renk
@@ -416,7 +426,7 @@ aralığı değişmedi (`>=1.8.0`).
   ekranlar aynı görünür. `estimatedItemSize` verdiğiniz her yerde bunu da verin. Yüklenen
   bir liste her zaman en az bir satır çizer; bu yüzden 0 değeri artık empty state göstermez.
 
-### Düzeltmeler {#fixed-6}
+### Düzeltmeler {#fixed-7}
 
 - `List`'teki `estimatedItemSize` FlashList 2.x ile tip kontrolünden geçer. FlashList 2.x
   onu prop'larından kaldırdığı için TS2322 veriyordu. FlashList 1.x onu layout için
@@ -493,7 +503,7 @@ uygulamanın güvendiği davranışı değiştirdiği için bu bir minor release
   cihazın alt safe-area inset'ini ayıran `useBottomInset` açık. Kendi arka planı yoktur.
   Bkz. [Footer](./components/footer.md) sayfası.
 
-### Düzeltmeler {#fixed-7}
+### Düzeltmeler {#fixed-8}
 
 - CVC bilgi butonu ve `DateInput`'un her `modal-*` modu "Invalid hook call" ile
   crash oluyordu. `formatMessage` artık bir hook değil ve her yerde çalışır.
@@ -619,7 +629,7 @@ Default değer `{height: 'lg'}` olup daha önce aynı sabit `342px` değerine
 düşüyordu. Artık parent genişliğinin `100%` değerine çözümleniyor; yükseklik ise
 değişmeden `56` olarak kalıyor.
 
-### Düzeltmeler {#fixed-8}
+### Düzeltmeler {#fixed-9}
 
 - **`borderWidth` ve `borderColor` her variant'ta dikkate alınır.**
   ([#8](https://github.com/Tans-uk/rott-ui/issues/8))
