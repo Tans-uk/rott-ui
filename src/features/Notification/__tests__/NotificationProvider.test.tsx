@@ -1,10 +1,13 @@
 import React from 'react'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
-import {themeConfig} from '../../../providers'
-import {RottProvider} from '../../../providers/RottProvider'
+import {RottProvider, themeConfig} from '../../../providers/RottProvider'
 import {Button} from '../../Button'
 import {Notification} from '../index'
+
+// The setup's providers mock builds a second copy of themeConfig for modules loaded while
+// it runs; this file needs the live one so a swapped palette reaches the provider.
+jest.unmock('../../../providers')
 
 /**
  * Showing a real toast in this Jest setup loads React Native's legacy renderer, which
@@ -203,6 +206,36 @@ describe('Notification -> Provider', () => {
       colors[`${kind}-notification`] = `#0${kinds.indexOf(kind)}0000`
 
       expect(colorOf(kind)).toBe(`#0${kinds.indexOf(kind)}0000`)
+    })
+
+    describe('when the app palette lacks the notification colours', () => {
+      const palette = themeConfig.colors
+      const iconColorOf = (kind: (typeof kinds)[number]) =>
+        mockRenderType[kind]({onHide: jest.fn(), data: {title: 'T'}}).props.iconElement.props.color
+
+      beforeEach(() => {
+        // The app theme may share the default colour object, so swap it instead of deleting keys.
+        const {
+          'success-notification': _s,
+          'danger-notification': _d,
+          'warning-notification': _w,
+          'info-notification': _i,
+          ...rest
+        } = palette as Record<string, string>
+        themeConfig.colors = rest as typeof palette
+      })
+
+      afterEach(() => {
+        themeConfig.colors = palette
+      })
+
+      it.each(kinds)('falls back to the default %s bar colour', (kind) => {
+        expect(colorOf(kind)).toBe(defaults[kind])
+      })
+
+      it.each(kinds)('falls back to the default %s icon colour', (kind) => {
+        expect(iconColorOf(kind)).toBe(defaults[kind])
+      })
     })
   })
 })

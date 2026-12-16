@@ -1,5 +1,5 @@
 import {type Variant} from '../models'
-import {themeConfig} from '../providers'
+import {defaultThemeConfig, themeConfig} from '../providers'
 
 /**
  * Resolves a variant name to its color. The lookup uses the effective theme colors —
@@ -13,6 +13,13 @@ export const colorFromVariant = (variant: Variant = 'primary') => {
     ? (colors[variant as string] as string)
     : variant
 }
+
+/**
+ * A theme colour by name. An app's `colors` replace the default palette, so a name may be
+ * missing from it; the library default stands in then.
+ */
+export const themeColorOrDefault = (name: keyof typeof defaultThemeConfig.colors): string =>
+  (themeConfig.colors as Record<string, string>)[name] ?? defaultThemeConfig.colors[name]
 
 export const textcolorFromVariant = (variant: Variant = 'primary') => {
   switch (variant) {

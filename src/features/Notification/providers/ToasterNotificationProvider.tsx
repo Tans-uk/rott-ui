@@ -6,12 +6,13 @@ import React, {
   type Ref,
 } from 'react'
 
-import {type Variant} from '../../../models'
-import {themeConfig} from '../../../providers'
+import {themeColorOrDefault} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {NotificationComponent} from '../components'
 
 import ToastContainer from 'react-native-toast-notifications'
+
+type NotificationKind = 'success' | 'danger' | 'warning' | 'info'
 
 interface ToastCountProps {
   onToastCountChange?: (count: number) => void
@@ -47,8 +48,17 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
   toastRef,
   onToastCountChange,
 }) => {
-  const notificationIcon = (name: IconKeys, variant: Variant) => {
-    return <Icon name={name} width={20} height={20} mode='fill' variant={variant} />
+  // An app palette may lack the notification colours, so the icon gets the resolved colour.
+  const notificationIcon = (name: IconKeys, kind: NotificationKind) => {
+    return (
+      <Icon
+        name={name}
+        width={20}
+        height={20}
+        mode='fill'
+        color={themeColorOrDefault(`${kind}-notification`)}
+      />
+    )
   }
 
   return (
@@ -70,8 +80,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor={themeConfig.colors['success-notification'] as string}
-              iconElement={notificationIcon('check-fill', 'success-notification')}
+              variantColor={themeColorOrDefault('success-notification')}
+              iconElement={notificationIcon('check-fill', 'success')}
               onPress={onPress}
               onClose={onHide}
             />
@@ -80,8 +90,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor={themeConfig.colors['danger-notification'] as string}
-              iconElement={notificationIcon('information-circle', 'danger-notification')}
+              variantColor={themeColorOrDefault('danger-notification')}
+              iconElement={notificationIcon('information-circle', 'danger')}
               onPress={onPress}
               onClose={onHide}
             />
@@ -90,8 +100,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor={themeConfig.colors['warning-notification'] as string}
-              iconElement={notificationIcon('information-circle', 'warning-notification')}
+              variantColor={themeColorOrDefault('warning-notification')}
+              iconElement={notificationIcon('information-circle', 'warning')}
               onPress={onPress}
               onClose={onHide}
             />
@@ -100,8 +110,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor={themeConfig.colors['info-notification'] as string}
-              iconElement={notificationIcon('information-circle', 'info-notification')}
+              variantColor={themeColorOrDefault('info-notification')}
+              iconElement={notificationIcon('information-circle', 'info')}
               onPress={onPress}
               onClose={onHide}
             />
