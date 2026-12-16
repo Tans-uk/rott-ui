@@ -42,7 +42,7 @@ exports[`Common -> Common Item matches the snapshot on the common item's first r
         }
         accessible={true}
         animated={false}
-        backgroundColor="rgba(161, 173, 175, 1)"
+        backgroundColor="rgba(162, 150, 138, 1)"
         collapsable={false}
         flex={0}
         flexGrow={1}
@@ -61,7 +61,7 @@ exports[`Common -> Common Item matches the snapshot on the common item's first r
         paddingVertical={16}
         style={
           {
-            "backgroundColor": "rgba(161, 173, 175, 1)",
+            "backgroundColor": "rgba(162, 150, 138, 1)",
             "flex": 0,
             "flexDirection": "column",
             "flexGrow": 1,
@@ -98,7 +98,7 @@ exports[`Common -> Common Item matches the snapshot on the common item's first r
               size="full"
               style={
                 {
-                  "color": "rgba(34, 63, 70, 1)",
+                  "color": "rgba(31, 25, 21, 1)",
                   "fontFamily": "PublicSans-SemiBold",
                   "fontSize": 16,
                   "fontWeight": 600,

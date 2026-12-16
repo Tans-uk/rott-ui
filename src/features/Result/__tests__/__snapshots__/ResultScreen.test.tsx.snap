@@ -17,7 +17,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
     <RCTScrollView
       contentContainerStyle={
         {
-          "backgroundColor": "rgba(61, 88, 94, 1)",
+          "backgroundColor": "rgba(51, 41, 31, 1)",
           "flex": 1,
           "paddingHorizontal": 0,
         }
@@ -50,7 +50,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "rgba(61, 88, 94, 1)",
+              "backgroundColor": "rgba(51, 41, 31, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "justifyContent": "center",
@@ -156,7 +156,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
           flex={1}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": 1,
               "flexDirection": "column",
               "paddingBottom": 0,
@@ -271,7 +271,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
           paddingTop={24}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "flexShrink": 1,
@@ -321,7 +321,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
               style={
                 {
                   "alignItems": "center",
-                  "backgroundColor": "rgba(0, 169, 206, 1)",
+                  "backgroundColor": "rgba(163, 60, 8, 1)",
                   "borderColor": undefined,
                   "borderRadius": 16,
                   "borderWidth": undefined,
@@ -445,7 +445,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     <RCTScrollView
       contentContainerStyle={
         {
-          "backgroundColor": "rgba(61, 88, 94, 1)",
+          "backgroundColor": "rgba(51, 41, 31, 1)",
           "flex": 1,
           "paddingHorizontal": 0,
         }
@@ -478,7 +478,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "rgba(61, 88, 94, 1)",
+              "backgroundColor": "rgba(51, 41, 31, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "justifyContent": "center",
@@ -584,7 +584,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           flex={1}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": 1,
               "flexDirection": "column",
               "paddingBottom": 0,
@@ -674,7 +674,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           paddingTop={24}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "flexShrink": 1,
@@ -724,7 +724,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
               style={
                 {
                   "alignItems": "center",
-                  "backgroundColor": "rgba(0, 169, 206, 1)",
+                  "backgroundColor": "rgba(163, 60, 8, 1)",
                   "borderColor": undefined,
                   "borderRadius": 16,
                   "borderWidth": undefined,
@@ -848,7 +848,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     <RCTScrollView
       contentContainerStyle={
         {
-          "backgroundColor": "rgba(61, 88, 94, 1)",
+          "backgroundColor": "rgba(51, 41, 31, 1)",
           "flex": 1,
           "paddingHorizontal": 0,
         }
@@ -881,7 +881,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "rgba(61, 88, 94, 1)",
+              "backgroundColor": "rgba(51, 41, 31, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "justifyContent": "center",
@@ -987,7 +987,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           flex={1}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": 1,
               "flexDirection": "column",
               "paddingBottom": 0,
@@ -1064,7 +1064,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           paddingTop={24}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "flexShrink": 1,
@@ -1114,7 +1114,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
               style={
                 {
                   "alignItems": "center",
-                  "backgroundColor": "rgba(0, 169, 206, 1)",
+                  "backgroundColor": "rgba(163, 60, 8, 1)",
                   "borderColor": undefined,
                   "borderRadius": 16,
                   "borderWidth": undefined,
@@ -1238,7 +1238,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     <RCTScrollView
       contentContainerStyle={
         {
-          "backgroundColor": "rgba(61, 88, 94, 1)",
+          "backgroundColor": "rgba(51, 41, 31, 1)",
           "flex": 1,
           "paddingHorizontal": 0,
         }
@@ -1271,7 +1271,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "rgba(61, 88, 94, 1)",
+              "backgroundColor": "rgba(51, 41, 31, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "justifyContent": "center",
@@ -1377,7 +1377,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           flex={1}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": 1,
               "flexDirection": "column",
               "paddingBottom": 0,
@@ -1492,7 +1492,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           paddingTop={24}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "flexShrink": 1,
@@ -1542,7 +1542,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
               style={
                 {
                   "alignItems": "center",
-                  "backgroundColor": "rgba(0, 169, 206, 1)",
+                  "backgroundColor": "rgba(163, 60, 8, 1)",
                   "borderColor": undefined,
                   "borderRadius": 16,
                   "borderWidth": undefined,
@@ -1666,7 +1666,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     <RCTScrollView
       contentContainerStyle={
         {
-          "backgroundColor": "rgba(61, 88, 94, 1)",
+          "backgroundColor": "rgba(51, 41, 31, 1)",
           "flex": 1,
           "paddingHorizontal": 0,
         }
@@ -1699,7 +1699,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           style={
             {
               "alignItems": "center",
-              "backgroundColor": "rgba(61, 88, 94, 1)",
+              "backgroundColor": "rgba(51, 41, 31, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "justifyContent": "center",
@@ -1805,7 +1805,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           flex={1}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": 1,
               "flexDirection": "column",
               "paddingBottom": 0,
@@ -1893,7 +1893,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
           paddingTop={24}
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 1)",
+              "backgroundColor": "rgba(31, 25, 21, 1)",
               "flex": undefined,
               "flexDirection": "column",
               "flexShrink": 1,
@@ -1943,7 +1943,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
               style={
                 {
                   "alignItems": "center",
-                  "backgroundColor": "rgba(0, 169, 206, 1)",
+                  "backgroundColor": "rgba(163, 60, 8, 1)",
                   "borderColor": undefined,
                   "borderRadius": 16,
                   "borderWidth": undefined,

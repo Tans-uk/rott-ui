@@ -110,7 +110,7 @@ exports[`Phone Input -> Custom Input phone input matches the snapshot on first r
           }
         >
           <Text
-            fill="rgba(161, 173, 175, 1)"
+            fill="rgba(162, 150, 138, 1)"
             height={46}
             strokeWidth={0}
             testID="mock-icon"

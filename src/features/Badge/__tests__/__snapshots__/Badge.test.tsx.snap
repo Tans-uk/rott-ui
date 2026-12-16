@@ -56,7 +56,7 @@ exports[`Badge matches the snapshot 1`] = `
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "#B91C1C",
+          "backgroundColor": "#B8142F",
           "borderRadius": 10,
           "flex": undefined,
           "flexDirection": "row",

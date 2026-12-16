@@ -62,7 +62,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
         style={
           {
             "alignContent": "center",
-            "backgroundColor": "rgba(34, 63, 70, 0.75)",
+            "backgroundColor": "rgba(31, 25, 21, 0.75)",
             "flex": 1,
             "flexDirection": "column",
             "justifyContent": "center",
@@ -76,7 +76,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
         <View
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 0.75)",
+              "backgroundColor": "rgba(31, 25, 21, 0.75)",
               "flex": undefined,
               "flexDirection": "row",
               "paddingBottom": 0,
@@ -91,7 +91,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                   "elevation": 5,
                   "flex": 1,
                   "flexDirection": "row",
-                  "shadowColor": "rgba(6, 14, 16, 0.30)",
+                  "shadowColor": "rgba(16, 12, 9, 0.30)",
                   "shadowOffset": {
                     "height": -8,
                     "width": 0,
@@ -129,7 +129,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
               }
               accessible={true}
               animated={false}
-              backgroundColor="rgba(34, 63, 70, 0.10)"
+              backgroundColor="rgba(31, 25, 21, 0.10)"
               borderTopEndRadius={24}
               borderTopStartRadius={24}
               collapsable={false}
@@ -145,7 +145,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
               onStartShouldSetResponder={[Function]}
               style={
                 {
-                  "backgroundColor": "rgba(34, 63, 70, 0.10)",
+                  "backgroundColor": "rgba(31, 25, 21, 0.10)",
                   "borderTopEndRadius": 24,
                   "borderTopStartRadius": 24,
                   "flex": 1,
@@ -173,7 +173,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                 <View>
                   <View
                     alignItemsCenter={true}
-                    backgroundColor="rgba(61, 88, 94, 1)"
+                    backgroundColor="rgba(51, 41, 31, 1)"
                     borderTopEndRadius={24}
                     borderTopStartRadius={24}
                     justifyContentCenter={true}
@@ -181,7 +181,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                     style={
                       {
                         "alignItems": "center",
-                        "backgroundColor": "rgba(61, 88, 94, 1)",
+                        "backgroundColor": "rgba(51, 41, 31, 1)",
                         "borderTopEndRadius": 24,
                         "borderTopStartRadius": 24,
                         "flex": undefined,
@@ -194,7 +194,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                   >
                     <View
                       alignItemsCenter={true}
-                      backgroundColor="rgba(61, 88, 94, 1)"
+                      backgroundColor="rgba(51, 41, 31, 1)"
                       borderTopEndRadius={24}
                       borderTopStartRadius={24}
                       justifyContentCenter={true}
@@ -213,7 +213,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                       style={
                         {
                           "alignItems": "center",
-                          "backgroundColor": "rgba(61, 88, 94, 1)",
+                          "backgroundColor": "rgba(51, 41, 31, 1)",
                           "borderTopEndRadius": 24,
                           "borderTopStartRadius": 24,
                           "flex": undefined,
@@ -233,7 +233,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                         testID="slide-to-close-button-test-id"
                       >
                         <Text
-                          fill="rgba(234, 239, 240, 0.15)"
+                          fill="rgba(243, 238, 231, 0.15)"
                           height={77}
                           strokeWidth={0}
                           testID="mock-icon"

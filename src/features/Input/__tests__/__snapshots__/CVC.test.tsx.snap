@@ -90,7 +90,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
         <Text
           style={
             {
-              "color": "rgba(161, 173, 175, 1)",
+              "color": "rgba(162, 150, 138, 1)",
               "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": 700,
@@ -111,7 +111,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
           }
         >
           <Text
-            fill="rgba(161, 173, 175, 1)"
+            fill="rgba(162, 150, 138, 1)"
             height={35}
             strokeWidth={0}
             testID="mock-icon"

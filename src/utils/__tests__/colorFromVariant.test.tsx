@@ -3,7 +3,7 @@ import React from 'react'
 import {render} from '../../__tests__/utils/testUtils'
 import {Label} from '../../features/Label'
 import {RottProvider} from '../../providers'
-import {colorFromVariant} from '../colorFromVariant'
+import {colorFromVariant, textcolorFromVariant} from '../colorFromVariant'
 
 // The global providers mock swaps themeConfig for a static copy; this file needs the live one.
 jest.unmock('../../providers')
@@ -25,5 +25,21 @@ describe('colorFromVariant', () => {
 
   it('resolves a theme color', () => {
     expect(colorFromVariant('white')).toBe('rgba(255, 255, 255, 1)')
+  })
+
+  it('keeps white text on a custom primary', async () => {
+    let text = ''
+    const Probe = () => {
+      text = textcolorFromVariant('primary') as string
+
+      return null
+    }
+    await render(
+      <RottProvider config={{colors: {primary: '#123456'}}}>
+        <Probe />
+      </RottProvider>
+    )
+
+    expect(text).toBe('rgba(255, 255, 255, 1)')
   })
 })

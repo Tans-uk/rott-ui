@@ -342,7 +342,7 @@ exports[`List -> Custom Component list matches the snapshot on first render 1`] 
                   <View
                     style={
                       {
-                        "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                        "backgroundColor": "rgba(31, 25, 21, 0.15)",
                         "height": 39,
                         "maxHeight": 39,
                         "opacity": 1,
@@ -376,7 +376,7 @@ exports[`List -> Custom Component list matches the snapshot on first render 1`] 
                   <View
                     style={
                       {
-                        "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                        "backgroundColor": "rgba(31, 25, 21, 0.15)",
                         "height": 39,
                         "maxHeight": 39,
                         "opacity": 1,

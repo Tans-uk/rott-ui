@@ -56,7 +56,7 @@ exports[`Tab -> Custom Component matches the Tab snapshot 1`] = `
       <Text
         style={
           {
-            "color": "rgba(234, 239, 240, 1)",
+            "color": "rgba(243, 238, 231, 1)",
             "fontSize": 14,
           }
         }

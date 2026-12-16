@@ -26,7 +26,7 @@ describe('Badge', () => {
     const {getByTestId, getByText} = await render(
       <Badge testID='badge' label='Gecikti' tone='danger' appearance='solid' />
     )
-    expect(getByTestId('badge')).toHaveStyle({backgroundColor: '#B91C1C'})
+    expect(getByTestId('badge')).toHaveStyle({backgroundColor: '#B8142F'})
     expect(getByText('Gecikti')).toHaveStyle({
       color: resolveTone('danger', 'solid').foreground,
     })

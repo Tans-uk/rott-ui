@@ -84,13 +84,13 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
         zIndex={99}
       />
       <View
-        backgroundColor="rgba(34, 63, 70, 1)"
+        backgroundColor="rgba(31, 25, 21, 1)"
         borderRadius={4}
         paddingHorizontal={16}
         paddingVertical={16}
         style={
           {
-            "backgroundColor": "rgba(34, 63, 70, 1)",
+            "backgroundColor": "rgba(31, 25, 21, 1)",
             "borderRadius": 4,
             "flex": undefined,
             "flexDirection": "row",

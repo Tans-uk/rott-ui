@@ -23,7 +23,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
       heightNormalizeBased={true}
       style={
         {
-          "backgroundColor": "rgba(255, 199, 44, 1)",
+          "backgroundColor": "rgba(235, 167, 94, 1)",
           "borderTopEndRadius": 24,
           "borderTopStartRadius": 24,
           "bottom": 0,
@@ -97,7 +97,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           }
         >
           <Text
-            fill="rgba(34, 63, 70, 1)"
+            fill="rgba(31, 25, 21, 1)"
             height={46}
             strokeWidth={2}
             testID="mock-icon"
@@ -110,7 +110,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           numberOfLines={1}
           style={
             {
-              "color": "rgba(34, 63, 70, 1)",
+              "color": "rgba(31, 25, 21, 1)",
               "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": "bold",
@@ -178,7 +178,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           }
         >
           <Text
-            fill="rgba(34, 63, 70, 1)"
+            fill="rgba(31, 25, 21, 1)"
             height={46}
             strokeWidth={2}
             testID="mock-icon"
@@ -191,7 +191,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           numberOfLines={1}
           style={
             {
-              "color": "rgba(34, 63, 70, 1)",
+              "color": "rgba(31, 25, 21, 1)",
               "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": "bold",

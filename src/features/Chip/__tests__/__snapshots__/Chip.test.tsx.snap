@@ -33,8 +33,8 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
         pointerEvents="none"
         style={
           {
-            "backgroundColor": "#D6F4FA",
-            "borderColor": "rgba(0, 169, 206, 1)",
+            "backgroundColor": "#F8E2D4",
+            "borderColor": "rgba(163, 60, 8, 1)",
             "borderRadius": 20,
             "borderWidth": 1,
             "flex": undefined,
@@ -101,7 +101,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
           numberOfLines={1}
           style={
             {
-              "color": "#035E73",
+              "color": "#7A2C05",
               "fontFamily": "PublicSans-Bold",
               "fontSize": 14,
               "fontWeight": 700,
@@ -114,7 +114,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
         <Text
           style={
             {
-              "color": "#035E73",
+              "color": "#7A2C05",
               "fontFamily": "PublicSans-Bold",
               "fontSize": 14,
               "fontWeight": 700,
@@ -186,7 +186,7 @@ exports[`Chip matches snapshot (selected outline with count and ×) 1`] = `
           }
         >
           <Text
-            fill="#035E73"
+            fill="#7A2C05"
             height={31}
             strokeWidth={0}
             testID="mock-icon"

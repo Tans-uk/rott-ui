@@ -23,7 +23,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             "padding": 3,
           },
           {
-            "backgroundColor": "rgba(234, 239, 240, 1)",
+            "backgroundColor": "rgba(243, 238, 231, 1)",
           },
           false,
         ]
@@ -91,7 +91,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "rgba(34, 63, 70, 1)",
+                "color": "rgba(31, 25, 21, 1)",
                 "fontFamily": "PublicSans-Bold",
                 "fontSize": 12,
                 "fontWeight": 700,
@@ -156,7 +156,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "rgba(34, 63, 70, 0.75)",
+                "color": "rgba(31, 25, 21, 0.75)",
                 "fontFamily": "PublicSans-Regular",
                 "fontSize": 12,
                 "fontWeight": 400,
@@ -221,7 +221,7 @@ exports[`SegmentedBar matches the snapshot 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "rgba(34, 63, 70, 0.75)",
+                "color": "rgba(31, 25, 21, 0.75)",
                 "fontFamily": "PublicSans-Regular",
                 "fontSize": 12,
                 "fontWeight": 400,

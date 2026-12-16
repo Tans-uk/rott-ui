@@ -27,7 +27,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
       }
     >
       <View
-        backgroundColor="rgba(234, 239, 240, 1)"
+        backgroundColor="rgba(243, 238, 231, 1)"
         borderBottomEndRadius={12}
         borderBottomStartRadius={12}
         borderTopEndRadius={0}
@@ -35,7 +35,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
         marginBottom={16}
         style={
           {
-            "backgroundColor": "rgba(234, 239, 240, 1)",
+            "backgroundColor": "rgba(243, 238, 231, 1)",
             "borderBottomEndRadius": 12,
             "borderBottomStartRadius": 12,
             "borderTopEndRadius": 0,
@@ -115,7 +115,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                   <View
                     style={
                       {
-                        "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                        "backgroundColor": "rgba(31, 25, 21, 0.15)",
                         "height": 2,
                         "maxHeight": 2,
                         "opacity": 1,
@@ -210,7 +210,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                       <Text
                         style={
                           {
-                            "color": "rgba(34, 63, 70, 1)",
+                            "color": "rgba(31, 25, 21, 1)",
                             "fontFamily": "PublicSans-Medium",
                             "fontSize": 16,
                             "fontWeight": 500,
@@ -224,7 +224,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                     <View
                       style={
                         {
-                          "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                          "backgroundColor": "rgba(31, 25, 21, 0.15)",
                           "height": 2,
                           "maxHeight": 2,
                           "opacity": 1,
@@ -299,7 +299,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                       <Text
                         style={
                           {
-                            "color": "rgba(34, 63, 70, 1)",
+                            "color": "rgba(31, 25, 21, 1)",
                             "fontFamily": "PublicSans-Medium",
                             "fontSize": 16,
                             "fontWeight": 500,
@@ -313,7 +313,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                     <View
                       style={
                         {
-                          "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                          "backgroundColor": "rgba(31, 25, 21, 0.15)",
                           "height": 2,
                           "maxHeight": 2,
                           "opacity": 1,
@@ -388,7 +388,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                       <Text
                         style={
                           {
-                            "color": "rgba(34, 63, 70, 1)",
+                            "color": "rgba(31, 25, 21, 1)",
                             "fontFamily": "PublicSans-Medium",
                             "fontSize": 16,
                             "fontWeight": 500,
@@ -402,7 +402,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                     <View
                       style={
                         {
-                          "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                          "backgroundColor": "rgba(31, 25, 21, 0.15)",
                           "height": 2,
                           "maxHeight": 2,
                           "opacity": 1,
@@ -477,7 +477,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                       <Text
                         style={
                           {
-                            "color": "rgba(34, 63, 70, 1)",
+                            "color": "rgba(31, 25, 21, 1)",
                             "fontFamily": "PublicSans-Medium",
                             "fontSize": 16,
                             "fontWeight": 500,
@@ -501,7 +501,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                   <View
                     style={
                       {
-                        "backgroundColor": "rgba(34, 63, 70, 0.15)",
+                        "backgroundColor": "rgba(31, 25, 21, 0.15)",
                         "height": 2,
                         "maxHeight": 2,
                         "opacity": 1,
@@ -547,7 +547,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
         style={
           {
             "alignItems": "center",
-            "backgroundColor": "rgba(0, 169, 206, 1)",
+            "backgroundColor": "rgba(163, 60, 8, 1)",
             "borderColor": undefined,
             "borderRadius": 16,
             "borderWidth": undefined,

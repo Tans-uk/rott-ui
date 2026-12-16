@@ -7,6 +7,7 @@ import React, {
 } from 'react'
 
 import {type Variant} from '../../../models'
+import {themeConfig} from '../../../providers'
 import {Icon, IconKeys} from '../../Icon'
 import {NotificationComponent} from '../components'
 
@@ -69,7 +70,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
             <NotificationComponent
               title={title}
               description={description}
-              variantColor='rgba(72, 193, 181, 1)'
+              variantColor={themeConfig.colors['success-notification'] as string}
               iconElement={notificationIcon('check-fill', 'success-notification')}
               onPress={onPress}
               onClose={onHide}

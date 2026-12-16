@@ -52,7 +52,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }
@@ -90,7 +90,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }
@@ -128,7 +128,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }
@@ -166,7 +166,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }
@@ -204,7 +204,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }
@@ -242,7 +242,7 @@ exports[`OtpInput matches the snapshot on first render 1`] = `
                 "minWidth": 44,
               },
               {
-                "borderColor": "rgba(34, 63, 70, 0.15)",
+                "borderColor": "rgba(31, 25, 21, 0.15)",
               },
             ]
           }

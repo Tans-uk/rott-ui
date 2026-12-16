@@ -23,7 +23,8 @@ export const textcolorFromVariant = (variant: Variant = 'primary') => {
       return themeConfig.colors.secondary
     case 'white':
     case 'grey-100':
-    case 'info':
+    case 'secondary':
+    case 'warning':
       return themeConfig.colors['grey-900']
 
     // OUTLINE SEMANTIC
