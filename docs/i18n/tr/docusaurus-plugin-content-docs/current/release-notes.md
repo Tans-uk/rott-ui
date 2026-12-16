@@ -140,9 +140,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
   default success toast'ı teal yerine yeşildir (`#5CC98A`).
 - **`EmptyState` linki koyu yüzeyde okunaklı.** `secondaryAction` her zaman `primary` idi (rust, default
-  `Container` üzerinde yaklaşık 2.2:1). Artık empty state default beyaz bir title ya da description
-  gösteriyorsa `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
-  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: default bir title ya
+  `Container` üzerinde yaklaşık 2.2:1). Artık empty state beyaz bir title ya da description
+  gösteriyorsa (default ya da sizin verdiğiniz) `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
+  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: beyaz bir title ya
   da description'ın altındaki link rust'tan tan'a döner; korumak için `variant: 'primary'` verin.
 
 ### Düzeltmeler {#fixed}

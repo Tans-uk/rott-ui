@@ -447,6 +447,30 @@ describe('EmptyState -> Custom Component', () => {
         }
       )
 
+      it.each([
+        ['a title', {title: {text: 'Nothing here', variant: 'white'}}],
+        ['a description', {description: {text: 'Nothing here', variant: 'white'}}],
+      ] as const)('is secondary when the app sets %s to white itself', async (_n, extra) => {
+        const {getByTestId} = await render(
+          <EmptyState icon='information-circle' secondaryAction={link} {...extra} />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.secondary)
+      })
+
+      it('is secondary when only one of title and description is white', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={{text: 'Nothing here', variant: 'grey-900'}}
+            description={{text: 'Nothing here', variant: 'white'}}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.secondary)
+      })
+
       it('is primary without a title or description, as on a white surface', async () => {
         const {getByTestId} = await render(
           <EmptyState icon='information-circle' secondaryAction={link} />

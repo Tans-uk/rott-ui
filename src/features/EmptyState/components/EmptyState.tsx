@@ -17,6 +17,16 @@ const styles = StyleSheet.create({
   iconInline: {marginBottom: 12},
 })
 
+/** Whether a title or description is drawn in white: a string, or an object with text and no other variant. */
+const showsWhiteText = (value: EmptyStateProps['title']): boolean => {
+  if (!value) return false
+  if (typeof value === 'string') return true
+  if (typeof value !== 'object' || isValidElement(value)) return false
+  const label = value as {text?: string; variant?: string}
+
+  return label.text !== undefined && (label.variant ?? 'white') === 'white'
+}
+
 /**
  * EmptyState - empty or result screen with an image or a tone-tinted icon circle
  *
@@ -72,16 +82,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
       ? (description as any)
       : undefined
 
-  // The library's own white text means the app gives the screen a dark surface, where the
-  // primary link would not be readable.
-  const showsDefaultTitle =
-    !!title &&
-    (typeof title === 'string' ||
-      (!!titleObject && titleObject.text !== undefined && !titleObject.variant))
-  const showsDefaultDescription =
-    !!description &&
-    (typeof description === 'string' ||
-      (!!descriptionObject && descriptionObject.text !== undefined && !descriptionObject.variant))
+  // White text, by default or set by the app, means a dark surface, where the primary link
+  // would not be readable.
+  const onDarkSurface = showsWhiteText(title) || showsWhiteText(description)
 
   return (
     <Item
@@ -149,7 +152,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
         action={action}
         secondaryAction={secondaryAction}
         size={size}
-        onDarkSurface={showsDefaultTitle || showsDefaultDescription}
+        onDarkSurface={onDarkSurface}
       />
     </Item>
   )

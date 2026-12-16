@@ -72,7 +72,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 `action` renders a Rott-UI [Button](./button.md) with a medium width and a centred label; long labels are truncated. `secondaryAction` renders a text link below it with the `button` role. Actions work with an icon circle and with an image.
 
-The link is `secondary` (tan) when the empty state shows a title or description in the default white, because white text means a dark surface, and `primary` (rust) otherwise, for example on a white surface such as `AlertDialog`. Rust has about 2.2:1 contrast on the default dark `Container`, tan has more than 4.5:1. Pass `variant` in `secondaryAction` to choose the colour yourself; it always wins.
+The link is `secondary` (tan) when the empty state shows a title or description in white, by default or because you set `variant: 'white'`, since white text means a dark surface, and `primary` (rust) otherwise, for example on a white surface such as `AlertDialog`. Rust has about 2.2:1 contrast on the default dark `Container`, tan has more than 4.5:1. Pass `variant` in `secondaryAction` to choose the colour yourself; it always wins.
 
 ```tsx
 <EmptyState
@@ -143,4 +143,4 @@ A React element passed as `title` or `description` is rendered as given.
 | `iconSize` | `number` | `72` (`56` when `size="inline"`) | Circle diameter |
 | `size` | `Size \| 'inline'` | - | Width preset, or `'inline'` for the compact layout |
 | `action` | `{ text, onPress, variant?, testID? }` | - | Primary button |
-| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Text link below the primary action. `variant` sets its colour; without it the link is `secondary` under a default white title or description and `primary` otherwise |
+| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Text link below the primary action. `variant` sets its colour; without it the link is `secondary` under a white title or description and `primary` otherwise |

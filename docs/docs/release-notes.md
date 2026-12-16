@@ -186,9 +186,9 @@ the fonts (see the font migration above).
   follows them, and the default success toast is green (`#5CC98A`) instead of teal.
 - **The `EmptyState` link is readable on a dark surface.** `secondaryAction` was always `primary`
   (rust, about 2.2:1 on the default `Container`). It is now `secondary` when the empty state shows
-  a title or description in the default white, and still `primary` otherwise, so `AlertDialog` is
+  a title or description in white (by default or set by you), and still `primary` otherwise, so `AlertDialog` is
   unchanged. A new optional `variant` on `secondaryAction` sets the colour and wins. Check: a link
-  under a default title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
+  under a white title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
 
 ### Fixed
 

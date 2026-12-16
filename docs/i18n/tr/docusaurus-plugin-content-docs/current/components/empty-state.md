@@ -72,7 +72,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 `action`, medium genişlikte ve ortalanmış label'lı bir Rott-UI [Button](./button.md) çizer; uzun label'lar kısaltılır. `secondaryAction`, hemen altında `button` rolüyle bir metin linki çizer. Aksiyonlar hem icon dairesiyle hem de görselle çalışır.
 
-Empty state default beyaz bir title ya da description gösteriyorsa link `secondary` (tan) olur, çünkü beyaz metin koyu bir yüzey demektir; aksi halde, örneğin `AlertDialog` gibi beyaz bir yüzeyde, `primary` (rust) olur. Rust, default koyu `Container` üzerinde yaklaşık 2.2:1 kontrasta sahiptir; tan 4.5:1'in üzerindedir. Rengi kendiniz seçmek için `secondaryAction` içinde `variant` verin; her zaman o kazanır.
+Empty state beyaz bir title ya da description gösteriyorsa (default olarak ya da `variant: 'white'` verdiğiniz için) link `secondary` (tan) olur, çünkü beyaz metin koyu bir yüzey demektir; aksi halde, örneğin `AlertDialog` gibi beyaz bir yüzeyde, `primary` (rust) olur. Rust, default koyu `Container` üzerinde yaklaşık 2.2:1 kontrasta sahiptir; tan 4.5:1'in üzerindedir. Rengi kendiniz seçmek için `secondaryAction` içinde `variant` verin; her zaman o kazanır.
 
 ```tsx
 <EmptyState
@@ -143,4 +143,4 @@ Başlık ve açıklama varsayılan olarak beyazdır; bu, koyu ekranlara uygundur
 | `iconSize` | `number` | `72` (`size="inline"` iken `56`) | Daire çapı |
 | `size` | `Size \| 'inline'` | - | Genişlik preset'i ya da kompakt layout için `'inline'` |
 | `action` | `{ text, onPress, variant?, testID? }` | - | Birincil buton |
-| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Birincil aksiyonun altında metin linki. `variant` rengini belirler; verilmezse link, default beyaz title ya da description altında `secondary`, aksi halde `primary` olur |
+| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Birincil aksiyonun altında metin linki. `variant` rengini belirler; verilmezse link, beyaz title ya da description altında `secondary`, aksi halde `primary` olur |

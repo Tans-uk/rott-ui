@@ -13,7 +13,7 @@ interface EmptyStateActionsProps {
   action?: EmptyStateAction
   secondaryAction?: EmptyStateLinkAction
   size?: Size | 'inline'
-  /** The text above is the library's white default, so the surface is dark. */
+  /** The text above is white, so the surface is dark. */
   onDarkSurface?: boolean
 }
 
