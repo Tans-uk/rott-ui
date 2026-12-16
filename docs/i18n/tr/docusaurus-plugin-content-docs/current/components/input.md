@@ -81,10 +81,45 @@ olmaz. Bunu değiştirmek için bir nesne verin:
 | `uppercase` | `boolean` | `true` | Metni ve `description`'ı büyük harfle gösterir |
 | `gap` | `number` | `0` | Label ile alanı arasındaki boşluk |
 | `marginTop` | `number` | `16` | Label'ın üstündeki boşluk |
+| `inset` | `'field' \| 'border' \| number` | `'field'` | Label satırının yatay boşluğu. `'field'` label'ı alanın içindeki metinle hizalar, `'border'` alanın dış kenarına yaslar, number açıkça belirler (diğer spacing prop'ları gibi ölçeklenir) |
 | `description` | `string` | - | Label'ın yanında parantez içinde gösterilir |
 
 Alt alta dizilen bir formda `gap`'i `marginTop`'tan küçük tutmak, her label'ı kendi alanıyla
 gruplar.
+
+`type="otp"` için alan padding'i olmadığından varsayılan inset `0`'dır. İçeri almak için bir number
+verin.
+
+## Multiline {#multiline}
+
+`type="default"` bir input'a `multiline` ekleyince text area elde edersiniz. Alanın sabit bir
+yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
+
+```tsx
+<Input
+  name="notes"
+  type="default"
+  multiline
+  rows={4}
+  maxHeight={160}
+  label="Notes"
+  placeholder="Write a note"
+  border={{width: 1, variant: 'grey-200', radius: 8}}
+  leftIcon={{name: 'information-circle'}}
+/>
+```
+
+- `rows` (ya da `numberOfLines`) görünen en az satır sayısıdır, üst sınır değildir. İkisi birlikte
+  verilirse `rows` geçerlidir. İkisi de yoksa alan tek satırdır; tek satırlık yükseklik daha
+  büyükse o kullanılır. Multiline modda bu prop'ların hiçbiri native input'a iletilmez.
+- Alan, metniyle birlikte büyür. `maxHeight` büyümeyi sınırlar; sınır aşılınca metin alanın içinde
+  kayar. Minimum yükseklikten küçük bir `maxHeight` geçerlidir.
+- Minimum yükseklik sistem font boyutunu izler. `allowFontScaling={false}` iken izlemez,
+  `maxFontSizeMultiplier` ise üst sınır koyar.
+- Metin üstten başlar. Değiştirmek için `textAlignVertical` verin.
+- `leftIcon` ve `rightIcon` dikey ortada değil, ilk metin satırında durur.
+- `keyboard="alphanumeric"` ile satır sonları korunur.
+- Verdiğiniz `style`, tek satırlı moddaki gibi tüm text style'ın yerine geçer.
 
 ## Validation {#validation}
 

@@ -81,9 +81,43 @@ field. Pass an object to change that:
 | `uppercase` | `boolean` | `true` | Shows the text and `description` in upper case |
 | `gap` | `number` | `0` | Space between the label and its field |
 | `marginTop` | `number` | `16` | Space above the label |
+| `inset` | `'field' \| 'border' \| number` | `'field'` | Horizontal inset of the label row. `'field'` lines the label up with the text inside the field, `'border'` puts it flush with the field's outer edge, and a number sets it explicitly (scaled like other spacing props) |
 | `description` | `string` | - | Shown next to the label in parentheses |
 
 In a stacked form, a `gap` smaller than `marginTop` keeps each label with its own field.
+
+For `type="otp"` there is no field padding, so the default inset is `0`. Pass a number to inset it.
+
+## Multiline
+
+Add `multiline` to a `type="default"` input to get a text area. The field has no fixed height: it
+starts at `rows` lines and grows as the user types.
+
+```tsx
+<Input
+  name="notes"
+  type="default"
+  multiline
+  rows={4}
+  maxHeight={160}
+  label="Notes"
+  placeholder="Write a note"
+  border={{width: 1, variant: 'grey-200', radius: 8}}
+  leftIcon={{name: 'information-circle'}}
+/>
+```
+
+- `rows` (or `numberOfLines`) is the minimum number of visible lines, not a cap. When both are
+  given, `rows` wins. Without either, the field is one line, or the single-line height if that is
+  taller. Neither prop is passed to the native input in multiline mode.
+- The field grows with its text. `maxHeight` limits the growth; past it, the text scrolls inside the
+  field. A `maxHeight` smaller than the minimum height wins.
+- The minimum height follows the system font size. It does not when `allowFontScaling={false}`, and
+  `maxFontSizeMultiplier` caps it.
+- Text starts at the top. Pass `textAlignVertical` to change that.
+- `leftIcon` and `rightIcon` sit on the first line of text instead of the vertical centre.
+- With `keyboard="alphanumeric"`, line breaks are kept.
+- A `style` you pass replaces the whole text style, as in single-line mode.
 
 ## Validation
 
