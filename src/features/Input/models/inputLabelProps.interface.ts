@@ -18,4 +18,10 @@ export interface InputLabelProps {
   gap?: number
   /** Space above the label. Defaults to `16`. */
   marginTop?: number
+  /**
+   * Horizontal inset of the label row. `'field'` (default) lines the label up with the text inside
+   * the field, `'border'` puts it flush with the field's outer edge, and a number sets the inset
+   * explicitly, scaled like other spacing props. For `type="otp"` the default is `0`.
+   */
+  inset?: 'field' | 'border' | number
 }

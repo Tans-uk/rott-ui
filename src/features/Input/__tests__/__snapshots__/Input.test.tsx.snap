@@ -35,13 +35,13 @@ exports[`Input -> Custom Input input matches the snapshot on first render 1`] = 
       >
         <View
           alignItemsCenter={true}
-          paddingHorizontal={26}
+          paddingHorizontal={16}
           style={
             {
               "alignItems": "center",
               "flex": undefined,
               "flexDirection": "row",
-              "paddingHorizontal": 50,
+              "paddingHorizontal": 31,
             }
           }
           testID="input-label-row-test-id"
