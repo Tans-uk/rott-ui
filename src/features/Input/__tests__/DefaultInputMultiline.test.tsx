@@ -1,8 +1,8 @@
 import React from 'react'
 
-import {Dimensions, Platform, StyleSheet} from 'react-native'
+import {Dimensions, Keyboard, Platform, StyleSheet} from 'react-native'
 
-import {render, userEvent} from '../../../__tests__/utils/testUtils'
+import {cleanupAsync, render, userEvent} from '../../../__tests__/utils/testUtils'
 import {display} from '../../../utils'
 import {DefaultInput, Input} from '../components'
 
@@ -35,8 +35,24 @@ describe('DefaultInput -> multiline', () => {
   const setFontScale = (fontScale: number) =>
     Dimensions.set({window: {...originalWindow, fontScale}, screen: Dimensions.get('screen')})
 
-  // The jest mock reports a font scale of 2; start every test from 1.
-  beforeEach(() => setFontScale(1))
+  // The shared setup turns off RNTL's auto cleanup, so without the unmount below every tree
+  // rendered here stays mounted and subscribed to Dimensions. The font scale change in afterAll
+  // then re-renders all of them through React's scheduler after Jest has torn this file's
+  // environment down, and the error fails whichever test file the worker runs next.
+  let keyboardListener: jest.SpyInstance
+  beforeEach(() => {
+    // The mocked NativeEventEmitter returns no subscription from Keyboard.addListener, which the
+    // provider's KeyboardAvoidingView calls remove() on when it unmounts.
+    keyboardListener = jest
+      .spyOn(Keyboard, 'addListener')
+      .mockReturnValue({remove: jest.fn()} as any)
+    // The jest mock reports a font scale of 2; start every test from 1.
+    setFontScale(1)
+  })
+  afterEach(async () => {
+    await cleanupAsync()
+    keyboardListener.mockRestore()
+  })
   afterAll(() => setFontScale(originalWindow.fontScale))
 
   it('does not set a fixed height', async () => {
