@@ -213,14 +213,13 @@ export const ToggleRow: FC<ToggleRowProps> = ({
     row: true,
     alignItemsCenter: true,
     flex: 0,
-    width: '100%',
     minHeight: 52,
     paddingHorizontal,
     paddingVertical,
   }
 
   return (
-    <Item flex={0} width='100%' {...props}>
+    <Item flex={0} {...props}>
       {pressableRow ? (
         <Pressable
           testID={root}

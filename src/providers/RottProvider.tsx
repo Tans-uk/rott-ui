@@ -11,9 +11,13 @@ import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
 import {theme} from '../theme'
+import {mergeFontFamilies} from '../theme/mergeFontFamilies'
 import {mergeModal} from '../theme/mergeModal'
+import {mergeReferenceDevice} from '../theme/mergeReferenceDevice'
 import {mergeTones} from '../theme/mergeTones'
+import {userFontFamilies} from '../theme/userFontFamilies'
 import {userModal} from '../theme/userModal'
+import {userReferenceDevice} from '../theme/userReferenceDevice'
 import {userTones} from '../theme/userTones'
 import {defaultThemeConfig} from './defaultThemeConfig'
 
@@ -62,10 +66,20 @@ export const RottProvider: FC<RottProviderProps> = ({
         tones: mergeTones(mergeTones(defaultThemeConfig.tones, config.tones), userTones),
         // Same layering as tones, per field.
         modal: mergeModal(mergeModal(defaultThemeConfig.modal, config.modal), userModal),
+        // Same layering, per field.
+        referenceDevice: mergeReferenceDevice(
+          mergeReferenceDevice(defaultThemeConfig.referenceDevice, config.referenceDevice),
+          userReferenceDevice
+        ),
         images: {...config.images, ...theme.images},
         icons: {...config.icons, ...theme.icons},
         fontSizes: {...config.fontSizes, ...theme.fontSizes},
-        fontFamilies: {...config.fontFamilies, ...theme.fontFamilies},
+        // defaults -> provider -> rott.config, per key; a rott.config entry equal to the default
+        // (the default map is an identity map) does not block the provider.
+        fontFamilies: mergeFontFamilies(
+          mergeFontFamilies(defaultThemeConfig.fontFamilies, config.fontFamilies),
+          userFontFamilies
+        ),
         fontWeights: {...config.fontWeights, ...theme.fontWeights},
       }
     : baseThemeConfig

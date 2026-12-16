@@ -36,7 +36,6 @@ export const NotificationComponent: FC<NotificationMessageProps> = ({
       left={0}
       zIndex={99}
       width={4}
-      height='100%'
       justifyContentCenter
       borderTopStartRadius={4}
       borderBottomStartRadius={4}

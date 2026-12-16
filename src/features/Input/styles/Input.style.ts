@@ -2,6 +2,7 @@ import {StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import {commonUiStyleProperties} from '../../../utils'
+import {resolveFontFamily} from '../../../utils/resolveFontFamily'
 import {InputStyleNormalizer} from '../utils'
 import {multilineMetrics, resolveFontSize} from '../utils/multilineMetrics'
 
@@ -16,7 +17,7 @@ export const InputStyles = (props?: any) => {
 
     // TODO: revisit once the Android issue is fixed.
     letterSpacing: props?.letterSpacing ?? 0.5,
-    fontFamily: 'Markpro-Medium',
+    fontFamily: resolveFontFamily('Markpro-Medium'),
   } as any
 
   if (props?.multiline) {
@@ -32,7 +33,10 @@ export const InputStyles = (props?: any) => {
         lineHeight,
         paddingVertical,
         // maxHeight wins over the minimum when it is smaller.
-        minHeight: Math.min(minHeight, flexibleStyle.maxHeight ?? minHeight),
+        minHeight: Math.min(
+          minHeight,
+          typeof flexibleStyle.maxHeight === 'number' ? flexibleStyle.maxHeight : minHeight
+        ),
         textAlignVertical: props?.textAlignVertical ?? 'top',
       },
     })

@@ -19,8 +19,6 @@ function AppContent() {
       config={{
         options: {
           language: selectedLanguage,
-          hasNotch: false,
-          hasDynamicIsland: false,
         },
       }}
     >

@@ -114,7 +114,8 @@ export const CommonItemGroup: FC<CommonItemGroupProps> = ({
                 <Separator
                   testID='common-item-group-separator-test-id'
                   height={1}
-                  width='100%'
+                  // Not a percentage: Separator defaults its width to 1, and the rule has never had one set.
+                  width='full'
                   variant='neutral-alpha-200'
                 />
               )}

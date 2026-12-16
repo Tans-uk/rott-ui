@@ -53,7 +53,7 @@ export const Container: FC<ContainerProps> = ({
           noPadding,
           disableSafeAreaView,
           isModalScreen,
-          height: fullScreen ? '100%' : height,
+          height: fullScreen ? undefined : height,
           includeAlignItems: true,
           includeJustifyContent: true,
           includeBorderRadius: true,

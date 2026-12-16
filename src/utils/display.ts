@@ -1,27 +1,50 @@
 import {Dimensions, PixelRatio, Platform} from 'react-native'
 
+import {themeConfig} from '../providers/RottProvider'
+
 const {height, width} = Dimensions.get('window')
 
-const REFERENCE_DEVICE = {
+const DEFAULT_REFERENCE_DEVICE = {
   width: 390,
   height: 844,
 }
-const widthBaseScale = width / REFERENCE_DEVICE.width
-const heightBaseScale = height / REFERENCE_DEVICE.height
+
+const isValidDimension = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value > 0
+
+/**
+ * The active reference device, read at call time so RottProvider / rott.config changes apply.
+ * `themeConfig` can be undefined while modules are still initialising; an invalid field falls
+ * back to the default for that field.
+ */
+const getReferenceDevice = () => {
+  const configured = themeConfig?.referenceDevice
+
+  return {
+    width: isValidDimension(configured?.width) ? configured.width : DEFAULT_REFERENCE_DEVICE.width,
+    height: isValidDimension(configured?.height)
+      ? configured.height
+      : DEFAULT_REFERENCE_DEVICE.height,
+  }
+}
+
+const getWidthBaseScale = () => width / getReferenceDevice().width
+const getHeightBaseScale = () => height / getReferenceDevice().height
 
 /**
  * referans cihazin yuzde yukseklik donusumu
  * @param heightPercentage yukseklik yuzdesi
  * @returns yuzde girilen ifadeyi **referans cihazin** bilgilerine gore doner
  */
-const setHeight = (heightPercentage: number) => (REFERENCE_DEVICE.height / 100) * heightPercentage
+const setHeight = (heightPercentage: number) =>
+  (getReferenceDevice().height / 100) * heightPercentage
 
 /**
  * referans cihazin yuzde genislik donusumu
  * @param widthPercentage genislik yuzdesi
  * @returns yuzde girilen ifadeyi **referans cihazin** bilgilerine gore doner
  */
-const setWidth = (widthPercentage: number) => (REFERENCE_DEVICE.width / 100) * widthPercentage
+const setWidth = (widthPercentage: number) => (getReferenceDevice().width / 100) * widthPercentage
 
 /**
  * kullanilan cihazin yuzde yukseklik donusumu
@@ -38,7 +61,7 @@ const setHeightDevice = (heightPercentage: number) => (height / 100) * heightPer
 const setWidthDevice = (widthPercentage: number) => (width / 100) * widthPercentage
 
 export const normalize = (size: number, based: 'width' | 'height' = 'width') => {
-  const newSize = based === 'height' ? size * heightBaseScale : size * widthBaseScale
+  const newSize = based === 'height' ? size * getHeightBaseScale() : size * getWidthBaseScale()
   const roundedSize = PixelRatio.roundToNearestPixel(newSize)
 
   // TODO: react-native-keyboard-controller does not handle fractional values on iOS.
@@ -75,26 +98,26 @@ const pixelSizeHorizontal = (size: number) => {
 }
 
 const setMarginHorizontal = (marginPercentage: number) => {
-  const marginSize = width * (marginPercentage / 100) * widthBaseScale
+  const marginSize = width * (marginPercentage / 100) * getWidthBaseScale()
 
   return PixelRatio.roundToNearestPixel(marginSize)
 }
 
 const setMarginVertical = (marginPercentage: number) => {
-  const marginSize = width * (marginPercentage / 100) * widthBaseScale
+  const marginSize = width * (marginPercentage / 100) * getWidthBaseScale()
   const verticalMarginSize = marginSize * 2
 
   return PixelRatio.roundToNearestPixel(verticalMarginSize)
 }
 
 const setPaddingHorizontal = (paddingPercentage: number) => {
-  const paddingSize = width * (paddingPercentage / 100) * widthBaseScale
+  const paddingSize = width * (paddingPercentage / 100) * getWidthBaseScale()
 
   return PixelRatio.roundToNearestPixel(paddingSize)
 }
 
 const setPaddingVertical = (paddingPercentage: number) => {
-  const paddingSize = width * (paddingPercentage / 100) * widthBaseScale
+  const paddingSize = width * (paddingPercentage / 100) * getWidthBaseScale()
   const verticalPaddingSize = paddingSize * 2
 
   return PixelRatio.roundToNearestPixel(verticalPaddingSize)

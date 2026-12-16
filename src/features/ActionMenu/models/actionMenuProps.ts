@@ -5,7 +5,9 @@ export interface ActionMenuProps {
   subTitle?: Nullable<string>
   data?: ActionModel[]
   testID?: string
+  /** @deprecated Has no effect and will be removed in a future release. */
   visible?: boolean
+  /** @deprecated Has no effect and will be removed in a future release. */
   maxVisibleItemCount?: number
   itemHeight?: number
   maxItem?: number
