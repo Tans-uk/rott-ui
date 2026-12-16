@@ -84,13 +84,13 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
         zIndex={99}
       />
       <View
-        backgroundColor="rgba(34, 63, 70, 1)"
+        backgroundColor="rgba(31, 25, 21, 1)"
         borderRadius={4}
         paddingHorizontal={16}
         paddingVertical={16}
         style={
           {
-            "backgroundColor": "rgba(34, 63, 70, 1)",
+            "backgroundColor": "rgba(31, 25, 21, 1)",
             "borderRadius": 4,
             "flex": undefined,
             "flexDirection": "row",
@@ -129,7 +129,7 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 14,
                 "fontWeight": 500,
                 "textAlign": "auto",
@@ -144,7 +144,7 @@ exports[`Notification -> Custom Component notification matches the snapshot on f
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 12,
                 "fontWeight": 500,
                 "marginTop": 8,

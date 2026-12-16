@@ -3,7 +3,7 @@
 import React, {type FC} from 'react'
 
 import {type CommonUiProps, type Variant} from '../../../../../models'
-import {colorFromVariant} from '../../../../../utils'
+import {colorFromVariant, textcolorFromVariant} from '../../../../../utils'
 import {Icon} from '../../../../Icon'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
@@ -20,6 +20,8 @@ export const InputValidation: FC<InputValidationProps> = ({
   message,
   ...props
 }) => {
+  const onColor = textcolorFromVariant(variant) as Variant
+
   return (
     <Item
       row
@@ -28,13 +30,13 @@ export const InputValidation: FC<InputValidationProps> = ({
       paddingHorizontal={16}
       alignItemsCenter
       {...props}>
-      <Icon name='warning-error' width={24} height={24} variant='white' marginRight={8} />
+      <Icon name='warning-error' width={24} height={24} variant={onColor} marginRight={8} />
 
       <Label
         testID={`${name}-error-label-test-id`}
         fontSize='md'
-        fontFamily='Markpro-Medium'
-        variant='white'
+        fontFamily='medium'
+        variant={onColor}
         paddingRight={8}
         flex={1}
         style={{flexWrap: 'wrap'}}>

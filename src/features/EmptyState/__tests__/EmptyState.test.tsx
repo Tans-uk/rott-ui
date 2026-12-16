@@ -2,8 +2,10 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
+import {contrast} from '../../../__tests__/utils/contrast'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Label} from '../../Label'
@@ -20,24 +22,26 @@ describe('EmptyState -> Custom Component', () => {
 
   it('matches the snapshot on first render', async () => {
     const {description} = testTexts
-    const renderedEmptyState = await render(<EmptyState name='phone' description={description} />)
+    const renderedEmptyState = await render(
+      <EmptyState name='rott-happy' description={description} />
+    )
 
     expect(renderedEmptyState).toMatchSnapshot()
   })
 
-  it('starts the name prop with EMPTY', async () => {
+  it('resolves the name prop to the bundled image', async () => {
     const {description} = testTexts
     const {emptyStateImageTestId} = testId
-    const {getByTestId} = await render(<EmptyState name='phone' description={description} />)
+    const {getByTestId} = await render(<EmptyState name='rott-happy' description={description} />)
 
     const imageElement = getByTestId(emptyStateImageTestId)
 
-    expect(imageElement.props.source.testUri).toMatch(/empty-state/gim)
+    expect(imageElement.props.source.testUri).toMatch(/rott\/rott-happy\.png$/)
   })
 
   it('shows the description with the given values', async () => {
     const {description} = testTexts
-    const {getByText} = await render(<EmptyState name='phone' description={description} />)
+    const {getByText} = await render(<EmptyState name='rott-happy' description={description} />)
 
     const descriptionElement = getByText(description)
 
@@ -46,7 +50,7 @@ describe('EmptyState -> Custom Component', () => {
 
   it('hides the description when it is not given', async () => {
     const {emptyStateDescTestId} = testId
-    const {queryByTestId} = await render(<EmptyState name='phone' />)
+    const {queryByTestId} = await render(<EmptyState name='rott-happy' />)
 
     const descriptionElement = queryByTestId(emptyStateDescTestId)
 
@@ -57,7 +61,7 @@ describe('EmptyState -> Custom Component', () => {
     const {description} = testTexts
     const {getByTestId} = await render(
       <EmptyState
-        name='phone'
+        name='rott-happy'
         description={<Label testID='custom-label-test-id'>{description}</Label>}
       />
     )
@@ -102,7 +106,7 @@ describe('EmptyState -> Custom Component', () => {
     it('renders nothing for an object title or description without text', async () => {
       const {queryByTestId} = await render(
         <EmptyState
-          name='phone'
+          name='rott-happy'
           title={{variant: 'grey-900'} as any}
           description={{variant: 'grey-900'} as any}
         />
@@ -159,7 +163,7 @@ describe('EmptyState -> Custom Component', () => {
     it('prefers icon over name and warns once', async () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
       const {getByTestId, queryByTestId} = await render(
-        <EmptyState name='phone' icon='information-circle' />
+        <EmptyState name='rott-happy' icon='information-circle' />
       )
 
       expect(queryByTestId('empty-state-image-test-id')).toBeNull()
@@ -173,11 +177,11 @@ describe('EmptyState -> Custom Component', () => {
 
     it('warns once per mount across rerenders', async () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
-      const element = <EmptyState name='phone' icon='information-circle' />
+      const element = <EmptyState name='rott-happy' icon='information-circle' />
       const {rerenderAsync} = await render(element)
 
       await rerenderAsync(element)
-      await rerenderAsync(<EmptyState name='phone' icon='information-circle' />)
+      await rerenderAsync(<EmptyState name='rott-happy' icon='information-circle' />)
 
       expect(warn).toHaveBeenCalledTimes(1)
       warn.mockRestore()
@@ -221,7 +225,7 @@ describe('EmptyState -> Custom Component', () => {
     })
 
     it('keeps the shared size width preset for md', async () => {
-      const {getByTestId} = await render(<EmptyState testID='es' name='phone' size='md' />)
+      const {getByTestId} = await render(<EmptyState testID='es' name='rott-happy' size='md' />)
       expect(StyleSheet.flatten(getByTestId('es').props.style).width).toBe('50%')
     })
 
@@ -253,14 +257,14 @@ describe('EmptyState -> Custom Component', () => {
     })
 
     it('uses the title testID default', async () => {
-      const {getByTestId} = await render(<EmptyState name='phone' title={{text: 'T'}} />)
+      const {getByTestId} = await render(<EmptyState name='rott-happy' title={{text: 'T'}} />)
 
       expect(getByTestId('empty-state-title-test-id')).toBeOnTheScreen()
     })
 
     it('renders a title element unwrapped', async () => {
       const {getByTestId, queryByTestId} = await render(
-        <EmptyState name='phone' title={<Text testID='t-el'>X</Text>} />
+        <EmptyState name='rott-happy' title={<Text testID='t-el'>X</Text>} />
       )
 
       expect(getByTestId('t-el')).toBeOnTheScreen()
@@ -269,7 +273,7 @@ describe('EmptyState -> Custom Component', () => {
 
     it('still styles an object title', async () => {
       const {getByTestId} = await render(
-        <EmptyState name='phone' title={{text: 'T', variant: 'grey-900'}} />
+        <EmptyState name='rott-happy' title={{text: 'T', variant: 'grey-900'}} />
       )
 
       expect(getByTestId('empty-state-title-test-id')).toHaveStyle({
@@ -418,6 +422,101 @@ describe('EmptyState -> Custom Component', () => {
       expect(json.indexOf('"retry"')).toBeLessThan(json.indexOf('"help"'))
     })
 
+    describe('link colour', () => {
+      const linkColor = (node: {props: {style?: unknown}}) =>
+        (StyleSheet.flatten(node.props.style as object) as {color?: string}).color
+      const link = {text: 'Destek', onPress: jest.fn(), testID: 'help'}
+
+      it.each([
+        ['a title', {title: 'Nothing here'}],
+        ['a description', {description: 'Nothing here'}],
+        ['a title object without a variant', {title: {text: 'Nothing here'}}],
+        ['a description object without a variant', {description: {text: 'Nothing here'}}],
+      ] as const)(
+        'is secondary, readable on the dark default surface, with %s',
+        async (_n, extra) => {
+          const {getByTestId} = await render(
+            <EmptyState icon='information-circle' secondaryAction={link} {...extra} />
+          )
+          const color = linkColor(getByTestId('help'))
+
+          expect(color).toBe(themeConfig.colors.secondary)
+          expect(
+            contrast(color as string, themeConfig.colors['grey-800'] as string)
+          ).toBeGreaterThanOrEqual(4.5)
+        }
+      )
+
+      it.each([
+        ['a title', {title: {text: 'Nothing here', variant: 'white'}}],
+        ['a description', {description: {text: 'Nothing here', variant: 'white'}}],
+      ] as const)('is secondary when the app sets %s to white itself', async (_n, extra) => {
+        const {getByTestId} = await render(
+          <EmptyState icon='information-circle' secondaryAction={link} {...extra} />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.secondary)
+      })
+
+      it('is secondary when only one of title and description is white', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={{text: 'Nothing here', variant: 'grey-900'}}
+            description={{text: 'Nothing here', variant: 'white'}}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.secondary)
+      })
+
+      it('is primary without a title or description, as on a white surface', async () => {
+        const {getByTestId} = await render(
+          <EmptyState icon='information-circle' secondaryAction={link} />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('is primary when the app chose the text colour', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={{text: 'Nothing here', variant: 'grey-900'}}
+            description={{text: 'Nothing here', variant: 'grey-900'}}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('is primary when the app renders the title itself', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title={<Text>Nothing here</Text>}
+            secondaryAction={link}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.primary)
+      })
+
+      it('uses the variant of the link action over every default', async () => {
+        const {getByTestId} = await render(
+          <EmptyState
+            icon='information-circle'
+            title='Nothing here'
+            secondaryAction={{...link, variant: 'danger'}}
+          />
+        )
+
+        expect(linkColor(getByTestId('help'))).toBe(themeConfig.colors.danger)
+      })
+    })
+
     it('renders no actions without props', async () => {
       const {queryByTestId} = await render(<EmptyState icon='information-circle' />)
 
@@ -426,7 +525,7 @@ describe('EmptyState -> Custom Component', () => {
 
     it('works in image mode too', async () => {
       const {getByTestId} = await render(
-        <EmptyState name='phone' action={{text: 'Git', onPress: jest.fn(), testID: 'go'}} />
+        <EmptyState name='rott-happy' action={{text: 'Git', onPress: jest.fn(), testID: 'go'}} />
       )
 
       expect(getByTestId('go')).toBeOnTheScreen()

@@ -290,7 +290,7 @@ export const OtpInput: FC<OtpInputProps> = ({
   }
 
   // Resolved at render time so the configured font map applies.
-  const cellTextStyle = {fontFamily: resolveFontFamily('Markpro-Medium'), fontSize: 22}
+  const cellTextStyle = {fontFamily: resolveFontFamily('medium'), fontSize: 22}
   const cells = []
   for (let i = 0; i < length; i++) {
     const character = currentValue[i]

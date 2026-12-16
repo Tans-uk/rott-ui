@@ -17,8 +17,8 @@ describe('getChipColors', () => {
     for (const appearance of ['outline', 'soft', 'solid'] as const) {
       expect(getChipColors({appearance, tone: 'primary', selected: false})).toEqual({
         background: 'rgba(255, 255, 255, 1)',
-        border: 'rgba(34, 63, 70, 0.15)',
-        text: 'rgba(34, 63, 70, 1)',
+        border: 'rgba(31, 25, 21, 0.15)',
+        text: 'rgba(31, 25, 21, 1)',
       })
     }
   })
@@ -26,7 +26,7 @@ describe('getChipColors', () => {
   it('selected outline: tone background, accent border, tone foreground', () => {
     expect(getChipColors({appearance: 'outline', tone: 'primary', selected: true})).toEqual({
       background: resolveTone('primary').background,
-      border: 'rgba(0, 169, 206, 1)',
+      border: 'rgba(163, 60, 8, 1)',
       text: resolveTone('primary').foreground,
     })
   })
@@ -61,8 +61,8 @@ describe('getChipColors', () => {
     try {
       expect(getChipColors({appearance: 'outline', tone: 'primary', selected: false})).toEqual({
         background: 'rgba(255, 255, 255, 1)',
-        border: 'rgba(34, 63, 70, 0.15)',
-        text: 'rgba(34, 63, 70, 1)',
+        border: 'rgba(31, 25, 21, 0.15)',
+        text: 'rgba(31, 25, 21, 1)',
       })
     } finally {
       themeConfig.colors = original

@@ -14,7 +14,7 @@ export const LabelStyles = (props?: any) =>
       fontFamily: resolveFontFamily(
         !props?.fontFamily && props?.fontWeight
           ? fontFamilyNormalizer(props?.fontWeight)
-          : (props?.fontFamily ?? 'Markpro-Medium')
+          : (props?.fontFamily ?? 'medium')
       ),
       fontWeight: props?.fontFamily || Platform.OS !== 'ios' ? undefined : props?.fontWeight,
       color: props?.color ?? colorFromVariant(props?.variant),

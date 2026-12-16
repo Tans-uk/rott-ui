@@ -16,7 +16,7 @@ exports[`Alert component matches the snapshot once rendered 1`] = `
   >
     <View
       alignItemsCenter={true}
-      backgroundColor="rgba(255, 117, 24, 1)"
+      backgroundColor="rgba(224, 161, 0, 1)"
       borderRadius={0}
       justifyContentCenter={true}
       paddingHorizontal={16}
@@ -24,7 +24,7 @@ exports[`Alert component matches the snapshot once rendered 1`] = `
       style={
         {
           "alignItems": "center",
-          "backgroundColor": "rgba(255, 117, 24, 1)",
+          "backgroundColor": "rgba(224, 161, 0, 1)",
           "borderRadius": 0,
           "flex": undefined,
           "flexDirection": "row",
@@ -40,9 +40,9 @@ exports[`Alert component matches the snapshot once rendered 1`] = `
         flexShrink={1}
         style={
           {
-            "color": "rgba(255, 255, 255, 1)",
+            "color": "rgba(31, 25, 21, 1)",
             "flexShrink": 1,
-            "fontFamily": "Markpro-Medium",
+            "fontFamily": "PublicSans-Medium",
             "fontSize": 14,
             "fontWeight": undefined,
             "textAlign": "auto",

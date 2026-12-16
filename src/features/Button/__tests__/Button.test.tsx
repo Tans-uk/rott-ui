@@ -1,9 +1,14 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
+import {contrast} from '../../../__tests__/utils/contrast'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
 import {Button} from '../components'
+
+import {within} from '@testing-library/react-native'
 
 const testId = {
   buttonTestId: 'button-test-id',
@@ -86,7 +91,7 @@ describe('Button -> Custom Component', () => {
   it('renders the correct image when the left image prop is given', async () => {
     const {buttonTestId, buttonText, buttonLeftImageTestId} = testId
     const {getByTestId} = await render(
-      <Button testID={buttonTestId} leftImage={{name: 'left-arrow-icon', absolute: true}}>
+      <Button testID={buttonTestId} leftImage={{name: 'rott-happy', absolute: true}}>
         {buttonText}
       </Button>
     )
@@ -143,7 +148,7 @@ describe('Button -> Custom Component', () => {
   it('renders the correct image when the right image prop is given', async () => {
     const {buttonTestId, buttonText, buttonRightImageTestId} = testId
     const {getByTestId} = await render(
-      <Button testID={buttonTestId} rightImage={{name: 'right-arrow-icon', absolute: true}}>
+      <Button testID={buttonTestId} rightImage={{name: 'rott-happy', absolute: true}}>
         {buttonText}
       </Button>
     )
@@ -271,16 +276,16 @@ describe('Button -> Custom Component', () => {
 
   it('uses the fontFamily it is given', async () => {
     const {buttonText} = testId
-    const {getByText} = await render(<Button fontFamily='Markpro-Light'>{buttonText}</Button>)
+    const {getByText} = await render(<Button fontFamily='Inter-Light'>{buttonText}</Button>)
 
-    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Markpro-Light'})
+    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Inter-Light'})
   })
 
-  it('keeps Markpro-Bold when neither fontFamily nor fontWeight is given', async () => {
+  it('keeps the bold font when neither fontFamily nor fontWeight is given', async () => {
     const {buttonText} = testId
     const {getByText} = await render(<Button>{buttonText}</Button>)
 
-    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'Markpro-Bold'})
+    expect(getByText(buttonText)).toHaveStyle({fontFamily: 'PublicSans-Bold'})
   })
 
   it('ignores presses while loading', async () => {
@@ -325,6 +330,146 @@ describe('Button -> Custom Component', () => {
     )
 
     expect(getByTestId(buttonTestId)).toHaveStyle({backgroundColor: '#FFFFFF'})
+  })
+})
+
+describe('Button -> content colour follows the label', () => {
+  const iconFill = (getByTestId: any, id: string) =>
+    within(getByTestId(id)).getByTestId('mock-icon').props.fill
+
+  it.each(['primary', 'secondary', 'warning', 'info', 'white', 'primary-outline'] as const)(
+    '%s: icons and spinner use the label colour',
+    async (variant) => {
+      const {getByTestId, getByText} = await render(
+        <Button
+          variant={variant}
+          leftIcon={{name: 'remove-circle'}}
+          rightIcon={{name: 'remove-circle'}}>
+          Label
+        </Button>
+      )
+      const label = StyleSheet.flatten(getByText('Label').props.style).color
+
+      expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(label)
+      expect(iconFill(getByTestId, 'button-right-icon-test-id')).toBe(label)
+
+      const loading = await render(
+        <Button variant={variant} isLoading loadingText='Wait'>
+          Label
+        </Button>
+      )
+
+      expect(loading.getByTestId('button-loading-indicator-test-id').props.color).toBe(
+        StyleSheet.flatten(loading.getByText('Wait').props.style).color
+      )
+      expect(loading.getByTestId('button-loading-indicator-test-id').props.color).toBe(label)
+    }
+  )
+
+  it.each(['secondary', 'warning'] as const)('%s icons reach 4.5:1 on the button', async (v) => {
+    const {getByTestId} = await render(
+      <Button testID='b' variant={v} leftIcon={{name: 'remove-circle'}}>
+        Label
+      </Button>
+    )
+    const background = StyleSheet.flatten(getByTestId('b').props.style).backgroundColor
+
+    expect(
+      contrast(background, iconFill(getByTestId, 'button-left-icon-test-id'))
+    ).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('follows an explicit label colour', async () => {
+    const {getByTestId, getByText} = await render(
+      <Button color='danger' leftIcon={{name: 'remove-circle'}}>
+        Label
+      </Button>
+    )
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(
+      StyleSheet.flatten(getByText('Label').props.style).color
+    )
+  })
+
+  it('lets an explicit icon variant win', async () => {
+    const {getByTestId} = await render(
+      <Button variant='secondary' leftIcon={{name: 'remove-circle', variant: 'primary'}}>
+        Label
+      </Button>
+    )
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe('rgba(163, 60, 8, 1)')
+  })
+})
+
+describe('Button -> content colour follows a built-in backgroundColor', () => {
+  const iconFill = (getByTestId: any, id: string) =>
+    within(getByTestId(id)).getByTestId('mock-icon').props.fill
+
+  const contentColours = async (props: Record<string, unknown>) => {
+    const {getByTestId, getByText} = await render(
+      <Button leftIcon={{name: 'remove-circle'}} {...props}>
+        Label
+      </Button>
+    )
+    const label = StyleSheet.flatten(getByText('Label').props.style).color
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(label)
+
+    const loading = await render(
+      <Button isLoading loadingText='Wait' {...props}>
+        Label
+      </Button>
+    )
+
+    expect(loading.getByTestId('button-loading-indicator-test-id').props.color).toBe(label)
+    expect(StyleSheet.flatten(loading.getByText('Wait').props.style).color).toBe(label)
+
+    return label
+  }
+
+  it('gives a warning background grey-900 content on the default variant', async () => {
+    expect(await contentColours({backgroundColor: 'warning'})).toBe(colorFromVariant('grey-900'))
+  })
+
+  it('gives a primary background white content on the white variant', async () => {
+    expect(await contentColours({variant: 'white', backgroundColor: 'primary'})).toBe(
+      colorFromVariant('white')
+    )
+  })
+
+  it('keeps the outline colour when the variant is an outline', async () => {
+    expect(await contentColours({variant: 'primary-outline', backgroundColor: 'white'})).toBe(
+      colorFromVariant('primary')
+    )
+  })
+
+  it('leaves transparent and literal backgrounds on the variant colour', async () => {
+    expect(await contentColours({variant: 'warning', backgroundColor: 'transparent'})).toBe(
+      colorFromVariant('grey-900')
+    )
+    expect(await contentColours({variant: 'secondary', backgroundColor: '#112233'})).toBe(
+      colorFromVariant('grey-900')
+    )
+    expect(await contentColours({variant: 'primary', backgroundColor: 'grey-100'})).toBe(
+      colorFromVariant('white')
+    )
+  })
+
+  it('lets an explicit colour win', async () => {
+    expect(await contentColours({backgroundColor: 'warning', color: 'danger'})).toBe(
+      colorFromVariant('danger')
+    )
+  })
+
+  it('lets an explicit icon variant win', async () => {
+    const {getByTestId} = await render(
+      <Button backgroundColor='warning' leftIcon={{name: 'remove-circle', variant: 'primary'}}>
+        Label
+      </Button>
+    )
+
+    expect(iconFill(getByTestId, 'button-left-icon-test-id')).toBe(colorFromVariant('primary'))
   })
 })
 

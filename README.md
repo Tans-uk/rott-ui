@@ -1,7 +1,7 @@
 # @tansuk/rott-ui
 
 A property-based React Native UI kit: 29 components, type-safe theming from a single
-config file, and 113 built-in SVG icons.
+config file, and 102 built-in SVG icons.
 
 [![npm version](https://badge.fury.io/js/@tansuk%2Frott-ui.svg)](https://www.npmjs.com/package/@tansuk/rott-ui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -22,6 +22,8 @@ Getting these wrong produces code that compiles, runs, and silently misbehaves.
 | Runtime config resolution | Babel `module-resolver` alias is **required** | `tsconfig.json` `paths` alone — compile-time only, fails at runtime |
 | Reanimated Babel plugin | must be **last** in the plugin list | placing it earlier breaks worklets |
 | `size="full"` | `100%` of the parent (since 0.9.0) | assuming a fixed pixel width |
+| `fontFamily` / `fontFamilies` keys | roles: `light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold`, `display` | font file names such as `'PublicSans-Bold'` as keys — they do nothing |
+| Fonts | must be linked in the iOS and Android projects | expecting the package to load them — text falls back to the system font |
 | Available locales | `en-US`, `tr-TR` | `en`, `tr` — fall back to `en-US` |
 
 Everything below is verified against the source of this repository.
@@ -118,6 +120,16 @@ module.exports = {
 
 > `tsconfig.json` `paths` gives compile-time types only. Without the Babel alias above,
 > `rott.config` fails to resolve at runtime. Both are needed.
+
+### Fonts
+
+Text uses Public Sans, and `fontFamily='display'` uses Bricolage Grotesque. The files are in
+`node_modules/@tansuk/rott-ui/src/assets/fonts`. Link them to the iOS and Android projects, for
+example with [`react-native-asset`](https://github.com/unimonkiez/react-native-asset): copy the
+`.ttf` files into a folder of your app, list it under `assets` in `react-native.config.js` and run
+`npx react-native-asset`. Without linking, text shows the system font. The documentation has the
+manual iOS and Android steps. To use your own fonts, map the roles in `rott.config`:
+`fontFamilies: {medium: 'Inter-Medium', bold: 'Inter-Bold'}`.
 
 ## Quick start
 
@@ -259,7 +271,7 @@ the `*-outline` border is the fallback when neither is passed.
 
 ### Icons
 
-113 built-in SVG icons, referenced by **lowercase kebab-case** name:
+102 built-in SVG icons, referenced by **lowercase kebab-case** name:
 
 ```tsx
 <Icon name='arrow-right' width={24} height={24} />
@@ -269,6 +281,14 @@ the `*-outline` border is the fallback when neither is passed.
 
 Icons resolve through the `withRottAssets` Metro plugin. Names are the SVG filenames
 without extension — `arrow-right.svg` → `name='arrow-right'`.
+
+### Images
+
+Four illustrations are bundled: `rott-happy`, `rott-sad`, `rott-curious` and `rott-asleep`. `List`
+shows `rott-asleep` when empty; `SelectInput` and `AlertDialog` show `rott-curious`. An empty
+`rott.config` (`defineRottConfig({})`) registers no bundled images, so those pictures are missing
+and `Image` warns once per name in development; add `images: {...defaultThemeConfig.images}` to
+get them back.
 
 ## Imperative APIs
 

@@ -13,30 +13,30 @@ jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: tr
 jest.mock('rott.config', () => ({config: {}}), {virtual: true})
 
 describe('fontFamilies through RottProvider', () => {
-  it('maps per key and leaves other keys at their own name', async () => {
+  it('maps per key and leaves other roles at their default', async () => {
     const {getByText} = await renderAsync(
-      <RottProvider config={{fontFamilies: {'Markpro-Bold': 'Inter-Bold'}} as any}>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
-        <Label fontFamily='Markpro-Light'>light</Label>
+      <RottProvider config={{fontFamilies: {bold: 'Inter-Bold'}} as any}>
+        <Label fontFamily='bold'>bold</Label>
+        <Label fontFamily='light'>light</Label>
       </RottProvider>
     )
 
     expect(StyleSheet.flatten(getByText('bold').props.style).fontFamily).toBe('Inter-Bold')
-    expect(StyleSheet.flatten(getByText('light').props.style).fontFamily).toBe('Markpro-Light')
+    expect(StyleSheet.flatten(getByText('light').props.style).fontFamily).toBe('PublicSans-Light')
   })
 
   it('does not keep a mapping from an earlier render', async () => {
     const {rerenderAsync, getByText} = await renderAsync(
-      <RottProvider config={{fontFamilies: {'Markpro-Bold': 'Inter-Bold'}} as any}>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
+      <RottProvider config={{fontFamilies: {bold: 'Inter-Bold'}} as any}>
+        <Label fontFamily='bold'>bold</Label>
       </RottProvider>
     )
     await rerenderAsync(
       <RottProvider config={{tones: {}}}>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
+        <Label fontFamily='bold'>bold</Label>
       </RottProvider>
     )
 
-    expect(StyleSheet.flatten(getByText('bold').props.style).fontFamily).toBe('Markpro-Bold')
+    expect(StyleSheet.flatten(getByText('bold').props.style).fontFamily).toBe('PublicSans-Bold')
   })
 })

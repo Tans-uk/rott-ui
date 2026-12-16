@@ -35,8 +35,10 @@ describe('DefaultInput -> multiline', () => {
   const setFontScale = (fontScale: number) =>
     Dimensions.set({window: {...originalWindow, fontScale}, screen: Dimensions.get('screen')})
 
-  // The jest mock reports a font scale of 2; start every test from 1.
-  beforeEach(() => setFontScale(1))
+  beforeEach(() => {
+    // The jest mock reports a font scale of 2; start every test from 1.
+    setFontScale(1)
+  })
   afterAll(() => setFontScale(originalWindow.fontScale))
 
   it('does not set a fixed height', async () => {

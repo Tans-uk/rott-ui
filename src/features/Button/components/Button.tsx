@@ -2,8 +2,7 @@ import React, {type FC} from 'react'
 
 import {ActivityIndicator, StyleSheet, TouchableOpacity} from 'react-native'
 
-import {Size} from '../../../models'
-import {themeConfig} from '../../../providers'
+import {Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {Image} from '../../Image'
@@ -11,7 +10,7 @@ import {Label} from '../../Label'
 import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
-import {buttonSizeNormalizer} from '../utils'
+import {buttonContentColor, buttonSizeNormalizer} from '../utils'
 
 export const Button: FC<ButtonProps> = ({
   variant = 'primary',
@@ -55,6 +54,12 @@ export const Button: FC<ButtonProps> = ({
   ...props
 }) => {
   const {rippleElement, rippleContainerStyles, handleRipplePressIn} = useRippleAnimation()
+  // Icons and the spinner follow the label colour, so they stay readable on every variant.
+  const contentColor = buttonContentColor({
+    variant,
+    color,
+    backgroundColor: props.backgroundColor,
+  })
 
   return (
     <TouchableOpacity
@@ -95,7 +100,7 @@ export const Button: FC<ButtonProps> = ({
           left={leftIcon.absolute ? display.normalize(24) : undefined}
           testID='button-left-icon-test-id'
           marginRight={leftIcon.absolute ? 0 : 8}
-          variant={leftIcon?.variant}
+          variant={leftIcon?.variant ?? (contentColor as Variant)}
           name={leftIcon?.name as IconKeys}
           width={
             leftIcon?.width ??
@@ -132,29 +137,30 @@ export const Button: FC<ButtonProps> = ({
         <Label
           numberOfLines={1}
           textCenter
-          fontFamily={fontFamily ?? (fontWeight ? undefined : 'Markpro-Bold')}
+          fontFamily={fontFamily ?? (fontWeight ? undefined : 'bold')}
           fontSize={
             typeof size === 'object'
               ? buttonSizeNormalizer(size.height as Size).fontSize
               : buttonSizeNormalizer(size).fontSize
           }
           fontWeight={fontWeight}
-          style={ButtonStyles({color, variant}).buttonTextStyle}>
+          style={
+            ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
+          }>
           {children ?? text}
         </Label>
       )}
 
       {isLoading && (
-        <ActivityIndicator
-          color={themeConfig.colors.white}
-          testID='button-loading-indicator-test-id'
-        />
+        <ActivityIndicator color={contentColor} testID='button-loading-indicator-test-id' />
       )}
 
       {isLoading && loadingText && (
         <Label
           testID='button-loading-text-test-id'
-          style={ButtonStyles({color, variant}).buttonTextStyle}
+          style={
+            ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
+          }
           marginLeft={8}>
           {loadingText}
         </Label>
@@ -167,7 +173,7 @@ export const Button: FC<ButtonProps> = ({
           right={rightIcon.absolute ? display.normalize(24) : undefined}
           testID='button-right-icon-test-id'
           marginLeft={rightIcon.absolute ? 0 : 8}
-          variant={rightIcon?.variant}
+          variant={rightIcon?.variant ?? (contentColor as Variant)}
           name={rightIcon?.name as IconKeys}
           width={
             rightIcon.width ??

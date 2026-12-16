@@ -54,7 +54,7 @@
 | descriptionSize    | `Size`                | :white_large_square: | `md`             | Açıklama Text Boyutu                                                         |
 | descriptionVariant | `Variant`             | :white_large_square: | `theme color`    | Aciklama Rengi Ozellestirilebilir. Aksi Taktirde Theme ye gore atanacaktir   |
 | theme              | `Theme`               | :white_large_square: | `dark`           | Tema                                                                         |
-| fontFamily         | `FontFamily`          | :white_large_square: | `Markpro`        | Font                                                                         |
+| fontFamily         | `FontFamily`          | :white_large_square: | `medium`         | Font                                                                         |
 | icon               | `InputLabelIconProps` | :white_large_square: | `undefined`      | Icon                                                                         |
 
 ### InputLabelIconProps
@@ -133,7 +133,7 @@ label icin ozellestirme ekstralari asagidaki gibi artirilabilir
     text: translator('INPUT.PASSWORD'),
     variant: 'danger',
     size: 'xs',
-    fontFamily: 'Markpro-Light',
+    fontFamily: 'light',
     description: 'hey',
     icon: {
       name: 'settings',
@@ -164,7 +164,7 @@ Touched kullanim ornegi. `onBlur` ile birlikte kullanilmalidir.
 ```tsx
 <Input
   testID='record-name-input-test-id'
-  label={translator('TRANSFER.TO.MOBILE.PAYMENT.RECORD.NAME')}
+  label={translator('FORM.RECORD.NAME')}
   type='default'
   name='recordName'
   placeholder={translator('INPUT.RECORDNAME')}
@@ -185,8 +185,8 @@ const [addToQuickTransactions, setAddToQuickTransactions] = useState<boolean>(fa
 ```tsx
 <Input
   testID='record-name-input-test-id'
-  label={translator('TRANSFER.TO.PTT.ACCOUNT.PAYMENT.RECORDED.TRANSFER')}
-  inputLabel={translator('TRANSFER.TO.PTT.ACCOUNT.PAYMENT.RECORD.NAME')}
+  label={translator('FORM.RECORD.SAVED')}
+  inputLabel={translator('FORM.RECORD.NAME')}
   type='toggle'
   name='record-name'
   value={recordName}
@@ -210,9 +210,9 @@ const [addToQuickTransactions, setAddToQuickTransactions] = useState<boolean>(fa
 ```tsx
 <Input
   testID='central-branch-id-test-id'
-  label={translator('TRANSFER.TO.NAME.COD.BRANCH.INPUT.CENTRAL.BRANCH')}
+  label={translator('FORM.SELECT.BRANCH')}
   placeholder={translator('INPUT.SELECT.INPUT', {
-    name: translator('TRANSFER.TO.NAME.COD.BRANCH.INPUT.CENTRAL.BRANCH'),
+    name: translator('FORM.SELECT.BRANCH'),
   })}
   type='select'
   list={

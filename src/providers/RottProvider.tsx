@@ -75,7 +75,7 @@ export const RottProvider: FC<RottProviderProps> = ({
         icons: {...config.icons, ...theme.icons},
         fontSizes: {...config.fontSizes, ...theme.fontSizes},
         // defaults -> provider -> rott.config, per key; a rott.config entry equal to the default
-        // (the default map is an identity map) does not block the provider.
+        // does not block the provider.
         fontFamilies: mergeFontFamilies(
           mergeFontFamilies(defaultThemeConfig.fontFamilies, config.fontFamilies),
           userFontFamilies

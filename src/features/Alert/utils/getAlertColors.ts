@@ -1,8 +1,8 @@
 import type {Variant} from '../../../models'
-import {defaultThemeConfig, themeConfig} from '../../../providers'
+import {themeConfig} from '../../../providers'
 import {toneFallbacks} from '../../../providers/toneFallbacks'
 import type {TThemeTone} from '../../../theme/theme'
-import {colorFromVariant} from '../../../utils'
+import {colorFromVariant, textcolorFromVariant} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import type {AlertAppearance} from '../models'
 
@@ -29,9 +29,7 @@ export function getAlertColors({
   if (appearance === undefined) {
     return {
       background: colorFromVariant(variant),
-      // Falls back to the library default when the app's theme lacks the colour.
-      foreground:
-        (themeConfig.colors as Record<string, string>).white ?? defaultThemeConfig.colors.white,
+      foreground: textcolorFromVariant(variant),
     }
   }
   // A variant that names no tone is checked here so resolveTone does not warn about it.

@@ -44,7 +44,7 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
           style={
             {
               "color": "rgba(255, 255, 255, 1)",
-              "fontFamily": "Markpro-Medium",
+              "fontFamily": "PublicSans-Medium",
               "fontSize": 14,
               "height": 89,
               "letterSpacing": 0.5,
@@ -112,7 +112,7 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
           }
         >
           <Text
-            fill="rgba(161, 173, 175, 1)"
+            fill="rgba(162, 150, 138, 1)"
             height={46}
             strokeWidth={0}
             testID="mock-icon"

@@ -87,7 +87,7 @@ exports[`Header -> Custom Component works with a title alone and matches the sna
             style={
               {
                 "color": "rgba(255, 255, 255, 1)",
-                "fontFamily": "Markpro-Bold",
+                "fontFamily": "PublicSans-Bold",
                 "fontSize": 16,
                 "fontWeight": undefined,
                 "textAlign": "center",

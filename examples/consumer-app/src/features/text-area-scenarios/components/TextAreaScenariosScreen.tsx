@@ -19,7 +19,7 @@ import {
 
 const Case = ({ id, title, expected }: { id: string; title: string; expected: string }) => (
   <Item marginTop={24}>
-    <Label testID={`${id}-title`} variant="white" fontSize="md" fontFamily="Markpro-Medium">
+    <Label testID={`${id}-title`} variant="white" fontSize="md" fontFamily="medium">
       {title}
     </Label>
     <Label testID={`${id}-expected`} variant="grey-200" fontSize="xs">

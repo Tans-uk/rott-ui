@@ -27,7 +27,7 @@ with a compact variant for cards and lists, without changing today's image-based
 - Extending the shared size instead of redefining it keeps existing size='full'/'md' callers working (maintainer, 2026-11-29).
 - `icon?: IconKeys | ((p: {color: string; size: number}) => ReactNode)`. A key renders Rott-UI `Icon` tinted with
   the tone foreground; a function is called with that colour and the icon size.
-- Text colours: no new mechanism. Title/description keep today's defaults (white, `Markpro-*`, `xl`/`lg`) and the
+- Text colours: no new mechanism. Title/description keep today's defaults (white, the previous default font, `xl`/`lg`) and the
   existing object form (`title={{text, variant}}`) overrides per call.
 
 ## Decided (my calls, accepted in review of the playback)

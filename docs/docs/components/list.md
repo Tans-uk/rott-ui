@@ -60,6 +60,8 @@ import { List } from '@tansuk/rott-ui';
 />
 ```
 
+The default image is registered with the rest of the bundled images. An [empty `rott.config`](/docs/theming/rott-config#empty-config) registers none, so the default empty state then shows no picture and `Image` logs a warning in development: pass your own `name` or an `icon`, or register the bundled images.
+
 ## With Loading
 
 ```tsx
@@ -122,7 +124,7 @@ only on the New Architecture, so an app on the old architecture stays on 1.x.
 | `footerSeparator` | `boolean` | Separator between the items and the footer, or at the bottom without a footer |
 | `ListHeaderComponent` | `ComponentType \| ReactElement` | Rendered above the items; keeps its state across renders |
 | `ListFooterComponent` | `ComponentType \| ReactElement` | Rendered below the items |
-| `emptyState` | `EmptyStateProps \| ReactNode` | Empty state |
+| `emptyState` | `EmptyStateProps \| ReactNode` | Empty state. By default it shows the bundled `rott-asleep` image at 182 x 182; pass `name` or `icon` to change it, or `'no-empty-state'` to draw none |
 | `isLoading` | `boolean` | Loading state |
 | `listSkeletonItem` | `ReactNode` | Skeleton item |
 | `skeletonCount` | `number` | Skeleton rows while `isLoading`, at least `1`. Falls back to `estimatedItemSize`, then `1` |

@@ -59,11 +59,11 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               nativeID="amount-native-id"
               onChangeText={[Function]}
               placeholder="0"
-              placeholderTextColor="rgba(161, 173, 175, 1)"
+              placeholderTextColor="rgba(162, 150, 138, 1)"
               style={
                 {
-                  "color": "rgba(161, 173, 175, 1)",
-                  "fontFamily": "Markpro-Medium",
+                  "color": "rgba(162, 150, 138, 1)",
+                  "fontFamily": "PublicSans-Medium",
                   "fontSize": 18,
                   "height": 89,
                   "letterSpacing": 0.5,
@@ -88,8 +88,8 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               <Text
                 style={
                   {
-                    "color": "rgba(161, 173, 175, 1)",
-                    "fontFamily": "Markpro-Bold",
+                    "color": "rgba(162, 150, 138, 1)",
+                    "fontFamily": "PublicSans-Bold",
                     "fontSize": 18,
                     "fontWeight": "bold",
                     "textAlign": "auto",
@@ -108,11 +108,11 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               onFocus={[Function]}
               onKeyPress={[Function]}
               placeholder="00"
-              placeholderTextColor="rgba(161, 173, 175, 1)"
+              placeholderTextColor="rgba(162, 150, 138, 1)"
               style={
                 {
-                  "color": "rgba(161, 173, 175, 1)",
-                  "fontFamily": "Markpro-Medium",
+                  "color": "rgba(162, 150, 138, 1)",
+                  "fontFamily": "PublicSans-Medium",
                   "fontSize": 18,
                   "height": 89,
                   "letterSpacing": 0.5,
@@ -145,7 +145,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
             }
           >
             <Text
-              fill="rgba(161, 173, 175, 1)"
+              fill="rgba(162, 150, 138, 1)"
               height={46}
               strokeWidth={0}
               testID="mock-icon"

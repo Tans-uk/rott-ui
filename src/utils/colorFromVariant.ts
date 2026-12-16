@@ -1,5 +1,5 @@
 import {type Variant} from '../models'
-import {themeConfig} from '../providers'
+import {defaultThemeConfig, themeConfig} from '../providers'
 
 /**
  * Resolves a variant name to its color. The lookup uses the effective theme colors —
@@ -14,31 +14,39 @@ export const colorFromVariant = (variant: Variant = 'primary') => {
     : variant
 }
 
+/**
+ * A theme colour by name. An app's `colors` replace the default palette, so a name may be
+ * missing from it; the library default stands in then.
+ */
+export const themeColorOrDefault = (name: keyof typeof defaultThemeConfig.colors): string =>
+  (themeConfig.colors as Record<string, string>)[name] ?? defaultThemeConfig.colors[name]
+
 export const textcolorFromVariant = (variant: Variant = 'primary') => {
   switch (variant) {
     // OUTLINE MAIN
     case 'primary-outline':
-      return themeConfig.colors.primary
+      return themeColorOrDefault('primary')
     case 'secondary-outline':
-      return themeConfig.colors.secondary
+      return themeColorOrDefault('secondary')
     case 'white':
     case 'grey-100':
-    case 'info':
-      return themeConfig.colors['grey-900']
+    case 'secondary':
+    case 'warning':
+      return themeColorOrDefault('grey-900')
 
     // OUTLINE SEMANTIC
     case 'danger-outline':
-      return themeConfig.colors.danger
+      return themeColorOrDefault('danger')
     case 'success-outline':
-      return themeConfig.colors.success
+      return themeColorOrDefault('success')
     case 'info-outline':
-      return themeConfig.colors.info
+      return themeColorOrDefault('info')
     case 'warning-outline':
-      return themeConfig.colors.warning
+      return themeColorOrDefault('warning')
     case 'transparent':
-      return themeConfig.colors['grey-900']
+      return themeColorOrDefault('grey-900')
 
     default:
-      return themeConfig.colors.white
+      return themeColorOrDefault('white')
   }
 }

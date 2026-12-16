@@ -32,7 +32,7 @@ exports[`EmptyState -> Custom Component matches the snapshot on first render 1`]
         resizeMode="contain"
         source={
           {
-            "testUri": "../../../src/assets/images/empty-state/phone.png",
+            "testUri": "../../../src/assets/images/rott/rott-happy.png",
           }
         }
         style={
@@ -62,7 +62,7 @@ exports[`EmptyState -> Custom Component matches the snapshot on first render 1`]
           style={
             {
               "color": "rgba(255, 255, 255, 1)",
-              "fontFamily": "Markpro-Medium",
+              "fontFamily": "PublicSans-Medium",
               "fontSize": 16,
               "fontWeight": undefined,
               "marginBottom": 16,

@@ -1,12 +1,12 @@
 ---
 sidebar_position: 2
 title: Icon
-description: SVG icon component with 117+ built-in icons
+description: SVG icon component with 100+ built-in icons
 ---
 
 # Icon
 
-The Icon component provides access to 117+ built-in SVG icons with support for custom colors, sizes, and stroke/fill modes.
+The Icon component provides access to 100+ built-in SVG icons with support for custom colors, sizes, and stroke/fill modes.
 
 :::info Prerequisites
 The Icon component renders SVG files as React components. This requires `react-native-svg` and `react-native-svg-transformer` to be installed, and your Metro config to include the SVG setup. If icons are not rendering, see [Installation - SVG Icon Support](/docs/getting-started/installation#configure-svg-icon-support).
@@ -14,7 +14,7 @@ The Icon component renders SVG files as React components. This requires `react-n
 
 ## Features
 
-- 🎨 117+ built-in icons
+- 🎨 100+ built-in icons
 - 📏 Customizable size
 - 🖌️ Stroke and fill modes
 - 🎯 Theme color variants
@@ -74,6 +74,8 @@ Icon names are lowercase and hyphenated, and they are case-sensitive: an unknown
 - `lock`, `location`, `calendar`
 - `camera`, `gallery`, `qr`
 - And more; `name` autocompletes in TypeScript
+
+Icons that belonged to the logos of an earlier app are gone. Generic ones are replaced by existing icons: use `location-map` instead of `near-map` and `bulleted-list` instead of `near-bulleted-list`. See the [0.18.0 release notes](/docs/release-notes#0180).
 
 ### Currency Icons
 

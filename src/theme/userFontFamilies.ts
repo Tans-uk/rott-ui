@@ -4,9 +4,8 @@ import {userConfig} from './userConfig'
 type FontFamilies = Record<string, string>
 
 /**
- * Keeps only the entries rott.config changes: an entry equal to the built-in default (the default
- * map is an identity map) is dropped, so a config that spreads `...defaultThemeConfig` does not
- * block provider entries.
+ * Keeps only the entries rott.config changes: an entry equal to the built-in default is dropped,
+ * so a config that spreads `...defaultThemeConfig` does not block provider entries.
  */
 function differingFontFamilies(fontFamilies: FontFamilies): FontFamilies {
   const defaults = defaultThemeConfig.fontFamilies as FontFamilies

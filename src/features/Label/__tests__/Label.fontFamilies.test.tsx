@@ -17,12 +17,11 @@ jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: tr
 jest.mock('rott.config', () => ({config: {}}), {virtual: true})
 
 const fontFamilies = {
-  'Markpro-Bold': 'Inter-Bold',
-  'Markpro-Medium': 'Inter-Medium',
-  'Markpro-Book': 'Inter-Book',
+  bold: 'Inter-Bold',
+  medium: 'Inter-Medium',
 }
 
-const styleFont = {fontFamily: 'Markpro-Medium'}
+const styleFont = {fontFamily: 'Custom-Medium'}
 
 const withFonts = (ui: React.ReactElement) => (
   <RottProvider config={{fontFamilies: fontFamilies as any}}>{ui}</RottProvider>
@@ -30,7 +29,7 @@ const withFonts = (ui: React.ReactElement) => (
 
 describe('fontFamilies through Label', () => {
   it('maps an explicit fontFamily', async () => {
-    const {getByText} = await renderAsync(withFonts(<Label fontFamily='Markpro-Bold'>a</Label>))
+    const {getByText} = await renderAsync(withFonts(<Label fontFamily='bold'>a</Label>))
 
     expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Inter-Bold')
   })
@@ -38,8 +37,8 @@ describe('fontFamilies through Label', () => {
   it('maps the family derived from fontWeight', async () => {
     const {getByText} = await renderAsync(withFonts(<Label fontWeight={500}>a</Label>))
 
-    // 500 normalises to Markpro-Book
-    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Inter-Book')
+    // 500 normalises to the medium role
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Inter-Medium')
   })
 
   it('maps the default family', async () => {
@@ -49,31 +48,31 @@ describe('fontFamilies through Label', () => {
   })
 
   it('keeps a family that is not in the map', async () => {
-    const {getByText} = await renderAsync(withFonts(<Label fontFamily='Markpro-Heavy'>a</Label>))
+    const {getByText} = await renderAsync(withFonts(<Label fontFamily='Inter-Black'>a</Label>))
 
-    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Markpro-Heavy')
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Inter-Black')
   })
 
   it('does not map a font given through style', async () => {
     const {getByText} = await renderAsync(
       withFonts(
-        <Label fontFamily='Markpro-Bold' style={styleFont}>
+        <Label fontFamily='bold' style={styleFont}>
           a
         </Label>
       )
     )
 
-    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Markpro-Medium')
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Custom-Medium')
   })
 
   it('is unchanged without a map', async () => {
     const {getByText} = await renderAsync(
       <RottProvider>
-        <Label fontFamily='Markpro-Bold'>a</Label>
+        <Label fontFamily='bold'>a</Label>
       </RottProvider>
     )
 
-    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Markpro-Bold')
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('PublicSans-Bold')
   })
 })
 
@@ -90,7 +89,7 @@ describe('fontFamilies through inputs', () => {
     const {getByTestId} = await renderAsync(withFonts(<DefaultInput name='x' style={styleFont} />))
 
     expect(StyleSheet.flatten(getByTestId('default-input-test-id').props.style).fontFamily).toBe(
-      'Markpro-Medium'
+      'Custom-Medium'
     )
   })
 
@@ -104,7 +103,33 @@ describe('fontFamilies through inputs', () => {
   })
 })
 
-describe('fontFamilies through other Markpro users', () => {
+describe('font roles through Label', () => {
+  it('resolves a role to its default font', async () => {
+    const {getByText} = await renderAsync(
+      <RottProvider>
+        <Label fontFamily='bold'>a</Label>
+        <Label fontFamily='display'>d</Label>
+      </RottProvider>
+    )
+
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('PublicSans-Bold')
+    expect(StyleSheet.flatten(getByText('d').props.style).fontFamily).toBe(
+      'BricolageGrotesque-ExtraBold'
+    )
+  })
+
+  it('passes a font name that is not a role through', async () => {
+    const {getByText} = await renderAsync(
+      <RottProvider>
+        <Label fontFamily='Inter-Bold'>a</Label>
+      </RottProvider>
+    )
+
+    expect(StyleSheet.flatten(getByText('a').props.style).fontFamily).toBe('Inter-Bold')
+  })
+})
+
+describe('fontFamilies through other font users', () => {
   it('maps the DateInput pressable text style', async () => {
     await renderAsync(withFonts(<Label>a</Label>))
 
@@ -117,7 +142,7 @@ describe('fontFamilies through other Markpro users', () => {
         <CommonItem
           title='t'
           value='v'
-          subTitle={{text: 's', fontFamily: 'Markpro-Medium', fontWeight: 400}}
+          subTitle={{text: 's', fontFamily: 'medium', fontWeight: 400}}
         />
       )
     )

@@ -16,7 +16,6 @@ interface ButtonGroupProps extends ContentProps {
   sticky?: boolean
   image?: ImageProps
   children?: any
-  isFastTransfer?: boolean
 }
 
 /**
@@ -31,7 +30,6 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
   image,
   row,
   gap = 16,
-  isFastTransfer,
   ...props
 }) => {
   /**
@@ -76,15 +74,9 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
         </Item>
       )}
 
-      {(!!image || isFastTransfer) && (
+      {!!image && (
         <Item justifyContentCenter alignItemsCenter marginTop={16}>
-          <Image
-            testID='image-test-id'
-            {...image}
-            width={isFastTransfer ? 45 : image?.width}
-            height={isFastTransfer ? 30 : image?.height}
-            name={isFastTransfer ? 'fast-tcmb' : image?.name}
-          />
+          <Image testID='image-test-id' {...image} />
         </Item>
       )}
     </Content>

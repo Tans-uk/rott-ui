@@ -165,6 +165,30 @@ describe('List -> empty state forwarding', () => {
   })
 })
 
+describe('List -> default empty state image', () => {
+  it('shows the rott-asleep image when the list is empty', async () => {
+    const {getByTestId} = await render(<List data={[]} renderItem={() => <Text>row</Text>} />)
+
+    expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
+      'rott-asleep'
+    )
+  })
+
+  it('shows the image an app asks for instead of the default', async () => {
+    const {getByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        emptyState={{name: 'rott-sad', width: 100, height: 100}}
+      />
+    )
+
+    expect(JSON.stringify(getByTestId('empty-state-image-test-id').props.source)).toContain(
+      'rott-sad'
+    )
+  })
+})
+
 describe('List -> header and footer', () => {
   const data = [{id: 1, name: 'Item 1'}]
   const renderItem = ({item}: {item: {name: string}}) => <Text>{item.name}</Text>

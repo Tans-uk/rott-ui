@@ -29,7 +29,7 @@ describe('resolveTone', () => {
   it('resolves each built-in tone soft and solid with the default palette', () => {
     const colors = defaultThemeConfig.colors as Record<string, string>
     expect(resolveTone('success')).toEqual({background: '#D1FAE5', foreground: '#065F46'})
-    expect(resolveTone('danger', 'solid')).toEqual({background: '#B91C1C', foreground: WHITE})
+    expect(resolveTone('danger', 'solid')).toEqual({background: '#B8142F', foreground: WHITE})
 
     for (const tone of ['primary', 'success', 'warning', 'danger', 'info'] as const) {
       expect(resolveTone(tone)).toEqual({
@@ -55,7 +55,7 @@ describe('resolveTone', () => {
   it('follows a repointed slot', async () => {
     await renderAsync(<RottProvider config={{tones: {danger: {solidBackground: 'danger-800'}}}} />)
 
-    expect(resolveTone('danger', 'solid').background).toBe('#991B1B')
+    expect(resolveTone('danger', 'solid').background).toBe('#97122B')
   })
 
   it('passes literal colours through', async () => {
@@ -229,7 +229,7 @@ describe('resolveToneAccent', () => {
   })
 
   it('uses the colour named like the tone', () =>
-    expect(resolveToneAccent('primary')).toBe('rgba(0, 169, 206, 1)'))
+    expect(resolveToneAccent('primary')).toBe('rgba(163, 60, 8, 1)'))
 
   it('falls back to solidBackground when no colour has the tone name', () =>
     expect(resolveToneAccent('neutral')).toBe(resolveTone('neutral', 'solid').background))

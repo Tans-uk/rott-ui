@@ -60,6 +60,8 @@ import { List } from '@tansuk/rott-ui';
 />
 ```
 
+Default görsel, paketle gelen diğer görsellerle birlikte kaydedilir. [Boş `rott.config`](/docs/theming/rott-config#empty-config) hiçbirini kaydetmez; default empty state bu durumda resim göstermez ve `Image` development'ta uyarı loglar: kendi `name`'inizi ya da bir `icon` verin, ya da paketle gelen görselleri kaydedin.
+
 ## Yükleme State'i ile {#with-loading}
 
 ```tsx
@@ -122,7 +124,7 @@ yalnızca New Architecture'da çalışır; eski mimarideki bir uygulama 1.x'te k
 | `footerSeparator` | `boolean` | Öğeler ile footer arasında, footer yoksa en altta ayırıcı |
 | `ListHeaderComponent` | `ComponentType \| ReactElement` | Öğelerin üstünde render edilir; render'lar arasında state'ini korur |
 | `ListFooterComponent` | `ComponentType \| ReactElement` | Öğelerin altında render edilir |
-| `emptyState` | `EmptyStateProps \| ReactNode` | Empty state |
+| `emptyState` | `EmptyStateProps \| ReactNode` | Empty state. Default olarak paketle gelen `rott-asleep` görselini 182 x 182 gösterir; değiştirmek için `name` ya da `icon` verin, hiçbir şey çizmemek için `'no-empty-state'` verin |
 | `isLoading` | `boolean` | Yükleme state'i |
 | `listSkeletonItem` | `ReactNode` | Skeleton öğesi |
 | `skeletonCount` | `number` | `isLoading` iken skeleton satır sayısı, en az `1`. `estimatedItemSize`'a, o da yoksa `1`'e düşer |

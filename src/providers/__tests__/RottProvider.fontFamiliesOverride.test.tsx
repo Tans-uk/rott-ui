@@ -10,7 +10,7 @@ import {renderAsync} from '@testing-library/react-native'
 jest.unmock('../../providers')
 jest.unmock('../../theme')
 jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: true})
-jest.mock('rott.config', () => ({config: {fontFamilies: {'Markpro-Bold': 'Roboto-Bold'}}}), {
+jest.mock('rott.config', () => ({config: {fontFamilies: {bold: 'Roboto-Bold'}}}), {
   virtual: true,
 })
 
@@ -18,7 +18,7 @@ describe('fontFamilies: differing rott.config entry', () => {
   it('applies without provider config', async () => {
     const {getByText} = await renderAsync(
       <RottProvider>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
+        <Label fontFamily='bold'>bold</Label>
       </RottProvider>
     )
 
@@ -27,12 +27,9 @@ describe('fontFamilies: differing rott.config entry', () => {
 
   it('beats the provider for that key only', async () => {
     const {getByText} = await renderAsync(
-      <RottProvider
-        config={
-          {fontFamilies: {'Markpro-Bold': 'Inter-Bold', 'Markpro-Light': 'Inter-Light'}} as any
-        }>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
-        <Label fontFamily='Markpro-Light'>light</Label>
+      <RottProvider config={{fontFamilies: {bold: 'Inter-Bold', light: 'Inter-Light'}} as any}>
+        <Label fontFamily='bold'>bold</Label>
+        <Label fontFamily='light'>light</Label>
       </RottProvider>
     )
 

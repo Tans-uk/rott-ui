@@ -3,15 +3,15 @@ import type {BuiltInTone, ToneSlots} from '../models/tone.type'
 /** Literal colours matching the tone palette keys; used where a name cannot be resolved. */
 export const toneFallbacks: Record<BuiltInTone, ToneSlots> = {
   neutral: {
-    background: '#EAEFF0',
-    foreground: '#223F46',
-    solidBackground: '#A1ADAF',
-    solidForeground: '#223F46',
+    background: '#F3EEE7',
+    foreground: '#1F1915',
+    solidBackground: '#A2968A',
+    solidForeground: '#1F1915',
   },
   primary: {
-    background: '#D6F4FA',
-    foreground: '#035E73',
-    solidBackground: '#04748C',
+    background: '#F8E2D4',
+    foreground: '#7A2C05',
+    solidBackground: '#A33C08',
     solidForeground: '#FFFFFF',
   },
   success: {
@@ -21,15 +21,15 @@ export const toneFallbacks: Record<BuiltInTone, ToneSlots> = {
     solidForeground: '#FFFFFF',
   },
   warning: {
-    background: '#FEF3C7',
-    foreground: '#92400E',
-    solidBackground: '#B45309',
+    background: '#FDF1BF',
+    foreground: '#634A00',
+    solidBackground: '#856300',
     solidForeground: '#FFFFFF',
   },
   danger: {
-    background: '#FEE2E2',
-    foreground: '#991B1B',
-    solidBackground: '#B91C1C',
+    background: '#FFE3E7',
+    foreground: '#97122B',
+    solidBackground: '#B8142F',
     solidForeground: '#FFFFFF',
   },
   info: {

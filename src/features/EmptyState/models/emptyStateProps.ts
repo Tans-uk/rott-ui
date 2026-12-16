@@ -27,6 +27,11 @@ export interface EmptyStateAction {
 export interface EmptyStateLinkAction {
   text: string
   onPress: () => void
+  /**
+   * Colour of the link. Without it the link is `secondary` when the empty state shows its own
+   * white title or description, set by default or by the app (a dark surface) and `primary` otherwise.
+   */
+  variant?: Variant
   testID?: string
 }
 

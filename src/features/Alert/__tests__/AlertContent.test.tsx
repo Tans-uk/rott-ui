@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {fireEvent, render, renderAsync} from '../../../__tests__/utils/testUtils'
 import {RottProvider} from '../../../providers'
-import {colorFromVariant, display} from '../../../utils'
+import {colorFromVariant, display, textcolorFromVariant} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Alert} from '../components'
 
@@ -188,7 +188,8 @@ describe('Alert new layout', () => {
       <Alert {...base} title='T' leftIcon={{name: 'warning-error'}} />
     )
 
-    expect(iconFill(getByTestId('alert-left-icon'))).toBe(colorFromVariant('white'))
+    // The warning bar is light, so its plain icon takes the dark foreground.
+    expect(iconFill(getByTestId('alert-left-icon'))).toBe(textcolorFromVariant('warning'))
   })
 
   it('reads title and message as one element that excludes the action', async () => {

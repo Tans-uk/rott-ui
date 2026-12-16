@@ -11,7 +11,7 @@ Varsayılan List Item Component tir
 | subTitle           | `TranslationLanguageTypes` | :white_large_square: | Alt Başlık                                                  |
 | rightIcon          | `IconKeys`                | :white_large_square: | Sağda renderlanacak icon                                    |
 | color              | `Variant`                  | :white_large_square: | Yazı Rengi - Varsayılan Renk: `grey-100`                    |
-| fontFamily         | `FontFamily`               | :white_large_square: | Yazı Fontu - Varsayılan Font: `Markpro-Medium`              |
+| fontFamily         | `FontFamily`               | :white_large_square: | Yazı Fontu - Varsayılan Font: `medium`              |
 | onAction           | `function`                 | :white_large_square: | Item Tıklandığında Çalışacak Fonksiyon                      |
 | backgroundColor    | `Variant`                  | :white_large_square: | Item Arka Plan Rengi                                        |
 | swipeable          | `boolean`                  | :white_large_square: | Kaydırma Efekti                                             |

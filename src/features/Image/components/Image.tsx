@@ -1,4 +1,4 @@
-import React, {type FC} from 'react'
+import React, {useEffect, type FC} from 'react'
 
 import {
   Image as RNImage,
@@ -18,6 +18,11 @@ const isRemoteUriSource = (source: ImageSourcePropType): source is ImageURISourc
   !Array.isArray(source) &&
   /^https?:\/\//i.test(source.uri ?? '')
 
+declare const __DEV__: boolean
+
+/** Names already warned about, so each missing image is reported once per app run. */
+const warnedMissingImages = new Set<string>()
+
 export const Image: FC<ImageProps> = ({variant, size, style, source, name, ...props}) => {
   const imageSource = Object.entries(themeConfig.images ?? {}).find(
     (image) => image[0]?.toLowerCase() === (name as string)?.toLowerCase()
@@ -32,6 +37,26 @@ export const Image: FC<ImageProps> = ({variant, size, style, source, name, ...pr
       : isRemoteUriSource(source)
         ? ({cache: 'reload', ...source} as ImageSourcePropType)
         : source
+
+  const missingName =
+    name !== undefined && (source === undefined || source === null) && imageSource === undefined
+      ? (name as string)
+      : undefined
+
+  useEffect(() => {
+    if (
+      missingName !== undefined &&
+      typeof __DEV__ !== 'undefined' &&
+      __DEV__ &&
+      !warnedMissingImages.has(missingName.toLowerCase())
+    ) {
+      // Lookup ignores case, so the once-per-name key does too.
+      warnedMissingImages.add(missingName.toLowerCase())
+      console.warn(
+        `[rott-ui] Image: no image is registered under "${missingName}". Register it under \`images\` in rott.config.`
+      )
+    }
+  }, [missingName])
 
   return (
     <RNImage

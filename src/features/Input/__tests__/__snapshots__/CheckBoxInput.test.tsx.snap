@@ -82,7 +82,7 @@ exports[`CheckBox Input -> Custom Input matches the snapshot on the checkbox inp
                 "color": "rgba(255, 255, 255, 1)",
                 "flex": 1,
                 "flexDirection": "row",
-                "fontFamily": "Markpro-Medium",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 18,
                 "height": "auto",
                 "letterSpacing": 0.5,
@@ -93,7 +93,7 @@ exports[`CheckBox Input -> Custom Input matches the snapshot on the checkbox inp
           >
             <View
               alignItemsCenter={true}
-              borderColor="rgba(161, 173, 175, 1)"
+              borderColor="rgba(162, 150, 138, 1)"
               borderRadius={8}
               borderWidth={2}
               height={24}
@@ -101,7 +101,7 @@ exports[`CheckBox Input -> Custom Input matches the snapshot on the checkbox inp
               style={
                 {
                   "alignItems": "center",
-                  "borderColor": "rgba(161, 173, 175, 1)",
+                  "borderColor": "rgba(162, 150, 138, 1)",
                   "borderRadius": 8,
                   "borderWidth": 2,
                   "flex": undefined,

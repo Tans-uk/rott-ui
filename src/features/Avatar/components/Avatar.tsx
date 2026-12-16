@@ -95,7 +95,7 @@ export const Avatar: FC<AvatarProps> = ({
           flex={0}
           fontSize={display.normalize(glyph)}
           allowFontScaling={false}
-          fontFamily='Markpro-Bold'
+          fontFamily='bold'
           color={glyphColor}
           numberOfLines={1}>
           {initials}

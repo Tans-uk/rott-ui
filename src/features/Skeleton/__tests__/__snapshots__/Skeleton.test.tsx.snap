@@ -15,13 +15,13 @@ exports[`Skeleton -> Custom Component matches the skeleton snapshot 1`] = `
     }
   >
     <View
-      backgroundColor="rgba(234, 239, 240, 1)"
+      backgroundColor="rgba(243, 238, 231, 1)"
       borderRadius={4}
       height={16}
       overflowHidden={true}
       style={
         {
-          "backgroundColor": "rgba(234, 239, 240, 1)",
+          "backgroundColor": "rgba(243, 238, 231, 1)",
           "borderRadius": 4,
           "flex": undefined,
           "flexDirection": "column",
@@ -54,9 +54,9 @@ exports[`Skeleton -> Custom Component matches the skeleton snapshot 1`] = `
         <BVLinearGradient
           colors={
             [
-              4293586928,
+              4294176487,
               4294967295,
-              4293586928,
+              4294176487,
             ]
           }
           endPoint={
@@ -173,13 +173,13 @@ exports[`Skeleton -> Custom Component matches the snapshot for a skeleton render
       testID="item-test-id"
     >
       <View
-        backgroundColor="rgba(234, 239, 240, 1)"
+        backgroundColor="rgba(243, 238, 231, 1)"
         borderRadius={4}
         height={16}
         overflowHidden={true}
         style={
           {
-            "backgroundColor": "rgba(234, 239, 240, 1)",
+            "backgroundColor": "rgba(243, 238, 231, 1)",
             "borderRadius": 4,
             "flex": undefined,
             "flexDirection": "column",
@@ -212,9 +212,9 @@ exports[`Skeleton -> Custom Component matches the snapshot for a skeleton render
           <BVLinearGradient
             colors={
               [
-                4293586928,
+                4294176487,
                 4294967295,
-                4293586928,
+                4294176487,
               ]
             }
             endPoint={

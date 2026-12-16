@@ -25,7 +25,7 @@ import { Alert } from '@tansuk/rott-ui';
 
 ## Temel Kullanım {#basic-usage}
 
-[Yeni layout'a geçiş](#new-layout) bölümündeki prop'ların hiçbiri verilmezse `Alert` eskisi gibi render edilir: arka planı variant rengi, metin ve ikonları beyaz, köşeleri köşeli bir çubuk.
+[Yeni layout'a geçiş](#new-layout) bölümündeki prop'ların hiçbiri verilmezse `Alert` eskisi gibi render edilir: arka planı variant rengi, köşeleri köşeli, metin ve ikonları üzerinde okunaklı renkte (çoğu variant'ta beyaz, `secondary` ve `warning`'de koyu) bir çubuk. Metinde ya da ikonda verdiğiniz `variant` veya `color` kazanır.
 
 ```tsx
 <Alert size="full" text="This is an alert message" variant="info" />
@@ -61,7 +61,7 @@ import { Alert } from '@tansuk/rott-ui';
 
 ## Yeni layout'a geçiş {#new-layout}
 
-Boş olmayan bir `title`, `action`, `onClose`, 0'dan büyük bir `autoDismissMs`, `appearance` veya `announce={true}` prop'larından herhangi biri verilirse banner yeni layout'a geçer: başlık, aksiyon ve kapatma butonu, 12 pt dikey padding ve parçalar arası 12 pt boşluk. `appearance` de verilene kadar renkler eskisi gibi kalır (`variant` rengi ve beyaz metin); `appearance` tone tabanlı renklere ve varsayılan 12 köşe yarıçapına geçirir. Tek başına `tone` layout'u değiştirmez ve yalnız `appearance` ile birlikte etkilidir. Falsy değerler layout'u değiştirmez: `title=""`, `announce={false}` ve `autoDismissMs={0}` (ya da sonlu ve 0'dan büyük olmayan herhangi bir değer) eski layout'u korur. Bunların hiçbirini vermeyen Alert'ler değişmez.
+Boş olmayan bir `title`, `action`, `onClose`, 0'dan büyük bir `autoDismissMs`, `appearance` veya `announce={true}` prop'larından herhangi biri verilirse banner yeni layout'a geçer: başlık, aksiyon ve kapatma butonu, 12 pt dikey padding ve parçalar arası 12 pt boşluk. `appearance` de verilene kadar renkler eskisi gibi kalır (`variant` rengi ve okunaklı metin); `appearance` tone tabanlı renklere ve varsayılan 12 köşe yarıçapına geçirir. Tek başına `tone` layout'u değiştirmez ve yalnız `appearance` ile birlikte etkilidir. Falsy değerler layout'u değiştirmez: `title=""`, `announce={false}` ve `autoDismissMs={0}` (ya da sonlu ve 0'dan büyük olmayan herhangi bir değer) eski layout'u korur. Bunların hiçbirini vermeyen Alert'ler değişmez.
 
 ## Appearance ve tone {#appearance-and-tone}
 

@@ -202,7 +202,7 @@ export const List: FC<ListProps<any>> = forwardRef(
                     name={
                       (emptyState as EmptyStateProps)?.icon !== undefined
                         ? undefined
-                        : ((emptyState as EmptyStateProps)?.name ?? 'money-transfer-1-light')
+                        : ((emptyState as EmptyStateProps)?.name ?? 'rott-asleep')
                     }
                     icon={(emptyState as EmptyStateProps)?.icon}
                     tone={(emptyState as EmptyStateProps)?.tone}

@@ -6,7 +6,7 @@ description: Font sizes, families, and weights
 
 # Typography
 
-Rott UI provides a responsive typography system with predefined font sizes, families, and weights.
+Rott UI provides a responsive typography system with predefined font sizes, font roles, and weights.
 
 ## Font Sizes
 
@@ -50,43 +50,103 @@ Override at component level:
 
 ## Font Families
 
-### Default Fonts
+### Font Roles
 
-Rott UI uses the Markpro font family by default:
+Components do not name a font file. They name a **role**, and `fontFamilies` in the theme maps each role to a font. Rott UI ships two fonts, both under the SIL Open Font License and both with Turkish characters (`ş ğ ı İ ç ö ü`):
 
-- `Markpro-ExtraLight`
-- `Markpro-Light`
-- `Markpro-Book`
-- `Markpro`
-- `Markpro-Medium` (default of `Label`)
-- `Markpro-Bold`
-- `Markpro-Heavy`
-- `Markpro-Black`
+- **Public Sans** for text.
+- **Bricolage Grotesque** ExtraBold for display text.
+
+| Role | Default font | Used for |
+|------|--------------|----------|
+| `light` | `PublicSans-Light` | `fontWeight` 100 to 300 |
+| `regular` | `PublicSans-Regular` | `fontWeight` 400 |
+| `medium` | `PublicSans-Medium` | `Label` default, `fontWeight` 500 |
+| `semiBold` | `PublicSans-SemiBold` | `fontWeight` 600 and `'normal'` |
+| `bold` | `PublicSans-Bold` | `Button` label, `Header` title, `fontWeight` 700 and `'bold'` |
+| `extraBold` | `PublicSans-ExtraBold` | `fontWeight` 800 and 900 |
+| `display` | `BricolageGrotesque-ExtraBold` | Nothing by default; opt in with `fontFamily="display"` |
+
+`display` is opt-in: no component switches to it on its own, so layouts do not shift.
 
 ### Using Font Families
 
 ```tsx
-<Label text="Book" fontFamily="Markpro-Book" />
-<Label text="Bold" fontFamily="Markpro-Bold" />
-<Label text="Medium" fontFamily="Markpro-Medium" />
+<Label text="Regular" fontFamily="regular" />
+<Label text="Bold" fontFamily="bold" />
+<Label text="Big headline" fontFamily="display" fontSize="3xl" />
 ```
+
+A name that is not a role is used as it is, so `fontFamily="Inter-Black"` asks for the font `Inter-Black`, which must be linked to your app.
+
+### Link the Fonts to Your App
+
+The font files are in the package, in `node_modules/@tansuk/rott-ui/src/assets/fonts`. React Native does not load them on its own: an app that does not link them shows the system font. Link the seven `.ttf` files (`PublicSans-Light`, `-Regular`, `-Medium`, `-SemiBold`, `-Bold`, `-ExtraBold` and `BricolageGrotesque-ExtraBold`). The file name is the font name the roles use.
+
+**With `react-native-asset`.** Copy the `.ttf` files into a folder of your project, for example `assets/fonts`, list the folder in `react-native.config.js` and run the tool:
+
+```js title="react-native.config.js"
+module.exports = {
+  assets: ['./assets/fonts'],
+};
+```
+
+```bash
+npx react-native-asset
+```
+
+The tool copies the files into the native projects and keeps a manifest of what it linked (see its [documentation](https://github.com/unimonkiez/react-native-asset)). Check in Xcode and in the APK that the fonts arrived.
+
+**Without copying the files.** The example app in this repository points the native builds at the package folder, so the binaries exist once:
+
+- iOS: add the seven files to the Xcode project as references (Add Files to ..., leave "Copy items if needed" off, add them to the app target's Resources), then list their names in `Info.plist`:
+
+  ```xml title="ios/YourApp/Info.plist"
+  <key>UIAppFonts</key>
+  <array>
+    <string>BricolageGrotesque-ExtraBold.ttf</string>
+    <string>PublicSans-Bold.ttf</string>
+    <string>PublicSans-ExtraBold.ttf</string>
+    <string>PublicSans-Light.ttf</string>
+    <string>PublicSans-Medium.ttf</string>
+    <string>PublicSans-Regular.ttf</string>
+    <string>PublicSans-SemiBold.ttf</string>
+  </array>
+  ```
+
+- Android: copy the files into the APK's `assets/fonts` folder at build time. On Android the file name is the font name.
+
+  ```groovy title="android/app/build.gradle"
+  def rottFontsDir = layout.buildDirectory.dir("generated/rott-fonts")
+  tasks.register("copyRottFonts", Copy) {
+      from("${rootDir}/../node_modules/@tansuk/rott-ui/src/assets/fonts") { include "*.ttf" }
+      into(rottFontsDir.map { it.dir("fonts") })
+  }
+  tasks.configureEach { task -> if (task.name == "preBuild") task.dependsOn("copyRottFonts") }
+
+  android {
+      sourceSets { main { assets.srcDir(rottFontsDir) } }
+  }
+  ```
+
+Rebuild the native app after linking; Metro alone does not pick the fonts up.
 
 ### Custom Fonts
 
-Link your fonts to the app, then map the Markpro faces to them with `fontFamilies`. Every component follows the map, and a face you leave out stays Markpro:
+Link your own fonts the same way, then map the roles to them with `fontFamilies`. Every component follows the map, and a role you leave out keeps its default:
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui/config';
 
 export const config = defineRottConfig({
   fontFamilies: {
-    'Markpro-Medium': 'Inter-Medium',
-    'Markpro-Bold': 'Inter-Bold',
+    medium: 'Inter-Medium',
+    bold: 'Inter-Bold',
   },
 } as const);
 ```
 
-The keys are the faces listed above; the kit uses `Markpro-Medium` and `Markpro-Bold` most. You can also pass `fontFamilies` in the `RottProvider` config; `rott.config` wins per key.
+The keys are the roles above; the kit uses `medium` and `bold` most. You can also pass `fontFamilies` in the `RottProvider` config; `rott.config` wins per key. Mapping only some roles is fine, but then the app needs both its own fonts and the Public Sans files for the roles it left out.
 
 For a single text, pass the font through `style`:
 
@@ -99,25 +159,25 @@ For a single text, pass the font through `style`:
 ### Using Font Weight
 
 ```tsx
-<Label text="Light" fontWeight={400} />
-<Label text="Book" fontWeight={500} />
-<Label text="Medium" fontWeight="normal" />
+<Label text="Light" fontWeight={300} />
+<Label text="Regular" fontWeight={400} />
+<Label text="Medium" fontWeight={500} />
+<Label text="Semi bold" fontWeight="normal" />
 <Label text="Bold" fontWeight="bold" />
 ```
 
 ### Font Weight Mapping
 
-Without a `fontFamily`, `fontWeight` picks the Markpro face:
+Without a `fontFamily`, `fontWeight` picks the role. A `Label` with neither uses `medium`. A `fontFamily` always wins over `fontWeight`.
 
-| `fontWeight` | `fontFamily` |
-|------|------|
-| `100`, `200`, `300` | `Markpro-ExtraLight` |
-| `400` | `Markpro-Light` |
-| `500` | `Markpro-Book` |
-| `600`, `'normal'` | `Markpro-Medium` |
-| `700`, `'bold'` | `Markpro-Bold` |
-| `800` | `Markpro-Heavy` |
-| `900` | `Markpro-Black` |
+| `fontWeight` | Role | Font |
+|------|------|------|
+| `100`, `200`, `300` | `light` | `PublicSans-Light` |
+| `400` | `regular` | `PublicSans-Regular` |
+| `500` | `medium` | `PublicSans-Medium` |
+| `600`, `'normal'` | `semiBold` | `PublicSans-SemiBold` |
+| `700`, `'bold'` | `bold` | `PublicSans-Bold` |
+| `800`, `900` | `extraBold` | `PublicSans-ExtraBold` |
 
 ## Typography Scale
 
@@ -200,7 +260,7 @@ Add custom letter spacing:
   label={{
     text: "Email",
     size: "lg",
-    fontFamily: "Markpro-Bold",
+    fontFamily: "bold",
   }}
 />
 ```

@@ -225,12 +225,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
       {title && (
         <>
           <Item justifyContentCenter alignItemsCenter height={55}>
-            <Label
-              variant='grey-900'
-              fontFamily='Markpro-Bold'
-              textCenter
-              fontSize='xl'
-              fontWeight={700}>
+            <Label variant='grey-900' fontFamily='bold' textCenter fontSize='xl' fontWeight={700}>
               {title}
             </Label>
           </Item>
@@ -248,9 +243,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
         alignItemsCenter>
         {emptyState && (
           <EmptyState
-            name={
-              emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'general-warning')
-            }
+            name={emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious')}
             icon={emptyState?.icon}
             tone={emptyState?.tone}
             iconSize={emptyState?.iconSize}
@@ -258,7 +251,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
             secondaryAction={emptyState?.secondaryAction}
             size={emptyState?.size}
             width={emptyState?.width ?? 152}
-            height={emptyState?.width ?? 152}
+            height={emptyState?.height ?? emptyState?.width ?? 152}
           />
         )}
 
@@ -277,7 +270,7 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
           alignItemsCenter
           marginTop={icon ? 8 : 0}
           marginHorizontal={16}>
-          <Label variant='grey-900' fontFamily='Markpro' textCenter fontSize='lg' fontWeight={500}>
+          <Label variant='grey-900' fontFamily='medium' textCenter fontSize='lg' fontWeight={500}>
             {text}
           </Label>
         </Item>

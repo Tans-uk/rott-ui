@@ -16,13 +16,13 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
   >
     <View
       alignItemsCenter={true}
-      backgroundColor="rgba(234, 239, 240, 1)"
+      backgroundColor="rgba(243, 238, 231, 1)"
       borderRadius={16}
       justifyContentCenter={true}
       style={
         {
           "alignItems": "center",
-          "backgroundColor": "rgba(234, 239, 240, 1)",
+          "backgroundColor": "rgba(243, 238, 231, 1)",
           "borderRadius": 16,
           "flex": undefined,
           "flexDirection": "column",
@@ -44,7 +44,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
         }
       >
         <ActivityIndicator
-          color="rgba(0, 169, 206, 1)"
+          color="rgba(163, 60, 8, 1)"
           size="large"
         />
       </View>
@@ -66,8 +66,8 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
         <Text
           style={
             {
-              "color": "rgba(34, 63, 70, 1)",
-              "fontFamily": "Markpro-Bold",
+              "color": "rgba(31, 25, 21, 1)",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 18,
               "fontWeight": undefined,
               "textAlign": "center",
@@ -80,7 +80,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
       <View
         style={
           {
-            "backgroundColor": "rgba(34, 63, 70, 0.15)",
+            "backgroundColor": "rgba(31, 25, 21, 0.15)",
             "height": 2,
             "maxHeight": 2,
             "opacity": 1,
@@ -117,7 +117,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
           }
         >
           <Text
-            fill="rgba(63, 182, 24, 1)"
+            fill="rgba(28, 130, 54, 1)"
             height={123}
             strokeWidth={0}
             testID="mock-icon"
@@ -146,8 +146,8 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
           <Text
             style={
               {
-                "color": "rgba(34, 63, 70, 1)",
-                "fontFamily": "Markpro",
+                "color": "rgba(31, 25, 21, 1)",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 16,
                 "fontWeight": undefined,
                 "textAlign": "center",
@@ -161,7 +161,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
       <View
         style={
           {
-            "backgroundColor": "rgba(34, 63, 70, 0.15)",
+            "backgroundColor": "rgba(31, 25, 21, 0.15)",
             "height": 2,
             "maxHeight": 2,
             "opacity": 1,
@@ -236,9 +236,9 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "rgba(246, 83, 83, 1)",
+                "color": "rgba(209, 31, 58, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 26,
                 "fontWeight": 500,
                 "textAlign": "center",
@@ -252,7 +252,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
         <View
           style={
             {
-              "backgroundColor": "rgba(34, 63, 70, 0.15)",
+              "backgroundColor": "rgba(31, 25, 21, 0.15)",
               "height": 106,
               "maxHeight": 106,
               "opacity": 1,
@@ -314,9 +314,9 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
             numberOfLines={1}
             style={
               {
-                "color": "rgba(0, 169, 206, 1)",
+                "color": "rgba(163, 60, 8, 1)",
                 "flexShrink": 1,
-                "fontFamily": "Markpro-Book",
+                "fontFamily": "PublicSans-Medium",
                 "fontSize": 26,
                 "fontWeight": 500,
                 "textAlign": "center",

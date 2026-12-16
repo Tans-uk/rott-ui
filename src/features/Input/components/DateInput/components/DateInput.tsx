@@ -292,7 +292,7 @@ export const DateInput: FC<DateInputProps> = ({
                     justifyContentCenter
                     paddingHorizontal={24}>
                     <Item row size='full' relative alignItemsCenter>
-                      <Label variant='white' fontSize='lg' fontFamily='Markpro-Medium'>
+                      <Label variant='white' fontSize='lg' fontFamily='medium'>
                         {item.label}
                       </Label>
 

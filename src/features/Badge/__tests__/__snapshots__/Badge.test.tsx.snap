@@ -38,7 +38,7 @@ exports[`Badge matches the snapshot 1`] = `
         style={
           {
             "color": "#065F46",
-            "fontFamily": "Markpro-Bold",
+            "fontFamily": "PublicSans-Bold",
             "fontSize": 11,
             "fontWeight": 700,
             "textAlign": "auto",
@@ -56,7 +56,7 @@ exports[`Badge matches the snapshot 1`] = `
         {
           "alignItems": "center",
           "alignSelf": "flex-start",
-          "backgroundColor": "#B91C1C",
+          "backgroundColor": "#B8142F",
           "borderRadius": 10,
           "flex": undefined,
           "flexDirection": "row",
@@ -94,7 +94,7 @@ exports[`Badge matches the snapshot 1`] = `
         style={
           {
             "color": "rgba(255, 255, 255, 1)",
-            "fontFamily": "Markpro-Bold",
+            "fontFamily": "PublicSans-Bold",
             "fontSize": 11,
             "fontWeight": 700,
             "textAlign": "auto",

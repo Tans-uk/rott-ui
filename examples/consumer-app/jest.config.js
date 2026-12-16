@@ -24,7 +24,6 @@ module.exports = {
     '\\.svg': path.join(rottUiRoot, '__mocks__/svgMock.js'),
   },
 
-  setupFiles: [path.join(rottUiRoot, 'jest.setup.env.js')],
   setupFilesAfterEnv: [path.join(__dirname, 'jest.setup.js')],
 
   transformIgnorePatterns: [

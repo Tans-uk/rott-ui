@@ -13,6 +13,8 @@ interface EmptyStateActionsProps {
   action?: EmptyStateAction
   secondaryAction?: EmptyStateLinkAction
   size?: Size | 'inline'
+  /** The text above is white, so the surface is dark. */
+  onDarkSurface?: boolean
 }
 
 const styles = StyleSheet.create({
@@ -41,7 +43,12 @@ const buttonInlineStyle = () => ({
 })
 
 /** Primary button (sizes to its label, 171-280pt) and optional link action below the description. Renders nothing without actions. */
-export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondaryAction, size}) => {
+export const EmptyStateActions: FC<EmptyStateActionsProps> = ({
+  action,
+  secondaryAction,
+  size,
+  onDarkSurface,
+}) => {
   if (!action && !secondaryAction) {
     return null
   }
@@ -72,9 +79,9 @@ export const EmptyStateActions: FC<EmptyStateActionsProps> = ({action, secondary
       {secondaryAction && (
         <Label
           testID={secondaryAction.testID}
-          variant='primary'
+          variant={secondaryAction.variant ?? (onDarkSurface ? 'secondary' : 'primary')}
           fontSize='md'
-          fontFamily='Markpro-Bold'
+          fontFamily='bold'
           accessibilityRole='button'
           flex={0}
           onPress={secondaryAction.onPress}

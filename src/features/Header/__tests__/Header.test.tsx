@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {Icon, type IconKeys} from '../../Icon'
 import type {ImageTypes} from '../../Image'
@@ -24,7 +24,7 @@ describe('Header -> Custom Component', () => {
   }
 
   const IMG: {logo: ImageTypes; rightIcon: IconKeys} = {
-    logo: 'pttbank-white',
+    logo: 'rott-happy',
     rightIcon: 'remove-circle',
   }
   const headerText = 'Test Başlık'
@@ -265,7 +265,7 @@ describe('Header -> Custom Component', () => {
     const {component} = testId
     const {queryByTestId} = await render(
       <Header testID={component} title={headerText}>
-        <Icon testID='header-children-icon-test-id' name='hgs' />
+        <Icon testID='header-children-icon-test-id' name='star' />
       </Header>
     )
 
@@ -320,5 +320,73 @@ describe('Header -> Custom Component', () => {
     fireEvent.press(getByTestId(leftIconPressable))
 
     expect(goBackFunction).not.toHaveBeenCalled()
+  })
+})
+
+describe('Header -> readable on a built-in background', () => {
+  it('uses the dark text colour on a secondary background and white by default', async () => {
+    const {getByText} = await render(
+      <Header title='Dark' backgroundColor='secondary' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Dark')).toHaveStyle({color: themeConfig.colors['grey-900']})
+  })
+
+  it('keeps white title and icons on a transparent background', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header title='Over image' backgroundColor='transparent' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Over image')).toHaveStyle({color: themeConfig.colors.white})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors.white)
+  })
+
+  it('uses grey-900 title and icons on a white background', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header title='Plain' backgroundColor='white' leftIcon={{name: 'arrow-left'}} />
+    )
+
+    expect(getByText('Plain')).toHaveStyle({color: themeConfig.colors['grey-900']})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors['grey-900'])
+  })
+
+  it('keeps white text when defaultBackgroundColor wins over a light backgroundColor', async () => {
+    const {getByText, getByTestId} = await render(
+      <Header
+        title='Dark bar'
+        defaultBackgroundColor
+        backgroundColor='white'
+        leftIcon={{name: 'arrow-left'}}
+      />
+    )
+
+    expect(getByText('Dark bar')).toHaveStyle({color: themeConfig.colors.white})
+    expect(
+      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+    ).toBe(themeConfig.colors.white)
+  })
+
+  it.each(['primary-outline', 'danger-outline', 'white-outline'] as const)(
+    'keeps white title and icons on a %s background, which is transparent',
+    async (backgroundColor) => {
+      const {getByText, getByTestId} = await render(
+        <Header title='Outline' backgroundColor={backgroundColor} leftIcon={{name: 'arrow-left'}} />
+      )
+
+      expect(getByText('Outline')).toHaveStyle({color: themeConfig.colors.white})
+      expect(
+        within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+      ).toBe(themeConfig.colors.white)
+    }
+  )
+
+  it('keeps white text on the default background', async () => {
+    const {getByText} = await render(<Header title='Light' defaultBackgroundColor />)
+
+    expect(getByText('Light')).toHaveStyle({color: themeConfig.colors.white})
   })
 })

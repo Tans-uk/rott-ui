@@ -115,33 +115,33 @@ Define custom colors that extend the default palette:
 export const config = defineRottConfig({
   colors: {
     // Your brand colors
-    brandPrimary: '#00a9ce',
-    brandSecondary: '#ffc72c',
-    brandAccent: '#3fb618',
+    brandPrimary: '#a33c08',
+    brandSecondary: '#eba75e',
+    brandAccent: '#1c8236',
     
     // Component-specific colors
     buttonPrimary: '#0098b8',
     buttonSecondary: '#f5bb00',
     
     // Semantic colors
-    errorRed: '#f65353',
-    successGreen: '#3fb618',
-    warningOrange: '#ff7518',
+    errorRed: '#d11f3a',
+    successGreen: '#1c8236',
+    warningOrange: '#e0a100',
     
     // Background colors
     backgroundLight: '#ffffff',
     backgroundDark: '#1a1a1a',
     
     // Text colors
-    textPrimary: '#223f46',
-    textSecondary: '#a1adaf',
+    textPrimary: '#1f1915',
+    textSecondary: '#a2968a',
   },
 } as const);
 ```
 
 ### Images
 
-Add custom images to your theme:
+Rott UI bundles four images: `rott-happy`, `rott-sad`, `rott-curious` and `rott-asleep` (see [Image](/docs/components/image#bundled-images)). Add your own to your theme:
 
 ```typescript
 export const config = defineRottConfig({
@@ -386,9 +386,26 @@ export const config = defineRottConfig({} as const);
 
 With empty config:
 
-- **Images & Icons**: Only assets from your `src/assets/` scan (no default library assets)
+- **Images & Icons**: Only assets from your `src/assets/` scan (no default library assets, so no bundled images either)
 - **Colors, fonts, etc.**: Default theme values are still used
 - **Autocomplete**: Only your consumer asset names appear for `Image` and `Icon`
+
+The empty states that Rott UI draws on its own use the bundled images `rott-asleep` (`List`) and `rott-curious` (`SelectInput` and `AlertDialog`). An empty config registers no bundled images, so those empty states show no picture, and in development `Image` logs one warning per missing name: `no image is registered under "rott-asleep"`. To get the pictures back, register the bundled images, or name an image or an icon of your own:
+
+```typescript title="rott.config.ts"
+import { defaultThemeConfig } from '@tansuk/rott-ui';
+import { defineRottConfig } from '@tansuk/rott-ui/config';
+
+export const config = defineRottConfig({
+  // The four bundled images: rott-happy, rott-sad, rott-curious, rott-asleep
+  images: { ...defaultThemeConfig.images },
+} as const);
+```
+
+```tsx
+<List data={items} renderItem={renderItem} emptyState={{ name: 'my-empty-list' }} />
+<List data={items} renderItem={renderItem} emptyState={{ icon: 'search', title: 'No items' }} />
+```
 
 An empty config is not the same as a missing one. If `rott.config` cannot be resolved at
 runtime — the optional Metro or Babel step was skipped — the library falls back to its
@@ -412,14 +429,14 @@ export const config = defineRottConfig({
 
 ### Font Customization
 
-Set the font sizes, and map the Markpro faces to your own fonts. See [Custom Fonts](/docs/theming/typography#custom-fonts).
+Set the font sizes, and map the font roles to your own fonts. See [Custom Fonts](/docs/theming/typography#custom-fonts).
 
 ```typescript
 export const config = defineRottConfig({
   colors: { /* ... */ },
   fontFamilies: {
-    'Markpro-Medium': 'YourFont-Medium',
-    'Markpro-Bold': 'YourFont-Bold',
+    medium: 'YourFont-Medium',
+    bold: 'YourFont-Bold',
   },
   fontSizes: {
     xs: 10,
@@ -459,9 +476,9 @@ export const config = defineRottConfig({
   },
   colors: {
     // Brand colors
-    brandPrimary: '#00a9ce',
-    brandSecondary: '#ffc72c',
-    brandAccent: '#3fb618',
+    brandPrimary: '#a33c08',
+    brandSecondary: '#eba75e',
+    brandAccent: '#1c8236',
     
     // UI colors
     uiBackground: '#ffffff',
@@ -469,15 +486,15 @@ export const config = defineRottConfig({
     uiBorder: '#e0e0e0',
     
     // Text colors
-    textPrimary: '#223f46',
-    textSecondary: '#a1adaf',
+    textPrimary: '#1f1915',
+    textSecondary: '#a2968a',
     textDisabled: '#cccccc',
     
     // Semantic colors
-    errorRed: '#f65353',
-    successGreen: '#3fb618',
-    warningOrange: '#ff7518',
-    infoBlue: '#3fb6d2',
+    errorRed: '#d11f3a',
+    successGreen: '#1c8236',
+    warningOrange: '#e0a100',
+    infoBlue: '#2870b5',
   },
   images: {
     logo: require('./assets/images/logo.png'),
@@ -489,8 +506,8 @@ export const config = defineRottConfig({
     customProfile: require('./assets/icons/profile.svg'),
   },
   fontFamilies: {
-    'Markpro-Medium': 'Inter-Medium',
-    'Markpro-Bold': 'Inter-Bold',
+    medium: 'Inter-Medium',
+    bold: 'Inter-Bold',
   },
   fontSizes: {
     xs: 10,

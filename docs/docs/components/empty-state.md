@@ -14,13 +14,13 @@ EmptyState shows an empty or result screen: an image or a tone-tinted icon circl
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="general-search"
+  name="rott-curious"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
 ```
 
-`name` is one of your registered image assets (see [Image](./image.md)). The image is drawn at 220 x 220 unless you pass `width` and `height`.
+`name` is a registered image: one of the four bundled images (`rott-happy`, `rott-sad`, `rott-curious`, `rott-asleep`) or one of your own (see [Image](./image.md)). `EmptyState` has no default image; `List`, `SelectInput` and `AlertDialog` pass their own. The image is drawn at 220 x 220 unless you pass `width` and `height`.
 
 ## Icon Circle
 
@@ -72,6 +72,8 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 `action` renders a Rott-UI [Button](./button.md) with a medium width and a centred label; long labels are truncated. `secondaryAction` renders a text link below it with the `button` role. Actions work with an icon circle and with an image.
 
+The link is `secondary` (tan) when the empty state shows a title or description in white, by default or because you set `variant: 'white'`, since white text means a dark surface, and `primary` (rust) otherwise, for example on a white surface such as `AlertDialog`. Rust has about 2.2:1 contrast on the default dark `Container`, tan has more than 4.5:1. Pass `variant` in `secondaryAction` to choose the colour yourself; it always wins.
+
 ```tsx
 <EmptyState
   icon="bulleted-list"
@@ -88,7 +90,7 @@ Change the circle diameter with `iconSize` (default 72, or 56 when `size="inline
 
 ```tsx
 <EmptyState
-  name="no-internet"
+  name="rott-sad"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}
@@ -141,4 +143,4 @@ A React element passed as `title` or `description` is rendered as given.
 | `iconSize` | `number` | `72` (`56` when `size="inline"`) | Circle diameter |
 | `size` | `Size \| 'inline'` | - | Width preset, or `'inline'` for the compact layout |
 | `action` | `{ text, onPress, variant?, testID? }` | - | Primary button |
-| `secondaryAction` | `{ text, onPress, testID? }` | - | Text link below the primary action |
+| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Text link below the primary action. `variant` sets its colour; without it the link is `secondary` under a white title or description and `primary` otherwise |

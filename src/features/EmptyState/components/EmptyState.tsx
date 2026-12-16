@@ -17,6 +17,16 @@ const styles = StyleSheet.create({
   iconInline: {marginBottom: 12},
 })
 
+/** Whether a title or description is drawn in white: a string, or an object with text and no other variant. */
+const showsWhiteText = (value: EmptyStateProps['title']): boolean => {
+  if (!value) return false
+  if (typeof value === 'string') return true
+  if (typeof value !== 'object' || isValidElement(value)) return false
+  const label = value as {text?: string; variant?: string}
+
+  return label.text !== undefined && (label.variant ?? 'white') === 'white'
+}
+
 /**
  * EmptyState - empty or result screen with an image or a tone-tinted icon circle
  *
@@ -28,7 +38,7 @@ const styles = StyleSheet.create({
  * @param description Description text
  * @param title Heading text
  * @param action Primary button below the description (`text`, `onPress`, optional `variant`, `testID`)
- * @param secondaryAction Link-style action under the primary one (`text`, `onPress`, optional `testID`)
+ * @param secondaryAction Link-style action under the primary one (`text`, `onPress`, optional `variant`, `testID`)
  *
  * @returns The rendered empty state
  */
@@ -72,6 +82,10 @@ export const EmptyState: FC<EmptyStateProps> = ({
       ? (description as any)
       : undefined
 
+  // White text, by default or set by the app, means a dark surface, where the primary link
+  // would not be readable.
+  const onDarkSurface = showsWhiteText(title) || showsWhiteText(description)
+
   return (
     <Item
       testID={testID}
@@ -102,7 +116,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
             <Label
               variant={titleObject?.variant ?? 'white'}
               fontSize={titleObject?.fontSize ?? 'xl'}
-              fontFamily={titleObject?.fontFamily ?? 'Markpro-Bold'}
+              fontFamily={titleObject?.fontFamily ?? 'bold'}
               fontWeight={titleObject?.fontWeight ?? 400}
               testID={titleObject?.testID ?? 'empty-state-title-test-id'}
               textCenter
@@ -122,7 +136,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
               marginBottom={8}
               variant={descriptionObject?.variant ?? 'white'}
               fontSize={descriptionObject?.fontSize ?? 'lg'}
-              fontFamily={descriptionObject?.fontFamily ?? 'Markpro-Medium'}
+              fontFamily={descriptionObject?.fontFamily ?? 'medium'}
               fontWeight={descriptionObject?.fontWeight ?? 400}
               textCenter
               testID={descriptionObject?.testID ?? 'empty-state-desc-test-id'}>
@@ -134,7 +148,12 @@ export const EmptyState: FC<EmptyStateProps> = ({
         </Item>
       )}
 
-      <EmptyStateActions action={action} secondaryAction={secondaryAction} size={size} />
+      <EmptyStateActions
+        action={action}
+        secondaryAction={secondaryAction}
+        size={size}
+        onDarkSurface={onDarkSurface}
+      />
     </Item>
   )
 }

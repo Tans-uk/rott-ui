@@ -36,7 +36,7 @@ const getIntl = (locale: string): IntlShape => {
  * The active language follows the most recently rendered RottProvider and defaults to en-US.
  *
  * @param {TranslationLanguageTypes} message The key written in the language file. Example: Common.Hello -> Outputs "Merhaba" in Turkish, "Hello" in English.
- * @param {Record<string, PrimitiveType | any | undefined>} extraMessages Values for the placeholders in the message. Example: {name: 'Cindoruk'}.
+ * @param {Record<string, PrimitiveType | any | undefined>} extraMessages Values for the placeholders in the message. Example: {name: 'Ada'}.
  * @param {MessageDescriptor} descriptor A full descriptor to use instead of the key. Example: {id: 'Common.Hello', defaultMessage: 'Hello'}.
  *
  * @returns {string} The translation in the active language. A key without a translation is returned as is.

@@ -91,7 +91,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
               <Label
                 fontSize='sm'
                 fontWeight={700}
-                fontFamily='Markpro-Bold'
+                fontFamily='bold'
                 numberOfLines={1}
                 color={
                   selected ? themeConfig.colors.white : themeConfig.colors['neutral-blue-alpha']

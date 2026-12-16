@@ -1,6 +1,8 @@
 import React, {isValidElement, type FC} from 'react'
 
+import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
+import {textcolorFromVariant} from '../../../utils'
 import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
@@ -49,6 +51,18 @@ export const Header: FC<HeaderProps> = ({
   height = 56,
   ...props
 }) => {
+  // Titles and icons follow a built-in background so they stay readable. Over a dark picture
+  // (transparent, or an outline colour, which is transparent too) and on the default dark bar
+  // they keep white, and so do literal colours, which are unknown.
+  const hasVariantBackground =
+    !defaultBackgroundColor &&
+    !!backgroundColor &&
+    backgroundColor !== 'transparent' &&
+    !backgroundColor.endsWith('-outline') &&
+    Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)
+  const onColor: Variant = hasVariantBackground
+    ? (textcolorFromVariant(backgroundColor as Variant) as Variant)
+    : 'white'
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)
 
@@ -101,7 +115,7 @@ export const Header: FC<HeaderProps> = ({
                 width={24}
                 height={24}
                 strokeWidth={back ? 2 : leftIcon?.strokeWidth}
-                variant={(leftIcon as IconProps)?.variant}
+                variant={(leftIcon as IconProps)?.variant ?? onColor}
                 mode={(leftIcon as IconProps)?.mode}
                 noStroke={(leftIcon as IconProps)?.noStroke}
                 {...(typeof leftIcon === 'object' ? (leftIcon as IconProps) : {})}
@@ -130,9 +144,9 @@ export const Header: FC<HeaderProps> = ({
               testID='header-title-test-id'
               textCenter
               fontSize='lg'
-              fontFamily='Markpro-Bold'
+              fontFamily='bold'
               justifyContentCenter
-              variant='white'
+              variant={onColor}
               numberOfLines={1}
               {...(typeof title === 'object' ? {...title} : null)}>
               {typeof title === 'string' ? title : title.text}
@@ -144,8 +158,8 @@ export const Header: FC<HeaderProps> = ({
               textCenter
               fontSize='md'
               justifyContentCenter
-              fontFamily='Markpro-Bold'
-              variant='white'
+              fontFamily='bold'
+              variant={onColor}
               numberOfLines={1}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
               {typeof subTitle === 'string' ? subTitle : subTitle.text}
@@ -182,7 +196,7 @@ export const Header: FC<HeaderProps> = ({
                   width={24}
                   height={24}
                   strokeWidth={back ? 2 : rightIcon?.strokeWidth}
-                  variant={(rightIcon as IconProps)?.variant}
+                  variant={(rightIcon as IconProps)?.variant ?? onColor}
                   mode={(rightIcon as IconProps)?.mode}
                   noStroke={(rightIcon as IconProps)?.noStroke}
                   {...(typeof rightIcon === 'object' ? (rightIcon as IconProps) : {})}

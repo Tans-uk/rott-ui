@@ -143,7 +143,7 @@ export default function ScenarioMenuScreen() {
     <Container>
       <Content flex={1} scrollEnabled paddingHorizontal={16}>
         <Item marginTop={16} marginBottom={8}>
-          <Label variant="white" fontSize="lg" fontFamily="Markpro-Medium">
+          <Label variant="white" fontSize="lg" fontFamily="medium">
             Scenarios
           </Label>
         </Item>

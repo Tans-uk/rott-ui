@@ -8,7 +8,7 @@ import { Button, Container, Content, Input, Item, Label } from '@tansuk/rott-ui'
 
 const Case = ({ title, expected }: { title: string; expected: string }) => (
   <Item marginTop={24}>
-    <Label variant="white" fontSize="md" fontFamily="Markpro-Medium">
+    <Label variant="white" fontSize="md" fontFamily="medium">
       {title}
     </Label>
     <Label variant="grey-200" fontSize="xs">

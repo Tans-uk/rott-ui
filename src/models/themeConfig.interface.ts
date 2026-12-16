@@ -36,9 +36,10 @@ export interface ThemeConfig {
   icons: Record<string, ImageSourcePropType>
   fontSizes: Record<string, number>
   /**
-   * Maps a Markpro face name to the font to use instead, for example
-   * `{'Markpro-Bold': 'Inter-Bold'}`. Applies wherever the kit sets one of its own fonts; a font
-   * given through `style` is used as it is. Per key, rott.config wins over RottProvider `config`.
+   * Maps a font role (`light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold`, `display`) to
+   * the font to use for it, for example `{bold: 'Inter-Bold'}`. Applies wherever the kit sets one
+   * of its own fonts; a font given through `style` is used as it is. Per key, rott.config wins over
+   * RottProvider `config`.
    */
   fontFamilies: Record<string, string>
   /** @deprecated Has no effect and will be removed in a future release. */

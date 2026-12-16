@@ -18,7 +18,7 @@ exports[`Image -> Custom Component matches the image element snapshot 1`] = `
       height={50}
       source={
         {
-          "testUri": "../../../src/assets/images/logo/pttbank-white.png",
+          "testUri": "../../../src/assets/images/rott/rott-happy.png",
         }
       }
       style={

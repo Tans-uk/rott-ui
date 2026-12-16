@@ -31,7 +31,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
         style={
           {
             "color": "rgba(255, 255, 255, 1)",
-            "fontFamily": "Markpro-Medium",
+            "fontFamily": "PublicSans-Medium",
             "fontSize": 18,
             "height": 89,
             "letterSpacing": 0.5,
@@ -90,8 +90,8 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
         <Text
           style={
             {
-              "color": "rgba(161, 173, 175, 1)",
-              "fontFamily": "Markpro-Bold",
+              "color": "rgba(162, 150, 138, 1)",
+              "fontFamily": "PublicSans-Bold",
               "fontSize": 10,
               "fontWeight": 700,
               "textAlign": "auto",
@@ -111,7 +111,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
           }
         >
           <Text
-            fill="rgba(161, 173, 175, 1)"
+            fill="rgba(162, 150, 138, 1)"
             height={35}
             strokeWidth={0}
             testID="mock-icon"

@@ -14,13 +14,13 @@ EmptyState; bir görsel ya da tone renkli bir icon dairesi, başlık, açıklama
 import { EmptyState } from '@tansuk/rott-ui';
 
 <EmptyState
-  name="general-search"
+  name="rott-curious"
   title="No Results Found"
   description="Try adjusting your search criteria"
 />
 ```
 
-`name`, kayıtlı image asset'lerinizden biridir ([Image](./image.md) sayfasına bakın). `width` ve `height` vermezseniz görsel 220 x 220 çizilir.
+`name`, kayıtlı bir görseldir: paketle gelen dört görselden (`rott-happy`, `rott-sad`, `rott-curious`, `rott-asleep`) biri ya da kendi görselleriniz ([Image](./image.md) sayfasına bakın). `EmptyState`'in default görseli yoktur; `List`, `SelectInput` ve `AlertDialog` kendi görsellerini verir. `width` ve `height` vermezseniz görsel 220 x 220 çizilir.
 
 ## Icon Dairesi {#icon-circle}
 
@@ -72,6 +72,8 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 `action`, medium genişlikte ve ortalanmış label'lı bir Rott-UI [Button](./button.md) çizer; uzun label'lar kısaltılır. `secondaryAction`, hemen altında `button` rolüyle bir metin linki çizer. Aksiyonlar hem icon dairesiyle hem de görselle çalışır.
 
+Empty state beyaz bir title ya da description gösteriyorsa (default olarak ya da `variant: 'white'` verdiğiniz için) link `secondary` (tan) olur, çünkü beyaz metin koyu bir yüzey demektir; aksi halde, örneğin `AlertDialog` gibi beyaz bir yüzeyde, `primary` (rust) olur. Rust, default koyu `Container` üzerinde yaklaşık 2.2:1 kontrasta sahiptir; tan 4.5:1'in üzerindedir. Rengi kendiniz seçmek için `secondaryAction` içinde `variant` verin; her zaman o kazanır.
+
 ```tsx
 <EmptyState
   icon="bulleted-list"
@@ -88,7 +90,7 @@ Daire çapını `iconSize` ile değiştirin (varsayılan 72, `size="inline"` ike
 
 ```tsx
 <EmptyState
-  name="no-internet"
+  name="rott-sad"
   title="No Connection"
   description="Please check your internet connection"
   action={{ text: 'Retry', onPress: retry, testID: 'retry-button' }}
@@ -141,4 +143,4 @@ Başlık ve açıklama varsayılan olarak beyazdır; bu, koyu ekranlara uygundur
 | `iconSize` | `number` | `72` (`size="inline"` iken `56`) | Daire çapı |
 | `size` | `Size \| 'inline'` | - | Genişlik preset'i ya da kompakt layout için `'inline'` |
 | `action` | `{ text, onPress, variant?, testID? }` | - | Birincil buton |
-| `secondaryAction` | `{ text, onPress, testID? }` | - | Birincil aksiyonun altında metin linki |
+| `secondaryAction` | `{ text, onPress, variant?, testID? }` | - | Birincil aksiyonun altında metin linki. `variant` rengini belirler; verilmezse link, beyaz title ya da description altında `secondary`, aksi halde `primary` olur |

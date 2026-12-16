@@ -69,7 +69,7 @@ export const TabWidgetItem: FC<
             <Label
               fontSize='sm'
               fontWeight={700}
-              fontFamily='Markpro-Bold'
+              fontFamily='bold'
               numberOfLines={1}
               color={themeConfig.colors.white}>
               {route.title}

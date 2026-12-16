@@ -90,13 +90,17 @@ describe('getAlertColors', () => {
     })
   })
 
-  it('keeps the legacy colours without an appearance', () => {
+  it('keeps the legacy bar colours without an appearance, with readable text', () => {
     const white =
       (themeConfig.colors as Record<string, string>).white ?? defaultThemeConfig.colors.white
 
+    expect(getAlertColors({variant: 'danger'})).toEqual({
+      background: colorFromVariant('danger'),
+      foreground: white,
+    })
     expect(getAlertColors({variant: 'warning'})).toEqual({
       background: colorFromVariant('warning'),
-      foreground: white,
+      foreground: themeConfig.colors['grey-900'],
     })
   })
 })

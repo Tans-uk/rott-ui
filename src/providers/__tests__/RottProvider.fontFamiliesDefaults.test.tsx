@@ -10,7 +10,7 @@ import {renderAsync} from '@testing-library/react-native'
 jest.unmock('../../providers')
 jest.unmock('../../theme')
 jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: true})
-// A config that spreads defaultThemeConfig carries the identity font map.
+// A config that spreads defaultThemeConfig carries the default font map.
 jest.mock(
   'rott.config',
   () => ({config: {...jest.requireActual('../defaultThemeConfig').defaultThemeConfig}}),
@@ -20,8 +20,8 @@ jest.mock(
 describe('fontFamilies: default-equal rott.config entries', () => {
   it('do not block the provider', async () => {
     const {getByText} = await renderAsync(
-      <RottProvider config={{fontFamilies: {'Markpro-Bold': 'Inter-Bold'}} as any}>
-        <Label fontFamily='Markpro-Bold'>bold</Label>
+      <RottProvider config={{fontFamilies: {bold: 'Inter-Bold'}} as any}>
+        <Label fontFamily='bold'>bold</Label>
       </RottProvider>
     )
 

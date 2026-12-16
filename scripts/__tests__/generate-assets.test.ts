@@ -25,7 +25,7 @@ function writeFile(dir: string, relativePath: string, content = ''): void {
 
 describe('deriveKey', () => {
   it('strips extension from a png file', () => {
-    expect(deriveKey('/some/path/cindoruk.png')).toBe('cindoruk')
+    expect(deriveKey('/some/path/photo.png')).toBe('photo')
   })
 
   it('strips extension from an svg file', () => {
@@ -33,7 +33,7 @@ describe('deriveKey', () => {
   })
 
   it('preserves hyphens and mixed case', () => {
-    expect(deriveKey('/images/HGS-Logo.png')).toBe('HGS-Logo')
+    expect(deriveKey('/images/Photo-Large.png')).toBe('Photo-Large')
   })
 })
 
@@ -67,7 +67,7 @@ describe('scanDirectory', () => {
   })
 
   it('finds files matching extensions in nested directories', () => {
-    writeFile(tmpDir, 'logo/hgs-logo.png')
+    writeFile(tmpDir, 'logo/brand-logo.png')
     writeFile(tmpDir, 'entry/phone-icon.png')
     writeFile(tmpDir, 'deep/nested/image.jpg')
 
