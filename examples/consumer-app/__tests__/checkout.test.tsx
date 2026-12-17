@@ -516,6 +516,30 @@ describe('the result', () => {
     press('Pay $56.00');
   };
 
+  it('is announced once to screen readers, not again after a coat or language change', async () => {
+    const said = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    // React Native's Jest setup makes it a mock of its own, which keeps the calls of earlier tests.
+    said.mockClear();
+    await pay();
+
+    expect(said).toHaveBeenCalledWith(
+      'Order placed. It arrives tomorrow, 9 to 12. We will message you when it ships.',
+    );
+    const count = () =>
+      said.mock.calls.filter(([line]) => /Order placed|Sipariş/.test(line))
+        .length;
+    expect(count()).toBe(1);
+
+    act(() => language?.setLanguage('tr'));
+    await settle();
+    act(() => coat?.setCoat('Golden'));
+    await settle();
+
+    expect(count()).toBe(1);
+  });
+
   it('goes back to the shop', async () => {
     await pay();
 

@@ -22,6 +22,7 @@ export function ResultStep({ draft, onDone, onAgain }: ResultStepProps) {
       text={t.received(recipient(draft), amount)}
       primary={{ text: t.done, onPress: onDone }}
       secondary={{ text: t.again, onPress: onAgain }}
+      about={draft}
     />
   );
 }

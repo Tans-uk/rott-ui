@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { BackHandler } from 'react-native';
+import { AccessibilityInfo, BackHandler } from 'react-native';
 import {
   act,
   fireEvent,
@@ -548,6 +548,46 @@ describe('the code', () => {
 });
 
 describe('the result', () => {
+  it('is announced once to screen readers, not again after a coat or language change', async () => {
+    const said = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => {});
+    // React Native's Jest setup makes it a mock of its own, which keeps the calls of earlier tests.
+    said.mockClear();
+    await openApp({ step: 4 });
+    type('Confirmation code', '123456');
+    press('Confirm');
+
+    const result = 'Payment sent. Jonas Okafor received $40.00.';
+    expect(said.mock.calls.filter(([line]) => line === result)).toHaveLength(1);
+
+    act(() => coat?.setCoat('Husky'));
+    await settle();
+    act(() => language?.setLanguage('tr'));
+    await settle();
+
+    expect(screen.getByText('Para gönderildi')).toBeTruthy();
+    expect(said.mock.calls.filter(([line]) => /gönderildi|sent/.test(line))).toHaveLength(1);
+
+    // Another payment is another result.
+    act(() => language?.setLanguage('en'));
+    await settle();
+    press('Send another');
+    choose('Selin Ilgaz');
+    press('Continue');
+    type('Amount', '5');
+    press('Continue');
+    press('Send money');
+    await settle();
+    type('Confirmation code', '123456');
+    press('Confirm');
+
+    expect(said).toHaveBeenLastCalledWith(
+      'Payment sent. Selin Ilgaz received $5.00.',
+    );
+    expect(said.mock.calls.filter(([line]) => /sent/.test(line))).toHaveLength(2);
+  });
+
   it('starts again from the first step with "Send another"', async () => {
     await openApp({ step: 4 });
     type('Confirmation code', '123456');

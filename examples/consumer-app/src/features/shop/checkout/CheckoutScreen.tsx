@@ -153,6 +153,7 @@ export function CheckoutScreen() {
             text: t.apps,
             onPress: () => open('Tabs', { screen: 'Apps' }),
           }}
+          about={draft}
         />
       ) : (
         <>
