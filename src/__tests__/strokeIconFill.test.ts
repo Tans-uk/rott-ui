@@ -7,7 +7,7 @@ import {join, relative} from 'path'
  * `fill="none"`, so a shape without its own `fill` is painted black. Every shape in such an icon
  * therefore needs its own `fill`.
  */
-const svgRoot = join(__dirname, '..', 'svg')
+const svgRoot = join(__dirname, '..', 'assets', 'icons', 'svg')
 const SHAPES = ['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon']
 
 const svgFiles = (dir: string): string[] =>
