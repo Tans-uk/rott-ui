@@ -51,6 +51,8 @@ export const Button: FC<ButtonProps> = ({
   style,
   text,
   ripple = false,
+  accessibilityRole = 'button',
+  accessibilityState,
   ...props
 }) => {
   const {rippleElement, rippleContainerStyles, handleRipplePressIn} = useRippleAnimation()
@@ -60,6 +62,7 @@ export const Button: FC<ButtonProps> = ({
     color,
     backgroundColor: props.backgroundColor,
   })
+  const isDisabled = !!(props.disabled || isLoading)
 
   return (
     <TouchableOpacity
@@ -90,6 +93,13 @@ export const Button: FC<ButtonProps> = ({
         style,
       ])}
       {...props}
+      accessibilityRole={accessibilityRole}
+      // The app's own state wins; disabled always follows the real disabled prop (TouchableOpacity sets it).
+      accessibilityState={{
+        ...(isDisabled ? {disabled: true} : null),
+        ...(isLoading ? {busy: true} : null),
+        ...accessibilityState,
+      }}
       disabled={props.disabled || isLoading}>
       {ripple && rippleElement}
 

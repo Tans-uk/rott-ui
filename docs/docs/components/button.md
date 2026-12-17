@@ -135,6 +135,20 @@ When no `size` is given the button defaults to `{ height: 'lg' }` — full width
 While `isLoading` is true the button shows a spinner instead of its label and ignores
 presses, so a slow request cannot be submitted twice.
 
+## Accessibility
+
+A screen reader announces the button as a button, named by its text. While `disabled` is set the
+accessibility state reports `disabled`, and while `isLoading` is true it reports `busy` (and
+`disabled`, because presses are ignored). Your own `accessibilityRole`, `accessibilityLabel` and
+`accessibilityState` win; the state you pass is merged with the button's own, and `disabled` always
+follows whether the button can be pressed.
+
+A button with only an icon or an image has no text to read, so give it `accessibilityLabel`:
+
+```tsx
+<Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Remove" onPress={handleRemove} />
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
@@ -155,6 +169,9 @@ presses, so a slow request cannot be submitted twice.
 | `leftImage` | `ButtonImageProps` | - | Left image |
 | `rightImage` | `ButtonImageProps` | - | Right image |
 | `onPress` | `() => void` | - | Press handler |
+| `accessibilityRole` | `AccessibilityRole` | `'button'` | Role read by screen readers |
+| `accessibilityLabel` | `string` | the text | Name read by screen readers; needed when the button has no text |
+| `accessibilityState` | `AccessibilityState` | `disabled`, `busy` from the props | Merged with the button's own state |
 
 ## Examples
 

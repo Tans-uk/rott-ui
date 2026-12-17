@@ -50,6 +50,7 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
         }
       >
         <View
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,
@@ -115,6 +116,7 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
           </Text>
         </View>
         <View
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,

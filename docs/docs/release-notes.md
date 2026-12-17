@@ -222,6 +222,12 @@ the fonts (see the font migration above).
   the language set in `RottProvider`. An explicit `placeholder` still wins. Check: an app that does not set
   the language gets English ("Select a date"); set `options.language` to `tr-TR` or pass
   `placeholder` to keep the Turkish text. Snapshot tests of such a `DateInput` change.
+- **`Button` is announced as a button.** It had no accessibility role, so screen readers read only
+  its text. It now has `accessibilityRole="button"`, reports `disabled` when disabled and `busy`
+  while loading; your own `accessibilityRole`, `accessibilityLabel` and `accessibilityState` win.
+  Give a button with only an icon an `accessibilityLabel`. Check: a test that looks for a button by
+  role may now find more than one; snapshot tests that contain a `Button` (also `ButtonGroup`,
+  `ResultScreen`, `AlertDialog` and `ActionMenu`) gain `accessibilityRole="button"`.
 
 ### Deprecated
 

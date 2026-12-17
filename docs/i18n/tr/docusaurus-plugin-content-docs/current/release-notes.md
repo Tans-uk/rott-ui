@@ -175,6 +175,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   dili izliyorlar. Açıkça verilen bir `placeholder` yine kazanır. Kontrol edin: dili ayarlamayan bir
   uygulama İngilizce metni ("Select a date") alır; Türkçe metni korumak için `options.language`'ı
   `tr-TR` yapın ya da `placeholder` verin. Böyle bir `DateInput`'un snapshot testleri değişir.
+- **`Button` buton olarak okunuyor.** Accessibility rolü yoktu, bu yüzden ekran okuyucular yalnız
+  metnini okuyordu. Artık `accessibilityRole="button"` taşıyor, devre dışıyken `disabled`, yüklenirken
+  `busy` bildiriyor; kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
+  kazanır. Yalnız ikonlu bir butona `accessibilityLabel` verin. Kontrol edin: rolüyle buton arayan bir
+  test artık birden fazla buton bulabilir; `Button` içeren snapshot testleri (`ButtonGroup`,
+  `ResultScreen`, `AlertDialog` ve `ActionMenu` dahil) `accessibilityRole="button"` kazanır.
 
 ### Deprecated {#deprecated}
 

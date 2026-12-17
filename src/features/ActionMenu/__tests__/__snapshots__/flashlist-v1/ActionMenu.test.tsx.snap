@@ -855,6 +855,7 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
         </View>
       </View>
       <View
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,

@@ -291,6 +291,7 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -694,6 +695,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1084,6 +1086,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1512,6 +1515,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,
@@ -1913,6 +1917,7 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
             }
           >
             <View
+              accessibilityRole="button"
               accessibilityState={
                 {
                   "busy": undefined,

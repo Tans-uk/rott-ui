@@ -133,6 +133,20 @@ gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`
 `isLoading` true olduğu sürece buton label'ı yerine bir spinner gösterir ve basmaları
 yok sayar; böylece yavaş bir request iki kez gönderilemez.
 
+## Erişilebilirlik {#accessibility}
+
+Ekran okuyucu butonu buton olarak, metniyle adlandırarak okur. `disabled` verildiğinde accessibility
+state'i `disabled`, `isLoading` true olduğu sürece `busy` bildirir (basmalar yok sayıldığı için
+`disabled` da). Kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
+kazanır; verdiğiniz state butonun kendi state'iyle birleştirilir, `disabled` ise her zaman butonun
+basılabilir olup olmadığını izler.
+
+Yalnız ikon ya da görsel içeren bir butonun okunacak metni yoktur; ona `accessibilityLabel` verin:
+
+```tsx
+<Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Kaldır" onPress={handleRemove} />
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
@@ -153,6 +167,9 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
 | `leftImage` | `ButtonImageProps` | - | Sol görsel |
 | `rightImage` | `ButtonImageProps` | - | Sağ görsel |
 | `onPress` | `() => void` | - | Basma handler'ı |
+| `accessibilityRole` | `AccessibilityRole` | `'button'` | Ekran okuyucunun okuduğu rol |
+| `accessibilityLabel` | `string` | metin | Ekran okuyucunun okuduğu ad; butonda metin yoksa gerekir |
+| `accessibilityState` | `AccessibilityState` | prop'lardan `disabled`, `busy` | Butonun kendi state'iyle birleştirilir |
 
 ## Örnekler {#examples}
 

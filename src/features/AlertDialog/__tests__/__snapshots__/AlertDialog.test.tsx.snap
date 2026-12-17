@@ -184,6 +184,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
         }
       >
         <View
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,
@@ -262,6 +263,7 @@ exports[`AlertDialogComponent should match snapshot on first render 1`] = `
           variant="neutral-alpha-200"
         />
         <View
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,

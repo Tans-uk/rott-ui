@@ -508,3 +508,82 @@ describe('Button -> size object accepts sizes only', () => {
     expect(getByTestId(buttonTestId)).toHaveStyle({width: display.px(120), height: display.px(48)})
   })
 })
+
+describe('Button -> accessibility', () => {
+  it('is announced as a button named by its text', async () => {
+    const {getByRole} = await render(<Button text='Save' />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeOnTheScreen()
+  })
+
+  it('is announced as a button named by its children', async () => {
+    const {getByRole} = await render(<Button>Save</Button>)
+
+    expect(getByRole('button', {name: 'Save'})).toBeOnTheScreen()
+  })
+
+  it('reports disabled when it is disabled', async () => {
+    const {getByRole} = await render(<Button text='Save' disabled />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeDisabled()
+    expect(getByRole('button', {name: 'Save'})).toHaveAccessibilityState({disabled: true})
+  })
+
+  it('is not disabled by default', async () => {
+    const {getByRole} = await render(<Button text='Save' />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeEnabled()
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState?.busy).toBeUndefined()
+  })
+
+  it('reports busy and disabled while loading', async () => {
+    const {getByRole} = await render(
+      <Button text='Save' accessibilityLabel='Save' isLoading loadingText='Saving' />
+    )
+    const button = getByRole('button', {name: 'Save'})
+
+    expect(button).toHaveAccessibilityState({busy: true, disabled: true})
+  })
+
+  it('merges the app accessibilityState with its own', async () => {
+    const {getByRole} = await render(
+      <Button
+        text='Save'
+        accessibilityLabel='Save'
+        isLoading
+        accessibilityState={{expanded: true}}
+      />
+    )
+
+    expect(getByRole('button', {name: 'Save'})).toHaveAccessibilityState({
+      busy: true,
+      disabled: true,
+      expanded: true,
+    })
+  })
+
+  it('lets the app accessibilityState win', async () => {
+    const {getByRole} = await render(
+      <Button text='Save' isLoading accessibilityLabel='Save' accessibilityState={{busy: false}} />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.busy).toBe(false)
+  })
+
+  it('lets the app accessibilityRole and accessibilityLabel win', async () => {
+    const {getByRole, queryByRole} = await render(
+      <Button text='Docs' accessibilityRole='link' accessibilityLabel='Open the docs' />
+    )
+
+    expect(getByRole('link', {name: 'Open the docs'})).toBeOnTheScreen()
+    expect(queryByRole('button')).toBeNull()
+  })
+
+  it('names an icon-only button with the app accessibilityLabel', async () => {
+    const {getByRole} = await render(
+      <Button leftIcon={{name: 'remove-circle'}} accessibilityLabel='Remove' />
+    )
+
+    expect(getByRole('button', {name: 'Remove'})).toBeOnTheScreen()
+  })
+})
