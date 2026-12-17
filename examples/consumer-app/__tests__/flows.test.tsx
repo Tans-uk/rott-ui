@@ -306,6 +306,69 @@ describe('coming back', () => {
   });
 });
 
+describe('leaving a workflow opened from Flows', () => {
+  const selectedTab = () =>
+    ['Components', 'Apps', 'Flows', 'Theme'].filter(
+      name =>
+        screen.getByRole('tab', { name }).props.accessibilityState?.selected,
+    );
+  /** The tab bar finishes switching on a short timer of its own. */
+  const tabsSettle = () => settle();
+
+  it('"Done" lands on the Wallet, with only the tabs behind it, Flows among them', async () => {
+    await openFlows();
+    await press('Send money, step 5: Payment sent');
+
+    await press('Done');
+
+    expect(routes()).toEqual(['Tabs', 'Wallet']);
+    act(() => navigationRef.goBack());
+    await tabsSettle();
+    expect(routes()).toEqual(['Tabs']);
+    expect(selectedTab()).toEqual(['Flows']);
+  });
+
+  it("the Wallet's close button then lands on the Apps tab, with nothing behind it", async () => {
+    await openFlows();
+    await press('Send money, step 5: Payment sent');
+    await press('Done');
+
+    await press('Back to apps');
+    await tabsSettle();
+
+    expect(routes()).toEqual(['Tabs']);
+    expect(selectedTab()).toEqual(['Apps']);
+  });
+
+  it('"Back to shop" lands on the Shop, whose close button lands on the Apps tab', async () => {
+    await openFlows();
+    await press('Checkout, step 4: Order placed');
+
+    await press('Back to shop');
+
+    expect(routes()).toEqual(['Tabs', 'Shop']);
+    expect(screen.queryByText('Order placed')).toBeNull();
+
+    await press('Back to apps');
+    await tabsSettle();
+
+    expect(routes()).toEqual(['Tabs']);
+    expect(selectedTab()).toEqual(['Apps']);
+  });
+
+  it('"See example apps" lands on the Apps tab, with nothing behind it', async () => {
+    await openFlows();
+    await press('Checkout, step 4: Order placed');
+
+    await press('See example apps');
+    await tabsSettle();
+
+    expect(routes()).toEqual(['Tabs']);
+    expect(selectedTab()).toEqual(['Apps']);
+    expect(screen.queryByText('Order placed')).toBeNull();
+  });
+});
+
 describe('in every coat and language', () => {
   it.each(coatNames)(
     'keeps to the colour pairs of the spec in %s, and stays English',

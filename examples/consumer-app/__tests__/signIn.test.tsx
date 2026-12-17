@@ -24,6 +24,7 @@ import { useDemo } from '../src/data/store';
 import { dayOf } from '../src/data/person';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 import { useCoat } from '../src/theme/CoatProvider';
+import { blinkPause } from '../src/features/home/LiveDog';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -347,6 +348,7 @@ describe('the code', () => {
 
   it('leaves no timer behind when the code step is left', async () => {
     jest.useFakeTimers();
+    const dogWaits = jest.spyOn(blinkPause, 'next');
     await openSignIn();
     const before = jest.getTimerCount();
     type('Phone number', '5550102030');
@@ -358,13 +360,15 @@ describe('the code', () => {
     pressAndroidBack();
     await settle();
     stepShown(1);
-    expect(jest.getTimerCount()).toBeLessThanOrEqual(before);
+    expect(jest.getTimerCount()).toBe(before);
 
+    const waitsBefore = dogWaits.mock.calls.length;
     await press('Back');
     expect(routes()).toEqual(['Tabs']);
-    // Back on the tabs, the dog of the Components tab waits for his next blink: one timer more
-    // than on the first step, and not the code's.
-    expect(jest.getTimerCount()).toBeLessThanOrEqual(before + 1);
+    // Back on the tabs, the dog of the Components tab starts one wait for his next blink: one
+    // timer more than on the first step, his, and none left by the code.
+    expect(dogWaits.mock.calls.length).toBe(waitsBefore + 1);
+    expect(jest.getTimerCount()).toBe(before + 1);
   });
 });
 
