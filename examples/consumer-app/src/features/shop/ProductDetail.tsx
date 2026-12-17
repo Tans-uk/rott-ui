@@ -148,8 +148,8 @@ function Quantity({
  * library's toast, which opens the cart when pressed.
  *
  * The back and favourite controls sit at the bottom of the drawing, not at the top as on the
- * canvas: the library's toast appears at the top of the screen (offsetTop 30 inside a safe area,
- * ToasterNotificationProvider.tsx:68-75) and cannot be moved, so it would cover them.
+ * canvas: the library's toast appears at the top of the screen, just below the status bar, and
+ * cannot be moved, so it would cover them.
  */
 export function ProductDetail({
   id,

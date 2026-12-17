@@ -31,7 +31,8 @@ type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
  *
  * Changing the language remounts the library, and this screen with it. The navigation state is
  * kept, so the person stays on Account; how far down they had scrolled is a route param, written
- * when a scroll comes to rest and read once when the screen mounts (`useScrollPlace`).
+ * when the finger lifts and again when the glide after it stops, and read once when the screen
+ * mounts (`useScrollPlace`).
  */
 export function AccountScreen() {
   const texts = useText();

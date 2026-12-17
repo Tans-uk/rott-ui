@@ -220,9 +220,10 @@ function CheckoutAndSignIn() {
  * Flows: Send money, Checkout and Sign in, their steps on a dog lead. The workflows open in the
  * chosen language; this tab is English only.
  *
- * How far down the person had scrolled is the tab's route param, written when a scroll comes to
- * rest, so coming back from a workflow finds Flows where it was, also after a language change
- * inside the workflow remounted everything.
+ * How far down the person had scrolled is the tab's route param, written when the finger lifts and
+ * again when the glide after it stops, and read once when the tab mounts (`useScrollPlace`). So
+ * coming back from a workflow finds Flows where it was, also after a language change inside the
+ * workflow remounted everything.
  */
 export function FlowsScreen() {
   const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();

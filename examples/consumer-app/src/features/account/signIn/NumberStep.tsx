@@ -73,7 +73,7 @@ export function NumberStep({ draft, update }: StepProps) {
       </Item>
       {/*
         The checkbox on its own, as in Send money: through `Input` it would sit on a white strip.
-        The library gives it no role and no state (CheckBoxInput.tsx:36), so they are passed here.
+        The library gives it no role and no state, so they are passed here.
       */}
       <CheckBoxInput
         name="terms"

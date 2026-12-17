@@ -62,7 +62,7 @@ export function AmountStep({ draft, update }: StepProps) {
         accessibilityLabel={t.quick}
         items={QUICK.map(value => ({ value, label: formatShort(value) }))}
         value={quick}
-        // The library's single choice cannot be taken back (ChipGroup.tsx:176), so `null` does not
+        // The library's single choice cannot be taken back, so `null` does not
         // come today; should it, the field is cleared rather than set to 0.
         onChange={value =>
           update({ amount: value === null ? '' : String(value / 100) })

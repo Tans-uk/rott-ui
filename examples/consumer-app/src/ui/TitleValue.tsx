@@ -30,7 +30,7 @@ interface TitleValueProps {
  * with large text, the value goes whole to the next line, at the right, and a long name wraps.
  *
  * Made for a `CommonItem`'s title, in place of its `trailingText`, which the library cuts to one
- * line in at most half the row (CommonItem.tsx:323-352): an amount turned into "−$23.4…".
+ * line in at most half the row: an amount turned into "−$23.4…".
  */
 export function TitleValue({
   title,

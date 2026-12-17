@@ -50,8 +50,8 @@ const hostChildren = (node: ReactTestInstance): ReactTestInstance[] =>
 
 /**
  * Whether something in a row gives up width to its neighbours: a text that does wraps or is cut.
- * React Native shrinks nothing by default. (The library's Label drops its `flex` prop,
- * Label.tsx:33 and Label.style.ts:9-21; only a `flexShrink` above 0 reaches the style.)
+ * React Native shrinks nothing by default. (The library's Label drops its `flex` prop; only a
+ * `flexShrink` above 0 reaches the style.)
  */
 const yields = (style: Record<string, unknown>) => {
   const flex = typeof style.flex === 'number' ? style.flex : undefined;
@@ -70,7 +70,7 @@ const yields = (style: Record<string, unknown>) => {
  * Every text under `root` that holds an amount and could be cut or broken in the middle, with the
  * reason: it is kept to a number of lines without shrinking to fit; it sits in a row and gives up
  * width to its neighbours; or a parent holds it to a share of the row. Buttons are left out: the
- * library keeps their label to one line (Button.tsx:150), so they are checked on their own.
+ * library keeps their label to one line, so they are checked on their own.
  */
 export function cutAmounts(root: ReactTestInstance): string[] {
   const problems: string[] = [];

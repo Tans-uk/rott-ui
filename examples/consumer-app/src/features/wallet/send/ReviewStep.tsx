@@ -63,9 +63,9 @@ export function ReviewStep({ draft, update }: StepProps) {
         <Row title={t.fee} value={t.free} />
       </CommonItemGroup>
       {/*
-        The checkbox on its own, as on the canvas: through `Input` it would sit on the field's
-        white strip, which `Input` always paints (Input.tsx:260). The library gives it no role and
-        no state (CheckBoxInput.tsx:36), so they are passed here.
+        The checkbox on its own, as on the canvas: through `Input` it would sit on the white strip
+        `Input` paints behind its fields. The library gives the checkbox no role and no state, so
+        they are passed here.
       */}
       <CheckBoxInput
         name="favourite"
