@@ -19,6 +19,14 @@ import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
+import { SignedOut } from '../src/features/account/SignedOut';
+
+// The real signed-out view, with a record of every time it is drawn.
+jest.mock('../src/features/account/SignedOut', () => {
+  const actual = jest.requireActual('../src/features/account/SignedOut');
+
+  return { SignedOut: jest.fn(actual.SignedOut) };
+});
 
 let demo: ReturnType<typeof useDemo> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -220,6 +228,8 @@ describe('the language', () => {
     fireEvent(scroll(), 'scrollEndDrag', {
       nativeEvent: { contentOffset: { x: 0, y: 240 } },
     });
+    // The place is read once, when the screen opens: a scroll does not move the list back.
+    expect(scroll().props.contentOffset).toEqual({ x: 0, y: 0 });
 
     await tap('Language');
     const turkish = await screen.findByRole('radio', { name: 'Türkçe' });
@@ -295,6 +305,20 @@ describe('signing out', () => {
     expect(screen.queryByText('Sign out?')).toBeNull();
     expect(demo?.state.user.signedIn).toBe(true);
     expect(routes()).toEqual(['Tabs', 'Account']);
+  });
+
+  it('leaves Account before the person is forgotten, so it never shows nobody', async () => {
+    await openAccount();
+    const signedOut = jest.mocked(SignedOut);
+    signedOut.mockClear();
+
+    await press('Sign out');
+    await screen.findByText('Sign out?');
+    fireEvent.press(screen.getAllByText('Sign out').at(-1)!);
+    await settle();
+
+    expect(signedOut).not.toHaveBeenCalled();
+    expect(routes()).toEqual(['Tabs', 'SignIn']);
   });
 
   it('then opens Sign in with nothing behind it that shows the old person', async () => {

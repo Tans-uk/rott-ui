@@ -2,7 +2,7 @@ import React from 'react';
 
 import { useText } from '../../../i18n/LanguageProvider';
 import { CodeEntry } from '../../../ui/CodeEntry';
-import { shownPhone } from '../person';
+import { shownPhone } from '../../../data/person';
 import { StepTitle } from './StepTitle';
 import type { StepProps } from './stepProps';
 

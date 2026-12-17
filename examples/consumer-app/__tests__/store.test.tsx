@@ -374,6 +374,7 @@ describe('cards, account and inbox', () => {
       phone: '5550102030',
       born: '1990-05-14',
       news: true,
+      today: '2026-12-17',
     });
     expect(back.user).toEqual({
       signedIn: true,
@@ -394,9 +395,44 @@ describe('cards, account and inbox', () => {
       phone: '5550102030',
       born: '1990-05-14',
       news: false,
+      today: '2026-12-17',
     };
 
     expect(reduce(out, action)).toBe(out);
+  });
+
+  it.each([
+    ['no date of birth', null],
+    ['a date of birth still to come', '2026-12-18'],
+    ['someone younger than 18', '2008-12-18'],
+    ['a day that does not exist', '2010-02-29'],
+  ])('signs nobody in with %s', (_, born) => {
+    const out = run({ type: 'signOut' });
+
+    expect(
+      reduce(out, {
+        type: 'signIn',
+        name: 'Ada Ross',
+        phone: '5550102030',
+        born,
+        news: false,
+        today: '2026-12-17',
+      }),
+    ).toBe(out);
+  });
+
+  it('signs in someone who turns 18 today', () => {
+    const out = run({ type: 'signOut' });
+    const back = reduce(out, {
+      type: 'signIn',
+      name: 'Ada Ross',
+      phone: '5550102030',
+      born: '2008-12-17',
+      news: false,
+      today: '2026-12-17',
+    });
+
+    expect(back.user.signedIn).toBe(true);
   });
 
   it('puts in and takes out the sample photo', () => {

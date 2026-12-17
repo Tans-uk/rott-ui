@@ -11,7 +11,7 @@ import React, {
 
 import type { ProductId } from '../navigation/types';
 import type { Cents } from './money';
-import { cleanName, nameProblem } from '../features/account/person';
+import { bornProblem, cleanName, nameProblem, type Day } from './person';
 import {
   DELIVERY,
   FREE_DELIVERY_FROM,
@@ -44,13 +44,17 @@ export type DemoAction =
   | { type: 'placeOrder'; pay: 'wallet' | 'card'; slot: SlotId }
   | { type: 'setCard'; change: Partial<CardState> }
   | { type: 'addCard'; last4: string }
-  /** Signs in with a name that has a letter; the address stays as it is. */
+  /**
+   * Signs in with a name that has a letter and the date of birth of someone 18 or older on
+   * `today`, the calendar day on the phone; the address stays as it is.
+   */
   | {
       type: 'signIn';
       name: string;
       phone: string;
-      born: string | null;
+      born: Day | null;
       news: boolean;
+      today: Day;
     }
   /** Forgets the person and their settings; the money, the cart and the messages stay. */
   | { type: 'signOut' }
@@ -286,7 +290,10 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
 
     case 'signIn': {
       const name = cleanName(action.name);
-      if (nameProblem(name) !== null) {
+      if (
+        nameProblem(name) !== null ||
+        bornProblem(action.born, action.today) !== null
+      ) {
         return state;
       }
 

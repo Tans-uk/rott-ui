@@ -1,5 +1,10 @@
 import { CODE_LENGTH } from '../../../ui/CodeEntry';
-import { bornProblem, nameProblem, PHONE_DIGITS, type Day } from '../person';
+import {
+  bornProblem,
+  nameProblem,
+  PHONE_DIGITS,
+  type Day,
+} from '../../../data/person';
 
 /** The numbered steps of Sign in: the number, the code, the person. */
 export const SIGN_IN_STEPS = 3;

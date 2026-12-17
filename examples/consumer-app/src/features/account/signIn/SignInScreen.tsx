@@ -18,7 +18,7 @@ import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
 import { useSteps } from '../../../ui/useSteps';
-import { today } from '../person';
+import { today } from '../../../data/person';
 import { CodeStep } from './CodeStep';
 import {
   canContinue,
@@ -104,7 +104,8 @@ export function SignInScreen() {
   /** Signs the person in, once, with what the store accepts. */
   const create = () => {
     const current = latest.current;
-    if (!canContinue(SIGN_IN_STEPS, current, today())) {
+    const day = today();
+    if (!canContinue(SIGN_IN_STEPS, current, day)) {
       return;
     }
     const signed = run({
@@ -113,6 +114,7 @@ export function SignInScreen() {
       phone: current.phone,
       born: current.born,
       news: current.news,
+      today: day,
     });
     if (!signed) {
       return;

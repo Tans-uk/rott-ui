@@ -11,7 +11,7 @@ import {
 import { useText } from '../../../i18n/LanguageProvider';
 import { FIELD_BORDER, fieldLabel } from '../../../ui/fieldLabel';
 import { PersonAvatar } from '../../../ui/PersonAvatar';
-import { bornProblem, dayOf, nameProblem, today } from '../person';
+import { bornProblem, dayOf, nameProblem, today } from '../../../data/person';
 import { StepTitle } from './StepTitle';
 import type { StepProps } from './stepProps';
 

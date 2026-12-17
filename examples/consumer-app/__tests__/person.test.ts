@@ -11,7 +11,7 @@ import {
   nameProblem,
   phoneMissing,
   shownPhone,
-} from '../src/features/account/person';
+} from '../src/data/person';
 
 describe('names', () => {
   it.each([

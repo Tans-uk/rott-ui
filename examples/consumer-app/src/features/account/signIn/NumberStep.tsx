@@ -11,7 +11,7 @@ import {
 
 import { useText } from '../../../i18n/LanguageProvider';
 import { FIELD_BORDER, fieldLabel } from '../../../ui/fieldLabel';
-import { PHONE_DIGITS, phoneMissing } from '../person';
+import { PHONE_DIGITS, phoneMissing } from '../../../data/person';
 import { StepTitle } from './StepTitle';
 import type { StepProps } from './stepProps';
 import { TermsSheet } from './TermsSheet';

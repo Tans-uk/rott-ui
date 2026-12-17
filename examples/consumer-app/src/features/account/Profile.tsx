@@ -14,7 +14,7 @@ import {
 import { useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
 import { PersonAvatar } from '../../ui/PersonAvatar';
-import { shownPhone } from './person';
+import { shownPhone } from '../../data/person';
 
 const AVATAR = 84;
 

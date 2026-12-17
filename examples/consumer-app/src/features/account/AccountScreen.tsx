@@ -1,10 +1,6 @@
-import React, { useRef } from 'react';
+import React from 'react';
 
-import {
-  Platform,
-  type NativeSyntheticEvent,
-  type NativeScrollEvent,
-} from 'react-native';
+import type { NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import {
   CommonActions,
   StackActions,
@@ -20,6 +16,7 @@ import { useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
 import type { RootStackParamList } from '../../navigation/types';
 import { Halves } from '../../ui/Halves';
+import { useScrollPlace } from '../../ui/useScrollPlace';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { InboxButton } from '../wallet/InboxButton';
 import { AccountSettings } from './AccountSettings';
@@ -34,7 +31,7 @@ type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>;
  *
  * Changing the language remounts the library, and this screen with it. The navigation state is
  * kept, so the person stays on Account; how far down they had scrolled is a route param, written
- * when a scroll comes to rest, and the screen opens there again.
+ * when a scroll comes to rest and read once when the screen mounts (`useScrollPlace`).
  */
 export function AccountScreen() {
   const texts = useText();
@@ -42,22 +39,10 @@ export function AccountScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<RootStackParamList, 'Account'>>();
   const { state, run } = useDemo();
-  const start = route.params?.y ?? 0;
-  const scroll = useRef<{
-    scrollTo(options: { y: number; animated: boolean }): void;
-  } | null>(null);
-  const placed = useRef(false);
+  const place = useScrollPlace(route.params?.y ?? 0);
 
   const keepPlace = (event: ScrollEvent) =>
     navigation.setParams({ y: event.nativeEvent.contentOffset.y });
-
-  // iOS takes the starting offset as a prop; Android needs a scroll once the content is laid out.
-  const restore = () => {
-    if (Platform.OS === 'android' && !placed.current && start > 0) {
-      placed.current = true;
-      scroll.current?.scrollTo({ y: start, animated: false });
-    }
-  };
 
   const signOut = async () => {
     const sure = await AlertDialog.show({
@@ -76,8 +61,8 @@ export function AccountScreen() {
     if (!sure) {
       return;
     }
-    run({ type: 'signOut' });
-    // Sign in, with only the tabs behind it: no screen that still shows the person.
+    // Sign in, with only the tabs behind it: no screen that still shows the person. The stack
+    // goes first, so Account is gone before it could show that nobody is signed in.
     const state = navigation.getState();
     const tabs = state.routes.filter(r => r.name === 'Tabs');
     navigation.dispatch(
@@ -87,6 +72,7 @@ export function AccountScreen() {
         routes: [...tabs, { name: 'SignIn' }],
       }),
     );
+    run({ type: 'signOut' });
   };
 
   return (
@@ -113,13 +99,9 @@ export function AccountScreen() {
         backgroundColor="grey-100"
         scrollViewProps={{
           testID: 'account-scroll',
-          ref: node => {
-            scroll.current = node;
-          },
-          contentOffset: { x: 0, y: start },
+          ...place.props,
           onScrollEndDrag: keepPlace,
           onMomentumScrollEnd: keepPlace,
-          onContentSizeChange: restore,
         }}
       >
         <Item
