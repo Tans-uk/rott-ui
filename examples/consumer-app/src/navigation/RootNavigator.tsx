@@ -22,6 +22,7 @@ import { HomeScreen } from '../features/home/HomeScreen';
 import { PlaceholderScreen } from '../features/placeholder/PlaceholderScreen';
 import { ThemeScreen } from '../features/theme/ThemeScreen';
 import { CardsScreen } from '../features/wallet/CardsScreen';
+import { SendMoneyScreen } from '../features/wallet/send/SendMoneyScreen';
 import { WalletScreen } from '../features/wallet/WalletScreen';
 import { TabBar } from './TabBar';
 import type { RootStackParamList, RouteName, TabParamList } from './types';
@@ -34,10 +35,9 @@ const Tab = createBottomTabNavigator<TabParamList>();
 /** Screens that later tasks build. Until then each shows its name and a way back. */
 const placeholders: Exclude<
   RouteName,
-  'Tabs' | 'Checks' | 'Wallet' | 'Cards'
+  'Tabs' | 'Checks' | 'Wallet' | 'Cards' | 'SendMoney'
 >[] = [
   'Component',
-  'SendMoney',
   'Shop',
   'Product',
   'Checkout',
@@ -110,6 +110,7 @@ export function RootNavigator({
         <Stack.Screen name="Checks" component={ChecksScreen} />
         <Stack.Screen name="Wallet" component={WalletScreen} />
         <Stack.Screen name="Cards" component={CardsScreen} />
+        <Stack.Screen name="SendMoney" component={SendMoneyScreen} />
         {placeholders.map(name => (
           <Stack.Screen key={name} name={name} component={PlaceholderScreen} />
         ))}

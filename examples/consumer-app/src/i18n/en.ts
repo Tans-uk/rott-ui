@@ -73,6 +73,59 @@ export const en = {
       close: 'Close',
     },
   },
+  /** A workflow's header. */
+  steps: {
+    back: 'Back',
+    previous: 'Previous step',
+    of: (step: number, count: number) => `Step ${step} of ${count}`,
+    /** What a screen reader says for it. */
+    ofSpoken: (step: number, count: number) => `Step ${step} of ${count}`,
+  },
+  /** A six-digit code with its timer, in every workflow that asks for one. */
+  code: {
+    label: 'Confirmation code',
+    sent: 'We sent a six-digit code to your phone.',
+    anyDigits: 'Any six digits work here.',
+    newCodeIn: 'New code in',
+    /** The time left, as a screen reader says it. */
+    left: (minutes: number, seconds: number) =>
+      `New code in ${minutes} min ${seconds} s`,
+    noCode: 'No code yet?',
+    resend: 'Send a new one',
+  },
+  send: {
+    contacts: 'Contacts',
+    iban: 'IBAN',
+    recipient: 'Recipient',
+    search: 'Search contacts',
+    noMatch: 'No contact by that name',
+    holder: 'Account holder',
+    holderPlaceholder: 'Full name',
+    ibanHint: 'Any 24 digits work here. Nothing leaves the app.',
+    continue: 'Continue',
+    to: 'To',
+    amount: 'Amount',
+    quick: 'Quick amounts',
+    overTitle: 'More than your balance',
+    overText: (balance: string) => `You have ${balance} available.`,
+    notAmount: 'Write an amount like 40 or 40.50.',
+    fine: 'Arrives in a few seconds. No fee.',
+    note: 'Note',
+    notePlaceholder: 'What is it for?',
+    sending: 'You are sending',
+    from: 'From',
+    card: (name: string, last4: string) => `${name} ${last4}`,
+    noNote: 'None',
+    fee: 'Fee',
+    free: 'Free',
+    favourite: 'Save as a favourite',
+    send: 'Send money',
+    confirm: 'Confirm',
+    sent: 'Payment sent',
+    received: (who: string, amount: string) => `${who} received ${amount}.`,
+    done: 'Done',
+    again: 'Send another',
+  },
   /** The words of the demo data: dates, titles, notes and messages. */
   seed: {
     day: {

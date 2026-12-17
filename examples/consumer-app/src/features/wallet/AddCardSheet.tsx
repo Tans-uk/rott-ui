@@ -1,17 +1,10 @@
 import React, { useState } from 'react';
 
-import {
-  Button,
-  Icon,
-  Input,
-  Item,
-  Label,
-  Pressable,
-  type InputLabelProps,
-} from '@tansuk/rott-ui';
+import { Button, Icon, Input, Item, Label, Pressable } from '@tansuk/rott-ui';
 
 import { useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
+import { fieldLabel } from '../../ui/fieldLabel';
 
 const NUMBER_DIGITS = 16;
 const CVC_DIGITS = 3;
@@ -40,14 +33,6 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
     number.length === NUMBER_DIGITS &&
     EXPIRY.test(expiry) &&
     cvc.length === CVC_DIGITS;
-
-  const label = (text: string): InputLabelProps => ({
-    text,
-    uppercase: false,
-    variant: 'grey-900',
-    inset: 'border',
-    gap: 6,
-  });
 
   const add = () => {
     const last4 = number.slice(-4);
@@ -84,7 +69,7 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
       <Input
         name="cardNumber"
         type="creditCard"
-        label={label(t.number)}
+        label={fieldLabel(t.number)}
         accessibilityLabel={t.number}
         leftIcon={{ name: 'credit-card' }}
         value={number}
@@ -95,7 +80,7 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
           <Input
             name="expiry"
             type="expireDate"
-            label={label(t.expires)}
+            label={fieldLabel(t.expires)}
             accessibilityLabel={t.expires}
             value={expiry}
             onChangeText={setExpiry}
@@ -105,7 +90,7 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
           <Input
             name="cvc"
             type="cvc"
-            label={label(t.cvc)}
+            label={fieldLabel(t.cvc)}
             accessibilityLabel={t.cvc}
             value={cvc}
             onChangeText={setCvc}

@@ -1,3 +1,5 @@
+import type { SendDraft } from '../features/wallet/send/draft';
+
 export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
 
 export type TabParamList = {
@@ -16,7 +18,8 @@ export type RootStackParamList = {
   Component: { name: string };
   Wallet: undefined;
   Cards: undefined;
-  SendMoney: { step?: number } | undefined;
+  /** `step` opens it at a step; `draft` keeps what was entered while it is open. */
+  SendMoney: { step?: number; draft?: SendDraft } | undefined;
   Shop: undefined;
   Product: { id: ProductId };
   Checkout: { step?: number } | undefined;
