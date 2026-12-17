@@ -184,7 +184,7 @@ describe('Send money, the whole way', () => {
     expect(screen.getByText('$4,193.10')).toBeTruthy();
     expect(
       screen.getByTestId(/^transaction-t-new/).props.accessibilityLabel,
-    ).toBe('Jonas Okafor, Just now, minus $25.50');
+    ).toBe('Jonas Okafor, Just now, minus $25.50, Note, Pizza');
   });
 
   it('picks a contact with a tap as well', async () => {
@@ -267,6 +267,73 @@ describe('choosing who', () => {
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
     expect(screen.getByText('No contact by that name')).toBeTruthy();
     expect(button('Continue')).toBeDisabled();
+  });
+});
+
+describe('favourites', () => {
+  const contactOrder = () =>
+    screen
+      .getAllByRole('radio')
+      .map(r => (r.props.accessibilityLabel as string).split(',')[0]);
+  const sendTo = (to: string, favourite: boolean) =>
+    act(() =>
+      demo!.dispatch({ type: 'sendMoney', to, amount: 100, note: '', favourite }),
+    );
+
+  it('come first, with a star that screen readers name', async () => {
+    await openApp({ step: 1 });
+    expect(contactOrder()).toEqual([
+      'Jonas Okafor',
+      'Selin Ilgaz',
+      'Priya Bose',
+      'Tomas Keller',
+    ]);
+    expect(screen.queryAllByTestId('favourite-star', seen)).toHaveLength(0);
+
+    sendTo('Priya Bose', true);
+
+    expect(contactOrder()).toEqual([
+      'Priya Bose',
+      'Jonas Okafor',
+      'Selin Ilgaz',
+      'Tomas Keller',
+    ]);
+    expect(contact('Priya Bose').props.accessibilityLabel).toBe(
+      'Priya Bose, Favourite, Rent, every month',
+    );
+    expect(
+      within(contact('Priya Bose')).getByTestId('favourite-star', seen),
+    ).toBeTruthy();
+    expect(contact('Jonas Okafor').props.accessibilityLabel).toBe(
+      'Jonas Okafor, Paid you back yesterday',
+    );
+  });
+
+  it('keep their own order among themselves, and a new favourite joins them', async () => {
+    await openApp({ step: 1 });
+    sendTo('Tomas Keller', true);
+    sendTo('Selin Ilgaz', true);
+
+    expect(contactOrder()).toEqual([
+      'Selin Ilgaz',
+      'Tomas Keller',
+      'Jonas Okafor',
+      'Priya Bose',
+    ]);
+
+    sendTo('Ada Novak', true);
+    expect(contactOrder()[2]).toBe('Ada Novak');
+  });
+
+  it('are named in Turkish too', async () => {
+    await openApp({ step: 1 });
+    sendTo('Priya Bose', true);
+    act(() => language?.setLanguage('tr'));
+    await settle();
+
+    expect(
+      screen.getByRole('radio', { name: /^Priya Bose, Sık kullanılan,/ }),
+    ).toBeTruthy();
   });
 });
 

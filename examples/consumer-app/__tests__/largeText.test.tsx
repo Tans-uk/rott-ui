@@ -68,6 +68,22 @@ describe('amounts', () => {
     expect(cutAmounts(root())).toEqual([]);
   });
 
+  it('on the Wallet, keeps the amount of a payment with a note whole', async () => {
+    await openScreen('Wallet');
+    act(() =>
+      demo!.dispatch({
+        type: 'sendMoney',
+        to: 'Jonas Okafor',
+        amount: 4000,
+        note: 'A long note about the dinner we had on Friday with everyone',
+        favourite: false,
+      }),
+    );
+
+    expect(screen.getByText('−$40.00', { includeHiddenElements: true })).toBeTruthy();
+    expect(cutAmounts(root())).toEqual([]);
+  });
+
   it('on the Wallet, puts "Pending" under the name, not beside the amount', async () => {
     await openScreen('Wallet');
     const pending = demo!.state.transactions.find(t => t.pending)!;

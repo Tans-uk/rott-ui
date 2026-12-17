@@ -34,7 +34,10 @@ export function spokenAmount(texts: Texts, cents: number): string {
   )}`;
 }
 
-/** A transaction as one sentence: title, day, amount with its sign, and "Pending" if it is. */
+/**
+ * A transaction as one sentence: title, day, amount with its sign, "Pending" if it is, and the
+ * note the person wrote, if there is one.
+ */
 export function spokenTransaction(
   texts: Texts,
   transaction: Transaction,
@@ -44,6 +47,7 @@ export function spokenTransaction(
     dayText(texts, transaction.day),
     spokenAmount(texts, transaction.amount),
     transaction.pending ? texts.wallet.pending : null,
+    transaction.note ? `${texts.send.note}, ${transaction.note}` : null,
   ]
     .filter(Boolean)
     .join(', ');

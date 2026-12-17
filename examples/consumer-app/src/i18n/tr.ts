@@ -118,6 +118,7 @@ export const tr: Texts = {
     fee: 'Ücret',
     free: 'Ücretsiz',
     favourite: 'Sık kullanılanlara ekle',
+    favouriteMark: 'Sık kullanılan',
     send: 'Parayı gönder',
     confirm: 'Onayla',
     sent: 'Para gönderildi',

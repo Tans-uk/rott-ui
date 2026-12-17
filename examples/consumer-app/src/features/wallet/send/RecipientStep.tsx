@@ -5,6 +5,7 @@ import {
   CommonItem,
   CommonItemGroup,
   EmptyState,
+  Icon,
   Input,
   Item,
   Label,
@@ -31,18 +32,38 @@ function ContactRow({
   chosen: boolean;
   onChoose(): void;
 }) {
-  const note = useText().seed.contactNote[contact.note];
+  const texts = useText();
+  const note = texts.seed.contactNote[contact.note];
+  // The star is seen; screen readers hear "Favourite" after the name.
+  const label = [
+    contact.name,
+    contact.favourite ? texts.send.favouriteMark : null,
+    note,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   return (
-    <SpokenRow
-      label={`${contact.name}, ${note}`}
-      checked={chosen}
-      onActivate={onChoose}
-    >
+    <SpokenRow label={label} checked={chosen} onActivate={onChoose}>
       <CommonItem
         paddingVertical={12}
         leftIcon={<Avatar name={contact.name} tone={contact.tone} size="md" />}
-        title={{ text: contact.name, fontSize: 'md', fontWeight: 600 }}
+        title={
+          <Item flex={0} row flexWrap="wrap" alignItemsCenter gap={6}>
+            <Label flex={0} variant="grey-900" fontSize="md" fontWeight={600}>
+              {contact.name}
+            </Label>
+            {contact.favourite && (
+              <Icon
+                testID="favourite-star"
+                name="star-fill"
+                width={16}
+                height={16}
+                variant="primary"
+              />
+            )}
+          </Item>
+        }
         subTitle={{
           text: note,
           fontSize: 'sm',
@@ -61,11 +82,18 @@ function ContactRow({
   );
 }
 
-/** The contacts, searched by any part of the name; a contact is chosen with one tap. */
+/**
+ * The contacts, searched by any part of the name; a contact is chosen with one tap. Favourites
+ * come first, each group in the order the contacts were added.
+ */
 function Contacts({ draft, update }: StepProps) {
   const t = useText().send;
   const { contacts } = useDemo().state;
-  const shown = contacts.filter(c => matches(c.name, draft.query));
+  const found = contacts.filter(c => matches(c.name, draft.query));
+  const shown = [
+    ...found.filter(c => c.favourite),
+    ...found.filter(c => !c.favourite),
+  ];
 
   return (
     <>

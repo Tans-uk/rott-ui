@@ -129,6 +129,8 @@ export const en = {
     fee: 'Fee',
     free: 'Free',
     favourite: 'Save as a favourite',
+    /** A contact saved as a favourite, as a screen reader names its star. */
+    favouriteMark: 'Favourite',
     send: 'Send money',
     confirm: 'Confirm',
     sent: 'Payment sent',

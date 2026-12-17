@@ -128,6 +128,37 @@ describe('Wallet home', () => {
     expect(screen.getByText('+$1,850.00', seen)).toBeTruthy();
   });
 
+  it('shows the note of a payment below its date, and reads it as part of the sentence', () => {
+    openOn('Wallet');
+    act(() =>
+      demo!.dispatch({
+        type: 'sendMoney',
+        to: 'Jonas Okafor',
+        amount: 4000,
+        note: 'Dinner',
+        favourite: false,
+      }),
+    );
+
+    const [newest] = screen.queryAllByTestId(/^transaction-/);
+    expect(newest.props.accessibilityLabel).toBe(
+      'Jonas Okafor, Just now, minus $40.00, Note, Dinner',
+    );
+    // Below the date: the text right after it in the row.
+    const texts = within(newest)
+      .getAllByText(/./, seen)
+      .map(node => node.props.children);
+    expect(texts.indexOf('Dinner')).toBe(texts.indexOf('Just now') + 1);
+    expect(texts.indexOf('Just now')).toBeGreaterThan(texts.indexOf('−$40.00'));
+    // A payment without a note has no line for one.
+    expect(rows()[1]).toBe('Green Market, Today, 09:14, minus $23.40, Pending');
+
+    act(() => language?.setLanguage('tr'));
+    expect(screen.queryAllByTestId(/^transaction-/)[0].props.accessibilityLabel).toBe(
+      'Jonas Okafor, Az önce, eksi $40.00, Not, Dinner',
+    );
+  });
+
   it('filters the transactions by All, Income and Spending', () => {
     openOn('Wallet');
     const tab = (name: string) => screen.getByRole('tab', { name });

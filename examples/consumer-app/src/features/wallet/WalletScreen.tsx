@@ -129,9 +129,26 @@ function Balance() {
   );
 }
 
+/** The second line of a row, and the third for a note, in the row's small grey text. */
+function SmallLine({ children }: { children: string }) {
+  return (
+    <Label
+      flex={0}
+      variant="neutral-alpha-900"
+      fontSize="sm"
+      fontWeight={400}
+      fontFamily="regular"
+      marginTop={2}
+    >
+      {children}
+    </Label>
+  );
+}
+
 function TransactionRow({ transaction }: { transaction: Transaction }) {
   const texts = useText();
   const title = transactionTitle(texts, transaction);
+  const day = dayText(texts, transaction.day);
 
   return (
     <SpokenRow
@@ -149,14 +166,24 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
             valueLook={{ fontWeight: 700 }}
           />
         }
-        subTitle={{
-          text: dayText(texts, transaction.day),
-          fontSize: 'sm',
-          fontWeight: 400,
-          fontFamily: 'regular',
-          marginTop: 2,
-          variant: 'neutral-alpha-900',
-        }}
+        // The date, and below it the note the person wrote when they sent the money.
+        subTitle={
+          transaction.note ? (
+            <Item flex={0}>
+              <SmallLine>{day}</SmallLine>
+              <SmallLine>{transaction.note}</SmallLine>
+            </Item>
+          ) : (
+            {
+              text: day,
+              fontSize: 'sm',
+              fontWeight: 400,
+              fontFamily: 'regular',
+              marginTop: 2,
+              variant: 'neutral-alpha-900',
+            }
+          )
+        }
         badge={
           transaction.pending
             ? { label: texts.wallet.pending, tone: 'warning' }
