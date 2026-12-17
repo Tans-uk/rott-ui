@@ -3,7 +3,7 @@ import React from 'react'
 import {Platform} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
-import {useSafeArea} from '../../../hooks/useSafeArea'
+import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
 import {ToasterNotificationProvider} from '../providers/ToasterNotificationProvider'
 
 /** Records the props the toast container receives; it renders nothing. */
@@ -29,14 +29,14 @@ jest.mock('react-native-toast-notifications', () => {
 const lastOffsetTop = () => mockContainerProps[mockContainerProps.length - 1]?.offsetTop
 
 const withTopInset = (top: number) =>
-  (useSafeArea as jest.Mock).mockReturnValue({top, bottom: 0, left: 0, right: 0})
+  (useOptionalSafeArea as jest.Mock).mockReturnValue({top, bottom: 0, left: 0, right: 0})
 
 describe('Toast top offset', () => {
   const originalOS = Platform.OS
 
   afterEach(() => {
     Platform.OS = originalOS
-    ;(useSafeArea as jest.Mock).mockReset()
+    ;(useOptionalSafeArea as jest.Mock).mockReset()
     mockContainerProps.length = 0
   })
 

@@ -8,7 +8,7 @@ import React, {
 
 import {Platform} from 'react-native'
 
-import {useSafeArea} from '../../../hooks/useSafeArea'
+import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
 import {themeColorOrDefault} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {NotificationComponent} from '../components'
@@ -56,7 +56,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
   toastRef,
   onToastCountChange,
 }) => {
-  const {top} = useSafeArea()
+  // An app may render the provider outside a SafeAreaProvider; the inset is 0 there.
+  const {top} = useOptionalSafeArea()
   // The toast library wraps top toasts in React Native's SafeAreaView. On iOS it pads only the part
   // of the toast that overlaps the top inset, so a toast 30 from the top starts at
   // max(30, inset). Android gets no padding from it, so the inset is handled here:

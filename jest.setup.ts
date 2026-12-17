@@ -300,6 +300,12 @@ jest.mock('./src/hooks/useSafeArea', () => ({
     left: 0,
     right: 0,
   })),
+  useOptionalSafeArea: jest.fn(() => ({
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+  })),
 }))
 
 // Mock theme icons and images

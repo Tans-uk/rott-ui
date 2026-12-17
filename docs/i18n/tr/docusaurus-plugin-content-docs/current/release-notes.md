@@ -255,7 +255,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   62 point). Android'de böyle bir boşluk yoktu; status bar'ın altına da çizen (edge to edge) bir
   uygulamada toast status bar'ı örtüyordu. Android'de toast artık 30 point ile üst inset'in 8 point
   fazlasından büyük olanında başlıyor; iOS değişmedi. Edge to edge olmayan bir uygulamanın Android'de
-  üst inset'i 0'dır ve 30'da kalır. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
+  üst inset'i 0'dır ve 30'da kalır; üstünde `SafeAreaProvider` olmayan bir `NotificationProvider` da
+  öyle. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
   daha aşağıda, status bar'ın 8 point altında görünür.
 - **`Input type="otp"` arasız yazılan rakamları koruyor.** Alan her imleç hareketinden sonra,
   gösterilen kodun sonunda olmayan bir imleci o sona geri gönderiyordu. Yeni değeri geç render eden
