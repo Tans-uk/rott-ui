@@ -338,8 +338,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `display` artık uyduğu dialog'a ulaşıyor (default `spinner` kalıyor): `calendar` yalnız
   günlere, `clock` yalnız saatlere; bu yüzden dialog'un açılmasını engelleyemiyor; `is24Hour`,
   `minuteInterval`, `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
-  listeleri ve iOS değişmedi. Kontrol edin: Android'de testlerde aranacak bir `date-input-modal` ya
-  da `date-input-confirm-button` yok; `testID` dialog'a gidiyor.
+  listeleri ve iOS değişmedi. Kontrol edin: Android'de `date-input-modal`,
+  `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si artık
+  element değil; `testID` sistem dialog'una gidiyor. Bir test yine `date-input-value-container`'a
+  dokunur, dialog'un seçeneklerini okumak için `DateTimePickerAndroid.open`'ı izler (spy) ve ona
+  verilen `onChange` ile cevap verir (bkz.
+  [Android'de test](./components/input-date.md#testing-on-android)).
 - **Built-in ikonlar her uygulamada istenen rengi alıyor.** İkonlardaki `#000`'ı `fill` prop'una,
   `#999`'u `stroke` prop'una çeviren SVG transformer config'i (`.svgrrc`) package'ta yoktu; bu yüzden
   kendi kopyası olmayan bir uygulamada (kurulum rehberi bunu hiç istemiyordu) her built-in ikon

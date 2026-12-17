@@ -380,9 +380,12 @@ the fonts (see the font migration above).
   and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default)
   where it fits: `calendar` only for days, `clock` only for times, so it cannot make the dialog
   fail to open; `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
-  now typed. The `modal-*` lists and iOS are unchanged. Check: on Android there is no
-  `date-input-modal` or `date-input-confirm-button` to find in tests; the dialog gets the
-  `testID`.
+  now typed. The `modal-*` lists and iOS are unchanged. Check: on Android `date-input-modal`,
+  `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are
+  no longer elements; the `testID` goes to the system dialog. A test still taps
+  `date-input-value-container`, spies on `DateTimePickerAndroid.open` to read the dialog's options,
+  and answers through the `onChange` it was given (see
+  [Testing on Android](./components/input-date.md#testing-on-android)).
 - **Built-in icons take the asked colour in every app.** The SVG transformer config that turns the
   icons' `#000` into the `fill` prop and `#999` into the `stroke` prop (`.svgrrc`) was not in the
   package, so in an app without its own copy, which the installation guide never asked for, every

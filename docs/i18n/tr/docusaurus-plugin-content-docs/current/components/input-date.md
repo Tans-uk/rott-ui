@@ -124,6 +124,22 @@ ikonu o zaman buton değildir.
 - Açıkken ikinci bir dokunuş başka dialog açmaz; alan unmount olduğunda ya da `disabled` olduğunda kapanır.
 - Dialog açılamazsa (package bir seçeneği reddederse) alan kullanılabilir kalır ve hata `onError`'ınıza, yoksa `console.error`'a gider.
 
+`@react-native-community/datetimepicker` sürümleri (8.0.0 ya da sonrası): buton nesneleri her 8.x'te çalışır. `firstDayOfWeek` Android dialog'una 8.1.0'dan, `design: 'material'` ile `title`, `initialInputMode` ve `fullscreen` 8.3.0'dan itibaren ulaşır; önceki sürümlerde yok sayılırlar ve default dialog açılır.
+
+### Android'de test {#testing-on-android}
+
+Android'de sheet yoktur; bu yüzden `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si element değildir. `date-input-value-container`'a dokunun, `DateTimePickerAndroid.open`'ı izleyin (spy) ve aldığı `onChange` ile cevap verin:
+
+```tsx
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker'
+
+const open = jest.spyOn(DateTimePickerAndroid, 'open').mockImplementation(() => {})
+fireEvent.press(screen.getByTestId('date-input-value-container'))
+
+const dialog = open.mock.calls[0][0]
+act(() => dialog.onChange?.({type: 'set', nativeEvent: {timestamp: 0, utcOffset: 0}}, new Date(1990, 11, 17)))
+```
+
 `modal-*` modları iki platformda da kütüphanenin hızlı seçim listesini gösterir; "Tarih Seç" sonra platformun picker'ını açar.
 
 ## Picker modal id'si {#modal-id}

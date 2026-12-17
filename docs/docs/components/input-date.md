@@ -124,6 +124,22 @@ On **Android** the picker is the system dialog, with no sheet around it:
 - A second tap while it is open opens no other; it closes when the field unmounts or becomes `disabled`.
 - If the dialog cannot open (the package rejects an option), the field stays usable and the error goes to your `onError`, or to `console.error` without one.
 
+Versions of `@react-native-community/datetimepicker` (8.0.0 or later): the button objects work in every 8.x. `firstDayOfWeek` reaches the Android dialog from 8.1.0, and `design: 'material'` with `title`, `initialInputMode` and `fullscreen` from 8.3.0; on earlier versions they are ignored and the default dialog opens.
+
+### Testing on Android {#testing-on-android}
+
+On Android there is no sheet, so `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are not elements. Tap `date-input-value-container`, spy on `DateTimePickerAndroid.open` and answer through the `onChange` it received:
+
+```tsx
+import {DateTimePickerAndroid} from '@react-native-community/datetimepicker'
+
+const open = jest.spyOn(DateTimePickerAndroid, 'open').mockImplementation(() => {})
+fireEvent.press(screen.getByTestId('date-input-value-container'))
+
+const dialog = open.mock.calls[0][0]
+act(() => dialog.onChange?.({type: 'set', nativeEvent: {timestamp: 0, utcOffset: 0}}, new Date(1990, 11, 17)))
+```
+
 The `modal-*` modes show the library's list of quick choices on both platforms; "Select Date" then opens the platform's picker.
 
 ## Picker modal id {#modal-id}
