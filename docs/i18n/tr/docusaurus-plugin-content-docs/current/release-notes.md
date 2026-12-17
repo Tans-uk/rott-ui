@@ -257,6 +257,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   fazlasından büyük olanında başlıyor; iOS değişmedi. Edge to edge olmayan bir uygulamanın Android'de
   üst inset'i 0'dır ve 30'da kalır. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
   daha aşağıda, status bar'ın 8 point altında görünür.
+- **`Input type="otp"` arasız yazılan rakamları koruyor.** Alan her imleç hareketinden sonra,
+  gösterilen kodun sonunda olmayan bir imleci o sona geri gönderiyordu. Yeni değeri geç render eden
+  bir parent'ta (navigation params ya da bir store'da tutulan değer) gösterilen kod yazılandan kısa
+  kalıyordu; bu yüzden arasız gelen rakamlar (donanım klavyesi, tarayıcı, otomasyon) imleci kodun
+  içine geri götürüyor ve son rakamlar kayboluyordu. Artık yalnız gösterilen kodun sonundan önceki
+  bir imleç taşınıyor. Kontrol edin: kodun ortasına dokunmak imleci yine sona götürür.
 
 ### Deprecated {#deprecated}
 

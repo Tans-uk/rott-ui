@@ -195,10 +195,13 @@ export const OtpInput: FC<OtpInputProps> = ({
   }) => {
     const {start, end} = event.nativeEvent.selection
     lastSelection.current = {start, end}
-    // Clamped to the displayed value: a rejected controlled change must not push the caret past
-    // the real text. A range selection is left alone so the long-press edit menu stays open.
+    // Only a caret before the end of the displayed value is moved, never one after it: a parent
+    // that renders late has not shown the newest digits yet, and the caret behind them is where
+    // the user is typing. A rejected change needs no push either, as React Native puts the
+    // parent's value back and the caret with it. A range selection is left alone so the
+    // long-press edit menu stays open.
     const caretEnd = displayedValue.current.length
-    if (start === end && start !== caretEnd) inputRef.current?.setSelection(caretEnd, caretEnd)
+    if (start === end && start < caretEnd) inputRef.current?.setSelection(caretEnd, caretEnd)
     fieldProps.onSelectionChange?.(event as any)
   }
 

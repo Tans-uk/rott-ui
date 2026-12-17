@@ -302,6 +302,12 @@ the fonts (see the font migration above).
   it. On Android a toast now starts at the larger of 30 points and the top inset plus 8 points; iOS
   is unchanged. An app that is not edge to edge has a top inset of 0 on Android and keeps 30. Check:
   on Android edge to edge, toasts appear lower, 8 points below the status bar.
+- **`Input type="otp"` keeps digits typed with no pause.** After every caret move the field sent a
+  caret that was not at the end of the shown code back to that end. With a parent that renders the
+  new value late (a value kept in navigation params or a store), the shown code was shorter than
+  the typed one, so a burst of digits (a hardware keyboard, a scanner, automation) moved the caret
+  back into the code and the last digits were lost. Only a caret before the end of the shown code is
+  moved now. Check: a tap in the middle of the code still puts the caret back at the end.
 
 ### Deprecated
 

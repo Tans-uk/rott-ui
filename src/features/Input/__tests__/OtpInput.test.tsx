@@ -412,6 +412,33 @@ describe('OtpInput', () => {
       })
     })
 
+    // A parent that keeps the value somewhere slow (navigation params, a store) renders the new
+    // value after the next keystroke has already arrived. The caret at the end of digits it has
+    // not rendered yet is where the user is typing, and must stay there.
+    it('leaves the caret behind digits a late parent has not rendered yet', async () => {
+      const received: string[] = []
+      const LateParent = ({value}: {value: string}) => (
+        <OtpInput name='otp' value={value} onChangeText={(next) => received.push(next)} />
+      )
+      const screen = await render(<LateParent value='' />)
+      const field = screen.getByTestId(FIELD)
+
+      await withSetSelection(async (setSelection) => {
+        for (const typed of ['1', '12', '123']) {
+          fireEvent.changeText(field, typed)
+          select(field, typed.length, typed.length)
+        }
+
+        expect(setSelection).not.toHaveBeenCalled()
+
+        // The parent catches up; a caret moved into the code is still sent back to the end.
+        await screen.rerenderAsync(<LateParent value='123' />)
+        select(screen.getByTestId(FIELD), 1, 1)
+        expect(setSelection).toHaveBeenCalledWith(3, 3)
+      })
+      expect(received).toEqual(['1', '12', '123'])
+    })
+
     it('corrects a collapsed caret that is not at the end', async () => {
       const screen = await render(<OtpInput name='otp' defaultValue='123' />)
       await withSetSelection((setSelection) => {
