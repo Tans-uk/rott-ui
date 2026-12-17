@@ -40,7 +40,7 @@ import {Input} from '@tansuk/rott-ui'
 
 ## Format
 
-The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A `+90`, `90` or `0` prefix on a number picked from the contacts is replaced by that `0`.
+The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A number that is pasted, autofilled or picked from the contacts may start with `+90`, `0090`, `90` (when twelve digits follow) or `0`; that prefix is replaced by the `0` and all ten digits stay.
 
 For numbers in another format, use [`type='numeric'`](/docs/components/input-numeric) or `type='default'` and format the text yourself.
 

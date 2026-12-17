@@ -36,7 +36,6 @@ exports[`Phone Input -> Custom Input phone input matches the snapshot on first r
         <TextInput
           editable={true}
           keyboardType="number-pad"
-          maxLength={16}
           onChangeText={[Function]}
           placeholder="0(XXX) XXX XX XX"
           style={

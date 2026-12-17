@@ -308,6 +308,13 @@ the fonts (see the font migration above).
   the typed one, so a burst of digits (a hardware keyboard, a scanner, automation) moved the caret
   back into the code and the last digits were lost. Only a caret before the end of the shown code is
   moved now. Check: a tap in the middle of the code still puts the caret back at the end.
+- **`Input type="phone"` keeps all ten digits of a pasted number.** A number pasted or autofilled
+  with `+90` (or `0090`, or `90` without a plus) went through the mask before the country code was
+  removed, so the code took the place of the first two digits and the last two were lost
+  (`+90 532 123 45 67` became `0905321234`). The native `maxLength` of 16 also cut a 17-character
+  paste. The country code is now read before the mask, and only a `maxLength` below 16 reaches the
+  native field (the mask keeps the text to 16). A leading `0` worked and still does. Check: snapshot
+  tests of a phone input lose `maxLength={16}`.
 
 ### Deprecated
 

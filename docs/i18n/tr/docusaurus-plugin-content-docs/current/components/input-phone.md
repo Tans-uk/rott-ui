@@ -40,7 +40,7 @@ import {Input} from '@tansuk/rott-ui'
 
 ## Format {#format}
 
-Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Rehberden seçilen numaradaki `+90`, `90` ya da `0` ön ekinin yerini bu `0` alır.
+Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Yapıştırılan, otomatik doldurulan ya da rehberden seçilen bir numara `+90`, `0090`, `90` (ardından on iki rakam geliyorsa) ya da `0` ile başlayabilir; bu ön ekin yerini `0` alır ve on rakamın hepsi kalır.
 
 Başka formattaki numaralar için [`type='numeric'`](/docs/components/input-numeric) ya da `type='default'` kullanın ve metni kendiniz biçimlendirin.
 

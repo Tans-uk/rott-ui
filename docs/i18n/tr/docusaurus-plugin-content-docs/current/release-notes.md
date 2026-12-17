@@ -263,6 +263,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kalıyordu; bu yüzden arasız gelen rakamlar (donanım klavyesi, tarayıcı, otomasyon) imleci kodun
   içine geri götürüyor ve son rakamlar kayboluyordu. Artık yalnız gösterilen kodun sonundan önceki
   bir imleç taşınıyor. Kontrol edin: kodun ortasına dokunmak imleci yine sona götürür.
+- **`Input type="phone"` yapıştırılan numaranın on rakamını da koruyor.** `+90` (ya da `0090`, ya da
+  artısız `90`) ile yapıştırılan veya otomatik doldurulan bir numara, ülke kodu kaldırılmadan önce
+  maskeden geçiyordu; bu yüzden kod ilk iki rakamın yerini alıyor ve son iki rakam kayboluyordu
+  (`+90 532 123 45 67`, `0905321234` oluyordu). 16'lık native `maxLength` de 17 karakterlik bir
+  yapıştırmayı kesiyordu. Ülke kodu artık maskeden önce okunuyor ve native alana yalnız 16'dan küçük
+  bir `maxLength` iletiliyor (maske metni 16 karakterde tutar). Baştaki `0` çalışıyordu, çalışmaya
+  devam ediyor. Kontrol edin: phone input içeren snapshot testleri `maxLength={16}`'yı kaybeder.
 
 ### Deprecated {#deprecated}
 

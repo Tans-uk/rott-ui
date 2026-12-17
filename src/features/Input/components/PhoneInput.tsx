@@ -7,8 +7,46 @@ import type {PhoneInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {InputField} from './InputField'
 
-import MaskInput from 'react-native-mask-input'
+import MaskInput, {formatWithMask, type MaskArray} from 'react-native-mask-input'
 import {selectContactPhone} from 'react-native-select-contact'
+
+const PHONE_MASK: MaskArray = [
+  '0',
+  '(',
+  /\d/,
+  /\d/,
+  /\d/,
+  ')',
+  ' ',
+  /\d/,
+  /\d/,
+  /\d/,
+  ' ',
+  /\d/,
+  /\d/,
+  ' ',
+  /\d/,
+  /\d/,
+]
+
+/**
+ * The country code at the start of a pasted or autofilled number: `+90` or `0090` (spaces
+ * allowed), or `90` when twelve digits follow from it. Typed digits never start like this: after
+ * the first one the field shows the mask, which starts with 0.
+ */
+const countryCode = (text: string) => {
+  const international = /^\s*(\+\s*90|0090)\s*/.exec(text)
+  if (international) return international[0]
+  const digits = text.replace(/\D/g, '')
+
+  return /^\s*90/.test(text) && digits.length >= 12 ? /^\s*90\s*/.exec(text)![0] : ''
+}
+
+/**
+ * The mask, with the country code of a pasted number as fixed characters in front of it. The mask
+ * library matches fixed characters without counting them as digits, so the ten digits stay.
+ */
+const phoneMask = (text?: string): MaskArray => [...countryCode(text ?? ''), ...PHONE_MASK]
 
 export const PhoneInput: FC<PhoneInputProps> = ({
   fontSize,
@@ -27,28 +65,9 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
-  const MASK = [
-    '0',
-    '(',
-    /\d/,
-    /\d/,
-    /\d/,
-    ')',
-    ' ',
-    /\d/,
-    /\d/,
-    /\d/,
-    ' ',
-    /\d/,
-    /\d/,
-    ' ',
-    /\d/,
-    /\d/,
-  ]
-
-  const handleTextChange = (inputText: string) => {
-    const formattedText = inputText.replace(/^(\+90|90|0)/, '').replace(/[^0-9]/g, '')
-    onChangeText?.('0' + formattedText)
+  const handleTextChange = (unmasked: string) => {
+    // A 0 typed or pasted after the country code is not part of the ten digits.
+    onChangeText?.('0' + unmasked.replace(/^0/, ''))
   }
 
   const getPhoneNumberPermissionRequest = async () => {
@@ -68,7 +87,9 @@ export const PhoneInput: FC<PhoneInputProps> = ({
 
         let {selectedPhone} = selection
 
-        return handleTextChange(selectedPhone?.number?.replace(/^(\+90|90|0)/, ''))
+        return handleTextChange(
+          formatWithMask({text: selectedPhone?.number ?? '', mask: phoneMask}).unmasked
+        )
       })
       .catch(() => handleTextChange(''))
   }
@@ -90,8 +111,10 @@ export const PhoneInput: FC<PhoneInputProps> = ({
       <MaskInput
         testID='phone-input-test-id'
         editable={!disabled}
-        mask={MASK}
-        maxLength={maxLength >= 16 ? 16 : maxLength}
+        mask={phoneMask}
+        // The mask keeps the text to 16 characters. A native limit of 16 would cut a pasted
+        // "+90 532 123 45 67" (17) before the mask sees it, so only a smaller limit is passed on.
+        maxLength={maxLength < PHONE_MASK.length ? maxLength : undefined}
         placeholder='0(XXX) XXX XX XX'
         keyboardType='number-pad'
         onChangeText={(_masked, unmasked) => handleTextChange(unmasked)}
