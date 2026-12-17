@@ -1,6 +1,6 @@
 # Example app: the designed app in `examples/consumer-app`
 
-Status: draft for the maintainer's approval. Points marked **(call)** were decided while writing, not by the maintainer.
+Status: approved by the maintainer on 2026-12-17. Points marked **(call)** were decided while writing, not by the maintainer.
 
 ## Why
 
