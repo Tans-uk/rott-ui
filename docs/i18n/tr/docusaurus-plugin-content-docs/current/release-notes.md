@@ -181,6 +181,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kazanır. Yalnız ikonlu bir butona `accessibilityLabel` verin. Kontrol edin: rolüyle buton arayan bir
   test artık birden fazla buton bulabilir; `Button` içeren snapshot testleri (`ButtonGroup`,
   `ResultScreen`, `AlertDialog` ve `ActionMenu` dahil) `accessibilityRole="button"` kazanır.
+- **`Header` ikonları adıyla buton olarak okunuyor.** Geri kontrolünün ve `onPress` verilmiş `leftIcon`
+  ya da `rightIcon`'un rolü ve adı yoktu. Artık `accessibilityRole="button"` taşıyorlar; geri kontrolünün
+  adı çevrilmiş "Back" / "Geri" metnidir, `leftIcon` ya da `rightIcon` içindeki `accessibilityLabel` ise
+  görsele değil basılabilen kontrole gider. `onPress`'i olmayan bir ikon rol almaz. Kontrol edin: rolüyle
+  buton arayan bir test artık birden fazla buton bulabilir; geri kontrolü ya da basılabilen ikonu olan
+  bir `Header`'ın snapshot testleri (kapatma butonlu `Modal` dahil) `accessibilityRole`, geri kontrolünde
+  ayrıca `accessibilityLabel` kazanır.
 
 ### Deprecated {#deprecated}
 

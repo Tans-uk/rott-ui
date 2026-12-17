@@ -352,6 +352,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                           }
                         >
                           <View
+                            accessibilityRole="button"
                             accessibilityState={
                               {
                                 "busy": undefined,

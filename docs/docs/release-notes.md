@@ -228,6 +228,13 @@ the fonts (see the font migration above).
   Give a button with only an icon an `accessibilityLabel`. Check: a test that looks for a button by
   role may now find more than one; snapshot tests that contain a `Button` (also `ButtonGroup`,
   `ResultScreen`, `AlertDialog` and `ActionMenu`) gain `accessibilityRole="button"`.
+- **`Header` icons are announced as buttons with a name.** The back control and a `leftIcon` or
+  `rightIcon` with an `onPress` had no role and no name. They now have `accessibilityRole="button"`;
+  the back control is named by the translated "Back" / "Geri", and an `accessibilityLabel` in
+  `leftIcon` or `rightIcon` goes on the pressable control (not on the picture). An icon without
+  `onPress` gets no role. Check: a test that looks for a button by role may now find more than one;
+  snapshot tests of a `Header` with a back control or a pressable icon (also a `Modal` with a close
+  button) gain `accessibilityRole`, and `accessibilityLabel` for a back control.
 
 ### Deprecated
 

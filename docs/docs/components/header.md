@@ -78,7 +78,26 @@ Header has no close prop; use an icon with an `onPress`:
 ```tsx
 <Header
   title="Modal Title"
-  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack() }}
+  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack(), accessibilityLabel: 'Close' }}
+/>
+```
+
+## Accessibility
+
+Every pressable icon is announced as a button: the back control, and `leftIcon` or `rightIcon`
+when it has an `onPress`. An icon without `onPress` gets no role.
+
+- The back control is named by the translated "Back" / "Geri" and follows the language set in
+  `RottProvider`.
+- An icon has no text, so give `leftIcon` and `rightIcon` an `accessibilityLabel`. It goes on the
+  pressable control, not on the picture inside it. On the left it also replaces the back control's
+  default name.
+
+```tsx
+<Header
+  title="Inbox"
+  leftIcon={{ name: 'burgermenu', onPress: openDrawer, accessibilityLabel: 'Menu' }}
+  rightIcon={{ name: 'search', onPress: openSearch, accessibilityLabel: 'Search' }}
 />
 ```
 
@@ -94,8 +113,8 @@ Header has no close prop; use an icon with an `onPress`:
 | `logo` | `ImageTypes` | - | Name of the logo image; shown instead of the title |
 | `leftElement` | `ReactNode` | - | Left element |
 | `rightElement` | `ReactNode` | - | Right element |
-| `leftIcon` | `HeaderIconProps` | - | Left icon, with an optional `onPress` |
-| `rightIcon` | `HeaderIconProps` | - | Right icon, with an optional `onPress` |
+| `leftIcon` | `HeaderIconProps` | - | Left icon, with an optional `onPress` and `accessibilityLabel` |
+| `rightIcon` | `HeaderIconProps` | - | Right icon, with an optional `onPress` and `accessibilityLabel` |
 
 ## Examples
 

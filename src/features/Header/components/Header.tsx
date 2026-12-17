@@ -1,5 +1,7 @@
-import React, {isValidElement, type FC} from 'react'
+import React, {isValidElement, useContext, type FC} from 'react'
 
+import {RottUiContext} from '../../../contexts'
+import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant} from '../../../utils'
@@ -66,6 +68,16 @@ export const Header: FC<HeaderProps> = ({
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)
 
+  // Re-renders on a language change, so the back control's label follows the provider. Read
+  // without useRottContext so a Header outside a RottProvider keeps working, as it did before.
+  useContext(RottUiContext)
+
+  // The label belongs to the pressable control, not to the picture inside it.
+  const {accessibilityLabel: leftIconLabel, ...leftIconRest} = leftIcon ?? {}
+  const {accessibilityLabel: rightIconLabel, ...rightIconRest} = rightIcon ?? {}
+  const isLeftPressable = !!back || !!leftIcon?.onPress
+  const isRightPressable = !!rightIcon?.onPress
+
   useHeader({
     preventGoBack,
     goBackFunction,
@@ -98,6 +110,12 @@ export const Header: FC<HeaderProps> = ({
             <Pressable
               {...(typeof leftIcon === 'object' ? {...leftIcon} : null)}
               testID='header-left-pressable-test-id'
+              accessibilityRole={
+                leftIcon?.accessibilityRole ?? (isLeftPressable ? 'button' : undefined)
+              }
+              accessibilityLabel={
+                leftIconLabel ?? (back ? formatMessage('COMMON.BACK') : undefined)
+              }
               width={height}
               height={height}
               minWidth={height}
@@ -118,7 +136,7 @@ export const Header: FC<HeaderProps> = ({
                 variant={(leftIcon as IconProps)?.variant ?? onColor}
                 mode={(leftIcon as IconProps)?.mode}
                 noStroke={(leftIcon as IconProps)?.noStroke}
-                {...(typeof leftIcon === 'object' ? (leftIcon as IconProps) : {})}
+                {...(typeof leftIcon === 'object' ? (leftIconRest as IconProps) : {})}
                 name={back ? 'chevron-left' : ((leftIcon as IconProps)?.name ?? leftIcon)}
               />
             </Pressable>
@@ -181,6 +199,10 @@ export const Header: FC<HeaderProps> = ({
             <Pressable
               {...(typeof rightIcon === 'object' ? {...rightIcon} : null)}
               testID='header-right-pressable-test-id'
+              accessibilityRole={
+                rightIcon?.accessibilityRole ?? (isRightPressable ? 'button' : undefined)
+              }
+              accessibilityLabel={rightIconLabel}
               height={height}
               minWidth={height}
               alignItemsFlexStart={!rightIcon?.alignItemsCenter}
@@ -199,7 +221,7 @@ export const Header: FC<HeaderProps> = ({
                   variant={(rightIcon as IconProps)?.variant ?? onColor}
                   mode={(rightIcon as IconProps)?.mode}
                   noStroke={(rightIcon as IconProps)?.noStroke}
-                  {...(typeof rightIcon === 'object' ? (rightIcon as IconProps) : {})}
+                  {...(typeof rightIcon === 'object' ? (rightIconRest as IconProps) : {})}
                   name={(rightIcon as IconProps)?.name ?? rightIcon}
                 />
               )}
