@@ -149,6 +149,11 @@ export const DateInput: FC<DateInputProps> = ({
     Modal.hideModal(nativePickerId)
   }
 
+  // What the latest render knows. An Android dialog answers after renders that may have changed
+  // the limits or the handler; `datetime` even opens its time dialog from that answer.
+  const latest = useRef({handleConfirmPress, onDateChange, minimumDate, maximumDate, forPicker})
+  latest.current = {handleConfirmPress, onDateChange, minimumDate, maximumDate, forPicker}
+
   const handleClearPress = () => {
     Modal.hideModal()
     pickerDate.current = new Date()
@@ -282,8 +287,8 @@ export const DateInput: FC<DateInputProps> = ({
         mode: token.mode,
         display: displayFor(token.mode),
         value: dialogValue,
-        minimumDate: forPicker(minimumDate),
-        maximumDate: forPicker(maximumDate),
+        minimumDate: latest.current.forPicker(latest.current.minimumDate),
+        maximumDate: latest.current.forPicker(latest.current.maximumDate),
         positiveButton: {
           label: positiveButtonLabel ?? formatMessage('COMMON.OK'),
           ...positiveButton,
@@ -306,7 +311,7 @@ export const DateInput: FC<DateInputProps> = ({
           if (event.type === 'set' && chosen) onSet(chosen)
           else if (event.type === 'neutralButtonPressed') {
             pickerDate.current = new Date()
-            onDateChange?.(null as any)
+            latest.current.onDateChange?.(null as any)
           }
         },
       })
@@ -329,8 +334,10 @@ export const DateInput: FC<DateInputProps> = ({
     pickerDate.current = start
 
     if (pickerMode === 'datetime') {
-      open('date', start, (day) => open('time', day, (moment) => handleConfirmPress(moment)))
-    } else open(pickerMode, forPicker(start), (chosen) => handleConfirmPress(chosen))
+      open('date', start, (day) =>
+        open('time', day, (moment) => latest.current.handleConfirmPress(moment))
+      )
+    } else open(pickerMode, forPicker(start), (chosen) => latest.current.handleConfirmPress(chosen))
   }
 
   // Built when it opens, from the current value (else the opening day), so confirming without

@@ -219,4 +219,58 @@ describe('DateInput on Android, through the package’s own open', () => {
       expect(onDateChange).toHaveBeenCalledWith(new Date(2001, 1, 3))
     })
   })
+
+  describe('props that change while a dialog is open', () => {
+    it('datetime: the time dialog and the report use the newest limits and handler', async () => {
+      const first = jest.fn()
+      const newest = jest.fn()
+      const view = await render(
+        <DateInput
+          name='d'
+          mode='datetime'
+          maximumDate={new Date(2030, 0, 1, 12)}
+          onDateChange={first}
+        />
+      )
+      tapField()
+      await view.rerenderAsync(
+        <DateInput
+          name='d'
+          mode='datetime'
+          minimumDate={new Date(2000, 0, 1, 8)}
+          maximumDate={new Date(2009, 0, 2, 17)}
+          onDateChange={newest}
+        />
+      )
+
+      await set('date', new Date(2009, 0, 2, 9))
+      const timeDialog = (DateTimePickerAndroid.open as jest.Mock).mock.calls.at(-1)![0]
+      expect(timeDialog.mode).toBe('time')
+      expect(timeDialog.minimumDate).toEqual(new Date(2000, 0, 1, 8))
+      expect(timeDialog.maximumDate).toEqual(new Date(2009, 0, 2, 17))
+
+      await set('time', new Date(2009, 0, 2, 18, 45))
+      expect(first).not.toHaveBeenCalled()
+      expect(newest).toHaveBeenCalledWith(new Date(2009, 0, 2, 17))
+    })
+
+    it('date: the answer goes to the newest handler, clamped by the newest limits', async () => {
+      const first = jest.fn()
+      const newest = jest.fn()
+      const view = await render(<DateInput name='d' mode='date' onDateChange={first} />)
+      tapField()
+      await view.rerenderAsync(
+        <DateInput
+          name='d'
+          mode='date'
+          maximumDate={new Date(2008, 11, 17)}
+          onDateChange={newest}
+        />
+      )
+
+      await set('date', new Date(2010, 5, 5, 12))
+      expect(first).not.toHaveBeenCalled()
+      expect(newest).toHaveBeenCalledWith(new Date(2008, 11, 17))
+    })
+  })
 })
