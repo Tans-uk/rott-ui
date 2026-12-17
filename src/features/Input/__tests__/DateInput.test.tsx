@@ -1,6 +1,7 @@
 import React from 'react'
 
 import {act, fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
 import {ModalIdEnum} from '../../../models'
 import {RottProvider} from '../../../providers'
 import {Modal, modalRef} from '../../Modal'
@@ -357,5 +358,56 @@ describe('Date Input -> Custom Input', () => {
 
       expect(await openedHeight(undefined, many)).toBe(100)
     })
+  })
+})
+
+describe('Date Input -> default placeholder', () => {
+  const inLanguage = (language: string, ui: React.ReactElement) => (
+    <RottProvider config={{options: {language: {name: language}}}}>{ui}</RottProvider>
+  )
+
+  afterEach(() => {
+    setActiveLanguage('en-US')
+  })
+
+  it('is English by default', async () => {
+    const {getByText} = await render(<DateInput name='test' />)
+
+    expect(getByText('Select a date')).toBeOnTheScreen()
+  })
+
+  it('follows the language when it changes', async () => {
+    const {getByText, rerenderAsync} = await render(
+      inLanguage('en-US', <DateInput name='test' />),
+      {
+        wrapper: undefined,
+      }
+    )
+    expect(getByText('Select a date')).toBeOnTheScreen()
+
+    await rerenderAsync(inLanguage('tr-TR', <DateInput name='test' />))
+
+    expect(getByText('Lütfen bir tarih seçiniz')).toBeOnTheScreen()
+  })
+
+  it('is translated on the button view too', async () => {
+    const {getByText} = await render(
+      inLanguage('tr-TR', <DateInput name='test' viewType='button' />),
+      {
+        wrapper: undefined,
+      }
+    )
+
+    expect(getByText('Lütfen bir tarih seçiniz')).toBeOnTheScreen()
+  })
+
+  it('gives way to an explicit placeholder', async () => {
+    const {getByText, queryByText} = await render(
+      inLanguage('tr-TR', <DateInput name='test' placeholder='Pick a day' />),
+      {wrapper: undefined}
+    )
+
+    expect(getByText('Pick a day')).toBeOnTheScreen()
+    expect(queryByText('Lütfen bir tarih seçiniz')).toBeNull()
   })
 })

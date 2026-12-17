@@ -96,6 +96,7 @@ const [date, setDate] = useState<Date>()
 | `minimumDate` | `Date` | Seçilebilecek en erken tarih |
 | `maximumDate` | `Date` | Seçilebilecek en geç tarih |
 | `label` | `string \| InputLabelProps` | Input label'ı |
+| `placeholder` | `string` | Değer yokken gösterilir. Default olarak aktif dilde "Lütfen bir tarih seçiniz" (İngilizcede "Select a date") |
 | `modalId` | `number` | Input'un gösterip gizlediği picker modal'ının id'sini değiştirir. Bkz. [Picker modal id'si](#modal-id) |
 
 ## Picker modal id'si {#modal-id}

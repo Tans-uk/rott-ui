@@ -1,6 +1,7 @@
 import React, {useContext, useEffect, useMemo, useRef, type FC, type PropsWithChildren} from 'react'
 
 import {alertDialogRef} from '..'
+import {formatMessage} from '../../../libs'
 import {ModalIdEnum} from '../../../models'
 import {Modal, ModalContext, useModal, type ModalProps, type SheetAnimation} from '../../Modal'
 import {closingSheets} from '../../Modal/utils/sheetMotionState'
@@ -200,8 +201,8 @@ export const AlertDialogProvider: FC<PropsWithChildren> = ({children}) => {
 
   const testAlertDialog = () => {
     const testAlertDialogProps: AlertDialogModel = {
-      title: 'Test Alanı',
-      text: 'Bu bir test alanıdır. Henüz geliştirme aşaması tamamlanmamıştır.',
+      title: formatMessage('TEST.ALERT.DIALOG.TITLE'),
+      text: formatMessage('TEST.ALERT.DIALOG.TEXT'),
       id: ModalIdEnum.TestAlertDialog,
     }
 

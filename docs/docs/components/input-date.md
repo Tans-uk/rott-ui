@@ -96,6 +96,7 @@ const [date, setDate] = useState<Date>()
 | `minimumDate` | `Date` | Minimum selectable date |
 | `maximumDate` | `Date` | Maximum selectable date |
 | `label` | `string \| InputLabelProps` | Input label |
+| `placeholder` | `string` | Shown while there is no value. Defaults to "Select a date" in the active language |
 | `modalId` | `number` | Replaces the id of the picker modal the input shows and hides. See [Picker modal id](#modal-id) |
 
 ## Picker modal id {#modal-id}

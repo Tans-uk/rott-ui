@@ -68,7 +68,7 @@ const toPickerDate = (dateValue?: string | null): Date => {
  * `={true}` unless you also pass `={false}` somewhere.
  */
 export const DateInput: FC<DateInputProps> = ({
-  placeholder = 'Lütfen bir tarih seçiniz',
+  placeholder: placeholderProp,
   onDateChange,
   mode = 'date',
   allowClear = false,
@@ -92,6 +92,8 @@ export const DateInput: FC<DateInputProps> = ({
   ...props
 }) => {
   const {language} = useRottContext()
+  // Read on every render, so the default follows a language change.
+  const placeholder = placeholderProp ?? formatMessage('INPUT.DATE.PLACEHOLDER')
   const selectedItem = useRef<DataModel>(undefined)
   // Date the native picker shows; one per instance, so two inputs never share it.
   const pickerDate = useRef<Date>(toPickerDate(value))

@@ -217,6 +217,11 @@ the fonts (see the font migration above).
   number but accepted any text; they now take `Size | number`, `xl` and `xxl` included. Check: a
   text that is not a size, such as `height: 'huge'`, is now a type error; it was drawn at the default
   height.
+- **Built-in texts follow the language.** The default placeholder of `DateInput` and the texts of
+  `AlertDialog.test()` were always Turkish; they now come from the translated texts, so they follow
+  the language set in `RottProvider`. An explicit `placeholder` still wins. Check: an app that does not set
+  the language gets English ("Select a date"); set `options.language` to `tr-TR` or pass
+  `placeholder` to keep the Turkish text. Snapshot tests of such a `DateInput` change.
 
 ### Deprecated
 

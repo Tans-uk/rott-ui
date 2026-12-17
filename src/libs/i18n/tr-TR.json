@@ -1,6 +1,8 @@
 {
   "TEST": "TEST",
   "TEST.WITH.PARAM": "TEST WITH {testText}",
+  "TEST.ALERT.DIALOG.TITLE": "Test Alanı",
+  "TEST.ALERT.DIALOG.TEXT": "Bu bir test alanıdır. Henüz geliştirme aşaması tamamlanmamıştır.",
 
   "COMMON.OK": "Tamam",
   "COMMON.CANCEL": "İptal",
@@ -81,6 +83,7 @@
   "INPUT.DATE": "Tarih",
   "INPUT.TIME": "Zaman",
   "INPUT.DATETIME": "Tarih/Zaman",
+  "INPUT.DATE.PLACEHOLDER": "Lütfen bir tarih seçiniz",
   "INPUT.TCNUMBER": "TC Kimlik Numarası",
   "INPUT.CUSTOMERNUMBER": "Müşteri Numarası",
   "INPUT.USERNUMBER": "Kullanıcı Numarası",

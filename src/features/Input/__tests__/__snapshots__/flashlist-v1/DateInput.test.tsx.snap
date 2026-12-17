@@ -95,7 +95,7 @@ exports[`Date Input -> Custom Input matches the snapshot on first render 1`] = `
               }
             }
           >
-            Lütfen bir tarih seçiniz
+            Select a date
           </Text>
         </View>
       </View>

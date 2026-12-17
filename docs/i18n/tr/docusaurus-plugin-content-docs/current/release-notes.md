@@ -170,6 +170,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   gerekiyordu ama her metni kabul ediyorlardı; artık `xl` ve `xxl` dahil `Size | number` alıyorlar.
   Kontrol edin: `height: 'huge'` gibi boyut olmayan bir metin artık tip hatasıdır; default yükseklikte
   çiziliyordu.
+- **Built-in metinler dili izliyor.** `DateInput`'un default placeholder'ı ve `AlertDialog.test()`'in
+  metinleri her zaman Türkçeydi; artık çevrilmiş metinlerden geliyorlar ve `RottProvider`'da ayarlanan
+  dili izliyorlar. Açıkça verilen bir `placeholder` yine kazanır. Kontrol edin: dili ayarlamayan bir
+  uygulama İngilizce metni ("Select a date") alır; Türkçe metni korumak için `options.language`'ı
+  `tr-TR` yapın ya da `placeholder` verin. Böyle bir `DateInput`'un snapshot testleri değişir.
 
 ### Deprecated {#deprecated}
 
