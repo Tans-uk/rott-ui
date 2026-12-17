@@ -246,12 +246,21 @@ describe('the number and the terms', () => {
     expect(field('Phone number').props.value).toBe('0(555) 010 20 30');
   });
 
-  it('says what is missing when a number is pasted with the country code', async () => {
+  it('takes all ten digits of a number pasted with the country code', async () => {
     await openSignIn();
 
-    // The library's field masks what is pasted before it drops the +90, so the last two digits
-    // fall off (PhoneInput.tsx); the screen says so instead of sending a short number.
     type('Phone number', '+90 555 010 20 30');
+    agree();
+
+    expect(field('Phone number').props.value).toBe('0(555) 010 20 30');
+    expect(screen.queryByText(/more digit/)).toBeNull();
+    expect(button('Send the code')).toBeEnabled();
+  });
+
+  it('says what is missing when a pasted number really is too short', async () => {
+    await openSignIn();
+
+    type('Phone number', '+90 555 010 20');
     agree();
 
     expect(field('Phone number').props.value).toBe('0(555) 010 20');

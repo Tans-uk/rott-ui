@@ -1,5 +1,3 @@
-import { libraryLanguage, type Language } from '../../i18n/LanguageProvider';
-
 /** A letter with the marks that belong to it, such as an e and its accent. */
 const LETTER = /\p{L}\p{M}*/u;
 
@@ -15,31 +13,6 @@ export function nameProblem(name: string): 'empty' | 'noLetter' | null {
   }
 
   return LETTER.test(clean) ? null : 'noLetter';
-}
-
-/**
- * The initials of a name, one letter per entry: the first letter of the first word, and of the
- * last word when there are more. A word without a letter (an emoji, a lone hyphen) does not count,
- * and the letter is the first one in the word, so "(Ada)" gives A. Upper case follows the
- * language: "ilgaz ışık" is İI in Turkish and II in English.
- *
- * The library's `Avatar` takes the first character of each word whatever it is, so an emoji or a
- * hyphen would become an initial; the app works them out here instead.
- */
-export function initials(name: string, language: Language): string[] {
-  const letters = cleanName(name)
-    .split(' ')
-    .map(word => LETTER.exec(word)?.[0])
-    .filter((letter): letter is string => !!letter);
-  if (letters.length === 0) {
-    return [];
-  }
-  const picked =
-    letters.length === 1 ? letters : [letters[0], letters[letters.length - 1]];
-
-  return picked.map(letter =>
-    letter.toLocaleUpperCase(libraryLanguage[language]),
-  );
 }
 
 /** Digits of a phone number after the leading 0, as the library's phone field takes them. */

@@ -8,7 +8,6 @@ import {
   bornProblem,
   cleanName,
   dayOf,
-  initials,
   nameProblem,
   phoneMissing,
   shownPhone,
@@ -31,29 +30,6 @@ describe('names', () => {
 
   it('is kept trimmed, with one space between words', () => {
     expect(cleanName('  ilgaz \t  ışık  ')).toBe('ilgaz ışık');
-  });
-});
-
-describe('initials', () => {
-  it.each([
-    ['Mara', 'en', 'M'],
-    ['Mara Lindqvist', 'en', 'ML'],
-    ['Mara Lin Lindqvist', 'en', 'ML'],
-    ['ilgaz ışık', 'tr', 'İI'],
-    ['ilgaz ışık', 'en', 'II'],
-    ['  ada   ross ', 'en', 'AR'],
-    ['😀 Ada Ross', 'en', 'AR'],
-    ['Ada Ross 👍🏽', 'en', 'AR'],
-    ['Anne-Marie Ross', 'en', 'AR'],
-    ['- Ross', 'en', 'R'],
-    ['Ada -', 'en', 'A'],
-    ['(Ada) Ross', 'en', 'AR'],
-    // An e and a combining acute accent: one letter.
-    ['émile zola', 'en', 'ÉZ'],
-    ['😀', 'en', ''],
-    ['', 'en', ''],
-  ] as const)('"%s" in %s is "%s"', (name, language, expected) => {
-    expect(initials(name, language).join('')).toBe(expected);
   });
 });
 

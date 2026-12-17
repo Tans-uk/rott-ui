@@ -18,7 +18,6 @@ import type { Message } from '../../data/seed';
 import { useText } from '../../i18n/LanguageProvider';
 import type { InboxFilter } from '../../navigation/types';
 import { SpokenRow } from '../../ui/SpokenRow';
-import { useReduceMotion } from '../../ui/useReduceMotion';
 import { messageTexts, spokenMessage } from './messageTexts';
 
 /** As many loading rows as the canvas shows. */
@@ -80,10 +79,12 @@ function MessageRow({
   );
 }
 
-/** Grey shapes where the rows will be, while the messages load. */
+/**
+ * Grey shapes where the rows will be, while the messages load. The library keeps them still when
+ * the phone asks for less motion.
+ */
 function LoadingRows() {
   const t = useText().inbox;
-  const still = useReduceMotion();
 
   return (
     <Item
@@ -106,16 +107,10 @@ function LoadingRows() {
             paddingHorizontal={16}
             backgroundColor="white"
           >
-            <Skeleton
-              show
-              width={44}
-              height={44}
-              radius={22}
-              noAnimation={still}
-            />
+            <Skeleton show width={44} height={44} radius={22} />
             <Item flex={1} gap={10}>
-              <Skeleton show width={180} height={14} noAnimation={still} />
-              <Skeleton show width={230} height={12} noAnimation={still} />
+              <Skeleton show width={180} height={14} />
+              <Skeleton show width={230} height={12} />
             </Item>
           </Item>
         ))}
