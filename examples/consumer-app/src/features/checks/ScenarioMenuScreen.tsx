@@ -42,6 +42,20 @@ interface Scenario {
   Screen: ComponentType;
 }
 
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  back: {
+    position: 'absolute',
+    right: 16,
+    bottom: 40,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+  },
+  backText: { color: 'white', fontSize: 15 },
+});
+
 const scenarios: Scenario[] = [
   {
     key: 'entry',
@@ -184,17 +198,3 @@ export default function ScenarioMenuScreen() {
     </Container>
   );
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  back: {
-    position: 'absolute',
-    right: 16,
-    bottom: 40,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 20,
-    backgroundColor: 'rgba(0, 0, 0, 0.7)',
-  },
-  backText: { color: 'white', fontSize: 15 },
-});

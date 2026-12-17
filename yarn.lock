@@ -3689,20 +3689,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@react-native/new-app-screen@npm:0.80.2":
-  version: 0.80.2
-  resolution: "@react-native/new-app-screen@npm:0.80.2"
-  peerDependencies:
-    "@types/react": ^19.0.0
-    react: "*"
-    react-native: "*"
-  peerDependenciesMeta:
-    "@types/react":
-      optional: true
-  checksum: 59d82c27ab7a126bc6628cfc2540b03aba3d530e6858401243989ddedd44388f0433bb4337fb692600fa8eba0378a7d216758e6b46ac5f2aaca90d52446ca4d6
-  languageName: node
-  linkType: hard
-
 "@react-native/normalize-colors@npm:0.80.2":
   version: 0.80.2
   resolution: "@react-native/normalize-colors@npm:0.80.2"
@@ -4816,7 +4802,6 @@ __metadata:
     "@react-native/babel-preset": 0.80.2
     "@react-native/eslint-config": 0.80.2
     "@react-native/metro-config": 0.80.2
-    "@react-native/new-app-screen": 0.80.2
     "@react-native/typescript-config": 0.80.2
     "@react-navigation/bottom-tabs": ^7.22.1
     "@react-navigation/native": ^7.5.3

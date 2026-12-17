@@ -36,6 +36,7 @@ export default function ToggleRowScenariosScreen() {
   const [info, setInfo] = useFlag();
   const [inputOn, setInputOn] = useFlag(true);
   const [inputValue, setInputValue] = useState('120');
+  const [infoPresses, setInfoPresses] = useState(0);
 
   return (
     <Container>
@@ -159,7 +160,7 @@ export default function ToggleRowScenariosScreen() {
         </Card>
         <Case
           title="9. Pressable info icon"
-          expected="An info icon before the switch. Tapping it logs a press and does not toggle; tapping elsewhere on the row toggles. With VoiceOver the row offers an info action."
+          expected="An info icon before the switch. Tapping it counts a press under the row and does not toggle; tapping elsewhere on the row toggles. With VoiceOver the row offers an info action."
         />
         <Card>
         <ToggleRow
@@ -171,10 +172,13 @@ export default function ToggleRowScenariosScreen() {
           rightIcon={{
             name: 'information',
             accessibilityLabel: 'More information',
-            onPress: () => console.log('toggle-row-case-9: info pressed'),
+            onPress: () => setInfoPresses(n => n + 1),
           }}
         />
         </Card>
+        <Label variant="grey-200" fontSize="xs" marginTop={8}>
+          {`Info pressed: ${infoPresses}`}
+        </Label>
         <Item marginBottom={48} />
       </Content>
     </Container>

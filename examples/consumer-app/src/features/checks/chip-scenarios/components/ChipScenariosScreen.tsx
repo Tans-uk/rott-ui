@@ -207,7 +207,7 @@ export default function ChipScenariosScreen() {
           title="9. Standalone Chip"
           expected="tapping toggles selected; the x fires its own press only."
         />
-        <Item marginTop={8} style={{ flexDirection: 'row' }}>
+        <Item marginTop={8} row>
           <Chip
             testID="chip-case-9"
             label="Standalone"

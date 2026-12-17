@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 import {
   ActionMenu,
@@ -20,11 +20,14 @@ import {
 const now = () => new Date().toISOString().slice(17, 23);
 
 export default function AlertDialogScenariosScreen() {
-  const [log, setLog] = useState<string[]>([]);
+  const [log, setLog] = useState<{ id: number; text: string }[]>([]);
+  // Numbers the lines, so each keeps its row as newer ones arrive above it.
+  const lines = useRef(0);
   const add = (line: string) => {
     // eslint-disable-next-line no-console
     console.log(`[scenario] ${line}`);
-    setLog(prev => [`${now()} ${line}`, ...prev].slice(0, 12));
+    const id = lines.current++;
+    setLog(prev => [{ id, text: `${now()} ${line}` }, ...prev].slice(0, 12));
   };
   const watch = (label: string, promise: Promise<unknown>) => {
     add(`${label}: pending`);
@@ -334,14 +337,13 @@ export default function AlertDialogScenariosScreen() {
             </Label>
           ) : (
             log.map((line, index) => (
-              // eslint-disable-next-line react/no-array-index-key
               <Label
-                key={index}
+                key={line.id}
                 variant="white"
                 fontSize="xs"
                 testID={`log-${index}`}
               >
-                {line}
+                {line.text}
               </Label>
             ))
           )}
