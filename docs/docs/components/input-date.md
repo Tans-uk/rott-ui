@@ -128,7 +128,7 @@ Versions of `@react-native-community/datetimepicker` (8.0.0 or later): the butto
 
 ### Testing on Android {#testing-on-android}
 
-On Android there is no sheet, so `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are not elements. Tap `date-input-value-container`, spy on `DateTimePickerAndroid.open` and answer through the `onChange` it received:
+On Android there is no sheet, so `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are not elements. Tap `date-input-value-container`, spy on `DateTimePickerAndroid.open` and answer through the `onChange` it received. Jest runs React Native tests as iOS by default, so set `Platform.OS = 'android'` in such a test and restore it afterwards:
 
 ```tsx
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker'

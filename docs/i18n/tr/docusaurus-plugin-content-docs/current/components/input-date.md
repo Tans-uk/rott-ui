@@ -128,7 +128,7 @@ ikonu o zaman buton değildir.
 
 ### Android'de test {#testing-on-android}
 
-Android'de sheet yoktur; bu yüzden `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si element değildir. `date-input-value-container`'a dokunun, `DateTimePickerAndroid.open`'ı izleyin (spy) ve aldığı `onChange` ile cevap verin:
+Android'de sheet yoktur; bu yüzden `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si element değildir. `date-input-value-container`'a dokunun, `DateTimePickerAndroid.open`'ı izleyin (spy) ve aldığı `onChange` ile cevap verin. Jest, React Native testlerini default olarak iOS gibi koşar; bu yüzden böyle bir testte `Platform.OS = 'android'` verin ve sonra geri alın:
 
 ```tsx
 import {DateTimePickerAndroid} from '@react-native-community/datetimepicker'
