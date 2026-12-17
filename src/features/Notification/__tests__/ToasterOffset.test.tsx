@@ -40,30 +40,43 @@ describe('Toast top offset', () => {
     mockContainerProps.length = 0
   })
 
-  it('on Android, sits the same 30 below the status bar when the app draws under it', async () => {
+  // iOS: the toast library's SafeAreaView pads only where the toast overlaps the inset, so a
+  // toast 30 from the top ends up at max(30, inset). Android has no such padding; the provider
+  // gives it max(30, inset + 8), a small gap below the status bar.
+  it.each([
+    [0, 30],
+    [24, 32],
+    [52, 60],
+  ])('on Android with a top inset of %d, offsets the toast by %d', async (inset, offset) => {
     Platform.OS = 'android'
-    withTopInset(24)
+    withTopInset(inset)
 
     await render(<ToasterNotificationProvider />, {wrapper: undefined})
 
-    expect(lastOffsetTop()).toBe(24 + 30)
+    expect(lastOffsetTop()).toBe(offset)
   })
 
-  it('on Android without edge to edge (no top inset), stays 30 from the top of the window', async () => {
+  it('on Android, follows a top inset that changes, as on rotation', async () => {
     Platform.OS = 'android'
+    withTopInset(52)
+    const view = await render(<ToasterNotificationProvider />, {wrapper: undefined})
+    expect(lastOffsetTop()).toBe(60)
+
     withTopInset(0)
-
-    await render(<ToasterNotificationProvider />, {wrapper: undefined})
-
-    expect(lastOffsetTop()).toBe(30)
-  })
-
-  it("on iOS, keeps 30: the toast library's SafeAreaView adds the inset there", async () => {
-    Platform.OS = 'ios'
-    withTopInset(59)
-
-    await render(<ToasterNotificationProvider />, {wrapper: undefined})
+    await view.rerenderAsync(<ToasterNotificationProvider />)
 
     expect(lastOffsetTop()).toBe(30)
   })
+
+  it.each([0, 24, 59])(
+    "on iOS with a top inset of %d, passes 30: the library's SafeAreaView handles the inset",
+    async (inset) => {
+      Platform.OS = 'ios'
+      withTopInset(inset)
+
+      await render(<ToasterNotificationProvider />, {wrapper: undefined})
+
+      expect(lastOffsetTop()).toBe(30)
+    }
+  )
 })

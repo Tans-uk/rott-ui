@@ -246,12 +246,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   Segment'ler artık elevation taşımıyor; indicator'ın gölgesi iOS'takine denk bir `boxShadow`.
   Kontrol edin: Android'de seçili tab yumuşak gölgeli beyaz bir hap, diğerlerinin gölgesi yok; eski
   mimarideki bir uygulama hapı gölgesiz görür, çünkü `boxShadow` New Architecture ister.
-- **Toast'lar Android'de status bar'ın altında duruyor.** Toast, pencerenin üstünden 30 point
-  aşağıya yerleşiyordu; iOS'ta toast kütüphanesi safe area'yı ekliyor, Android'de eklemiyordu; bu
-  yüzden status bar'ın altına da çizen (edge to edge) bir uygulamada toast status bar'ı örtüyordu.
-  Android'de artık üst inset ekleniyor; toast iki platformda da status bar'ın 30 point altında
-  duruyor. Edge to edge olmayan bir uygulamanın orada üst inset'i 0'dır ve değişmez. Kontrol edin:
-  Android'de edge to edge bir uygulamada toast'lar status bar'ın yüksekliği kadar aşağıda görünür.
+- **Toast'lar Android'de status bar'ın altında duruyor.** Toast, pencerenin üstünden 30 point aşağıya
+  yerleşiyordu. iOS'ta toast kütüphanesi toast'ın safe area ile çakışan kısmını boşlukla doldurur;
+  bu yüzden toast 30 point ile üst inset'ten büyük olanında başlar (Dynamic Island'lı bir telefonda
+  62 point). Android'de böyle bir boşluk yoktu; status bar'ın altına da çizen (edge to edge) bir
+  uygulamada toast status bar'ı örtüyordu. Android'de toast artık 30 point ile üst inset'in 8 point
+  fazlasından büyük olanında başlıyor; iOS değişmedi. Edge to edge olmayan bir uygulamanın Android'de
+  üst inset'i 0'dır ve 30'da kalır. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
+  daha aşağıda, status bar'ın 8 point altında görünür.
 
 ### Deprecated {#deprecated}
 

@@ -293,11 +293,12 @@ the fonts (see the font migration above).
   selected tab is a white pill with a soft shadow and the others have none; an app on the old
   architecture gets the pill without a shadow, because `boxShadow` needs the New Architecture.
 - **Toasts sit below the status bar on Android.** A toast was placed 30 points from the top of the
-  window; on iOS the toast library adds the safe area, on Android it does not, so in an app that
-  draws under the status bar (edge to edge) the toast covered it. On Android the top inset is now
-  added, so the toast sits 30 points below the status bar on both platforms. An app that is not edge
-  to edge has a top inset of 0 there and is unchanged. Check: on Android edge to edge, toasts appear
-  lower by the height of the status bar.
+  window. On iOS the toast library pads the part that overlaps the safe area, so a toast starts at
+  the larger of 30 points and the top inset (62 points on a phone with a Dynamic Island). Android
+  got no such padding, so in an app that draws under the status bar (edge to edge) the toast covered
+  it. On Android a toast now starts at the larger of 30 points and the top inset plus 8 points; iOS
+  is unchanged. An app that is not edge to edge has a top inset of 0 on Android and keeps 30. Check:
+  on Android edge to edge, toasts appear lower, 8 points below the status bar.
 
 ### Deprecated
 
