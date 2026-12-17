@@ -105,7 +105,7 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
         </Label>
       )}
       <Icon
-        name='check-circle'
+        name='circle-help'
         height={ICON_SIZE}
         width={ICON_SIZE}
         variant='grey-200'

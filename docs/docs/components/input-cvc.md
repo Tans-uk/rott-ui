@@ -21,7 +21,7 @@ Card security code (CVV/CVC) input.
 
 ## Help Text
 
-A CVC input shows the help text "(PASSWORD ON THE BACK OF THE CARD)" with an info icon; tapping
+A CVC input shows the help text "(PASSWORD ON THE BACK OF THE CARD)" with a question-mark help icon (`circle-help`); tapping
 either opens a dialog that explains the code. With a `label`, they sit in the label row after the
 label. When the whole text does not fit there, for example in a narrow field beside an expiry date
 or after a long label, only the icon shows, at the end of the row. A label too long for the row

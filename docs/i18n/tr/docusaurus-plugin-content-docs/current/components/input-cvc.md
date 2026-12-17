@@ -21,7 +21,7 @@ Kart güvenlik kodu (CVV/CVC) input'u.
 
 ## Yardım Metni {#help-text}
 
-CVC input'u bir bilgi ikonuyla birlikte "(KART ARKASINDAKI ŞİFRE)" yardım metnini gösterir; ikisinden
+CVC input'u soru işaretli bir yardım ikonuyla (`circle-help`) birlikte "(KART ARKASINDAKI ŞİFRE)" yardım metnini gösterir; ikisinden
 birine dokunmak kodu açıklayan bir diyalog açar. `label` varsa label satırında, label'dan sonra
 dururlar. Metnin tamamı oraya sığmazsa, örneğin son kullanma tarihinin yanındaki dar bir alanda ya da
 uzun bir label'dan sonra, satırın sonunda yalnız ikon görünür. Satıra sığmayacak kadar uzun bir

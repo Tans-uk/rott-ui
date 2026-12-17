@@ -5,6 +5,7 @@ import {StyleSheet} from 'react-native'
 import {act, fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import en from '../../../libs/i18n/en-US.json'
 import {display} from '../../../utils'
+import {Icon} from '../../Icon'
 import {CVCInput, Input} from '../components'
 import {INPUT_FIELD_PADDING} from '../utils/fieldPadding'
 
@@ -252,6 +253,21 @@ describe('CVC Input -> Custom Input', () => {
 
       const label = StyleSheet.flatten(view.getByTestId('input-label-test-id').props.style)
       expect(label?.flexShrink).toBeUndefined()
+    })
+
+    it('draws the help icon, not a tick, everywhere it shows', async () => {
+      const view = await renderWithLabel()
+      await lay(view, {slotX: 40, slotWidth: 320, natural: 200})
+      const names = (root: {findAllByType: (type: unknown) => {props: {name?: string}}[]}) =>
+        root.findAllByType(Icon).map(({props}) => props.name)
+
+      // The control and the hidden measuring copy.
+      const slot = names(view.getByTestId(slotId))
+      expect(slot).toHaveLength(2)
+      expect(new Set(slot)).toEqual(new Set(['circle-help']))
+
+      const labelless = await render(<CVCInput name='cvc' testID='other' />)
+      expect(names(labelless.getByTestId(cvcIconTestId))).toEqual(['circle-help'])
     })
   })
 })
