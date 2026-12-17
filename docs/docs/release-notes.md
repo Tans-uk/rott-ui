@@ -290,8 +290,9 @@ the fonts (see the font migration above).
   had an elevation to stay above the indicator, and Android painted that elevation's shadow through
   the transparent segment: a grey frame inside every tab, selected or not. The segments now have no
   elevation, and the indicator's shadow is a `boxShadow` that matches iOS. Check: on Android, the
-  selected tab is a white pill with a soft shadow and the others have none; an app on the old
-  architecture gets the pill without a shadow, because `boxShadow` needs the New Architecture.
+  selected tab is a white pill with a soft shadow and the others have none. React Native draws
+  `boxShadow` on Android 9 (API 28) and later, with the New Architecture; elsewhere the pill has no
+  shadow.
 - **Toasts sit below the status bar on Android.** A toast was placed 30 points from the top of the
   window. On iOS the toast library pads the part that overlaps the safe area, so a toast starts at
   the larger of 30 points and the top inset (62 points on a phone with a Dynamic Island). Android

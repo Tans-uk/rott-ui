@@ -53,7 +53,8 @@ interface Frame {
 // lifting the labels in turn (they have a rounded outline but no background) makes Android paint
 // their shadow through them: a grey frame inside every tab. A boxShadow does not change the
 // drawing order, so the labels, drawn after the indicator, stay on top. Apps on the old
-// architecture, where boxShadow is not supported, get a flat indicator on Android.
+// architecture, and Android older than 9 (API 28; MIN_OUTSET_BOX_SHADOW_SDK_VERSION in React
+// Native), get a flat indicator on Android.
 const getShadowStyle = () => ({
   ...Platform.select({
     ios: {
