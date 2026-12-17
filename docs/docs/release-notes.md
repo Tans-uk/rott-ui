@@ -358,6 +358,14 @@ the fonts (see the font migration above).
   `onDateChange` still gives midnight of the chosen day on the app's clock, and the field still
   shows `value` as given. `time` and `datetime` modes are unchanged. Check: a test that reads the
   picker's `value`, `minimumDate` or `maximumDate` in `date` mode now sees noon of the day.
+- **The `help`, `id-card` and `share` icons are lines in the asked colour.** Their lines were
+  spelled `stroke="black"`, which the SVG transformer does not map to a prop, and their shape had no
+  `fill` of its own. In stroke mode the shape was painted solid black (`help` was a black disc); in
+  fill mode, the default, it was filled with the asked colour and outlined in black, so the lines
+  inside disappeared. The lines now use `#000`, the colour mapped to the fill colour, and the shape
+  has `fill="none"`: in both modes the icons are lines in the asked colour, as the other line icons
+  are in stroke mode. Check: these icons in fill mode, among them the read-only `SelectInput`'s
+  `id-card`, now show lines instead of a filled shape.
 
 ### Deprecated
 

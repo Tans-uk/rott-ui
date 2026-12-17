@@ -315,6 +315,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `value`'yu verildiği gibi gösteriyor. `time` ve `datetime` modları değişmedi. Kontrol edin:
   `date` modunda picker'ın `value`, `minimumDate` ya da `maximumDate`'ini okuyan bir test artık
   günün öğle saatini görür.
+- **`help`, `id-card` ve `share` ikonları istenen renkte çizgiler.** Çizgileri SVG transformer'ın
+  bir prop'a eşlemediği `stroke="black"` ile yazılmıştı ve şekillerinin kendi `fill`'i yoktu. Stroke
+  modunda şekil düz siyah boyanıyordu (`help` siyah bir daireydi); default olan fill modunda istenen
+  renkle dolduruluyor ve siyah çerçeveleniyordu, bu yüzden içindeki çizgiler kayboluyordu. Çizgiler
+  artık fill rengine eşlenen `#000`'ı kullanıyor ve şeklin `fill="none"`'u var: iki modda da ikonlar,
+  diğer çizgi ikonlarının stroke modunda olduğu gibi, istenen renkte çizgiler. Kontrol edin: bu
+  ikonlar fill modunda, read-only `SelectInput`'un `id-card`'ı dahil, artık dolu bir şekil yerine
+  çizgi gösterir.
 
 ### Deprecated {#deprecated}
 
