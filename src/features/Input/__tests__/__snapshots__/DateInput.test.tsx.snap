@@ -34,6 +34,8 @@ exports[`Date Input -> Custom Input matches the snapshot on first render 1`] = `
         }
       >
         <View
+          accessibilityLabel="Select a date"
+          accessibilityRole="button"
           accessibilityState={
             {
               "busy": undefined,

@@ -453,4 +453,10 @@ describe('Header -> accessibility', () => {
     expect(getByTestId('header-left-pressable-test-id').props.accessibilityRole).toBeUndefined()
     expect(getByTestId('header-right-pressable-test-id').props.accessibilityRole).toBeUndefined()
   })
+
+  it('gives the title the header role', async () => {
+    const {getByRole} = await render(<Header title='Wallet' />)
+
+    expect(getByRole('header', {name: 'Wallet'}).props.testID).toBe('header-title-test-id')
+  })
 })

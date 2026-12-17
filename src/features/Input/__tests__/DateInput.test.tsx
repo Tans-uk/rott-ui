@@ -5,7 +5,7 @@ import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
 import {ModalIdEnum} from '../../../models'
 import {RottProvider} from '../../../providers'
 import {Modal, modalRef} from '../../Modal'
-import {DateInput} from '../components'
+import {DateInput, Input} from '../components'
 
 import {startOfDay} from 'date-fns'
 
@@ -409,5 +409,47 @@ describe('Date Input -> default placeholder', () => {
 
     expect(getByText('Pick a day')).toBeOnTheScreen()
     expect(queryByText('Lütfen bir tarih seçiniz')).toBeNull()
+  })
+
+  describe('accessibility of the field', () => {
+    it('is a button named by the input label, with the shown date as its value', async () => {
+      const {getByRole} = await render(
+        <Input
+          name='birth'
+          type='date'
+          label='Birth date'
+          value='2024-01-31T00:00:00.000Z'
+          onDateChange={() => {}}
+        />
+      )
+
+      const field = getByRole('button', {name: 'Birth date'})
+      expect(field.props.testID).toBe('date-input-value-container')
+      expect(field.props.accessibilityValue?.text).toBeTruthy()
+    })
+
+    it("takes the app's accessibilityLabel over the label", async () => {
+      const {getByRole} = await render(
+        <Input
+          name='birth'
+          type='date'
+          label='Birth date'
+          accessibilityLabel='Date of birth'
+          onDateChange={() => {}}
+        />
+      )
+
+      expect(getByRole('button', {name: 'Date of birth'}).props.testID).toBe(
+        'date-input-value-container'
+      )
+    })
+
+    it('without a label, is named by its placeholder', async () => {
+      const {getByRole} = await render(
+        <DateInput name='d' placeholder='Pick a day' onDateChange={() => {}} />
+      )
+
+      expect(getByRole('button', {name: 'Pick a day'})).toBeTruthy()
+    })
   })
 })

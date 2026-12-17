@@ -279,6 +279,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   animasyonlu component'lerinin aksine Hareketi Azalt (iOS) ya da Animasyonları kaldır (Android) açıkken
   de çalışıyordu. Artık o durumda durağan bir placeholder gösteriyor; gösterilirken ayar açılırsa
   duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
+- **`Header` başlıkları, `ActionMenu` öğeleri ve `DateInput` alanı rol ve ad taşıyor.** `Header`
+  başlığı artık `accessibilityRole="header"` taşıyor. Her `ActionMenu` öğesi `title`'ıyla adlandırılmış
+  bir buton. `DateInput` alanı (modal içindeki picker değil), uygulamanın `accessibilityLabel`'ı, yoksa
+  input'un `label`'ı, o da yoksa placeholder ile adlandırılmış bir buton; gösterilen tarih
+  `accessibilityValue`'su. Kontrol edin: başlıklı bir `Header` (`ResultScreen` dahil), bir
+  `ActionMenu` ve bir `DateInput` içeren snapshot testleri bu prop'ları kazanır; rolüyle buton arayan
+  bir test artık birden fazla buton bulabilir.
 
 ### Deprecated {#deprecated}
 

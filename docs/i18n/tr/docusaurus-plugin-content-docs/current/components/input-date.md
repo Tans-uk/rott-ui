@@ -83,6 +83,11 @@ const [date, setDate] = useState<Date>()
 />
 ```
 
+## Erişilebilirlik {#accessibility}
+
+Alan, ekran okuyucular için bir butondur. Adı verdiğiniz `accessibilityLabel`, yoksa input'un
+`label`'ı, o da yoksa placeholder'dır; gösterilen tarih de değeridir.
+
 ## Props {#props}
 
 | Prop | Tip | Açıklama |

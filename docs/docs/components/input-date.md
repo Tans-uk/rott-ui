@@ -83,6 +83,11 @@ const [date, setDate] = useState<Date>()
 />
 ```
 
+## Accessibility
+
+The field is a button for screen readers. It is named by your `accessibilityLabel`, else by the
+input's `label`, else by the placeholder, and the shown date is its value.
+
 ## Props
 
 | Prop | Type | Description |

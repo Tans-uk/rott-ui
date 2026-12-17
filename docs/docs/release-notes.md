@@ -324,6 +324,13 @@ the fonts (see the font migration above).
   Motion (iOS) or Remove animations (Android) on, unlike the library's other animated components. It
   now shows a still placeholder then, and stops if the setting is turned on while it shows.
   Check: with the setting on, skeletons no longer shimmer.
+- **`Header` titles, `ActionMenu` items and the `DateInput` field have roles and names.** The
+  `Header` title now has `accessibilityRole="header"`. Each `ActionMenu` item is a button named by its
+  `title`. The `DateInput` field (not the picker inside its modal) is a button named by the app's
+  `accessibilityLabel`, else the input's `label`, else the placeholder, with the shown date as its
+  `accessibilityValue`. Check: snapshot tests of a `Header` with a title (also `ResultScreen`), of an
+  `ActionMenu` and of a `DateInput` gain these props; a test that looks for a button by role may now
+  find more than one.
 
 ### Deprecated
 

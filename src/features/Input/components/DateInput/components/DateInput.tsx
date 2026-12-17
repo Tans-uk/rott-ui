@@ -369,6 +369,19 @@ export const DateInput: FC<DateInputProps> = ({
     onPress: openPicker,
   }
 
+  const shownText =
+    data && value
+      ? (data.find((item) => {
+          return isSelected(item)
+        })?.label ??
+        formatByDateMode(mode.replace('modal-', '') as 'date' | 'time' | 'datetime', value))
+      : value
+        ? formatByDateMode(mode, value)
+        : undefined
+  const labelProp = (props as {label?: string | {text?: string}}).label
+  const labelText = typeof labelProp === 'string' ? labelProp : labelProp?.text
+  const fieldLabel = props.accessibilityLabel ?? labelText ?? placeholder
+
   return (
     <>
       {viewType === 'input' && (
@@ -379,19 +392,13 @@ export const DateInput: FC<DateInputProps> = ({
             testID={testID ?? 'date-input-value-container'}
             justifyContentCenter
             textSize='lg'
-            text={
-              data && value
-                ? (data.find((item) => {
-                    return isSelected(item)
-                  })?.label ??
-                  formatByDateMode(
-                    mode.replace('modal-', '') as 'date' | 'time' | 'datetime',
-                    value
-                  ))
-                : value
-                  ? formatByDateMode(mode, value)
-                  : placeholder
-            }
+            // The field is what a screen reader lands on, so it carries the name: the app's
+            // accessibilityLabel, else the input's label, else the placeholder. The shown date is
+            // its value.
+            accessibilityRole='button'
+            accessibilityLabel={fieldLabel}
+            accessibilityValue={shownText !== undefined ? {text: shownText} : undefined}
+            text={shownText ?? placeholder}
             textStyle={DateInputStyles().pressableTextStyle}
             style={StyleSheet.flatten([
               InputStyles({

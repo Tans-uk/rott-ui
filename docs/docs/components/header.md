@@ -84,6 +84,8 @@ Header has no close prop; use an icon with an `onPress`:
 
 ## Accessibility
 
+The title has the header role, so screen readers can jump to it.
+
 Every pressable icon is announced as a button: the back control, and `leftIcon` or `rightIcon`
 when it has an `onPress`. An icon without `onPress` gets no role.
 

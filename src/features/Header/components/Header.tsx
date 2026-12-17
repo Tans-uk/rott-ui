@@ -160,6 +160,7 @@ export const Header: FC<HeaderProps> = ({
           {!logo && title && (
             <Label
               testID='header-title-test-id'
+              accessibilityRole='header'
               textCenter
               fontSize='lg'
               fontFamily='bold'

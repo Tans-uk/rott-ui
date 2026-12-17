@@ -84,6 +84,8 @@ Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
 
 ## Erişilebilirlik {#accessibility}
 
+Başlık header rolü taşır; ekran okuyucular doğrudan ona atlayabilir.
+
 Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş `leftIcon` ya da
 `rightIcon`. `onPress`'i olmayan bir ikon rol almaz.
 
