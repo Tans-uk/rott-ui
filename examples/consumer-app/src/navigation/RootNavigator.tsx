@@ -5,7 +5,6 @@ import {
   type BottomTabBarProps,
 } from '@react-navigation/bottom-tabs';
 import {
-  createNavigationContainerRef,
   DarkTheme,
   NavigationContainer,
   type InitialState,
@@ -27,10 +26,11 @@ import { ThemeScreen } from '../features/theme/ThemeScreen';
 import { CardsScreen } from '../features/wallet/CardsScreen';
 import { SendMoneyScreen } from '../features/wallet/send/SendMoneyScreen';
 import { WalletScreen } from '../features/wallet/WalletScreen';
+import { navigationRef } from './ref';
 import { TabBar } from './TabBar';
 import type { RootStackParamList, RouteName, TabParamList } from './types';
 
-export const navigationRef = createNavigationContainerRef<RootStackParamList>();
+export { navigationRef };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -46,12 +46,7 @@ const placeholders: Exclude<
   | 'Shop'
   | 'Product'
   | 'Checkout'
->[] = [
-  'Component',
-  'SignIn',
-  'Account',
-  'Inbox',
-];
+>[] = ['Component', 'SignIn', 'Account', 'Inbox'];
 
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 

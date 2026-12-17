@@ -684,11 +684,19 @@ describe('the favourite on the review', () => {
       Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean));
 
     expect(style(box).minHeight).toBeGreaterThanOrEqual(44);
-    // From the checkbox up to the step's content, nothing paints a background.
+    // From the checkbox up to the step's scroll view, nothing paints a background.
+    const painted: unknown[] = [];
     let node: ReactTestInstance | null = box;
-    for (let i = 0; i < 4 && node; i += 1, node = node.parent) {
-      expect(style(node).backgroundColor).toBeUndefined();
+    while (node && node.props.testID !== 'scroll-view-test-id') {
+      if (typeof node.type === 'string') {
+        painted.push(style(node).backgroundColor);
+      }
+      node = node.parent;
     }
+    expect(node).not.toBeNull();
+    expect(painted.filter(c => c !== undefined && c !== 'transparent')).toEqual(
+      [],
+    );
 
     fireEvent.press(box);
     expect(box.props.accessibilityState).toMatchObject({ checked: true });

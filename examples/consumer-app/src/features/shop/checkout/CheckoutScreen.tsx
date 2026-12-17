@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 
 import {
   StackActions,
@@ -60,8 +60,9 @@ export function CheckoutScreen() {
   latest.current = draft;
 
   // A checkout opened at a later step from outside has something to pay for, and keeps its
-  // values when the person goes back.
-  useEffect(() => {
+  // values when the person goes back. A layout effect, so the sample cart is there before
+  // anything is drawn.
+  useLayoutEffect(() => {
     if (!kept) {
       if (step > 1) {
         run({ type: 'sampleCart' });
@@ -112,7 +113,11 @@ export function CheckoutScreen() {
 
   const shopState = { cart: state.cart, balance: state.balance };
   const { total } = cartTotals(state.cart);
-  const broken = step > 1 ? brokenStep(step, draft, shopState) : null;
+  // Opened from outside at a later step with an empty cart: until the sample cart arrives, the
+  // steps are not drawn, so nothing shows or announces an empty cart for that one render.
+  const waiting = !kept && step > 1 && state.cart.length === 0;
+  const broken =
+    step > 1 && !waiting ? brokenStep(step, draft, shopState) : null;
   const props = { draft, update };
   const action = [
     { text: t.continue, onPress: next },
@@ -149,15 +154,15 @@ export function CheckoutScreen() {
             {broken !== null && (
               <CheckoutProblem broken={broken} onFix={goTo} />
             )}
-            {step === 1 && <CartStep onShop={toShop} />}
-            {step === 2 && <DeliveryStep {...props} />}
-            {step === 3 && <PaymentStep {...props} />}
+            {!waiting && step === 1 && <CartStep onShop={toShop} />}
+            {!waiting && step === 2 && <DeliveryStep {...props} />}
+            {!waiting && step === 3 && <PaymentStep {...props} />}
           </Content>
           <StepFooter>
             <Button
               variant="primary"
               size="full"
-              disabled={!canContinue(step, draft, shopState)}
+              disabled={waiting || !canContinue(step, draft, shopState)}
               onPress={action.onPress}
             >
               {action.text}

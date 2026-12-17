@@ -19,10 +19,24 @@ const PLAIN: Record<string, string> = {
   ü: 'u',
 };
 
-/** Text as search compares it: the same in every phone language. */
+/** Combining marks, such as the dot of İ or the cedilla of ş when typed as a second character. */
+const MARKS = /[\u0300-\u036f]/g;
+
+/**
+ * Text as search compares it: the same in every phone language. A letter typed with a separate
+ * combining mark ("I" + U+0307, "s" + U+0327) is decomposed and loses its mark too. Hermes has
+ * `normalize` (checked with the app's Hermes build on macOS); should it be missing, the table above
+ * still covers the letters as one character.
+ */
 export function fold(text: string): string {
+  const plain = text.replace(/[İIıŞşÇçĞğÖöÜü]/g, letter => PLAIN[letter]);
+  const bare =
+    typeof plain.normalize === 'function'
+      ? plain.normalize('NFD').replace(MARKS, '')
+      : plain;
+
   // `toLowerCase`, unlike `toLocaleLowerCase`, ignores the phone's language.
-  return text.replace(/[İIıŞşÇçĞğÖöÜü]/g, letter => PLAIN[letter]).toLowerCase();
+  return bare.toLowerCase();
 }
 
 /** Whether `text` contains what was typed, ignoring case, spaces around it and Turkish marks. */

@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { BackHandler } from 'react-native';
+import { AccessibilityInfo, BackHandler } from 'react-native';
 import {
   act,
   fireEvent,
@@ -623,5 +623,60 @@ describe('the delivery time inside a sentence', () => {
     press('Pay $56.00');
 
     expect(screen.getByText(english.fridayMorning)).toBeTruthy();
+  });
+});
+
+describe('opened at a step with an empty cart', () => {
+  it('never shows or says that the cart is empty before the sample cart arrives', async () => {
+    const said = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+    // The mock may already be one that other tests called.
+    said.mockClear();
+    render(
+      <AppProviders>
+        <Probe />
+        <AppContent />
+      </AppProviders>,
+    );
+    act(() => {
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'lead',
+        option: '1.2m',
+        quantity: 0,
+      });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'bowl',
+        option: 'medium',
+        quantity: 0,
+      });
+    });
+    act(() =>
+      navigationRef.dispatch(StackActions.push('Checkout', { step: 3 })),
+    );
+    await settle();
+
+    expect(said.mock.calls.flat().join(' ')).not.toMatch(/cart is empty/i);
+    expect(screen.queryByText('Your cart is empty')).toBeNull();
+    expect(button('Pay $56.00')).toBeEnabled();
+  });
+});
+
+describe('a coat change while the delivery-time sheet is open', () => {
+  it('leaves no sheet behind, and the sheet opens once again', async () => {
+    await openCheckout(2);
+    press('Delivery time, Tomorrow, 9 to 12');
+    await screen.findByRole('radio', { name: 'Friday, 9 to 12' });
+
+    act(() => coat?.setCoat('Husky'));
+    await settle();
+
+    expect(screen.queryAllByRole('radio')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    stepShown(2);
+
+    press('Delivery time, Tomorrow, 9 to 12');
+    await screen.findByRole('radio', { name: 'Friday, 9 to 12' });
+    expect(screen.getAllByRole('radio')).toHaveLength(4);
   });
 });

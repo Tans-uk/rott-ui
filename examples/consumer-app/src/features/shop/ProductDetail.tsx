@@ -22,8 +22,8 @@ import { FREE_DELIVERY_FROM, products, type OptionId } from '../../data/seed';
 import { MAX_QUANTITY, quantityIn, useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
 import type { ProductId } from '../../navigation/types';
-import { useOpen } from '../../navigation/useOpen';
 import { productName, productPrice, tileColor } from './catalog';
+import { openCart } from './openCart';
 
 export type ProductTab = 'details' | 'care' | 'delivery';
 const tabs: ProductTab[] = ['details', 'care', 'delivery'];
@@ -155,7 +155,6 @@ export function ProductDetail({
 }: ProductDetailProps) {
   const texts = useText();
   const t = texts.product;
-  const open = useOpen();
   const { state, run, read } = useDemo();
   const product = products[id];
   const words = texts.seed.product[id];
@@ -176,7 +175,6 @@ export function ProductDetail({
     const before = quantityIn(read().cart, id, option);
     run({ type: 'addToCart', id, option, quantity: choice.quantity });
     const added = quantityIn(read().cart, id, option) - before;
-    const openCart = () => open('Checkout');
 
     if (added === 0) {
       Notification.warning(

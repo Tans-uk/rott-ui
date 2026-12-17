@@ -450,3 +450,39 @@ describe('from edge to edge', () => {
     });
   });
 });
+
+describe('the toast', () => {
+  /** Presses a toast and lets the screen it opens settle. */
+  const pressToast = (toast: ReturnType<typeof screen.getByText>) =>
+    act(async () => {
+      fireEvent.press(toast);
+      await new Promise<void>(done => setTimeout(done, 50));
+    });
+
+  it('does not open a second Checkout when one is already open', async () => {
+    await openShop('bowl');
+    await add('Add for $18');
+    await add('Add for $18');
+    const [first, second] = screen.getAllByText('Added to your cart');
+
+    await pressToast(first);
+    expect(top()?.name).toBe('Checkout');
+    await pressToast(second);
+
+    expect(routes()).toEqual(['Tabs', 'Shop', 'Product', 'Checkout']);
+  });
+
+  it('opens the cart after the product page has gone', async () => {
+    await openShop('bowl');
+    await add('Add for $18');
+
+    await act(async () => {
+      navigationRef.dispatch(StackActions.pop());
+      await new Promise<void>(done => setTimeout(done, 50));
+    });
+    expect(routes()).toEqual(['Tabs', 'Shop']);
+    await pressToast(screen.getByText('Added to your cart'));
+
+    expect(routes()).toEqual(['Tabs', 'Shop', 'Checkout']);
+  });
+});

@@ -19,6 +19,12 @@ describe('matches', () => {
     ['Çelik mama kabı', 'celik'],
     ['Yün yatak', 'yun'],
     ['Leather lead', '  lead '],
+    // A capital İ or an ş typed as a letter and a combining mark.
+    ['Selin Ilgaz', 'I\u0307lgaz'],
+    ['İp oyuncak', 'I\u0307p'],
+    ['Şehir', 's\u0327ehir'],
+    ['S\u0327ehir', 'şehir'],
+    ['Çelik mama kabı', 'c\u0327elik'],
   ])('finds %j by %j', (text, query) => {
     expect(matches(text, query)).toBe(true);
   });
