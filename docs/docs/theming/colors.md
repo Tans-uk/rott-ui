@@ -146,7 +146,7 @@ Then use with autocomplete:
 </RottProvider>
 ```
 
-Precedence per name: the theme's palette (the library defaults, or the `colors` of your `rott.config` when it defines them), then `config.colors`, then the `rott.config` colours that differ from the defaults (`rott.config` wins). A `rott.config` entry equal to the default does not count, so a config that spreads `defaultThemeConfig.colors` does not block the provider. A `rott.config` with its own `colors` still replaces the default palette, so names it leaves out stay missing unless `config.colors` adds them (see [rott.config](./rott-config.md)).
+Precedence per name: the theme's palette (the library defaults, or the `colors` of your `rott.config` when it defines them), then `config.colors`, then the `rott.config` colours that differ from the defaults (`rott.config` wins). A `rott.config` entry that is the same string as the default does not count, so a config that spreads `defaultThemeConfig.colors` does not block the provider; the same colour written another way (`#A33C08` for `rgba(163, 60, 8, 1)`) does count. A `config.colors` entry whose value is `undefined` is ignored. A `rott.config` with its own `colors` still replaces the default palette, so names it leaves out stay missing unless `config.colors` adds them (see [rott.config](./rott-config.md)).
 
 :::note A live change shows where something renders again
 Components read the theme while they render. When `config.colors` changes, a component shows the new colour the next time it renders; one that does not render again keeps the old colour. To apply a change everywhere at once, change the `key` of `RottProvider`: React mounts its content again, which also resets the state inside it.

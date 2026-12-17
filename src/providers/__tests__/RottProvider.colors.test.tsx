@@ -85,6 +85,14 @@ describe('RottProvider colors: defaults, then the provider, then rott.config cha
     })
   })
 
+  it('ignores a provider colour that is undefined', () => {
+    withRottConfig({}, (live, renderProvider) => {
+      renderProvider({colors: {primary: undefined}})
+
+      expect(live.themeConfig.colors.primary).toBe(defaultThemeConfig.colors.primary)
+    })
+  })
+
   it('adds a colour name the theme does not have', () => {
     withRottConfig({}, (live, renderProvider) => {
       renderProvider({colors: {brandX: '#abcabc'}})

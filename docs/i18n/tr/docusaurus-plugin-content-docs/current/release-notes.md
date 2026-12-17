@@ -132,7 +132,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   [Özel Fontlar](./theming/typography.md#custom-fonts).
 - **`RottProvider`'a verilen renkler etkili oluyor.** `config.colors` yalnızca yeni adlar ekleyebiliyordu;
   `primary` gibi built-in bir ad theme'in değerini koruyordu. Artık `rott.config` o rengi kendisi
-  değiştirmedikçe provider'ın rengi kazanır; default'a eşit bir `rott.config` girdisi sayılmaz. Kontrol
+  değiştirmedikçe provider'ın rengi kazanır; default ile aynı string olan bir `rott.config` girdisi
+  sayılmaz. Kontrol
   edin: `config.colors`'ta zaten verdiğiniz built-in adlar artık o renkleri değiştirir; eski görünümü
   korumak için onları kaldırın. Uygulama çalışırken yapılan bir değişiklik yeniden render olan yerde
   görünür; her yerde uygulamak için `RottProvider`'ın `key`'ini değiştirin. Bkz.

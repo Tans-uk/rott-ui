@@ -15,7 +15,7 @@ import {mergeFontFamilies} from '../theme/mergeFontFamilies'
 import {mergeModal} from '../theme/mergeModal'
 import {mergeReferenceDevice} from '../theme/mergeReferenceDevice'
 import {mergeTones} from '../theme/mergeTones'
-import {userColors} from '../theme/userColors'
+import {definedColors, userColors} from '../theme/userColors'
 import {userFontFamilies} from '../theme/userFontFamilies'
 import {userModal} from '../theme/userModal'
 import {userReferenceDevice} from '../theme/userReferenceDevice'
@@ -63,8 +63,9 @@ export const RottProvider: FC<RottProviderProps> = ({
         options: {...config.options, ...theme.options, language: resolvedLanguage},
         // The theme's palette (the defaults, or rott.config's own colors), then the provider,
         // then the rott.config entries that differ from the defaults, so a provider can replace a
-        // built-in colour while a colour rott.config changes still wins.
-        colors: {...theme.colors, ...config.colors, ...userColors},
+        // built-in colour while a colour rott.config changes still wins. An undefined provider
+        // value is ignored.
+        colors: {...theme.colors, ...definedColors(config.colors), ...userColors},
         // defaults -> provider -> rott.config, per tone and per slot, so a provider can repoint a
         // built-in slot while rott.config still wins.
         tones: mergeTones(mergeTones(defaultThemeConfig.tones, config.tones), userTones),

@@ -146,7 +146,7 @@ Ardından autocomplete ile kullanın:
 </RottProvider>
 ```
 
-Ad bazında öncelik: theme'in palette'i (library default'ları ya da `rott.config`'iniz `colors` tanımlıyorsa onunkiler), sonra `config.colors`, sonra `rott.config`'te default'tan farklı olan renkler (`rott.config` kazanır). Default'a eşit bir `rott.config` girdisi sayılmaz; bu yüzden `defaultThemeConfig.colors`'ı spread eden bir config provider'ı engellemez. Kendi `colors`'ı olan bir `rott.config` yine de default palette'in yerini alır; dışarıda bıraktığı adlar `config.colors` eklemedikçe eksik kalır (bkz. [rott.config](./rott-config.md)).
+Ad bazında öncelik: theme'in palette'i (library default'ları ya da `rott.config`'iniz `colors` tanımlıyorsa onunkiler), sonra `config.colors`, sonra `rott.config`'te default'tan farklı olan renkler (`rott.config` kazanır). Default ile aynı string olan bir `rott.config` girdisi sayılmaz; bu yüzden `defaultThemeConfig.colors`'ı spread eden bir config provider'ı engellemez. Aynı renk başka biçimde yazılırsa (`rgba(163, 60, 8, 1)` yerine `#A33C08`) sayılır. `config.colors`'ta değeri `undefined` olan bir girdi yok sayılır. Kendi `colors`'ı olan bir `rott.config` yine de default palette'in yerini alır; dışarıda bıraktığı adlar `config.colors` eklemedikçe eksik kalır (bkz. [rott.config](./rott-config.md)).
 
 :::note Canlı bir değişiklik, yeniden render olan yerde görünür
 Component'ler theme'i render sırasında okur. `config.colors` değiştiğinde bir component yeni rengi bir sonraki render'ında gösterir; yeniden render olmayan bir component eski rengi korur. Değişikliği her yerde aynı anda uygulamak için `RottProvider`'ın `key`'ini değiştirin: React içeriğini yeniden mount eder, bu da içindeki state'i sıfırlar.

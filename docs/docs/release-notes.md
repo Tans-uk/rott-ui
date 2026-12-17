@@ -179,7 +179,8 @@ the fonts (see the font migration above).
   does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
 - **Colours passed to `RottProvider` take effect.** `config.colors` could only add new names; a
   built-in name such as `primary` kept the theme's value. Now the provider's colour wins unless
-  `rott.config` changes that colour itself; a `rott.config` entry equal to the default does not count.
+  `rott.config` changes that colour itself; a `rott.config` entry that is the same string as the
+  default does not count.
   Check: built-in names you already pass in `config.colors` now change those colours; remove them to
   keep the old look. A change made while the app runs shows where something renders again; change the
   `key` of `RottProvider` to apply it everywhere. See
