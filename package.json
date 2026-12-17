@@ -45,7 +45,6 @@
     "example:pod": "yarn workspace UIExample pod",
     "example:android": "yarn workspace UIExample android",
     "example:ios": "yarn workspace UIExample ios",
-    "example:web": "yarn workspace UIExample web",
     "test": "jest",
     "test:u": "jest -u",
     "test:flashlist-v1": "jest -c jest.flashlist-v1.config.ts",
