@@ -19,6 +19,17 @@ Card security code (CVV/CVC) input.
 <Input name='cvc' type='cvc' label='CVC' placeholder='123' />
 ```
 
+## Help Text
+
+A CVC input shows the help text "(PASSWORD ON THE BACK OF THE CARD)" with an info icon; tapping
+either opens a dialog that explains the code. With a `label`, they sit in the label row after the
+label. When the whole text does not fit there, for example in a narrow field beside an expiry date
+or after a long label, only the icon shows, at the end of the row. Without a `label`, only the icon
+shows, beside the digits. The text never covers the field.
+
+The info control is a button for screen readers, named by the CVC info title ("CVC - Card
+Verification Code"), and its touch target is at least 44 points.
+
 ## Props
 
 - 3-4 digits

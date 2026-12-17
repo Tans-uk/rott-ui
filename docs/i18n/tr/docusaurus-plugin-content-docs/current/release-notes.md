@@ -198,6 +198,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   düz bir renk değerinde koyu. Status bar'ın gösterilip gösterilmediği değişmedi: `showStatusBar` set
   edilmedikçe hâlâ gizli. Kontrol edin: koyu bir `Container` üzerinde status bar gösteren bir uygulama
   artık açık ikonlar alır.
+- **`Input type="cvc"` yardım metnini alanın içinde tutuyor.** "(KART ARKASINDAKI ŞİFRE)" metni ve
+  ikonu sabit bir yere, alanın başından 60 point sağa çiziliyordu; bu yüzden dar bir alanda (telefonda
+  yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da onlara
+  çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa metnin
+  tamamı, sığmıyorsa satırın sonunda yalnız ikon. Tam genişlikte, kısa label'lı bir alan eskisi gibi
+  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür. Bilgi kontrolü CVC bilgi başlığıyla
+  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44 point
+  ve CVC diyaloğunu yine açıyor. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
+  alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık
+  göstermez.
 
 ### Deprecated {#deprecated}
 

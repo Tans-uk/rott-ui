@@ -245,6 +245,16 @@ the fonts (see the font migration above).
   `secondary`), on `transparent`, and on a literal colour. Whether the status bar is shown is
   unchanged: it is still hidden unless `showStatusBar` is set. Check: an app that shows the status bar
   over a dark `Container` now gets light icons.
+- **`Input type="cvc"` keeps its help text inside the field.** The "(PASSWORD ON THE BACK OF THE
+  CARD)" text and its icon were drawn at a fixed spot, 60 points from the start of the field, so on a
+  narrow field (two fields side by side on a phone) they ran past the edge of the screen, and a label
+  longer than about 60 points ran into them. With a `label` they now sit in the label row after the
+  label: the whole text where it fits, otherwise only the icon at the end of the row. A full-width
+  field with a short label looks as before. Without a `label` only the icon shows, beside the digits.
+  The info control is announced as a button named by the CVC info title ("CVC - Card Verification
+  Code"), its touch target is at least 44 points, and it still opens the CVC dialog. Check: snapshot
+  tests of a CVC input change; a narrow field or a long label now shows only the icon; a CVC input
+  without a label no longer shows the text.
 
 ### Deprecated
 

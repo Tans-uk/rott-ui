@@ -19,6 +19,17 @@ Kart güvenlik kodu (CVV/CVC) input'u.
 <Input name='cvc' type='cvc' label='CVC' placeholder='123' />
 ```
 
+## Yardım Metni {#help-text}
+
+CVC input'u bir bilgi ikonuyla birlikte "(KART ARKASINDAKI ŞİFRE)" yardım metnini gösterir; ikisinden
+birine dokunmak kodu açıklayan bir diyalog açar. `label` varsa label satırında, label'dan sonra
+dururlar. Metnin tamamı oraya sığmazsa, örneğin son kullanma tarihinin yanındaki dar bir alanda ya da
+uzun bir label'dan sonra, satırın sonunda yalnız ikon görünür. `label` yoksa yalnız ikon, rakamların
+yanında görünür. Metin alanın üstüne hiç binmez.
+
+Bilgi kontrolü ekran okuyucular için CVC bilgi başlığıyla ("CVC - Kart Doğrulama Kodu") adlandırılmış
+bir butondur ve dokunma alanı en az 44 point'tir.
+
 ## Props {#props}
 
 - 3-4 rakam

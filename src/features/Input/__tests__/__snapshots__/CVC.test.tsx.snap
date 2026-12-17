@@ -15,110 +15,126 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
     }
   >
     <View
+      alignItemsCenter={true}
       style={
         {
+          "alignItems": "center",
           "flex": undefined,
           "flexDirection": "row",
         }
       }
     >
-      <TextInput
-        editable={true}
-        keyboardType="number-pad"
-        maxLength={3}
-        onChangeText={[Function]}
-        placeholder="***"
-        style={
-          {
-            "color": "rgba(255, 255, 255, 1)",
-            "fontFamily": "PublicSans-Medium",
-            "fontSize": 18,
-            "height": 89,
-            "letterSpacing": 0.5,
-            "width": "100%",
-          }
-        }
-        testID="input-test-id"
-      />
       <View
-        accessibilityState={
-          {
-            "busy": undefined,
-            "checked": undefined,
-            "disabled": undefined,
-            "expanded": undefined,
-            "selected": undefined,
-          }
-        }
-        accessibilityValue={
-          {
-            "max": undefined,
-            "min": undefined,
-            "now": undefined,
-            "text": undefined,
-          }
-        }
-        accessible={true}
-        alignItemsCenter={true}
-        animated={false}
-        collapsable={false}
-        focusable={true}
-        justifyContentCenter={true}
-        onBlur={[Function]}
-        onClick={[Function]}
-        onFocus={[Function]}
-        onResponderGrant={[Function]}
-        onResponderMove={[Function]}
-        onResponderRelease={[Function]}
-        onResponderTerminate={[Function]}
-        onResponderTerminationRequest={[Function]}
-        onStartShouldSetResponder={[Function]}
-        row={true}
+        flex={1}
         style={
           {
-            "alignItems": "center",
             "flex": 1,
-            "flexDirection": "row",
-            "justifyContent": "center",
-            "left": 116,
-            "position": "absolute",
-            "top": -29,
+            "flexDirection": "column",
           }
         }
-        testID="info-icon-test-id"
       >
-        <Text
+        <TextInput
+          editable={true}
+          keyboardType="number-pad"
+          maxLength={3}
+          onChangeText={[Function]}
+          placeholder="***"
           style={
             {
-              "color": "rgba(162, 150, 138, 1)",
-              "fontFamily": "PublicSans-Bold",
-              "fontSize": 10,
-              "fontWeight": 700,
-              "textAlign": "auto",
+              "color": "rgba(255, 255, 255, 1)",
+              "fontFamily": "PublicSans-Medium",
+              "fontSize": 18,
+              "height": 89,
+              "letterSpacing": 0.5,
+              "width": "100%",
             }
           }
-        >
-          (PASSWORD ON THE BACK OF THE CARD)
-        </Text>
+          testID="input-test-id"
+        />
+      </View>
+      <View
+        marginLeft={4}
+        style={
+          {
+            "flex": undefined,
+            "flexDirection": "column",
+            "marginLeft": 8,
+          }
+        }
+      >
         <View
-          marginLeft={4}
-          style={
+          accessibilityLabel="CVC - Card Verification Code"
+          accessibilityRole="button"
+          accessibilityState={
             {
-              "flex": undefined,
-              "flexDirection": "column",
-              "marginLeft": 8,
+              "busy": undefined,
+              "checked": undefined,
+              "disabled": undefined,
+              "expanded": undefined,
+              "selected": undefined,
             }
           }
+          accessibilityValue={
+            {
+              "max": undefined,
+              "min": undefined,
+              "now": undefined,
+              "text": undefined,
+            }
+          }
+          accessible={true}
+          alignItemsCenter={true}
+          animated={false}
+          collapsable={false}
+          flex={0}
+          focusable={true}
+          hitSlop={
+            {
+              "bottom": 5,
+              "left": 5,
+              "right": 5,
+              "top": 5,
+            }
+          }
+          justifyContentCenter={true}
+          onBlur={[Function]}
+          onClick={[Function]}
+          onFocus={[Function]}
+          onResponderGrant={[Function]}
+          onResponderMove={[Function]}
+          onResponderRelease={[Function]}
+          onResponderTerminate={[Function]}
+          onResponderTerminationRequest={[Function]}
+          onStartShouldSetResponder={[Function]}
+          row={true}
+          style={
+            {
+              "alignItems": "center",
+              "flex": 0,
+              "flexDirection": "row",
+              "justifyContent": "center",
+            }
+          }
+          testID="info-icon-test-id"
         >
-          <Text
-            fill="rgba(162, 150, 138, 1)"
-            height={35}
-            strokeWidth={0}
-            testID="mock-icon"
-            width={35}
+          <View
+            style={
+              {
+                "flex": undefined,
+                "flexDirection": "column",
+              }
+            }
           >
-            MockIcon
-          </Text>
+            <Text
+              fill="rgba(162, 150, 138, 1)"
+              height={35}
+              strokeWidth={0}
+              testID="mock-icon"
+              width={35}
+            >
+              MockIcon
+            </Text>
+          </View>
         </View>
       </View>
     </View>

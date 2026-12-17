@@ -1,8 +1,14 @@
 import React from 'react'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {StyleSheet} from 'react-native'
+
+import {act, fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import en from '../../../libs/i18n/en-US.json'
-import {CVCInput} from '../components'
+import {display} from '../../../utils'
+import {CVCInput, Input} from '../components'
+import {INPUT_FIELD_PADDING} from '../utils/fieldPadding'
+
+const layout = (width: number, x = 0) => ({nativeEvent: {layout: {x, y: 0, width, height: 20}}})
 
 describe('CVC Input -> Custom Input', () => {
   const inputTestId = 'input-test-id'
@@ -67,5 +73,121 @@ describe('CVC Input -> Custom Input', () => {
     fireEvent.press(getByTestId(cvcIconTestId))
 
     expect(await findByText(en['CVC.INFO.TITLE'])).toBeOnTheScreen()
+  })
+
+  describe('help text and info control', () => {
+    const slotId = 'cvc-info-slot'
+    const measureId = 'cvc-info-measure'
+    // Where the help text was drawn before: 60 from the start of the field's content.
+    const start = display.normalize(INPUT_FIELD_PADDING, 'width') + display.px(60)
+
+    const renderWithLabel = (label = 'CVC') =>
+      render(<Input name='cvc' type='cvc' label={label} testID={inputTestId} />)
+
+    /** Lays out the slot after the label and the full help text measured on its own. */
+    const lay = async (
+      view: Awaited<ReturnType<typeof renderWithLabel>>,
+      {slotX, slotWidth, natural}: {slotX: number; slotWidth: number; natural: number}
+    ) => {
+      await act(async () => {
+        fireEvent(view.getByTestId(slotId), 'layout', layout(slotWidth, slotX))
+        // The measuring copy is hidden from accessibility, so it is looked up with hidden elements.
+        fireEvent(
+          view.getByTestId(measureId, {includeHiddenElements: true}),
+          'layout',
+          layout(natural)
+        )
+      })
+    }
+
+    it('sits in the label row, not over the field', async () => {
+      const view = await renderWithLabel()
+
+      const row = view.getByTestId('input-label-row-test-id')
+      expect(within(row).getByTestId(cvcIconTestId)).toBeTruthy()
+      expect(StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)?.position).not.toBe(
+        'absolute'
+      )
+    })
+
+    it('is a button named by the CVC info title', async () => {
+      const view = await renderWithLabel()
+
+      const info = view.getByRole('button', {name: en['CVC.INFO.TITLE']})
+      expect(info.props.testID).toBe(cvcIconTestId)
+    })
+
+    it('has a touch target of at least 44 points', async () => {
+      const view = await renderWithLabel()
+      const {hitSlop} = view.getByTestId(cvcIconTestId).props
+
+      expect(display.px(18) + hitSlop.top + hitSlop.bottom).toBeGreaterThanOrEqual(44)
+      expect(display.px(18) + hitSlop.left + hitSlop.right).toBeGreaterThanOrEqual(44)
+    })
+
+    it('stays hidden until it is measured, so it never shows in the wrong place', async () => {
+      const view = await renderWithLabel()
+
+      expect(StyleSheet.flatten(view.getByTestId(slotId).props.style)?.opacity).toBe(0)
+    })
+
+    it('starts where it did before when the label is short and the text fits', async () => {
+      const view = await renderWithLabel()
+      await lay(view, {slotX: 40, slotWidth: 320, natural: 200})
+
+      expect(StyleSheet.flatten(view.getByTestId(slotId).props.style)?.opacity).toBe(1)
+      expect(view.getByText(en['CVC.LABEL.DESCRIPTION'])).toBeTruthy()
+      expect(StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)?.marginLeft).toBe(
+        start - 40
+      )
+    })
+
+    it('follows a long label at a small gap instead of running into it', async () => {
+      const view = await renderWithLabel('A MUCH LONGER LABEL')
+      await lay(view, {slotX: 180, slotWidth: 300, natural: 200})
+
+      expect(view.getByText(en['CVC.LABEL.DESCRIPTION'])).toBeTruthy()
+      expect(StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)?.marginLeft).toBe(
+        display.px(4)
+      )
+    })
+
+    it('shows only the icon, at the end of the row, when the whole text does not fit', async () => {
+      const view = await renderWithLabel()
+      await lay(view, {slotX: 40, slotWidth: 120, natural: 200})
+
+      const slot = view.getByTestId(slotId)
+      expect(within(slot).queryByText(en['CVC.LABEL.DESCRIPTION'])).toBeNull()
+      expect(StyleSheet.flatten(slot.props.style)?.justifyContent).toBe('flex-end')
+
+      fireEvent.press(view.getByTestId(cvcIconTestId))
+      expect(await view.findByText(en['CVC.INFO.TITLE'])).toBeOnTheScreen()
+    })
+
+    it('shows the text again when the row grows wide enough', async () => {
+      const view = await renderWithLabel()
+      await lay(view, {slotX: 40, slotWidth: 120, natural: 200})
+      await lay(view, {slotX: 40, slotWidth: 320, natural: 200})
+
+      expect(within(view.getByTestId(slotId)).getByText(en['CVC.LABEL.DESCRIPTION'])).toBeTruthy()
+    })
+
+    it('keeps the measuring copy away from screen readers and touches', async () => {
+      const view = await renderWithLabel()
+      const measure = view.getByTestId('cvc-info-measure-box', {includeHiddenElements: true})
+
+      expect(measure.props.accessibilityElementsHidden).toBe(true)
+      expect(measure.props.importantForAccessibility).toBe('no-hide-descendants')
+      expect(measure.props.pointerEvents).toBe('none')
+    })
+
+    it('without a label, shows only the icon beside the digits, not over them', async () => {
+      const view = await render(<Input name='cvc' type='cvc' testID={inputTestId} />)
+
+      const info = view.getByTestId(cvcIconTestId)
+      expect(view.queryByText(en['CVC.LABEL.DESCRIPTION'])).toBeNull()
+      expect(StyleSheet.flatten(info.props.style)?.position).not.toBe('absolute')
+      expect(info.props.accessibilityRole).toBe('button')
+    })
   })
 })

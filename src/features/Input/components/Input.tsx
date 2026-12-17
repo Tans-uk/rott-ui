@@ -15,6 +15,7 @@ import {INPUT_FIELD_PADDING} from '../utils/fieldPadding'
 import {AmountInput} from './AmountInput/components/AmountInput'
 import {CheckBoxInput} from './CheckBoxInput'
 import {CreditCardInput} from './CreditCardInput'
+import {CVCInfo} from './CVCInfo'
 import {CVCInput} from './CVCInput'
 import {DateInput} from './DateInput'
 import {DefaultInput} from './DefaultInput'
@@ -235,6 +236,8 @@ export const Input: FC<InputProps> = memo((props) => {
                 />
               </Pressable>
             )}
+
+            {type === 'cvc' && <CVCInfo />}
           </Item>
         )}
 
