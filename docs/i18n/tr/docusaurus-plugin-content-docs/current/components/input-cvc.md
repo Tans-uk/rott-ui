@@ -29,7 +29,8 @@ label alt satıra geçer; böylece ikon her zaman yerini korur. `label` yoksa ya
 yanında görünür; tek başına kullanılan `CVCInput`'ta da öyle. Metin alanın üstüne hiç binmez.
 
 Bilgi kontrolü ekran okuyucular için CVC bilgi başlığıyla ("CVC - Kart Doğrulama Kodu") adlandırılmış
-bir butondur ve dokunma alanı en az 44 point'tir.
+bir butondur ve dokunma alanı en az 44 point'tir. Label satırını yükseltmez; böylece bir CVC alanı
+yanındaki alanla aynı hizada durur.
 
 ## Props {#props}
 

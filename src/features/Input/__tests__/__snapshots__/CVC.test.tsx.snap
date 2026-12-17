@@ -88,14 +88,6 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
           collapsable={false}
           flex={0}
           focusable={true}
-          hitSlop={
-            {
-              "bottom": 5,
-              "left": 5,
-              "right": 5,
-              "top": 5,
-            }
-          }
           justifyContentCenter={true}
           onBlur={[Function]}
           onClick={[Function]}
@@ -112,7 +104,12 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
               "alignItems": "center",
               "flex": 0,
               "flexDirection": "row",
+              "height": 44,
               "justifyContent": "center",
+              "marginBottom": -22,
+              "marginRight": -4.5,
+              "marginTop": -22,
+              "width": 44,
             }
           }
           testID="info-icon-test-id"

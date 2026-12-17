@@ -254,7 +254,8 @@ the fonts (see the font migration above).
   field with a short label looks as before. Without a `label` only the icon shows, beside the digits,
 and so does `CVCInput` used on its own, with or without a `label`.
   The info control is announced as a button named by the CVC info title ("CVC - Card Verification
-  Code"), its touch target is at least 44 points, and it still opens the CVC dialog. Check: snapshot
+  Code"), its touch target is at least 44 points, and it still opens the CVC dialog. The help adds
+  no height to the label row, so the field lines up with a neighbouring field. Check: snapshot
   tests of a CVC input change; a narrow field or a long label now shows only the icon; a CVC input
   without a label no longer shows the text, so a test that looks for the help text may have to look
   for the button by its name instead.

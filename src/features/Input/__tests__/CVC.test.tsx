@@ -117,12 +117,44 @@ describe('CVC Input -> Custom Input', () => {
       expect(info.props.testID).toBe(cvcIconTestId)
     })
 
-    it('has a touch target of at least 44 points', async () => {
+    it('has a touch target of at least 44 points by its own frame, not a hitSlop', async () => {
       const view = await renderWithLabel()
-      const {hitSlop} = view.getByTestId(cvcIconTestId).props
+      const info = view.getByTestId(cvcIconTestId)
+      const style = StyleSheet.flatten(info.props.style)
 
-      expect(display.px(18) + hitSlop.top + hitSlop.bottom).toBeGreaterThanOrEqual(44)
-      expect(display.px(18) + hitSlop.left + hitSlop.right).toBeGreaterThanOrEqual(44)
+      expect(info.props.hitSlop).toBeUndefined()
+      expect(style.height).toBeGreaterThanOrEqual(44)
+      expect(style.width).toBeGreaterThanOrEqual(44)
+    })
+
+    /** The height the control adds to the row it sits in: its own height plus its margins. */
+    const addedHeight = (style: Record<string, number | undefined>) =>
+      (style.height ?? 0) +
+      (style.marginTop ?? style.marginVertical ?? 0) +
+      (style.marginBottom ?? style.marginVertical ?? 0)
+
+    it.each([
+      ['the whole text', 320],
+      ['only the icon', 120],
+    ])(
+      'adds no height to the label row when it shows %s, so the field starts where others do',
+      async (_shown, slotWidth) => {
+        const view = await renderWithLabel()
+        await lay(view, {slotX: 40, slotWidth, natural: 200})
+
+        const style = StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)
+        // Without a set height the control is as tall as its content, which adds to the row.
+        expect(style.height).toBeGreaterThan(0)
+        expect(addedHeight(style)).toBe(0)
+      }
+    )
+
+    it('lines the icon up with the end of the row when only the icon shows', async () => {
+      const view = await renderWithLabel()
+      await lay(view, {slotX: 40, slotWidth: 120, natural: 200})
+
+      const style = StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)
+      expect(style.marginRight).toBe(-(style.width - display.px(18)) / 2)
     })
 
     it('stays hidden until it is measured, so it never shows in the wrong place', async () => {

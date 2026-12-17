@@ -207,7 +207,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan `CVCInput`'ta
   da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
   ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44 point
-  ve CVC diyaloğunu yine açıyor. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
+  ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan, yanındaki alanla aynı
+  hizada başlar. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
   alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık
   göstermez, bu yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda
   kalabilir.

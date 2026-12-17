@@ -72,8 +72,12 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
 
   const gap = display.px(ICON_GAP)
   const iconSize = display.px(ICON_SIZE)
-  const slop = Math.max(0, Math.ceil((MIN_TOUCH_TARGET - iconSize) / 2))
-  const hitSlop = {top: slop, bottom: slop, left: slop, right: slop}
+  // The control is a real 44-point box (a hitSlop past the row's bounds is not reliable on
+  // Android). Negative vertical margins of half its height make it add no height to the row it
+  // sits in, so the label row is as tall as the label, as on every other input type.
+  const target = Math.max(MIN_TOUCH_TARGET, iconSize)
+  // How far the box reaches past each side of the icon; the icon alone is drawn at the row's end.
+  const overhang = (target - iconSize) / 2
 
   // Where the text started before: 60 from the start of the field's content. A longer label
   // pushes it right, a small gap after the label.
@@ -82,8 +86,16 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
   const measured = slot !== undefined && textWidth !== undefined
   const showText = !iconOnly && measured && textWidth <= slot.width - offset
 
-  // The slot never gets narrower than the icon, so a long label shrinks instead of covering it.
-  const reserveIcon = {minWidth: iconSize + gap}
+  // The slot never gets narrower than the icon's box, so a long label shrinks instead of
+  // covering it.
+  const reserveIcon = {minWidth: target - overhang + gap}
+
+  const controlStyle = {
+    height: target,
+    marginTop: -target / 2,
+    marginBottom: -target / 2,
+    ...(showText ? {marginLeft: offset} : {width: target, marginRight: -overhang}),
+  }
 
   const content = (withText: boolean) => (
     <>
@@ -109,10 +121,9 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
       row
       justifyContentCenter
       alignItemsCenter
-      hitSlop={hitSlop}
       accessibilityRole='button'
       accessibilityLabel={translator('CVC.INFO.TITLE')}
-      style={showText ? {marginLeft: offset} : undefined}
+      style={controlStyle}
       onPress={showInfo}>
       {content(showText)}
     </Pressable>
