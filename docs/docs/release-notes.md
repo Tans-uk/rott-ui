@@ -291,6 +291,12 @@ and so does `CVCInput` used on its own, with or without a `label`.
   elevation, and the indicator's shadow is a `boxShadow` that matches iOS. Check: on Android, the
   selected tab is a white pill with a soft shadow and the others have none; an app on the old
   architecture gets the pill without a shadow, because `boxShadow` needs the New Architecture.
+- **Toasts sit below the status bar on Android.** A toast was placed 30 points from the top of the
+  window; on iOS the toast library adds the safe area, on Android it does not, so in an app that
+  draws under the status bar (edge to edge) the toast covered it. On Android the top inset is now
+  added, so the toast sits 30 points below the status bar on both platforms. An app that is not edge
+  to edge has a top inset of 0 there and is unchanged. Check: on Android edge to edge, toasts appear
+  lower by the height of the status bar.
 
 ### Deprecated
 

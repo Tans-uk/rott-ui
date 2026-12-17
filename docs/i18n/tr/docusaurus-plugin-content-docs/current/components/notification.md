@@ -10,6 +10,9 @@ Notification, ekranın üstünde kısa toast mesajları gösterir. Kurulumunu `R
 yapar; render edildikten sonra static method'ları uygulamanın her yerinden çağırabilirsiniz,
 bir component'in ilk mount effect'i dahil.
 
+Toast iki platformda da status bar'ın 30 point altında durur; Android uygulaması status bar'ın altına
+da çizdiğinde (edge to edge) de öyle.
+
 ## Özellikler {#features}
 
 - 🎨 Dört variant: success, warning, danger ve info

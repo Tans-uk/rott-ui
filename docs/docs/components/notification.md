@@ -10,6 +10,9 @@ Notification shows short toast messages at the top of the screen. `RottProvider`
 it up; once it has rendered, call the static methods from anywhere in your app, including
 a component's first-mount effect.
 
+A toast sits 30 points below the status bar on both platforms, also when an Android app draws
+under the status bar (edge to edge).
+
 ## Features
 
 - 🎨 Four variants: success, warning, danger and info
