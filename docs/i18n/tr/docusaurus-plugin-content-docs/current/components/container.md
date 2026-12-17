@@ -50,6 +50,18 @@ import { Container } from '@tansuk/rott-ui';
 </Container>
 ```
 
+## Status Bar {#status-bar}
+
+Status bar, `showStatusBar` set edilmedikçe gizlidir. Gösterildiğinde ikonları arka plana uyar:
+beyaz metin alan renklerde (default `grey-800`, `grey-900`, `primary`) açık, açık renklerde (`white`,
+`grey-100`, `secondary`), `transparent`'ta ve düz bir renk değerinde koyu.
+
+```tsx
+<Container showStatusBar backgroundColor="grey-900">
+  {/* Açık status bar ikonları */}
+</Container>
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

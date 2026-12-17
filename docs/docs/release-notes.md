@@ -239,6 +239,12 @@ the fonts (see the font migration above).
   `grey-900`, which is not a colour, so the background was not painted. Theme colour names now
   resolve, and a literal colour passes through as before. Check: a `Container` given a colour name
   now shows that colour where it showed none.
+- **`Container` status bar icons follow its background.** They were always dark, even over the
+  Container's own dark default (`grey-800`). They are now light where the theme puts white text on the
+  background (`grey-800`, `grey-900`, `primary`), and dark on light colours (`white`, `grey-100`,
+  `secondary`), on `transparent`, and on a literal colour. Whether the status bar is shown is
+  unchanged: it is still hidden unless `showStatusBar` is set. Check: an app that shows the status bar
+  over a dark `Container` now gets light icons.
 
 ### Deprecated
 

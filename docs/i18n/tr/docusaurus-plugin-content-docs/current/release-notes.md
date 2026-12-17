@@ -192,6 +192,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   olarak aktarılıyordu, bu yüzden arka plan boyanmıyordu. Tema renk adları artık renge çözülüyor; düz
   bir renk değeri eskisi gibi olduğu gibi geçiyor. Kontrol edin: renk adı verilmiş bir `Container`,
   hiç renk göstermediği yerde artık o rengi gösterir.
+- **`Container` status bar ikonları arka plana uyuyor.** Container'ın kendi koyu default'u (`grey-800`)
+  üzerinde bile her zaman koyuydular. Artık temanın beyaz metin koyduğu arka planlarda (`grey-800`,
+  `grey-900`, `primary`) açık, açık renklerde (`white`, `grey-100`, `secondary`), `transparent`'ta ve
+  düz bir renk değerinde koyu. Status bar'ın gösterilip gösterilmediği değişmedi: `showStatusBar` set
+  edilmedikçe hâlâ gizli. Kontrol edin: koyu bir `Container` üzerinde status bar gösteren bir uygulama
+  artık açık ikonlar alır.
 
 ### Deprecated {#deprecated}
 

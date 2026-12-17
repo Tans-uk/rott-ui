@@ -50,6 +50,18 @@ import { Container } from '@tansuk/rott-ui';
 </Container>
 ```
 
+## Status Bar
+
+The status bar is hidden unless `showStatusBar` is set. When it shows, its icons follow the
+background: light on colours that take white text (the default `grey-800`, `grey-900`, `primary`),
+dark on light colours (`white`, `grey-100`, `secondary`), on `transparent` and on a literal colour.
+
+```tsx
+<Container showStatusBar backgroundColor="grey-900">
+  {/* Light status bar icons */}
+</Container>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |
