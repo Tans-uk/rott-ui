@@ -483,6 +483,8 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                         }
                       >
                         <View
+                          accessibilityLabel="Para Gonder"
+                          accessibilityRole="button"
                           accessibilityState={
                             {
                               "busy": undefined,
@@ -575,6 +577,8 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                         }
                       >
                         <View
+                          accessibilityLabel="Hesap Hareketleri Incele"
+                          accessibilityRole="button"
                           accessibilityState={
                             {
                               "busy": undefined,
@@ -667,6 +671,8 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                         }
                       >
                         <View
+                          accessibilityLabel="Fatura Öde"
+                          accessibilityRole="button"
                           accessibilityState={
                             {
                               "busy": undefined,
@@ -759,6 +765,8 @@ exports[`ActionMenu -> Custom Component matches the snapshot on first render 1`]
                         }
                       >
                         <View
+                          accessibilityLabel="Hesap Bilgilerini Paylaş"
+                          accessibilityRole="button"
                           accessibilityState={
                             {
                               "busy": undefined,
