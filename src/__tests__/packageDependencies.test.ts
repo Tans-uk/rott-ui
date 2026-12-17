@@ -84,3 +84,29 @@ describe('package.json lists every package that src imports', () => {
     expect(missing).toEqual([])
   })
 })
+
+/**
+ * The SVG transformer looks for its config from each SVG's own folder upward, so a `.svgrrc` in the
+ * package root applies to the library's icons in every app: `#000` becomes the `fill` prop and
+ * `#999` the `stroke` prop, which is how Icon's `variant` and `color` reach them.
+ */
+describe('the package ships the SVG transformer config of its icons', () => {
+  it('maps the two icon colours to props', () => {
+    const config = JSON.parse(fs.readFileSync(path.join(ROOT, '.svgrrc'), 'utf8'))
+
+    expect(config.replaceAttrValues).toEqual({'#000': '{props.fill}', '#999': '{props.stroke}'})
+  })
+
+  it('is in the files npm publishes, at the package root', () => {
+    const {execFileSync} = jest.requireActual('child_process') as typeof import('child_process')
+    const output = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+    const files: string[] = JSON.parse(output)[0].files.map((file: {path: string}) => file.path)
+
+    expect(files).toContain('src/assets/icons/svg/interface/help.svg')
+    expect(files).toContain('.svgrrc')
+  }, 60000)
+})

@@ -52,7 +52,7 @@ npm install react react-native react-intl date-fns \
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                     |
 | `date-fns`                               | Date formatting                  | ≥4.0.0   | peer                     |
 | `@react-native-community/datetimepicker` | Date and time picker (DateInput) | ≥8.0.0   | peer                     |
-| `react-native-svg-transformer`           | SVG → React component transform  | ≥5.0.0   | devDependency            |
+| `react-native-svg-transformer`           | SVG → React component transform  | ≥1.5.1   | devDependency            |
 | `babel-plugin-module-resolver`           | rott.config.ts runtime alias     | ≥5.0.0   | devDependency (optional) |
 
 ## Platform-Specific Setup
@@ -126,6 +126,23 @@ The `withRottAssets()` wrapper enables **Asset Auto-Discovery**: images in `src/
 :::info Why is SVG transformer needed?
 By default, Metro treats `.svg` files as static assets (like images). Moving `svg` from `assetExts` to `sourceExts` allows the SVG transformer to convert `.svg` files into React components at bundle time. Without this setup, any component that renders an SVG icon (Icon, Header, Input, Button with icons, etc.) will throw a render error.
 :::
+
+### Icon Colours {#icon-colours}
+
+Rott UI's own icons need nothing more: the package ships the SVG transformer config (`.svgrrc`) its icons use, and the transformer reads it from the package before any config of your app, so `variant` and `color` colour them.
+
+Your own icons in `src/assets/icons/svg/` follow `variant` and `color` only if your app has its own `.svgrrc` in the project root with the same two lines. Draw their fills in `#000` and their lines in `#999`:
+
+```json title=".svgrrc"
+{
+  "replaceAttrValues": {
+    "#000": "{props.fill}",
+    "#999": "{props.stroke}"
+  }
+}
+```
+
+Your `.svgrrc` applies to your own SVGs only; Rott UI's icons always use the package's.
 
 ## Configure Babel Plugins
 

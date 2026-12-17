@@ -35,7 +35,8 @@
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
-    "!**/.*"
+    "!**/.*",
+    ".svgrrc"
   ],
   "scripts": {
     "docs": "cd docs && npm start",

@@ -382,6 +382,16 @@ the fonts (see the font migration above).
   now typed. The `modal-*` lists and iOS are unchanged. Check: on Android there is no
   `date-input-modal` or `date-input-confirm-button` to find in tests; the dialog gets the
   `testID`.
+- **Built-in icons take the asked colour in every app.** The SVG transformer config that turns the
+  icons' `#000` into the `fill` prop and `#999` into the `stroke` prop (`.svgrrc`) was not in the
+  package, so in an app without its own copy, which the installation guide never asked for, every
+  built-in icon kept its literal black or grey and ignored `variant` and `color`. The package now
+  ships it; the transformer reads it from the package before any config of the app. Check: an app
+  that has its own `.svgrrc` with other values (other colours mapped, or other options such as
+  `dimensions` or `svgProps`) no longer applies them to Rott UI's icons; it still applies them to
+  its own. The installation guide now says when an app's own icons need a `.svgrrc`, and names the
+  right `react-native-svg-transformer` version (1.5.1 or later; it said 5.0.0, which does not
+  exist).
 
 ### Deprecated
 

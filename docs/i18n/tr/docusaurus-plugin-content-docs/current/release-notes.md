@@ -339,6 +339,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
   listeleri ve iOS değişmedi. Kontrol edin: Android'de testlerde aranacak bir `date-input-modal` ya
   da `date-input-confirm-button` yok; `testID` dialog'a gidiyor.
+- **Built-in ikonlar her uygulamada istenen rengi alıyor.** İkonlardaki `#000`'ı `fill` prop'una,
+  `#999`'u `stroke` prop'una çeviren SVG transformer config'i (`.svgrrc`) package'ta yoktu; bu yüzden
+  kendi kopyası olmayan bir uygulamada (kurulum rehberi bunu hiç istemiyordu) her built-in ikon
+  düz siyahını ya da grisini koruyor, `variant` ve `color`'ı yok sayıyordu. Package artık onu
+  içeriyor; transformer onu uygulamanın herhangi bir config'inden önce package'tan okuyor. Kontrol
+  edin: başka değerler içeren (başka renk eşlemeleri ya da `dimensions`, `svgProps` gibi başka
+  seçenekler) kendi `.svgrrc`'si olan bir uygulama bunları artık Rott UI'ın ikonlarına uygulamıyor;
+  kendi ikonlarına uygulamaya devam ediyor. Kurulum rehberi artık uygulamanın kendi ikonlarının ne
+  zaman `.svgrrc` istediğini söylüyor ve doğru `react-native-svg-transformer` sürümünü veriyor
+  (1.5.1 ya da sonrası; var olmayan 5.0.0 yazıyordu).
 
 ### Deprecated {#deprecated}
 

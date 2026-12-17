@@ -52,7 +52,7 @@ npm install react react-native react-intl date-fns \
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                         |
 | `date-fns`                               | Tarih biçimlendirme              | ≥4.0.0   | peer                         |
 | `@react-native-community/datetimepicker` | Tarih ve saat seçici (DateInput) | ≥8.0.0   | peer                         |
-| `react-native-svg-transformer`           | SVG → React component dönüşümü   | ≥5.0.0   | devDependency                |
+| `react-native-svg-transformer`           | SVG → React component dönüşümü   | ≥1.5.1   | devDependency                |
 | `babel-plugin-module-resolver`           | rott.config.ts runtime alias'ı   | ≥5.0.0   | devDependency (isteğe bağlı) |
 
 ## Platform'a Özel Kurulum {#platform-specific-setup}
@@ -126,6 +126,23 @@ module.exports = withRottAssets(mergeConfig(defaultConfig, config), {
 :::info SVG transformer neden gerekli?
 Metro, default olarak `.svg` dosyalarını (görseller gibi) statik asset olarak ele alır. `svg` uzantısını `assetExts` listesinden çıkarıp `sourceExts` listesine taşımak, SVG transformer'ın `.svg` dosyalarını bundle sırasında React component'lerine dönüştürmesini sağlar. Bu ayar yapılmazsa SVG ikon render eden her component (Icon, Header, Input, ikonlu Button vb.) render hatası fırlatır.
 :::
+
+### İkon Renkleri {#icon-colours}
+
+Rott UI'ın kendi ikonları için başka bir şey gerekmez: package, ikonlarının kullandığı SVG transformer config'ini (`.svgrrc`) içerir ve transformer onu uygulamanızın herhangi bir config'inden önce package'tan okur; bu yüzden `variant` ve `color` onları boyar.
+
+`src/assets/icons/svg/` içindeki kendi ikonlarınız `variant` ve `color`'ı ancak uygulamanızın proje kökünde aynı iki satırı içeren kendi `.svgrrc`'si varsa izler. Dolgularını `#000`, çizgilerini `#999` ile çizin:
+
+```json title=".svgrrc"
+{
+  "replaceAttrValues": {
+    "#000": "{props.fill}",
+    "#999": "{props.stroke}"
+  }
+}
+```
+
+Sizin `.svgrrc`'niz yalnız kendi SVG'lerinize uygulanır; Rott UI'ın ikonları her zaman package'ınkini kullanır.
 
 ## Babel Plugin'lerini Ayarlayın {#configure-babel-plugins}
 
