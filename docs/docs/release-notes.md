@@ -322,7 +322,8 @@ the fonts (see the font migration above).
   whole number pasted into the field) loses its `+90`, `0090`, `90` or `0`; the field then shows
   `0(532) 123 45 67`, and typing or deleting works digit by digit. A number such as `0(905) …` stays
   whole. Deleting a bracket or a space deletes the digit in front of it. A `value` with a country
-  code is shown without it. The field also works without `value` (it kept no text before). Check:
+  code is shown without it. The field also works without `value` (it kept no text before); a `value`
+  that goes back to `undefined` clears it, as in the email input. Check:
   an emptied field reports `''`; it reported `'0'`. A complete number is reported as before.
 - **`Avatar` initials are letters only.** The initials took the first character of the first and
   the last word, so an emoji or a hyphen could be an initial (`😀 Ali` gave `😀A`). They now take the

@@ -118,6 +118,14 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   // Controlled when the caller passes a value; otherwise the field keeps its own digits.
   const isControlled = value !== undefined
   const [innerDigits, setInnerDigits] = useState(() => phoneDigits(defaultValue ?? ''))
+  const [wasControlled, setWasControlled] = useState(isControlled)
+
+  // A value that goes back to undefined is a reset, as in EmailInput: the field starts empty
+  // instead of showing digits it kept before it became controlled.
+  if (wasControlled !== isControlled) {
+    setWasControlled(isControlled)
+    if (!isControlled) setInnerDigits('')
+  }
   const shown = display(isControlled ? phoneDigits(value) : innerDigits)
 
   // The text the native field holds before the next change. React Native puts a controlled

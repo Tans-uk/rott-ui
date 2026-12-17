@@ -44,7 +44,7 @@ Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `on
 
 Ön ek bir kez, numara geldiğinde atılır: boş alana, seçili bir numaranın üstüne ya da alana bütün bir numara yapıştırıldığında. Bundan sonra alan `0(532) 123 45 67` gösterir; yazmak ya da silmek rakam rakam çalışır, bu yüzden `0(905) 321 23 45` gibi bir numara bütün kalır. Bir parantezi ya da boşluğu silmek önündeki rakamı siler. Boşaltılan alan `''` bildirir.
 
-Alan `value` ve `onChangeText` ile (controlled; ülke kodlu bir `value` kodsuz gösterilir) ve yalnız `onChangeText` ile (alan kendi metnini tutar) çalışır.
+Alan `value` ve `onChangeText` ile (controlled; ülke kodlu bir `value` kodsuz gösterilir) ve yalnız `onChangeText` ile (alan kendi metnini tutar) çalışır. Yeniden `undefined` olan bir `value` alanı temizler. Bildirilen bir değişikliği göstermeyen bir parent'ın kendi değeri ekranda kalır ve sonraki değişiklik ondan başlar.
 
 Başka formattaki numaralar için [`type='numeric'`](/docs/components/input-numeric) ya da `type='default'` kullanın ve metni kendiniz biçimlendirin.
 

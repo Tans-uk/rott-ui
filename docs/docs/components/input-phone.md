@@ -44,7 +44,7 @@ The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be chang
 
 The prefix is dropped once, when the number arrives: into an empty field, over a selected number, or as a whole number pasted into the field. From then on the field shows `0(532) 123 45 67`, and typing or deleting works digit by digit, so a number such as `0(905) 321 23 45` stays whole. Deleting a bracket or a space deletes the digit in front of it. An emptied field reports `''`.
 
-The field works with `value` and `onChangeText` (controlled; a `value` with a country code is shown without it) and with `onChangeText` alone (the field keeps its own text).
+The field works with `value` and `onChangeText` (controlled; a `value` with a country code is shown without it) and with `onChangeText` alone (the field keeps its own text). A `value` that goes back to `undefined` clears the field. A parent that does not render a reported change keeps its own value on screen, and the next change starts from it.
 
 For numbers in another format, use [`type='numeric'`](/docs/components/input-numeric) or `type='default'` and format the text yourself.
 

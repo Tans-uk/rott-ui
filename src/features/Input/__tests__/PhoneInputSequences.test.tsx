@@ -250,3 +250,82 @@ describe('PhoneInput with a parent that has not rendered yet', () => {
     expect(screen.getByTestId(ID).props.value).toBe('0(555) 010 20 30')
   })
 })
+
+describe('PhoneInput with a parent that refuses a change', () => {
+  it('keeps showing the parent value, and reads each change against it', async () => {
+    const onChangeText = jest.fn()
+    await render(<PhoneInput name='phone' value='0532' onChangeText={onChangeText} />)
+    const field = () => screen.getByTestId(ID)
+    expect(field().props.value).toBe('0(532')
+
+    // React Native puts the refused text back, so every change starts from what is shown.
+    await fireEventAsync.changeText(field(), '0(5321')
+    expect(onChangeText).toHaveBeenLastCalledWith('05321')
+    expect(field().props.value).toBe('0(532')
+
+    await fireEventAsync.changeText(field(), '0(5329')
+    expect(onChangeText).toHaveBeenLastCalledWith('05329')
+
+    await fireEventAsync.changeText(field(), '0(53')
+    expect(onChangeText).toHaveBeenLastCalledWith('053')
+    expect(field().props.value).toBe('0(532')
+
+    await fireEventAsync.changeText(field(), '+90 544 765 43 21')
+    expect(onChangeText).toHaveBeenLastCalledWith('05447654321')
+    expect(field().props.value).toBe('0(532')
+  })
+
+  it('refusing everything from empty, it reports each change on its own', async () => {
+    const onChangeText = jest.fn()
+    await render(<PhoneInput name='phone' value='' onChangeText={onChangeText} />)
+    const field = () => screen.getByTestId(ID)
+
+    await fireEventAsync.changeText(field(), '5')
+    await fireEventAsync.changeText(field(), '3')
+    expect(onChangeText.mock.calls.map(([text]) => text)).toEqual(['05', '03'])
+    expect(field().props.value).toBe('')
+  })
+})
+
+describe('PhoneInput that changes between controlled and uncontrolled', () => {
+  it('clears when the value goes away, and keeps its own digits after that', async () => {
+    const onChangeText = jest.fn()
+    const view = await render(
+      <PhoneInput name='phone' value='05321234567' onChangeText={onChangeText} />
+    )
+    const field = () => screen.getByTestId(ID)
+    expect(field().props.value).toBe('0(532) 123 45 67')
+
+    await view.rerenderAsync(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    expect(field().props.value).toBe('')
+
+    await fireEventAsync.changeText(field(), '5')
+    await fireEventAsync.changeText(field(), field().props.value + '4')
+    expect(field().props.value).toBe('0(54')
+    expect(onChangeText).toHaveBeenLastCalledWith('054')
+  })
+
+  it('does not bring back digits typed before it was controlled', async () => {
+    const onChangeText = jest.fn()
+    const view = await render(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    const field = () => screen.getByTestId(ID)
+    await fireEventAsync.changeText(field(), '5321234567')
+    expect(field().props.value).toBe('0(532) 123 45 67')
+
+    await view.rerenderAsync(
+      <PhoneInput name='phone' value='05447654321' onChangeText={onChangeText} />
+    )
+    expect(field().props.value).toBe('0(544) 765 43 21')
+
+    await view.rerenderAsync(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    expect(field().props.value).toBe('')
+  })
+
+  it('shows a value that arrives after it was uncontrolled', async () => {
+    const view = await render(<PhoneInput name='phone' />)
+    await fireEventAsync.changeText(screen.getByTestId(ID), '53')
+
+    await view.rerenderAsync(<PhoneInput name='phone' value='+90 555 010 20 30' />)
+    expect(screen.getByTestId(ID).props.value).toBe('0(555) 010 20 30')
+  })
+})

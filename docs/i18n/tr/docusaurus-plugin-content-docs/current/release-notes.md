@@ -277,7 +277,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   numara yapıştırıldığında) `+90`, `0090`, `90` ya da `0` ön ekini kaybediyor; alan sonra
   `0(532) 123 45 67` gösteriyor ve yazmak ya da silmek rakam rakam çalışıyor. `0(905) …` gibi bir
   numara bütün kalıyor. Bir parantezi ya da boşluğu silmek önündeki rakamı siliyor. Ülke kodlu bir
-  `value` kodsuz gösteriliyor. Alan `value` olmadan da çalışıyor (önceden hiç metin tutmuyordu).
+  `value` kodsuz gösteriliyor. Alan `value` olmadan da çalışıyor (önceden hiç metin tutmuyordu); yeniden `undefined` olan bir
+  `value`, e-posta input'unda olduğu gibi alanı temizliyor.
   Kontrol edin: boşaltılan alan `''` bildiriyor; `'0'` bildiriyordu. Tam bir numara eskisi gibi
   bildiriliyor.
 - **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk
