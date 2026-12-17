@@ -231,6 +231,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `grey-800`'ünü açık ikonlarla boyuyor. JavaScript'ten verilebilen `backgroundColor={null}` de aynı
   şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
   almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor` verin.
+- **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
+  tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
+  içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
+  var. Kontrol edin: bu ikonlar artık yalnız çizgilerini gösterir; `Icon`'un kendisi değişmedi.
 
 ### Deprecated {#deprecated}
 

@@ -278,6 +278,10 @@ the fonts (see the font migration above).
   `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an app whose
   own palette has no `grey-800` now gets a dark default `Container` where it got none; give
   `backgroundColor` to keep another colour.
+- **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely on
+  `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
+  painted solid black inside (black boxes in `money-transfer`). Each shape now has its own
+  `fill="none"`. Check: these icons now show only their lines; `Icon` itself is unchanged.
 
 ### Deprecated
 
