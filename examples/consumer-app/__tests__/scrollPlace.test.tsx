@@ -58,6 +58,37 @@ describe('useScrollPlace', () => {
     expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 
+  it('scrolls when the content size came before the first layout', () => {
+    const hook = renderHook(() => useScrollPlace(240));
+    act(() => hook.result.current.props.ref({ scrollTo }));
+
+    grow(hook.result, 900);
+    expect(scrollTo).not.toHaveBeenCalled();
+    act(() =>
+      hook.result.current.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 600 } },
+      } as never),
+    );
+
+    expect(scrollTo).toHaveBeenCalledWith({ y: 240, animated: false });
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits on after a layout too short for the place, until the content grows', () => {
+    const hook = renderHook(() => useScrollPlace(240));
+    act(() => hook.result.current.props.ref({ scrollTo }));
+    grow(hook.result, 700);
+    act(() =>
+      hook.result.current.props.onLayout({
+        nativeEvent: { layout: { x: 0, y: 0, width: 390, height: 600 } },
+      } as never),
+    );
+    expect(scrollTo).not.toHaveBeenCalled();
+
+    grow(hook.result, 900);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
   it('gives up when the person scrolls first', () => {
     const result = open(240);
 

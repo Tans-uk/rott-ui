@@ -15,14 +15,15 @@ interface Scrollable {
  *
  * iOS takes the place as the starting offset. Android ignores that prop, so there the view
  * scrolls once its content is tall enough to reach the place: the first content size can be
- * short, while rows are still being laid out. It gives up when the person starts scrolling
- * first, or when the content has not grown that tall within a second; the view then stays where
- * it is. The props go to the scroll view.
+ * short, while rows are still being laid out, and it can come before the view's own layout. It
+ * gives up when the person starts scrolling first, or when the content has not grown that tall
+ * within a second; the view then stays where it is. The props go to the scroll view.
  */
 export function useScrollPlace(place: number) {
   const [start] = useState(place);
   const scroll = useRef<Scrollable | null>(null);
   const viewport = useRef(0);
+  const content = useRef(0);
   const waiting = useRef(Platform.OS === 'android' && start > 0);
 
   useEffect(() => {
@@ -36,14 +37,20 @@ export function useScrollPlace(place: number) {
     return () => clearTimeout(timer);
   }, []);
 
-  const onContentSizeChange = (_width: number, height: number) => {
+  /** Scrolls once both sizes are known and the content reaches the place, whichever came last. */
+  const tryScroll = () => {
     if (!waiting.current || viewport.current === 0) {
       return;
     }
-    if (height - viewport.current >= start) {
+    if (content.current - viewport.current >= start) {
       waiting.current = false;
       scroll.current?.scrollTo({ y: start, animated: false });
     }
+  };
+
+  const onContentSizeChange = (_width: number, height: number) => {
+    content.current = height;
+    tryScroll();
   };
 
   return {
@@ -55,6 +62,8 @@ export function useScrollPlace(place: number) {
       },
       onLayout: (event: LayoutChangeEvent) => {
         viewport.current = event.nativeEvent.layout.height;
+        // The content's size can arrive first; it is checked again now.
+        tryScroll();
       },
       onContentSizeChange,
       onScrollBeginDrag: () => {

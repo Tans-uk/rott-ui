@@ -255,19 +255,22 @@ describe('the language', () => {
 });
 
 describe('the links', () => {
-  it('draws the Help icon as lines, so its question mark shows', async () => {
+  it('asks for the Help icon as for the other rows: in grey-900, the default way', async () => {
     await openAccount();
-    const row = screen.getByRole('button', {
-      name: 'Help, opens the docs in your browser',
-    });
-    const [icon] = row.findAll(
-      (node: ReactTestInstance) => (node.type as unknown) === 'SvgMock',
-    );
+    const iconOf = (name: string) =>
+      screen
+        .getByRole('button', { name })
+        .findAll(
+          (node: ReactTestInstance) => (node.type as unknown) === 'SvgMock',
+        )[0];
+    const help = iconOf('Help, opens the docs in your browser');
+    const cards = iconOf('Cards');
 
-    // The help icon is made of strokes only: filled, the circle hides the mark.
-    expect(icon.props.stroke).toBe(themeConfig.colors['grey-900']);
-    expect(icon.props.strokeWidth).toBeGreaterThan(0);
-    expect(icon.props.fill).toBeUndefined();
+    // The library draws help.svg's lines in the colour it is given (its own test pins the
+    // drawing), so the row no longer needs a stroke mode of its own.
+    expect(help.props.fill).toBe(themeConfig.colors['grey-900']);
+    expect(help.props.stroke).toBeUndefined();
+    expect(help.props).toEqual(cards.props);
   });
 
   it('opens Cards', async () => {

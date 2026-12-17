@@ -24,6 +24,9 @@ import type { StepProps } from './stepProps';
 /** The earliest day the date field offers. */
 const EARLIEST = new Date(1900, 0, 1);
 
+/** Where the picker opens while the field is empty: a likely year, not today. */
+const OPENS_AT = new Date(1995, 0, 1);
+
 /** The library shows a field's error only once it was left; these errors show at once. */
 const shownAtOnce = { touched: true, onBlur: () => undefined };
 
@@ -44,9 +47,7 @@ export function ProfileStep({ draft, update }: StepProps) {
         : born === 'invalid'
           ? t.invalid
           : undefined;
-  // The library opens an empty date field at today (DateInput.tsx:35,167) and cannot be told
-  // another day; it shows the latest day it allows instead, so the picker opens 18 years back
-  // and no day of someone younger can be picked.
+  // No day of someone younger than 18, or still to come, can be picked.
   const [year, month, day] = latestAdultBirthday(now)
     .split('-')
     .map(Number) as [number, number, number];
@@ -92,6 +93,7 @@ export function ProfileStep({ draft, update }: StepProps) {
         border={FIELD_BORDER}
         // A calendar day, "YYYY-MM-DD", which the library reads on the phone's own clock.
         value={draft.born ?? undefined}
+        date={OPENS_AT}
         minimumDate={EARLIEST}
         maximumDate={new Date(year, month - 1, day)}
         onDateChange={date =>

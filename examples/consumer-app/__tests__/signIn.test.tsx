@@ -21,6 +21,7 @@ import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { styleOf } from '../test-utils/edges';
 import { useDemo } from '../src/data/store';
+import { dayOf } from '../src/data/person';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 import { useCoat } from '../src/theme/CoatProvider';
 
@@ -394,21 +395,22 @@ describe('the name and the date of birth', () => {
     expect(button('Create account')).toBeDisabled();
   });
 
-  it('opens the picker at the last birthday of someone 18 today, and fills nothing until OK', async () => {
+  it('opens the picker at 1 January 1995, up to the last birthday of someone 18 today, and fills nothing until OK', async () => {
     jest.useFakeTimers({ now: new Date(2026, 11, 17, 12) });
     await openSignIn({ step: 3 });
 
     fireEvent.press(screen.getByTestId('date-input-value-container'));
     const picker = await screen.findByTestId('date-input-test-id');
 
-    // The library opens an empty field at today; the latest day it allows is what shows.
-    expect(picker.props.maximumDate).toEqual(new Date(2008, 11, 17));
+    // The library hands the native picker noon of each day, so only the days are compared.
+    expect(dayOf(picker.props.value)).toBe('1995-01-01');
+    expect(dayOf(picker.props.maximumDate)).toBe('2008-12-17');
     expect(screen.getByText('Choose a date')).toBeTruthy();
     expect(button('Create account')).toBeDisabled();
 
     fireEvent.press(screen.getByTestId('date-input-confirm-button'));
     await settle();
-    expect(screen.getByText('2008-12-17')).toBeTruthy();
+    expect(screen.getByText('1995-01-01')).toBeTruthy();
     expect(button('Create account')).toBeEnabled();
   });
 
