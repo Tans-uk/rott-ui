@@ -97,3 +97,18 @@ export function bornProblem(
 
 /** Today, as a calendar day on the phone's clock. */
 export const today = (): Day => dayOf(new Date());
+
+/**
+ * The latest date of birth of someone who is 18 on `today`: the same day 18 years back, or the
+ * last day of that month when it has no such day (the 29th of February).
+ */
+export function latestAdultBirthday(today: Day): Day {
+  const [year, month, date] = today.split('-').map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  const last = new Date(year - ADULT, month, 0, 12).getDate();
+
+  return `${year - ADULT}-${pad(month)}-${pad(Math.min(date, last))}`;
+}

@@ -14,6 +14,8 @@ import {
   within,
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
+import { themeConfig } from '@tansuk/rott-ui';
+import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
@@ -253,6 +255,21 @@ describe('the language', () => {
 });
 
 describe('the links', () => {
+  it('draws the Help icon as lines, so its question mark shows', async () => {
+    await openAccount();
+    const row = screen.getByRole('button', {
+      name: 'Help, opens the docs in your browser',
+    });
+    const [icon] = row.findAll(
+      (node: ReactTestInstance) => (node.type as unknown) === 'SvgMock',
+    );
+
+    // The help icon is made of strokes only: filled, the circle hides the mark.
+    expect(icon.props.stroke).toBe(themeConfig.colors['grey-900']);
+    expect(icon.props.strokeWidth).toBeGreaterThan(0);
+    expect(icon.props.fill).toBeUndefined();
+  });
+
   it('opens Cards', async () => {
     await openAccount();
 

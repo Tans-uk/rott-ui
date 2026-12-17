@@ -41,7 +41,14 @@ function LinkRow({ title, label, icon, trailing, onPress }: LinkRowProps) {
     >
       <CommonItem
         minHeight={56}
-        leftIcon={{ name: icon, variant: 'grey-900' }}
+        leftIcon={{
+          name: icon,
+          variant: 'grey-900',
+          // Help is drawn with strokes only: filled, its circle hides the question mark.
+          ...(icon === 'help'
+            ? { mode: 'stroke' as const, strokeWidth: 2 }
+            : null),
+        }}
         title={{ text: title, fontSize: 'md', fontWeight: 600 }}
         trailingText={
           trailing

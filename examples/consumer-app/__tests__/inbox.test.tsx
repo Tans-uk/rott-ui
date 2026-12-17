@@ -17,6 +17,7 @@ import { StackActions } from '@react-navigation/native';
 
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
+import { styleOf } from '../test-utils/edges';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 
@@ -244,6 +245,31 @@ describe('refreshing', () => {
     expect(rows()).toHaveLength(4);
   });
 
+  it('keeps the rows mounted while the loading rows show, so a touch on them can end', async () => {
+    jest.useFakeTimers();
+    await openInbox();
+    const row = screen.getByTestId('message-jonas');
+
+    // The finger is on a row as the list is pulled down.
+    await act(async () =>
+      screen.getByTestId('inbox-scroll').props.refreshControl.props.onRefresh(),
+    );
+
+    // The same row, not a new one: hidden from sight, from touch and from screen readers.
+    expect(screen.getByTestId('message-jonas', seen)).toBe(row);
+    expect(screen.queryByTestId('message-jonas')).toBeNull();
+    const list = screen.getByTestId('inbox-list', seen);
+    expect(list.props.pointerEvents).toBe('none');
+    expect(list.props.style).toEqual(expect.objectContaining({ opacity: 0 }));
+    expect(screen.getAllByTestId('inbox-loading-row')).toHaveLength(4);
+
+    await act(async () => {
+      jest.advanceTimersByTime(1200);
+    });
+    expect(screen.getByTestId('message-jonas')).toBe(row);
+    expect(screen.getByTestId('inbox-list').props.pointerEvents).toBe('auto');
+  });
+
   it('refreshes from the button at the top as well', async () => {
     jest.useFakeTimers();
     await openInbox();
@@ -264,6 +290,21 @@ describe('refreshing', () => {
 
     expect(routes()).toEqual(['Tabs', 'Wallet']);
     expect(jest.getTimerCount()).toBeLessThanOrEqual(before);
+  });
+});
+
+describe('the layout', () => {
+  it('wraps the sender beside the avatar inside the message', async () => {
+    await openInbox();
+    await openMessage('Jonas sent you $40');
+    const sender = screen.getByText('Jonas Okafor');
+    let parent = sender.parent;
+    while (parent && typeof parent.type !== 'string') {
+      parent = parent.parent;
+    }
+
+    expect(styleOf(sender).flex ?? 0).toBe(0);
+    expect(styleOf(parent!).flex).toBe(1);
   });
 });
 

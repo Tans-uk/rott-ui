@@ -11,7 +11,13 @@ import {
 import { useText } from '../../../i18n/LanguageProvider';
 import { FIELD_BORDER, fieldLabel } from '../../../ui/fieldLabel';
 import { PersonAvatar } from '../../../ui/PersonAvatar';
-import { bornProblem, dayOf, nameProblem, today } from '../../../data/person';
+import {
+  bornProblem,
+  dayOf,
+  latestAdultBirthday,
+  nameProblem,
+  today,
+} from '../../../data/person';
 import { StepTitle } from './StepTitle';
 import type { StepProps } from './stepProps';
 
@@ -38,20 +44,24 @@ export function ProfileStep({ draft, update }: StepProps) {
         : born === 'invalid'
           ? t.invalid
           : undefined;
-  const [year, month, day] = now.split('-').map(Number) as [
-    number,
-    number,
-    number,
-  ];
+  // The library opens an empty date field at today (DateInput.tsx:35,167) and cannot be told
+  // another day; it shows the latest day it allows instead, so the picker opens 18 years back
+  // and no day of someone younger can be picked.
+  const [year, month, day] = latestAdultBirthday(now)
+    .split('-')
+    .map(Number) as [number, number, number];
 
   return (
     <>
       <StepTitle title={t.profileTitle} />
       <Item flex={0} row alignItemsCenter gap={16}>
         <PersonAvatar name={draft.name} size={84} />
-        <Label flex={1} variant="grey-900" fontSize={14}>
-          {t.initialsHint}
-        </Label>
+        {/* The view takes the row's space and the text wraps inside it. */}
+        <Item flex={1}>
+          <Label flex={0} variant="grey-900" fontSize={14}>
+            {t.initialsHint}
+          </Label>
+        </Item>
       </Item>
       <Input
         name="name"

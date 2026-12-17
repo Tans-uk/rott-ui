@@ -8,6 +8,7 @@ import {
   bornProblem,
   cleanName,
   dayOf,
+  latestAdultBirthday,
   nameProblem,
   phoneMissing,
   shownPhone,
@@ -87,5 +88,18 @@ describe('dates of birth', () => {
     ['not a date', '2026-12-17', 'invalid'],
   ])('%s on %s is %s', (born, today, problem) => {
     expect(bornProblem(born, today)).toBe(problem);
+  });
+});
+
+describe('the latest date of birth of someone 18', () => {
+  it.each([
+    ['2026-12-17', '2008-12-17'],
+    ['2026-02-28', '2008-02-28'],
+    ['2026-03-01', '2008-03-01'],
+    // No 29th of February 18 years back: the 28th is the last day of an adult.
+    ['2028-02-29', '2010-02-28'],
+  ])('on %s is %s', (today, latest) => {
+    expect(latestAdultBirthday(today)).toBe(latest);
+    expect(bornProblem(latest, today)).toBeNull();
   });
 });

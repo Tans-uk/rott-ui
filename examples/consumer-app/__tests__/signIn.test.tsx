@@ -15,9 +15,11 @@ import {
   within,
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
+import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
+import { styleOf } from '../test-utils/edges';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 import { useCoat } from '../src/theme/CoatProvider';
@@ -91,6 +93,16 @@ const pickBirthday = async (year: number, month: number, day: number) => {
   );
   fireEvent.press(screen.getByTestId('date-input-confirm-button'));
   await settle();
+};
+
+/** The nearest view around an element. */
+const hostAbove = (node: ReactTestInstance) => {
+  let parent = node.parent;
+  while (parent && typeof parent.type !== 'string') {
+    parent = parent.parent;
+  }
+
+  return parent!;
 };
 
 /** Steps 1 and 2 with a number and a code. */
@@ -382,43 +394,50 @@ describe('the name and the date of birth', () => {
     expect(button('Create account')).toBeDisabled();
   });
 
-  it('refuses someone younger than 18 and says why', async () => {
+  it('opens the picker at the last birthday of someone 18 today, and fills nothing until OK', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 17, 12) });
     await openSignIn({ step: 3 });
-    const today = new Date();
 
-    await pickBirthday(
-      today.getFullYear() - 18,
-      today.getMonth() + 1,
-      today.getDate() + 1,
-    );
+    fireEvent.press(screen.getByTestId('date-input-value-container'));
+    const picker = await screen.findByTestId('date-input-test-id');
 
-    expect(
-      screen.getByText('You need to be 18 or older to open an account.'),
-    ).toBeTruthy();
+    // The library opens an empty field at today; the latest day it allows is what shows.
+    expect(picker.props.maximumDate).toEqual(new Date(2008, 11, 17));
+    expect(screen.getByText('Choose a date')).toBeTruthy();
     expect(button('Create account')).toBeDisabled();
+
+    fireEvent.press(screen.getByTestId('date-input-confirm-button'));
+    await settle();
+    expect(screen.getByText('2008-12-17')).toBeTruthy();
+    expect(button('Create account')).toBeEnabled();
   });
 
-  it('does not let a day still to come be picked', async () => {
+  it('stops at the 18th birthday: a later day becomes that day', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 17, 12) });
     await openSignIn({ step: 3 });
-    const today = new Date();
 
-    await pickBirthday(today.getFullYear() + 1, 1, 1);
+    await pickBirthday(2008, 12, 18);
 
-    // The picker stops at today, which is too young.
-    expect(screen.queryByText('That date is still to come.')).toBeNull();
-    expect(
-      screen.getByText('You need to be 18 or older to open an account.'),
-    ).toBeTruthy();
+    expect(screen.getByText('2008-12-17')).toBeTruthy();
+    expect(screen.queryByText(/18 or older/)).toBeNull();
   });
 
-  it('counts the 29th of February as 18 on the 1st of March', async () => {
+  it('stops a day still to come at the 18th birthday too', async () => {
+    jest.useFakeTimers({ now: new Date(2026, 11, 17, 12) });
+    await openSignIn({ step: 3 });
+
+    await pickBirthday(2027, 1, 1);
+
+    expect(screen.getByText('2008-12-17')).toBeTruthy();
+    expect(screen.queryByText('That date is still to come.')).toBeNull();
+  });
+
+  it('does not offer the 29th of February on the 28th, 18 years on', async () => {
     jest.useFakeTimers({ now: new Date(2026, 1, 28, 12) });
     await openSignIn({ step: 3 });
 
     await pickBirthday(2008, 2, 29);
-    expect(
-      screen.getByText('You need to be 18 or older to open an account.'),
-    ).toBeTruthy();
+    expect(screen.getByText('2008-02-28')).toBeTruthy();
   });
 
   it('lets the 29th of February in on the 1st of March', async () => {
@@ -426,8 +445,21 @@ describe('the name and the date of birth', () => {
     await openSignIn({ step: 3 });
 
     await pickBirthday(2008, 2, 29);
+    expect(screen.getByText('2008-02-29')).toBeTruthy();
     expect(screen.queryByText(/18 or older/)).toBeNull();
     expect(button('Create account')).toBeEnabled();
+  });
+
+  it('wraps the line beside the initials inside the content', async () => {
+    await openSignIn({ step: 3 });
+    const hint = screen.getByText(
+      'Your initials stand in until you add a photo.',
+    );
+
+    // A text that grows into a row's space overran the margin on iOS; a view takes the space
+    // and the text wraps inside it.
+    expect(styleOf(hint).flex ?? 0).toBe(0);
+    expect(styleOf(hostAbove(hint)).flex).toBe(1);
   });
 });
 

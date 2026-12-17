@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { StyleSheet } from 'react-native';
+
 import {
   Avatar,
   Button,
@@ -19,6 +21,12 @@ import { useText } from '../../i18n/LanguageProvider';
 import type { InboxFilter } from '../../navigation/types';
 import { SpokenRow } from '../../ui/SpokenRow';
 import { messageTexts, spokenMessage } from './messageTexts';
+
+const styles = StyleSheet.create({
+  /** Out of the flow and out of sight, under the loading rows. */
+  hidden: { position: 'absolute', top: 0, left: 0, right: 0, opacity: 0 },
+  shown: { opacity: 1 },
+});
 
 /** As many loading rows as the canvas shows. */
 const LOADING_ROWS = 4;
@@ -190,17 +198,37 @@ export function MessageList({
         index={filters.indexOf(filter)}
         onTabChange={index => onFilter(filters[index] ?? 'all')}
       />
-      {loading ? (
-        <LoadingRows />
-      ) : messages.length > 0 ? (
-        <CommonItemGroup inset>
-          {messages.map(message => (
-            <MessageRow key={message.id} message={message} onOpen={onOpen} />
-          ))}
-        </CommonItemGroup>
-      ) : (
-        <NothingHere filter={filter} onAll={() => onFilter('all')} />
-      )}
+      <Item flex={0}>
+        {/*
+          The rows stay mounted while the loading rows show: a finger that pulled the list down
+          from a row is still on that row, and a row that went away would never hear its touch
+          end, so the next tap elsewhere was lost. Hidden from sight, from touch and from screen
+          readers, they lie under the loading rows until the loading ends.
+        */}
+        <Item
+          testID="inbox-list"
+          flex={0}
+          pointerEvents={loading ? 'none' : 'auto'}
+          accessibilityElementsHidden={loading}
+          importantForAccessibility={loading ? 'no-hide-descendants' : 'auto'}
+          style={loading ? styles.hidden : styles.shown}
+        >
+          {messages.length > 0 ? (
+            <CommonItemGroup inset>
+              {messages.map(message => (
+                <MessageRow
+                  key={message.id}
+                  message={message}
+                  onOpen={onOpen}
+                />
+              ))}
+            </CommonItemGroup>
+          ) : (
+            <NothingHere filter={filter} onAll={() => onFilter('all')} />
+          )}
+        </Item>
+        {loading && <LoadingRows />}
+      </Item>
       {!loading && onMarkAll && (
         <Item flex={0} alignItemsCenter>
           <Pressable

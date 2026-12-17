@@ -29,15 +29,17 @@ export function MessageView({ message }: { message: Message }) {
         >
           <Avatar name={from} tone={message.tone} size="md" />
         </Item>
-        <Label
-          flex={1}
-          variant="grey-900"
-          fontSize={16}
-          fontFamily="bold"
-          accessibilityLabel={texts.inbox.from(from)}
-        >
-          {from}
-        </Label>
+        <Item flex={1}>
+          <Label
+            flex={0}
+            variant="grey-900"
+            fontSize={16}
+            fontFamily="bold"
+            accessibilityLabel={texts.inbox.from(from)}
+          >
+            {from}
+          </Label>
+        </Item>
       </Item>
       <Label
         flex={0}
