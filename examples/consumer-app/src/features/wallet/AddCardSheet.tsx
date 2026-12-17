@@ -19,7 +19,7 @@ interface AddCardSheetProps {
 
 /**
  * The sheet that adds a card: number, expiry and CVC, the form Checkout shares. "Add card" is
- * enabled once all three are complete. Only the last four digits are kept.
+ * enabled once all three are complete. Only the last four digits and the expiry are kept.
  */
 export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
   const texts = useText().cards;
@@ -30,7 +30,8 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
 
   const add = () => {
     const last4 = card.number.slice(-4);
-    dispatch({ type: 'addCard', last4 });
+    const expires = `${card.expiry.slice(0, 2)}/${card.expiry.slice(2)}`;
+    dispatch({ type: 'addCard', last4, expires });
     onAdded(last4);
     onClose();
   };

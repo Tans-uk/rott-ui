@@ -367,10 +367,11 @@ describe('a frozen Everyday card', () => {
 });
 
 describe('cards, account and inbox', () => {
-  it('freezes the card and adds cards', () => {
+  it('freezes the card and adds cards, keeping only the last four digits and the expiry', () => {
     const state = run(
       { type: 'setCard', change: { frozen: true } },
-      { type: 'addCard', last4: '4242' },
+      { type: 'addCard', last4: '4242', expires: '12/30' },
+      { type: 'addCard', last4: '4242', expires: '01/31' },
     );
 
     expect(state.card).toEqual({
@@ -378,7 +379,41 @@ describe('cards, account and inbox', () => {
       online: true,
       contactless: true,
     });
-    expect(state.cards).toEqual(['4242']);
+    expect(state.cards).toEqual([
+      { id: expect.any(String), last4: '4242', expires: '12/30' },
+      { id: expect.any(String), last4: '4242', expires: '01/31' },
+    ]);
+    expect(state.cards[0].id).not.toBe(state.cards[1].id);
+  });
+
+  it('pays an order with an added card without touching the balance, and only with a card it has', () => {
+    const withCard = run({ type: 'addCard', last4: '4242', expires: '12/30' });
+    const id = withCard.cards[0].id;
+
+    const paid = reduce(withCard, {
+      type: 'placeOrder',
+      pay: 'saved',
+      card: id,
+      slot: 'saturday',
+    });
+    expect(paid.balance).toBe(seed.balance);
+    expect(paid.transactions).toBe(seed.transactions);
+    expect(paid.cart).toEqual([]);
+    expect(paid.messages[0]).toMatchObject({ kind: 'order', total: 5600 });
+
+    const unknown = reduce(withCard, {
+      type: 'placeOrder',
+      pay: 'saved',
+      card: 'no-such-card',
+      slot: 'saturday',
+    });
+    expect(unknown).toBe(withCard);
+  });
+
+  it('keeps the added cards when the person signs out, like the money', () => {
+    const withCard = run({ type: 'addCard', last4: '4242', expires: '12/30' });
+
+    expect(reduce(withCard, { type: 'signOut' }).cards).toEqual(withCard.cards);
   });
 
   it('signs out and in again, keeping the address', () => {

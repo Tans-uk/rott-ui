@@ -16,7 +16,7 @@ import { CardFields } from '../../../ui/CardFields';
 import { FIELD_BORDER } from '../../../ui/fieldLabel';
 import { FrozenCardAlert } from '../../../ui/FrozenCardAlert';
 import { SpokenRow } from '../../../ui/SpokenRow';
-import type { CheckoutDraft } from './draft';
+import type { PayWay } from './draft';
 import type { StepProps } from './stepProps';
 import { Sums } from './Sums';
 
@@ -77,35 +77,59 @@ function Way({
   );
 }
 
-const ways: CheckoutDraft['pay'][] = ['wallet', 'card'];
-
 /**
- * Step 3, the payment: the wallet or another card, the card's fields (the Wallet's add-card form),
- * and the delivery time with the total. A wallet that cannot cover the total, or whose Everyday card
+ * Step 3, the payment: the wallet, a card added in Cards or another card, the card's fields (the
+ * Wallet's add-card form) for another card, and the delivery time with the total. A wallet that cannot cover the total, or whose Everyday card
  * is frozen, says so, and the card stays a choice.
  */
 export function PaymentStep({ draft, update }: StepProps) {
   const texts = useText();
   const t = texts.checkout;
-  const { balance, cart, card } = useDemo().state;
+  const { balance, cart, card, cards } = useDemo().state;
   const { total } = cartTotals(cart);
   const short = draft.pay === 'wallet' && total > balance;
   const frozen = draft.pay === 'wallet' && card.frozen;
 
-  const hints = {
-    wallet: { title: t.wallet, hint: t.available(formatMoney(balance)), icon: 'menu-wallet', tone: 'primary' },
-    card: { title: t.card, hint: t.cardHint, icon: 'credit-card', tone: 'warning' },
-  } as const;
+  // The wallet, the cards added in Cards, then another card.
+  const ways: {
+    pay: PayWay;
+    title: string;
+    hint: string;
+    icon: IconKeys;
+    tone: 'primary' | 'warning';
+  }[] = [
+    {
+      pay: 'wallet',
+      title: t.wallet,
+      hint: t.available(formatMoney(balance)),
+      icon: 'menu-wallet',
+      tone: 'primary',
+    },
+    ...cards.map(saved => ({
+      pay: `saved:${saved.id}` as const,
+      title: texts.cards.savedCard(saved.last4),
+      hint: texts.cards.expiresOn(saved.expires),
+      icon: 'credit-card' as const,
+      tone: 'warning' as const,
+    })),
+    {
+      pay: 'card',
+      title: t.card,
+      hint: t.cardHint,
+      icon: 'credit-card',
+      tone: 'warning',
+    },
+  ];
 
   return (
     <>
       <CommonItemGroup inset>
-        {ways.map(way => (
+        {ways.map(({ pay, ...way }) => (
           <Way
-            key={way}
-            {...hints[way]}
-            chosen={draft.pay === way}
-            onChoose={() => update({ pay: way })}
+            key={pay}
+            {...way}
+            chosen={draft.pay === pay}
+            onChoose={() => update({ pay })}
           />
         ))}
       </CommonItemGroup>

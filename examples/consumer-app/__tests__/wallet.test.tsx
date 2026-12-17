@@ -464,7 +464,9 @@ describe('adding a card', () => {
       fireEvent.press(add());
     });
 
-    expect(demo?.state.cards).toEqual(['4241']);
+    expect(demo?.state.cards).toEqual([
+      { id: expect.any(String), last4: '4241', expires: '12/30' },
+    ]);
     expect(screen.queryByLabelText('Card number')).toBeNull();
     expect(screen.getByText('Card added')).toBeTruthy();
     expect(
@@ -529,6 +531,34 @@ describe('adding a card', () => {
     expect(
       screen.getByText('Son dört hanesi 4241 olan kart kullanıma hazır.'),
     ).toBeTruthy();
+  });
+
+  it('lists the added cards below the Everyday card, with the last four digits and the expiry', async () => {
+    await openOnSettled('Cards');
+    act(() => {
+      demo!.dispatch({ type: 'addCard', last4: '4241', expires: '12/30' });
+      demo!.dispatch({ type: 'addCard', last4: '5551', expires: '03/28' });
+    });
+
+    expect(screen.getByRole('header', { name: 'Added cards' })).toBeTruthy();
+    const first = screen.getByLabelText('Card ending in 4241, Expires 12/30');
+    const second = screen.getByLabelText('Card ending in 5551, Expires 03/28');
+    expect(within(first).getByText('Card ending in 4241', seen)).toBeTruthy();
+    expect(within(first).getByText('Expires 12/30', seen)).toBeTruthy();
+    expect(second).toBeTruthy();
+
+    act(() => language?.setLanguage('tr'));
+    expect(
+      screen.getByLabelText(
+        'Son dört hanesi 4241 olan kart, Son kullanma 12/30',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('shows no list while no card was added', async () => {
+    await openOnSettled('Cards');
+
+    expect(screen.queryByText('Added cards')).toBeNull();
   });
 
   it('closes without adding anything', async () => {

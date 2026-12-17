@@ -362,6 +362,55 @@ describe('paying', () => {
     expect(screen.getByText('Your Everyday card is frozen')).toBeTruthy();
   });
 
+  it('offers an added card beside another card; it pays without touching the balance', async () => {
+    await openCheckout(3);
+    act(() =>
+      demo!.dispatch({ type: 'addCard', last4: '4241', expires: '12/30' }),
+    );
+
+    const saved = screen.getByRole('radio', {
+      name: 'Card ending in 4241, Expires 12/30',
+    });
+    expect(
+      screen.getByRole('radio', { name: 'Another card, Debit or credit card' }),
+    ).toBeTruthy();
+    fireEvent.press(
+      within(saved).getByText('Card ending in 4241', {
+        includeHiddenElements: true,
+      }),
+    );
+    expect(
+      screen.getByRole('radio', { name: 'Card ending in 4241, Expires 12/30' })
+        .props.accessibilityState,
+    ).toMatchObject({ checked: true });
+    expect(screen.queryByLabelText('Card number')).toBeNull();
+
+    press('Pay $56.00');
+
+    expect(screen.getByText('Order placed')).toBeTruthy();
+    expect(demo?.state.balance).toBe(421860);
+    expect(demo?.state.cart).toEqual([]);
+  });
+
+  it('pays with an added card while the Everyday card is frozen', async () => {
+    await openCheckout(3);
+    act(() => {
+      demo!.dispatch({ type: 'addCard', last4: '4241', expires: '12/30' });
+      demo!.dispatch({ type: 'setCard', change: { frozen: true } });
+    });
+
+    fireEvent(
+      screen.getByRole('radio', { name: 'Card ending in 4241, Expires 12/30' }),
+      'accessibilityAction',
+      { nativeEvent: { actionName: 'activate' } },
+    );
+    expect(screen.queryByText('Your Everyday card is frozen')).toBeNull();
+    press('Pay $56.00');
+
+    expect(screen.getByText('Order placed')).toBeTruthy();
+    expect(demo?.state.balance).toBe(421860);
+  });
+
   it('pays once when Pay is tapped twice', async () => {
     await openCheckout(3);
     const pay = button('Pay $56.00');

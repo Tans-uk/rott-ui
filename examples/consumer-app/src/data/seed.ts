@@ -78,6 +78,17 @@ export interface CardState {
   contactless: boolean;
 }
 
+/**
+ * A card the person added. Only what the screens show is kept: no number, no CVC. `id` tells two
+ * cards with the same last four digits apart.
+ */
+export interface SavedCard {
+  id: string;
+  last4: string;
+  /** "MM/YY". */
+  expires: string;
+}
+
 export type SlotId =
   | 'tomorrowMorning'
   | 'tomorrowAfternoon'
@@ -128,15 +139,15 @@ export interface DemoState {
   contacts: Contact[];
   cart: CartLine[];
   card: CardState;
-  /** The last four digits of each card added, oldest first. */
-  cards: string[];
+  /** The cards added, oldest first. */
+  cards: SavedCard[];
   user: User;
   /** Newest first. */
   messages: Message[];
   alerts: { payments: boolean; haptics: boolean };
   /** Products marked with the star on their page. */
   favourites: ProductId[];
-  /** The number in the id of the next transaction or message. */
+  /** The number in the id of the next transaction, message or added card. */
   next: number;
 }
 

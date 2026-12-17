@@ -244,9 +244,49 @@ function CardSettings() {
   );
 }
 
+/** The cards the person added: the last four digits and the expiry, all the demo keeps. */
+function SavedCards() {
+  const t = useText().cards;
+  const { cards } = useDemo().state;
+  if (cards.length === 0) {
+    return null;
+  }
+
+  return (
+    <>
+      <GroupTitle>{t.savedCards}</GroupTitle>
+      <CommonItemGroup inset>
+        {cards.map(card => (
+          <SpokenRow
+            key={card.id}
+            label={`${t.savedCard(card.last4)}, ${t.expiresOn(card.expires)}`}
+          >
+            <CommonItem
+              leftIcon={{ name: 'credit-card', variant: 'grey-800' }}
+              title={{
+                text: t.savedCard(card.last4),
+                fontSize: 'md',
+                fontWeight: 600,
+              }}
+              subTitle={{
+                text: t.expiresOn(card.expires),
+                fontSize: 'sm',
+                fontWeight: 400,
+                fontFamily: 'regular',
+                marginTop: 2,
+                variant: 'neutral-alpha-900',
+              }}
+            />
+          </SpokenRow>
+        ))}
+      </CommonItemGroup>
+    </>
+  );
+}
+
 /**
- * Cards: the Everyday card and its settings. The plus at the top adds a card in a sheet; once it
- * is added, an alert under the card names its last four digits.
+ * Cards: the Everyday card and its settings, and below the card the cards added. The plus at the
+ * top adds a card in a sheet; once it is added, an alert under the card names its last four digits.
  */
 export function CardsScreen() {
   const texts = useText();
@@ -305,6 +345,7 @@ export function CardsScreen() {
                     announce
                   />
                 )}
+                <SavedCards />
               </>
             }
             second={<CardSettings />}

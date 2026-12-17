@@ -41,9 +41,19 @@ export type DemoAction =
   /** Fills an empty cart with the lead and the bowl, for a checkout opened at a later step. */
   | { type: 'sampleCart' }
   | { type: 'toggleFavourite'; id: ProductId }
-  | { type: 'placeOrder'; pay: 'wallet' | 'card'; slot: SlotId }
+  /**
+   * Pays the cart from the wallet, with a card typed in (`card`), or with an added card (`saved`,
+   * whose id is `card`). Only the wallet lowers the balance.
+   */
+  | {
+      type: 'placeOrder';
+      pay: 'wallet' | 'card' | 'saved';
+      card?: string;
+      slot: SlotId;
+    }
   | { type: 'setCard'; change: Partial<CardState> }
-  | { type: 'addCard'; last4: string }
+  /** Keeps the last four digits and the expiry ("MM/YY"); nothing else of the card. */
+  | { type: 'addCard'; last4: string; expires: string }
   /**
    * Signs in with a name that has a letter and the date of birth of someone 18 or older on
    * `today`, the calendar day on the phone; the address stays as it is.
@@ -56,7 +66,10 @@ export type DemoAction =
       news: boolean;
       today: Day;
     }
-  /** Forgets the person and their settings; the money, the cart and the messages stay. */
+  /**
+   * Forgets the person and their settings; the money, the cards (the Everyday card and the ones
+   * added), the cart and the messages stay.
+   */
   | { type: 'signOut' }
   /** The sample photo in or out; there is no camera or photo library in the demo. */
   | { type: 'setPhoto'; on: boolean }
@@ -252,7 +265,9 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
       // The wallet pays with the Everyday card, which declines while it is frozen.
       if (
         total === 0 ||
-        (fromWallet && (state.card.frozen || total > state.balance))
+        (fromWallet && (state.card.frozen || total > state.balance)) ||
+        (action.pay === 'saved' &&
+          !state.cards.some(card => card.id === action.card))
       ) {
         return state;
       }
@@ -292,7 +307,18 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
       return { ...state, card: { ...state.card, ...action.change } };
 
     case 'addCard':
-      return { ...state, cards: [...state.cards, action.last4] };
+      return {
+        ...state,
+        cards: [
+          ...state.cards,
+          {
+            id: `card-${state.next}`,
+            last4: action.last4,
+            expires: action.expires,
+          },
+        ],
+        next: state.next + 1,
+      };
 
     case 'signIn': {
       const name = cleanName(action.name);

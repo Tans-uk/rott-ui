@@ -68,6 +68,10 @@ export const en = {
     frozenWallet:
       'Paying from the wallet is declined while it is frozen. Unfreeze it in Cards, or pay with another card.',
     toCards: 'Go to Cards',
+    savedCards: 'Added cards',
+    /** An added card, by the last four digits of its number. */
+    savedCard: (last4: string) => `Card ending in ${last4}`,
+    expiresOn: (expires: string) => `Expires ${expires}`,
     added: 'Card added',
     addedText: (last4: string) =>
       `The card ending in ${last4} is ready to use.`,

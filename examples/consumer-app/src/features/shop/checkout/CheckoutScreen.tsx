@@ -28,6 +28,7 @@ import {
   brokenStep,
   canContinue,
   CHECKOUT_STEPS,
+  savedCardOf,
   startDraft,
   type CheckoutDraft,
 } from './draft';
@@ -93,15 +94,17 @@ export function CheckoutScreen() {
       cart: read().cart,
       balance: Number.MAX_SAFE_INTEGER,
       frozen: false,
+      cards: read().cards,
     };
     if (!canContinue(CHECKOUT_STEPS, current, now)) {
       return;
     }
-    const placed = run({
-      type: 'placeOrder',
-      pay: current.pay,
-      slot: current.slot,
-    });
+    const saved = savedCardOf(current.pay);
+    const placed = run(
+      saved !== null
+        ? { type: 'placeOrder', pay: 'saved', card: saved, slot: current.slot }
+        : { type: 'placeOrder', pay: current.pay as 'wallet' | 'card', slot: current.slot },
+    );
     if (!placed) {
       return;
     }
@@ -122,6 +125,7 @@ export function CheckoutScreen() {
     cart: state.cart,
     balance: state.balance,
     frozen: state.card.frozen,
+    cards: state.cards,
   };
   const { total } = cartTotals(state.cart);
   // Opened from outside at a later step with an empty cart: until the sample cart arrives, the

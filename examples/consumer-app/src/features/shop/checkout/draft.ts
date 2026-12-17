@@ -1,5 +1,5 @@
 import type { Cents } from '../../../data/money';
-import type { CartLine, SlotId, User } from '../../../data/seed';
+import type { CartLine, SavedCard, SlotId, User } from '../../../data/seed';
 import { cartTotals } from '../../../data/store';
 import { cardComplete, emptyCard, type CardValues } from '../../../ui/CardFields';
 
@@ -17,11 +17,19 @@ export interface CheckoutDraft {
   slot: SlotId;
   note: string;
   door: boolean;
-  pay: 'wallet' | 'card';
+  /** The wallet, a card typed in here, or an added card by its id. */
+  pay: PayWay;
   card: CardValues;
   /** The order is placed; it is never placed twice for one draft. */
   paid: boolean;
 }
+
+/** A way to pay: the wallet, another card typed in, or an added card. */
+export type PayWay = 'wallet' | 'card' | `saved:${string}`;
+
+/** The id of the added card a way to pay names, or `null` for the wallet and another card. */
+export const savedCardOf = (pay: PayWay): string | null =>
+  pay.startsWith('saved:') ? pay.slice('saved:'.length) : null;
 
 /** A new checkout: the person's name and address, the first delivery time, the wallet. */
 export const startDraft = (user: User): CheckoutDraft => ({
@@ -41,26 +49,33 @@ export interface CheckoutState {
   balance: Cents;
   /** The Everyday card is frozen: the wallet cannot pay. */
   frozen: boolean;
+  /** The cards the person added. */
+  cards: SavedCard[];
 }
 
 /** Whether the values of one step alone are complete. */
 function stepComplete(
   step: number,
   draft: CheckoutDraft,
-  { cart, balance, frozen }: CheckoutState,
+  { cart, balance, frozen, cards }: CheckoutState,
 ): boolean {
   switch (step) {
     case 1:
       return cart.length > 0;
     case 2:
       return draft.name.trim().length > 1 && draft.address.trim().length > 3;
-    case 3:
+    case 3: {
+      const saved = savedCardOf(draft.pay);
+
       return (
         !draft.paid &&
         (draft.pay === 'wallet'
           ? !frozen && cartTotals(cart).total <= balance
-          : cardComplete(draft.card))
+          : saved !== null
+            ? cards.some(card => card.id === saved)
+            : cardComplete(draft.card))
       );
+    }
     default:
       return false;
   }
