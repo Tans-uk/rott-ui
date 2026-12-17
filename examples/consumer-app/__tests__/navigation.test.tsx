@@ -255,6 +255,19 @@ describe('library checks', () => {
     expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
   });
 
+  it('gives the floating "Scenarios" button a touch target at least 44 points tall', () => {
+    render(<App />);
+    openChecks();
+    fireEvent.press(screen.getByTestId('scenario-chip'));
+
+    const back = screen.getByTestId('scenario-back-button');
+    const style = Object.assign(
+      {},
+      ...[back.props.style].flat(Infinity).filter(Boolean),
+    );
+    expect(style.minHeight ?? style.height).toBeGreaterThanOrEqual(44);
+  });
+
   it('goes back from a scenario to the menu before leaving the menu', () => {
     render(<App />);
     openChecks();

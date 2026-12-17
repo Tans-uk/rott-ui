@@ -48,9 +48,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     right: 16,
     bottom: 40,
+    // A touch target of at least 44 points; the label grows it with large text.
+    minHeight: 44,
+    justifyContent: 'center',
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 22,
     backgroundColor: 'rgba(0, 0, 0, 0.7)',
   },
   backText: { color: 'white', fontSize: 15 },
