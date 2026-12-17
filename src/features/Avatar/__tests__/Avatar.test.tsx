@@ -118,6 +118,13 @@ describe('Avatar', () => {
     expect(getByTestId('avatar-icon-test-id', hidden)).toBeTruthy()
   })
 
+  it('shows the icon for a name without letters, still named by it', async () => {
+    const {getByTestId, queryByTestId} = await render(<Avatar testID='avatar' name='😀 🐶' />)
+    expect(getByTestId('avatar-icon-test-id', hidden)).toBeTruthy()
+    expect(queryByTestId('avatar-initials-test-id')).toBeNull()
+    expect(getByTestId('avatar').props.accessibilityLabel).toBe('😀 🐶')
+  })
+
   it('treats a blank name as no name', async () => {
     const {getByTestId, queryByTestId} = await render(<Avatar name='   ' />)
     expect(getByTestId('avatar-icon-test-id', hidden)).toBeTruthy()

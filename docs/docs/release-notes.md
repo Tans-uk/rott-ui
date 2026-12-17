@@ -315,6 +315,11 @@ the fonts (see the font migration above).
   paste. The country code is now read before the mask, and only a `maxLength` below 16 reaches the
   native field (the mask keeps the text to 16). A leading `0` worked and still does. Check: snapshot
   tests of a phone input lose `maxLength={16}`.
+- **`Avatar` initials are letters only.** The initials took the first character of the first and
+  the last word, so an emoji or a hyphen could be an initial (`😀 Ali` gave `😀A`). They now take the
+  first letter of the first and of the last word that have one; a name without letters shows the
+  icon, and the avatar is still named by `name`. Check: such names now show other initials or the
+  icon.
 
 ### Deprecated
 

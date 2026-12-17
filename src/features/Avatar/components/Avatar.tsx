@@ -63,7 +63,8 @@ export const Avatar: FC<AvatarProps> = ({
   // theme colour name or a colour literal, which colorFromVariant returns unchanged.
   const glyphColor = color ? colorFromVariant(color as Variant) : foreground
   const hasName = typeof name === 'string' && !name.isEmpty()
-  const initials = hasName ? name.toInitials(language.name) : undefined
+  // A name without letters (only emoji or digits) has no initials; the icon shows instead.
+  const initials = (hasName && name.toInitials(language.name)) || undefined
   const showPhoto = source !== undefined && source !== null && !hasBlankUri && !photoFailed
 
   return (

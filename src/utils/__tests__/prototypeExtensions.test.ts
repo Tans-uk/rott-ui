@@ -53,7 +53,29 @@ describe('toInitials', () => {
     expect('Şule'.toInitials('tr-TR')).toBe('Ş')
   })
 
-  it('keeps whole code points', () => {
-    expect('😀 Ali'.toInitials('en-US')).toBe('😀A')
+  it('takes only letters: an emoji or a hyphen is not an initial', () => {
+    expect('😀 Ali'.toInitials('en-US')).toBe('A')
+    expect('Ali 😀'.toInitials('en-US')).toBe('A')
+    expect('Ali - Veli'.toInitials('en-US')).toBe('AV')
+    expect('Ali Veli -'.toInitials('en-US')).toBe('AV')
+    expect('-ali veli'.toInitials('en-US')).toBe('AV')
+  })
+
+  it('uses the first and the last word that have a letter', () => {
+    expect('😀 Ayşe 🐶 Demir 🎉'.toInitials('tr-TR')).toBe('AD')
+  })
+
+  it('gets Turkish dotted and dotless i right', () => {
+    expect('ılgaz ırmak'.toInitials('tr-TR')).toBe('II')
+    expect('ilker irmak'.toInitials('tr-TR')).toBe('İİ')
+  })
+
+  it('keeps a letter with its combining marks', () => {
+    expect('s\u0327'.normalize('NFD').toInitials('tr-TR')).toBe('Ş')
+  })
+
+  it('returns an empty string for a name without letters', () => {
+    expect('😀 🐶'.toInitials('en-US')).toBe('')
+    expect('- 42'.toInitials('en-US')).toBe('')
   })
 })

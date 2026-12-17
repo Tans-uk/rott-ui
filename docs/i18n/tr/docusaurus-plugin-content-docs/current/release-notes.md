@@ -270,6 +270,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   yapıştırmayı kesiyordu. Ülke kodu artık maskeden önce okunuyor ve native alana yalnız 16'dan küçük
   bir `maxLength` iletiliyor (maske metni 16 karakterde tutar). Baştaki `0` çalışıyordu, çalışmaya
   devam ediyor. Kontrol edin: phone input içeren snapshot testleri `maxLength={16}`'yı kaybeder.
+- **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk
+  karakterini alıyordu; bu yüzden bir emoji ya da tire baş harf olabiliyordu (`😀 Ali`, `😀A`
+  veriyordu). Artık harf taşıyan ilk ve son kelimenin ilk harfini alıyor; harfsiz bir isim ikonu
+  gösterir ve avatar yine `name` ile adlandırılır. Kontrol edin: böyle isimler artık başka baş harfler
+  ya da ikon gösterir.
 
 ### Deprecated {#deprecated}
 

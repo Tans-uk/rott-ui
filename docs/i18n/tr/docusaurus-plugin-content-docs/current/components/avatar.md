@@ -42,7 +42,7 @@ Fotoğraf yüklenemezse avatar baş harflere, isim yoksa ikona geri düşer. Ba�
 
 ## Baş Harfler {#initials}
 
-Baş harfler, `name` içindeki ilk kelimenin ilk harfi ve son kelimenin ilk harfidir. Tek kelimelik isim tek harf verir. Harfler, RottProvider dili kullanılarak büyük harfe çevrilir; bu yüzden Türkçe locale `i` ve `ı` harflerini doğru işler. Dil, `RottProvider`'a verilen `config.options.language`'dır (uygulamalar dili runtime'da bu şekilde değiştirir) ya da [`rott.config`](/docs/theming/rott-config) içindeki `options.language`'dır; ikisi de verilmişse `config` önceliklidir.
+Baş harfler, `name` içinde harf taşıyan ilk ve son kelimenin ilk harfleridir; emoji, rakam ve noktalama atlanır. Böyle tek kelimesi olan isim tek harf verir, harfsiz bir isim ikonu gösterir. Harfler, RottProvider dili kullanılarak büyük harfe çevrilir; bu yüzden Türkçe locale `i` ve `ı` harflerini doğru işler. Dil, `RottProvider`'a verilen `config.options.language`'dır (uygulamalar dili runtime'da bu şekilde değiştirir) ya da [`rott.config`](/docs/theming/rott-config) içindeki `options.language`'dır; ikisi de verilmişse `config` önceliklidir.
 
 | `name` | Baş harfler |
 |---|---|
