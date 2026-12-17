@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   BottomMenu,
@@ -24,31 +25,40 @@ export function useWalletMenuSpace(): number {
   return 72 + useSafeAreaInsets().bottom + RAISED_BY;
 }
 
-type Place = Extract<RouteName, 'Wallet' | 'Cards' | 'Inbox' | 'Account'>;
+type Place = Extract<
+  RouteName,
+  'Wallet' | 'Cards' | 'SendMoney' | 'Inbox' | 'Account'
+>;
 
 /**
  * The Wallet's menu: Wallet, Cards, Send money (raised, in the coat's primary colour), Inbox and
- * Account. Pressing the place the person is on does nothing. The library's `BottomMenu` gives its
- * items no accessibility role or label: an item with a title is read by its title, and the raised
- * item, which has none, gets only a testID.
+ * Account. Each item is a button named by its place; the place the person is on is marked as
+ * selected, and pressing it does nothing.
  */
 export function WalletMenu() {
   const switchTo = useSwitchTo();
+  const current = useRoute().name;
   const t = useText().walletMenu;
   const colors = themeConfig.colors as Record<string, string>;
 
-  const place = (name: Place, icon: IconKeys, title: string) => ({
-    testID: `wallet-menu-${name.toLowerCase()}`,
+  const place = (name: Place, title: string) => ({
+    testID: `wallet-menu-${name === 'SendMoney' ? 'send' : name.toLowerCase()}`,
+    accessibilityLabel: title,
+    accessibilityState: { selected: current === name },
+    onPress: () => switchTo(name),
+  });
+  const titled = (name: Place, icon: IconKeys, title: string) => ({
+    ...place(name, title),
     icon: { name: icon, variant: 'grey-900' as const },
     title,
-    onPress: () => switchTo(name),
   });
 
   const items: BottomMenuItemModel[] = [
-    place('Wallet', 'menu-wallet', t.wallet),
-    place('Cards', 'credit-card', t.cards),
+    titled('Wallet', 'menu-wallet', t.wallet),
+    titled('Cards', 'credit-card', t.cards),
     {
-      testID: 'wallet-menu-send',
+      // Raised and without a title: only screen readers say its name.
+      ...place('SendMoney', t.send),
       icon: { name: 'qr', variant: 'white' },
       containerStyle: {
         top: -RAISED_BY,
@@ -57,10 +67,9 @@ export function WalletMenu() {
         borderRadius: RAISED / 2,
         backgroundColor: colors.primary,
       },
-      onPress: () => switchTo('SendMoney'),
     },
-    place('Inbox', 'notification', t.inbox),
-    place('Account', 'user', t.account),
+    titled('Inbox', 'notification', t.inbox),
+    titled('Account', 'user', t.account),
   ];
 
   return <BottomMenu menuItems={items} />;

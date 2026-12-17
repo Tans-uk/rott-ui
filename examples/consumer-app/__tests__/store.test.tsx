@@ -71,6 +71,15 @@ describe('sendMoney', () => {
     expect(run(send(-100))).toBe(seed);
   });
 
+  it.each([
+    ['not a number', NaN],
+    ['a fraction of a cent', 40.5],
+    ['infinite', Infinity],
+    ['beyond the safe integers', Number.MAX_SAFE_INTEGER + 2],
+  ])('leaves everything as it was for an amount that is %s', (_, amount) => {
+    expect(run(send(amount))).toBe(seed);
+  });
+
   it('gives every new transaction its own id', () => {
     const ids = run(send(100), send(100)).transactions.map(t => t.id);
 
@@ -134,6 +143,20 @@ describe('setQuantity', () => {
       { id: 'lead', length: '1.2 m', quantity: 3 },
       { id: 'lead', length: '2.4 m', quantity: 1 },
     ]);
+  });
+
+  it.each([
+    ['not a number', NaN],
+    ['a fraction', 1.5],
+    ['infinite', Infinity],
+    ['negative infinity', -Infinity],
+  ])('leaves the cart as it was for a quantity that is %s', (_, quantity) => {
+    expect(
+      run({ type: 'setQuantity', id: 'bowl', quantity }),
+    ).toBe(seed);
+    expect(
+      run({ type: 'setQuantity', id: 'toy', quantity }),
+    ).toBe(seed);
   });
 });
 

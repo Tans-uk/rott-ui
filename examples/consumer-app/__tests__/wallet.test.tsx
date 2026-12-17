@@ -5,9 +5,17 @@
  */
 
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
+import { themeConfig } from '@tansuk/rott-ui';
+import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
@@ -46,6 +54,21 @@ const openOn = (name: 'Wallet' | 'Cards') => {
 /** What a sighted person sees, including what screen readers hear as part of a whole row. */
 const seen = { includeHiddenElements: true };
 
+/** The drawings of the icons inside an element: what the library's Icon hands to the SVG. */
+const drawings = (element: ReactTestInstance) =>
+  element.findAll(node => (node.type as unknown) === 'SvgMock');
+
+/** The Wallet's menu at the bottom of the screen. */
+const menu = () => within(screen.getByTestId('bottom-menu-container'));
+const menuHas = (element: ReactTestInstance) =>
+  screen
+    .getByTestId('bottom-menu-container')
+    .findAll((node: ReactTestInstance) => node === element).length > 0;
+
+/** "Send money" under the balance; the menu has an item of the same name. */
+const sendMoneyButton = () =>
+  screen.getAllByRole('button', { name: 'Send money' }).find(b => !menuHas(b))!;
+
 const rows = () =>
   screen
     .queryAllByTestId(/^transaction-/)
@@ -69,6 +92,16 @@ describe('Wallet home', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Show balance' }));
     expect(screen.getByText('$4,218.60')).toBeTruthy();
+  });
+
+  it('draws the Send money icon as lines, not as filled shapes', () => {
+    openOn('Wallet');
+    const [icon] = drawings(sendMoneyButton());
+
+    // money-transfer is drawn with strokes only: filled, its shapes run together.
+    expect(icon.props.stroke).toBe(themeConfig.colors.white);
+    expect(icon.props.strokeWidth).toBeGreaterThan(0);
+    expect(icon.props.fill).toBeUndefined();
   });
 
   it('reads each transaction as one sentence, with the sign of its amount', () => {
@@ -141,7 +174,7 @@ describe('Wallet home', () => {
   it('leads to Send money, Cards and the Inbox from the top of the screen', () => {
     openOn('Wallet');
 
-    fireEvent.press(screen.getByRole('button', { name: 'Send money' }));
+    fireEvent.press(sendMoneyButton());
     expect(topRoute()).toBe('SendMoney');
     act(() => navigationRef.goBack());
 
@@ -159,6 +192,67 @@ describe('Wallet home', () => {
 });
 
 describe('the Wallet menu', () => {
+  it('names every item for screen readers, the raised Send money too', () => {
+    openOn('Wallet');
+
+    expect(
+      menu()
+        .getAllByRole('button')
+        .map(item => item.props.accessibilityLabel),
+    ).toEqual(['Wallet', 'Cards', 'Send money', 'Inbox', 'Account']);
+  });
+
+  it('marks the place the person is on as selected', () => {
+    openOn('Wallet');
+
+    expect(
+      menu().getByRole('button', { name: 'Wallet', selected: true }),
+    ).toBeTruthy();
+    expect(
+      menu().getByRole('button', { name: 'Cards' }).props.accessibilityState,
+    ).toMatchObject({ selected: false });
+
+    fireEvent.press(menu().getByRole('button', { name: 'Cards' }));
+
+    expect(
+      menu().getByRole('button', { name: 'Cards', selected: true }),
+    ).toBeTruthy();
+    expect(
+      menu().getByRole('button', { name: 'Wallet' }).props.accessibilityState,
+    ).toMatchObject({ selected: false });
+  });
+
+  it('does nothing when the current place is pressed', () => {
+    openOn('Cards');
+    const before = navigationRef.getRootState();
+
+    fireEvent.press(menu().getByRole('button', { name: 'Cards' }));
+
+    expect(navigationRef.getRootState()).toEqual(before);
+    expect(rootRoutes()).toEqual(['Tabs', 'Cards']);
+  });
+
+  it('opens Send money from the raised item', () => {
+    openOn('Wallet');
+
+    fireEvent.press(menu().getByRole('button', { name: 'Send money' }));
+
+    expect(topRoute()).toBe('SendMoney');
+  });
+
+  it('calls the Inbox "Mesajlar" in Turkish, in the menu, on the bell and as its title', () => {
+    openOn('Wallet');
+    act(() => language?.setLanguage('tr'));
+
+    expect(menu().getByRole('button', { name: 'Mesajlar' })).toBeTruthy();
+    fireEvent.press(
+      screen.getByRole('button', { name: 'Mesajlar, 2 okunmamış' }),
+    );
+
+    expect(topRoute()).toBe('Inbox');
+    expect(screen.getByText('Mesajlar')).toBeTruthy();
+  });
+
   it('leads to all five places, and back without piling up screens', () => {
     openOn('Wallet');
     const item = (name: string) => screen.getAllByText(name).at(-1)!;
@@ -239,6 +333,24 @@ describe('Cards', () => {
     expect(disabled('Contactless')).toBe(true);
   });
 
+  it('changes nothing when a disabled switch of a frozen card is pressed', () => {
+    openOn('Cards');
+    act(() => demo?.dispatch({ type: 'setCard', change: { frozen: true } }));
+
+    fireEvent.press(screen.getByRole('switch', { name: 'Online payments' }));
+    fireEvent.press(screen.getByRole('switch', { name: 'Contactless' }));
+
+    expect(demo?.state.card).toEqual({
+      frozen: true,
+      online: true,
+      contactless: true,
+    });
+    expect(
+      screen.getByRole('switch', { name: 'Online payments' }).props
+        .accessibilityState,
+    ).toMatchObject({ checked: true, disabled: true });
+  });
+
   it('unfreezes without asking', () => {
     openOn('Cards');
     act(() => demo?.dispatch({ type: 'setCard', change: { frozen: true } }));
@@ -317,12 +429,13 @@ describe('adding a card', () => {
     expect(await screen.findByLabelText('Card number')).toBeTruthy();
     expect(add()).toBeDisabled();
 
+    // Made-up numbers that fail the Luhn check, so none of them is a real card.
     fireEvent.changeText(screen.getByLabelText('Card number'), '4242 4242 4242 424');
     fireEvent.changeText(screen.getByLabelText('Expires'), '1230');
     fireEvent.changeText(screen.getByLabelText('CVC'), '123');
     expect(add()).toBeDisabled();
 
-    fireEvent.changeText(screen.getByLabelText('Card number'), '4242424242424242');
+    fireEvent.changeText(screen.getByLabelText('Card number'), '4242424242424241');
     fireEvent.changeText(screen.getByLabelText('CVC'), '12');
     expect(add()).toBeDisabled();
 
@@ -337,11 +450,70 @@ describe('adding a card', () => {
       fireEvent.press(add());
     });
 
-    expect(demo?.state.cards).toEqual(['4242']);
+    expect(demo?.state.cards).toEqual(['4241']);
     expect(screen.queryByLabelText('Card number')).toBeNull();
     expect(screen.getByText('Card added')).toBeTruthy();
     expect(
-      screen.getByText('The card ending in 4242 is ready to use.'),
+      screen.getByText('The card ending in 4241 is ready to use.'),
+    ).toBeTruthy();
+  });
+
+  it('draws the card number field icon in the text colour of the field', async () => {
+    openOn('Cards');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
+    await screen.findByLabelText('Card number');
+    // The icon slot of the field that holds the card number, not of the settings behind the sheet.
+    let field: ReactTestInstance | null = screen.getByLabelText('Card number');
+    while (field && !field.findAll(n => n.props.testID === 'input-field-left-icon').length) {
+      field = field.parent;
+    }
+    const [icon] = drawings(field!);
+
+    expect(icon.props.fill).toBe(themeConfig.colors['grey-900']);
+  });
+
+  it('opens empty the second time', async () => {
+    openOn('Cards');
+    const openSheet = () =>
+      fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
+
+    openSheet();
+    fireEvent.changeText(
+      await screen.findByLabelText('Card number'),
+      '4242424242424241',
+    );
+    fireEvent.changeText(screen.getByLabelText('Expires'), '1230');
+    fireEvent.changeText(screen.getByLabelText('CVC'), '123');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    });
+
+    openSheet();
+
+    expect((await screen.findByLabelText('Card number')).props.value).toBe('');
+    expect(screen.getByLabelText('Expires').props.value).toBe('');
+    expect(screen.getByLabelText('CVC').props.value).toBe('');
+    expect(screen.getByRole('button', { name: 'Add card' })).toBeDisabled();
+  });
+
+  it('says in Turkish that the card is ready', async () => {
+    openOn('Cards');
+    act(() => language?.setLanguage('tr'));
+
+    fireEvent.press(screen.getByRole('button', { name: 'Kart ekle' }));
+    fireEvent.changeText(
+      await screen.findByLabelText('Kart numarası'),
+      '4242424242424241',
+    );
+    fireEvent.changeText(screen.getByLabelText('Son kullanma'), '1230');
+    fireEvent.changeText(screen.getByLabelText('CVC'), '123');
+    await act(async () => {
+      fireEvent.press(screen.getByRole('button', { name: 'Kartı ekle' }));
+    });
+
+    expect(
+      screen.getByText('Son dört hanesi 4241 olan kart kullanıma hazır.'),
     ).toBeTruthy();
   });
 

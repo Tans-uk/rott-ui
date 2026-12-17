@@ -25,15 +25,40 @@ describe('parseAmount', () => {
     ['0.2', 20],
     ['0.10', 10],
     ['.5', 50],
+    [',5', 50],
     ['5.', 500],
     ['40', 4000],
-    ['19.999', 1999],
     ['4218.60', 421860],
-    ['4,218.60', null],
     ['12,5', 1250],
+    ['12,50', 1250],
     [' 40 ', 4000],
+    [' 12 ', 1200],
+    // A comma followed by exactly three digits groups thousands.
+    ['1,000', 100000],
+    ['1,000.50', 100050],
+    ['4,218.60', 421860],
+    ['1,234,567', 123456700],
+    // Ambiguous or impossible: no guess.
+    ['1.005', null],
+    ['19.999', null],
+    ['1,0000', null],
+    ['1,00,0', null],
+    ['1,000,5', null],
+    ['12345,678', null],
+    ['1,000,50', null],
+    ['1e3', null],
+    ['Infinity', null],
+    ['NaN', null],
+    ['9'.repeat(400), null],
+    ['90071992547409.92', null],
   ])('reads %j as %j', (text, cents) => {
     expect(parseAmount(text)).toBe(cents);
+  });
+
+  it('returns whole cents that are safe integers', () => {
+    for (const text of ['0.1', '1,000.50', '9007199254740.99']) {
+      expect(Number.isSafeInteger(parseAmount(text))).toBe(true);
+    }
   });
 
   it('adds 0.1 and 0.2 to exactly 0.3', () => {

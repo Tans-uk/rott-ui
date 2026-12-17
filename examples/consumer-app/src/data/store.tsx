@@ -70,13 +70,18 @@ const sameLine = (line: CartLine, id: ProductId, length?: string) =>
 
 /**
  * Every change to the demo data. Pure: an action that cannot happen (more than the balance, an
- * empty cart) returns the same state object, so nothing renders again.
+ * empty cart, an amount or a quantity that is not a whole number) returns the same state object,
+ * so nothing renders again.
  */
 export function reduce(state: DemoState, action: DemoAction): DemoState {
   switch (action.type) {
     case 'sendMoney': {
       const { to, amount, note, favourite } = action;
-      if (amount <= 0 || amount > state.balance) {
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount <= 0 ||
+        amount > state.balance
+      ) {
         return state;
       }
 
@@ -111,6 +116,10 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
 
     case 'setQuantity': {
       const { id, length, quantity } = action;
+      if (!Number.isSafeInteger(quantity)) {
+        return state;
+      }
+
       const exists = state.cart.some(line => sameLine(line, id, length));
       const cart =
         quantity <= 0

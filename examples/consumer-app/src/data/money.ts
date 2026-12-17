@@ -4,25 +4,36 @@ export type Cents = number;
 /** U+2212, the minus sign, which screen readers read as "minus". */
 const MINUS = '−';
 
+/** Whole dollars with commas between groups of three: "1,000", "1,234,567". */
+const GROUPED = /^(\d{1,3}(?:,\d{3})+)(?:\.(\d{0,2}))?$/;
+/** Whole dollars, then a point or a comma and at most two decimals: "40", "12,5", ".5". */
+const PLAIN = /^(\d*)(?:[.,](\d{0,2}))?$/;
+
 /**
- * What a person typed, in cents, or `null` when it is not an amount. A comma counts as the decimal
- * point, as Turkish writes it; digit groups are not accepted. Digits after the second decimal are
- * dropped, so "19.999" is 1999. The number is read as text, never as a float, so "0.1" is exactly 10.
+ * What a person typed, in cents, or `null` when it is not an amount. A comma followed by exactly
+ * three digits groups thousands ("1,000.50"); any other comma is the decimal point, as Turkish
+ * writes it ("12,5"). Text that could be read two ways or names a fraction of a cent ("1.005",
+ * "1,00,0"), and an amount too large to count in cents exactly, return `null`: nothing is guessed.
+ * The number is read as text, never as a float, so "0.1" is exactly 10.
  */
 export function parseAmount(text: string): Cents | null {
-  const match = /^(\d*)(?:[.,](\d*))?$/.exec(text.trim());
+  const trimmed = text.trim();
+  const grouped = GROUPED.exec(trimmed);
+  const match = grouped ?? PLAIN.exec(trimmed);
   if (!match) {
     return null;
   }
 
-  const [, whole = '', fraction = ''] = match;
+  const whole = (match[1] ?? '').replace(/,/g, '');
+  const fraction = match[2] ?? '';
   if (whole === '' && fraction === '') {
     return null;
   }
 
-  const cents = `${fraction}00`.slice(0, 2);
+  const cents =
+    Number(whole || '0') * 100 + Number(`${fraction}00`.slice(0, 2));
 
-  return Number(whole || '0') * 100 + Number(cents);
+  return Number.isSafeInteger(cents) ? cents : null;
 }
 
 /** "$4,218.60", the same in both languages; a negative amount gets a minus sign. */

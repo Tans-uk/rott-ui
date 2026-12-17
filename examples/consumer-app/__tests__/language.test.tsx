@@ -46,6 +46,17 @@ describe('texts', () => {
   });
 });
 
+describe('the order message', () => {
+  it.each([
+    ['en', en],
+    ['tr', tr],
+  ])('in %s writes the delivery slot as it is, without lowering a letter', (_, texts) => {
+    for (const slot of Object.values(texts.seed.slot)) {
+      expect(texts.seed.message.order.body('$56.00', slot)).toContain(slot);
+    }
+  });
+});
+
 describe('the language the app starts in', () => {
   let shown: Language | undefined;
   const Probe = () => {

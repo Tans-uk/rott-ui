@@ -132,7 +132,11 @@ function Balance() {
           <Button
             variant="primary"
             size={{ width: 'full', height: 'md' }}
-            leftIcon={{ name: 'money-transfer' }}
+            leftIcon={{
+              name: 'money-transfer',
+              mode: 'stroke',
+              strokeWidth: 1.5,
+            }}
             onPress={() => open('SendMoney')}
           >
             {t.sendMoney}

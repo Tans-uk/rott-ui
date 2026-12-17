@@ -11,7 +11,7 @@ export const tr: Texts = {
     Checkout: 'Ödeme',
     SignIn: 'Giriş yap',
     Account: 'Hesap',
-    Inbox: 'Gelen kutusu',
+    Inbox: 'Mesajlar',
   },
   sign: { minus: 'eksi', plus: 'artı' },
   walletMenu: {
@@ -57,7 +57,7 @@ export const tr: Texts = {
     cancel: 'Vazgeç',
     freezeConfirm: 'Dondur',
     added: 'Kart eklendi',
-    addedText: last4 => `Son dört hanesi ${last4} olan kartın kullanıma hazır.`,
+    addedText: last4 => `Son dört hanesi ${last4} olan kart kullanıma hazır.`,
     sheet: {
       number: 'Kart numarası',
       expires: 'Son kullanma',

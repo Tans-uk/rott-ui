@@ -30,6 +30,9 @@ export type RouteName = keyof RootStackParamList;
 
 declare global {
   namespace ReactNavigation {
+    // React Navigation reads the app's routes from this interface, so it has to be an interface
+    // that merges with theirs; it adds nothing of its own.
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
     interface RootParamList extends RootStackParamList {}
   }
 }

@@ -134,7 +134,7 @@ export const en = {
       order: {
         title: 'Order placed',
         body: (total: string, slot: string) =>
-          `${total} in total. It arrives ${slot.toLowerCase()}.`,
+          `${total} in total. Delivery: ${slot}.`,
       },
     },
   },
