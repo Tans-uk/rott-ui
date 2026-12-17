@@ -94,7 +94,9 @@ export const Button: FC<ButtonProps> = ({
       ])}
       {...props}
       accessibilityRole={accessibilityRole}
-      // The app's own state wins; disabled always follows the real disabled prop (TouchableOpacity sets it).
+      // The app's own state wins. React Native then replaces `disabled` with the disabled prop
+      // below, but only when that is set: `props.disabled || isLoading` is undefined when neither
+      // is given (and when disabled is false and isLoading is not given), so the app's value stands.
       accessibilityState={{
         ...(isDisabled ? {disabled: true} : null),
         ...(isLoading ? {busy: true} : null),

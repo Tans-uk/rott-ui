@@ -570,6 +570,29 @@ describe('Button -> accessibility', () => {
     expect(getByRole('button', {name: 'Save'}).props.accessibilityState.busy).toBe(false)
   })
 
+  // React Native replaces accessibilityState.disabled with the disabled it receives only when that
+  // is set; Button passes `disabled || isLoading`, which is undefined when neither is given.
+  it("keeps the app's disabled state when neither disabled nor isLoading is given", async () => {
+    const {getByRole} = await render(
+      <Button text='Save' accessibilityLabel='Save' accessibilityState={{disabled: true}} />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.disabled).toBe(true)
+  })
+
+  it("lets React Native override the app's disabled state once isLoading is set", async () => {
+    const {getByRole} = await render(
+      <Button
+        text='Save'
+        accessibilityLabel='Save'
+        isLoading={false}
+        accessibilityState={{disabled: true}}
+      />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.disabled).toBe(false)
+  })
+
   it('lets the app accessibilityRole and accessibilityLabel win', async () => {
     const {getByRole, queryByRole} = await render(
       <Button text='Docs' accessibilityRole='link' accessibilityLabel='Open the docs' />
