@@ -31,4 +31,10 @@ describe('Container backgroundColor', () => {
 
     expect(content).toBe(defaultThemeConfig.colors['grey-800'])
   })
+
+  it('keeps grey-800 when null is given, as JavaScript can', async () => {
+    const {content} = await background({backgroundColor: null as unknown as string})
+
+    expect(content).toBe(defaultThemeConfig.colors['grey-800'])
+  })
 })

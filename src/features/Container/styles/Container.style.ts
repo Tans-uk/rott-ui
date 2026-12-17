@@ -1,8 +1,7 @@
 import {StyleSheet} from 'react-native'
 
-import {themeConfig} from '../../../providers'
 import {commonUiStyleProperties} from '../../../utils'
-import {colorFromVariant} from '../../../utils/colorFromVariant'
+import {colorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 
 export const ContainerStyles = ({flex, noPadding, ...props}: any) =>
   StyleSheet.create({
@@ -11,16 +10,17 @@ export const ContainerStyles = ({flex, noPadding, ...props}: any) =>
       flex: flex ?? 1,
       paddingHorizontal: noPadding ? 0 : props.paddingHorizontal,
 
-      // A theme colour name resolves to its colour; a literal colour passes through.
+      // A theme colour name resolves to its colour; a literal colour passes through. None (or
+      // null, from JavaScript) gives grey-800, the library's own when the app palette lacks it.
       backgroundColor:
-        props?.backgroundColor !== undefined
+        props?.backgroundColor != null
           ? colorFromVariant(props.backgroundColor)
-          : themeConfig.colors['grey-800'],
+          : themeColorOrDefault('grey-800'),
     } as any,
 
     scrollView: {
       flex: 1,
       backgroundColor:
-        props.backgroundColor !== undefined ? colorFromVariant(props.backgroundColor) : undefined,
+        props.backgroundColor != null ? colorFromVariant(props.backgroundColor) : undefined,
     },
   })

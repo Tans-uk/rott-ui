@@ -272,6 +272,12 @@ the fonts (see the font migration above).
   item with only an icon or an image an `accessibilityLabel`. Check: a test that looks for a button
   by role may now find more than one; snapshot tests of a `BottomMenu` gain `accessibilityRole` and
   `accessibilityLabel`.
+- **`Container` falls back to `grey-800` for `null` and for a palette without it.** An app palette in
+  `rott.config` that has no `grey-800` left the default `Container` unpainted (and, in this release,
+  gave it dark status bar icons); it now paints the library's own `grey-800` with light icons. A
+  `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an app whose
+  own palette has no `grey-800` now gets a dark default `Container` where it got none; give
+  `backgroundColor` to keep another colour.
 
 ### Deprecated
 

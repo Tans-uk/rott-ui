@@ -55,6 +55,9 @@ import { Container } from '@tansuk/rott-ui';
 Status bar, `showStatusBar` set edilmedikçe gizlidir. Gösterildiğinde ikonları arka plana uyar:
 beyaz metin alan renklerde (default `grey-800`, `grey-900`, `primary`) açık, açık renklerde (`white`,
 `grey-100`, `secondary`), `transparent`'ta ve düz bir renk değerinde koyu.
+İç içe Container'larda status bar ikonlarına ve bar'ın gösterilip gösterilmeyeceğine en son mount
+edilen karar verir; yani başka bir Container'ın içindeki ya da sonradan açılan bir ekrandaki Container,
+dıştakine göre kazanır.
 
 ```tsx
 <Container showStatusBar backgroundColor="grey-900">
@@ -71,7 +74,7 @@ beyaz metin alan renklerde (default `grey-800`, `grey-900`, `primary`) açık, a
 | `center` | `boolean` | `false` | İçeriği ortalar |
 | `isModalScreen` | `boolean` | `false` | Modal config'i |
 | `disableSafeAreaView` | `boolean` | `false` | Üst safe area boşluğunu kaldırır |
-| `backgroundColor` | `string` | `grey-800` | `grey-900` gibi bir tema renk adı ya da bir renk |
+| `backgroundColor` | `string` | `grey-800` | `grey-900` gibi bir tema renk adı ya da bir renk. Verilmezse (ya da `null` verilirse) Container `grey-800` boyar; paletinizde yoksa kütüphanenin kendi `grey-800`'ünü |
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |
 | `showStatusBar` | `boolean` | `false` | Status bar'ı gösterir; set edilmediği sürece gizlidir |
 

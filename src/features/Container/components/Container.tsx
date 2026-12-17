@@ -27,13 +27,19 @@ interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
  * (the default `grey-800` included), dark elsewhere. A literal colour, and `transparent`, whose
  * surface is unknown, keep dark icons.
  */
-function statusBarStyle(backgroundColor: string | undefined): 'light' | 'dark' {
-  const name = backgroundColor ?? 'grey-800'
-  if (!Object.prototype.hasOwnProperty.call(themeConfig.colors, name)) {
+function statusBarStyle(backgroundColor: string | null | undefined): 'light' | 'dark' {
+  // No colour (or null, from JavaScript) paints the default grey-800, which is the library's own
+  // when the app palette lacks it, so it is judged as grey-800 even then.
+  if (backgroundColor == null) {
+    return textcolorFromVariant('grey-800') === themeColorOrDefault('white') ? 'light' : 'dark'
+  }
+  if (!Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)) {
     return 'dark'
   }
 
-  return textcolorFromVariant(name as Variant) === themeColorOrDefault('white') ? 'light' : 'dark'
+  return textcolorFromVariant(backgroundColor as Variant) === themeColorOrDefault('white')
+    ? 'light'
+    : 'dark'
 }
 
 /**

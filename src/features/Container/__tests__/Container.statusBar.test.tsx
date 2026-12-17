@@ -55,4 +55,10 @@ describe('Container status bar icons follow the background', () => {
     await render(<Container showStatusBar />)
     expect(lastBars()?.hidden).toEqual({statusBar: false})
   })
+
+  it('uses light icons when null is given, as over the default background', async () => {
+    await render(<Container backgroundColor={null as unknown as string} />)
+
+    expect(lastBars()?.style).toBe('light')
+  })
 })

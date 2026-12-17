@@ -225,6 +225,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `{selected: true}`. Yalnız ikonu ya da görseli olan bir öğeye `accessibilityLabel` verin. Kontrol
   edin: rolüyle buton arayan bir test artık birden fazla buton bulabilir; `BottomMenu` snapshot
   testleri `accessibilityRole` ve `accessibilityLabel` kazanır.
+- **`Container`, `null` için ve `grey-800`'ü olmayan bir palette `grey-800`'e düşüyor.**
+  `rott.config` içinde `grey-800` bulunmayan bir uygulama paleti, default `Container`'ı boyanmamış
+  bırakıyordu (bu sürümde ayrıca koyu status bar ikonları veriyordu); artık kütüphanenin kendi
+  `grey-800`'ünü açık ikonlarla boyuyor. JavaScript'ten verilebilen `backgroundColor={null}` de aynı
+  şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
+  almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor` verin.
 
 ### Deprecated {#deprecated}
 
