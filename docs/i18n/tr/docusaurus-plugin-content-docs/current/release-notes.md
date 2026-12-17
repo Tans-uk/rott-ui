@@ -275,6 +275,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   veriyordu). Artık harf taşıyan ilk ve son kelimenin ilk harfini alıyor; harfsiz bir isim ikonu
   gösterir ve avatar yine `name` ile adlandırılır. Kontrol edin: böyle isimler artık başka baş harfler
   ya da ikon gösterir.
+- **`Skeleton` telefon daha az hareket istediğinde durağan.** Parıltısı, kütüphanenin diğer
+  animasyonlu component'lerinin aksine Hareketi Azalt (iOS) ya da Animasyonları kaldır (Android) açıkken
+  de çalışıyordu. Artık o durumda durağan bir placeholder gösteriyor; gösterilirken ayar açılırsa
+  duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
 
 ### Deprecated {#deprecated}
 

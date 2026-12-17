@@ -320,6 +320,10 @@ the fonts (see the font migration above).
   first letter of the first and of the last word that have one; a name without letters shows the
   icon, and the avatar is still named by `name`. Check: such names now show other initials or the
   icon.
+- **`Skeleton` is still when the phone asks for less motion.** Its shimmer ran even with Reduce
+  Motion (iOS) or Remove animations (Android) on, unlike the library's other animated components. It
+  now shows a still placeholder then, and stops if the setting is turned on while it shows.
+  Check: with the setting on, skeletons no longer shimmer.
 
 ### Deprecated
 

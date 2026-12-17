@@ -1,6 +1,6 @@
-import React, {useEffect, type FC} from 'react'
+import React, {useEffect, useState, type FC} from 'react'
 
-import {StyleSheet} from 'react-native'
+import {AccessibilityInfo, StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -67,21 +67,44 @@ export const Skeleton: FC<SkeletonProps> = ({
     style: {...StyleSheet.absoluteFillObject, _width},
   })
 
+  // null until the system setting is read, so the shimmer never starts against reduce motion.
+  const [reduceMotion, setReduceMotion] = useState<boolean | null>(null)
+  useEffect(() => {
+    let active = true
+    AccessibilityInfo.isReduceMotionEnabled()
+      .catch(() => false)
+      .then((enabled) => {
+        if (active) setReduceMotion(enabled)
+      })
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion)
+
+    return () => {
+      active = false
+      subscription?.remove()
+    }
+  }, [])
+
   useEffect(() => {
     if (!show) return
 
-    if (!noAnimation) {
-      animatedValue.value = withRepeat(
-        withTiming(1, {
-          duration: 1400,
-          easing: Easing.ease,
-        }),
-        // -1 repeats the animation forever. 0 runs it once, and any n runs it n times.
-        -1,
-        false
-      )
+    // A still placeholder: the gradient waits off to the side and the background shows. Setting
+    // the value also stops a shimmer that is running.
+    if (noAnimation || reduceMotion !== false) {
+      animatedValue.value = 0
+
+      return
     }
-  }, [show])
+
+    animatedValue.value = withRepeat(
+      withTiming(1, {
+        duration: 1400,
+        easing: Easing.ease,
+      }),
+      // -1 repeats the animation forever. 0 runs it once, and any n runs it n times.
+      -1,
+      false
+    )
+  }, [show, noAnimation, reduceMotion])
 
   if (!show) return null
 
