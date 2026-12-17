@@ -124,7 +124,7 @@ ikonu o zaman buton değildir.
 - Açıkken ikinci bir dokunuş başka dialog açmaz; alan unmount olduğunda ya da `disabled` olduğunda kapanır.
 - Dialog açılamazsa (package bir seçeneği reddederse) alan kullanılabilir kalır ve hata `onError`'ınıza, yoksa `console.error`'a gider.
 
-`@react-native-community/datetimepicker` sürümleri (8.0.0 ya da sonrası): buton nesneleri her 8.x'te çalışır. `firstDayOfWeek` Android dialog'una 8.1.0'dan, `design: 'material'` ile `title`, `initialInputMode` ve `fullscreen` 8.3.0'dan itibaren ulaşır; önceki sürümlerde yok sayılırlar ve default dialog açılır.
+`@react-native-community/datetimepicker` sürümleri (8.0.0 ya da sonrası): buton nesneleri her 8.x'te çalışır. `firstDayOfWeek` Android dialog'una 8.1.0'dan, `design: 'material'` ile `title`, `initialInputMode` ve `fullscreen` 8.3.0'dan itibaren ulaşır; önceki sürümlerde yok sayılırlar ve default dialog açılır. Bu seçeneklerin tiplerini Rott UI kendisi tanımlar, bu yüzden her 8.x ile type check'ten geçerler.
 
 ### Android'de test {#testing-on-android}
 

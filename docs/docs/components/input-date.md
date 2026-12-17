@@ -124,7 +124,7 @@ On **Android** the picker is the system dialog, with no sheet around it:
 - A second tap while it is open opens no other; it closes when the field unmounts or becomes `disabled`.
 - If the dialog cannot open (the package rejects an option), the field stays usable and the error goes to your `onError`, or to `console.error` without one.
 
-Versions of `@react-native-community/datetimepicker` (8.0.0 or later): the button objects work in every 8.x. `firstDayOfWeek` reaches the Android dialog from 8.1.0, and `design: 'material'` with `title`, `initialInputMode` and `fullscreen` from 8.3.0; on earlier versions they are ignored and the default dialog opens.
+Versions of `@react-native-community/datetimepicker` (8.0.0 or later): the button objects work in every 8.x. `firstDayOfWeek` reaches the Android dialog from 8.1.0, and `design: 'material'` with `title`, `initialInputMode` and `fullscreen` from 8.3.0; on earlier versions they are ignored and the default dialog opens. Rott UI declares the types of these options itself, so they type check with every 8.x.
 
 ### Testing on Android {#testing-on-android}
 
