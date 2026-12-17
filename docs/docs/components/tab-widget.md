@@ -106,7 +106,7 @@ Without the package, `TabWidget` still works in **plain mode**: it renders the t
 <TabWidget variant="segmented" appearance="solid" tone="primary" titles={['Today', 'All']} />
 ```
 
-- `outline`: a white indicator with a light shadow; a tone-coloured border for tones other than `neutral`. The shadow applies to `outline` only.
+- `outline`: a white indicator with a light shadow; a tone-coloured border for tones other than `neutral`. The shadow applies to `outline` only. On Android it is drawn with `boxShadow`, which needs the New Architecture; on the old one the indicator is flat.
 - `soft` and `solid`: the tone's soft or solid background, without border or shadow.
 
 ### Fit and many titles

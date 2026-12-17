@@ -285,6 +285,12 @@ and so does `CVCInput` used on its own, with or without a `label`.
   `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own
   `fill="none"`. Check: these icons now show only their lines; `Icon` itself is unchanged.
+- **`TabWidget` segments have no grey frame on Android.** With `appearance="outline"` every segment
+  had an elevation to stay above the indicator, and Android painted that elevation's shadow through
+  the transparent segment: a grey frame inside every tab, selected or not. The segments now have no
+  elevation, and the indicator's shadow is a `boxShadow` that matches iOS. Check: on Android, the
+  selected tab is a white pill with a soft shadow and the others have none; an app on the old
+  architecture gets the pill without a shadow, because `boxShadow` needs the New Architecture.
 
 ### Deprecated
 

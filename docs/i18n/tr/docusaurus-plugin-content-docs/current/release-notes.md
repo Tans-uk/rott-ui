@@ -238,6 +238,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
   var. Kontrol edin: bu ikonlar artık yalnız çizgilerini gösterir; `Icon`'un kendisi değişmedi.
+- **`TabWidget` segment'leri Android'de gri çerçevesiz.** `appearance="outline"` ile her segment,
+  indicator'ın üstünde kalmak için bir elevation taşıyordu ve Android bu elevation'ın gölgesini saydam
+  segment'in içinden boyuyordu: seçili olsun olmasın her tab'ın içinde gri bir çerçeve. Segment'ler artık
+  elevation taşımıyor; indicator'ın gölgesi iOS'takine denk bir `boxShadow`. Kontrol edin: Android'de
+  seçili tab yumuşak gölgeli beyaz bir hap, diğerlerinin gölgesi yok; eski mimarideki bir uygulama
+  hapı gölgesiz görür, çünkü `boxShadow` New Architecture ister.
 
 ### Deprecated {#deprecated}
 
