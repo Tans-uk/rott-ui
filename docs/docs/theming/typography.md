@@ -97,7 +97,7 @@ npx react-native-asset
 
 The tool copies the files into the native projects and keeps a manifest of what it linked (see its [documentation](https://github.com/unimonkiez/react-native-asset)). Check in Xcode and in the APK that the fonts arrived.
 
-**Without copying the files.** The example app in this repository points the native builds at the package folder, so the binaries exist once:
+**Without copying the files.** The [example app](https://github.com/Tans-uk/rott-ui/tree/development/examples/consumer-app) in this repository points the native builds at the package folder, so the binaries exist once:
 
 - iOS: add the seven files to the Xcode project as references (Add Files to ..., leave "Copy items if needed" off, add them to the app target's Resources), then list their names in `Info.plist`:
 

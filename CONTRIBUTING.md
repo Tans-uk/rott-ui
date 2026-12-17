@@ -9,7 +9,7 @@ We want this community to be friendly and respectful to each other. Please follo
 This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/features/workspaces). It contains the following packages:
 
 - The library package in the root directory.
-- An example app in the `example/` directory.
+- An example app in the `examples/consumer-app/` directory.
 
 To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
 
@@ -19,7 +19,7 @@ yarn
 
 > Since the project relies on Yarn workspaces, you cannot use [`npm`](https://github.com/npm/cli) for development.
 
-The [example app](/example/) demonstrates usage of the library. You need to run it to test any changes you make.
+The [example app](examples/consumer-app/README.md) demonstrates usage of the library. You need to run it to test any changes you make. Its README lists what iOS and Android need, and the traps of a first build.
 
 It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
 
@@ -28,42 +28,36 @@ You can use various commands from the root directory to work with the project.
 To start the packager:
 
 ```sh
-yarn example start
+yarn example
 ```
 
 To run the example app on Android:
 
 ```sh
-yarn example android
+yarn example:android
 ```
 
-To run the example app on iOS:
+To run the example app on iOS (after `bundle exec pod install` in `examples/consumer-app/ios`):
 
 ```sh
-yarn example ios
+yarn example:ios
 ```
 
 To confirm that the app is running with the new architecture, you can check the Metro logs for a message like this:
 
 ```sh
-Running "RottUiExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
+Running "UIExample" with {"fabric":true,"initialProps":{"concurrentRoot":true},"rootTag":1}
 ```
 
 Note the `"fabric":true` and `"concurrentRoot":true` properties.
 
-To run the example app on Web:
-
-```sh
-yarn example web
-```
-
 ### Device checks
 
-The example app opens on a scenario menu (`examples/consumer-app/src/features/scenarios`). Each entry is a screen that puts the cases of one change on screen, with the expected result next to each case, so they can be checked by eye on a simulator or a phone. Some defects only show on a device, such as a layout that collapses to zero height.
+The example app has a menu of device checks: Theme tab, then **Library checks** at the bottom (`examples/consumer-app/src/features/checks`). Each entry is a screen that puts the cases of one change on screen, with the expected result next to each case, so they can be checked by eye on a simulator or a phone. Some defects only show on a device, such as a layout that collapses to zero height.
 
 - The unit tests stay the gate. On a device, run the screens that cover the components your change touched.
-- To add a screen, create it under `examples/consumer-app/src/features/<name>` and add an entry to the menu. Do not change `App.tsx` to show it.
-- CI typechecks the example app (`yarn typecheck:examples`), so an API change that breaks a screen fails the build.
+- To add a screen, create it under `examples/consumer-app/src/features/checks/<name>` and add an entry to the menu in `ScenarioMenuScreen.tsx`. Do not change `App.tsx` to show it.
+- CI typechecks the example app (`yarn typecheck:examples`) and runs its tests, so an API change that breaks a screen fails the build.
 
 Make sure your code passes TypeScript, ESLint and Prettier. Run the following to verify:
 
@@ -133,9 +127,9 @@ The `package.json` file contains various scripts for common tasks:
 - `yarn typecheck`: type-check files with TypeScript.
 - `yarn lint`: lint files with ESLint.
 - `yarn test`: run unit tests with Jest.
-- `yarn example start`: start the Metro server for the example app.
-- `yarn example android`: run the example app on Android.
-- `yarn example ios`: run the example app on iOS.
+- `yarn example`: start the Metro server for the example app.
+- `yarn example:android`: run the example app on Android.
+- `yarn example:ios`: run the example app on iOS.
 
 ### Sending a pull request
 
