@@ -43,6 +43,8 @@ import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 </RottProvider>
 ```
 
+Burada verilen bir renk, `rott.config`'iniz o rengi kendisi değiştirmedikçe built-in rengin yerini alır; bkz. [RottProvider'dan Renkler](./colors.md#colours-from-rottprovider). Component'ler theme'i render sırasında okur; bu yüzden uygulama çalışırken yapılan bir değişiklik yalnızca yeniden render olan yerde görünür. Her yerde aynı anda uygulamak için `RottProvider`'ın `key`'ini değiştirin.
+
 ### 2. rott.config.ts (Compile-Time) {#2-rottconfigts-compile-time}
 
 Autocomplete destekli, type-safe theming için bir `rott.config.ts` dosyası oluşturun:

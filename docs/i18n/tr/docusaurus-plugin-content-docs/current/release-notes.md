@@ -130,6 +130,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
   font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
   [Özel Fontlar](./theming/typography.md#custom-fonts).
+- **`RottProvider`'a verilen renkler etkili oluyor.** `config.colors` yalnızca yeni adlar ekleyebiliyordu;
+  `primary` gibi built-in bir ad theme'in değerini koruyordu. Artık `rott.config` o rengi kendisi
+  değiştirmedikçe provider'ın rengi kazanır; default'a eşit bir `rott.config` girdisi sayılmaz. Kontrol
+  edin: `config.colors`'ta zaten verdiğiniz built-in adlar artık o renkleri değiştirir; eski görünümü
+  korumak için onları kaldırın. Uygulama çalışırken yapılan bir değişiklik yeniden render olan yerde
+  görünür; her yerde uygulamak için `RottProvider`'ın `key`'ini değiştirin. Bkz.
+  [RottProvider'dan Renkler](./theming/colors.md#colours-from-rottprovider).
 - **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
   ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
   `width="100%"` parent'ından geniş olur, orada width'i kaldırın.

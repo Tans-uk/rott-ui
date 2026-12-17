@@ -177,6 +177,13 @@ the fonts (see the font migration above).
   `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
   must name fonts that are linked to the app. A key that is not a role, such as a font face name,
   does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
+- **Colours passed to `RottProvider` take effect.** `config.colors` could only add new names; a
+  built-in name such as `primary` kept the theme's value. Now the provider's colour wins unless
+  `rott.config` changes that colour itself; a `rott.config` entry equal to the default does not count.
+  Check: built-in names you already pass in `config.colors` now change those colours; remove them to
+  keep the old look. A change made while the app runs shows where something renders again; change the
+  `key` of `RottProvider` to apply it everywhere. See
+  [Colours from RottProvider](./theming/colors.md#colours-from-rottprovider).
 - **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
   the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
   margin, `width="100%"` is wider than its parent, so drop the width there.
