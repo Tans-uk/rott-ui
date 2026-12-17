@@ -18,8 +18,8 @@ import {
 import { ProductArt } from '../../art/products';
 import { EdgeChips } from '../../ui/EdgeChips';
 import { formatShort } from '../../data/money';
-import { products, type OptionId } from '../../data/seed';
-import { MAX_QUANTITY, useDemo } from '../../data/store';
+import { FREE_DELIVERY_FROM, products, type OptionId } from '../../data/seed';
+import { MAX_QUANTITY, quantityIn, useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
 import type { ProductId } from '../../navigation/types';
 import { useOpen } from '../../navigation/useOpen';
@@ -147,11 +147,16 @@ function Quantity({
  * canvas: the library's toast appears at the top of the screen (offsetTop 30 inside a safe area,
  * ToasterNotificationProvider.tsx:68-75) and cannot be moved, so it would cover them.
  */
-export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailProps) {
+export function ProductDetail({
+  id,
+  choice,
+  onChoice,
+  onBack,
+}: ProductDetailProps) {
   const texts = useText();
   const t = texts.product;
   const open = useOpen();
-  const { state, run } = useDemo();
+  const { state, run, read } = useDemo();
   const product = products[id];
   const words = texts.seed.product[id];
   const favourite = state.favourites.includes(id);
@@ -160,18 +165,33 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
   const copy = {
     details: words.details,
     care: words.care,
-    delivery: t.deliveryText,
+    delivery: t.deliveryText(formatShort(FREE_DELIVERY_FROM)),
   }[choice.tab];
 
+  /**
+   * Adds the quantity chosen and says what happened, counted on the store's newest data: all of
+   * it, only up to the most the cart takes, or nothing because the line is already full.
+   */
   const add = () => {
-    const added = run({
-      type: 'addToCart',
-      id,
-      option,
-      quantity: choice.quantity,
-    });
-    if (added) {
-      Notification.success(t.added, t.addedText, () => open('Checkout'));
+    const before = quantityIn(read().cart, id, option);
+    run({ type: 'addToCart', id, option, quantity: choice.quantity });
+    const added = quantityIn(read().cart, id, option) - before;
+    const openCart = () => open('Checkout');
+
+    if (added === 0) {
+      Notification.warning(
+        t.full(MAX_QUANTITY),
+        t.fullText(MAX_QUANTITY),
+        openCart,
+      );
+    } else if (added < choice.quantity) {
+      Notification.success(
+        t.addedSome(added),
+        t.limitText(MAX_QUANTITY),
+        openCart,
+      );
+    } else {
+      Notification.success(t.added, t.addedText, openCart);
     }
   };
 
@@ -187,7 +207,14 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
           alignItemsCenter
         >
           <ProductArt id={id} size={id === 'lead' ? 330 : 240} />
-          <Item absolute left={8} right={8} bottom={12} row justifyContentSpaceBetween>
+          <Item
+            absolute
+            left={8}
+            right={8}
+            bottom={12}
+            row
+            justifyContentSpaceBetween
+          >
             <RoundButton
               icon="chevron-left"
               label={t.back}
@@ -243,7 +270,12 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
           </Item>
           {product.choice && (
             <Item flex={0} gap={6}>
-              <Label flex={0} variant="grey-900" fontSize={14} fontFamily="semiBold">
+              <Label
+                flex={0}
+                variant="grey-900"
+                fontSize={14}
+                fontFamily="semiBold"
+              >
                 {product.choice.kind === 'length' ? t.length : t.size}
               </Label>
               <EdgeChips
@@ -266,12 +298,7 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
             index={tabs.indexOf(choice.tab)}
             onTabChange={index => onChoice({ tab: tabs[index] })}
           />
-          <Label
-            flex={0}
-            minHeight={72}
-            variant="grey-900"
-            fontSize={16}
-          >
+          <Label flex={0} minHeight={72} variant="grey-900" fontSize={16}>
             {copy}
           </Label>
         </Item>
@@ -286,7 +313,9 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
         paddingHorizontal={16}
         backgroundColor="white"
         borderTopWidth={1}
-        borderTopColor={(themeConfig.colors as Record<string, string>)['neutral-alpha-200']}
+        borderTopColor={
+          (themeConfig.colors as Record<string, string>)['neutral-alpha-200']
+        }
       >
         <Quantity
           value={choice.quantity}

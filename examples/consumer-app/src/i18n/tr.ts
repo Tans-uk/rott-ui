@@ -144,14 +144,19 @@ export const tr: Texts = {
     details: 'Ayrıntılar',
     care: 'Bakım',
     delivery: 'Teslimat',
-    deliveryText: '2–4 gün içinde. $50 üzeri ücretsiz, 30 gün içinde iade.',
-    quantity: 'Adet',
+    deliveryText: free =>
+      `2–4 gün içinde. ${free} üzeri ücretsiz, 30 gün içinde iade.`,
     quantityIs: n => `Adet, ${n}`,
     less: 'Bir azalt',
     more: 'Bir artır',
     add: price => `Sepete ekle, ${price}`,
     added: 'Sepete eklendi',
     addedText: 'Sepeti açmak için dokun.',
+    addedSome: count => `Sepete ${count} adet eklendi`,
+    limitText: most =>
+      `Bir üründen en çok ${most} adet alınabilir. Sepeti açmak için dokun.`,
+    full: most => `Sepette zaten ${most} adet var`,
+    fullText: most => `Bir üründen en çok ${most} adet alınabilir.`,
   },
   checkout: {
     less: name => `${name}, bir azalt`,
@@ -263,8 +268,7 @@ export const tr: Texts = {
       },
       collar: {
         name: 'Mumlu tasma',
-        details:
-          'Yağmur geçirmeyen mumlu pamuk; pirinç toka ve künye halkası.',
+        details: 'Yağmur geçirmeyen mumlu pamuk; pirinç toka ve künye halkası.',
         care: 'Kuruyan çamuru fırçala. Her mevsim yeniden mumla.',
       },
       flask: {

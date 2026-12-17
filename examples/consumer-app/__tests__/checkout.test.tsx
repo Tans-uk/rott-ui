@@ -318,6 +318,68 @@ describe('paying', () => {
     );
   });
 
+  it('never pays twice for one checkout, even with a cart filled again', async () => {
+    await openCheckout(3);
+    const pay = button('Pay $56.00');
+
+    // Paid, then something lands in the cart and Pay is pressed again before the screen draws.
+    act(() => {
+      fireEvent.press(pay);
+      demo!.dispatch({ type: 'addToCart', id: 'toy', quantity: 1 });
+      fireEvent.press(pay);
+    });
+
+    expect(demo?.state.messages.filter(m => m.kind === 'order')).toHaveLength(
+      1,
+    );
+    expect(demo?.state.cart).toEqual([{ id: 'toy', quantity: 1 }]);
+  });
+
+  it('cannot pay a checkout that is already paid', async () => {
+    render(
+      <AppProviders>
+        <Probe />
+        <AppContent />
+      </AppProviders>,
+    );
+    act(() =>
+      navigationRef.dispatch(
+        StackActions.push('Checkout', {
+          step: 3,
+          draft: {
+            name: 'Mara Lindqvist',
+            address: '14 Harbour Lane',
+            slot: 'tomorrowMorning',
+            note: '',
+            door: true,
+            pay: 'wallet',
+            card: { number: '', expiry: '', cvc: '' },
+            paid: true,
+          },
+        }),
+      ),
+    );
+    await settle();
+
+    expect(button('Pay $56.00')).toBeDisabled();
+    fireEvent.press(button('Pay $56.00'));
+    expect(demo?.state.cart).toHaveLength(2);
+    expect(demo?.state.balance).toBe(421860);
+  });
+
+  it('forgets the card once the order is placed', async () => {
+    await openCheckout(3);
+    chooseCard();
+    fillCard();
+
+    press('Pay $56.00');
+
+    expect(screen.getByText('Order placed')).toBeTruthy();
+    expect(
+      (top()?.params as { draft?: { card: unknown } }).draft?.card,
+    ).toEqual({ number: '', expiry: '', cvc: '' });
+  });
+
   it('shows the order placed only when it really was', async () => {
     await openCheckout(3);
     const pay = button('Pay $56.00');

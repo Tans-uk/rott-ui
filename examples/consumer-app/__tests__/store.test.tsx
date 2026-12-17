@@ -98,9 +98,7 @@ describe('sendMoney', () => {
       'Priya Bose',
       'Ada Ross',
     ]);
-    expect(state.contacts.filter(c => c.name === 'Priya Bose')).toHaveLength(
-      1,
-    );
+    expect(state.contacts.filter(c => c.name === 'Priya Bose')).toHaveLength(1);
   });
 });
 
@@ -116,9 +114,41 @@ describe('cartTotals', () => {
   });
 
   it('charges $5 below $50 and says how much is missing', () => {
-    expect(cartTotals([{ id: 'lead', option: '1.2m', quantity: 1 }])).toEqual(
-      { subtotal: 3800, delivery: 500, total: 4300, toFreeDelivery: 1200 },
-    );
+    expect(cartTotals([{ id: 'lead', option: '1.2m', quantity: 1 }])).toEqual({
+      subtotal: 3800,
+      delivery: 500,
+      total: 4300,
+      toFreeDelivery: 1200,
+    });
+  });
+
+  it('delivers free at exactly $50', () => {
+    // lead $38 + toy $12
+    expect(
+      cartTotals([
+        { id: 'lead', option: '1.2m', quantity: 1 },
+        { id: 'toy', quantity: 1 },
+      ]),
+    ).toEqual({ subtotal: 5000, delivery: 0, total: 5000, toFreeDelivery: 0 });
+  });
+
+  it('charges $5 just below $50', () => {
+    // two flasks, $48: the nearest the prices come to $50 from below
+    expect(cartTotals([{ id: 'flask', quantity: 2 }])).toEqual({
+      subtotal: 4800,
+      delivery: 500,
+      total: 5300,
+      toFreeDelivery: 200,
+    });
+  });
+
+  it('counts 99 of a product exactly', () => {
+    expect(cartTotals([{ id: 'bed', option: 'large', quantity: 99 }])).toEqual({
+      subtotal: 831600,
+      delivery: 0,
+      total: 831600,
+      toFreeDelivery: 0,
+    });
   });
 
   it('is all zero for an empty cart', () => {
@@ -151,20 +181,17 @@ describe('setQuantity', () => {
     ['infinite', Infinity],
     ['negative infinity', -Infinity],
   ])('leaves the cart as it was for a quantity that is %s', (_, quantity) => {
-    expect(
-      run({ type: 'setQuantity', id: 'bowl', quantity }),
-    ).toBe(seed);
-    expect(
-      run({ type: 'setQuantity', id: 'toy', quantity }),
-    ).toBe(seed);
+    expect(run({ type: 'setQuantity', id: 'bowl', quantity })).toBe(seed);
+    expect(run({ type: 'setQuantity', id: 'toy', quantity })).toBe(seed);
   });
 });
 
 describe('quantities', () => {
   it('stops at 99 of one line', () => {
     expect(
-      run({ type: 'setQuantity', id: 'bowl', quantity: 100 }).cart,
-    ).toContainEqual({ id: 'bowl', quantity: 99 });
+      run({ type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 100 })
+        .cart,
+    ).toContainEqual({ id: 'bowl', option: 'medium', quantity: 99 });
     expect(
       run({ type: 'setQuantity', id: 'toy', quantity: 1000 }).cart,
     ).toContainEqual({ id: 'toy', quantity: 99 });
@@ -199,6 +226,36 @@ describe('addToCart', () => {
     expect(state.cart).toContainEqual({ id: 'toy', quantity: 99 });
   });
 
+  it('changes nothing for a line already at 99', () => {
+    const full = run({ type: 'addToCart', id: 'toy', quantity: 99 });
+
+    expect(reduce(full, { type: 'addToCart', id: 'toy', quantity: 1 })).toBe(
+      full,
+    );
+    expect(
+      reduce(full, { type: 'setQuantity', id: 'toy', quantity: 120 }),
+    ).toBe(full);
+  });
+
+  it('keeps only options that belong to the product', () => {
+    const state = run(
+      { type: 'addToCart', id: 'toy', option: '2.4m', quantity: 1 },
+      { type: 'addToCart', id: 'lead', option: 'medium', quantity: 1 },
+      { type: 'addToCart', id: 'bed', quantity: 1 },
+    );
+
+    expect(state.cart).toEqual([
+      { id: 'lead', option: '1.2m', quantity: 2 },
+      { id: 'bowl', option: 'medium', quantity: 1 },
+      { id: 'toy', quantity: 1 },
+      { id: 'bed', option: 'medium', quantity: 1 },
+    ]);
+    expect(
+      run({ type: 'setQuantity', id: 'toy', option: 'large', quantity: 2 })
+        .cart,
+    ).toContainEqual({ id: 'toy', quantity: 2 });
+  });
+
   it.each([0, -1, 1.5, NaN, Infinity])(
     'leaves the cart as it was for a quantity of %p',
     quantity => {
@@ -226,7 +283,9 @@ describe('favourites', () => {
   it('marks a product and unmarks it', () => {
     const on = run({ type: 'toggleFavourite', id: 'bed' });
     expect(on.favourites).toEqual(['bed']);
-    expect(reduce(on, { type: 'toggleFavourite', id: 'bed' }).favourites).toEqual([]);
+    expect(
+      reduce(on, { type: 'toggleFavourite', id: 'bed' }).favourites,
+    ).toEqual([]);
   });
 });
 
@@ -264,8 +323,10 @@ describe('placeOrder', () => {
   });
 
   it('does nothing for an empty cart, or from a wallet that cannot pay', () => {
-    const empty = run({ type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 },
-      { type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 });
+    const empty = run(
+      { type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 },
+      { type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 },
+    );
     expect(reduce(empty, order('wallet'))).toBe(empty);
 
     const poor = run(send(421860 - 100));
@@ -280,7 +341,11 @@ describe('cards, account and inbox', () => {
       { type: 'addCard', last4: '4242' },
     );
 
-    expect(state.card).toEqual({ frozen: true, online: true, contactless: true });
+    expect(state.card).toEqual({
+      frozen: true,
+      online: true,
+      contactless: true,
+    });
     expect(state.cards).toEqual(['4242']);
   });
 
@@ -307,9 +372,10 @@ describe('cards, account and inbox', () => {
   });
 
   it('switches an alert', () => {
-    expect(
-      run({ type: 'setAlert', key: 'haptics', on: true }).alerts,
-    ).toEqual({ payments: true, haptics: true });
+    expect(run({ type: 'setAlert', key: 'haptics', on: true }).alerts).toEqual({
+      payments: true,
+      haptics: true,
+    });
   });
 });
 
@@ -337,7 +403,6 @@ describe('the provider', () => {
     expect(results).toEqual([true, false]);
     expect(demo?.state.balance).toBe(1000);
   });
-
 
   it('keeps the data when the coat or the language changes', () => {
     let mounts = 0;

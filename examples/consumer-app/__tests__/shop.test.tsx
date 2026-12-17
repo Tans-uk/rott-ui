@@ -309,6 +309,43 @@ describe('a product page', () => {
     });
   });
 
+  it('says so when the cart already has 99, and adds nothing', async () => {
+    await openShop('toy');
+    act(() => {
+      demo!.dispatch({ type: 'addToCart', id: 'toy', quantity: 99 });
+    });
+    const before = demo!.state;
+
+    await add('Add for $12');
+
+    expect(demo!.state).toBe(before);
+    expect(screen.queryByText('Added to your cart')).toBeNull();
+    expect(screen.getByText('Already 99 in your cart')).toBeTruthy();
+    expect(
+      screen.getByText('99 of one item is the most the cart takes.'),
+    ).toBeTruthy();
+  });
+
+  it('adds only up to 99 and says how many', async () => {
+    await openShop('toy');
+    act(() => {
+      demo!.dispatch({ type: 'addToCart', id: 'toy', quantity: 60 });
+      navigationRef.dispatch(
+        StackActions.replace('Product', { id: 'toy', quantity: 60 }),
+      );
+    });
+
+    await add('Add for $720');
+
+    expect(demo!.state.cart).toContainEqual({ id: 'toy', quantity: 99 });
+    expect(screen.getByText('Added 39 to your cart')).toBeTruthy();
+    expect(
+      screen.getByText(
+        '99 of one item is the most the cart takes. Press to open the cart.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('says it was added, and the toast opens the cart', async () => {
     await openShop('bowl');
 

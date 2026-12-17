@@ -79,15 +79,50 @@ export const MAX_QUANTITY = 99;
 const sameLine = (line: CartLine, id: ProductId, option?: OptionId) =>
   line.id === id && line.option === option;
 
-/** The cart with one line set to `quantity`, which is a whole number: at zero the line goes. */
+/**
+ * The option a line of this product can have: none for a product without a choice, and the
+ * product's own first choice for an option that is not one of its own.
+ */
+export function ownOption(
+  id: ProductId,
+  option?: OptionId,
+): OptionId | undefined {
+  const choice = products[id].choice;
+  if (!choice) {
+    return undefined;
+  }
+
+  return option && choice.options.includes(option) ? option : choice.initial;
+}
+
+/** How many of one product and option the cart holds. */
+export function quantityIn(
+  cart: CartLine[],
+  id: ProductId,
+  option?: OptionId,
+): number {
+  const own = ownOption(id, option);
+
+  return cart.find(line => sameLine(line, id, own))?.quantity ?? 0;
+}
+
+/**
+ * The cart with one line set to `quantity`, which is a whole number: at zero the line goes. The
+ * same cart when the line already holds that many.
+ */
 function withQuantity(
   cart: CartLine[],
   id: ProductId,
   option: OptionId | undefined,
   quantity: number,
 ): CartLine[] {
-  const capped = Math.min(quantity, MAX_QUANTITY);
-  if (capped <= 0) {
+  const capped = Math.max(Math.min(quantity, MAX_QUANTITY), 0);
+  if (
+    capped === (cart.find(line => sameLine(line, id, option))?.quantity ?? 0)
+  ) {
+    return cart;
+  }
+  if (capped === 0) {
     return cart.filter(line => !sameLine(line, id, option));
   }
 
@@ -119,11 +154,18 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
       const contacts = !favourite
         ? state.contacts
         : contact
-        ? state.contacts.map(c => (c === contact ? { ...c, favourite: true } : c))
-        : [
-            ...state.contacts,
-            { name: to, tone: 'neutral' as const, note: 'newContact' as const, favourite: true },
-          ];
+          ? state.contacts.map(c =>
+              c === contact ? { ...c, favourite: true } : c,
+            )
+          : [
+              ...state.contacts,
+              {
+                name: to,
+                tone: 'neutral' as const,
+                note: 'newContact' as const,
+                favourite: true,
+              },
+            ];
 
       return {
         ...state,
@@ -145,26 +187,34 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     }
 
     case 'setQuantity': {
-      const { id, option, quantity } = action;
+      const { id, quantity } = action;
       if (!Number.isSafeInteger(quantity)) {
         return state;
       }
+      const cart = withQuantity(
+        state.cart,
+        id,
+        ownOption(id, action.option),
+        quantity,
+      );
 
-      return { ...state, cart: withQuantity(state.cart, id, option, quantity) };
+      return cart === state.cart ? state : { ...state, cart };
     }
 
     case 'addToCart': {
-      const { id, option, quantity } = action;
+      const { id, quantity } = action;
       if (!Number.isSafeInteger(quantity) || quantity <= 0) {
         return state;
       }
-      const now =
-        state.cart.find(line => sameLine(line, id, option))?.quantity ?? 0;
+      const option = ownOption(id, action.option);
+      const cart = withQuantity(
+        state.cart,
+        id,
+        option,
+        quantityIn(state.cart, id, option) + quantity,
+      );
 
-      return {
-        ...state,
-        cart: withQuantity(state.cart, id, option, now + quantity),
-      };
+      return cart === state.cart ? state : { ...state, cart };
     }
 
     case 'sampleCart':
@@ -269,6 +319,8 @@ type Demo = {
    * happened: money that could not move returns `false`.
    */
   run(action: DemoAction): boolean;
+  /** The newest data, ahead of the render, as `run` sees it. */
+  read(): DemoState;
 };
 
 const DemoContext = createContext<Demo | null>(null);
@@ -301,9 +353,10 @@ export function DemoProvider({
     },
     [run],
   );
+  const read = useCallback(() => latest.current, []);
   const value = useMemo(
-    () => ({ state, dispatch, run }),
-    [state, dispatch, run],
+    () => ({ state, dispatch, run, read }),
+    [state, dispatch, run, read],
   );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;

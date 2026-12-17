@@ -139,7 +139,9 @@ export const en = {
     everything: 'Everything',
     /** The cart button as a screen reader says it. */
     cart: (items: number) =>
-      items === 0 ? 'Cart, empty' : `Cart, ${items} ${items === 1 ? 'item' : 'items'}`,
+      items === 0
+        ? 'Cart, empty'
+        : `Cart, ${items} ${items === 1 ? 'item' : 'items'}`,
     isNew: 'New',
     nothing: 'Nothing matches',
     nothingText: 'Try a shorter word or another category.',
@@ -156,20 +158,32 @@ export const en = {
     details: 'Details',
     care: 'Care',
     delivery: 'Delivery',
-    deliveryText: 'Two to four days. Free over $50, returns within 30 days.',
-    quantity: 'Quantity',
+    deliveryText: (free: string) =>
+      `Two to four days. Free over ${free}, returns within 30 days.`,
     quantityIs: (n: number) => `Quantity, ${n}`,
     less: 'One less',
     more: 'One more',
     add: (price: string) => `Add for ${price}`,
     added: 'Added to your cart',
     addedText: 'Press to open the cart.',
+    /** Fewer were added than asked for: the line reached the most the cart takes. */
+    addedSome: (count: number) => `Added ${count} to your cart`,
+    limitText: (most: number) =>
+      `${most} of one item is the most the cart takes. Press to open the cart.`,
+    full: (most: number) => `Already ${most} in your cart`,
+    fullText: (most: number) =>
+      `${most} of one item is the most the cart takes.`,
   },
   checkout: {
     less: (name: string) => `One less ${name}`,
     more: (name: string) => `One more ${name}`,
     /** A line of the cart as a screen reader says it. */
-    line: (name: string, option: string | null, price: string, quantity: number) =>
+    line: (
+      name: string,
+      option: string | null,
+      price: string,
+      quantity: number,
+    ) =>
       [name, option, price, `quantity ${quantity}`].filter(Boolean).join(', '),
     subtotal: 'Subtotal',
     delivery: 'Delivery',

@@ -15,6 +15,7 @@ import { cartTotals, useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import type { RootStackParamList } from '../../../navigation/types';
 import { useOpen } from '../../../navigation/useOpen';
+import { emptyCard } from '../../../ui/CardFields';
 import { ResultView } from '../../../ui/ResultView';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
@@ -49,7 +50,7 @@ export function CheckoutScreen() {
   const route = useRoute<RouteProp<RootStackParamList, 'Checkout'>>();
   const steps = useSteps(CHECKOUT_STEPS);
   const { step, done, next, goTo } = steps;
-  const { state, run } = useDemo();
+  const { state, run, read } = useDemo();
 
   const kept = route.params?.draft;
   const first = useRef<CheckoutDraft>(kept ?? startDraft(state.user));
@@ -71,7 +72,8 @@ export function CheckoutScreen() {
   }, []);
 
   const update = (change: DraftChange) => {
-    const values = typeof change === 'function' ? change(latest.current) : change;
+    const values =
+      typeof change === 'function' ? change(latest.current) : change;
     latest.current = { ...latest.current, ...values };
     navigation.setParams({ draft: latest.current });
   };
@@ -82,14 +84,21 @@ export function CheckoutScreen() {
    */
   const pay = () => {
     const current = latest.current;
-    if (current.paid) {
+    // Every step complete and not paid yet, on the newest cart; the balance is the store's call.
+    const now = { cart: read().cart, balance: Number.MAX_SAFE_INTEGER };
+    if (!canContinue(CHECKOUT_STEPS, current, now)) {
       return;
     }
-    const placed = run({ type: 'placeOrder', pay: current.pay, slot: current.slot });
+    const placed = run({
+      type: 'placeOrder',
+      pay: current.pay,
+      slot: current.slot,
+    });
     if (!placed) {
       return;
     }
-    update({ paid: true });
+    // The card is not kept once it has paid.
+    update({ paid: true, card: emptyCard });
     next();
   };
 
@@ -137,7 +146,9 @@ export function CheckoutScreen() {
             gap={16}
             backgroundColor="grey-100"
           >
-            {broken !== null && <CheckoutProblem broken={broken} onFix={goTo} />}
+            {broken !== null && (
+              <CheckoutProblem broken={broken} onFix={goTo} />
+            )}
             {step === 1 && <CartStep onShop={toShop} />}
             {step === 2 && <DeliveryStep {...props} />}
             {step === 3 && <PaymentStep {...props} />}

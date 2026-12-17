@@ -18,7 +18,10 @@ export function dayText(texts: Texts, day: Day): string {
 }
 
 /** A transaction's title: the name as it is, or the words for it. */
-export function transactionTitle(texts: Texts, transaction: Transaction): string {
+export function transactionTitle(
+  texts: Texts,
+  transaction: Transaction,
+): string {
   return 'name' in transaction.title
     ? transaction.title.name
     : texts.seed.transaction[transaction.title.text];
@@ -32,7 +35,10 @@ export function spokenAmount(texts: Texts, cents: number): string {
 }
 
 /** A transaction as one sentence: title, day, amount with its sign, and "Pending" if it is. */
-export function spokenTransaction(texts: Texts, transaction: Transaction): string {
+export function spokenTransaction(
+  texts: Texts,
+  transaction: Transaction,
+): string {
   return [
     transactionTitle(texts, transaction),
     dayText(texts, transaction.day),
