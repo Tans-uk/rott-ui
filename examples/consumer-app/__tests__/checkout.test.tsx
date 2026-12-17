@@ -469,10 +469,9 @@ describe('paying', () => {
     );
     await settle();
 
+    // Pay is off for a paid draft. Pressing it would prove nothing: a disabled button calls
+    // nothing. That the order itself is never placed twice is "never pays twice" above.
     expect(button('Pay $56.00')).toBeDisabled();
-    fireEvent.press(button('Pay $56.00'));
-    expect(demo?.state.cart).toHaveLength(2);
-    expect(demo?.state.balance).toBe(421860);
   });
 
   it('forgets the card once the order is placed', async () => {
