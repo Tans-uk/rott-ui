@@ -12,17 +12,18 @@ import { formatMoney, parseAmount } from '../../../data/money';
 import { everyday } from '../../../data/seed';
 import { useText } from '../../../i18n/LanguageProvider';
 import { SpokenRow } from '../../../ui/SpokenRow';
+import { TitleValue } from '../../../ui/TitleValue';
 import { recipient } from './draft';
 import type { StepProps } from './stepProps';
 
-/** A row of the review: what it is on the left, its value on the right, read as one. */
+/**
+ * A row of the review: what it is on the left, its value on the right, read as one. A long value,
+ * such as an IBAN, goes whole to the next line instead of being cut.
+ */
 function Row({ title, value }: { title: string; value: string }) {
   return (
     <SpokenRow label={`${title}, ${value}`}>
-      <CommonItem
-        title={{ text: title, fontSize: 'md', fontWeight: 600 }}
-        trailingText={{ text: value, fontSize: 'md', fontWeight: 600 }}
-      />
+      <CommonItem title={<TitleValue title={title} value={value} />} />
     </SpokenRow>
   );
 }

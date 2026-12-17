@@ -26,6 +26,7 @@ import type { ProductId } from '../../navigation/types';
 import { FIELD_BORDER } from '../../ui/fieldLabel';
 import { matches } from '../../ui/search';
 import { productName, productPrice, tileColor } from './catalog';
+import { useSmallButtonWidth } from '../../ui/useLargeText';
 
 export interface ShopFilters {
   query: string;
@@ -140,6 +141,7 @@ function Tile({ id, onOpen }: { id: ProductId; onOpen(id: ProductId): void }) {
 /** Nothing matches: the curious dog and a way to clear the search and the category. */
 function NoMatch({ onClear }: { onClear(): void }) {
   const t = useText().shop;
+  const buttonWidth = useSmallButtonWidth();
 
   return (
     <EmptyState
@@ -164,7 +166,7 @@ function NoMatch({ onClear }: { onClear(): void }) {
           </Label>
           <Button
             variant="primary"
-            size={{ width: 'sm', height: 'md' }}
+            size={{ width: buttonWidth, height: 'md' }}
             onPress={onClear}
           >
             {t.clear}

@@ -4,10 +4,12 @@ import { Button, EmptyState, Item, Label } from '@tansuk/rott-ui';
 
 import { DogFace } from '../../art/DogFace';
 import { useText } from '../../i18n/LanguageProvider';
+import { useSmallButtonWidth } from '../../ui/useLargeText';
 
 /** Account with nobody signed in: the curious dog and a way to sign in. */
 export function SignedOut({ onSignIn }: { onSignIn(): void }) {
   const t = useText().account;
+  const buttonWidth = useSmallButtonWidth();
 
   return (
     <EmptyState
@@ -32,7 +34,7 @@ export function SignedOut({ onSignIn }: { onSignIn(): void }) {
           </Label>
           <Button
             variant="primary"
-            size={{ width: 'sm', height: 'md' }}
+            size={{ width: buttonWidth, height: 'md' }}
             onPress={onSignIn}
           >
             {t.signIn}

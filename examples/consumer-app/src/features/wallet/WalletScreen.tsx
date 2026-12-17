@@ -29,6 +29,8 @@ import { useOpen } from '../../navigation/useOpen';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { SpokenRow } from '../../ui/SpokenRow';
+import { TitleValue } from '../../ui/TitleValue';
+import { useLargeText } from '../../ui/useLargeText';
 import { InboxButton } from './InboxButton';
 import { useWalletMenuSpace, WalletMenu } from './WalletMenu';
 
@@ -41,6 +43,8 @@ function Balance() {
   const open = useOpen();
   const t = useText().wallet;
   const { balance } = useDemo().state;
+  // With large text the two buttons go one under the other: side by side their words are cut.
+  const large = useLargeText();
 
   return (
     <Item
@@ -95,8 +99,8 @@ function Balance() {
       >
         {hidden ? HIDDEN : formatMoney(balance)}
       </Label>
-      <Item flex={0} row gap={12}>
-        <Item flex={1}>
+      <Item flex={0} row={!large} gap={12}>
+        <Item flex={large ? 0 : 1}>
           <Button
             variant="primary"
             size={{ width: 'full', height: 'md' }}
@@ -110,7 +114,7 @@ function Balance() {
             {t.sendMoney}
           </Button>
         </Item>
-        <Item flex={1}>
+        <Item flex={large ? 0 : 1}>
           <Button
             variant="white"
             size={{ width: 'full', height: 'md' }}
@@ -137,7 +141,14 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
       <CommonItem
         paddingVertical={12}
         leftIcon={<Avatar name={title} tone={transaction.tone} size="md" />}
-        title={{ text: title, fontSize: 'md', fontWeight: 600 }}
+        // The amount beside the name, whole; "Pending" below them, never beside the amount.
+        title={
+          <TitleValue
+            title={title}
+            value={shownAmount(transaction)}
+            valueLook={{ fontWeight: 700 }}
+          />
+        }
         subTitle={{
           text: dayText(texts, transaction.day),
           fontSize: 'sm',
@@ -151,12 +162,6 @@ function TransactionRow({ transaction }: { transaction: Transaction }) {
             ? { label: texts.wallet.pending, tone: 'warning' }
             : undefined
         }
-        badgePosition="right"
-        trailingText={{
-          text: shownAmount(transaction),
-          fontSize: 'md',
-          fontWeight: 700,
-        }}
       />
     </SpokenRow>
   );

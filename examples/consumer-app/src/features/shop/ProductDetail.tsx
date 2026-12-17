@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { StyleSheet } from 'react-native';
 import {
   Badge,
   Button,
@@ -17,6 +18,7 @@ import {
 
 import { ProductArt } from '../../art/products';
 import { EdgeChips } from '../../ui/EdgeChips';
+import { useLargeText } from '../../ui/useLargeText';
 import { formatShort } from '../../data/money';
 import { FREE_DELIVERY_FROM, products, type OptionId } from '../../data/seed';
 import { MAX_QUANTITY, quantityIn, useDemo } from '../../data/store';
@@ -24,6 +26,8 @@ import { useText } from '../../i18n/LanguageProvider';
 import type { ProductId } from '../../navigation/types';
 import { productName, productPrice, tileColor } from './catalog';
 import { openCart } from './openCart';
+
+const styles = StyleSheet.create({ stretch: { alignSelf: 'stretch' } });
 
 export type ProductTab = 'details' | 'care' | 'delivery';
 const tabs: ProductTab[] = ['details', 'care', 'delivery'];
@@ -160,6 +164,8 @@ export function ProductDetail({
   const words = texts.seed.product[id];
   const favourite = state.favourites.includes(id);
   const option = choice.option ?? product.choice?.initial;
+  // With large text the quantity goes above the button: beside it, the price would be cut.
+  const large = useLargeText();
 
   const copy = {
     details: words.details,
@@ -236,7 +242,8 @@ export function ProductDetail({
           gap={16}
         >
           <Item flex={0} gap={8}>
-            <Item flex={0} row gap={6}>
+            {/* The badges wrap with large text rather than cutting their words. */}
+            <Item flex={0} row flexWrap="wrap" gap={6}>
               {product.stock === 'few' ? (
                 <Badge label={t.fewLeft} tone="warning" />
               ) : (
@@ -245,8 +252,9 @@ export function ProductDetail({
               <Badge label={t.shipsTomorrow} tone="neutral" />
             </Item>
             <Item flex={0} row alignItemsFlexEnd gap={12}>
+              {/* The name wraps; the price beside it stays whole. */}
               <Label
-                flex={1}
+                flexShrink={1}
                 variant="grey-900"
                 fontFamily="display"
                 fontSize={38}
@@ -304,7 +312,7 @@ export function ProductDetail({
       <Footer
         flex={0}
         minHeight={0}
-        row
+        row={!large}
         alignItemsCenter
         gap={12}
         paddingTop={16}
@@ -319,7 +327,7 @@ export function ProductDetail({
           value={choice.quantity}
           onChange={quantity => onChoice({ quantity })}
         />
-        <Item flex={1}>
+        <Item flex={large ? 0 : 1} style={large ? styles.stretch : undefined}>
           <Button variant="primary" size="full" onPress={add}>
             {t.add(formatShort(product.price * choice.quantity))}
           </Button>

@@ -13,6 +13,16 @@ const {configure} = require('@testing-library/react-native')
 global.IS_REACT_NATIVE_TEST_ENVIRONMENT = true
 configure({concurrentRoot: false})
 
+// React Native's mock reports text twice the system default; the screens are tested at the
+// default, and the large-text tests set the size they need (test-utils/largeText.ts).
+{
+  const {Dimensions} = require('react-native')
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+}
+
 jest.mock('react-native-device-info', () =>
   require('react-native-device-info/jest/react-native-device-info-mock')
 )

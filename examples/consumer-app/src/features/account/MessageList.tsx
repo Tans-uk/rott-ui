@@ -21,6 +21,7 @@ import { useText } from '../../i18n/LanguageProvider';
 import type { InboxFilter } from '../../navigation/types';
 import { SpokenRow } from '../../ui/SpokenRow';
 import { messageTexts, spokenMessage } from './messageTexts';
+import { useSmallButtonWidth } from '../../ui/useLargeText';
 
 const styles = StyleSheet.create({
   /** Out of the flow and out of sight, under the loading rows. */
@@ -137,6 +138,7 @@ function NothingHere({
 }) {
   const t = useText().inbox;
   const unread = filter === 'unread';
+  const buttonWidth = useSmallButtonWidth();
 
   return (
     <EmptyState
@@ -162,7 +164,7 @@ function NothingHere({
           {unread && (
             <Button
               variant="primary"
-              size={{ width: 'sm', height: 'md' }}
+              size={{ width: buttonWidth, height: 'md' }}
               onPress={onAll}
             >
               {t.showAll}

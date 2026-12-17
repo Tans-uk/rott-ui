@@ -16,6 +16,7 @@ import { useLanguage, useText } from '../../i18n/LanguageProvider';
 import { useOpen } from '../../navigation/useOpen';
 import { GroupTitle } from '../../ui/GroupTitle';
 import { SpokenRow } from '../../ui/SpokenRow';
+import { TitleValue } from '../../ui/TitleValue';
 import { LanguageSheet } from './LanguageSheet';
 
 /** The library's docs. */
@@ -42,11 +43,12 @@ function LinkRow({ title, label, icon, trailing, onPress }: LinkRowProps) {
       <CommonItem
         minHeight={56}
         leftIcon={{ name: icon, variant: 'grey-900' }}
-        title={{ text: title, fontSize: 'md', fontWeight: 600 }}
-        trailingText={
-          trailing
-            ? { text: trailing, fontSize: 'md', fontWeight: 600 }
-            : undefined
+        title={
+          trailing ? (
+            <TitleValue title={title} value={trailing} />
+          ) : (
+            { text: title, fontSize: 'md', fontWeight: 600 }
+          )
         }
         showChevron
         onPress={onPress}

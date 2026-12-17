@@ -27,6 +27,7 @@ import { GroupTitle } from '../../ui/GroupTitle';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { SpokenRow } from '../../ui/SpokenRow';
+import { TitleValue } from '../../ui/TitleValue';
 import { useCopy } from '../../ui/useCopy';
 import { AddCardSheet } from './AddCardSheet';
 import { useWalletMenuSpace, WalletMenu } from './WalletMenu';
@@ -39,6 +40,12 @@ const styles = StyleSheet.create({
   /** The markings lie across the card's lower right corner. */
   markings: { transform: [{ rotate: '-12deg' }] },
 });
+
+/**
+ * How far the words printed on the card grow with the system text. It is a picture of a card, the
+ * size of one; screen readers hear it as one sentence, whatever the text size.
+ */
+const CARD_TEXT_LIMIT = 1.3;
 
 /**
  * The Everyday card with the dog's markings; frozen, it fades and the dog sleeps. It carries the
@@ -76,19 +83,46 @@ function EverydayCard({ frozen }: { frozen: boolean }) {
         justifyContentSpaceBetween
       >
         <Item flex={0} row justifyContentSpaceBetween alignItemsFlexStart>
-          <Label flex={0} variant="white" fontSize={16} fontFamily="bold">
+          <Label
+            flex={0}
+            variant="white"
+            fontSize={16}
+            fontFamily="bold"
+            maxFontSizeMultiplier={CARD_TEXT_LIMIT}
+          >
             {t.cardName}
           </Label>
-          {frozen && <Badge label={t.frozen} tone="info" size="md" icon="lock" />}
+          {frozen && (
+            <Badge label={t.frozen} tone="info" size="md" icon="lock" />
+          )}
         </Item>
-        <Label flex={0} variant="white" fontSize={22} fontFamily="bold" letterSpacing={1}>
+        <Label
+          flex={0}
+          variant="white"
+          fontSize={22}
+          fontFamily="bold"
+          letterSpacing={1}
+          maxFontSizeMultiplier={CARD_TEXT_LIMIT}
+        >
           {`•••• ${everyday.last4}`}
         </Label>
-        <Item flex={0} row gap={14}>
-          <Label flex={0} variant="white" fontSize={14} fontFamily="bold">
+        <Item flex={0} row flexWrap="wrap" gap={14}>
+          <Label
+            flex={0}
+            variant="white"
+            fontSize={14}
+            fontFamily="bold"
+            maxFontSizeMultiplier={CARD_TEXT_LIMIT}
+          >
             {holder}
           </Label>
-          <Label flex={0} variant="white" fontSize={14} fontFamily="bold">
+          <Label
+            flex={0}
+            variant="white"
+            fontSize={14}
+            fontFamily="bold"
+            maxFontSizeMultiplier={CARD_TEXT_LIMIT}
+          >
             {everyday.expires}
           </Label>
         </Item>
@@ -179,8 +213,7 @@ function CardSettings() {
         <SpokenRow label={`${t.limit}, ${limit}`}>
           <CommonItem
             leftIcon={{ name: 'bill', variant: 'grey-800' }}
-            title={{ text: t.limit, fontSize: 'md', fontWeight: 600 }}
-            trailingText={{ text: limit, fontSize: 'md', fontWeight: 600 }}
+            title={<TitleValue title={t.limit} value={limit} />}
           />
         </SpokenRow>
         <SpokenRow
@@ -188,10 +221,20 @@ function CardSettings() {
           onActivate={copyNumber}
         >
           <CommonItem
-            leftIcon={{ name: copied ? 'check-circle' : 'copy', variant: 'grey-800' }}
-            title={{ text: t.copy, fontSize: 'md', fontWeight: 600 }}
-            trailingText={
-              copied ? { text: t.copied, fontSize: 'sm', fontWeight: 600 } : undefined
+            leftIcon={{
+              name: copied ? 'check-circle' : 'copy',
+              variant: 'grey-800',
+            }}
+            title={
+              copied ? (
+                <TitleValue
+                  title={t.copy}
+                  value={t.copied}
+                  valueLook={{ fontSize: 'sm' }}
+                />
+              ) : (
+                { text: t.copy, fontSize: 'md', fontWeight: 600 }
+              )
             }
             onPress={copyNumber}
           />

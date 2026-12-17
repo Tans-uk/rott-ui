@@ -21,6 +21,7 @@ import { useCoat } from '../../theme/CoatProvider';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { Halves } from '../../ui/Halves';
 import { ScreenHeader } from '../../ui/ScreenHeader';
+import { useLargeText } from '../../ui/useLargeText';
 import { rottConfigCode } from './rottConfigCode';
 
 /** One coat to pick: a swatch in that coat's own colours, whatever the current coat is. */
@@ -64,15 +65,32 @@ function CoatButton({
         {dot}
         {dot}
       </Item>
-      <Label flex={0} variant="white" fontSize={12} fontFamily="bold">
+      {/* One line: shrunk a little where it would break, never broken inside the name. */}
+      <Label
+        flex={0}
+        variant="white"
+        fontSize={12}
+        fontFamily="bold"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+        paddingHorizontal={4}
+      >
         {name}
       </Label>
     </Pressable>
   );
 }
 
+/** The coats in rows: four in one, or two by two with large text so the names stay whole. */
+const rowsOf = <T,>(items: readonly T[], size: number) =>
+  Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+    items.slice(i * size, i * size + size),
+  );
+
 function CoatPicker() {
   const { coat, setCoat } = useCoat();
+  const large = useLargeText();
 
   return (
     <ScreenHeader title="Pick a coat">
@@ -81,18 +99,21 @@ function CoatPicker() {
       </Item>
       <Item
         flex={0}
-        row
         gap={8}
         accessibilityRole="radiogroup"
         accessibilityLabel="Coat"
       >
-        {coatNames.map(name => (
-          <CoatButton
-            key={name}
-            name={name}
-            picked={name === coat}
-            onPick={() => setCoat(name)}
-          />
+        {rowsOf(coatNames, large ? 2 : 4).map(row => (
+          <Item key={row.join()} testID="coat-row" flex={0} row gap={8}>
+            {row.map(name => (
+              <CoatButton
+                key={name}
+                name={name}
+                picked={name === coat}
+                onPick={() => setCoat(name)}
+              />
+            ))}
+          </Item>
         ))}
       </Item>
     </ScreenHeader>

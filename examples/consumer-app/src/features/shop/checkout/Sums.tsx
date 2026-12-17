@@ -1,14 +1,14 @@
 import React from 'react';
 
-import { StyleSheet } from 'react-native';
-
-import { Item, Label } from '@tansuk/rott-ui';
-
-const styles = StyleSheet.create({ value: { textAlign: 'right' } });
+import { Item } from '@tansuk/rott-ui';
 
 import { useText } from '../../../i18n/LanguageProvider';
+import { TitleValue, type TextLook } from '../../../ui/TitleValue';
 
-/** A line of the sums, read as one: "Subtotal, $56.00". */
+/**
+ * A line of the sums, read as one: "Subtotal, $56.00". The value stays whole: with large text it
+ * goes to the next line rather than being pushed out of the card.
+ */
 function Row({
   title,
   value,
@@ -18,30 +18,20 @@ function Row({
   value: string;
   strong?: boolean;
 }) {
-  const size = strong ? 18 : 14;
-  const font = strong ? 'bold' : 'regular';
+  const look: TextLook = {
+    fontSize: strong ? 18 : 14,
+    fontFamily: strong ? 'bold' : 'regular',
+    fontWeight: undefined,
+  };
 
   return (
-    <Item
-      flex={0}
-      row
-      justifyContentSpaceBetween
-      gap={12}
-      accessible
-      accessibilityLabel={`${title}, ${value}`}
-    >
-      <Label flex={0} variant="grey-900" fontSize={size} fontFamily={font}>
-        {title}
-      </Label>
-      <Label
-        flex={1}
-        style={styles.value}
-        variant="grey-900"
-        fontSize={size}
-        fontFamily={font}
-      >
-        {value}
-      </Label>
+    <Item flex={0} accessible accessibilityLabel={`${title}, ${value}`}>
+      <TitleValue
+        title={title}
+        value={value}
+        titleLook={look}
+        valueLook={look}
+      />
     </Item>
   );
 }

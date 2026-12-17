@@ -19,6 +19,7 @@ import { cartTotals, MAX_QUANTITY, useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import { lineOption, productName, productPrice, tileColor } from '../catalog';
 import { Sums } from './Sums';
+import { useSmallButtonWidth } from '../../../ui/useLargeText';
 
 /** A control of 44 points with an icon. */
 function StepButton({
@@ -63,7 +64,12 @@ function Line({ line, last }: { line: CartLine; last: boolean }) {
   const name = productName(texts, line.id);
   const option = lineOption(texts, line);
   const setQuantity = (quantity: number) =>
-    dispatch({ type: 'setQuantity', id: line.id, option: line.option, quantity });
+    dispatch({
+      type: 'setQuantity',
+      id: line.id,
+      option: line.option,
+      quantity,
+    });
 
   return (
     <Item
@@ -83,7 +89,12 @@ function Line({ line, last }: { line: CartLine; last: boolean }) {
         alignItemsCenter
         gap={12}
         accessible
-        accessibilityLabel={t.line(name, option, productPrice(line.id), line.quantity)}
+        accessibilityLabel={t.line(
+          name,
+          option,
+          productPrice(line.id),
+          line.quantity,
+        )}
       >
         <Item
           flex={0}
@@ -97,15 +108,31 @@ function Line({ line, last }: { line: CartLine; last: boolean }) {
           <ProductArt id={line.id} size={56} />
         </Item>
         <Item flex={1}>
-          <Label flex={0} variant="grey-900" fontSize={16} fontFamily="semiBold">
+          <Label
+            flex={0}
+            variant="grey-900"
+            fontSize={16}
+            fontFamily="semiBold"
+          >
             {name}
           </Label>
           {option && (
-            <Label flex={0} variant="neutral-alpha-900" fontSize={14} marginTop={2}>
+            <Label
+              flex={0}
+              variant="neutral-alpha-900"
+              fontSize={14}
+              marginTop={2}
+            >
               {option}
             </Label>
           )}
-          <Label flex={0} variant="grey-900" fontSize={16} fontFamily="bold" marginTop={4}>
+          <Label
+            flex={0}
+            variant="grey-900"
+            fontSize={16}
+            fontFamily="bold"
+            marginTop={4}
+          >
             {productPrice(line.id)}
           </Label>
         </Item>
@@ -142,6 +169,7 @@ function Line({ line, last }: { line: CartLine; last: boolean }) {
 /** No lines: the sad dog and the way back to the Shop. */
 function EmptyCart({ onShop }: { onShop(): void }) {
   const t = useText().checkout;
+  const buttonWidth = useSmallButtonWidth();
 
   return (
     <EmptyState
@@ -161,7 +189,11 @@ function EmptyCart({ onShop }: { onShop(): void }) {
           >
             {t.empty}
           </Label>
-          <Button variant="primary" size={{ width: 'sm', height: 'md' }} onPress={onShop}>
+          <Button
+            variant="primary"
+            size={{ width: buttonWidth, height: 'md' }}
+            onPress={onShop}
+          >
             {t.backToShop}
           </Button>
         </Item>
@@ -200,7 +232,8 @@ export function CartStep({ onShop }: { onShop(): void }) {
           { title: t.subtotal, value: formatMoney(totals.subtotal) },
           {
             title: t.delivery,
-            value: totals.delivery === 0 ? t.free : formatMoney(totals.delivery),
+            value:
+              totals.delivery === 0 ? t.free : formatMoney(totals.delivery),
           },
         ]}
         total={formatMoney(totals.total)}

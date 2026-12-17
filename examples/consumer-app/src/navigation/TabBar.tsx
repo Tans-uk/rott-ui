@@ -5,6 +5,9 @@ import { Icon, Item, Label, Pressable, type IconProps } from '@tansuk/rott-ui';
 
 import type { TabName } from './types';
 
+/** How far the tab names grow with the system text, as a multiple of their size. */
+const TAB_TEXT_LIMIT = 1.3;
+
 const icons: Record<TabName, IconProps['name']> = {
   Components: 'bulleted-list',
   Apps: 'about-phone',
@@ -76,6 +79,12 @@ export function TabBar({
               variant={ink}
               fontSize={12}
               fontWeight={selected ? 800 : 600}
+              // One line, always inside the pill: the name grows with the system text up to 1.3
+              // times, and shrinks a little where even that does not fit (a narrow phone).
+              numberOfLines={1}
+              maxFontSizeMultiplier={TAB_TEXT_LIMIT}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
             >
               {label}
             </Label>

@@ -5,6 +5,7 @@ import { Platform, StyleSheet } from 'react-native';
 import { Button, Item, Label } from '@tansuk/rott-ui';
 
 import { useCopy } from './useCopy';
+import { useSmallButtonWidth } from './useLargeText';
 
 const styles = StyleSheet.create({
   /** The system's own monospace face; the app bundles no code font. */
@@ -14,6 +15,7 @@ const styles = StyleSheet.create({
 /** A block of code on the coat's dark colour, with a button that copies it. */
 export function CodeBlock({ code }: { code: string }) {
   const [copied, copy] = useCopy();
+  const buttonWidth = useSmallButtonWidth();
 
   return (
     <Item
@@ -27,7 +29,7 @@ export function CodeBlock({ code }: { code: string }) {
       <Item flex={0} row justifyContentFlexEnd>
         <Button
           variant="secondary"
-          size={{ width: 'sm', height: 'md' }}
+          size={{ width: buttonWidth, height: 'md' }}
           leftIcon={{ name: copied ? 'check-circle' : 'copy' }}
           accessibilityLabel={copied ? 'Copied' : 'Copy'}
           onPress={() => copy(code)}
