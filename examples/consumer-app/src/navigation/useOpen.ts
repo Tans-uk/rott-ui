@@ -16,15 +16,16 @@ export type Open = <N extends RouteName>(
 
 type Params = object | undefined;
 
-const sameParams = (a: Params, b: Params) => {
-  const left = (a ?? {}) as Record<string, unknown>;
-  const right = (b ?? {}) as Record<string, unknown>;
-  const keys = Object.keys(left);
+/**
+ * Whether the screen on top already has what the caller asks for. Only the caller's params count:
+ * a workflow writes its draft into its own params as soon as it opens, so the top screen's other
+ * params say nothing about the tap.
+ */
+const hasParams = (top: Params, asked: Params) => {
+  const have = (top ?? {}) as Record<string, unknown>;
+  const want = (asked ?? {}) as Record<string, unknown>;
 
-  return (
-    keys.length === Object.keys(right).length &&
-    keys.every(key => left[key] === right[key])
-  );
+  return Object.keys(want).every(key => have[key] === want[key]);
 };
 
 /** The root stack, from the navigation object of any screen. */
@@ -42,8 +43,8 @@ function rootOf(
 /**
  * Opens a screen of the root stack from any screen, the tabs included.
  *
- * A screen opens once: if it is already on top of the stack with the same params, nothing
- * happens. The stack's state changes as soon as a screen is pushed, before it has drawn or
+ * A screen opens once: if it is already on top of the stack with the params the caller passes,
+ * nothing happens. The stack's state changes as soon as a screen is pushed, before it has drawn or
  * finished sliding in, so a second tap in the same tick or during the animation finds it there.
  * Opening it again after leaving it, or with other params, pushes it as usual. `Tabs` is never
  * pushed: the stack goes back to it, to the tab its params name.
@@ -61,7 +62,7 @@ export function useOpen(): Open {
       if (
         name !== 'Tabs' &&
         top?.name === name &&
-        sameParams(top.params, params)
+        hasParams(top.params, params)
       ) {
         return;
       }

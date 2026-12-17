@@ -179,6 +179,27 @@ describe('every step', () => {
 
     expect(routes()).toEqual(['Tabs', 'Checkout']);
   });
+
+  it.each([
+    ['Checkout, step 2: Add an address', 'Checkout'],
+    ['Send money, step 3: Check the details', 'SendMoney'],
+  ])(
+    'opens one screen when %s is pressed again once the first has drawn',
+    async (name, route) => {
+      await openFlows();
+      const step = button(name);
+
+      // The second tap of a slow double tap: the workflow has drawn and written its draft into
+      // its params by then.
+      fireEvent.press(step);
+      await settle();
+      expect((top()?.params as { draft?: unknown }).draft).toBeDefined();
+      fireEvent.press(step);
+      await settle();
+
+      expect(routes()).toEqual(['Tabs', route]);
+    },
+  );
 });
 
 describe('Start', () => {
