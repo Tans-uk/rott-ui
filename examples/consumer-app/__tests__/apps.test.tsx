@@ -148,6 +148,79 @@ describe('the blocks', () => {
   });
 });
 
+describe('under the status bar', () => {
+  const STATUS_BAR = 54;
+
+  /** The phone has a status bar 54 points high, as a phone with a notch does. */
+  const withStatusBar = () => {
+    const safeArea = jest.requireMock('react-native-safe-area-context');
+    const { width, height } = jest
+      .requireActual('react-native')
+      .Dimensions.get('screen');
+    jest.spyOn(safeArea, 'useSafeAreaFrame').mockReturnValue({
+      x: 0,
+      y: STATUS_BAR,
+      width,
+      height: height - STATUS_BAR,
+    });
+  };
+
+  afterEach(() => jest.restoreAllMocks());
+
+  /** The picture of a block: the corner it is drawn from, hidden from screen readers. */
+  const picture = (name: string) =>
+    screen
+      .getByRole('button', { name })
+      .findAll(
+        (node: ReactTestInstance) =>
+          typeof node.type === 'string' &&
+          node.props.accessibilityElementsHidden === true,
+      )[0];
+
+  it('lets the Wallet block reach up under it, with its text and picture where they were', async () => {
+    withStatusBar();
+    await openApps();
+
+    // The screen keeps no strip of its own under the status bar: the block is drawn there.
+    const scroll = screen.getByTestId('apps-scroll');
+    let outer = scroll.parent;
+    while (outer && outer.type !== 'RCTScrollView') {
+      outer = outer.parent;
+    }
+    const inside = (node: ReactTestInstance) => {
+      for (let at: ReactTestInstance | null = node; at; at = at.parent) {
+        if (at === scroll) {
+          return true;
+        }
+      }
+
+      return false;
+    };
+    const strips = outer!.findAll(
+      (node: ReactTestInstance) =>
+        typeof node.type === 'string' &&
+        !inside(node) &&
+        styleOf(node).height === STATUS_BAR,
+    );
+    expect(strips.length).toBe(0);
+
+    // The block grows by the status bar at its top: the text below keeps its place, and the
+    // picture is drawn from under the status bar, as it was, but no longer cut at it.
+    const room = (name: string) =>
+      screen
+        .getByRole('button', { name })
+        .findAll(
+          (node: ReactTestInstance) => node.props.testID === 'under-status-bar',
+        )
+        .filter((node: ReactTestInstance) => typeof node.type === 'string')
+        .map((node: ReactTestInstance) => styleOf(node).height);
+    expect(room('Wallet')).toEqual([STATUS_BAR]);
+    expect(room('Shop')).toEqual([]);
+    expect(styleOf(picture('Wallet')).top).toBe(STATUS_BAR);
+    expect(styleOf(picture('Shop')).top).toBe(0);
+  });
+});
+
 describe('in every coat and language', () => {
   it.each(coatNames)(
     'keeps to the colour pairs of the spec in %s, and stays English',

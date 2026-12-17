@@ -29,6 +29,8 @@ export type DogPart = 'nose' | 'eye' | 'brow';
 
 export interface DogState {
   part: DogPart | null;
+  /** He went back to rest by himself, after a while without a press; the line is not announced. */
+  released: boolean;
   /** Each eye, closed by the person. */
   left: boolean;
   right: boolean;
@@ -42,10 +44,12 @@ type DogAction =
   | { type: 'nose' }
   | { type: 'eye'; side: 'left' | 'right' }
   | { type: 'brows' }
-  | { type: 'blink'; shut: boolean };
+  | { type: 'blink'; shut: boolean }
+  | { type: 'release' };
 
 const rest: DogState = {
   part: null,
+  released: false,
   left: false,
   right: false,
   up: false,
@@ -55,23 +59,26 @@ const rest: DogState = {
 /**
  * What a press does, as on the canvas. Every press is worked out from the state it finds, so two
  * parts pressed at once, or one pressed again in the middle of its movement, end in one state.
- * The nose is a switch: out, and back to rest, opening both eyes on the way out.
+ * The nose is a switch: out, and back to rest, opening both eyes on the way out. After a while
+ * without a press he lets go of everything by himself.
  */
 function dogReducer(dog: DogState, action: DogAction): DogState {
+  const pressed = { ...dog, released: false, blinking: false };
   switch (action.type) {
     case 'nose':
       return dog.part === 'nose'
-        ? { ...dog, part: null, blinking: false }
-        : { ...dog, part: 'nose', left: false, right: false, blinking: false };
+        ? { ...pressed, part: null }
+        : { ...pressed, part: 'nose', left: false, right: false };
     case 'eye':
       return {
-        ...dog,
+        ...pressed,
         part: 'eye',
         [action.side]: !dog[action.side],
-        blinking: false,
       };
     case 'brows':
-      return { ...dog, part: 'brow', up: !dog.up, blinking: false };
+      return { ...pressed, part: 'brow', up: !dog.up };
+    case 'release':
+      return { ...rest, released: true };
     case 'blink':
       if (action.shut === dog.blinking || (action.shut && dog.part)) {
         return dog;
@@ -95,6 +102,12 @@ export const blinkPause = {
   /** From 2.5 to 6 seconds, drawn anew before each blink. */
   next: () => 2500 + Math.random() * 3500,
 };
+
+/**
+ * How long he keeps a pressed part, or a part left changed, once nobody presses or touches him:
+ * then he lets go, the line invites again, and he blinks again.
+ */
+export const RELEASE_MS = 5000;
 
 /** Movement, in milliseconds; none when the system asks for reduced motion. */
 const EYE_MS = 120;
@@ -161,10 +174,10 @@ function Eye({ side, shut, down, scale, duration, onPress, onHold }: EyeProps) {
       onPress={onPress}
       onPressIn={() => onHold(true)}
       onPressOut={() => onHold(false)}
-      absolute
-      {...area}
       justifyContentCenter
       alignItemsCenter
+      // In points, as the drawing is: the library scales its own size props to the screen.
+      style={[styles.absolute, area]}
     >
       <Animated.View
         testID={`dog-eye-${side}`}
@@ -195,13 +208,17 @@ function Eye({ side, shut, down, scale, duration, onPress, onHold }: EyeProps) {
           ]}
         >
           <Item
-            absolute
-            left={unit(12)}
-            top={unit(2)}
-            width={unit(7)}
-            height={unit(7)}
-            borderRadius={unit(3.5)}
             backgroundColor="white"
+            style={[
+              styles.absolute,
+              {
+                left: unit(12),
+                top: unit(2),
+                width: unit(7),
+                height: unit(7),
+                borderRadius: unit(3.5),
+              },
+            ]}
           />
         </Animated.View>
       </Animated.View>
@@ -254,7 +271,10 @@ function Brow({
 }
 
 interface LiveDogProps {
-  /** The width he may take, in points; he is never wider than his drawing. */
+  /**
+   * The width he may take, in points, until his own room has been measured; he is never wider
+   * than his drawing.
+   */
   width: number;
 }
 
@@ -263,14 +283,21 @@ interface LiveDogProps {
  * up, tongue out), each eye a `Pressable` (closes), the brows two `Badge`s on one `Pressable`
  * (rise). The drawing is `DogFace`, in layers, so the parts that move can move on their own.
  * Below him a line names the part pressed last; at rest it invites to press the nose. It has no
- * link while the component pages do not exist.
+ * link while the component pages do not exist. After a few seconds without a press or a finger on
+ * him he lets go of every part, and the line invites again.
+ *
+ * He is placed in points, not with the library's size props: those scale to the screen (a 402
+ * point wide phone makes 340 into 350), while the drawing does not, which put him 5 points left of
+ * the middle and his touch areas beside his parts.
  *
  * Movement is Reanimated, short, and starts from wherever the part is, so a press in the middle of
  * a movement turns it round. He blinks every few seconds, irregularly, but not while a part is
  * pressed or held, not with reduced motion, and not while another tab or screen is on top: the
  * timer is cleared then, and when the screen goes.
  */
-export function LiveDog({ width }: LiveDogProps) {
+export function LiveDog({ width: guess }: LiveDogProps) {
+  const [room, setRoom] = useState<number | null>(null);
+  const width = room ?? guess;
   const [dog, dispatch] = useReducer(dogReducer, rest);
   const [held, setHeld] = useState(0);
   const [blinks, setBlinks] = useState(0);
@@ -284,6 +311,19 @@ export function LiveDog({ width }: LiveDogProps) {
   const eyeMs = reduce ? 0 : EYE_MS;
   const tongueMs = reduce ? 0 : TONGUE_MS;
   const nose = dog.part === 'nose';
+
+  // Anything left changed, a part named or not, goes back by itself after a rest.
+  const changed = dog.part !== null || dog.left || dog.right || dog.up;
+  const waiting = changed && held === 0 && focused;
+  useEffect(() => {
+    if (!waiting) {
+      return;
+    }
+    const release = setTimeout(() => dispatch({ type: 'release' }), RELEASE_MS);
+
+    // A new press is a new state, which starts the rest again.
+    return () => clearTimeout(release);
+  }, [waiting, dog.part, dog.left, dog.right, dog.up]);
 
   const resting = dog.part === null && held === 0 && focused && !reduce;
   useEffect(() => {
@@ -310,16 +350,20 @@ export function LiveDog({ width }: LiveDogProps) {
     };
   }, [resting, blinks]);
 
-  // The line changes with the part; a screen reader hears it then, not when the screen opens.
+  // The line changes with the part; a screen reader hears it then, not when the screen opens, and
+  // not when he lets go by himself, which would talk over whatever the person is on.
   const line = dogLines[dog.part ?? 'rest'];
   const shown = useRef(line);
+  const { released } = dog;
   useEffect(() => {
     if (shown.current === line) {
       return;
     }
     shown.current = line;
-    AccessibilityInfo.announceForAccessibility(line);
-  }, [line]);
+    if (!released) {
+      AccessibilityInfo.announceForAccessibility(line);
+    }
+  }, [line, released]);
 
   const hold = (on: boolean) => setHeld(n => Math.max(0, n + (on ? 1 : -1)));
 
@@ -360,12 +404,17 @@ export function LiveDog({ width }: LiveDogProps) {
 
   return (
     <>
-      <Item flex={1} justifyContentCenter alignItemsCenter>
+      <Item
+        flex={1}
+        justifyContentCenter
+        alignItemsCenter
+        onLayout={event => setRoom(event.nativeEvent.layout.width)}
+      >
         <Item
+          testID="dog-frame"
           flex={0}
-          // The tongue hangs a little below the drawing.
-          width={unit(DOG_WIDTH)}
-          height={unit(DOG_HEIGHT + 6)}
+          // In points, as the drawing is. The tongue hangs a little below the drawing.
+          style={{ width: unit(DOG_WIDTH), height: unit(DOG_HEIGHT + 6) }}
         >
           <Animated.View testID="dog-ears" style={[layer, ears]}>
             {drawing(['ears'])}
@@ -382,8 +431,7 @@ export function LiveDog({ width }: LiveDogProps) {
             onPress={() => dispatch({ type: 'brows' })}
             onPressIn={() => hold(true)}
             onPressOut={() => hold(false)}
-            absolute
-            {...brows}
+            style={[styles.absolute, brows]}
           >
             {/* The Pressable is the control; the Badges inside are its picture. */}
             <Item
@@ -417,8 +465,8 @@ export function LiveDog({ width }: LiveDogProps) {
           ))}
           <Button
             variant="transparent"
-            accessibilityLabel="Press the nose"
-            accessibilityState={{ selected: nose }}
+            // Named by what a press does, as the eyes and the brows are.
+            accessibilityLabel={nose ? 'Put the tongue back' : 'Press the nose'}
             flex={0}
             onPress={() => dispatch({ type: 'nose' })}
             onPressIn={() => hold(true)}

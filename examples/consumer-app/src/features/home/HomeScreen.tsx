@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -21,11 +21,10 @@ const SIDE = 20;
 
 /**
  * The first half: the library's name and version, and the dog, who takes the room the screen has.
- * His width follows this half's own width, measured, not the window's.
+ * He measures that room himself; the window only gives his first guess.
  */
 function DogHalf() {
   const window = useWindowDimensions();
-  const [width, setWidth] = useState<number | null>(null);
 
   return (
     <Item
@@ -36,7 +35,6 @@ function DogHalf() {
       paddingBottom={26}
       borderBottomStartRadius={32}
       borderBottomEndRadius={32}
-      onLayout={event => setWidth(event.nativeEvent.layout.width)}
     >
       {/* Fills the gap the scroll view shows when it is pulled down past the top. */}
       <Item
@@ -62,7 +60,7 @@ function DogHalf() {
           {`Version ${version}`}
         </Label>
       </Item>
-      <LiveDog width={(width ?? window.width) - 2 * SIDE} />
+      <LiveDog width={window.width - 2 * SIDE} />
     </Item>
   );
 }

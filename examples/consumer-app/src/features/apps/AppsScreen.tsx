@@ -9,6 +9,7 @@ import {
   Item,
   Label,
   Pressable,
+  useSafeArea,
 } from '@tansuk/rott-ui';
 
 import { DogFace } from '../../art/DogFace';
@@ -42,6 +43,11 @@ interface AppBlockProps {
   ground: Ground;
   /** The picture in the top right corner, at a scale that fits the block. */
   art(scale: number): ReactNode;
+  /**
+   * How far the block reaches up under the status bar, in points. It grows by that much at its
+   * top, so its text and its picture stay where they would be below the status bar.
+   */
+  under?: number;
   onPress(): void;
 }
 
@@ -49,8 +55,16 @@ interface AppBlockProps {
  * One app: a block of its colour, its picture, its name and what it holds, and a round arrow. The
  * whole block is one button. It grows with the room the screen has, and with large text.
  */
-function AppBlock({ name, line, ground, art, onPress }: AppBlockProps) {
-  const [height, setHeight] = useState(FULL);
+function AppBlock({
+  name,
+  line,
+  ground,
+  art,
+  under = 0,
+  onPress,
+}: AppBlockProps) {
+  const [measured, setHeight] = useState(FULL + under);
+  const height = measured - under;
   const ink = inkOn[ground];
 
   return (
@@ -71,13 +85,17 @@ function AppBlock({ name, line, ground, art, onPress }: AppBlockProps) {
     >
       <Item
         absolute
-        top={0}
         right={0}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
+        style={{ top: under }}
       >
         {art(Math.min(1, height / FULL))}
       </Item>
+      {/* The status bar's height, in points: the library would scale a size prop. */}
+      {under > 0 && (
+        <Item testID="under-status-bar" flex={0} style={{ height: under }} />
+      )}
       <Item row alignItemsFlexEnd justifyContentSpaceBetween gap={12}>
         <Item flex={1}>
           <Label
@@ -138,15 +156,17 @@ const corner = (
   </Item>
 );
 
-/** The first half: Wallet, with the dog. */
+/** The first half: Wallet, with the dog, reaching up under the status bar as on the canvas. */
 function WalletBlock() {
   const open = useOpen();
+  const { top } = useSafeArea();
 
   return (
     <AppBlock
       name="Wallet"
       line="Send money, freeze a card"
       ground="grey-900"
+      under={top}
       art={scale =>
         corner(
           scale,
@@ -200,8 +220,9 @@ function ShopAndAccount() {
  */
 export function AppsScreen() {
   return (
-    // The Container gives the strip under the status bar the colour of the first block.
-    <Container noPadding backgroundColor="grey-900">
+    // No strip under the status bar: the first block reaches up under it, so the dog's ears are
+    // not cut at its edge.
+    <Container noPadding disableSafeAreaView backgroundColor="grey-900">
       <Content
         flex={1}
         scrollEnabled
