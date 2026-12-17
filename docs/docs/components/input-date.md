@@ -41,6 +41,7 @@ const [date, setDate] = useState<Date>()
 - The field shows `value` exactly as you pass it, so format it the way it should read.
 - The picker reads the same string with `new Date(value)`, so it must be a date JavaScript can parse. A `yyyy-MM-dd` value is taken in the device's time zone.
 - An input that mounts with a `value` calls `onDateChange` once with that date.
+- In `date` mode a date is a calendar day. `onDateChange` gives midnight of the chosen day on the app's clock. The picker gets every date (the value, the opening day, `minimumDate`, `maximumDate`) at noon of its day, so the day it shows does not move when the phone and the JavaScript engine disagree about the time zone offset of a past date by an hour or two. The `time` and `datetime` modes pass times through unchanged.
 
 ## Date Modes
 

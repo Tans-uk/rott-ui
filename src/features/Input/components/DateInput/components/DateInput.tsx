@@ -36,6 +36,14 @@ const toPickerDate = (dateValue?: string | null): Date => {
 }
 
 /**
+ * Noon of a moment's day. In date mode every date the native picker gets sits at noon: the
+ * JavaScript engine and the platform can disagree about the offset of a past date by an hour or
+ * two (one may use today's offset where the other uses the historical one), and at midnight that
+ * moves the day the wheel shows. At noon it cannot.
+ */
+const noonOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
+
+/**
  *
  * DateInput is used a little differently from the other inputs.
  * Its structure means the changed value cannot be read through the "onChangeText"
@@ -102,27 +110,26 @@ export const DateInput: FC<DateInputProps> = ({
   const nativePickerId = modalId ?? ModalIdEnum.NativeDatePicker
   const listPickerId = modalId ?? ModalIdEnum.DatePickerModal
 
+  const isDateMode = !mode.includes('time')
+  // In date mode a date is a calendar day: what the picker gets sits at noon (see noonOf), and
+  // what it hands back is read as its day, which noon keeps even an hour or two off.
+  const forPicker = <T extends Date | undefined>(date: T): T =>
+    (date && isDateMode ? noonOf(date) : date) as T
+  const compared = (date: Date) => (isDateMode ? startOfDay(date).getTime() : date.getTime())
+
   const handleConfirmPress = (date?: Date | DataModel) => {
     let validDate: Date
 
     const isDataModel = date && 'label' in date
     const selectedDate = isDataModel ? date.value : date
+    const chosen = selectedDate ?? pickerDate.current
 
-    if (
-      minimumDate &&
-      (selectedDate ? selectedDate.getTime() : pickerDate.current.getTime()) <
-        minimumDate?.getTime()
-    ) {
-      validDate = minimumDate
-    } else if (
-      maximumDate &&
-      (selectedDate ? selectedDate.getTime() : pickerDate.current.getTime()) >
-        maximumDate?.getTime()
-    ) {
-      validDate = maximumDate
-    } else validDate = selectedDate ?? pickerDate.current
+    if (minimumDate && compared(chosen) < compared(minimumDate)) validDate = minimumDate
+    else if (maximumDate && compared(chosen) > compared(maximumDate)) validDate = maximumDate
+    else validDate = chosen
 
-    validDate = mode.includes('time') ? validDate : startOfDay(validDate)
+    // Date mode reports midnight of the day, on the JavaScript clock, as it always has.
+    validDate = isDateMode ? startOfDay(validDate) : validDate
 
     onDateChange?.(validDate)
     selectedItem.current = isDataModel ? {...date, value: validDate} : {label: '', value: validDate}
@@ -217,9 +224,9 @@ export const DateInput: FC<DateInputProps> = ({
           <DatePicker
             testID={testID ?? 'date-input-test-id'}
             mode={mode?.replace('modal-', '') as any}
-            value={pickerDate.current}
-            minimumDate={minimumDate}
-            maximumDate={maximumDate}
+            value={forPicker(pickerDate.current)}
+            minimumDate={forPicker(minimumDate)}
+            maximumDate={forPicker(maximumDate)}
             locale={language.name}
             themeVariant='light'
             {...props}

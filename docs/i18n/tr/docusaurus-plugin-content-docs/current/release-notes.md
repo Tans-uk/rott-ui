@@ -303,6 +303,18 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   açılıyor ve kişi onaylayana kadar hiçbir şey doldurmuyor; `value` ondan önce gelir,
   `minimumDate`/`maximumDate` dışındaki bir gün en yakın izinli güne çekilir. `date` olmadan boş bir
   alan eskisi gibi şimdiki zamanda açılır.
+- **`DateInput`, `date` modunda takvim gününü koruyor.** Picker tarihleri gece yarısında alıyordu;
+  telefon ile JavaScript motoru ise geçmiş bir tarihin saat dilimi farkında bir iki saat
+  ayrışabiliyor: saat dilimi farkı değişmiş her yerde motor bugünkü farkı, platform o günkü farkı
+  kullanabiliyor. Native çark bu durumda önceki akşamı görüyordu; alan bir gün erken açılıyor, bir
+  `maximumDate` kendi gününü dışarıda bırakıyor (ve önceki güne izin veriyor), kayıtlı bir değerin
+  yalnız yılını çevirmek gününü kaydırabiliyordu; Android'de dialog'un sınırları da aynı şekilde
+  kayıyordu. `date` modunda picker'a giden her tarih (değer, açılış günü, `minimumDate`,
+  `maximumDate`) artık gününün öğle saatinde duruyor ve sınırlar gün olarak karşılaştırılıyor.
+  `onDateChange` seçilen günün uygulama saatine göre gece yarısını vermeye devam ediyor, alan da
+  `value`'yu verildiği gibi gösteriyor. `time` ve `datetime` modları değişmedi. Kontrol edin:
+  `date` modunda picker'ın `value`, `minimumDate` ya da `maximumDate`'ini okuyan bir test artık
+  günün öğle saatini görür.
 
 ### Deprecated {#deprecated}
 

@@ -347,6 +347,17 @@ the fonts (see the font migration above).
   Android, and fills nothing until the person confirms; a `value` wins over it, and a day outside
   `minimumDate`/`maximumDate` becomes the nearest allowed one. Without `date` an empty field opens
   at now, as before.
+- **`DateInput` in `date` mode keeps a calendar day.** The picker got dates at midnight, and the
+  phone and the JavaScript engine can disagree about the offset of a past date by an hour or two:
+  an engine may use today's offset where the platform uses the one that applied then, wherever a
+  time zone's offset has changed. The native wheel then saw the evening before, so a field opened
+  a day early, a `maximumDate` excluded its own day (and allowed the day before) and turning only
+  the year of a stored value could move its day; on Android the dialog's limits moved the same way.
+  In `date` mode every date the picker gets (the value, the opening day, `minimumDate`,
+  `maximumDate`) now sits at noon of its day, and the limits are compared by day.
+  `onDateChange` still gives midnight of the chosen day on the app's clock, and the field still
+  shows `value` as given. `time` and `datetime` modes are unchanged. Check: a test that reads the
+  picker's `value`, `minimumDate` or `maximumDate` in `date` mode now sees noon of the day.
 
 ### Deprecated
 
