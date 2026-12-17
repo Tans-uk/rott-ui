@@ -18,7 +18,7 @@ import {Separator} from '../../../../Separator'
 import {DateInputStyles, InputStyles} from '../../../styles'
 import {formatByDateMode, InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
-import type {DataModel, DateInputProps} from '../models'
+import type {DataModel, DateInputAndroidDialogProps, DateInputProps} from '../models'
 
 import {startOfDay} from 'date-fns'
 
@@ -47,6 +47,9 @@ const ANDROID_DISPLAYS = {
   date: ['spinner', 'default', 'calendar'],
   time: ['spinner', 'default', 'clock'],
 } as const
+
+/** The Android dialog that is open: its mode and the design it opened with. */
+type AndroidDialogToken = {mode: 'date' | 'time'; design?: DateInputAndroidDialogProps['design']}
 
 /**
  * Noon of a moment's day. In date mode every date the native picker gets sits at noon: the
@@ -150,9 +153,21 @@ export const DateInput: FC<DateInputProps> = ({
   }
 
   // What the latest render knows. An Android dialog answers after renders that may have changed
-  // the limits or the handler; `datetime` even opens its time dialog from that answer.
-  const latest = useRef({handleConfirmPress, onDateChange, minimumDate, maximumDate, forPicker})
-  latest.current = {handleConfirmPress, onDateChange, minimumDate, maximumDate, forPicker}
+  // the limits, the handler or the dialog's options; `datetime` even opens its time dialog from
+  // that answer.
+  const newest = {
+    handleConfirmPress,
+    onDateChange,
+    minimumDate,
+    maximumDate,
+    forPicker,
+    props,
+    allowClear,
+    value,
+    testID,
+  }
+  const latest = useRef(newest)
+  latest.current = newest
 
   const handleClearPress = () => {
     Modal.hideModal()
@@ -164,19 +179,20 @@ export const DateInput: FC<DateInputProps> = ({
   // other and an unmount or `disabled` can close it; null while none is open. Each dialog gets its
   // own object, its token: an answer counts only while its token is the open one, so a late answer
   // of a closed dialog cannot free or fill one opened after it in the same mode.
-  const androidDialog = useRef<{mode: 'date' | 'time'} | null>(null)
+  const androidDialog = useRef<AndroidDialogToken | null>(null)
   const mounted = useRef(true)
   const disabledNow = useRef(disabled)
   disabledNow.current = disabled
 
   const closeAndroidDialog = () => {
-    if (!androidDialog.current) return
-    const {design} = props as AndroidNativeProps
-    // A Material dialog is closed through its own module, so the design goes along.
-    const dismiss = DateTimePickerAndroid.dismiss as (...args: unknown[]) => Promise<boolean>
-    if (design) dismiss(androidDialog.current.mode, design)
-    else dismiss(androidDialog.current.mode)
+    const dialog = androidDialog.current
+    if (!dialog) return
     androidDialog.current = null
+    // A Material dialog is closed through its own module, so the design it opened with goes along.
+    const dismiss = DateTimePickerAndroid.dismiss as (...args: unknown[]) => Promise<boolean>
+    const closing = dialog.design ? dismiss(dialog.mode, dialog.design) : dismiss(dialog.mode)
+    // It fails when the app has no activity; then there is no dialog left to close either.
+    Promise.resolve(closing).catch(() => {})
   }
 
   useEffect(() => {
@@ -236,37 +252,45 @@ export const DateInput: FC<DateInputProps> = ({
    */
   const showAndroidDialog = () => {
     if (androidDialog.current) return
-    const {
-      display: dialogDisplay,
-      is24Hour,
-      minuteInterval,
-      timeZoneName,
-      timeZoneOffsetInMinutes,
-      positiveButton,
-      negativeButton,
-      neutralButton,
-      positiveButtonLabel,
-      negativeButtonLabel,
-      neutralButtonLabel,
-      firstDayOfWeek,
-      onError,
-      initialInputMode,
-      title,
-      fullscreen,
-      design,
-    } = props as AndroidNativeProps & {timeZoneOffsetInMinutes?: number}
     const pickerMode = mode.replace('modal-', '') as 'date' | 'time' | 'datetime'
 
-    const displayFor = (dialogMode: 'date' | 'time') =>
-      dialogDisplay && (ANDROID_DISPLAYS[dialogMode] as readonly string[]).includes(dialogDisplay)
-        ? dialogDisplay
-        : 'spinner'
+    // The app's onError, else the console: a dialog that cannot open is never silent.
+    const report = (error: Error) => {
+      const {onError} = latest.current.props as AndroidNativeProps
+      if (onError) onError(error)
+      else console.error(error)
+    }
 
+    // Every option comes from the newest render when its dialog opens, so the time dialog of
+    // `datetime` follows props that changed while the date dialog was open.
     const openAndroidDialog = (
-      token: {mode: 'date' | 'time'},
+      token: AndroidDialogToken,
       dialogValue: Date,
       onSet: (date: Date) => void
-    ) =>
+    ) => {
+      const now = latest.current
+      const {
+        display: dialogDisplay,
+        is24Hour,
+        minuteInterval,
+        timeZoneName,
+        timeZoneOffsetInMinutes,
+        positiveButton,
+        negativeButton,
+        neutralButton,
+        positiveButtonLabel,
+        negativeButtonLabel,
+        neutralButtonLabel,
+        firstDayOfWeek,
+        initialInputMode,
+        title,
+        fullscreen,
+      } = now.props as AndroidNativeProps & {timeZoneOffsetInMinutes?: number}
+      const display =
+        dialogDisplay && (ANDROID_DISPLAYS[token.mode] as readonly string[]).includes(dialogDisplay)
+          ? dialogDisplay
+          : 'spinner'
+
       DateTimePickerAndroid.open({
         is24Hour,
         minuteInterval,
@@ -276,19 +300,20 @@ export const DateInput: FC<DateInputProps> = ({
         firstDayOfWeek,
         // A dialog that could not open lets the next tap try again.
         onError: (error: Error) => {
-          if (androidDialog.current === token) androidDialog.current = null
-          onError?.(error)
+          if (androidDialog.current !== token) return
+          androidDialog.current = null
+          report(error)
         },
         initialInputMode,
         title,
         fullscreen,
-        design,
-        testID: testID ?? 'date-input-test-id',
+        design: token.design,
+        testID: now.testID ?? 'date-input-test-id',
         mode: token.mode,
-        display: displayFor(token.mode),
+        display,
         value: dialogValue,
-        minimumDate: latest.current.forPicker(latest.current.minimumDate),
-        maximumDate: latest.current.forPicker(latest.current.maximumDate),
+        minimumDate: now.forPicker(now.minimumDate),
+        maximumDate: now.forPicker(now.maximumDate),
         positiveButton: {
           label: positiveButtonLabel ?? formatMessage('COMMON.OK'),
           ...positiveButton,
@@ -298,7 +323,7 @@ export const DateInput: FC<DateInputProps> = ({
           ...negativeButton,
         },
         neutralButton:
-          allowClear && value
+          now.allowClear && now.value
             ? {label: neutralButtonLabel ?? formatMessage('COMMON.CLEAR'), ...neutralButton}
             : undefined,
         onChange: (event: DateTimePickerEvent, chosen?: Date) => {
@@ -315,9 +340,11 @@ export const DateInput: FC<DateInputProps> = ({
           }
         },
       })
+    }
 
     const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
-      const token = {mode: dialogMode}
+      const {design} = latest.current.props as DateInputAndroidDialogProps
+      const token: AndroidDialogToken = {mode: dialogMode, design}
       androidDialog.current = token
       try {
         openAndroidDialog(token, dialogValue, onSet)
@@ -325,8 +352,7 @@ export const DateInput: FC<DateInputProps> = ({
         // The package validates before it opens anything. Whatever it throws, the field stays
         // usable, and the developer still sees the error.
         if (androidDialog.current === token) androidDialog.current = null
-        if (onError) onError(error as Error)
-        else console.error(error)
+        report(error as Error)
       }
     }
 

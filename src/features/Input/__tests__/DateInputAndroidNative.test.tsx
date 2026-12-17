@@ -13,7 +13,11 @@ import {DateTimePickerAndroid} from '@react-native-community/datetimepicker'
  * system dialog would.
  */
 type NativeResult = {action: string; timestamp?: number; utcOffset?: number}
-type NativeCall = {options: Record<string, any>; settle: (result: NativeResult) => void}
+type NativeCall = {
+  options: Record<string, any>
+  settle: (result: NativeResult) => void
+  fail: (error: Error) => void
+}
 type NativeCalls = {date: NativeCall[]; time: NativeCall[]}
 
 // jest.mock factories run before this module's constants exist, so they share state through
@@ -72,6 +76,13 @@ const settle = async (call: NativeCall, result: NativeResult) => {
     await new Promise((resolve) => setTimeout(resolve, 0))
   })
 }
+/** Fails a native dialog, as one without an activity does, and lets the package's catch run. */
+const fail = async (call: NativeCall, error: Error) => {
+  await act(async () => {
+    call.fail(error)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  })
+}
 const set = (kind: 'date' | 'time', date: Date) =>
   settle(last(kind), {
     action: kind === 'date' ? 'dateSetAction' : 'timeSetAction',
@@ -126,7 +137,9 @@ describe('DateInput on Android, through the package’s own open', () => {
   })
 
   describe('an open that throws', () => {
-    // The package's validation throws before anything opens; any other throw is treated alike.
+    // The package validates before it opens anything. No prop an app can pass makes that throw
+    // any more (DateInput keeps `display` to what fits; `timeZoneName` with
+    // `timeZoneOffsetInMinutes` is checked on iOS only), so the throw is forced through the spy.
     const throwOnce = () => {
       const failure = new Error('display: clock and mode: date cannot be used together.')
       ;(DateTimePickerAndroid.open as jest.Mock).mockImplementationOnce(() => {
@@ -175,6 +188,72 @@ describe('DateInput on Android, through the package’s own open', () => {
       expect(onDateChange).not.toHaveBeenCalled()
       tapField()
       expect(nativeCalls().date).toHaveLength(2)
+    })
+  })
+
+  describe('a dialog that fails after it was asked to open', () => {
+    it('shows the error to the developer when the app has no onError', async () => {
+      const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+      await render(<DateInput name='d' mode='date' />)
+      tapField()
+      const failure = new Error(
+        'Tried to open a DatePicker dialog while not attached to an Activity'
+      )
+
+      await fail(last('date'), failure)
+      expect(error).toHaveBeenCalledWith(failure)
+
+      tapField()
+      expect(nativeCalls().date).toHaveLength(2)
+    })
+
+    it("hands it to the app's onError instead, when there is one", async () => {
+      const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+      const onError = jest.fn()
+      await render(<DateInput name='d' mode='date' onError={onError} />)
+      tapField()
+      const failure = new Error('no activity')
+
+      await fail(last('date'), failure)
+      expect(onError).toHaveBeenCalledWith(failure)
+      expect(error).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('closing a dialog', () => {
+    const nativeDismiss = () =>
+      jest.requireMock('@react-native-community/datetimepicker/src/specs/NativeModuleDatePicker')
+        .default.dismiss as jest.Mock
+
+    it('handles a close that fails, as it does without an activity', async () => {
+      const unhandled = jest.fn()
+      process.on('unhandledRejection', unhandled)
+      try {
+        nativeDismiss().mockClear()
+        nativeDismiss().mockImplementationOnce(() => Promise.reject(new Error('no activity')))
+        const view = await render(<DateInput name='d' mode='date' />)
+        tapField()
+
+        await view.unmountAsync()
+        await act(async () => {
+          await new Promise((resolve) => setTimeout(resolve, 10))
+        })
+        expect(nativeDismiss()).toHaveBeenCalledTimes(1)
+        expect(unhandled).not.toHaveBeenCalled()
+      } finally {
+        process.off('unhandledRejection', unhandled)
+      }
+    })
+
+    it('closes it with the design it was opened with', async () => {
+      // Only the default design's module is mocked here, so the close itself is not run.
+      const dismiss = jest.spyOn(DateTimePickerAndroid, 'dismiss').mockResolvedValue(true)
+      const view = await render(<DateInput name='d' mode='date' />)
+      tapField()
+
+      await view.rerenderAsync(<DateInput name='d' mode='date' design='material' disabled />)
+      expect(dismiss).toHaveBeenCalledTimes(1)
+      expect(dismiss.mock.calls[0]).toEqual(['date'])
     })
   })
 
@@ -252,6 +331,60 @@ describe('DateInput on Android, through the package’s own open', () => {
       await set('time', new Date(2009, 0, 2, 18, 45))
       expect(first).not.toHaveBeenCalled()
       expect(newest).toHaveBeenCalledWith(new Date(2009, 0, 2, 17))
+    })
+
+    it('datetime: the time dialog takes every option from the newest render', async () => {
+      const firstOnError = jest.fn()
+      const newestOnError = jest.fn()
+      const view = await render(
+        <DateInput
+          name='d'
+          mode='datetime'
+          is24Hour={false}
+          minuteInterval={1}
+          firstDayOfWeek={0}
+          positiveButton={{label: 'Take'}}
+          negativeButton={{label: 'Leave'}}
+          onError={firstOnError}
+        />
+      )
+      tapField()
+      await view.rerenderAsync(
+        <DateInput
+          name='d'
+          mode='datetime'
+          value='2009-01-02T09:00:00'
+          allowClear
+          is24Hour
+          display='clock'
+          minuteInterval={15}
+          firstDayOfWeek={1}
+          positiveButton={{label: 'Choose'}}
+          negativeButton={{label: 'Back'}}
+          neutralButton={{label: 'Empty'}}
+          testID='birth'
+          onError={newestOnError}
+        />
+      )
+
+      await set('date', new Date(2009, 0, 2, 9))
+      const timeDialog = (DateTimePickerAndroid.open as jest.Mock).mock.calls.at(-1)![0]
+      expect(timeDialog).toMatchObject({
+        mode: 'time',
+        is24Hour: true,
+        display: 'clock',
+        minuteInterval: 15,
+        firstDayOfWeek: 1,
+        testID: 'birth',
+        positiveButton: {label: 'Choose'},
+        negativeButton: {label: 'Back'},
+        neutralButton: {label: 'Empty'},
+      })
+
+      const failure = new Error('no activity')
+      await fail(last('time'), failure)
+      expect(newestOnError).toHaveBeenCalledWith(failure)
+      expect(firstOnError).not.toHaveBeenCalled()
     })
 
     it('date: the answer goes to the newest handler, clamped by the newest limits', async () => {
