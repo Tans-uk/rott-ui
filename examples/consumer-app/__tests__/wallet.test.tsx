@@ -51,6 +51,15 @@ const openOn = (name: 'Wallet' | 'Cards') => {
   act(() => navigationRef.dispatch(StackActions.push(name)));
 };
 
+/**
+ * As `openOn`, then waits until the tab bar has finished its own short timer, which it starts
+ * when it mounts: a test that waits for a sheet would otherwise let it fire outside `act`.
+ */
+const openOnSettled = async (name: 'Wallet' | 'Cards') => {
+  openOn(name);
+  await act(() => new Promise<void>(done => setTimeout(done, 50)));
+};
+
 /** What a sighted person sees, including what screen readers hear as part of a whole row. */
 const seen = { includeHiddenElements: true };
 
@@ -171,7 +180,7 @@ describe('Wallet home', () => {
     expect(topRoute()).toBe('Wallet');
   });
 
-  it('leads to Send money, Cards and the Inbox from the top of the screen', () => {
+  it('leads to Send money, Cards and the Inbox from the top of the screen', async () => {
     openOn('Wallet');
 
     fireEvent.press(sendMoneyButton());
@@ -187,6 +196,8 @@ describe('Wallet home', () => {
     act(() => navigationRef.goBack());
 
     fireEvent.press(screen.getByRole('button', { name: 'Back to apps' }));
+    // The tab bar finishes switching on a short timer of its own.
+    await act(() => new Promise<void>(done => setTimeout(done, 50)));
     expect(rootRoutes()).toEqual(['Tabs']);
   });
 });
@@ -426,7 +437,7 @@ describe('adding a card', () => {
   const add = () => screen.getByRole('button', { name: 'Add card' });
 
   it('enables Add card only when the number, the expiry and the CVC are complete', async () => {
-    openOn('Cards');
+    await openOnSettled('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     expect(await screen.findByLabelText('Card number')).toBeTruthy();
@@ -462,7 +473,7 @@ describe('adding a card', () => {
   });
 
   it('draws the card number field icon in the text colour of the field', async () => {
-    openOn('Cards');
+    await openOnSettled('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     await screen.findByLabelText('Card number');
@@ -477,7 +488,7 @@ describe('adding a card', () => {
   });
 
   it('opens empty the second time', async () => {
-    openOn('Cards');
+    await openOnSettled('Cards');
     const openSheet = () =>
       fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
 
@@ -501,7 +512,7 @@ describe('adding a card', () => {
   });
 
   it('says in Turkish that the card is ready', async () => {
-    openOn('Cards');
+    await openOnSettled('Cards');
     act(() => language?.setLanguage('tr'));
 
     fireEvent.press(screen.getByRole('button', { name: 'Kart ekle' }));
@@ -521,7 +532,7 @@ describe('adding a card', () => {
   });
 
   it('closes without adding anything', async () => {
-    openOn('Cards');
+    await openOnSettled('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     await screen.findByLabelText('Card number');

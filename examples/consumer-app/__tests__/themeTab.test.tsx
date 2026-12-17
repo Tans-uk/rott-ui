@@ -225,6 +225,9 @@ describe('the rest of the tab', () => {
     ]) {
       expect(screen.getByText(tone)).toBeTruthy();
     }
+    // The app's own tone, for the dog's brows, is not one of them.
+    expect(screen.getAllByTestId(/^tone-.*-soft$/)).toHaveLength(6);
+    expect(screen.queryByText('markings')).toBeNull();
   });
 
   it('ends with the way to the library checks', () => {
@@ -238,12 +241,27 @@ describe('the rest of the tab', () => {
 });
 
 describe('the status bar', () => {
+  it('shows dark icons over the tan top of Flows', async () => {
+    render(<App />);
+    expect(await statusBar()).toEqual({
+      style: 'light-content',
+      hidden: false,
+    });
+
+    fireEvent.press(screen.getByRole('tab', { name: 'Flows' }));
+
+    expect(await statusBar()).toEqual({
+      style: 'dark-content',
+      hidden: false,
+    });
+  });
+
   it('shows light icons over the dark tops of the tabs, the checks and their screens', async () => {
     const shown = { style: 'light-content', hidden: false };
     render(<App />);
     expect(await statusBar()).toEqual(shown);
 
-    for (const tab of ['Apps', 'Flows', 'Theme']) {
+    for (const tab of ['Apps', 'Theme']) {
       fireEvent.press(screen.getByRole('tab', { name: tab }));
       expect(await statusBar()).toEqual(shown);
     }

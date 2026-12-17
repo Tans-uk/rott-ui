@@ -9,7 +9,8 @@ export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
 export type TabParamList = {
   Components: undefined;
   Apps: undefined;
-  Flows: undefined;
+  /** `y` is how far down the person had scrolled, kept while they are in a workflow. */
+  Flows: { y?: number } | undefined;
   Theme: undefined;
 };
 
@@ -22,7 +23,6 @@ export type InboxFilter = 'all' | 'unread';
 export type RootStackParamList = {
   /** `screen` picks a tab, for example after a workflow ends. */
   Tabs: { screen?: TabName } | undefined;
-  Component: { name: string };
   Wallet: undefined;
   Cards: undefined;
   /** `step` opens it at a step; `draft` keeps what was entered while it is open. */

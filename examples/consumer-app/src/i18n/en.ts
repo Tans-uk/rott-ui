@@ -4,7 +4,7 @@
  * is built; the rest of the app is English and writes its texts in place.
  */
 export const en = {
-  /** Screen titles, shown until each screen is built. */
+  /** Screen titles, in the headers of Wallet, Shop, Account and the workflows. */
   screens: {
     Wallet: 'Wallet',
     Cards: 'Cards',

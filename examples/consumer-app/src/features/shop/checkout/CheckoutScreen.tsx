@@ -61,10 +61,11 @@ export function CheckoutScreen() {
 
   // A checkout opened at a later step from outside has something to pay for, and keeps its
   // values when the person goes back. A layout effect, so the sample cart is there before
-  // anything is drawn.
+  // anything is drawn. Opened at the result, it shows an order already placed: nothing is
+  // ordered and the cart is left as it is.
   useLayoutEffect(() => {
     if (!kept) {
-      if (step > 1) {
+      if (step > 1 && !done) {
         run({ type: 'sampleCart' });
       }
       navigation.setParams({ draft: first.current });
@@ -115,7 +116,7 @@ export function CheckoutScreen() {
   const { total } = cartTotals(state.cart);
   // Opened from outside at a later step with an empty cart: until the sample cart arrives, the
   // steps are not drawn, so nothing shows or announces an empty cart for that one render.
-  const waiting = !kept && step > 1 && state.cart.length === 0;
+  const waiting = !kept && step > 1 && !done && state.cart.length === 0;
   const broken =
     step > 1 && !waiting ? brokenStep(step, draft, shopState) : null;
   const props = { draft, update };

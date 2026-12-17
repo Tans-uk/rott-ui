@@ -9,6 +9,7 @@ import {
   Label,
   Pressable,
   Toggle,
+  defaultThemeConfig,
   themeConfig,
   type Variant,
 } from '@tansuk/rott-ui';
@@ -123,11 +124,14 @@ function Samples() {
 }
 
 function Tones() {
-  // Each slot names a theme colour; the type of a slot is a plain string.
-  const tones = Object.entries(themeConfig.tones ?? {}).map(
-    ([name, slots]) =>
-      [name, slots as Record<keyof typeof slots, Variant>] as const,
-  );
+  // The library's six tones, as the current coat sets them; the app's own tone is left out. Each
+  // slot names a theme colour; the type of a slot is a plain string.
+  const tones = Object.entries(themeConfig.tones ?? {})
+    .filter(([name]) => name in defaultThemeConfig.tones)
+    .map(
+      ([name, slots]) =>
+        [name, slots as Record<keyof typeof slots, Variant>] as const,
+    );
 
   return (
     <Item flex={0} gap={14}>

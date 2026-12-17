@@ -21,7 +21,6 @@ import { AppsScreen } from '../features/apps/AppsScreen';
 import { ChecksScreen } from '../features/checks';
 import { FlowsScreen } from '../features/flows/FlowsScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
-import { PlaceholderScreen } from '../features/placeholder/PlaceholderScreen';
 import { CheckoutScreen } from '../features/shop/checkout/CheckoutScreen';
 import { ProductScreen } from '../features/shop/ProductScreen';
 import { ShopScreen } from '../features/shop/ShopScreen';
@@ -31,28 +30,12 @@ import { SendMoneyScreen } from '../features/wallet/send/SendMoneyScreen';
 import { WalletScreen } from '../features/wallet/WalletScreen';
 import { navigationRef } from './ref';
 import { TabBar } from './TabBar';
-import type { RootStackParamList, RouteName, TabParamList } from './types';
+import type { RootStackParamList, TabParamList } from './types';
 
 export { navigationRef };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
-
-/** Screens that later tasks build. Until then each shows its name and a way back. */
-const placeholders: Exclude<
-  RouteName,
-  | 'Tabs'
-  | 'Checks'
-  | 'Wallet'
-  | 'Cards'
-  | 'SendMoney'
-  | 'Shop'
-  | 'Product'
-  | 'Checkout'
-  | 'SignIn'
-  | 'Account'
-  | 'Inbox'
->[] = ['Component'];
 
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
@@ -125,9 +108,6 @@ export function RootNavigator({
         <Stack.Screen name="SignIn" component={SignInScreen} />
         <Stack.Screen name="Account" component={AccountScreen} />
         <Stack.Screen name="Inbox" component={InboxScreen} />
-        {placeholders.map(name => (
-          <Stack.Screen key={name} name={name} component={PlaceholderScreen} />
-        ))}
       </Stack.Navigator>
     </NavigationContainer>
   );

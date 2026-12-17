@@ -90,6 +90,20 @@ export function coatTones(name: CoatName): CoatTones {
   return tones[name];
 }
 
+/**
+ * The app's own tone, the same in every coat: the coat's markings, `grey-900` text on `secondary`.
+ * The dog's brows on the home screen are Badges in it. Its slots are theme names, so it follows
+ * the coat; the Theme tab lists only the library's six tones.
+ */
+export const appTones = {
+  markings: {
+    background: 'secondary',
+    foreground: 'grey-900',
+    solidBackground: 'secondary',
+    solidForeground: 'grey-900',
+  },
+};
+
 /** Every colour a coat sets, by theme name, in the order the spec lists them. */
 export function coatColors(name: CoatName): Record<string, string> {
   const coat = table[name];

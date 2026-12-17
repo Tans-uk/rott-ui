@@ -421,6 +421,8 @@ describe('the result', () => {
     await pay();
 
     press('See example apps');
+    // The tab bar finishes switching on a short timer of its own.
+    await settle();
 
     expect(routes()).toEqual(['Tabs']);
     const tabs = top()?.state;

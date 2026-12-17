@@ -8,6 +8,12 @@ import { useCoat } from '../theme/CoatProvider';
 
 export type DogMood = 'happy' | 'calm' | 'sad' | 'asleep' | 'curious';
 
+/**
+ * The layers of his face, from the back: ears, tongue, muzzle (with the mouth and the nose),
+ * brows, eyes. The head lies behind them all and has its own prop.
+ */
+export type DogLayer = 'ears' | 'tongue' | 'muzzle' | 'brows' | 'eyes';
+
 /** The ears are a shade of the coat the theme has no name for. */
 const ears: Record<CoatName, string> = {
   Rottweiler: '#3A2E24',
@@ -35,8 +41,11 @@ export const MOUTH =
 const SAD_MOUTH =
   'M170 184 V206 M134 218 C146 202 160 202 170 206 C180 202 194 202 206 218';
 
-const WIDTH = 340;
-const HEIGHT = 270;
+/** His drawing's own units; every position on his face is in them. */
+export const DOG_WIDTH = 340;
+export const DOG_HEIGHT = 270;
+const WIDTH = DOG_WIDTH;
+const HEIGHT = DOG_HEIGHT;
 
 interface DogFaceProps {
   width: number;
@@ -52,6 +61,13 @@ interface DogFaceProps {
   head?: boolean;
   /** Without one he is decoration, hidden from screen readers. */
   accessibilityLabel?: string;
+  /**
+   * Draws only these layers, for a face whose parts move on their own, as on the home screen.
+   * Defaults to all of them.
+   */
+  layers?: readonly DogLayer[];
+  /** Defaults to `dog-face`. */
+  testID?: string;
 }
 
 /**
@@ -65,7 +81,10 @@ export function DogFace({
   outlined = false,
   head = true,
   accessibilityLabel,
+  layers,
+  testID = 'dog-face',
 }: DogFaceProps) {
+  const draws = (layer: DogLayer) => !layers || layers.includes(layer);
   const current = useCoat().coat;
   const colors = (coat ? coatColors(coat) : themeConfig.colors) as Record<
     string,
@@ -116,14 +135,15 @@ export function DogFace({
       </G>
     );
 
+  const tongue = mood === 'happy' && draws('tongue');
   const silhouette = (head ? [HEAD] : []).concat(
-    [LEFT_EAR, RIGHT_EAR],
-    mood === 'happy' ? [TONGUE_SHAPE] : [],
+    draws('ears') ? [LEFT_EAR, RIGHT_EAR] : [],
+    tongue ? [TONGUE_SHAPE] : [],
   );
 
   return (
     <Svg
-      testID="dog-face"
+      testID={testID}
       width={width}
       height={Math.round((width * HEIGHT) / WIDTH)}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -149,9 +169,13 @@ export function DogFace({
           />
         ))}
       {head && <Path testID="dog-head" d={HEAD} fill={black} />}
-      <Path d={LEFT_EAR} fill={ear} />
-      <Path d={RIGHT_EAR} fill={ear} />
-      {mood === 'happy' && (
+      {draws('ears') && (
+        <>
+          <Path d={LEFT_EAR} fill={ear} />
+          <Path d={RIGHT_EAR} fill={ear} />
+        </>
+      )}
+      {tongue && (
         <>
           <Path d={TONGUE_SHAPE} fill={TONGUE} />
           <Path
@@ -162,41 +186,60 @@ export function DogFace({
           />
         </>
       )}
-      <Path testID="dog-muzzle" d={MUZZLE} fill={tan} />
-      <Path
-        d={mood === 'sad' ? SAD_MOUTH : MOUTH}
-        fill="none"
-        stroke={black}
-        strokeWidth={6}
-        strokeLinecap="round"
-      />
-      <Ellipse
-        testID="dog-nose"
-        cx={170}
-        cy={166}
-        rx={27}
-        ry={19}
-        fill={black}
-      />
-      <Ellipse cx={163} cy={159} rx={8} ry={4.5} fill={EYE} opacity={0.35} />
-      <Ellipse
-        cx={122}
-        cy={brows[0][1]}
-        rx={19}
-        ry={12.5}
-        fill={tan}
-        transform={`rotate(${brows[0][0]} 122 ${brows[0][1]})`}
-      />
-      <Ellipse
-        cx={218}
-        cy={brows[1][1]}
-        rx={19}
-        ry={12.5}
-        fill={tan}
-        transform={`rotate(${brows[1][0]} 218 ${brows[1][1]})`}
-      />
-      {eye(122)}
-      {eye(218)}
+      {draws('muzzle') && (
+        <>
+          <Path testID="dog-muzzle" d={MUZZLE} fill={tan} />
+          <Path
+            d={mood === 'sad' ? SAD_MOUTH : MOUTH}
+            fill="none"
+            stroke={black}
+            strokeWidth={6}
+            strokeLinecap="round"
+          />
+          <Ellipse
+            testID="dog-nose"
+            cx={170}
+            cy={166}
+            rx={27}
+            ry={19}
+            fill={black}
+          />
+          <Ellipse
+            cx={163}
+            cy={159}
+            rx={8}
+            ry={4.5}
+            fill={EYE}
+            opacity={0.35}
+          />
+        </>
+      )}
+      {draws('brows') && (
+        <>
+          <Ellipse
+            cx={122}
+            cy={brows[0][1]}
+            rx={19}
+            ry={12.5}
+            fill={tan}
+            transform={`rotate(${brows[0][0]} 122 ${brows[0][1]})`}
+          />
+          <Ellipse
+            cx={218}
+            cy={brows[1][1]}
+            rx={19}
+            ry={12.5}
+            fill={tan}
+            transform={`rotate(${brows[1][0]} 218 ${brows[1][1]})`}
+          />
+        </>
+      )}
+      {draws('eyes') && (
+        <>
+          {eye(122)}
+          {eye(218)}
+        </>
+      )}
     </Svg>
   );
 }

@@ -362,7 +362,9 @@ describe('the code', () => {
 
     await press('Back');
     expect(routes()).toEqual(['Tabs']);
-    expect(jest.getTimerCount()).toBeLessThanOrEqual(before);
+    // Back on the tabs, the dog of the Components tab waits for his next blink: one timer more
+    // than on the first step, and not the code's.
+    expect(jest.getTimerCount()).toBeLessThanOrEqual(before + 1);
   });
 });
 

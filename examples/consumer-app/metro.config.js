@@ -48,6 +48,15 @@ const config = {
         }
       }
 
+      // The library exports its package.json, as an installed copy would; the Components tab
+      // reads the version from it.
+      if (moduleName === '@tansuk/rott-ui/package.json') {
+        return {
+          type: 'sourceFile',
+          filePath: path.resolve(rottUiPath, 'package.json'),
+        }
+      }
+
       if (moduleName === '@tansuk/rott-ui') {
         return {
           type: 'sourceFile',

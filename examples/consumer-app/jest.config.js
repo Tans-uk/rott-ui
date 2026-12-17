@@ -18,6 +18,8 @@ module.exports = {
    */
   moduleNameMapper: {
     '^@tansuk/rott-ui$': path.join(rottUiRoot, 'src/index.tsx'),
+    // The library exports its package.json; the Components tab reads the version from it.
+    '^@tansuk/rott-ui/package.json$': path.join(rottUiRoot, 'package.json'),
     '^rott.config$': path.join(__dirname, 'rott.config.ts'),
     '^react$': path.join(__dirname, 'node_modules/react'),
     '^react-native$': path.join(__dirname, 'node_modules/react-native'),
