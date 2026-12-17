@@ -1,8 +1,10 @@
 import React, {
   createContext,
+  useCallback,
   useContext,
   useMemo,
-  useReducer,
+  useRef,
+  useState,
   type Dispatch,
   type PropsWithChildren,
 } from 'react';
@@ -65,6 +67,9 @@ export function cartTotals(cart: CartLine[]): CartTotals {
   };
 }
 
+/** The most of one line the cart holds. */
+export const MAX_QUANTITY = 99;
+
 const sameLine = (line: CartLine, id: ProductId, length?: string) =>
   line.id === id && line.length === length;
 
@@ -115,10 +120,11 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     }
 
     case 'setQuantity': {
-      const { id, length, quantity } = action;
-      if (!Number.isSafeInteger(quantity)) {
+      const { id, length } = action;
+      if (!Number.isSafeInteger(action.quantity)) {
         return state;
       }
+      const quantity = Math.min(action.quantity, MAX_QUANTITY);
 
       const exists = state.cart.some(line => sameLine(line, id, length));
       const cart =
@@ -210,7 +216,16 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
   }
 }
 
-type Demo = { state: DemoState; dispatch: Dispatch<DemoAction> };
+type Demo = {
+  state: DemoState;
+  dispatch: Dispatch<DemoAction>;
+  /**
+   * Applies an action at once and says whether it changed anything. It reads the newest data, even
+   * one the screen has not drawn yet, so a screen that shows a result decides on what really
+   * happened: money that could not move returns `false`.
+   */
+  run(action: DemoAction): boolean;
+};
 
 const DemoContext = createContext<Demo | null>(null);
 
@@ -222,8 +237,30 @@ export function DemoProvider({
   children,
   initial = seed,
 }: PropsWithChildren<{ initial?: DemoState }>) {
-  const [state, dispatch] = useReducer(reduce, initial);
-  const value = useMemo(() => ({ state, dispatch }), [state]);
+  const [state, setState] = useState(initial);
+  // The newest data, ahead of the render: two actions in one go build on each other.
+  const latest = useRef(state);
+
+  const run = useCallback((action: DemoAction) => {
+    const next = reduce(latest.current, action);
+    if (next === latest.current) {
+      return false;
+    }
+    latest.current = next;
+    setState(next);
+
+    return true;
+  }, []);
+  const dispatch = useCallback(
+    (action: DemoAction) => {
+      run(action);
+    },
+    [run],
+  );
+  const value = useMemo(
+    () => ({ state, dispatch, run }),
+    [state, dispatch, run],
+  );
 
   return <DemoContext.Provider value={value}>{children}</DemoContext.Provider>;
 }

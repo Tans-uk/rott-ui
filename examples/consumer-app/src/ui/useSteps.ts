@@ -21,6 +21,8 @@ export interface Steps {
   back(): void;
   /** Back to the first step. */
   restart(): void;
+  /** Straight to a numbered step, for example back to one whose values are no longer valid. */
+  goTo(step: number): void;
 }
 
 /** A step the workflow can show: a whole number from 1 to the result. */
@@ -63,5 +65,6 @@ export function useSteps(count: number, start = 1): Steps {
     next: () => go(Math.min(step + 1, count + 1)),
     back: () => (inside ? go(step - 1) : navigation.goBack()),
     restart: () => go(1),
+    goTo: to => go(Math.min(Math.max(Math.trunc(to), 1), count)),
   };
 }

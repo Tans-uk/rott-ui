@@ -160,6 +160,20 @@ describe('setQuantity', () => {
   });
 });
 
+describe('quantities', () => {
+  it('stops at 99 of one line', () => {
+    expect(
+      run({ type: 'setQuantity', id: 'bowl', quantity: 100 }).cart,
+    ).toContainEqual({ id: 'bowl', quantity: 99 });
+    expect(
+      run({ type: 'setQuantity', id: 'toy', quantity: 1000 }).cart,
+    ).toContainEqual({ id: 'toy', quantity: 99 });
+    expect(
+      run({ type: 'setQuantity', id: 'toy', quantity: 99 }).cart,
+    ).toContainEqual({ id: 'toy', quantity: 99 });
+  });
+});
+
 describe('placeOrder', () => {
   const order = (pay: 'wallet' | 'card'): DemoAction => ({
     type: 'placeOrder',
@@ -239,6 +253,31 @@ describe('cards, account and inbox', () => {
 });
 
 describe('the provider', () => {
+  it('says whether an action changed anything, from the newest data', () => {
+    let demo: ReturnType<typeof useDemo> | undefined;
+    const Probe = () => {
+      demo = useDemo();
+
+      return null;
+    };
+    render(
+      <AppProviders>
+        <Probe />
+      </AppProviders>,
+    );
+
+    const results: boolean[] = [];
+    // Both before the provider renders again: the second sees what the first left.
+    act(() => {
+      results.push(demo!.run(send(421860 - 1000)));
+      results.push(demo!.run(send(2000)));
+    });
+
+    expect(results).toEqual([true, false]);
+    expect(demo?.state.balance).toBe(1000);
+  });
+
+
   it('keeps the data when the coat or the language changes', () => {
     let mounts = 0;
     let demo: ReturnType<typeof useDemo> | undefined;

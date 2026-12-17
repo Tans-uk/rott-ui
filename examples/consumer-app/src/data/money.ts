@@ -4,8 +4,11 @@ export type Cents = number;
 /** U+2212, the minus sign, which screen readers read as "minus". */
 const MINUS = '−';
 
-/** Whole dollars with commas between groups of three: "1,000", "1,234,567". */
-const GROUPED = /^(\d{1,3}(?:,\d{3})+)(?:\.(\d{0,2}))?$/;
+/**
+ * Whole dollars with commas between groups of three: "1,000", "1,234,567". The first group starts
+ * with 1 to 9, so "0,500" and "007,000" are not thousands (and, with three decimals, not amounts).
+ */
+const GROUPED = /^([1-9]\d{0,2}(?:,\d{3})+)(?:\.(\d{0,2}))?$/;
 /** Whole dollars, then a point or a comma and at most two decimals: "40", "12,5", ".5". */
 const PLAIN = /^(\d*)(?:[.,](\d{0,2}))?$/;
 

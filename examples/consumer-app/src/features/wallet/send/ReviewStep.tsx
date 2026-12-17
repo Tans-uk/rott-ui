@@ -1,9 +1,9 @@
 import React from 'react';
 
 import {
+  CheckBoxInput,
   CommonItem,
   CommonItemGroup,
-  Input,
   Item,
   Label,
 } from '@tansuk/rott-ui';
@@ -61,14 +61,21 @@ export function ReviewStep({ draft, update }: StepProps) {
         <Row title={t.note} value={note || t.noNote} />
         <Row title={t.fee} value={t.free} />
       </CommonItemGroup>
-      <Input
+      {/*
+        The checkbox on its own, as on the canvas: through `Input` it would sit on the field's
+        white strip, which `Input` always paints (Input.tsx:260). The library gives it no role and
+        no state (CheckBoxInput.tsx:36), so they are passed here.
+      */}
+      <CheckBoxInput
         name="favourite"
-        type="checkbox"
+        theme="light"
+        size="md"
+        minHeight={44}
+        justifyContentCenter
         description={t.favourite}
         accessibilityRole="checkbox"
         accessibilityLabel={t.favourite}
         accessibilityState={{ checked: draft.favourite }}
-        renderSeparator={false}
         checked={draft.favourite}
         onCheckChange={favourite => update({ favourite })}
       />

@@ -76,12 +76,8 @@ export function checkAmount(draft: SendDraft, balance: Cents): AmountCheck {
   return cents > balance ? { kind: 'over' } : { kind: 'fine', cents };
 }
 
-/** Whether the person may go on from a step. */
-export function canContinue(
-  step: number,
-  draft: SendDraft,
-  balance: Cents,
-): boolean {
+/** Whether the values of one step alone are complete. */
+function stepComplete(step: number, draft: SendDraft, balance: Cents): boolean {
   switch (step) {
     case 1:
       return draft.how === 'contacts'
@@ -96,4 +92,35 @@ export function canContinue(
     default:
       return false;
   }
+}
+
+/**
+ * The first step before `step` whose values are no longer valid, or `null`. The balance can drop
+ * while the person is on the review or the code (money paid in the Shop), and a workflow opened
+ * from outside may come without a recipient.
+ */
+export function brokenStep(
+  step: number,
+  draft: SendDraft,
+  balance: Cents,
+): number | null {
+  for (let earlier = 1; earlier < step; earlier += 1) {
+    if (!stepComplete(earlier, draft, balance)) {
+      return earlier;
+    }
+  }
+
+  return null;
+}
+
+/** Whether the person may go on from a step: it and every step before it are complete. */
+export function canContinue(
+  step: number,
+  draft: SendDraft,
+  balance: Cents,
+): boolean {
+  return (
+    brokenStep(step, draft, balance) === null &&
+    stepComplete(step, draft, balance)
+  );
 }

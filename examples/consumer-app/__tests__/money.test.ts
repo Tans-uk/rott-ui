@@ -46,6 +46,10 @@ describe('parseAmount', () => {
     ['1,000,5', null],
     ['12345,678', null],
     ['1,000,50', null],
+    // A group of thousands starts with 1 to 9.
+    ['0,500', null],
+    ['007,000', null],
+    ['0,000.50', null],
     ['1e3', null],
     ['Infinity', null],
     ['NaN', null],

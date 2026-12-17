@@ -20,6 +20,7 @@ import { useSteps } from '../../../ui/useSteps';
 import { AmountStep } from './AmountStep';
 import { CodeStep } from './CodeStep';
 import {
+  brokenStep,
   canContinue,
   checkAmount,
   emptyDraft,
@@ -31,6 +32,7 @@ import {
 import { RecipientStep } from './RecipientStep';
 import { ResultStep } from './ResultStep';
 import { ReviewStep } from './ReviewStep';
+import { StepProblem } from './StepProblem';
 
 /**
  * Send money: (1) who, (2) how much, (3) review, (4) the code, then the result.
@@ -46,8 +48,8 @@ export function SendMoneyScreen() {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
   const route = useRoute<RouteProp<RootStackParamList, 'SendMoney'>>();
   const steps = useSteps(SEND_STEPS);
-  const { step, done, next, restart } = steps;
-  const { state, dispatch } = useDemo();
+  const { step, done, next, restart, goTo } = steps;
+  const { state, run } = useDemo();
 
   const kept = route.params?.draft;
   const first = useRef<SendDraft>(
@@ -70,20 +72,31 @@ export function SendMoneyScreen() {
     navigation.setParams({ draft: latest.current });
   };
 
+  /**
+   * Moves the money, once. Whether there is enough is decided by the store on its newest data, not
+   * on the balance this screen last drew: if the money did not move, the person stays on the code
+   * step, which then says why.
+   */
   const confirm = () => {
     const current = latest.current;
-    const amount = checkAmount(current, state.balance);
-    if (!canContinue(4, current, state.balance) || amount.kind !== 'fine') {
+    const amount = checkAmount(current, Number.MAX_SAFE_INTEGER);
+    if (
+      !canContinue(4, current, Number.MAX_SAFE_INTEGER) ||
+      amount.kind !== 'fine'
+    ) {
       return;
     }
 
-    dispatch({
+    const moved = run({
       type: 'sendMoney',
       to: recipient(current),
       amount: amount.cents,
       note: current.note,
       favourite: current.favourite,
     });
+    if (!moved) {
+      return;
+    }
     update({ sent: true });
     next();
   };
@@ -105,6 +118,9 @@ export function SendMoneyScreen() {
   };
 
   const props = { draft, update };
+  // On the review and the code: an earlier step whose values no longer hold, such as an amount
+  // the balance cannot cover any more.
+  const broken = step > 2 ? brokenStep(step, draft, state.balance) : null;
   const action = [
     { text: t.continue, onPress: next },
     { text: t.continue, onPress: next },
@@ -130,6 +146,9 @@ export function SendMoneyScreen() {
             gap={16}
             backgroundColor="grey-100"
           >
+            {broken !== null && (
+              <StepProblem broken={broken} draft={draft} onFix={goTo} />
+            )}
             {step === 1 && <RecipientStep {...props} />}
             {step === 2 && <AmountStep {...props} />}
             {step === 3 && <ReviewStep {...props} />}

@@ -115,6 +115,12 @@ export const tr: Texts = {
     received: (who, amount) => `${who} ${amount} aldı.`,
     done: 'Tamam',
     again: 'Yeni gönderim',
+    noRecipient: 'Alıcı seçilmedi',
+    noRecipientText: 'Parayı kime göndereceğini seç.',
+    chooseRecipient: 'Alıcı seç',
+    noAmount: 'Tutar girilmedi',
+    noAmountText: 'Ne kadar göndereceğini yaz.',
+    changeAmount: 'Tutarı değiştir',
   },
   seed: {
     day: {

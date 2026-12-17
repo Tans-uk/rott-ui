@@ -15,6 +15,7 @@ import type { Contact } from '../../../data/seed';
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import { fieldLabel } from '../../../ui/fieldLabel';
+import { matches } from '../../../ui/search';
 import { SpokenRow } from '../../../ui/SpokenRow';
 import { FIELD_BORDER } from './fields';
 import type { StepProps } from './stepProps';
@@ -64,10 +65,7 @@ function ContactRow({
 function Contacts({ draft, update }: StepProps) {
   const t = useText().send;
   const { contacts } = useDemo().state;
-  const query = draft.query.trim().toLocaleLowerCase();
-  const shown = contacts.filter(c =>
-    c.name.toLocaleLowerCase().includes(query),
-  );
+  const shown = contacts.filter(c => matches(c.name, draft.query));
 
   return (
     <>

@@ -563,3 +563,133 @@ describe('a coat or language change in the middle', () => {
     expect(demo?.state.balance).toBe(421860 - 4000);
   });
 });
+
+describe('the search, in any phone language', () => {
+  it.each(['ilgaz', 'ILGAZ', 'ılgaz', 'İlgaz'])(
+    'finds Selin Ilgaz by %j',
+    async query => {
+      await openApp({ step: 1 });
+
+      type('Search contacts', query);
+
+      expect(
+        screen.getAllByRole('radio').map(r => r.props.accessibilityLabel),
+      ).toEqual(['Selin Ilgaz, Shared a bill last week']);
+    },
+  );
+});
+
+describe('when an earlier step is no longer valid', () => {
+  /** Money that leaves the wallet elsewhere, for example in the Shop. */
+  const spendElsewhere = (amount: number) =>
+    demo!.dispatch({
+      type: 'sendMoney',
+      to: 'Priya Bose',
+      amount,
+      note: '',
+      favourite: false,
+    });
+
+  it('on the review, says the amount is now above the balance and goes back to it', async () => {
+    await openApp({ step: 3 });
+    expect(button('Send money')).toBeEnabled();
+
+    act(() => spendElsewhere(421860 - 1000));
+
+    expect(screen.getByText('More than your balance')).toBeTruthy();
+    expect(screen.getByText('You have $10.00 available.')).toBeTruthy();
+    expect(button('Send money')).toBeDisabled();
+
+    press('Change the amount');
+
+    stepShown(2);
+    expect(field('Amount').props.value).toBe('40.00');
+    expect(screen.getByText('More than your balance')).toBeTruthy();
+  });
+
+  it('on the code step, blocks Confirm and says why', async () => {
+    await openApp({ step: 4 });
+    type('Confirmation code', '123456');
+    expect(button('Confirm')).toBeEnabled();
+
+    act(() => spendElsewhere(421860 - 1000));
+
+    expect(button('Confirm')).toBeDisabled();
+    expect(screen.getByText('More than your balance')).toBeTruthy();
+    press('Change the amount');
+    stepShown(2);
+  });
+
+  it('without a recipient, says so and goes back to the first step', async () => {
+    render(
+      <AppProviders>
+        <Probe />
+        <AppContent />
+      </AppProviders>,
+    );
+    act(() =>
+      navigationRef.dispatch(
+        StackActions.push('SendMoney', {
+          step: 3,
+          draft: {
+            how: 'contacts',
+            query: '',
+            contact: null,
+            iban: '',
+            holder: '',
+            amount: '12',
+            note: '',
+            favourite: false,
+            code: '',
+            sent: false,
+          },
+        }),
+      ),
+    );
+    await settle();
+
+    expect(screen.getByText('No recipient yet')).toBeTruthy();
+    expect(button('Send money')).toBeDisabled();
+    press('Choose a recipient');
+    stepShown(1);
+  });
+
+  it('shows success only when the money really moved', async () => {
+    await openApp({ step: 4 });
+    type('Confirmation code', '123456');
+    const confirm = button('Confirm');
+
+    // The balance drops and Confirm is pressed before the screen draws again.
+    act(() => {
+      spendElsewhere(421860 - 1000);
+      fireEvent.press(confirm);
+    });
+
+    expect(screen.queryByText('Payment sent')).toBeNull();
+    stepShown(4);
+    expect(demo?.state.balance).toBe(1000);
+    expect(
+      demo?.state.transactions.filter(t => t.id.startsWith('t-new')),
+    ).toHaveLength(1);
+    expect(screen.getByText('More than your balance')).toBeTruthy();
+  });
+});
+
+describe('the favourite on the review', () => {
+  it('stands on the step itself, without a strip of its own, and is easy to press', async () => {
+    await openApp({ step: 3 });
+    const box = screen.getByRole('checkbox', { name: 'Save as a favourite' });
+    const style = (node: ReactTestInstance) =>
+      Object.assign({}, ...[node.props.style].flat(Infinity).filter(Boolean));
+
+    expect(style(box).minHeight).toBeGreaterThanOrEqual(44);
+    // From the checkbox up to the step's content, nothing paints a background.
+    let node: ReactTestInstance | null = box;
+    for (let i = 0; i < 4 && node; i += 1, node = node.parent) {
+      expect(style(node).backgroundColor).toBeUndefined();
+    }
+
+    fireEvent.press(box);
+    expect(box.props.accessibilityState).toMatchObject({ checked: true });
+  });
+});

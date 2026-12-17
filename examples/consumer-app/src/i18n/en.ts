@@ -125,6 +125,12 @@ export const en = {
     received: (who: string, amount: string) => `${who} received ${amount}.`,
     done: 'Done',
     again: 'Send another',
+    noRecipient: 'No recipient yet',
+    noRecipientText: 'Choose who gets the money.',
+    chooseRecipient: 'Choose a recipient',
+    noAmount: 'No amount yet',
+    noAmountText: 'Write how much to send.',
+    changeAmount: 'Change the amount',
   },
   /** The words of the demo data: dates, titles, notes and messages. */
   seed: {
