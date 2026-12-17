@@ -1,0 +1,251 @@
+/**
+ * The demo data: one in-memory store whose actions have effects across the apps.
+ *
+ * @format
+ */
+
+import React from 'react';
+import { act, render } from '@testing-library/react-native';
+
+import { AppProviders, AppTheme } from '../App';
+import { seed } from '../src/data/seed';
+import {
+  cartTotals,
+  reduce,
+  useDemo,
+  type DemoAction,
+  type DemoState,
+} from '../src/data/store';
+import { useCoat } from '../src/theme/CoatProvider';
+import { useLanguage } from '../src/i18n/LanguageProvider';
+
+const run = (...actions: DemoAction[]): DemoState =>
+  actions.reduce(reduce, seed);
+
+const send = (amount: number): DemoAction => ({
+  type: 'sendMoney',
+  to: 'Jonas Okafor',
+  amount,
+  note: 'Dinner',
+  favourite: false,
+});
+
+describe('the start', () => {
+  it('has the balance and a cart with the lead and the bowl', () => {
+    expect(seed.balance).toBe(421860);
+    expect(seed.cart).toEqual([
+      { id: 'lead', length: '1.2 m', quantity: 1 },
+      { id: 'bowl', quantity: 1 },
+    ]);
+  });
+
+  it('lists the transactions of the canvas, newest first', () => {
+    expect(seed.transactions.map(t => t.amount)).toEqual([
+      -2340, 4000, -6210, 185000, -4500, 1850,
+    ]);
+    expect(seed.transactions.filter(t => t.pending)).toHaveLength(1);
+  });
+});
+
+describe('sendMoney', () => {
+  it('lowers the balance and adds the transaction on top', () => {
+    const state = run(send(4000));
+
+    expect(state.balance).toBe(417860);
+    expect(state.transactions).toHaveLength(seed.transactions.length + 1);
+    expect(state.transactions[0]).toMatchObject({
+      title: { name: 'Jonas Okafor' },
+      amount: -4000,
+      day: { kind: 'now' },
+      note: 'Dinner',
+    });
+  });
+
+  it('allows the whole balance', () => {
+    expect(run(send(421860)).balance).toBe(0);
+  });
+
+  it('leaves everything as it was above the balance, at zero or below', () => {
+    expect(run(send(421861))).toBe(seed);
+    expect(run(send(0))).toBe(seed);
+    expect(run(send(-100))).toBe(seed);
+  });
+
+  it('gives every new transaction its own id', () => {
+    const ids = run(send(100), send(100)).transactions.map(t => t.id);
+
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('keeps a favourite, once', () => {
+    const fav = (to: string): DemoAction => ({
+      ...(send(100) as Extract<DemoAction, { type: 'sendMoney' }>),
+      to,
+      favourite: true,
+    });
+    const state = run(fav('Priya Bose'), fav('Priya Bose'), fav('Ada Ross'));
+
+    expect(state.contacts.filter(c => c.favourite).map(c => c.name)).toEqual([
+      'Priya Bose',
+      'Ada Ross',
+    ]);
+    expect(state.contacts.filter(c => c.name === 'Priya Bose')).toHaveLength(
+      1,
+    );
+  });
+});
+
+describe('cartTotals', () => {
+  it('delivers free from $50', () => {
+    // lead $38 + bowl $18 = $56
+    expect(cartTotals(seed.cart)).toEqual({
+      subtotal: 5600,
+      delivery: 0,
+      total: 5600,
+      toFreeDelivery: 0,
+    });
+  });
+
+  it('charges $5 below $50 and says how much is missing', () => {
+    expect(cartTotals([{ id: 'lead', length: '1.2 m', quantity: 1 }])).toEqual(
+      { subtotal: 3800, delivery: 500, total: 4300, toFreeDelivery: 1200 },
+    );
+  });
+
+  it('is all zero for an empty cart', () => {
+    expect(cartTotals([])).toEqual({
+      subtotal: 0,
+      delivery: 0,
+      total: 0,
+      toFreeDelivery: 0,
+    });
+  });
+});
+
+describe('setQuantity', () => {
+  it('changes a line, adds a new one, and removes one at zero', () => {
+    const state = run(
+      { type: 'setQuantity', id: 'lead', length: '1.2 m', quantity: 3 },
+      { type: 'setQuantity', id: 'lead', length: '2.4 m', quantity: 1 },
+      { type: 'setQuantity', id: 'bowl', quantity: 0 },
+    );
+
+    expect(state.cart).toEqual([
+      { id: 'lead', length: '1.2 m', quantity: 3 },
+      { id: 'lead', length: '2.4 m', quantity: 1 },
+    ]);
+  });
+});
+
+describe('placeOrder', () => {
+  const order = (pay: 'wallet' | 'card'): DemoAction => ({
+    type: 'placeOrder',
+    pay,
+    slot: 'tomorrowMorning',
+  });
+
+  it('from the wallet: lowers the balance, adds a transaction and a message, empties the cart', () => {
+    const state = run(order('wallet'));
+
+    expect(state.balance).toBe(421860 - 5600);
+    expect(state.transactions[0]).toMatchObject({
+      title: { text: 'shopOrder' },
+      amount: -5600,
+    });
+    expect(state.messages[0]).toMatchObject({
+      kind: 'order',
+      unread: true,
+      total: 5600,
+      slot: 'tomorrowMorning',
+    });
+    expect(state.cart).toEqual([]);
+  });
+
+  it('by card: leaves the balance and the transactions, still adds the message', () => {
+    const state = run(order('card'));
+
+    expect(state.balance).toBe(seed.balance);
+    expect(state.transactions).toBe(seed.transactions);
+    expect(state.messages[0]).toMatchObject({ kind: 'order', total: 5600 });
+    expect(state.cart).toEqual([]);
+  });
+
+  it('does nothing for an empty cart, or from a wallet that cannot pay', () => {
+    const empty = run({ type: 'setQuantity', id: 'lead', length: '1.2 m', quantity: 0 },
+      { type: 'setQuantity', id: 'bowl', quantity: 0 });
+    expect(reduce(empty, order('wallet'))).toBe(empty);
+
+    const poor = run(send(421860 - 100));
+    expect(reduce(poor, order('wallet'))).toBe(poor);
+  });
+});
+
+describe('cards, account and inbox', () => {
+  it('freezes the card and adds cards', () => {
+    const state = run(
+      { type: 'setCard', change: { frozen: true } },
+      { type: 'addCard', last4: '4242' },
+    );
+
+    expect(state.card).toEqual({ frozen: true, online: true, contactless: true });
+    expect(state.cards).toEqual(['4242']);
+  });
+
+  it('signs out and in again', () => {
+    const out = run({ type: 'signOut' });
+    expect(out.user.signedIn).toBe(false);
+
+    const back = reduce(out, { type: 'signIn', name: 'Ada Ross', news: true });
+    expect(back.user).toEqual({ signedIn: true, name: 'Ada Ross', news: true });
+  });
+
+  it('marks one message read, then all', () => {
+    const unread = (s: DemoState) =>
+      s.messages.filter(m => m.unread).map(m => m.id);
+
+    expect(unread(seed)).toEqual(['jonas', 'shipped']);
+    expect(unread(run({ type: 'read', id: 'jonas' }))).toEqual(['shipped']);
+    expect(unread(run({ type: 'readAll' }))).toEqual([]);
+  });
+
+  it('switches an alert', () => {
+    expect(
+      run({ type: 'setAlert', key: 'haptics', on: true }).alerts,
+    ).toEqual({ payments: true, haptics: true });
+  });
+});
+
+describe('the provider', () => {
+  it('keeps the data when the coat or the language changes', () => {
+    let mounts = 0;
+    let demo: ReturnType<typeof useDemo> | undefined;
+    let coat: ReturnType<typeof useCoat> | undefined;
+    let language: ReturnType<typeof useLanguage> | undefined;
+    const Probe = () => {
+      React.useEffect(() => {
+        mounts += 1;
+      }, []);
+      demo = useDemo();
+      coat = useCoat();
+      language = useLanguage();
+
+      return null;
+    };
+
+    render(
+      <AppProviders>
+        <AppTheme>
+          <Probe />
+        </AppTheme>
+      </AppProviders>,
+    );
+
+    act(() => demo?.dispatch(send(4000)));
+    act(() => coat?.setCoat('Husky'));
+    act(() => language?.setLanguage('tr'));
+
+    // Below the library, so each change mounted it again.
+    expect(mounts).toBe(3);
+    expect(demo?.state.balance).toBe(417860);
+  });
+});

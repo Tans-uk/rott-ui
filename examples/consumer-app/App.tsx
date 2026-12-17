@@ -16,15 +16,18 @@ import {
   libraryLanguage,
   useLanguage,
 } from './src/i18n/LanguageProvider';
+import { DemoProvider } from './src/data/store';
 import { RootNavigator } from './src/navigation';
 import { coatColors, coatTones } from './src/theme/coats';
 import { CoatProvider, useCoat } from './src/theme/CoatProvider';
 
-/** What outlives a coat or a language change: the language, then the coat. */
+/** What outlives a coat or a language change: the language, the coat and the demo data. */
 export function AppProviders({ children }: PropsWithChildren) {
   return (
     <LanguageProvider>
-      <CoatProvider>{children}</CoatProvider>
+      <CoatProvider>
+        <DemoProvider>{children}</DemoProvider>
+      </CoatProvider>
     </LanguageProvider>
   );
 }
