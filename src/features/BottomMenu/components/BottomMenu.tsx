@@ -8,6 +8,28 @@ import {Content} from '../../Content'
 import type {BottomMenuItemModel} from '../models'
 import {BottomMenuItem} from './BottomMenuItem'
 
+/**
+ * A unique key per item, from what identifies it: testID, title, label, then its icon or image.
+ * Titles may be missing or repeat, so a repeat gets a count.
+ */
+const itemKeys = (items: BottomMenuItemModel[]) => {
+  const seen = new Map<string, number>()
+
+  return items.map((item) => {
+    const base =
+      item.testID ??
+      item.title ??
+      item.accessibilityLabel ??
+      item.icon?.name ??
+      item.image?.name ??
+      'item'
+    const count = seen.get(base) ?? 0
+    seen.set(base, count + 1)
+
+    return {key: count === 0 ? base : `${base}-${count}`, item}
+  })
+}
+
 interface BottomMenuProps {
   menuItems: BottomMenuItemModel[]
 }
@@ -33,8 +55,8 @@ export const BottomMenu: FC<BottomMenuProps> = ({menuItems}) => {
       backgroundColor={themeConfig.colors.secondary}
       height={absoluteHeight}
       heightNormalizeBased>
-      {menuItems.map((props) => (
-        <BottomMenuItem key={`${props?.title ?? 'Main_'}`} {...props} />
+      {itemKeys(menuItems).map(({key, item}) => (
+        <BottomMenuItem key={key} {...item} />
       ))}
     </Content>
   )

@@ -217,6 +217,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   hazır trailing ikonlar (şifre gözü, telefon rehberi, IBAN, tutar para birimi, tarih takvimi, select
   oku) renklerini korur. Kontrol edin: açık bir input'ta bilerek beyaz bıraktığınız bir ikon artık
   koyu; ona `variant: 'white'` verin.
+- **`BottomMenu` öğeleri buton olarak okunuyor ve başlıksız iki öğe artık çakışmıyor.** Öğeler
+  başlıklarıyla key'leniyordu; bu yüzden başlığı olmayan (ya da aynı başlığı taşıyan) iki öğe aynı
+  React key'ini paylaşıyordu; artık her öğe kendine ait bir key alıyor. Her öğe artık
+  `accessibilityRole="button"` taşıyor ve `title`'ıyla adlandırılıyor; öğe modeli `accessibilityLabel`
+  (başlığa göre önceliklidir) ve `accessibilityState` kabul ediyor, örneğin bulunulan yerin öğesinde
+  `{selected: true}`. Yalnız ikonu ya da görseli olan bir öğeye `accessibilityLabel` verin. Kontrol
+  edin: rolüyle buton arayan bir test artık birden fazla buton bulabilir; `BottomMenu` snapshot
+  testleri `accessibilityRole` ve `accessibilityLabel` kazanır.
 
 ### Deprecated {#deprecated}
 

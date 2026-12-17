@@ -264,6 +264,14 @@ the fonts (see the font migration above).
   trailing icons (password eye, phone contacts, IBAN, amount currency, date calendar, select
   chevron) keep their colour. Check: an icon you left white on purpose on a light input is now dark;
   give it `variant: 'white'`.
+- **`BottomMenu` items are announced as buttons, and two items without a title no longer clash.**
+  Items were keyed by their title, so two items without one (or with the same one) shared a React
+  key; each item now gets a key of its own. Each item now has `accessibilityRole="button"` and is named by
+  its `title`; the item model takes `accessibilityLabel` (wins over the title) and
+  `accessibilityState`, for example `{selected: true}` on the item for the current place. Give an
+  item with only an icon or an image an `accessibilityLabel`. Check: a test that looks for a button
+  by role may now find more than one; snapshot tests of a `BottomMenu` gain `accessibilityRole` and
+  `accessibilityLabel`.
 
 ### Deprecated
 

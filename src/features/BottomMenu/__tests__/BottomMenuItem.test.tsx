@@ -34,4 +34,36 @@ describe('Component -> BottomMenuItem', () => {
 
     expect(bottomMenuItem).toBeOnTheScreen()
   })
+
+  describe('accessibility', () => {
+    it('is a button named by its title', async () => {
+      const {getByRole} = await render(<BottomMenuItem {...bottomMenuListItemMock[0]} />)
+
+      expect(getByRole('button', {name: 'Menu 1'}).props.testID).toBe(testIDs.bottomMenuItemTestId)
+    })
+
+    it('takes an accessibilityLabel, so an item with only an icon has a name', async () => {
+      const {getByRole} = await render(
+        <BottomMenuItem icon={{name: 'arrow-down'}} accessibilityLabel='Send money' />
+      )
+
+      expect(getByRole('button', {name: 'Send money'})).toBeTruthy()
+    })
+
+    it('lets the accessibilityLabel win over the title', async () => {
+      const {getByRole} = await render(
+        <BottomMenuItem {...bottomMenuListItemMock[0]} accessibilityLabel='Home tab' />
+      )
+
+      expect(getByRole('button', {name: 'Home tab'})).toBeTruthy()
+    })
+
+    it('passes accessibilityState on, for the current place', async () => {
+      const {getByRole} = await render(
+        <BottomMenuItem {...bottomMenuListItemMock[0]} accessibilityState={{selected: true}} />
+      )
+
+      expect(getByRole('button', {name: 'Menu 1', selected: true})).toBeTruthy()
+    })
+  })
 })
