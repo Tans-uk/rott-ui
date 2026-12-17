@@ -109,9 +109,25 @@ ikonu o zaman buton değildir.
 | `placeholder` | `string` | Değer yokken gösterilir. Default olarak aktif dilde "Lütfen bir tarih seçiniz" (İngilizcede "Select a date") |
 | `modalId` | `number` | Input'un gösterip gizlediği picker modal'ının id'sini değiştirir. Bkz. [Picker modal id'si](#modal-id) |
 
+## Platformlar {#platforms}
+
+**iOS**'ta picker, Tamam butonlu (ve `allowClear` ile Temizle butonlu) bir sheet içindeki çarktır.
+
+**Android**'de picker, etrafında sheet olmadan sistem dialog'udur:
+
+- Tamam butonu alanı iOS'takiyle aynı biçimde doldurur. İptal, geri tuşu ve dışarıya dokunmak hiçbir şeyi değiştirmez.
+- `allowClear` ve bir değer varken üçüncü butonu alanı temizler.
+- `datetime` önce günü, sonra saati sorar; saati iptal etmek hiçbir şeyi değiştirmez.
+- Butonlar kütüphanenin dilinde Tamam, İptal ve Temizle yazar. Değiştirmek için `positiveButton`, `negativeButton` ya da `neutralButton` (`{label, textColor}`) verin.
+- `display` görünümü seçer: `spinner` (default; çarklar, doğum tarihi gibi uzak bir yıla hızlı ulaşır) ya da `calendar`; saatler için `clock`. Bu seçenekler de dialog'a ulaşır: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
+- Dialog, uygulamanın Android temasını izler, açık ya da koyu.
+- Açıkken ikinci bir dokunuş başka dialog açmaz; alan unmount olduğunda ya da `disabled` olduğunda kapanır.
+
+`modal-*` modları iki platformda da kütüphanenin hızlı seçim listesini gösterir; "Tarih Seç" sonra platformun picker'ını açar.
+
 ## Picker modal id'si {#modal-id}
 
-Picker, sabit id'li bir `Modal`'da gösterilir. `SelectInput`'taki gibi kendi id'nizi vermek için `modalId` kullanın. Platformun kullandığı picker modal'ının id'sini, show'da ve her hide'da değiştirir; varsayılan id'ler aynı kalır.
+Picker, sabit id'li bir `Modal`'da gösterilir. `SelectInput`'taki gibi kendi id'nizi vermek için `modalId` kullanın. Platformun kullandığı picker modal'ının id'sini, show'da ve her hide'da değiştirir; varsayılan id'ler aynı kalır. Android'de yalnız `modal-*` modlarının listesi bir modal'dır; tarihin kendisi sistem dialog'udur.
 
 Modal, bir modal'ı yalnızca daha küçük id'li modal'ların altına yerleştirir; bu yüzden daha büyük id'li bir sheet'in içinden açılan picker çizilmez. Sheet'inkinden büyük bir id verin.
 

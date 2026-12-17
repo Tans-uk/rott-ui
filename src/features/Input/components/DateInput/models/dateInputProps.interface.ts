@@ -2,10 +2,29 @@ import {IconProps} from '../../../../Icon'
 import type {BaseInputProps} from '../../../models'
 import type {DataModel} from './dataModel.interface'
 
-import type {DatePickerOptions} from '@react-native-community/datetimepicker'
+import type {AndroidNativeProps, DatePickerOptions} from '@react-native-community/datetimepicker'
+
+/** Options of Android's system dialog that DateInput passes on. */
+export type DateInputAndroidDialogProps = Pick<
+  AndroidNativeProps,
+  | 'is24Hour'
+  | 'minuteInterval'
+  | 'positiveButton'
+  | 'negativeButton'
+  | 'neutralButton'
+  | 'firstDayOfWeek'
+  | 'design'
+  | 'title'
+  | 'initialInputMode'
+  | 'fullscreen'
+  | 'onError'
+>
 
 export interface DateInputProps
-  extends BaseInputProps, Omit<DatePickerOptions, 'value' | 'onChange'> {
+  extends
+    BaseInputProps,
+    Omit<DatePickerOptions, 'value' | 'onChange'>,
+    DateInputAndroidDialogProps {
   type?: 'date'
   onDateChange?: (date: Date) => void
   mode?: 'date' | 'time' | 'datetime' | 'modal-date' | 'modal-time' | 'modal-datetime'

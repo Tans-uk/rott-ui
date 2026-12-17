@@ -109,9 +109,25 @@ then not a button.
 | `placeholder` | `string` | Shown while there is no value. Defaults to "Select a date" in the active language |
 | `modalId` | `number` | Replaces the id of the picker modal the input shows and hides. See [Picker modal id](#modal-id) |
 
+## Platforms {#platforms}
+
+On **iOS** the picker is a wheel in a sheet with an OK button (and Clear with `allowClear`).
+
+On **Android** the picker is the system dialog, with no sheet around it:
+
+- Its OK fills the field, in the same shape as on iOS. Cancel, the back button and a touch outside change nothing.
+- With `allowClear` and a value, its third button clears the field.
+- `datetime` asks for the day first, then for the time; cancelling the time changes nothing.
+- The buttons read OK, Cancel and Clear in the library's language. Pass `positiveButton`, `negativeButton` or `neutralButton` (`{label, textColor}`) to change them.
+- `display` picks the look: `spinner` (the default, wheels, which reach a distant year quickly, as for a birth date) or `calendar`; `clock` for times. These options also reach the dialog: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
+- The dialog follows the app's Android theme, light or dark.
+- A second tap while it is open opens no other; it closes when the field unmounts or becomes `disabled`.
+
+The `modal-*` modes show the library's list of quick choices on both platforms; "Select Date" then opens the platform's picker.
+
 ## Picker modal id {#modal-id}
 
-The picker is shown in a `Modal` with a fixed id. Pass `modalId` to use your own, as on `SelectInput`. It replaces the id of whichever picker modal the platform uses, in show and in every hide; the default ids are unchanged.
+The picker is shown in a `Modal` with a fixed id. Pass `modalId` to use your own, as on `SelectInput`. It replaces the id of whichever picker modal the platform uses, in show and in every hide; the default ids are unchanged. On Android only the list of the `modal-*` modes is a modal; the date itself is the system dialog.
 
 Modal nests a modal only under modals with smaller ids, so a picker opened from inside a sheet with a higher id is not drawn. Pass an id larger than the sheet's.
 

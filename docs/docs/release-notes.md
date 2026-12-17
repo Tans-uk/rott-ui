@@ -366,6 +366,21 @@ the fonts (see the font migration above).
   has `fill="none"`: in both modes the icons are lines in the asked colour, as the other line icons
   are in stroke mode. Check: these icons in fill mode, among them the read-only `SelectInput`'s
   `id-card`, now show lines instead of a filled shape.
+- **`DateInput` lets a person pick a date on Android.** Android's picker is a system dialog, but
+  the library drew it inside the sheet it uses for the iOS wheel, so the sheet's dim layer and an
+  empty white sheet lay over the dialog: a touch on the dialog closed both, and only the sheet's
+  OK, which filled the preset day, did anything. On Android the field now opens only the system
+  dialog. Its OK fills the field in the same shape as on iOS; cancel, back and a touch outside
+  change nothing; with `allowClear` and a value its third button clears. `datetime` asks for the
+  day, then the time (Android has no combined dialog); cancelling the time changes nothing.
+  `minimumDate`, `maximumDate` and `date` work as on iOS. A double tap opens one dialog, and it
+  closes when the field unmounts or becomes `disabled`. The buttons read OK, Cancel and Clear in
+  the library's language (they followed the phone's language); `positiveButton`, `negativeButton`
+  and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default);
+  `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
+  now typed. The `modal-*` lists and iOS are unchanged. Check: on Android there is no
+  `date-input-modal` or `date-input-confirm-button` to find in tests; the dialog gets the
+  `testID`.
 
 ### Deprecated
 

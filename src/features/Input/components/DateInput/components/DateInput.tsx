@@ -1,7 +1,7 @@
 // React Imports
 import React, {useEffect, useRef, type FC} from 'react'
 
-import {StyleSheet} from 'react-native'
+import {Platform, StyleSheet} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
 import {formatMessage} from '../../../../../libs'
@@ -22,7 +22,11 @@ import type {DataModel, DateInputProps} from '../models'
 
 import {startOfDay} from 'date-fns'
 
-import DatePicker from '@react-native-community/datetimepicker'
+import DatePicker, {
+  DateTimePickerAndroid,
+  type AndroidNativeProps,
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker'
 
 /** A date-only value ("2026-01-10") is a calendar date in the device's time zone, not UTC. */
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -142,6 +146,36 @@ export const DateInput: FC<DateInputProps> = ({
     onDateChange?.(null as any)
   }
 
+  // Android: the picker is the system dialog. The one that is open, so a second tap opens no
+  // other and an unmount or `disabled` can close it; null while none is open.
+  const androidDialog = useRef<'date' | 'time' | null>(null)
+  const mounted = useRef(true)
+  const disabledNow = useRef(disabled)
+  disabledNow.current = disabled
+
+  const closeAndroidDialog = () => {
+    if (!androidDialog.current) return
+    const {design} = props as AndroidNativeProps
+    // A Material dialog is closed through its own module, so the design goes along.
+    const dismiss = DateTimePickerAndroid.dismiss as (...args: unknown[]) => Promise<boolean>
+    if (design) dismiss(androidDialog.current, design)
+    else dismiss(androidDialog.current)
+    androidDialog.current = null
+  }
+
+  useEffect(() => {
+    mounted.current = true
+
+    return () => {
+      mounted.current = false
+      closeAndroidDialog()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (disabled) closeAndroidDialog()
+  }, [disabled])
+
   const isSameDay = (date1: Date, date2: Date) =>
     date1?.getDate() === date2?.getDate() &&
     date1?.getMonth() === date2?.getMonth() &&
@@ -178,9 +212,99 @@ export const DateInput: FC<DateInputProps> = ({
     return date
   }
 
+  /**
+   * Android opens its own system dialog, so no sheet is drawn around it: the dialog's OK fills the
+   * field, its cancel, the back button and a touch outside change nothing, and its neutral button
+   * clears with `allowClear`. Android has no date-and-time dialog, so `datetime` asks for the day,
+   * then for the time.
+   */
+  const showAndroidDialog = () => {
+    if (androidDialog.current) return
+    const {
+      display: dialogDisplay,
+      is24Hour,
+      minuteInterval,
+      timeZoneName,
+      timeZoneOffsetInMinutes,
+      positiveButton,
+      negativeButton,
+      neutralButton,
+      positiveButtonLabel,
+      negativeButtonLabel,
+      neutralButtonLabel,
+      firstDayOfWeek,
+      onError,
+      initialInputMode,
+      title,
+      fullscreen,
+      design,
+    } = props as AndroidNativeProps & {timeZoneOffsetInMinutes?: number}
+    const pickerMode = mode.replace('modal-', '') as 'date' | 'time' | 'datetime'
+
+    const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
+      androidDialog.current = dialogMode
+      DateTimePickerAndroid.open({
+        is24Hour,
+        minuteInterval,
+        timeZoneName,
+        // Read by the dialog, though its types do not list it.
+        ...({timeZoneOffsetInMinutes} as object),
+        firstDayOfWeek,
+        // A dialog that could not open lets the next tap try again.
+        onError: (error: Error) => {
+          androidDialog.current = null
+          onError?.(error)
+        },
+        initialInputMode,
+        title,
+        fullscreen,
+        design,
+        testID: testID ?? 'date-input-test-id',
+        mode: dialogMode,
+        display: dialogDisplay ?? 'spinner',
+        value: dialogValue,
+        minimumDate: forPicker(minimumDate),
+        maximumDate: forPicker(maximumDate),
+        positiveButton: {
+          label: positiveButtonLabel ?? formatMessage('COMMON.OK'),
+          ...positiveButton,
+        },
+        negativeButton: {
+          label: negativeButtonLabel ?? formatMessage('COMMON.CANCEL'),
+          ...negativeButton,
+        },
+        neutralButton:
+          allowClear && value
+            ? {label: neutralButtonLabel ?? formatMessage('COMMON.CLEAR'), ...neutralButton}
+            : undefined,
+        onChange: (event: DateTimePickerEvent, chosen?: Date) => {
+          // A dialog closed by an unmount or by `disabled` has already been let go.
+          if (androidDialog.current !== dialogMode) return
+          androidDialog.current = null
+          if (!mounted.current || disabledNow.current) return
+
+          if (event.type === 'set' && chosen) onSet(chosen)
+          else if (event.type === 'neutralButtonPressed') {
+            pickerDate.current = new Date()
+            onDateChange?.(null as any)
+          }
+        },
+      })
+    }
+
+    const start = value ? toPickerDate(value) : openingDate()
+    pickerDate.current = start
+
+    if (pickerMode === 'datetime') {
+      open('date', start, (day) => open('time', day, (moment) => handleConfirmPress(moment)))
+    } else open(pickerMode, forPicker(start), (chosen) => handleConfirmPress(chosen))
+  }
+
   // Built when it opens, from the current value (else the opening day), so confirming without
   // scrolling commits the date the picker shows.
   const showNativeDatePicker = () => {
+    if (Platform.OS === 'android') return showAndroidDialog()
+
     pickerDate.current = value ? toPickerDate(value) : openingDate()
     showModal({
       id: nativePickerId,

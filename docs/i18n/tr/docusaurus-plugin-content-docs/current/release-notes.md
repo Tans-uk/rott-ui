@@ -323,6 +323,21 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   diğer çizgi ikonlarının stroke modunda olduğu gibi, istenen renkte çizgiler. Kontrol edin: bu
   ikonlar fill modunda, read-only `SelectInput`'un `id-card`'ı dahil, artık dolu bir şekil yerine
   çizgi gösterir.
+- **`DateInput` Android'de tarih seçtiriyor.** Android'in picker'ı bir sistem dialog'u, ama
+  kütüphane onu iOS çarkı için kullandığı sheet'in içinde çiziyordu; bu yüzden sheet'in karartma
+  katmanı ve boş beyaz bir sheet dialog'un üstünde duruyordu: dialog'a dokunmak ikisini de
+  kapatıyor, yalnız sheet'in önceden ayarlı günü dolduran Tamam butonu bir şey yapıyordu. Android'de
+  alan artık yalnız sistem dialog'unu açıyor. Tamam butonu alanı iOS'takiyle aynı biçimde dolduruyor;
+  iptal, geri tuşu ve dışarıya dokunmak hiçbir şeyi değiştirmiyor; `allowClear` ve bir değer varken
+  üçüncü butonu temizliyor. `datetime` önce günü, sonra saati soruyor (Android'de birleşik dialog
+  yok); saati iptal etmek hiçbir şeyi değiştirmiyor. `minimumDate`, `maximumDate` ve `date` iOS'taki
+  gibi çalışıyor. Çift dokunuş tek dialog açıyor; dialog, alan unmount olduğunda ya da `disabled`
+  olduğunda kapanıyor. Butonlar kütüphanenin dilinde Tamam, İptal ve Temizle yazıyor (telefonun
+  dilini izliyorlardı); `positiveButton`, `negativeButton` ve `neutralButton` onları değiştirir.
+  `display` artık dialog'a ulaşıyor (default `spinner` kalıyor); `is24Hour`, `minuteInterval`,
+  `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
+  listeleri ve iOS değişmedi. Kontrol edin: Android'de testlerde aranacak bir `date-input-modal` ya
+  da `date-input-confirm-button` yok; `testID` dialog'a gidiyor.
 
 ### Deprecated {#deprecated}
 
