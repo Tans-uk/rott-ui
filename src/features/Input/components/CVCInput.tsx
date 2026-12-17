@@ -1,65 +1,7 @@
 import React, {type FC} from 'react'
 
-import {StyleSheet, TextInput} from 'react-native'
-
-import {Item} from '../../Item'
 import type {CVCInputProps} from '../models'
-import {InputStyles} from '../styles'
-import {CVCInfo} from './CVCInfo'
-import {InputField} from './InputField'
+import {CVCInputField} from './CVCInputField'
 
-export const CVCInput: FC<CVCInputProps> = ({
-  fontSize,
-  onChangeText,
-  theme,
-  disabled,
-  size,
-  leftIcon,
-  rightIcon,
-  label: _label,
-  helpInLabelRow,
-  name: _name,
-  errorMessage: _errorMessage,
-  border: _border,
-  touched: _touched,
-  renderSeparator: _renderSeparator,
-  ...props
-}) => {
-  const handleTextChange = (inputText: string) => {
-    let text = inputText.replace(/[^0-9]/g, '')
-    text = text.length > 3 ? text.substring(0, 3) : text
-    onChangeText?.(text)
-  }
-
-  const field = (
-    <TextInput
-      editable={!disabled}
-      placeholder='***'
-      style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
-      keyboardType='number-pad'
-      maxLength={3}
-      onChangeText={handleTextChange}
-      {...props}
-    />
-  )
-
-  const input =
-    !leftIcon && !rightIcon ? (
-      field
-    ) : (
-      <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
-        {field}
-      </InputField>
-    )
-
-  // Input says when it draws the help in its label row; otherwise (no label, or this component
-  // used on its own) the icon control shows beside the digits.
-  if (helpInLabelRow) return input
-
-  return (
-    <Item row alignItemsCenter>
-      <Item flex={1}>{input}</Item>
-      <CVCInfo iconOnly />
-    </Item>
-  )
-}
+/** Card security code field. Used on its own, it shows its help icon beside the digits. */
+export const CVCInput: FC<CVCInputProps> = (props) => <CVCInputField {...props} />

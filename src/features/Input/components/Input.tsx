@@ -16,7 +16,7 @@ import {AmountInput} from './AmountInput/components/AmountInput'
 import {CheckBoxInput} from './CheckBoxInput'
 import {CreditCardInput} from './CreditCardInput'
 import {CVCInfo} from './CVCInfo'
-import {CVCInput} from './CVCInput'
+import {CVCInputField} from './CVCInputField'
 import {DateInput} from './DateInput'
 import {DefaultInput} from './DefaultInput'
 import {EmailInput} from './EmailInput'
@@ -89,7 +89,7 @@ export const Input: FC<InputProps> = memo((props) => {
 
       case 'cvc':
         return (
-          <CVCInput
+          <CVCInputField
             {...initializedProps}
             {...props}
             {...fieldSpacingReset}

@@ -246,20 +246,19 @@ the fonts (see the font migration above).
   unchanged: it is still hidden unless `showStatusBar` is set. Check: an app that shows the status bar
   over a dark `Container` now gets light icons.
 - **`Input type="cvc"` keeps its help text inside the field.** The "(PASSWORD ON THE BACK OF THE
-  CARD)" text and its icon were drawn at a fixed spot, 60 points from the start of the field, so on a
-  narrow field (two fields side by side on a phone) they ran past the edge of the screen, and a label
-  longer than about 60 points ran into them. With a `label` they now sit in the label row after the
-  label: the whole text where it fits, otherwise only the icon at the end of the row; a label too
-  long for the row wraps to leave the icon its place. A full-width
-  field with a short label looks as before. Without a `label` only the icon shows, beside the digits,
-and so does `CVCInput` used on its own, with or without a `label`.
-  The info control is announced as a button named by the CVC info title ("CVC - Card Verification
-  Code"), its touch target is at least 44 points, and it still opens the CVC dialog. The help adds
-  no height to the label row, so the field lines up with a neighbouring field. Its icon is a question
-  mark (`circle-help`); it was a tick (`check-circle`), which reads as "correct". Check: snapshot
-  tests of a CVC input change; a narrow field or a long label now shows only the icon; a CVC input
-  without a label no longer shows the text, so a test that looks for the help text may have to look
-  for the button by its name instead.
+  CARD)" text and its icon were drawn at a fixed spot, 60 points from the start of the field, so on
+  a narrow field (two fields side by side on a phone) they ran past the edge of the screen, and a
+  label longer than about 60 points ran into them. With a `label` they now sit in the label row
+  after the label: the whole text where it fits, otherwise only the icon at the end of the row; a
+  label too long for the row wraps to leave the icon its place. A full-width field with a short
+  label looks as before. Without a `label` only the icon shows, beside the digits, and so does
+  `CVCInput` used on its own, with or without a `label`. The info control is announced as a button
+  named by the CVC info title ("CVC - Card Verification Code"), its touch target is at least 44
+  points, and it still opens the CVC dialog. The help adds no height to the label row, so the field
+  lines up with a neighbouring field. Its icon is a question mark (`circle-help`); it was a tick
+  (`check-circle`), which reads as "correct". Check: snapshot tests of a CVC input change; a narrow
+  field or a long label now shows only the icon; a CVC input without a label no longer shows the
+  text, so a test that looks for the help text may have to look for the button by its name instead.
 - **`Input` icons without a colour are visible.** A `leftIcon` or `rightIcon` without `variant` or
   `color` was drawn in `Icon`'s default white, so it could not be seen on the default light input.
   It now takes the input's text colour: `grey-900` on the `light` theme, `white` on `dark`, on every
@@ -271,20 +270,20 @@ and so does `CVCInput` used on its own, with or without a `label`.
   give it `variant: 'white'`.
 - **`BottomMenu` items are announced as buttons, and two items without a title no longer clash.**
   Items were keyed by their title, so two items without one (or with the same one) shared a React
-  key; each item now gets a key of its own. Each item now has `accessibilityRole="button"` and is named by
-  its `title`; the item model takes `accessibilityLabel` (wins over the title) and
+  key; each item now gets a key of its own. Each item now has `accessibilityRole="button"` and is
+  named by its `title`; the item model takes `accessibilityLabel` (wins over the title) and
   `accessibilityState`, for example `{selected: true}` on the item for the current place. Give an
   item with only an icon or an image an `accessibilityLabel`. Check: a test that looks for a button
   by role may now find more than one; snapshot tests of a `BottomMenu` gain `accessibilityRole` and
   `accessibilityLabel`.
-- **`Container` falls back to `grey-800` for `null` and for a palette without it.** An app palette in
-  `rott.config` that has no `grey-800` left the default `Container` unpainted (and, in this release,
-  gave it dark status bar icons); it now paints the library's own `grey-800` with light icons. A
-  `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an app whose
-  own palette has no `grey-800` now gets a dark default `Container` where it got none; give
-  `backgroundColor` to keep another colour.
-- **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely on
-  `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
+- **`Container` falls back to `grey-800` for `null` and for a palette without it.** An app palette
+  in `rott.config` that has no `grey-800` left the default `Container` unpainted (and, in this
+  release, gave it dark status bar icons); it now paints the library's own `grey-800` with light
+  icons. A `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an
+  app whose own palette has no `grey-800` now gets a dark default `Container` where it got none;
+  give `backgroundColor` to keep another colour.
+- **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
+  on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own
   `fill="none"`. Check: these icons now show only their lines; `Icon` itself is unchanged.
 - **`TabWidget` segments have no grey frame on Android.** With `appearance="outline"` every segment

@@ -199,59 +199,59 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   edilmedikçe hâlâ gizli. Kontrol edin: koyu bir `Container` üzerinde status bar gösteren bir uygulama
   artık açık ikonlar alır.
 - **`Input type="cvc"` yardım metnini alanın içinde tutuyor.** "(KART ARKASINDAKI ŞİFRE)" metni ve
-  ikonu sabit bir yere, alanın başından 60 point sağa çiziliyordu; bu yüzden dar bir alanda (telefonda
-  yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da onlara
-  çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa metnin
-  tamamı, sığmıyorsa satırın sonunda yalnız ikon; satıra sığmayacak kadar uzun bir label, ikona yer
-  bırakmak için alt satıra geçer. Tam genişlikte, kısa label'lı bir alan eskisi gibi
-  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan `CVCInput`'ta
-  da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
-  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44 point
-  ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan, yanındaki alanla aynı
-  hizada başlar. İkonu soru işareti (`circle-help`); önceden "doğru" diye okunan bir tik
-  (`check-circle`) idi. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
-  alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık
-  göstermez, bu yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda
-  kalabilir.
+  ikonu sabit bir yere, alanın başından 60 point sağa çiziliyordu; bu yüzden dar bir alanda
+  (telefonda yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da
+  onlara çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa
+  metnin tamamı, sığmıyorsa satırın sonunda yalnız ikon; satıra sığmayacak kadar uzun bir label,
+  ikona yer bırakmak için alt satıra geçer. Tam genişlikte, kısa label'lı bir alan eskisi gibi
+  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan
+  `CVCInput`'ta da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
+  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44
+  point ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan, yanındaki
+  alanla aynı hizada başlar. İkonu soru işareti (`circle-help`); önceden "doğru" diye okunan bir tik
+  (`check-circle`) idi. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir alan ya
+  da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık göstermez, bu
+  yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda kalabilir.
 - **Renk verilmemiş `Input` ikonları görünüyor.** `variant` ya da `color` verilmemiş bir `leftIcon`
   veya `rightIcon`, `Icon`'un default beyazıyla çiziliyordu; bu yüzden default açık input'ta
   görünmüyordu. Artık input'un metin rengini alıyor: `light` temada `grey-900`, `dark` temada
   `white`; ikon alan her tipte (`default`, multiline, `email`, `phone`, `amount`, `numeric`,
   `creditCard`, `expireDate`, `cvc`, `iban`, `password`, `pinPassword`, `plateNumber`, `date`,
   `select`, `multiSelect`, `statement`, `checkbox`). İkonun kendi `variant` ya da `color`'ı kazanır;
-  hazır trailing ikonlar (şifre gözü, telefon rehberi, IBAN, tutar para birimi, tarih takvimi, select
-  oku) renklerini korur. Kontrol edin: açık bir input'ta bilerek beyaz bıraktığınız bir ikon artık
-  koyu; ona `variant: 'white'` verin.
+  hazır trailing ikonlar (şifre gözü, telefon rehberi, IBAN, tutar para birimi, tarih takvimi,
+  select oku) renklerini korur. Kontrol edin: açık bir input'ta bilerek beyaz bıraktığınız bir ikon
+  artık koyu; ona `variant: 'white'` verin.
 - **`BottomMenu` öğeleri buton olarak okunuyor ve başlıksız iki öğe artık çakışmıyor.** Öğeler
   başlıklarıyla key'leniyordu; bu yüzden başlığı olmayan (ya da aynı başlığı taşıyan) iki öğe aynı
   React key'ini paylaşıyordu; artık her öğe kendine ait bir key alıyor. Her öğe artık
-  `accessibilityRole="button"` taşıyor ve `title`'ıyla adlandırılıyor; öğe modeli `accessibilityLabel`
-  (başlığa göre önceliklidir) ve `accessibilityState` kabul ediyor, örneğin bulunulan yerin öğesinde
-  `{selected: true}`. Yalnız ikonu ya da görseli olan bir öğeye `accessibilityLabel` verin. Kontrol
-  edin: rolüyle buton arayan bir test artık birden fazla buton bulabilir; `BottomMenu` snapshot
-  testleri `accessibilityRole` ve `accessibilityLabel` kazanır.
+  `accessibilityRole="button"` taşıyor ve `title`'ıyla adlandırılıyor; öğe modeli
+  `accessibilityLabel` (başlığa göre önceliklidir) ve `accessibilityState` kabul ediyor, örneğin
+  bulunulan yerin öğesinde `{selected: true}`. Yalnız ikonu ya da görseli olan bir öğeye
+  `accessibilityLabel` verin. Kontrol edin: rolüyle buton arayan bir test artık birden fazla buton
+  bulabilir; `BottomMenu` snapshot testleri `accessibilityRole` ve `accessibilityLabel` kazanır.
 - **`Container`, `null` için ve `grey-800`'ü olmayan bir palette `grey-800`'e düşüyor.**
   `rott.config` içinde `grey-800` bulunmayan bir uygulama paleti, default `Container`'ı boyanmamış
   bırakıyordu (bu sürümde ayrıca koyu status bar ikonları veriyordu); artık kütüphanenin kendi
   `grey-800`'ünü açık ikonlarla boyuyor. JavaScript'ten verilebilen `backgroundColor={null}` de aynı
   şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
-  almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor` verin.
+  almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor`
+  verin.
 - **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
   var. Kontrol edin: bu ikonlar artık yalnız çizgilerini gösterir; `Icon`'un kendisi değişmedi.
 - **`TabWidget` segment'leri Android'de gri çerçevesiz.** `appearance="outline"` ile her segment,
-  indicator'ın üstünde kalmak için bir elevation taşıyordu ve Android bu elevation'ın gölgesini saydam
-  segment'in içinden boyuyordu: seçili olsun olmasın her tab'ın içinde gri bir çerçeve. Segment'ler artık
-  elevation taşımıyor; indicator'ın gölgesi iOS'takine denk bir `boxShadow`. Kontrol edin: Android'de
-  seçili tab yumuşak gölgeli beyaz bir hap, diğerlerinin gölgesi yok; eski mimarideki bir uygulama
-  hapı gölgesiz görür, çünkü `boxShadow` New Architecture ister.
-- **Toast'lar Android'de status bar'ın altında duruyor.** Toast, pencerenin üstünden 30 point aşağıya
-  yerleşiyordu; iOS'ta toast kütüphanesi safe area'yı ekliyor, Android'de eklemiyordu; bu yüzden status
-  bar'ın altına da çizen (edge to edge) bir uygulamada toast status bar'ı örtüyordu. Android'de artık
-  üst inset ekleniyor; toast iki platformda da status bar'ın 30 point altında duruyor. Edge to edge
-  olmayan bir uygulamanın orada üst inset'i 0'dır ve değişmez. Kontrol edin: Android'de edge to edge
-  bir uygulamada toast'lar status bar'ın yüksekliği kadar aşağıda görünür.
+  indicator'ın üstünde kalmak için bir elevation taşıyordu ve Android bu elevation'ın gölgesini
+  saydam segment'in içinden boyuyordu: seçili olsun olmasın her tab'ın içinde gri bir çerçeve.
+  Segment'ler artık elevation taşımıyor; indicator'ın gölgesi iOS'takine denk bir `boxShadow`.
+  Kontrol edin: Android'de seçili tab yumuşak gölgeli beyaz bir hap, diğerlerinin gölgesi yok; eski
+  mimarideki bir uygulama hapı gölgesiz görür, çünkü `boxShadow` New Architecture ister.
+- **Toast'lar Android'de status bar'ın altında duruyor.** Toast, pencerenin üstünden 30 point
+  aşağıya yerleşiyordu; iOS'ta toast kütüphanesi safe area'yı ekliyor, Android'de eklemiyordu; bu
+  yüzden status bar'ın altına da çizen (edge to edge) bir uygulamada toast status bar'ı örtüyordu.
+  Android'de artık üst inset ekleniyor; toast iki platformda da status bar'ın 30 point altında
+  duruyor. Edge to edge olmayan bir uygulamanın orada üst inset'i 0'dır ve değişmez. Kontrol edin:
+  Android'de edge to edge bir uygulamada toast'lar status bar'ın yüksekliği kadar aşağıda görünür.
 
 ### Deprecated {#deprecated}
 
