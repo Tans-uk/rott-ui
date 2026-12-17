@@ -269,5 +269,54 @@ describe('CVC Input -> Custom Input', () => {
       const labelless = await render(<CVCInput name='cvc' testID='other' />)
       expect(names(labelless.getByTestId(cvcIconTestId))).toEqual(['circle-help'])
     })
+
+    describe('touches around the label row', () => {
+      const controlStyle = (view: Awaited<ReturnType<typeof render>>) =>
+        StyleSheet.flatten(view.getByTestId(cvcIconTestId).props.style)
+
+      // The box reaches up from the centre of the label row. Above the row is only the input's
+      // own top spacing (label.marginTop, 16 by default); past it lies whatever is above the input.
+      it("reaches up no further than the input's own top spacing", async () => {
+        const view = await renderWithLabel()
+        const style = controlStyle(view)
+
+        expect(-style.marginTop).toBeLessThanOrEqual(display.normalize(16, 'width'))
+        expect(style.height).toBe(44)
+      })
+
+      it('with no top spacing, reaches up only as far as the icon itself', async () => {
+        const view = await render(
+          <Input name='cvc' type='cvc' label={{text: 'CVC', marginTop: 0}} testID={inputTestId} />
+        )
+        const style = controlStyle(view)
+
+        expect(-style.marginTop).toBe(display.px(18) / 2)
+      })
+
+      it('keeps the icon on the centre of the row whatever the reach', async () => {
+        for (const label of ['CVC', {text: 'CVC', marginTop: 0}] as const) {
+          const view = await render(
+            <Input name='cvc' type='cvc' label={label} testID={inputTestId} />
+          )
+          const style = controlStyle(view)
+          // Content is centred in the box less its bottom padding; that centre sits on the row's.
+          const contentCentre = (style.height - (style.paddingBottom ?? 0)) / 2
+
+          expect(style.marginTop + contentCentre).toBe(0)
+          expect(addedHeight(style)).toBe(0)
+        }
+      })
+
+      it('comes before the field in the tree, so the field takes touches where they overlap', async () => {
+        const view = await renderWithLabel()
+        type Node = {type: unknown; props: {testID?: unknown}}
+        // Host views only, in tree order: the composite Input carries the same testID.
+        const ids = view.UNSAFE_root.findAll(
+          (node: Node) => typeof node.type === 'string' && typeof node.props.testID === 'string'
+        ).map((node: Node) => node.props.testID as string)
+
+        expect(ids.indexOf(cvcIconTestId)).toBeLessThan(ids.indexOf(inputTestId))
+      })
+    })
   })
 })

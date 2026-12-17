@@ -29,8 +29,9 @@ long for the row wraps, so the icon always keeps its place. Without a `label`, o
 beside the digits; the same goes for `CVCInput` used on its own. The text never covers the field.
 
 The info control is a button for screen readers, named by the CVC info title ("CVC - Card
-Verification Code"), and its touch target is at least 44 points. It adds no height to the label row,
-so a CVC field lines up with a field beside it.
+Verification Code"), and its touch target is 44 points tall; it reaches no higher than the input's
+top spacing (`label.marginTop`), and where it overlaps the field the field takes the touch. It adds
+no height to the label row, so a CVC field lines up with a field beside it.
 
 ## Props
 

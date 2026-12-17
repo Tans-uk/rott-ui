@@ -206,12 +206,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ikona yer bırakmak için alt satıra geçer. Tam genişlikte, kısa label'lı bir alan eskisi gibi
   görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan
   `CVCInput`'ta da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
-  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44
-  point ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan, yanındaki
-  alanla aynı hizada başlar. İkonu soru işareti (`circle-help`); önceden "doğru" diye okunan bir tik
-  (`check-circle`) idi. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir alan ya
-  da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık göstermez, bu
-  yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda kalabilir.
+  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı 44 point
+  yüksekliğinde (input'un üst boşluğundan yukarı uzanmıyor, çakıştığı yerde dokunuşu alana
+  bırakıyor) ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan,
+  yanındaki alanla aynı hizada başlar. İkonu soru işareti (`circle-help`); önceden "doğru" diye
+  okunan bir tik (`check-circle`) idi. Kontrol edin: CVC input'u içeren snapshot testleri değişir;
+  dar bir alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni
+  artık göstermez, bu yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda
+  kalabilir.
 - **Renk verilmemiş `Input` ikonları görünüyor.** `variant` ya da `color` verilmemiş bir `leftIcon`
   veya `rightIcon`, `Icon`'un default beyazıyla çiziliyordu; bu yüzden default açık input'ta
   görünmüyordu. Artık input'un metin rengini alıyor: `light` temada `grey-900`, `dark` temada

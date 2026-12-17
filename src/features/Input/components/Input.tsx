@@ -3,7 +3,7 @@ import React, {memo, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks'
 import {themeConfig} from '../../../providers'
-import {colorFromVariant} from '../../../utils'
+import {colorFromVariant, display} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -179,6 +179,9 @@ export const Input: FC<InputProps> = memo((props) => {
   const labelPadding =
     labelInset === 'border' ? 0 : typeof labelInset === 'number' ? labelInset : fieldPadding
 
+  // The space above the label row; Item normalizes it.
+  const labelMarginTop = (isLabelObject ? label.marginTop : undefined) ?? 16
+
   const labelUppercase = !isLabelObject || label.uppercase !== false
   const labelCase = (text?: string) =>
     labelUppercase ? text?.toLocaleUpperCase(language?.name) : text
@@ -186,9 +189,7 @@ export const Input: FC<InputProps> = memo((props) => {
   return (
     <Item {...outerSpacing}>
       <Item
-        paddingTop={
-          label && type !== 'toggle' ? ((isLabelObject ? label.marginTop : undefined) ?? 16) : 0
-        }
+        paddingTop={label && type !== 'toggle' ? labelMarginTop : 0}
         style={InputStyles({disabled}).textInputContainer}>
         {label && type !== 'toggle' && (
           <Item
@@ -248,7 +249,7 @@ export const Input: FC<InputProps> = memo((props) => {
               </Pressable>
             )}
 
-            {type === 'cvc' && <CVCInfo />}
+            {type === 'cvc' && <CVCInfo reachUp={display.normalize(labelMarginTop, 'width')} />}
           </Item>
         )}
 

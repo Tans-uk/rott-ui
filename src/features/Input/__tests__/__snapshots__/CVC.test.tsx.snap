@@ -109,6 +109,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
               "marginBottom": -22,
               "marginRight": -4.5,
               "marginTop": -22,
+              "paddingBottom": 0,
               "width": 44,
             }
           }

@@ -45,6 +45,11 @@ const styles = StyleSheet.create({
 export interface CVCInfoProps {
   /** Shows only the icon, for a CVC field without a label row. */
   iconOnly?: boolean
+  /**
+   * How far above the row the touch box may reach, in real pixels: the space above the label row
+   * that belongs to the input (its top spacing). Past it lies the element above the input.
+   */
+  reachUp?: number
 }
 
 const showInfo = () =>
@@ -65,7 +70,7 @@ const showInfo = () =>
  * the whole text when it fits there, otherwise only the icon at the row's end. Both widths
  * come from onLayout, so the app's font, its size and the language are measured as drawn.
  */
-export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
+export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false, reachUp}) => {
   const {translator} = useTranslator()
   const [slot, setSlot] = useState<{x: number; width: number}>()
   const [textWidth, setTextWidth] = useState<number>()
@@ -90,10 +95,16 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
   // covering it.
   const reserveIcon = {minWidth: target - overhang + gap}
 
+  // The box spans `above` over the row's centre and the rest below it. Above, it stays within the
+  // input's own top spacing (but always covers the icon), so it never takes touches meant for the
+  // element above. Below, it overlaps the field; the field comes later in the tree, so it is hit
+  // first and keeps its touches. The bottom padding keeps the icon on the row's centre.
+  const above = Math.min(target / 2, Math.max(iconSize / 2, reachUp ?? target / 2))
   const controlStyle = {
     height: target,
-    marginTop: -target / 2,
-    marginBottom: -target / 2,
+    marginTop: -above,
+    marginBottom: -(target - above),
+    paddingBottom: target - 2 * above,
     ...(showText ? {marginLeft: offset} : {width: target, marginRight: -overhang}),
   }
 

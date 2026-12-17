@@ -253,12 +253,14 @@ the fonts (see the font migration above).
   label too long for the row wraps to leave the icon its place. A full-width field with a short
   label looks as before. Without a `label` only the icon shows, beside the digits, and so does
   `CVCInput` used on its own, with or without a `label`. The info control is announced as a button
-  named by the CVC info title ("CVC - Card Verification Code"), its touch target is at least 44
-  points, and it still opens the CVC dialog. The help adds no height to the label row, so the field
-  lines up with a neighbouring field. Its icon is a question mark (`circle-help`); it was a tick
-  (`check-circle`), which reads as "correct". Check: snapshot tests of a CVC input change; a narrow
-  field or a long label now shows only the icon; a CVC input without a label no longer shows the
-  text, so a test that looks for the help text may have to look for the button by its name instead.
+  named by the CVC info title ("CVC - Card Verification Code"), its touch target is 44 points tall
+  (reaching no higher than the input's top spacing, and leaving the field its touches where they
+  overlap), and it still opens the CVC dialog. The help adds no height to the label row, so the
+  field lines up with a neighbouring field. Its icon is a question mark (`circle-help`); it was a
+  tick (`check-circle`), which reads as "correct". Check: snapshot tests of a CVC input change; a
+  narrow field or a long label now shows only the icon; a CVC input without a label no longer shows
+  the text, so a test that looks for the help text may have to look for the button by its name
+  instead.
 - **`Input` icons without a colour are visible.** A `leftIcon` or `rightIcon` without `variant` or
   `color` was drawn in `Icon`'s default white, so it could not be seen on the default light input.
   It now takes the input's text colour: `grey-900` on the `light` theme, `white` on `dark`, on every
