@@ -19,6 +19,7 @@ import {
   type CardState,
   type CartLine,
   type DemoState,
+  type OptionId,
   type SlotId,
 } from './seed';
 
@@ -32,7 +33,12 @@ export type DemoAction =
       note: string;
       favourite: boolean;
     }
-  | { type: 'setQuantity'; id: ProductId; length?: string; quantity: number }
+  | { type: 'setQuantity'; id: ProductId; option?: OptionId; quantity: number }
+  /** Adds to the line of the same product and option, or starts one. */
+  | { type: 'addToCart'; id: ProductId; option?: OptionId; quantity: number }
+  /** Fills an empty cart with the lead and the bowl, for a checkout opened at a later step. */
+  | { type: 'sampleCart' }
+  | { type: 'toggleFavourite'; id: ProductId }
   | { type: 'placeOrder'; pay: 'wallet' | 'card'; slot: SlotId }
   | { type: 'setCard'; change: Partial<CardState> }
   | { type: 'addCard'; last4: string }
@@ -70,8 +76,27 @@ export function cartTotals(cart: CartLine[]): CartTotals {
 /** The most of one line the cart holds. */
 export const MAX_QUANTITY = 99;
 
-const sameLine = (line: CartLine, id: ProductId, length?: string) =>
-  line.id === id && line.length === length;
+const sameLine = (line: CartLine, id: ProductId, option?: OptionId) =>
+  line.id === id && line.option === option;
+
+/** The cart with one line set to `quantity`, which is a whole number: at zero the line goes. */
+function withQuantity(
+  cart: CartLine[],
+  id: ProductId,
+  option: OptionId | undefined,
+  quantity: number,
+): CartLine[] {
+  const capped = Math.min(quantity, MAX_QUANTITY);
+  if (capped <= 0) {
+    return cart.filter(line => !sameLine(line, id, option));
+  }
+
+  return cart.some(line => sameLine(line, id, option))
+    ? cart.map(line =>
+        sameLine(line, id, option) ? { ...line, quantity: capped } : line,
+      )
+    : [...cart, { id, ...(option ? { option } : null), quantity: capped }];
+}
 
 /**
  * Every change to the demo data. Pure: an action that cannot happen (more than the balance, an
@@ -120,24 +145,38 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     }
 
     case 'setQuantity': {
-      const { id, length } = action;
-      if (!Number.isSafeInteger(action.quantity)) {
+      const { id, option, quantity } = action;
+      if (!Number.isSafeInteger(quantity)) {
         return state;
       }
-      const quantity = Math.min(action.quantity, MAX_QUANTITY);
 
-      const exists = state.cart.some(line => sameLine(line, id, length));
-      const cart =
-        quantity <= 0
-          ? state.cart.filter(line => !sameLine(line, id, length))
-          : exists
-          ? state.cart.map(line =>
-              sameLine(line, id, length) ? { ...line, quantity } : line,
-            )
-          : [...state.cart, { id, ...(length ? { length } : null), quantity }];
-
-      return { ...state, cart };
+      return { ...state, cart: withQuantity(state.cart, id, option, quantity) };
     }
+
+    case 'addToCart': {
+      const { id, option, quantity } = action;
+      if (!Number.isSafeInteger(quantity) || quantity <= 0) {
+        return state;
+      }
+      const now =
+        state.cart.find(line => sameLine(line, id, option))?.quantity ?? 0;
+
+      return {
+        ...state,
+        cart: withQuantity(state.cart, id, option, now + quantity),
+      };
+    }
+
+    case 'sampleCart':
+      return state.cart.length > 0 ? state : { ...state, cart: seed.cart };
+
+    case 'toggleFavourite':
+      return {
+        ...state,
+        favourites: state.favourites.includes(action.id)
+          ? state.favourites.filter(id => id !== action.id)
+          : [...state.favourites, action.id],
+      };
 
     case 'placeOrder': {
       const { total } = cartTotals(state.cart);
@@ -186,7 +225,12 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     case 'signIn':
       return {
         ...state,
-        user: { signedIn: true, name: action.name, news: action.news },
+        user: {
+          ...state.user,
+          signedIn: true,
+          name: action.name,
+          news: action.news,
+        },
       };
 
     case 'signOut':

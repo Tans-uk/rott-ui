@@ -34,8 +34,8 @@ describe('the start', () => {
   it('has the balance and a cart with the lead and the bowl', () => {
     expect(seed.balance).toBe(421860);
     expect(seed.cart).toEqual([
-      { id: 'lead', length: '1.2 m', quantity: 1 },
-      { id: 'bowl', quantity: 1 },
+      { id: 'lead', option: '1.2m', quantity: 1 },
+      { id: 'bowl', option: 'medium', quantity: 1 },
     ]);
   });
 
@@ -116,7 +116,7 @@ describe('cartTotals', () => {
   });
 
   it('charges $5 below $50 and says how much is missing', () => {
-    expect(cartTotals([{ id: 'lead', length: '1.2 m', quantity: 1 }])).toEqual(
+    expect(cartTotals([{ id: 'lead', option: '1.2m', quantity: 1 }])).toEqual(
       { subtotal: 3800, delivery: 500, total: 4300, toFreeDelivery: 1200 },
     );
   });
@@ -134,14 +134,14 @@ describe('cartTotals', () => {
 describe('setQuantity', () => {
   it('changes a line, adds a new one, and removes one at zero', () => {
     const state = run(
-      { type: 'setQuantity', id: 'lead', length: '1.2 m', quantity: 3 },
-      { type: 'setQuantity', id: 'lead', length: '2.4 m', quantity: 1 },
-      { type: 'setQuantity', id: 'bowl', quantity: 0 },
+      { type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 3 },
+      { type: 'setQuantity', id: 'lead', option: '2.4m', quantity: 1 },
+      { type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 },
     );
 
     expect(state.cart).toEqual([
-      { id: 'lead', length: '1.2 m', quantity: 3 },
-      { id: 'lead', length: '2.4 m', quantity: 1 },
+      { id: 'lead', option: '1.2m', quantity: 3 },
+      { id: 'lead', option: '2.4m', quantity: 1 },
     ]);
   });
 
@@ -171,6 +171,62 @@ describe('quantities', () => {
     expect(
       run({ type: 'setQuantity', id: 'toy', quantity: 99 }).cart,
     ).toContainEqual({ id: 'toy', quantity: 99 });
+  });
+});
+
+describe('addToCart', () => {
+  it('adds to the line of the same product and option, and starts a new line otherwise', () => {
+    const state = run(
+      { type: 'addToCart', id: 'lead', option: '1.2m', quantity: 2 },
+      { type: 'addToCart', id: 'lead', option: '2.4m', quantity: 1 },
+      { type: 'addToCart', id: 'toy', quantity: 3 },
+    );
+
+    expect(state.cart).toEqual([
+      { id: 'lead', option: '1.2m', quantity: 3 },
+      { id: 'bowl', option: 'medium', quantity: 1 },
+      { id: 'lead', option: '2.4m', quantity: 1 },
+      { id: 'toy', quantity: 3 },
+    ]);
+  });
+
+  it('stops at 99', () => {
+    const state = run(
+      { type: 'addToCart', id: 'toy', quantity: 60 },
+      { type: 'addToCart', id: 'toy', quantity: 60 },
+    );
+
+    expect(state.cart).toContainEqual({ id: 'toy', quantity: 99 });
+  });
+
+  it.each([0, -1, 1.5, NaN, Infinity])(
+    'leaves the cart as it was for a quantity of %p',
+    quantity => {
+      expect(run({ type: 'addToCart', id: 'toy', quantity })).toBe(seed);
+    },
+  );
+});
+
+describe('sampleCart', () => {
+  it('fills an empty cart with the lead and the bowl', () => {
+    const empty = run(
+      { type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 },
+      { type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 },
+    );
+
+    expect(reduce(empty, { type: 'sampleCart' }).cart).toEqual(seed.cart);
+  });
+
+  it('leaves a cart with something in it', () => {
+    expect(run({ type: 'sampleCart' })).toBe(seed);
+  });
+});
+
+describe('favourites', () => {
+  it('marks a product and unmarks it', () => {
+    const on = run({ type: 'toggleFavourite', id: 'bed' });
+    expect(on.favourites).toEqual(['bed']);
+    expect(reduce(on, { type: 'toggleFavourite', id: 'bed' }).favourites).toEqual([]);
   });
 });
 
@@ -208,8 +264,8 @@ describe('placeOrder', () => {
   });
 
   it('does nothing for an empty cart, or from a wallet that cannot pay', () => {
-    const empty = run({ type: 'setQuantity', id: 'lead', length: '1.2 m', quantity: 0 },
-      { type: 'setQuantity', id: 'bowl', quantity: 0 });
+    const empty = run({ type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 },
+      { type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 });
     expect(reduce(empty, order('wallet'))).toBe(empty);
 
     const poor = run(send(421860 - 100));
@@ -233,7 +289,12 @@ describe('cards, account and inbox', () => {
     expect(out.user.signedIn).toBe(false);
 
     const back = reduce(out, { type: 'signIn', name: 'Ada Ross', news: true });
-    expect(back.user).toEqual({ signedIn: true, name: 'Ada Ross', news: true });
+    expect(back.user).toEqual({
+      signedIn: true,
+      name: 'Ada Ross',
+      news: true,
+      address: '14 Harbour Lane',
+    });
   });
 
   it('marks one message read, then all', () => {

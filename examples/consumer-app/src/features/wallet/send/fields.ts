@@ -1,6 +1,2 @@
-/** The line around a field on the light grey of a workflow step. */
-export const FIELD_BORDER = {
-  width: 1,
-  variant: 'grey-200' as const,
-  radius: 8,
-};
+/** The line around a field on the light grey of a workflow step; shared with Checkout. */
+export { FIELD_BORDER } from '../../../ui/fieldLabel';

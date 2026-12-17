@@ -43,19 +43,32 @@ export interface Contact {
   favourite: boolean;
 }
 
+/** A length of the lead or a size of a bowl, a bed or a collar; the words are in `src/i18n`. */
+export type OptionId = '1.2m' | '1.8m' | '2.4m' | 'small' | 'medium' | 'large';
+
 export interface CartLine {
   id: ProductId;
-  /** The chosen length, for a product that has lengths. */
-  length?: string;
+  /** The chosen length or size, for a product that has them. */
+  option?: OptionId;
   quantity: number;
 }
+
+export type Category = 'walk' | 'meals' | 'play' | 'rest';
 
 export interface Product {
   id: ProductId;
   price: Cents;
-  category: 'walk' | 'meals' | 'play' | 'rest';
-  /** Lengths to choose from; the first is the default. */
-  lengths?: string[];
+  category: Category;
+  /** What a person chooses before adding it: a length or a size, and the one chosen at first. */
+  choice?: {
+    kind: 'length' | 'size';
+    options: OptionId[];
+    initial: OptionId;
+  };
+  /** Shown with a "New" badge. */
+  isNew?: boolean;
+  /** `few` shows "Only a few left" instead of "In stock". */
+  stock: 'in' | 'few';
 }
 
 /** The Everyday card. */
@@ -87,6 +100,8 @@ export interface User {
   signedIn: boolean;
   name: string;
   news: boolean;
+  /** Where orders go. */
+  address: string;
 }
 
 export interface DemoState {
@@ -102,23 +117,59 @@ export interface DemoState {
   /** Newest first. */
   messages: Message[];
   alerts: { payments: boolean; haptics: boolean };
+  /** Products marked with the star on their page. */
+  favourites: ProductId[];
   /** The number in the id of the next transaction or message. */
   next: number;
 }
 
+const sizes = (...options: OptionId[]) => ({
+  kind: 'size' as const,
+  options,
+  initial: 'medium' as const,
+});
+
+/**
+ * The six products, in the order the Shop shows them. Only the lead has lengths, as on the canvas;
+ * the bowl, the bed and the collar have sizes (the canvas cart calls the bowl "Medium"), and the
+ * toy and the flask come in one kind. The price does not depend on the choice.
+ */
 export const products: Record<ProductId, Product> = {
   lead: {
     id: 'lead',
     price: 3800,
     category: 'walk',
-    lengths: ['1.2 m', '1.8 m', '2.4 m'],
+    choice: { kind: 'length', options: ['1.2m', '1.8m', '2.4m'], initial: '1.2m' },
+    stock: 'in',
   },
-  bowl: { id: 'bowl', price: 1800, category: 'meals' },
-  toy: { id: 'toy', price: 1200, category: 'play' },
-  bed: { id: 'bed', price: 8400, category: 'rest' },
-  collar: { id: 'collar', price: 2900, category: 'walk' },
-  flask: { id: 'flask', price: 2400, category: 'meals' },
+  bowl: {
+    id: 'bowl',
+    price: 1800,
+    category: 'meals',
+    choice: sizes('small', 'medium', 'large'),
+    stock: 'in',
+  },
+  toy: { id: 'toy', price: 1200, category: 'play', stock: 'in' },
+  bed: {
+    id: 'bed',
+    price: 8400,
+    category: 'rest',
+    choice: sizes('medium', 'large'),
+    isNew: true,
+    stock: 'in',
+  },
+  collar: {
+    id: 'collar',
+    price: 2900,
+    category: 'walk',
+    choice: sizes('small', 'medium', 'large'),
+    stock: 'few',
+  },
+  flask: { id: 'flask', price: 2400, category: 'meals', stock: 'in' },
 };
+
+export const productIds = Object.keys(products) as ProductId[];
+export const categories: Category[] = ['walk', 'meals', 'play', 'rest'];
 
 export const slots: SlotId[] = [
   'tomorrowMorning',
@@ -195,12 +246,17 @@ export const seed: DemoState = {
     { name: 'Tomas Keller', tone: 'neutral', note: 'newContact', favourite: false },
   ],
   cart: [
-    { id: 'lead', length: '1.2 m', quantity: 1 },
-    { id: 'bowl', quantity: 1 },
+    { id: 'lead', option: '1.2m', quantity: 1 },
+    { id: 'bowl', option: 'medium', quantity: 1 },
   ],
   card: { frozen: false, online: true, contactless: true },
   cards: [],
-  user: { signedIn: true, name: 'Mara Lindqvist', news: false },
+  user: {
+    signedIn: true,
+    name: 'Mara Lindqvist',
+    news: false,
+    address: '14 Harbour Lane',
+  },
   messages: [
     { id: 'jonas', kind: 'moneyIn', tone: 'warning', unread: true },
     { id: 'shipped', kind: 'shipped', tone: 'primary', unread: true },
@@ -208,5 +264,6 @@ export const seed: DemoState = {
     { id: 'statement', kind: 'statement', tone: 'success', unread: false },
   ],
   alerts: { payments: true, haptics: false },
+  favourites: [],
   next: 1,
 };

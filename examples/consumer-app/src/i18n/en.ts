@@ -132,6 +132,81 @@ export const en = {
     noAmountText: 'Write how much to send.',
     changeAmount: 'Change the amount',
   },
+  shop: {
+    backToApps: 'Back to apps',
+    search: 'Search gear',
+    category: 'Category',
+    everything: 'Everything',
+    /** The cart button as a screen reader says it. */
+    cart: (items: number) =>
+      items === 0 ? 'Cart, empty' : `Cart, ${items} ${items === 1 ? 'item' : 'items'}`,
+    isNew: 'New',
+    nothing: 'Nothing matches',
+    nothingText: 'Try a shorter word or another category.',
+    clear: 'Clear filters',
+  },
+  product: {
+    back: 'Back to shop',
+    favourite: 'Favourite',
+    inStock: 'In stock',
+    fewLeft: 'Only a few left',
+    shipsTomorrow: 'Ships tomorrow',
+    length: 'Length',
+    size: 'Size',
+    details: 'Details',
+    care: 'Care',
+    delivery: 'Delivery',
+    deliveryText: 'Two to four days. Free over $50, returns within 30 days.',
+    quantity: 'Quantity',
+    quantityIs: (n: number) => `Quantity, ${n}`,
+    less: 'One less',
+    more: 'One more',
+    add: (price: string) => `Add for ${price}`,
+    added: 'Added to your cart',
+    addedText: 'Press to open the cart.',
+  },
+  checkout: {
+    less: (name: string) => `One less ${name}`,
+    more: (name: string) => `One more ${name}`,
+    /** A line of the cart as a screen reader says it. */
+    line: (name: string, option: string | null, price: string, quantity: number) =>
+      [name, option, price, `quantity ${quantity}`].filter(Boolean).join(', '),
+    subtotal: 'Subtotal',
+    delivery: 'Delivery',
+    free: 'Free',
+    total: 'Total',
+    toFree: (amount: string) => `Add ${amount} more for free delivery.`,
+    empty: 'Your cart is empty',
+    backToShop: 'Back to shop',
+    continue: 'Continue',
+    name: 'Full name',
+    address: 'Address',
+    addressPlaceholder: 'Street and number',
+    time: 'Delivery time',
+    note: 'Note for the courier',
+    notePlaceholder: 'Gate code, floor',
+    door: 'Leave it at the door',
+    doorHint: 'No signature needed',
+    close: 'Close',
+    wallet: 'Wallet',
+    available: (balance: string) => `${balance} available`,
+    card: 'Another card',
+    cardHint: 'Debit or credit card',
+    pay: (total: string) => `Pay ${total}`,
+    short: 'Not enough in your wallet',
+    shortText: (balance: string, total: string) =>
+      `You have ${balance} and the order is ${total}. Pay by card instead.`,
+    emptied: 'Your cart is empty',
+    emptiedText: 'Add something before you pay.',
+    toCart: 'Back to the cart',
+    missing: 'Delivery details missing',
+    missingText: 'Add a name and an address.',
+    toDelivery: 'Change the delivery',
+    placed: 'Order placed',
+    arrives: (slot: string) =>
+      `It arrives ${slot.charAt(0).toLowerCase()}${slot.slice(1)}. We will message you when it ships.`,
+    apps: 'See example apps',
+  },
   /** The words of the demo data: dates, titles, notes and messages. */
   seed: {
     day: {
@@ -166,6 +241,53 @@ export const en = {
       sharedBill: 'Shared a bill last week',
       rent: 'Rent, every month',
       newContact: 'New contact',
+    },
+    category: { walk: 'Walk', meals: 'Meals', play: 'Play', rest: 'Rest' },
+    option: {
+      '1.2m': '1.2 m',
+      '1.8m': '1.8 m',
+      '2.4m': '2.4 m',
+      small: 'Small',
+      medium: 'Medium',
+      large: 'Large',
+    },
+    /** The lead's `hero` is its name on the large tile of the Shop, with its line breaks. */
+    product: {
+      lead: {
+        name: 'Leather lead',
+        hero: 'Leather\nlead',
+        details:
+          'Vegetable-tanned leather with a solid brass clip. Softens with use.',
+        care: 'Wipe with a damp cloth. Oil it twice a year.',
+      },
+      bowl: {
+        name: 'Steel bowl',
+        details:
+          'Brushed steel on a rubber base that does not slide. Holds 1.2 litres.',
+        care: 'Safe in the dishwasher.',
+      },
+      toy: {
+        name: 'Rope toy',
+        details:
+          'Braided cotton rope with two rubber ends. Good for tug and fetch.',
+        care: 'Wash it cold and let it dry in the air.',
+      },
+      bed: {
+        name: 'Wool bed',
+        details: 'A felted wool rim around a soft cushion that comes out.',
+        care: 'Wash the cushion at 30 degrees.',
+      },
+      collar: {
+        name: 'Waxed collar',
+        details:
+          'Waxed cotton that sheds rain, with a brass buckle and a ring for the tag.',
+        care: 'Brush off dry mud. Wax it again each season.',
+      },
+      flask: {
+        name: 'Travel flask',
+        details: 'Half a litre of water, and a bowl that folds out of the lid.',
+        care: 'Rinse it after each walk.',
+      },
     },
     slot: {
       tomorrowMorning: 'Tomorrow, 9 to 12',

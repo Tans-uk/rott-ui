@@ -1,3 +1,6 @@
+import type { CheckoutDraft } from '../features/shop/checkout/draft';
+import type { ProductTab } from '../features/shop/ProductDetail';
+import type { Category, OptionId } from '../data/seed';
 import type { SendDraft } from '../features/wallet/send/draft';
 
 export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
@@ -20,9 +23,17 @@ export type RootStackParamList = {
   Cards: undefined;
   /** `step` opens it at a step; `draft` keeps what was entered while it is open. */
   SendMoney: { step?: number; draft?: SendDraft } | undefined;
-  Shop: undefined;
-  Product: { id: ProductId };
-  Checkout: { step?: number } | undefined;
+  /** What the Shop is filtered by, kept while it is open. */
+  Shop: { query?: string; category?: Category } | undefined;
+  /** `id` picks the product; the rest is what the person chose on its page. */
+  Product: {
+    id: ProductId;
+    option?: OptionId;
+    quantity?: number;
+    tab?: ProductTab;
+  };
+  /** `step` opens it at a step; `draft` keeps what was entered while it is open. */
+  Checkout: { step?: number; draft?: CheckoutDraft } | undefined;
   SignIn: { step?: number } | undefined;
   Account: undefined;
   Inbox: undefined;

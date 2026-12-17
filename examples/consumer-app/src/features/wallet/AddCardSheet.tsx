@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 
-import { Button, Icon, Input, Item, Label, Pressable } from '@tansuk/rott-ui';
+import { Button, Icon, Item, Label, Pressable } from '@tansuk/rott-ui';
 
 import { useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
-import { fieldLabel } from '../../ui/fieldLabel';
-
-const NUMBER_DIGITS = 16;
-const CVC_DIGITS = 3;
-/** MMYY with a month from 01 to 12; the library's field keeps past years out. */
-const EXPIRY = /^(0[1-9]|1[0-2])\d{2}$/;
+import {
+  CardFields,
+  cardComplete,
+  emptyCard,
+  type CardValues,
+} from '../../ui/CardFields';
 
 interface AddCardSheetProps {
   /** Called with the last four digits once the card is added. */
@@ -18,24 +18,18 @@ interface AddCardSheetProps {
 }
 
 /**
- * The sheet that adds a card: number, expiry and CVC, each in the library's own field. "Add card"
- * is enabled once all three are complete. Only the last four digits are kept.
+ * The sheet that adds a card: number, expiry and CVC, the form Checkout shares. "Add card" is
+ * enabled once all three are complete. Only the last four digits are kept.
  */
 export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
   const texts = useText().cards;
   const t = texts.sheet;
   const { dispatch } = useDemo();
-  const [number, setNumber] = useState('');
-  const [expiry, setExpiry] = useState('');
-  const [cvc, setCvc] = useState('');
-
-  const complete =
-    number.length === NUMBER_DIGITS &&
-    EXPIRY.test(expiry) &&
-    cvc.length === CVC_DIGITS;
+  const [card, setCard] = useState<CardValues>(emptyCard);
+  const complete = cardComplete(card);
 
   const add = () => {
-    const last4 = number.slice(-4);
+    const last4 = card.number.slice(-4);
     dispatch({ type: 'addCard', last4 });
     onAdded(last4);
     onClose();
@@ -66,37 +60,10 @@ export function AddCardSheet({ onAdded, onClose }: AddCardSheetProps) {
           <Icon name="remove-big" width={22} height={22} variant="grey-900" />
         </Pressable>
       </Item>
-      <Input
-        name="cardNumber"
-        type="creditCard"
-        label={fieldLabel(t.number)}
-        accessibilityLabel={t.number}
-        leftIcon={{ name: 'credit-card' }}
-        value={number}
-        onChangeText={setNumber}
+      <CardFields
+        value={card}
+        onChange={change => setCard(current => ({ ...current, ...change }))}
       />
-      <Item flex={0} row gap={12}>
-        <Item flex={1}>
-          <Input
-            name="expiry"
-            type="expireDate"
-            label={fieldLabel(t.expires)}
-            accessibilityLabel={t.expires}
-            value={expiry}
-            onChangeText={setExpiry}
-          />
-        </Item>
-        <Item flex={1}>
-          <Input
-            name="cvc"
-            type="cvc"
-            label={fieldLabel(t.cvc)}
-            accessibilityLabel={t.cvc}
-            value={cvc}
-            onChangeText={setCvc}
-          />
-        </Item>
-      </Item>
       <Item flex={0} marginTop={24}>
         <Button
           variant="primary"
