@@ -1,7 +1,4 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
  * @format
  */
 import React from 'react';
@@ -9,22 +6,15 @@ import React from 'react';
 import { RottProvider } from '@tansuk/rott-ui';
 import { LanguageStateProvider, useLanguageState } from './contexts';
 import { I18nProvider } from './I18nProvider';
-import { ScenarioMenuScreen } from './src/features/scenarios';
+import { RootNavigator } from './src/navigation';
 
 function AppContent() {
   const { selectedLanguage } = useLanguageState();
 
   return (
-    <RottProvider
-      config={{
-        options: {
-          language: selectedLanguage,
-        },
-      }}
-    >
+    <RottProvider config={{ options: { language: selectedLanguage } }}>
       <I18nProvider>
-        {/* Each screen is a manual device check; add new ones to the menu, not here. */}
-        <ScenarioMenuScreen />
+        <RootNavigator />
       </I18nProvider>
     </RottProvider>
   );

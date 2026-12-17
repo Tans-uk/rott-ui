@@ -23,8 +23,6 @@ jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock
 
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker')
 
-jest.mock('react-native-date-picker', () => 'DatePicker')
-
 // The real addListener returns a subscription that callers remove() when they unmount; an
 // automock returns undefined, and unmounting a KeyboardAvoidingView would throw.
 jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
@@ -40,14 +38,7 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
   return {__esModule: true, default: NativeEventEmitter}
 })
 
-jest.mock('react-native-safe-area-context', () => {
-  const inset = {top: 0, right: 0, bottom: 0, left: 0}
-
-  return {
-    SafeAreaProvider: ({children}) => children,
-    SafeAreaConsumer: ({children}) => children(inset),
-    SafeAreaView: ({children}) => children,
-    useSafeAreaInsets: () => inset,
-    useSafeAreaFrame: () => ({height: 800, width: 340, x: 0, y: 0}),
-  }
-})
+// The package's own mock: React Navigation reads its contexts and initial metrics too.
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default
+)

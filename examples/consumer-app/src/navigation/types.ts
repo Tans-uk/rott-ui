@@ -1,0 +1,35 @@
+export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
+
+export type TabParamList = {
+  Components: undefined;
+  Apps: undefined;
+  Flows: undefined;
+  Theme: undefined;
+};
+
+export type TabName = keyof TabParamList;
+
+/** Every screen above the tabs. One flat stack, so any screen can open any other. */
+export type RootStackParamList = {
+  /** `screen` picks a tab, for example after a workflow ends. */
+  Tabs: { screen?: TabName } | undefined;
+  Component: { name: string };
+  Wallet: undefined;
+  Cards: undefined;
+  SendMoney: { step?: number } | undefined;
+  Shop: undefined;
+  Product: { id: ProductId };
+  Checkout: { step?: number } | undefined;
+  SignIn: { step?: number } | undefined;
+  Account: undefined;
+  Inbox: undefined;
+  Checks: undefined;
+};
+
+export type RouteName = keyof RootStackParamList;
+
+declare global {
+  namespace ReactNavigation {
+    interface RootParamList extends RootStackParamList {}
+  }
+}

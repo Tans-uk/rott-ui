@@ -2,27 +2,37 @@ import React, { useState, type ComponentType } from 'react';
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
+import { usePreventRemove } from '@react-navigation/native';
+import {
+  Button,
+  Container,
+  Content,
+  Header,
+  Item,
+  Label,
+} from '@tansuk/rott-ui';
 
-import { AvatarScenariosScreen } from '../../avatar-scenarios';
-import { AlertScenariosScreen } from '../../alert-scenarios';
-import { AlertDialogScenariosScreen } from '../../alert-dialog-scenarios';
-import EntryScreen from '../../auth/components/EntryScreen';
-import { ButtonContractScreen } from '../../button-contract';
-import { ChipScenariosScreen } from '../../chip-scenarios';
-import { CommonItemScenariosScreen } from '../../common-item-scenarios';
-import { ModalScenariosScreen } from '../../modal-scenarios';
-import { OtpInputScenariosScreen } from '../../otp-input-scenarios';
-import { TextAreaScenariosScreen } from '../../text-area-scenarios';
-import { TabWidgetScenariosScreen } from '../../tab-widget-scenarios';
-import { ToggleRowScenariosScreen } from '../../toggle-row-scenarios';
+import { BackButton } from '../../ui/BackButton';
+
+import { AvatarScenariosScreen } from './avatar-scenarios';
+import { AlertScenariosScreen } from './alert-scenarios';
+import { AlertDialogScenariosScreen } from './alert-dialog-scenarios';
+import EntryScreen from './auth/components/EntryScreen';
+import { ButtonContractScreen } from './button-contract';
+import { ChipScenariosScreen } from './chip-scenarios';
+import { CommonItemScenariosScreen } from './common-item-scenarios';
+import { ModalScenariosScreen } from './modal-scenarios';
+import { OtpInputScenariosScreen } from './otp-input-scenarios';
+import { TextAreaScenariosScreen } from './text-area-scenarios';
+import { TabWidgetScenariosScreen } from './tab-widget-scenarios';
+import { ToggleRowScenariosScreen } from './toggle-row-scenarios';
 
 /**
  * Manual device checks. Each screen puts the cases of one change on screen, with the expected
  * result next to each case, so they can be checked by eye on a simulator or a phone. The unit
  * tests stay the gate; run the screens that cover the components a change touched.
  *
- * To add a screen: create it under src/features/<name>, then add an entry below.
+ * To add a screen: create it under src/features/checks/<name>, then add an entry below.
  */
 interface Scenario {
   key: string;
@@ -120,6 +130,9 @@ const scenarios: Scenario[] = [
 export default function ScenarioMenuScreen() {
   const [selected, setSelected] = useState<Scenario | null>(null);
 
+  // The Android back button and the back swipe close an open scenario before they leave the menu.
+  usePreventRemove(selected !== null, () => setSelected(null));
+
   if (selected) {
     const { Screen } = selected;
 
@@ -141,6 +154,7 @@ export default function ScenarioMenuScreen() {
 
   return (
     <Container>
+      <Header title="Library checks" leftElement={<BackButton />} />
       <Content flex={1} scrollEnabled paddingHorizontal={16}>
         <Item marginTop={16} marginBottom={8}>
           <Label variant="white" fontSize="lg" fontFamily="medium">
