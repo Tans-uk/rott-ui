@@ -410,10 +410,12 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
   göstermesi, ayrıca `secondary` ve `warning` yüzeylerinde metin, ikon ve spinner'ın okunaklı olması.
-  Android ve gerçek cihazlar henüz kontrol edilmedi.
-- Henüz kontrol edilmedi: Android'de ve gerçek cihazlarda yukarıdakilerin hepsi (Public Sans, paketlenmiş
-  görseller, default empty state'ler ve okunaklı renkler); iOS'ta legacy `Alert` dışındaki `info`
-  yüzeylerindeki okunaklı renkler.
+- Android emulator'da kontrol edildi (API 35, Release): bağlanan Public Sans ve Bricolage Grotesque
+  dosyalarının yüklendiği (`ş ğ ı İ` dahil), `RottProvider`'a verilen paletin tüm uygulamayı yeniden
+  renklendirdiği, toast'ların yeri, `outline` `TabWidget` ve `DateInput` ile tarih seçimi.
+- Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
+  state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
+  `info` yüzeylerde okunaklı renkler.
 
 ## 0.17.0 {#0170}
 
