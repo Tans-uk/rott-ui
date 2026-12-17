@@ -5,6 +5,7 @@ import { Avatar, Item, Label } from '@tansuk/rott-ui';
 import type { Message } from '../../data/seed';
 import { useText } from '../../i18n/LanguageProvider';
 import { messageTexts } from './messageTexts';
+import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
 
 /** The second half of the Inbox: one message, who it is from, its title and its text. */
 export function MessageView({ message }: { message: Message }) {
@@ -46,6 +47,7 @@ export function MessageView({ message }: { message: Message }) {
         variant="grey-900"
         fontFamily="display"
         fontSize={28}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-0.8}
         accessibilityRole="header"
       >

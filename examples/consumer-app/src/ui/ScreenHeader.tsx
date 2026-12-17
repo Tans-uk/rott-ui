@@ -3,6 +3,7 @@ import React, { type ReactNode } from 'react';
 import { Item, Label } from '@tansuk/rott-ui';
 
 import { ScreenStatusBar, type Surface } from './ScreenStatusBar';
+import { DISPLAY_TEXT_LIMIT } from './useLargeText';
 
 /** The colours a header can take, each with the text colour the spec pairs with it. */
 const surfaces = {
@@ -63,6 +64,7 @@ export function ScreenHeader({
         variant={ink}
         fontFamily="display"
         fontSize={44}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-1.5}
         accessibilityRole="header"
       >

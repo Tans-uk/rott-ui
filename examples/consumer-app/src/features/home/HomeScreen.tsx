@@ -45,7 +45,14 @@ function DogHalf() {
         height={600}
         backgroundColor="grey-900"
       />
-      <Item row alignItemsCenter justifyContentSpaceBetween gap={12}>
+      {/* With large text the version goes below the name rather than being cut beside it. */}
+      <Item
+        row
+        flexWrap="wrap"
+        alignItemsCenter
+        justifyContentSpaceBetween
+        gap={12}
+      >
         <Label
           flex={0}
           variant="white"

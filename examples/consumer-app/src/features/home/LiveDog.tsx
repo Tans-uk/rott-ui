@@ -18,6 +18,7 @@ import {
 
 import { DOG_HEIGHT, DOG_WIDTH, DogFace } from '../../art/DogFace';
 import { useReduceMotion } from '../../ui/useReduceMotion';
+import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
 
 const styles = StyleSheet.create({
   absolute: { position: 'absolute' },
@@ -484,6 +485,7 @@ export function LiveDog({ width: guess }: LiveDogProps) {
         variant="white"
         fontFamily="display"
         fontSize={30}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-1}
         // Two lines are kept free, so the dog does not move when the line grows.
         minHeight={64}

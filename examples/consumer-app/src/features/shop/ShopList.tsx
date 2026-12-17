@@ -26,7 +26,7 @@ import type { ProductId } from '../../navigation/types';
 import { FIELD_BORDER } from '../../ui/fieldLabel';
 import { matches } from '../../ui/search';
 import { productName, productPrice, tileColor } from './catalog';
-import { useSmallButtonWidth } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useSmallButtonWidth } from '../../ui/useLargeText';
 
 export interface ShopFilters {
   query: string;
@@ -90,6 +90,7 @@ function LeadTile({ onOpen }: { onOpen(id: ProductId): void }) {
         variant="grey-900"
         fontFamily="display"
         fontSize={42}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-1.7}
       >
         {texts.seed.product.lead.hero}
@@ -155,6 +156,7 @@ function NoMatch({ onClear }: { onClear(): void }) {
             variant="grey-900"
             fontFamily="display"
             fontSize={28}
+            maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
             letterSpacing={-0.8}
             textCenter
             accessibilityRole="header"

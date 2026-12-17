@@ -18,6 +18,7 @@ import { Switches } from '../../art/Switches';
 import { useOpen } from '../../navigation/useOpen';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
+import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
 
 const styles = StyleSheet.create({
   /** The content is at least as tall as the screen, so the blocks can grow into it. */
@@ -103,6 +104,7 @@ function AppBlock({
             variant={ink}
             fontFamily="display"
             fontSize={52}
+            maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
             letterSpacing={-2.3}
           >
             {name}

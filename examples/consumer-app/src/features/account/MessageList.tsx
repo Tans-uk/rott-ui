@@ -21,7 +21,7 @@ import { useText } from '../../i18n/LanguageProvider';
 import type { InboxFilter } from '../../navigation/types';
 import { SpokenRow } from '../../ui/SpokenRow';
 import { messageTexts, spokenMessage } from './messageTexts';
-import { useSmallButtonWidth } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useSmallButtonWidth } from '../../ui/useLargeText';
 
 const styles = StyleSheet.create({
   /** Out of the flow and out of sight, under the loading rows. */
@@ -152,6 +152,7 @@ function NothingHere({
             variant="grey-900"
             fontFamily="display"
             fontSize={28}
+            maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
             letterSpacing={-0.8}
             textCenter
             accessibilityRole="header"

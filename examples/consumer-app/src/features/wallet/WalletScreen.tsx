@@ -30,7 +30,7 @@ import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { SpokenRow } from '../../ui/SpokenRow';
 import { TitleValue } from '../../ui/TitleValue';
-import { useLargeText } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useLargeText } from '../../ui/useLargeText';
 import { InboxButton } from './InboxButton';
 import { useWalletMenuSpace, WalletMenu } from './WalletMenu';
 
@@ -90,6 +90,7 @@ function Balance() {
         variant="white"
         fontFamily="display"
         fontSize={58}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-2.5}
         marginTop={2}
         marginBottom={22}

@@ -9,6 +9,15 @@ import { useWindowDimensions } from 'react-native';
 export const LARGE_TEXT = 1.2;
 
 /**
+ * How far display titles (28 points and more: the app names on Apps, the dog's line, the titles of
+ * screens and steps, the balance) grow with the system text. Further, a single word would break on
+ * a 375 point wide phone: "Account" on Apps, 197 points at 52 points, has 275 points of room and
+ * fits up to 1.36 times (measured with the display font's own widths). Body text grows without a
+ * limit.
+ */
+export const DISPLAY_TEXT_LIMIT = 1.35;
+
+/**
  * Whether the person reads with large text, so that things set side by side go one under the
  * other. It follows the setting while the app runs.
  */

@@ -15,6 +15,7 @@ import { SpokenRow } from '../../../ui/SpokenRow';
 import { TitleValue } from '../../../ui/TitleValue';
 import { recipient } from './draft';
 import type { StepProps } from './stepProps';
+import { DISPLAY_TEXT_LIMIT } from '../../../ui/useLargeText';
 
 /**
  * A row of the review: what it is on the left, its value on the right, read as one. A long value,
@@ -46,6 +47,7 @@ export function ReviewStep({ draft, update }: StepProps) {
           variant="grey-900"
           fontFamily="display"
           fontSize={64}
+          maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
           letterSpacing={-2.5}
           numberOfLines={1}
           adjustsFontSizeToFit

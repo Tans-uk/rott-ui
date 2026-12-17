@@ -19,7 +19,7 @@ import { cartTotals, MAX_QUANTITY, useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import { lineOption, productName, productPrice, tileColor } from '../catalog';
 import { Sums } from './Sums';
-import { useSmallButtonWidth } from '../../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useSmallButtonWidth } from '../../../ui/useLargeText';
 
 /** A control of 44 points with an icon. */
 function StepButton({
@@ -183,6 +183,7 @@ function EmptyCart({ onShop }: { onShop(): void }) {
             variant="grey-900"
             fontFamily="display"
             fontSize={28}
+            maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
             letterSpacing={-0.8}
             textCenter
             accessibilityRole="header"

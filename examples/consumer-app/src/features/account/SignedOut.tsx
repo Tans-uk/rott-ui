@@ -4,7 +4,7 @@ import { Button, EmptyState, Item, Label } from '@tansuk/rott-ui';
 
 import { DogFace } from '../../art/DogFace';
 import { useText } from '../../i18n/LanguageProvider';
-import { useSmallButtonWidth } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useSmallButtonWidth } from '../../ui/useLargeText';
 
 /** Account with nobody signed in: the curious dog and a way to sign in. */
 export function SignedOut({ onSignIn }: { onSignIn(): void }) {
@@ -23,6 +23,7 @@ export function SignedOut({ onSignIn }: { onSignIn(): void }) {
             variant="grey-900"
             fontFamily="display"
             fontSize={28}
+            maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
             letterSpacing={-0.8}
             textCenter
             accessibilityRole="header"

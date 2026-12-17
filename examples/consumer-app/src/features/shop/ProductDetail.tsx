@@ -18,7 +18,7 @@ import {
 
 import { ProductArt } from '../../art/products';
 import { EdgeChips } from '../../ui/EdgeChips';
-import { useLargeText } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useLargeText } from '../../ui/useLargeText';
 import { formatShort } from '../../data/money';
 import { FREE_DELIVERY_FROM, products, type OptionId } from '../../data/seed';
 import { MAX_QUANTITY, quantityIn, useDemo } from '../../data/store';
@@ -258,6 +258,7 @@ export function ProductDetail({
                 variant="grey-900"
                 fontFamily="display"
                 fontSize={38}
+                maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
                 letterSpacing={-1.5}
                 accessibilityRole="header"
               >
@@ -268,6 +269,7 @@ export function ProductDetail({
                 variant="grey-900"
                 fontFamily="display"
                 fontSize={38}
+                maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
                 letterSpacing={-1.5}
               >
                 {productPrice(id)}

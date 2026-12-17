@@ -14,6 +14,7 @@ import {
 } from '@tansuk/rott-ui';
 
 import { DogFace } from '../art/DogFace';
+import { DISPLAY_TEXT_LIMIT } from './useLargeText';
 
 interface ResultAction {
   text: string;
@@ -88,6 +89,7 @@ export function ResultView({
                 variant="white"
                 fontFamily="display"
                 fontSize={46}
+                maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
                 letterSpacing={-1.5}
                 textCenter
                 marginTop={14}

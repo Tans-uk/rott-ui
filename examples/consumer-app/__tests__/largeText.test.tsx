@@ -17,6 +17,7 @@ import { navigationRef } from '../src/navigation';
 import type { RootStackParamList } from '../src/navigation/types';
 import { styleOf } from '../test-utils/edges';
 import { amountsIn, cutAmounts, setFontScale } from '../test-utils/largeText';
+import { DISPLAY_TEXT_LIMIT } from '../src/ui/useLargeText';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 const Probe = () => {
@@ -227,6 +228,77 @@ describe('small buttons', () => {
     setFontScale(1.3);
 
     expect(widthOf('Back to shop')).toBe('100%');
+  });
+});
+
+describe('display titles', () => {
+  /**
+   * Every text in the display font at 28 points or more, with how far it may grow with the system
+   * text. (The library's own large texts, such as an avatar's initials, are not the app's titles.)
+   */
+  const bigTexts = (): { text: string; limit?: number }[] =>
+    root()
+      .findAll(
+        (node: ReactTestInstance) =>
+          (node.type as unknown) === 'Text' &&
+          /Bricolage/.test(String(styleOf(node).fontFamily)) &&
+          ((styleOf(node).fontSize as number | undefined) ?? 0) >= 28,
+      )
+      .map((node: ReactTestInstance) => ({
+        text: [node.props.children].flat().join(''),
+        limit: node.props.maxFontSizeMultiplier as number | undefined,
+      }));
+  const tab = (name: string) => async () => {
+    renderApp();
+    fireEvent.press(screen.getByRole('tab', { name }));
+    await settle();
+  };
+
+  it.each([
+    ['the Apps tab', tab('Apps')],
+    ['the Flows tab', tab('Flows')],
+    ['the Theme tab', tab('Theme')],
+    ['the Wallet', () => openScreen('Wallet')],
+    ['the Shop', () => openScreen('Shop')],
+    ['a product', () => openScreen('Product', { id: 'lead' })],
+    ["Send money's review", () => openScreen('SendMoney', { step: 3 })],
+    ["Send money's result", () => openScreen('SendMoney', { step: 5 })],
+    ["Sign in's first step", () => openScreen('SignIn', { step: 1 })],
+  ] as [string, () => Promise<void>][])(
+    'grow only so far on %s, so no word breaks on a 375 point wide screen',
+    async (_, open) => {
+      await open();
+      const big = bigTexts();
+
+      expect(big.length).toBeGreaterThan(0);
+      expect(big.filter(text => text.limit !== DISPLAY_TEXT_LIMIT)).toEqual(
+        [],
+      );
+    },
+  );
+
+  it("include the dog's line on the Components tab, while its small print grows freely", async () => {
+    renderApp();
+    await settle();
+
+    expect(
+      screen.getByTestId('dog-line').props.maxFontSizeMultiplier,
+    ).toBe(DISPLAY_TEXT_LIMIT);
+    expect(
+      screen.getByText(/^Version /).props.maxFontSizeMultiplier,
+    ).toBeUndefined();
+  });
+
+  it('let the version on the Components tab go below "Rott UI" when both do not fit', async () => {
+    renderApp();
+    await settle();
+    const holder = commonView(
+      screen.getByText('Rott UI'),
+      screen.getByText(/^Version /),
+    );
+
+    expect(styleOf(holder).flexDirection).toBe('row');
+    expect(styleOf(holder).flexWrap).toBe('wrap');
   });
 });
 

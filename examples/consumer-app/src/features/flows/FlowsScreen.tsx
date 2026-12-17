@@ -23,6 +23,7 @@ import type { TabParamList } from '../../navigation/types';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { useScrollPlace } from '../../ui/useScrollPlace';
+import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
 
 type Workflow = 'SendMoney' | 'Checkout' | 'SignIn';
 type Ground = 'secondary' | 'grey-900' | 'primary';
@@ -89,6 +90,7 @@ function Flow({ name, route, colours, steps }: FlowProps) {
         variant={ink}
         fontFamily="display"
         fontSize={38}
+        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-1.3}
         accessibilityRole="header"
       >
