@@ -87,7 +87,7 @@ Core dependencies needed for basic UI components:
 Install as needed when showcasing specific components:
 
 - `react-native-mask-input` - for Input components (IBAN, Phone, etc.)
-- `react-native-date-picker` - for DateInput
+- `@react-native-community/datetimepicker` - for DateInput
 - `react-native-linear-gradient` - for gradient styling
 - `react-native-toast-notifications` - for Notification component
 - etc.

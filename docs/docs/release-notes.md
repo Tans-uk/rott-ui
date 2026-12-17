@@ -209,6 +209,10 @@ the fonts (see the font migration above).
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
 - `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
+- **`@react-native-community/datetimepicker` is a peer dependency.** `DateInput` has always used it,
+  but it was not listed, so a package manager did not ask for it. Check: an app that uses Rott UI and
+  does not have it installed fails to build; install version 8.0.0 or later. See
+  [Installation](./getting-started/installation.md#install-peer-dependencies).
 
 ### Deprecated
 

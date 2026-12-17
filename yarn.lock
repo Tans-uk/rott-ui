@@ -4043,6 +4043,7 @@ __metadata:
     ts-node: ^10.9.2
     typescript: ^5.9.3
   peerDependencies:
+    "@react-native-community/datetimepicker": ">=8.0.0"
     "@react-native-community/netinfo": ">=11.0.0"
     "@shopify/flash-list": ">=1.8.0"
     date-fns: ">=4.0.0"

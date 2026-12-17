@@ -162,6 +162,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
 - `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
+- **`@react-native-community/datetimepicker` bir peer dependency.** `DateInput` onu hep kullanıyordu,
+  ancak listelenmediği için package manager onu istemiyordu. Kontrol edin: Rott UI kullanan ve bu paketi
+  kurmamış bir uygulamanın build'i başarısız olur; 8.0.0 veya üstünü kurun. Bkz.
+  [Kurulum](./getting-started/installation.md#install-peer-dependencies).
 
 ### Deprecated {#deprecated}
 

@@ -7,6 +7,10 @@ description: Tarih ve tarih-saat picker input'u
 
 Platformun native UI'ını kullanan tarih ve tarih-saat picker'ı.
 
+:::info Gerekli paket
+Picker, Rott UI'ın bir peer dependency'si olan `@react-native-community/datetimepicker` paketinden gelir (8.0.0 veya üstü). Uygulamanıza kurun; bkz. [Kurulum](/docs/getting-started/installation#install-peer-dependencies).
+:::
+
 ## Özellikler {#features}
 
 - 📅 Tarih picker'ı

@@ -37,21 +37,23 @@ npm install react react-native react-intl date-fns \
   react-native-device-info react-native-tab-view \
   react-native-toast-notifications react-native-keyboard-controller \
   react-native-edge-to-edge react-native-worklets \
-  react-native-select-contact @react-native-community/netinfo
+  react-native-select-contact @react-native-community/netinfo \
+  @react-native-community/datetimepicker
 ```
 
 ### Temel Dependency'ler {#key-dependencies}
 
-| Package                          | Amaç                            | Sürüm    | Tip                      |
-| -------------------------------- | ------------------------------- | -------- | ------------------------ |
-| `@shopify/flash-list`            | Yüksek performanslı listeler    | ≥1.8.0   | peer                     |
-| `react-native-reanimated`        | Akıcı animasyonlar              | 4.0.1    | peer                     |
-| `react-native-safe-area-context` | Safe area yönetimi              | ≥5.4.1   | peer                     |
-| `react-native-svg`               | SVG ikon desteği                | ≥15.12.0 | peer                     |
-| `react-intl`                     | Internationalization            | ≥7.1.0   | peer                     |
-| `date-fns`                       | Tarih biçimlendirme             | ≥4.0.0   | peer                     |
-| `react-native-svg-transformer`   | SVG → React component dönüşümü  | ≥5.0.0   | devDependency            |
-| `babel-plugin-module-resolver`   | rott.config.ts runtime alias'ı  | ≥5.0.0   | devDependency (isteğe bağlı) |
+| Package                                  | Amaç                             | Sürüm    | Tip                          |
+| ---------------------------------------- | -------------------------------- | -------- | ---------------------------- |
+| `@shopify/flash-list`                    | Yüksek performanslı listeler     | ≥1.8.0   | peer                         |
+| `react-native-reanimated`                | Akıcı animasyonlar               | 4.0.1    | peer                         |
+| `react-native-safe-area-context`         | Safe area yönetimi               | ≥5.4.1   | peer                         |
+| `react-native-svg`                       | SVG ikon desteği                 | ≥15.12.0 | peer                         |
+| `react-intl`                             | Internationalization             | ≥7.1.0   | peer                         |
+| `date-fns`                               | Tarih biçimlendirme              | ≥4.0.0   | peer                         |
+| `@react-native-community/datetimepicker` | Tarih ve saat seçici (DateInput) | ≥8.0.0   | peer                         |
+| `react-native-svg-transformer`           | SVG → React component dönüşümü   | ≥5.0.0   | devDependency                |
+| `babel-plugin-module-resolver`           | rott.config.ts runtime alias'ı   | ≥5.0.0   | devDependency (isteğe bağlı) |
 
 ## Platform'a Özel Kurulum {#platform-specific-setup}
 

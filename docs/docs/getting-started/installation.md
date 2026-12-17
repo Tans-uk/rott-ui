@@ -37,21 +37,23 @@ npm install react react-native react-intl date-fns \
   react-native-device-info react-native-tab-view \
   react-native-toast-notifications react-native-keyboard-controller \
   react-native-edge-to-edge react-native-worklets \
-  react-native-select-contact @react-native-community/netinfo
+  react-native-select-contact @react-native-community/netinfo \
+  @react-native-community/datetimepicker
 ```
 
 ### Key Dependencies
 
-| Package                          | Purpose                         | Version  | Type                     |
-| -------------------------------- | ------------------------------- | -------- | ------------------------ |
-| `@shopify/flash-list`            | High-performance lists          | ≥1.8.0   | peer                     |
-| `react-native-reanimated`        | Smooth animations               | 4.0.1    | peer                     |
-| `react-native-safe-area-context` | Safe area handling              | ≥5.4.1   | peer                     |
-| `react-native-svg`               | SVG icon support                | ≥15.12.0 | peer                     |
-| `react-intl`                     | Internationalization            | ≥7.1.0   | peer                     |
-| `date-fns`                       | Date formatting                 | ≥4.0.0   | peer                     |
-| `react-native-svg-transformer`   | SVG → React component transform | ≥5.0.0   | devDependency            |
-| `babel-plugin-module-resolver`   | rott.config.ts runtime alias    | ≥5.0.0   | devDependency (optional) |
+| Package                                  | Purpose                          | Version  | Type                     |
+| ---------------------------------------- | -------------------------------- | -------- | ------------------------ |
+| `@shopify/flash-list`                    | High-performance lists           | ≥1.8.0   | peer                     |
+| `react-native-reanimated`                | Smooth animations                | 4.0.1    | peer                     |
+| `react-native-safe-area-context`         | Safe area handling               | ≥5.4.1   | peer                     |
+| `react-native-svg`                       | SVG icon support                 | ≥15.12.0 | peer                     |
+| `react-intl`                             | Internationalization             | ≥7.1.0   | peer                     |
+| `date-fns`                               | Date formatting                  | ≥4.0.0   | peer                     |
+| `@react-native-community/datetimepicker` | Date and time picker (DateInput) | ≥8.0.0   | peer                     |
+| `react-native-svg-transformer`           | SVG → React component transform  | ≥5.0.0   | devDependency            |
+| `babel-plugin-module-resolver`           | rott.config.ts runtime alias     | ≥5.0.0   | devDependency (optional) |
 
 ## Platform-Specific Setup
 

@@ -7,6 +7,10 @@ description: Date and datetime picker input
 
 Date and datetime picker with native platform UI.
 
+:::info Required package
+The picker comes from `@react-native-community/datetimepicker` (8.0.0 or later), a peer dependency of Rott UI. Install it in your app; see [Installation](/docs/getting-started/installation#install-peer-dependencies).
+:::
+
 ## Features
 
 - 📅 Date picker
