@@ -122,7 +122,7 @@ ikonu o zaman buton değildir.
 - `display` görünümü seçer: günler için `spinner` (default; çarklar, doğum tarihi gibi uzak bir yıla hızlı ulaşır) ya da `calendar`, saatler için `spinner` ya da `clock`. Bir görünüm yalnız uyduğu dialog'da kullanılır; uymadığı dialog `spinner` kullanır. `datetime`'da `calendar` güne, `clock` saate uygulanır. Bu seçenekler de dialog'a ulaşır: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
 - Dialog, uygulamanın Android temasını izler, açık ya da koyu.
 - Açıkken ikinci bir dokunuş başka dialog açmaz; alan unmount olduğunda ya da `disabled` olduğunda kapanır.
-- Dialog açılamazsa (package bir seçeneği reddederse) alan kullanılabilir kalır ve hata `onError`'ınıza, yoksa `console.error`'a gider.
+- Dialog açılamazsa (package bir seçeneği reddederse ya da uygulamanın activity'si yoksa) alan kullanılabilir kalır ve hata `onError`'ınıza, yoksa `console.error`'a gider.
 
 `@react-native-community/datetimepicker` sürümleri (8.0.0 ya da sonrası): buton nesneleri her 8.x'te çalışır. `firstDayOfWeek` Android dialog'una 8.1.0'dan, `design: 'material'` ile `title`, `initialInputMode` ve `fullscreen` 8.3.0'dan itibaren ulaşır; önceki sürümlerde yok sayılırlar ve default dialog açılır. Bu seçeneklerin tiplerini Rott UI kendisi tanımlar, bu yüzden her 8.x ile type check'ten geçerler.
 

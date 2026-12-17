@@ -122,7 +122,7 @@ On **Android** the picker is the system dialog, with no sheet around it:
 - `display` picks the look: `spinner` (the default, wheels, which reach a distant year quickly, as for a birth date) or `calendar` for days, `spinner` or `clock` for times. A look is used only in the dialog it fits; otherwise that dialog uses `spinner`. In `datetime`, `calendar` applies to the day and `clock` to the time. These options also reach the dialog: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
 - The dialog follows the app's Android theme, light or dark.
 - A second tap while it is open opens no other; it closes when the field unmounts or becomes `disabled`.
-- If the dialog cannot open (the package rejects an option), the field stays usable and the error goes to your `onError`, or to `console.error` without one.
+- If the dialog cannot open (the package rejects an option, or the app has no activity), the field stays usable and the error goes to your `onError`, or to `console.error` without one.
 
 Versions of `@react-native-community/datetimepicker` (8.0.0 or later): the button objects work in every 8.x. `firstDayOfWeek` reaches the Android dialog from 8.1.0, and `design: 'material'` with `title`, `initialInputMode` and `fullscreen` from 8.3.0; on earlier versions they are ignored and the default dialog opens. Rott UI declares the types of these options itself, so they type check with every 8.x.
 

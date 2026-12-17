@@ -37,6 +37,89 @@ migration adımıyla birlikte listelenir.
   - Built-in bir arka planı olan (`transparent` olmayan) `Alert`, `InputValidation` ve `Header` aynısını yapar. `Header`; `transparent`, `*-outline` arka plan (o da transparent'tır), `defaultBackgroundColor` (bu durumda bar `backgroundColor` ne derse desin `grey-800`'dür) ve literal renk ile beyaz kalır.
   - `secondary` ve `warning` üzerindeki metin artık `grey-900`, `info` üzerinde beyaz (eskiden `grey-900`); çünkü yeni renkler için okunaklı çiftler bunlardır.
   - Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır. Migration: bu arka planlardan birinde beyaz içeriğe güveniyorsanız `color="white"` (ya da ikon `variant`'ı) verin.
+- **`referenceDevice` etkili oluyor.** Boyutlar her zaman 390×844'ten ölçekleniyordu. Kontrol edin:
+  `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
+  ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
+  korumak için key'i kaldırın.
+- **`fontFamilies` etkili oluyor.** Her font rolünü kendi font'unuza eşler, örneğin `bold: 'Inter-Bold'`,
+  tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
+  font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
+  [Özel Fontlar](./theming/typography.md#custom-fonts).
+- **`RottProvider`'a verilen renkler etkili oluyor.** `config.colors` yalnızca yeni adlar ekleyebiliyordu;
+  `primary` gibi built-in bir ad theme'in değerini koruyordu. Artık `rott.config` o rengi kendisi
+  değiştirmedikçe provider'ın rengi kazanır; default ile aynı string olan bir `rott.config` girdisi
+  sayılmaz. Kontrol
+  edin: `config.colors`'ta zaten verdiğiniz built-in adlar artık o renkleri değiştirir; eski görünümü
+  korumak için onları kaldırın. Uygulama çalışırken yapılan bir değişiklik yeniden render olan yerde
+  görünür; her yerde uygulamak için `RottProvider`'ın `key`'ini değiştirin. Bkz.
+  [RottProvider'dan Renkler](./theming/colors.md#colours-from-rottprovider).
+- **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
+  ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
+  `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
+- **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
+  hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
+- **Dört toast renginin hepsi theme'den geliyor.** `success-notification`, `danger-notification`,
+  `warning-notification` ve `info-notification`, ilgili toast'ın rengini belirler; toast'lar eskiden sabit
+  değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
+  default success toast'ı teal yerine yeşildir (`#5CC98A`).
+- **`EmptyState` linki koyu yüzeyde okunaklı.** `secondaryAction` her zaman `primary` idi (rust, default
+  `Container` üzerinde yaklaşık 2.2:1). Artık empty state beyaz bir title ya da description
+  gösteriyorsa (default ya da sizin verdiğiniz) `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
+  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: beyaz bir title ya
+  da description'ın altındaki link rust'tan tan'a döner; korumak için `variant: 'primary'` verin.
+- **`@react-native-community/datetimepicker` bir peer dependency.** `DateInput` onu hep kullanıyordu,
+  ancak listelenmediği için package manager onu istemiyordu. Kontrol edin: Rott UI kullanan ve bu paketi
+  kurmamış bir uygulamanın build'i başarısız olur; 8.0.0 veya üstünü kurun. Bkz.
+  [Kurulum](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` ve `size.height` tip kontrolünden geçiyor.** Bir boyut ya da sayı almaları
+  gerekiyordu ama her metni kabul ediyorlardı; artık `xl` ve `xxl` dahil `Size | number` alıyorlar.
+  Kontrol edin: `height: 'huge'` gibi boyut olmayan bir metin artık tip hatasıdır; default yükseklikte
+  çiziliyordu.
+- **Built-in metinler dili izliyor.** `DateInput`'un default placeholder'ı ve `AlertDialog.test()`'in
+  metinleri her zaman Türkçeydi; artık çevrilmiş metinlerden geliyorlar ve `RottProvider`'da ayarlanan
+  dili izliyorlar. Açıkça verilen bir `placeholder` yine kazanır. Kontrol edin: dili ayarlamayan bir
+  uygulama İngilizce metni ("Select a date") alır; Türkçe metni korumak için `options.language`'ı
+  `tr-TR` yapın ya da `placeholder` verin. Böyle bir `DateInput`'un snapshot testleri değişir.
+- **Boşaltılan telefon alanı `''` bildiriyor.** `Input type="phone"` ve `PhoneInput`, numaranın
+  tamamı silindiğinde `'0'` bildiriyordu; artık `''` bildiriyor (bkz. Düzeltmeler altındaki telefon
+  maddeleri). Migration: `'0'` için geçen bir `required()` kuralı ya da başka bir boşluk kontrolü
+  artık, olması gerektiği gibi, geçmez; değeri `'0'` ile karşılaştıran kodu ve testleri değiştirin.
+  Tam bir numara eskisi gibi bildirilir.
+- **Label'sız bir CVC input'u yalnız yardım butonunu gösteriyor.** `label`'sız bir `Input
+  type="cvc"` ve tek başına kullanılan `CVCInput` artık "(KART ARKASINDAKI ŞİFRE)" metnini
+  göstermiyor. Yalnız soru işareti ikonu rakamların yanında görünür: aynı diyaloğu açan, "CVC - Kart
+  Doğrulama Kodu" adlı bir buton. `label` varsa metin label satırında durur, satır dar kalırsa
+  yalnız ikon (bkz. Düzeltmeler altındaki CVC maddesi). Migration: yardım metnini arayan bir test
+  onun yerine butonu adıyla arar; CVC input'u içeren snapshot testleri değişir.
+- **`DateInput` testleri değişiyor.**
+  - Android'de `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` ve
+    picker'ın `date-input-test-id`'si artık element değil: alan sistem dialog'unu açar, `testID` de
+    ona gider. Migration: `date-input-value-container`'a dokunun, dialog'un seçeneklerini okumak
+    için `DateTimePickerAndroid.open`'ı izleyin (spy) ve ona verilen `onChange` ile cevap verin;
+    bkz. [Android'de test](./components/input-date.md#testing-on-android).
+  - `date` modunda picker'ın `value`, `minimumDate` ve `maximumDate` değerleri gününün öğle saatinde
+    duruyor; gece yarısındaydılar. Migration: bunları okuyan bir test günü karşılaştırır.
+    `onDateChange` yine gece yarısını verir.
+- **Daha fazla kontrol screen reader için buton.** `Button`, `Header`'ın geri kontrolü ve
+  basılabilir ikonları, `BottomMenu` ve `ActionMenu` öğeleri, `DateInput` alanı ve CVC yardım ikonu
+  artık `accessibilityRole="button"` taşıyor (bkz. Düzeltmeler altındaki maddeleri). Migration:
+  butonu rolüyle bulan ve tek eşleşme bekleyen bir test, örneğin `getByRole('button')`, artık birden
+  fazla bulabilir; adını verin, örneğin `getByRole('button', {name: 'Kaydet'})`. Bu component'lerin
+  snapshot testlerine `accessibilityRole` ve `accessibilityLabel` eklenir.
+- **Renk verilmemiş `Input` ikonları metin rengini alıyor.** `variant` ya da `color` verilmemiş bir
+  `leftIcon` veya `rightIcon` beyazdı; artık input'un metin rengini alıyor: `light` temada
+  `grey-900`, `dark` temada `white` (bkz. Düzeltmeler altındaki madde). Migration: bilerek beyaz
+  bıraktığınız bir ikon, örneğin koyuya boyadığınız bir alanda, `variant: 'white'` ister.
+- **Built-in ikonlar package'ın `.svgrrc`'si ile çiziliyor. Güncellemeden sonra Metro'yu bir kez
+  `--reset-cache` ile başlatın.** Package artık ikonların renklerini `fill` ve `stroke`'a çeviren
+  SVG transformer config'ini içeriyor (bkz. Düzeltmeler altındaki madde). Migration:
+  - Metro'yu bir kez `--reset-cache` ile başlatın, örneğin `npx react-native start --reset-cache`.
+    Metro dönüştürdüğü her dosyayı içeriğine göre cache'ler ve bu release'te ikon dosyalarının çoğu
+    değişmedi; bu yüzden onsuz ikonlar eski dönüşümün renklerini korur: kendi `.svgrrc`'si olmayan
+    bir uygulamada siyah ya da gri.
+  - Başka değerler içeren kendi `.svgrrc`'si olan bir uygulama: bu değerler artık Rott UI'ın
+    ikonlarına değil, yalnız uygulamanın kendi ikonlarına uygulanır. Rott UI'ın ikonlarını `variant`
+    ve `color` ile renklendirin.
 
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
@@ -120,39 +203,6 @@ export const config = defineRottConfig({
 
 Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkleri (yani palet ne olursa olsun `secondary` butonun metni koyu, `info` butonun metni beyazdır; değiştirmek için `color` verin) ve font'lar (yukarıdaki font migration'ına bakın).
 
-### Değişiklikler {#changed}
-
-- **`referenceDevice` etkili oluyor.** Boyutlar her zaman 390×844'ten ölçekleniyordu. Kontrol edin:
-  `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
-  ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
-  korumak için key'i kaldırın.
-- **`fontFamilies` etkili oluyor.** Her font rolünü kendi font'unuza eşler, örneğin `bold: 'Inter-Bold'`,
-  tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
-  font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
-  [Özel Fontlar](./theming/typography.md#custom-fonts).
-- **`RottProvider`'a verilen renkler etkili oluyor.** `config.colors` yalnızca yeni adlar ekleyebiliyordu;
-  `primary` gibi built-in bir ad theme'in değerini koruyordu. Artık `rott.config` o rengi kendisi
-  değiştirmedikçe provider'ın rengi kazanır; default ile aynı string olan bir `rott.config` girdisi
-  sayılmaz. Kontrol
-  edin: `config.colors`'ta zaten verdiğiniz built-in adlar artık o renkleri değiştirir; eski görünümü
-  korumak için onları kaldırın. Uygulama çalışırken yapılan bir değişiklik yeniden render olan yerde
-  görünür; her yerde uygulamak için `RottProvider`'ın `key`'ini değiştirin. Bkz.
-  [RottProvider'dan Renkler](./theming/colors.md#colours-from-rottprovider).
-- **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
-  ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
-  `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
-- **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
-  hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
-- **Dört toast renginin hepsi theme'den geliyor.** `success-notification`, `danger-notification`,
-  `warning-notification` ve `info-notification`, ilgili toast'ın rengini belirler; toast'lar eskiden sabit
-  değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
-  default success toast'ı teal yerine yeşildir (`#5CC98A`).
-- **`EmptyState` linki koyu yüzeyde okunaklı.** `secondaryAction` her zaman `primary` idi (rust, default
-  `Container` üzerinde yaklaşık 2.2:1). Artık empty state beyaz bir title ya da description
-  gösteriyorsa (default ya da sizin verdiğiniz) `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
-  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: beyaz bir title ya
-  da description'ın altındaki link rust'tan tan'a döner; korumak için `variant: 'primary'` verin.
-
 ### Düzeltmeler {#fixed}
 
 - **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
@@ -162,19 +212,6 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
 - `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
-- **`@react-native-community/datetimepicker` bir peer dependency.** `DateInput` onu hep kullanıyordu,
-  ancak listelenmediği için package manager onu istemiyordu. Kontrol edin: Rott UI kullanan ve bu paketi
-  kurmamış bir uygulamanın build'i başarısız olur; 8.0.0 veya üstünü kurun. Bkz.
-  [Kurulum](./getting-started/installation.md#install-peer-dependencies).
-- **`Button` `size.width` ve `size.height` tip kontrolünden geçiyor.** Bir boyut ya da sayı almaları
-  gerekiyordu ama her metni kabul ediyorlardı; artık `xl` ve `xxl` dahil `Size | number` alıyorlar.
-  Kontrol edin: `height: 'huge'` gibi boyut olmayan bir metin artık tip hatasıdır; default yükseklikte
-  çiziliyordu.
-- **Built-in metinler dili izliyor.** `DateInput`'un default placeholder'ı ve `AlertDialog.test()`'in
-  metinleri her zaman Türkçeydi; artık çevrilmiş metinlerden geliyorlar ve `RottProvider`'da ayarlanan
-  dili izliyorlar. Açıkça verilen bir `placeholder` yine kazanır. Kontrol edin: dili ayarlamayan bir
-  uygulama İngilizce metni ("Select a date") alır; Türkçe metni korumak için `options.language`'ı
-  `tr-TR` yapın ya da `placeholder` verin. Böyle bir `DateInput`'un snapshot testleri değişir.
 - **`Button` buton olarak okunuyor.** Accessibility rolü yoktu, bu yüzden ekran okuyucular yalnız
   metnini okuyordu. Artık `accessibilityRole="button"` taşıyor, devre dışıyken `disabled`, yüklenirken
   `busy` bildiriyor; kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
@@ -338,7 +375,7 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   dilini izliyorlardı); `positiveButton`, `negativeButton` ve `neutralButton` onları değiştirir.
   `display` artık uyduğu dialog'a ulaşıyor (default `spinner` kalıyor): `calendar` yalnız
   günlere, `clock` yalnız saatlere; bu yüzden dialog'un açılmasını engelleyemiyor; `is24Hour`,
-  `minuteInterval`, `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
+  `minuteInterval`, `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık picker'ın her 8.x sürümü için tipli. `modal-*`
   listeleri ve iOS değişmedi. Kontrol edin: Android'de `date-input-modal`,
   `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si artık
   element değil; `testID` sistem dialog'una gidiyor. Bir test yine `date-input-value-container`'a

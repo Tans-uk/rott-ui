@@ -81,6 +81,87 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     `grey-900`), because those are the readable pairs for the new colours.
   - An explicit `color`, `variant` or icon `variant` always wins. Migration: if you relied on white
     content on one of these backgrounds, pass `color="white"` (or the icon `variant`).
+- **`referenceDevice` takes effect.** Sizes were always scaled from 390×844. Check: if your
+  `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
+  paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
+  look.
+- **`fontFamilies` takes effect.** It maps each font role to your own font, for example
+  `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
+  must name fonts that are linked to the app. A key that is not a role, such as a font face name,
+  does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
+- **Colours passed to `RottProvider` take effect.** `config.colors` could only add new names; a
+  built-in name such as `primary` kept the theme's value. Now the provider's colour wins unless
+  `rott.config` changes that colour itself; a `rott.config` entry that is the same string as the
+  default does not count.
+  Check: built-in names you already pass in `config.colors` now change those colours; remove them to
+  keep the old look. A change made while the app runs shows where something renders again; change the
+  `key` of `RottProvider` to apply it everywhere. See
+  [Colours from RottProvider](./theming/colors.md#colours-from-rottprovider).
+- **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
+  the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
+  margin, `width="100%"` is wider than its parent, so drop the width there.
+- **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
+  out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
+- **All four toast colours come from the theme.** `success-notification`, `danger-notification`,
+  `warning-notification` and `info-notification` now set the colour of the matching toast; the
+  toasts used fixed values before. Check: a toast whose colour you changed through those names now
+  follows them, and the default success toast is green (`#5CC98A`) instead of teal.
+- **The `EmptyState` link is readable on a dark surface.** `secondaryAction` was always `primary`
+  (rust, about 2.2:1 on the default `Container`). It is now `secondary` when the empty state shows
+  a title or description in white (by default or set by you), and still `primary` otherwise, so `AlertDialog` is
+  unchanged. A new optional `variant` on `secondaryAction` sets the colour and wins. Check: a link
+  under a white title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
+- **`@react-native-community/datetimepicker` is a peer dependency.** `DateInput` has always used it,
+  but it was not listed, so a package manager did not ask for it. Check: an app that uses Rott UI and
+  does not have it installed fails to build; install version 8.0.0 or later. See
+  [Installation](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` and `size.height` are type checked.** They were meant to take a size or a
+  number but accepted any text; they now take `Size | number`, `xl` and `xxl` included. Check: a
+  text that is not a size, such as `height: 'huge'`, is now a type error; it was drawn at the default
+  height.
+- **Built-in texts follow the language.** The default placeholder of `DateInput` and the texts of
+  `AlertDialog.test()` were always Turkish; they now come from the translated texts, so they follow
+  the language set in `RottProvider`. An explicit `placeholder` still wins. Check: an app that does not set
+  the language gets English ("Select a date"); set `options.language` to `tr-TR` or pass
+  `placeholder` to keep the Turkish text. Snapshot tests of such a `DateInput` change.
+- **An emptied phone field reports `''`.** `Input type="phone"` and `PhoneInput` reported `'0'` once
+  the whole number was deleted; they now report `''` (see the phone entries under Fixed). Migration:
+  a `required()` rule or any other empty check that passed for `'0'` now fails, as it should; change
+  code and tests that compare the value with `'0'`. A complete number is reported as before.
+- **A CVC input without a label shows only the help button.** `Input type="cvc"` without a `label`,
+  and `CVCInput` used on its own, no longer show the "(PASSWORD ON THE BACK OF THE CARD)" text. They
+  show only its question-mark icon beside the digits: a button named "CVC - Card Verification Code"
+  that opens the same dialog. With a `label` the text sits in the label row, or only the icon where
+  the row is too narrow (see the CVC entry under Fixed). Migration: a test that looks for the help
+  text looks for the button by its name instead; snapshot tests of a CVC input change.
+- **Tests of `DateInput` change.**
+  - On Android, `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` and the
+    picker's `date-input-test-id` are no longer elements: the field opens the system dialog, which
+    gets the `testID`. Migration: tap `date-input-value-container`, spy on
+    `DateTimePickerAndroid.open` to read the dialog's options, and answer through the `onChange` it
+    was given; see [Testing on Android](./components/input-date.md#testing-on-android).
+  - In `date` mode the picker's `value`, `minimumDate` and `maximumDate` sit at noon of their day;
+    they were at midnight. Migration: a test that reads them compares the day. `onDateChange` still
+    gives midnight.
+- **More controls are buttons for screen readers.** `Button`, the `Header` back control and its
+  pressable icons, `BottomMenu` and `ActionMenu` items, the `DateInput` field and the CVC help icon
+  now have `accessibilityRole="button"` (see their entries under Fixed). Migration: a test that
+  finds a button by role and expects one match, such as `getByRole('button')`, may now find several;
+  give it the name, for example `getByRole('button', {name: 'Save'})`. Snapshot tests of these
+  components gain `accessibilityRole` and `accessibilityLabel`.
+- **`Input` icons without a colour take the text colour.** A `leftIcon` or `rightIcon` without
+  `variant` or `color` was white; it is now the input's text colour, `grey-900` on `light` and
+  `white` on `dark` (see the entry under Fixed). Migration: an icon you kept white on purpose, for
+  example on a field you painted dark, needs `variant: 'white'`.
+- **Built-in icons are drawn with the package's `.svgrrc`. Restart Metro once with `--reset-cache`
+  after updating.** The package now ships the SVG transformer config that maps the icons' colours to
+  `fill` and `stroke` (see the entry under Fixed). Migration:
+  - Start Metro once with `--reset-cache`, for example `npx react-native start --reset-cache`. Metro
+    caches every transformed file by its content, and most icon files did not change in this
+    release, so without it they keep the colours of their old transform: black or grey in an app
+    without its own `.svgrrc`.
+  - An app with its own `.svgrrc` with other values: they no longer apply to Rott UI's icons, only
+    to the app's own. Colour Rott UI's icons with `variant` and `color`.
 
 ### Keep the previous colours
 
@@ -167,39 +248,6 @@ Two things a palette cannot restore: the readable text colours above (so a `seco
 dark text and an `info` button has white text, whatever the palette; pass `color` to change it), and
 the fonts (see the font migration above).
 
-### Changed
-
-- **`referenceDevice` takes effect.** Sizes were always scaled from 390×844. Check: if your
-  `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
-  paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
-  look.
-- **`fontFamilies` takes effect.** It maps each font role to your own font, for example
-  `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
-  must name fonts that are linked to the app. A key that is not a role, such as a font face name,
-  does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
-- **Colours passed to `RottProvider` take effect.** `config.colors` could only add new names; a
-  built-in name such as `primary` kept the theme's value. Now the provider's colour wins unless
-  `rott.config` changes that colour itself; a `rott.config` entry that is the same string as the
-  default does not count.
-  Check: built-in names you already pass in `config.colors` now change those colours; remove them to
-  keep the old look. A change made while the app runs shows where something renders again; change the
-  `key` of `RottProvider` to apply it everywhere. See
-  [Colours from RottProvider](./theming/colors.md#colours-from-rottprovider).
-- **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
-  the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
-  margin, `width="100%"` is wider than its parent, so drop the width there.
-- **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
-  out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
-- **All four toast colours come from the theme.** `success-notification`, `danger-notification`,
-  `warning-notification` and `info-notification` now set the colour of the matching toast; the
-  toasts used fixed values before. Check: a toast whose colour you changed through those names now
-  follows them, and the default success toast is green (`#5CC98A`) instead of teal.
-- **The `EmptyState` link is readable on a dark surface.** `secondaryAction` was always `primary`
-  (rust, about 2.2:1 on the default `Container`). It is now `secondary` when the empty state shows
-  a title or description in white (by default or set by you), and still `primary` otherwise, so `AlertDialog` is
-  unchanged. A new optional `variant` on `secondaryAction` sets the colour and wins. Check: a link
-  under a white title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
-
 ### Fixed
 
 - **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
@@ -209,19 +257,6 @@ the fonts (see the font migration above).
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
 - `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
-- **`@react-native-community/datetimepicker` is a peer dependency.** `DateInput` has always used it,
-  but it was not listed, so a package manager did not ask for it. Check: an app that uses Rott UI and
-  does not have it installed fails to build; install version 8.0.0 or later. See
-  [Installation](./getting-started/installation.md#install-peer-dependencies).
-- **`Button` `size.width` and `size.height` are type checked.** They were meant to take a size or a
-  number but accepted any text; they now take `Size | number`, `xl` and `xxl` included. Check: a
-  text that is not a size, such as `height: 'huge'`, is now a type error; it was drawn at the default
-  height.
-- **Built-in texts follow the language.** The default placeholder of `DateInput` and the texts of
-  `AlertDialog.test()` were always Turkish; they now come from the translated texts, so they follow
-  the language set in `RottProvider`. An explicit `placeholder` still wins. Check: an app that does not set
-  the language gets English ("Select a date"); set `options.language` to `tr-TR` or pass
-  `placeholder` to keep the Turkish text. Snapshot tests of such a `DateInput` change.
 - **`Button` is announced as a button.** It had no accessibility role, so screen readers read only
   its text. It now has `accessibilityRole="button"`, reports `disabled` when disabled and `busy`
   while loading; your own `accessibilityRole`, `accessibilityLabel` and `accessibilityState` win.
@@ -381,7 +416,7 @@ the fonts (see the font migration above).
   and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default)
   where it fits: `calendar` only for days, `clock` only for times, so it cannot make the dialog
   fail to open; `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
-  now typed. The `modal-*` lists and iOS are unchanged. Check: on Android `date-input-modal`,
+  now typed, for every 8.x of the picker. The `modal-*` lists and iOS are unchanged. Check: on Android `date-input-modal`,
   `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are
   no longer elements; the `testID` goes to the system dialog. A test still taps
   `date-input-value-container`, spies on `DateTimePickerAndroid.open` to read the dialog's options,
