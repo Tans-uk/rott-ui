@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Alert, ChipGroup, Input, Item, Label } from '@tansuk/rott-ui';
+import { Alert, Input, Item, Label } from '@tansuk/rott-ui';
 
 import { formatMoney, formatShort, parseAmount } from '../../../data/money';
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
+import { EdgeChips } from '../../../ui/EdgeChips';
 import { fieldLabel } from '../../../ui/fieldLabel';
 import { checkAmount, recipient } from './draft';
 import { FIELD_BORDER } from './fields';
@@ -57,7 +58,7 @@ export function AmountStep({ draft, update }: StepProps) {
         value={draft.amount}
         onChangeText={amount => update({ amount })}
       />
-      <ChipGroup
+      <EdgeChips
         accessibilityLabel={t.quick}
         items={QUICK.map(value => ({ value, label: formatShort(value) }))}
         value={quick}

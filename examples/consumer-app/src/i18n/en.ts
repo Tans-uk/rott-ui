@@ -203,8 +203,9 @@ export const en = {
     missingText: 'Add a name and an address.',
     toDelivery: 'Change the delivery',
     placed: 'Order placed',
+    /** `slot` is from `seed.slotInSentence`. */
     arrives: (slot: string) =>
-      `It arrives ${slot.charAt(0).toLowerCase()}${slot.slice(1)}. We will message you when it ships.`,
+      `It arrives ${slot}. We will message you when it ships.`,
     apps: 'See example apps',
   },
   /** The words of the demo data: dates, titles, notes and messages. */
@@ -292,6 +293,13 @@ export const en = {
     slot: {
       tomorrowMorning: 'Tomorrow, 9 to 12',
       tomorrowAfternoon: 'Tomorrow, 14 to 18',
+      fridayMorning: 'Friday, 9 to 12',
+      saturday: 'Saturday, 10 to 14',
+    },
+    /** The same times inside a sentence: "It arrives …". */
+    slotInSentence: {
+      tomorrowMorning: 'tomorrow, 9 to 12',
+      tomorrowAfternoon: 'tomorrow, 14 to 18',
       fridayMorning: 'Friday, 9 to 12',
       saturday: 'Saturday, 10 to 14',
     },

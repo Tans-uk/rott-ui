@@ -15,7 +15,12 @@ import {
 import { Lead } from '../../art/Lead';
 import { ProductArt } from '../../art/products';
 import { DogFace } from '../../art/DogFace';
-import { categories, productIds, products, type Category } from '../../data/seed';
+import {
+  categories,
+  productIds,
+  products,
+  type Category,
+} from '../../data/seed';
 import { useText } from '../../i18n/LanguageProvider';
 import type { ProductId } from '../../navigation/types';
 import { FIELD_BORDER } from '../../ui/fieldLabel';
@@ -58,7 +63,6 @@ function LeadTile({ onOpen }: { onOpen(id: ProductId): void }) {
       accessibilityLabel={useTileLabel('lead')}
       flex={0}
       height={208}
-      marginHorizontal={-16}
       overflowHidden
       backgroundColor={tileColor.lead}
       onPress={() => onOpen('lead')}
@@ -158,7 +162,11 @@ function NoMatch({ onClear }: { onClear(): void }) {
           <Label flex={0} variant="grey-900" fontSize={16} textCenter>
             {t.nothingText}
           </Label>
-          <Button variant="primary" size={{ width: 'sm', height: 'md' }} onPress={onClear}>
+          <Button
+            variant="primary"
+            size={{ width: 'sm', height: 'md' }}
+            onPress={onClear}
+          >
             {t.clear}
           </Button>
         </Item>
@@ -190,57 +198,53 @@ export function ShopList({ filters, onFilters, onOpen }: ShopListProps) {
   const grid = shown.filter(id => id !== 'lead');
 
   return (
-    <Content
-      flex={1}
-      scrollEnabled
-      noPadding
-      paddingHorizontal={16}
-      paddingTop={4}
-      paddingBottom={24}
-      gap={16}
-      backgroundColor="white"
-    >
-      <Input
-        name="search"
-        type="default"
-        placeholder={t.search}
-        accessibilityLabel={t.search}
-        autoComplete="off"
-        leftIcon={{ name: 'search' }}
-        border={FIELD_BORDER}
-        value={query}
-        onChangeText={text => onFilters({ query: text })}
-      />
-      <Item flex={0} marginRight={-16}>
-        <ChipGroup
-          accessibilityLabel={t.category}
-          items={[
-            { value: null, label: t.everything },
-            ...categories.map(value => ({
-              value,
-              label: texts.seed.category[value],
-            })),
-          ]}
-          value={category}
-          onChange={value => onFilters({ category: value as Category | null })}
+    // The side space is on the parts inside the scroll view, not on the scroll view: the lead and
+    // the chips reach the screen's edges, as on the canvas.
+    <Content flex={1} scrollEnabled noPadding gap={16} backgroundColor="white">
+      <Item flex={0} paddingHorizontal={16} paddingTop={4}>
+        <Input
+          name="search"
+          type="default"
+          placeholder={t.search}
+          accessibilityLabel={t.search}
+          autoComplete="off"
+          leftIcon={{ name: 'search' }}
+          border={FIELD_BORDER}
+          value={query}
+          onChangeText={text => onFilters({ query: text })}
         />
       </Item>
+      <ChipGroup
+        contentPaddingHorizontal={16}
+        accessibilityLabel={t.category}
+        items={[
+          { value: null, label: t.everything },
+          ...categories.map(value => ({
+            value,
+            label: texts.seed.category[value],
+          })),
+        ]}
+        value={category}
+        onChange={value => onFilters({ category: value as Category | null })}
+      />
       {shown.includes('lead') && <LeadTile onOpen={onOpen} />}
-      {grid.length > 0 && (
-        <Item flex={0} gap={20}>
-          {rowsOf(grid).map(row => (
-            <Item key={row.join('-')} flex={0} row gap={12}>
-              {row.map(id => (
-                <Tile key={id} id={id} onOpen={onOpen} />
-              ))}
-              {row.length === 1 && <Item flex={1} />}
-            </Item>
-          ))}
-        </Item>
-      )}
-      {shown.length === 0 && (
-        <NoMatch onClear={() => onFilters({ query: '', category: null })} />
-      )}
+      <Item flex={0} paddingHorizontal={16} paddingBottom={24}>
+        {grid.length > 0 && (
+          <Item flex={0} gap={20}>
+            {rowsOf(grid).map(row => (
+              <Item key={row.join('-')} flex={0} row gap={12}>
+                {row.map(id => (
+                  <Tile key={id} id={id} onOpen={onOpen} />
+                ))}
+                {row.length === 1 && <Item flex={1} />}
+              </Item>
+            ))}
+          </Item>
+        )}
+        {shown.length === 0 && (
+          <NoMatch onClear={() => onFilters({ query: '', category: null })} />
+        )}
+      </Item>
     </Content>
   );
 }

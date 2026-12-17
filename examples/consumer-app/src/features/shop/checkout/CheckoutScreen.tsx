@@ -118,7 +118,7 @@ export function CheckoutScreen() {
       {done ? (
         <ResultView
           title={t.placed}
-          text={t.arrives(texts.seed.slot[draft.slot])}
+          text={t.arrives(texts.seed.slotInSentence[draft.slot])}
           primary={{ text: t.backToShop, onPress: toShop }}
           secondary={{
             text: t.apps,

@@ -65,6 +65,8 @@ export function SlotSheet({ chosen, onPick, onClose }: SlotSheetProps) {
             onActivate={() => pick(slot)}
           >
             <CommonItem
+              // Outside a group a row is grey-200 by default; here it is part of the white sheet.
+              backgroundColor="transparent"
               minHeight={56}
               paddingHorizontal={0}
               title={{ text: label, fontSize: 'md', fontWeight: 400 }}

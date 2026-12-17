@@ -18,6 +18,7 @@ import { StackActions } from '@react-navigation/native';
 import type { ReactTestInstance } from 'react-test-renderer';
 
 import { AppContent, AppProviders } from '../App';
+import { edgeToEdge } from '../test-utils/edges';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
@@ -691,5 +692,16 @@ describe('the favourite on the review', () => {
 
     fireEvent.press(box);
     expect(box.props.accessibilityState).toMatchObject({ checked: true });
+  });
+});
+
+describe('the quick amounts', () => {
+  it('scroll out to the edges of the screen', async () => {
+    await openApp({ step: 2 });
+
+    expect(edgeToEdge(screen.getByTestId('chip-group-scroll'))).toEqual({
+      scroll: [0, 0],
+      inside: [0, 0],
+    });
   });
 });

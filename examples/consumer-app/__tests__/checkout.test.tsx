@@ -15,7 +15,14 @@ import {
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
 
+import { themeConfig } from '@tansuk/rott-ui';
+import type { ReactTestInstance } from 'react-test-renderer';
+
 import { AppContent, AppProviders } from '../App';
+import { styleOf } from '../test-utils/edges';
+import { en } from '../src/i18n/en';
+import { tr } from '../src/i18n/tr';
+import { slots } from '../src/data/seed';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
@@ -181,7 +188,9 @@ describe('the delivery', () => {
     press('Continue');
 
     press('Delivery time, Tomorrow, 9 to 12');
-    const friday = await screen.findByRole('radio', { name: 'Friday, 9 to 12' });
+    const friday = await screen.findByRole('radio', {
+      name: 'Friday, 9 to 12',
+    });
     expect(screen.getAllByRole('radio')).toHaveLength(4);
     expect(
       screen.getByRole('radio', { name: 'Tomorrow, 9 to 12' }).props
@@ -194,7 +203,9 @@ describe('the delivery', () => {
       });
     });
 
-    expect(screen.queryByRole('radio', { name: 'Saturday, 10 to 14' })).toBeNull();
+    expect(
+      screen.queryByRole('radio', { name: 'Saturday, 10 to 14' }),
+    ).toBeNull();
     expect(button('Delivery time, Friday, 9 to 12')).toBeTruthy();
 
     press('Continue');
@@ -257,7 +268,10 @@ describe('paying', () => {
     expect(screen.getByText('Order placed')).toBeTruthy();
     expect(demo?.state.balance).toBe(421860);
     expect(demo?.state.cart).toEqual([]);
-    expect(demo?.state.messages[0]).toMatchObject({ kind: 'order', total: 5600 });
+    expect(demo?.state.messages[0]).toMatchObject({
+      kind: 'order',
+      total: 5600,
+    });
   });
 
   it('says when the wallet cannot pay, and the card still can', async () => {
@@ -275,7 +289,9 @@ describe('paying', () => {
 
     expect(screen.getByText('Not enough in your wallet')).toBeTruthy();
     expect(
-      screen.getByText('You have $10.00 and the order is $56.00. Pay by card instead.'),
+      screen.getByText(
+        'You have $10.00 and the order is $56.00. Pay by card instead.',
+      ),
     ).toBeTruthy();
     expect(button('Pay $56.00')).toBeDisabled();
 
@@ -297,7 +313,9 @@ describe('paying', () => {
     });
 
     expect(demo?.state.balance).toBe(421860 - 5600);
-    expect(demo?.state.messages.filter(m => m.kind === 'order')).toHaveLength(1);
+    expect(demo?.state.messages.filter(m => m.kind === 'order')).toHaveLength(
+      1,
+    );
   });
 
   it('shows the order placed only when it really was', async () => {
@@ -365,10 +383,22 @@ describe('opened at a step from outside', () => {
       </AppProviders>,
     );
     act(() => {
-      demo!.dispatch({ type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 });
-      demo!.dispatch({ type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'lead',
+        option: '1.2m',
+        quantity: 0,
+      });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'bowl',
+        option: 'medium',
+        quantity: 0,
+      });
     });
-    act(() => navigationRef.dispatch(StackActions.push('Checkout', { step: 3 })));
+    act(() =>
+      navigationRef.dispatch(StackActions.push('Checkout', { step: 3 })),
+    );
     await settle();
 
     stepShown(3);
@@ -386,8 +416,18 @@ describe('opened at a step from outside', () => {
     await openCheckout(3);
 
     act(() => {
-      demo!.dispatch({ type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 });
-      demo!.dispatch({ type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'lead',
+        option: '1.2m',
+        quantity: 0,
+      });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'bowl',
+        option: 'medium',
+        quantity: 0,
+      });
     });
 
     expect(button('Pay $0.00')).toBeDisabled();
@@ -431,5 +471,95 @@ describe('a coat or language change in the middle', () => {
       screen.getByRole('radio', { name: 'Another card, Debit or credit card' })
         .props.accessibilityState,
     ).toMatchObject({ checked: true });
+  });
+});
+
+describe('the delivery-time sheet', () => {
+  it('draws its rows on the white sheet, in line with its title, with every radio visible', async () => {
+    await openCheckout(2);
+    press('Delivery time, Tomorrow, 9 to 12');
+    await screen.findByRole('radio', { name: 'Friday, 9 to 12' });
+    const grey = themeConfig.colors['grey-200'];
+    const all = (root: ReactTestInstance) =>
+      root.findAll(n => typeof n.type === 'string');
+
+    for (const radio of screen.getAllByRole('radio')) {
+      const painted = all(radio).map(n => styleOf(n).backgroundColor);
+      // No grey block behind the row; only a chosen radio fills its dot.
+      const clear = ['transparent', 'rgba(0, 0, 0, 0)'];
+      expect(
+        painted.filter(c => c && !clear.includes(c as string) && c !== grey),
+      ).toEqual(
+        radio.props.accessibilityState.checked
+          ? [themeConfig.colors.primary]
+          : [],
+      );
+      expect(painted).not.toContain(grey);
+      // The ring of the radio, grey when it is not chosen, on white.
+      const rings = all(radio).filter(n => styleOf(n).borderWidth === 2);
+      expect(rings.map(n => styleOf(n).borderColor)).toContain(
+        radio.props.accessibilityState.checked
+          ? themeConfig.colors.primary
+          : grey,
+      );
+      // In line with the sheet's title: the row adds no inset of its own.
+      const row = all(radio).find(
+        n =>
+          n.props.accessibilityRole === undefined &&
+          styleOf(n).paddingVertical !== undefined,
+      );
+      expect(
+        styleOf(row!).paddingLeft ?? styleOf(row!).paddingHorizontal ?? 0,
+      ).toBe(0);
+    }
+  });
+});
+
+describe('the delivery time inside a sentence', () => {
+  const english = {
+    tomorrowMorning:
+      'It arrives tomorrow, 9 to 12. We will message you when it ships.',
+    tomorrowAfternoon:
+      'It arrives tomorrow, 14 to 18. We will message you when it ships.',
+    fridayMorning:
+      'It arrives Friday, 9 to 12. We will message you when it ships.',
+    saturday:
+      'It arrives Saturday, 10 to 14. We will message you when it ships.',
+  };
+  const turkish = {
+    tomorrowMorning:
+      'Siparişin yarın 09.00–12.00 arasında gelecek. Kargoya verilince sana haber vereceğiz.',
+    tomorrowAfternoon:
+      'Siparişin yarın 14.00–18.00 arasında gelecek. Kargoya verilince sana haber vereceğiz.',
+    fridayMorning:
+      'Siparişin cuma 09.00–12.00 arasında gelecek. Kargoya verilince sana haber vereceğiz.',
+    saturday:
+      'Siparişin cumartesi 10.00–14.00 arasında gelecek. Kargoya verilince sana haber vereceğiz.',
+  };
+
+  it.each(slots)('says when %s arrives, in both languages', slot => {
+    expect(en.checkout.arrives(en.seed.slotInSentence[slot])).toBe(
+      english[slot],
+    );
+    expect(tr.checkout.arrives(tr.seed.slotInSentence[slot])).toBe(
+      turkish[slot],
+    );
+  });
+
+  it('keeps the day as it is written', async () => {
+    await openCheckout(2);
+    press('Delivery time, Tomorrow, 9 to 12');
+    const friday = await screen.findByRole('radio', {
+      name: 'Friday, 9 to 12',
+    });
+    await act(async () => {
+      fireEvent(friday, 'accessibilityAction', {
+        nativeEvent: { actionName: 'activate' },
+      });
+    });
+    press('Continue');
+    press('Pay $56.00');
+
+    expect(screen.getByText(english.fridayMorning)).toBeTruthy();
   });
 });

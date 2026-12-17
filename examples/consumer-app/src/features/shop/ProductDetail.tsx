@@ -3,7 +3,6 @@ import React from 'react';
 import {
   Badge,
   Button,
-  ChipGroup,
   Content,
   Footer,
   Icon,
@@ -17,6 +16,7 @@ import {
 } from '@tansuk/rott-ui';
 
 import { ProductArt } from '../../art/products';
+import { EdgeChips } from '../../ui/EdgeChips';
 import { formatShort } from '../../data/money';
 import { products, type OptionId } from '../../data/seed';
 import { MAX_QUANTITY, useDemo } from '../../data/store';
@@ -246,7 +246,7 @@ export function ProductDetail({ id, choice, onChoice, onBack }: ProductDetailPro
               <Label flex={0} variant="grey-900" fontSize={14} fontFamily="semiBold">
                 {product.choice.kind === 'length' ? t.length : t.size}
               </Label>
-              <ChipGroup
+              <EdgeChips
                 accessibilityLabel={
                   product.choice.kind === 'length' ? t.length : t.size
                 }

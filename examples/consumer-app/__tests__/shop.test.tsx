@@ -15,6 +15,7 @@ import {
 import { StackActions } from '@react-navigation/native';
 
 import { AppContent, AppProviders } from '../App';
+import { edgeToEdge } from '../test-utils/edges';
 import { navigationRef } from '../src/navigation';
 import type { ProductId } from '../src/navigation/types';
 import { useDemo } from '../src/data/store';
@@ -54,7 +55,9 @@ const openShop = async (product?: ProductId) => {
   );
   act(() => navigationRef.dispatch(StackActions.push('Shop')));
   if (product) {
-    act(() => navigationRef.dispatch(StackActions.push('Product', { id: product })));
+    act(() =>
+      navigationRef.dispatch(StackActions.push('Product', { id: product })),
+    );
   }
   await settle();
 };
@@ -171,7 +174,9 @@ describe('the cart button', () => {
     await openShop();
 
     const cart = button('Cart, 2 items');
-    expect(within(cart).getByText('2', { includeHiddenElements: true })).toBeTruthy();
+    expect(
+      within(cart).getByText('2', { includeHiddenElements: true }),
+    ).toBeTruthy();
 
     fireEvent.press(cart);
 
@@ -186,7 +191,9 @@ describe('the cart button', () => {
       demo!.dispatch({ type: 'addToCart', id: 'toy', quantity: 7 });
     });
     expect(
-      within(button('Cart, 9 items')).getByText('9', { includeHiddenElements: true }),
+      within(button('Cart, 9 items')).getByText('9', {
+        includeHiddenElements: true,
+      }),
     ).toBeTruthy();
 
     act(() => {
@@ -203,8 +210,18 @@ describe('the cart button', () => {
     await openShop();
 
     act(() => {
-      demo!.dispatch({ type: 'setQuantity', id: 'lead', option: '1.2m', quantity: 0 });
-      demo!.dispatch({ type: 'setQuantity', id: 'bowl', option: 'medium', quantity: 0 });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'lead',
+        option: '1.2m',
+        quantity: 0,
+      });
+      demo!.dispatch({
+        type: 'setQuantity',
+        id: 'bowl',
+        option: 'medium',
+        quantity: 0,
+      });
     });
 
     expect(button('Cart, empty')).toBeTruthy();
@@ -233,7 +250,9 @@ describe('a product page', () => {
       screen.getAllByRole('radio').map(r => r.props.accessibilityLabel),
     ).toEqual(['1.2 m', '1.8 m', '2.4 m']);
 
-    act(() => navigationRef.dispatch(StackActions.push('Product', { id: 'toy' })));
+    act(() =>
+      navigationRef.dispatch(StackActions.push('Product', { id: 'toy' })),
+    );
 
     expect(screen.getByText('Rope toy')).toBeTruthy();
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
@@ -283,7 +302,11 @@ describe('a product page', () => {
     press('One less');
     await add('Add for $38');
 
-    expect(demo?.state.cart[0]).toEqual({ id: 'lead', option: '1.2m', quantity: 2 });
+    expect(demo?.state.cart[0]).toEqual({
+      id: 'lead',
+      option: '1.2m',
+      quantity: 2,
+    });
   });
 
   it('says it was added, and the toast opens the cart', async () => {
@@ -301,7 +324,9 @@ describe('a product page', () => {
 
     expect(top()?.name).toBe('Checkout');
     expect(routes()).toEqual(['Tabs', 'Shop', 'Product', 'Checkout']);
-    expect(screen.getByLabelText('Steel bowl, Medium, $18, quantity 2')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Steel bowl, Medium, $18, quantity 2'),
+    ).toBeTruthy();
   });
 
   it('shows the details, the care and the delivery', async () => {
@@ -318,7 +343,9 @@ describe('a product page', () => {
     ).toBeTruthy();
     fireEvent.press(screen.getByRole('tab', { name: 'Delivery' }));
     expect(
-      screen.getByText('Two to four days. Free over $50, returns within 30 days.'),
+      screen.getByText(
+        'Two to four days. Free over $50, returns within 30 days.',
+      ),
     ).toBeTruthy();
   });
 
@@ -355,5 +382,34 @@ describe('a product page', () => {
     expect(screen.getByText('Uzunluk')).toBeTruthy();
     expect(screen.getByRole('radio', { name: '1,2 m' })).toBeTruthy();
     expect(button('Sepete ekle, $38')).toBeTruthy();
+  });
+});
+
+describe('from edge to edge', () => {
+  it('runs the lead tile from one edge of the screen to the other', async () => {
+    await openShop();
+
+    expect(edgeToEdge(screen.getByTestId('product-tile-lead'))).toEqual({
+      scroll: [0, 0],
+      inside: [0, 0],
+    });
+  });
+
+  it('lets the category chips scroll out to the edges of the screen', async () => {
+    await openShop();
+
+    expect(edgeToEdge(screen.getByTestId('chip-group-scroll'))).toEqual({
+      scroll: [0, 0],
+      inside: [0, 0],
+    });
+  });
+
+  it('lets the length chips scroll out to the edges of the screen', async () => {
+    await openShop('lead');
+
+    expect(edgeToEdge(screen.getByTestId('chip-group-scroll'))).toEqual({
+      scroll: [0, 0],
+      inside: [0, 0],
+    });
   });
 });

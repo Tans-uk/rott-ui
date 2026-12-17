@@ -191,7 +191,7 @@ export const tr: Texts = {
     toDelivery: 'Teslimatı düzenle',
     placed: 'Siparişin alındı',
     arrives: slot =>
-      `Teslimat: ${slot}. Kargoya verilince sana haber vereceğiz.`,
+      `Siparişin ${slot} gelecek. Kargoya verilince sana haber vereceğiz.`,
     apps: 'Örnek uygulamalara bak',
   },
   seed: {
@@ -278,6 +278,12 @@ export const tr: Texts = {
       tomorrowAfternoon: 'Yarın, 14.00–18.00',
       fridayMorning: 'Cuma, 09.00–12.00',
       saturday: 'Cumartesi, 10.00–14.00',
+    },
+    slotInSentence: {
+      tomorrowMorning: 'yarın 09.00–12.00 arasında',
+      tomorrowAfternoon: 'yarın 14.00–18.00 arasında',
+      fridayMorning: 'cuma 09.00–12.00 arasında',
+      saturday: 'cumartesi 10.00–14.00 arasında',
     },
     message: {
       moneyIn: {

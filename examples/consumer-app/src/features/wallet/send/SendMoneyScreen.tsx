@@ -8,7 +8,7 @@ import {
   type ParamListBase,
   type RouteProp,
 } from '@react-navigation/native';
-import { Button, Container, Content } from '@tansuk/rott-ui';
+import { Button, Container, Content, Item } from '@tansuk/rott-ui';
 
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
@@ -136,23 +136,24 @@ export function SendMoneyScreen() {
         <ResultStep draft={draft} onDone={finish} onAgain={again} />
       ) : (
         <>
-          <Content
-            flex={1}
-            scrollEnabled
-            noPadding
-            paddingHorizontal={16}
-            paddingTop={20}
-            paddingBottom={24}
-            gap={16}
-            backgroundColor="grey-100"
-          >
-            {broken !== null && (
-              <StepProblem broken={broken} draft={draft} onFix={goTo} />
-            )}
-            {step === 1 && <RecipientStep {...props} />}
-            {step === 2 && <AmountStep {...props} />}
-            {step === 3 && <ReviewStep {...props} />}
-            {step === 4 && <CodeStep {...props} />}
+          {/* The side space is inside the scroll view, so rows such as the quick amounts can
+              reach the screen's edges. */}
+          <Content flex={1} scrollEnabled noPadding backgroundColor="grey-100">
+            <Item
+              flex={0}
+              paddingHorizontal={16}
+              paddingTop={20}
+              paddingBottom={24}
+              gap={16}
+            >
+              {broken !== null && (
+                <StepProblem broken={broken} draft={draft} onFix={goTo} />
+              )}
+              {step === 1 && <RecipientStep {...props} />}
+              {step === 2 && <AmountStep {...props} />}
+              {step === 3 && <ReviewStep {...props} />}
+              {step === 4 && <CodeStep {...props} />}
+            </Item>
           </Content>
           <StepFooter>
             <Button
