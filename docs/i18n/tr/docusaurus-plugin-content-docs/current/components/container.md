@@ -59,6 +59,7 @@ import { Container } from '@tansuk/rott-ui';
 | `center` | `boolean` | `false` | İçeriği ortalar |
 | `isModalScreen` | `boolean` | `false` | Modal config'i |
 | `disableSafeAreaView` | `boolean` | `false` | Üst safe area boşluğunu kaldırır |
+| `backgroundColor` | `string` | `grey-800` | `grey-900` gibi bir tema renk adı ya da bir renk |
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |
 | `showStatusBar` | `boolean` | `false` | Status bar'ı gösterir; set edilmediği sürece gizlidir |
 

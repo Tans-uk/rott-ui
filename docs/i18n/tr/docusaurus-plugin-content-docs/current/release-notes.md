@@ -188,6 +188,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   buton arayan bir test artık birden fazla buton bulabilir; geri kontrolü ya da basılabilen ikonu olan
   bir `Header`'ın snapshot testleri (kapatma butonlu `Modal` dahil) `accessibilityRole`, geri kontrolünde
   ayrıca `accessibilityLabel` kazanır.
+- **`Container` tema renk adını boyuyor.** `backgroundColor="grey-900"` renk olmayan `grey-900` metni
+  olarak aktarılıyordu, bu yüzden arka plan boyanmıyordu. Tema renk adları artık renge çözülüyor; düz
+  bir renk değeri eskisi gibi olduğu gibi geçiyor. Kontrol edin: renk adı verilmiş bir `Container`,
+  hiç renk göstermediği yerde artık o rengi gösterir.
 
 ### Deprecated {#deprecated}
 

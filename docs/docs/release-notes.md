@@ -235,6 +235,10 @@ the fonts (see the font migration above).
   `onPress` gets no role. Check: a test that looks for a button by role may now find more than one;
   snapshot tests of a `Header` with a back control or a pressable icon (also a `Modal` with a close
   button) gain `accessibilityRole`, and `accessibilityLabel` for a back control.
+- **`Container` paints a theme colour name.** `backgroundColor="grey-900"` was passed on as the text
+  `grey-900`, which is not a colour, so the background was not painted. Theme colour names now
+  resolve, and a literal colour passes through as before. Check: a `Container` given a colour name
+  now shows that colour where it showed none.
 
 ### Deprecated
 

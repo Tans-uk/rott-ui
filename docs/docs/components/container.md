@@ -59,6 +59,7 @@ import { Container } from '@tansuk/rott-ui';
 | `center` | `boolean` | `false` | Center content |
 | `isModalScreen` | `boolean` | `false` | Modal configuration |
 | `disableSafeAreaView` | `boolean` | `false` | Remove the space for the top safe area |
+| `backgroundColor` | `string` | `grey-800` | A theme colour name, such as `grey-900`, or a colour |
 | `closeOnClick` | `boolean` | `false` | Backdrop press enabled |
 | `showStatusBar` | `boolean` | `false` | Show the status bar; it is hidden unless set |
 
