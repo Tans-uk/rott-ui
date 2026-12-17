@@ -303,6 +303,65 @@ describe('paying', () => {
     expect(demo?.state.balance).toBe(1000);
   });
 
+  it('with a frozen card, refuses the wallet and says why, leaves the cart, and another card pays', async () => {
+    await openCheckout(3);
+    act(() =>
+      demo!.dispatch({ type: 'setCard', change: { frozen: true } }),
+    );
+
+    expect(screen.getByText('Your Everyday card is frozen')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Paying from the wallet is declined while it is frozen. Unfreeze it in Cards, or pay with another card.',
+      ),
+    ).toBeTruthy();
+    expect(button('Pay $56.00')).toBeDisabled();
+    expect(demo?.state.cart).toHaveLength(2);
+
+    chooseCard();
+    expect(screen.queryByText('Your Everyday card is frozen')).toBeNull();
+    fillCard();
+    press('Pay $56.00');
+
+    expect(screen.getByText('Order placed')).toBeTruthy();
+    expect(demo?.state.balance).toBe(421860);
+  });
+
+  it('with a frozen card, goes to Cards and back to the payment as it was', async () => {
+    await openCheckout(3);
+    act(() =>
+      demo!.dispatch({ type: 'setCard', change: { frozen: true } }),
+    );
+    press('Go to Cards');
+    expect(top()?.name).toBe('Cards');
+
+    fireEvent.press(screen.getByRole('switch', { name: 'Freeze card' }));
+    pressAndroidBack();
+
+    expect(top()?.name).toBe('Checkout');
+    stepShown(3);
+    expect(screen.queryByText('Your Everyday card is frozen')).toBeNull();
+    press('Pay $56.00');
+    expect(screen.getByText('Order placed')).toBeTruthy();
+    expect(demo?.state.balance).toBe(421860 - 5600);
+  });
+
+  it('with a card frozen just before Pay, places no order and leaves the cart', async () => {
+    await openCheckout(3);
+    const pay = button('Pay $56.00');
+
+    act(() => {
+      demo!.dispatch({ type: 'setCard', change: { frozen: true } });
+      fireEvent.press(pay);
+    });
+
+    expect(screen.queryByText('Order placed')).toBeNull();
+    stepShown(3);
+    expect(demo?.state.cart).toHaveLength(2);
+    expect(demo?.state.balance).toBe(421860);
+    expect(screen.getByText('Your Everyday card is frozen')).toBeTruthy();
+  });
+
   it('pays once when Pay is tapped twice', async () => {
     await openCheckout(3);
     const pay = button('Pay $56.00');

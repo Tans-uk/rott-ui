@@ -151,14 +151,16 @@ function withQuantity(
 
 /**
  * Every change to the demo data. Pure: an action that cannot happen (more than the balance, an
- * empty cart, an amount or a quantity that is not a whole number) returns the same state object,
- * so nothing renders again.
+ * empty cart, an amount or a quantity that is not a whole number, a payment while the Everyday card
+ * is frozen) returns the same state object, so nothing renders again.
  */
 export function reduce(state: DemoState, action: DemoAction): DemoState {
   switch (action.type) {
     case 'sendMoney': {
       const { to, amount, note, favourite } = action;
+      // A frozen card declines payments, as Cards says when it is frozen.
       if (
+        state.card.frozen ||
         !Number.isSafeInteger(amount) ||
         amount <= 0 ||
         amount > state.balance
@@ -247,7 +249,11 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     case 'placeOrder': {
       const { total } = cartTotals(state.cart);
       const fromWallet = action.pay === 'wallet';
-      if (total === 0 || (fromWallet && total > state.balance)) {
+      // The wallet pays with the Everyday card, which declines while it is frozen.
+      if (
+        total === 0 ||
+        (fromWallet && (state.card.frozen || total > state.balance))
+      ) {
         return state;
       }
 

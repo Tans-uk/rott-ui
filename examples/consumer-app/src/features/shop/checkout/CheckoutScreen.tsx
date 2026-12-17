@@ -81,13 +81,19 @@ export function CheckoutScreen() {
   };
 
   /**
-   * Places the order, once. Whether the wallet can pay is decided by the store on its newest
-   * data: if the order was not placed, the person stays on the payment, which then says why.
+   * Places the order, once. Whether the wallet can pay (enough money, a card that is not frozen) is
+   * decided by the store on its newest data: if the order was not placed, the person stays on the
+   * payment, which then says why.
    */
   const pay = () => {
     const current = latest.current;
-    // Every step complete and not paid yet, on the newest cart; the balance is the store's call.
-    const now = { cart: read().cart, balance: Number.MAX_SAFE_INTEGER };
+    // Every step complete and not paid yet, on the newest cart; the balance and a frozen card are
+    // the store's call.
+    const now = {
+      cart: read().cart,
+      balance: Number.MAX_SAFE_INTEGER,
+      frozen: false,
+    };
     if (!canContinue(CHECKOUT_STEPS, current, now)) {
       return;
     }
@@ -112,7 +118,11 @@ export function CheckoutScreen() {
     );
   };
 
-  const shopState = { cart: state.cart, balance: state.balance };
+  const shopState = {
+    cart: state.cart,
+    balance: state.balance,
+    frozen: state.card.frozen,
+  };
   const { total } = cartTotals(state.cart);
   // Opened from outside at a later step with an empty cart: until the sample cart arrives, the
   // steps are not drawn, so nothing shows or announces an empty cart for that one render.

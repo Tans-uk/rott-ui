@@ -39,13 +39,15 @@ export const startDraft = (user: User): CheckoutDraft => ({
 export interface CheckoutState {
   cart: CartLine[];
   balance: Cents;
+  /** The Everyday card is frozen: the wallet cannot pay. */
+  frozen: boolean;
 }
 
 /** Whether the values of one step alone are complete. */
 function stepComplete(
   step: number,
   draft: CheckoutDraft,
-  { cart, balance }: CheckoutState,
+  { cart, balance, frozen }: CheckoutState,
 ): boolean {
   switch (step) {
     case 1:
@@ -56,7 +58,7 @@ function stepComplete(
       return (
         !draft.paid &&
         (draft.pay === 'wallet'
-          ? cartTotals(cart).total <= balance
+          ? !frozen && cartTotals(cart).total <= balance
           : cardComplete(draft.card))
       );
     default:

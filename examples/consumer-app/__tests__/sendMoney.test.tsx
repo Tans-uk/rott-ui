@@ -676,6 +676,91 @@ describe('when an earlier step is no longer valid', () => {
   });
 });
 
+describe('a frozen Everyday card', () => {
+  const freeze = (frozen = true) =>
+    act(() => demo!.dispatch({ type: 'setCard', change: { frozen } }));
+  const frozenTitle = 'Your Everyday card is frozen';
+
+  it('on the review, says why and blocks Send; after unfreezing in Cards, the same step comes back', async () => {
+    await openApp();
+    freeze();
+    startFromWallet();
+    choose('Selin Ilgaz');
+    press('Continue');
+    type('Amount', '12.34');
+    type('Note', 'Tickets');
+    press('Continue');
+
+    stepShown(3);
+    expect(screen.getByText(frozenTitle)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Payments are declined while it is frozen. Unfreeze it in Cards to send this money.',
+      ),
+    ).toBeTruthy();
+    expect(button('Send money')).toBeDisabled();
+
+    press('Go to Cards');
+    expect(top()?.name).toBe('Cards');
+    fireEvent.press(screen.getByRole('switch', { name: 'Freeze card' }));
+    expect(demo?.state.card.frozen).toBe(false);
+    pressAndroidBack();
+
+    expect(top()?.name).toBe('SendMoney');
+    stepShown(3);
+    expect(screen.queryByText(frozenTitle)).toBeNull();
+    expect(screen.getByText('$12.34')).toBeTruthy();
+    expect(screen.getByLabelText('To, Selin Ilgaz')).toBeTruthy();
+    expect(screen.getByLabelText('Note, Tickets')).toBeTruthy();
+    expect(button('Send money')).toBeEnabled();
+  });
+
+  it('opened at the code step from outside, blocks Confirm and moves no money', async () => {
+    await openApp();
+    freeze();
+    act(() =>
+      navigationRef.dispatch(StackActions.push('SendMoney', { step: 4 })),
+    );
+    await settle();
+
+    type('Confirmation code', '123456');
+    expect(screen.getByText(frozenTitle)).toBeTruthy();
+    expect(button('Confirm')).toBeDisabled();
+    expect(demo?.state.balance).toBe(421860);
+  });
+
+  it('decides on the newest data: frozen just before Confirm, nothing is sent', async () => {
+    await openApp({ step: 4 });
+    type('Confirmation code', '123456');
+    const confirm = button('Confirm');
+
+    act(() => {
+      demo!.dispatch({ type: 'setCard', change: { frozen: true } });
+      fireEvent.press(confirm);
+    });
+
+    expect(screen.queryByText('Payment sent')).toBeNull();
+    stepShown(4);
+    expect(demo?.state.balance).toBe(421860);
+    expect(screen.getByText(frozenTitle)).toBeTruthy();
+    expect(field('Confirmation code').props.value).toBe('123456');
+  });
+
+  it('says it in Turkish after a language change, and keeps the step', async () => {
+    await openApp({ step: 3 });
+    freeze();
+
+    act(() => language?.setLanguage('tr'));
+    await settle();
+
+    expect(screen.getByText('Adım 3/4')).toBeTruthy();
+    expect(screen.getByText('Günlük kartın donduruldu')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: "Kartlar'a git" }),
+    ).toBeTruthy();
+  });
+});
+
 describe('the favourite on the review', () => {
   it('stands on the step itself, without a strip of its own, and is easy to press', async () => {
     await openApp({ step: 3 });

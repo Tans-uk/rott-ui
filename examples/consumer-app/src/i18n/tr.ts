@@ -56,6 +56,12 @@ export const tr: Texts = {
     freezeText: 'Ödemeler ve para çekme işlemleri reddedilecek.',
     cancel: 'Vazgeç',
     freezeConfirm: 'Dondur',
+    frozenTitle: 'Günlük kartın donduruldu',
+    frozenSend:
+      "Kart donduruluyken ödemeler reddedilir. Bu parayı göndermek için Kartlar'da dondurmayı kaldır.",
+    frozenWallet:
+      "Kart donduruluyken cüzdandan ödeme reddedilir. Kartlar'da dondurmayı kaldır ya da başka bir kartla öde.",
+    toCards: "Kartlar'a git",
     added: 'Kart eklendi',
     addedText: last4 => `Son dört hanesi ${last4} olan kart kullanıma hazır.`,
     sheet: {

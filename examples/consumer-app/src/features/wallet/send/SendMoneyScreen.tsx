@@ -13,6 +13,7 @@ import { Button, Container, Content, Item } from '@tansuk/rott-ui';
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import type { RootStackParamList } from '../../../navigation/types';
+import { FrozenCardAlert } from '../../../ui/FrozenCardAlert';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
@@ -73,9 +74,9 @@ export function SendMoneyScreen() {
   };
 
   /**
-   * Moves the money, once. Whether there is enough is decided by the store on its newest data, not
-   * on the balance this screen last drew: if the money did not move, the person stays on the code
-   * step, which then says why.
+   * Moves the money, once. Whether there is enough, and whether the card is frozen, is decided by
+   * the store on its newest data, not on what this screen last drew: if the money did not move,
+   * the person stays on the code step, which then says why.
    */
   const confirm = () => {
     const current = latest.current;
@@ -121,6 +122,8 @@ export function SendMoneyScreen() {
   // On the review and the code: an earlier step whose values no longer hold, such as an amount
   // the balance cannot cover any more.
   const broken = step > 2 ? brokenStep(step, draft, state.balance) : null;
+  // From the review on, the money goes from the Everyday card, which declines while it is frozen.
+  const frozen = step > 2 && state.card.frozen;
   const action = [
     { text: t.continue, onPress: next },
     { text: t.continue, onPress: next },
@@ -149,6 +152,7 @@ export function SendMoneyScreen() {
               {broken !== null && (
                 <StepProblem broken={broken} draft={draft} onFix={goTo} />
               )}
+              {frozen && <FrozenCardAlert text="frozenSend" />}
               {step === 1 && <RecipientStep {...props} />}
               {step === 2 && <AmountStep {...props} />}
               {step === 3 && <ReviewStep {...props} />}
@@ -159,7 +163,7 @@ export function SendMoneyScreen() {
             <Button
               variant="primary"
               size="full"
-              disabled={!canContinue(step, draft, state.balance)}
+              disabled={frozen || !canContinue(step, draft, state.balance)}
               onPress={action.onPress}
             >
               {action.text}

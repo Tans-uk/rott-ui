@@ -14,6 +14,7 @@ import { cartTotals, useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import { CardFields } from '../../../ui/CardFields';
 import { FIELD_BORDER } from '../../../ui/fieldLabel';
+import { FrozenCardAlert } from '../../../ui/FrozenCardAlert';
 import { SpokenRow } from '../../../ui/SpokenRow';
 import type { CheckoutDraft } from './draft';
 import type { StepProps } from './stepProps';
@@ -80,15 +81,16 @@ const ways: CheckoutDraft['pay'][] = ['wallet', 'card'];
 
 /**
  * Step 3, the payment: the wallet or another card, the card's fields (the Wallet's add-card form),
- * and the delivery time with the total. A wallet that cannot cover the total says so, and the card
- * stays a choice.
+ * and the delivery time with the total. A wallet that cannot cover the total, or whose Everyday card
+ * is frozen, says so, and the card stays a choice.
  */
 export function PaymentStep({ draft, update }: StepProps) {
   const texts = useText();
   const t = texts.checkout;
-  const { balance, cart } = useDemo().state;
+  const { balance, cart, card } = useDemo().state;
   const { total } = cartTotals(cart);
   const short = draft.pay === 'wallet' && total > balance;
+  const frozen = draft.pay === 'wallet' && card.frozen;
 
   const hints = {
     wallet: { title: t.wallet, hint: t.available(formatMoney(balance)), icon: 'menu-wallet', tone: 'primary' },
@@ -107,6 +109,7 @@ export function PaymentStep({ draft, update }: StepProps) {
           />
         ))}
       </CommonItemGroup>
+      {frozen && <FrozenCardAlert text="frozenWallet" />}
       {short && (
         <Alert
           size="full"

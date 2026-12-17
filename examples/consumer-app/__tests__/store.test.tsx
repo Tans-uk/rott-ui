@@ -334,6 +334,38 @@ describe('placeOrder', () => {
   });
 });
 
+describe('a frozen Everyday card', () => {
+  const frozen = run({ type: 'setCard', change: { frozen: true } });
+
+  it('refuses to send money, and sends again once it is unfrozen', () => {
+    expect(reduce(frozen, send(4000))).toBe(frozen);
+
+    const thawed = reduce(frozen, {
+      type: 'setCard',
+      change: { frozen: false },
+    });
+    expect(reduce(thawed, send(4000)).balance).toBe(421860 - 4000);
+  });
+
+  it('refuses to pay an order from the wallet and leaves the cart, while another card pays', () => {
+    const fromWallet = reduce(frozen, {
+      type: 'placeOrder',
+      pay: 'wallet',
+      slot: 'tomorrowMorning',
+    });
+    expect(fromWallet).toBe(frozen);
+    expect(fromWallet.cart).toEqual(seed.cart);
+
+    const byCard = reduce(frozen, {
+      type: 'placeOrder',
+      pay: 'card',
+      slot: 'tomorrowMorning',
+    });
+    expect(byCard.cart).toEqual([]);
+    expect(byCard.balance).toBe(seed.balance);
+  });
+});
+
 describe('cards, account and inbox', () => {
   it('freezes the card and adds cards', () => {
     const state = run(

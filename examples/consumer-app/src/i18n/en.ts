@@ -62,6 +62,12 @@ export const en = {
     freezeText: 'Payments and withdrawals will be declined.',
     cancel: 'Cancel',
     freezeConfirm: 'Freeze',
+    frozenTitle: 'Your Everyday card is frozen',
+    frozenSend:
+      'Payments are declined while it is frozen. Unfreeze it in Cards to send this money.',
+    frozenWallet:
+      'Paying from the wallet is declined while it is frozen. Unfreeze it in Cards, or pay with another card.',
+    toCards: 'Go to Cards',
     added: 'Card added',
     addedText: (last4: string) =>
       `The card ending in ${last4} is ready to use.`,
