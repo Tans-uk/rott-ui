@@ -1,6 +1,7 @@
 import type { CheckoutDraft } from '../features/shop/checkout/draft';
 import type { ProductTab } from '../features/shop/ProductDetail';
 import type { Category, OptionId } from '../data/seed';
+import type { SignInDraft } from '../features/account/signIn/draft';
 import type { SendDraft } from '../features/wallet/send/draft';
 
 export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
@@ -13,6 +14,9 @@ export type TabParamList = {
 };
 
 export type TabName = keyof TabParamList;
+
+/** What the Inbox shows: every message, or the unread ones. */
+export type InboxFilter = 'all' | 'unread';
 
 /** Every screen above the tabs. One flat stack, so any screen can open any other. */
 export type RootStackParamList = {
@@ -34,9 +38,15 @@ export type RootStackParamList = {
   };
   /** `step` opens it at a step; `draft` keeps what was entered while it is open. */
   Checkout: { step?: number; draft?: CheckoutDraft } | undefined;
-  SignIn: { step?: number } | undefined;
-  Account: undefined;
-  Inbox: undefined;
+  /** `step` opens it at a step; `draft` keeps what was entered while it is open. */
+  SignIn: { step?: number; draft?: SignInDraft } | undefined;
+  /** `y` is how far down the person had scrolled, kept across a language change. */
+  Account: { y?: number } | undefined;
+  /**
+   * The filter, the messages read while Unread was shown (they stay in it until the filter
+   * changes), and the message that is open.
+   */
+  Inbox: { filter?: InboxFilter; kept?: string[]; open?: string } | undefined;
   Checks: undefined;
 };
 

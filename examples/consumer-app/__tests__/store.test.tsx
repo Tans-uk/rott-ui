@@ -349,17 +349,62 @@ describe('cards, account and inbox', () => {
     expect(state.cards).toEqual(['4242']);
   });
 
-  it('signs out and in again', () => {
-    const out = run({ type: 'signOut' });
-    expect(out.user.signedIn).toBe(false);
+  it('signs out and in again, keeping the address', () => {
+    const out = reduce(
+      run(
+        { type: 'setAlert', key: 'haptics', on: true },
+        { type: 'setPhoto', on: true },
+      ),
+      { type: 'signOut' },
+    );
+    expect(out.user).toEqual({
+      signedIn: false,
+      name: '',
+      phone: '',
+      born: null,
+      news: false,
+      photo: false,
+      address: '14 Harbour Lane',
+    });
+    expect(out.alerts).toEqual(seed.alerts);
 
-    const back = reduce(out, { type: 'signIn', name: 'Ada Ross', news: true });
+    const back = reduce(out, {
+      type: 'signIn',
+      name: '  Ada   Ross ',
+      phone: '5550102030',
+      born: '1990-05-14',
+      news: true,
+    });
     expect(back.user).toEqual({
       signedIn: true,
       name: 'Ada Ross',
+      phone: '5550102030',
+      born: '1990-05-14',
       news: true,
+      photo: false,
       address: '14 Harbour Lane',
     });
+  });
+
+  it('signs nobody in without a name', () => {
+    const out = run({ type: 'signOut' });
+    const action = {
+      type: 'signIn' as const,
+      name: '   ',
+      phone: '5550102030',
+      born: '1990-05-14',
+      news: false,
+    };
+
+    expect(reduce(out, action)).toBe(out);
+  });
+
+  it('puts in and takes out the sample photo', () => {
+    expect(run({ type: 'setPhoto', on: true }).user.photo).toBe(true);
+    expect(
+      run({ type: 'setPhoto', on: true }, { type: 'setPhoto', on: false }).user
+        .photo,
+    ).toBe(false);
   });
 
   it('marks one message read, then all', () => {

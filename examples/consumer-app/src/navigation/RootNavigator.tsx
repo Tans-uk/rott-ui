@@ -14,6 +14,9 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { themeConfig } from '@tansuk/rott-ui';
 
+import { AccountScreen } from '../features/account/AccountScreen';
+import { InboxScreen } from '../features/account/InboxScreen';
+import { SignInScreen } from '../features/account/signIn/SignInScreen';
 import { AppsScreen } from '../features/apps/AppsScreen';
 import { ChecksScreen } from '../features/checks';
 import { FlowsScreen } from '../features/flows/FlowsScreen';
@@ -46,7 +49,10 @@ const placeholders: Exclude<
   | 'Shop'
   | 'Product'
   | 'Checkout'
->[] = ['Component', 'SignIn', 'Account', 'Inbox'];
+  | 'SignIn'
+  | 'Account'
+  | 'Inbox'
+>[] = ['Component'];
 
 const renderTabBar = (props: BottomTabBarProps) => <TabBar {...props} />;
 
@@ -116,6 +122,9 @@ export function RootNavigator({
         <Stack.Screen name="Shop" component={ShopScreen} />
         <Stack.Screen name="Product" component={ProductScreen} />
         <Stack.Screen name="Checkout" component={CheckoutScreen} />
+        <Stack.Screen name="SignIn" component={SignInScreen} />
+        <Stack.Screen name="Account" component={AccountScreen} />
+        <Stack.Screen name="Inbox" component={InboxScreen} />
         {placeholders.map(name => (
           <Stack.Screen key={name} name={name} component={PlaceholderScreen} />
         ))}

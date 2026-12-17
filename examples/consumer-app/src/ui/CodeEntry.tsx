@@ -19,6 +19,8 @@ interface CodeEntryProps {
   /** The code so far, for a screen that keeps it; without it the field keeps its own. */
   value?: string;
   onChangeText?: (code: string) => void;
+  /** Where the code went, in place of "We sent a six-digit code to your phone." */
+  sent?: string;
 }
 
 /**
@@ -26,7 +28,12 @@ interface CodeEntryProps {
  * timer, after which a new code can be sent. Sending one starts the timer again and clears the
  * field. The timer is the library's `useTimer`, which stops when this goes away.
  */
-export function CodeEntry({ onComplete, value, onChangeText }: CodeEntryProps) {
+export function CodeEntry({
+  onComplete,
+  value,
+  onChangeText,
+  sent,
+}: CodeEntryProps) {
   const t = useText().code;
   const [own, setOwn] = useState('');
   const code = value ?? own;
@@ -49,7 +56,7 @@ export function CodeEntry({ onComplete, value, onChangeText }: CodeEntryProps) {
   return (
     <Item flex={0} gap={16}>
       <Label flex={0} variant="grey-900" fontSize={16}>
-        {`${t.sent} ${t.anyDigits}`}
+        {`${sent ?? t.sent} ${t.anyDigits}`}
       </Label>
       <Input
         name="code"

@@ -29,43 +29,11 @@ import { useOpen } from '../../navigation/useOpen';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { SpokenRow } from '../../ui/SpokenRow';
+import { InboxButton } from './InboxButton';
 import { useWalletMenuSpace, WalletMenu } from './WalletMenu';
 
 /** What the balance shows while it is hidden. */
 const HIDDEN = '$•••••';
-
-/** The bell at the top right, with a dot while messages are unread. */
-function InboxButton() {
-  const open = useOpen();
-  const t = useText().wallet;
-  const unread = useDemo().state.messages.filter(m => m.unread).length;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={unread > 0 ? t.inboxUnread(unread) : t.inbox}
-      flex={0}
-      width={56}
-      height={56}
-      justifyContentCenter
-      alignItemsCenter
-      onPress={() => open('Inbox')}
-    >
-      <Icon name="notification" width={24} height={24} variant="white" />
-      {unread > 0 && (
-        <Item
-          absolute
-          top={14}
-          right={14}
-          width={9}
-          height={9}
-          borderRadius={5}
-          backgroundColor="secondary"
-        />
-      )}
-    </Pressable>
-  );
-}
 
 /** The first half: the balance, a button that hides it, and the two ways on. */
 function Balance() {

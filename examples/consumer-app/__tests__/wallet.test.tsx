@@ -250,7 +250,10 @@ describe('the Wallet menu', () => {
     );
 
     expect(topRoute()).toBe('Inbox');
-    expect(screen.getByText('Mesajlar')).toBeTruthy();
+    // The title of the screen on top; the library's header gives it no header role.
+    expect(
+      screen.getAllByTestId('header-title-test-id').at(-1),
+    ).toHaveTextContent('Mesajlar');
   });
 
   it('leads to all five places, and back without piling up screens', () => {

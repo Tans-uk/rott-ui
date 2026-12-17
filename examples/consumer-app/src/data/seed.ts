@@ -98,11 +98,28 @@ export interface Message {
 
 export interface User {
   signedIn: boolean;
+  /** Trimmed, one space between words; empty while nobody is signed in. */
   name: string;
+  /** The ten digits after the leading 0, as the library's phone field takes them. */
+  phone: string;
+  /** A calendar day, "YYYY-MM-DD". */
+  born: string | null;
   news: boolean;
+  /** Whether the sample photo stands in for the initials. */
+  photo: boolean;
   /** Where orders go. */
   address: string;
 }
+
+/** The person as they are while nobody is signed in; the delivery address stays. */
+export const nobody: Omit<User, 'address'> = {
+  signedIn: false,
+  name: '',
+  phone: '',
+  born: null,
+  news: false,
+  photo: false,
+};
 
 export interface DemoState {
   balance: Cents;
@@ -254,7 +271,10 @@ export const seed: DemoState = {
   user: {
     signedIn: true,
     name: 'Mara Lindqvist',
+    phone: '5550102030',
+    born: '1990-05-14',
     news: false,
+    photo: false,
     address: '14 Harbour Lane',
   },
   messages: [

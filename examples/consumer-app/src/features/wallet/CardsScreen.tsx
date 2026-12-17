@@ -23,6 +23,7 @@ import { everyday } from '../../data/seed';
 import { useDemo } from '../../data/store';
 import { useText } from '../../i18n/LanguageProvider';
 import { BackButton } from '../../ui/BackButton';
+import { GroupTitle } from '../../ui/GroupTitle';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 import { SpokenRow } from '../../ui/SpokenRow';
@@ -39,10 +40,14 @@ const styles = StyleSheet.create({
   markings: { transform: [{ rotate: '-12deg' }] },
 });
 
-/** The Everyday card with the dog's markings; frozen, it fades and the dog sleeps. */
+/**
+ * The Everyday card with the dog's markings; frozen, it fades and the dog sleeps. It carries the
+ * name of the person signed in; while nobody is, the demo's own holder.
+ */
 function EverydayCard({ frozen }: { frozen: boolean }) {
   const t = useText().cards;
-  const label = t.cardLabel(everyday.last4, everyday.holder, everyday.expires);
+  const holder = useDemo().state.user.name || everyday.holder;
+  const label = t.cardLabel(everyday.last4, holder, everyday.expires);
 
   return (
     <Item
@@ -81,7 +86,7 @@ function EverydayCard({ frozen }: { frozen: boolean }) {
         </Label>
         <Item flex={0} row gap={14}>
           <Label flex={0} variant="white" fontSize={14} fontFamily="bold">
-            {everyday.holder}
+            {holder}
           </Label>
           <Label flex={0} variant="white" fontSize={14} fontFamily="bold">
             {everyday.expires}
@@ -89,22 +94,6 @@ function EverydayCard({ frozen }: { frozen: boolean }) {
         </Item>
       </Item>
     </Item>
-  );
-}
-
-/** A heading above a group of rows, as the canvas writes it. */
-function GroupTitle({ children }: { children: string }) {
-  return (
-    <Label
-      flex={0}
-      variant="grey-900"
-      fontSize={16}
-      fontFamily="bold"
-      accessibilityRole="header"
-      marginBottom={-8}
-    >
-      {children}
-    </Label>
   );
 }
 

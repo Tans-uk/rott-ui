@@ -11,9 +11,11 @@ import React, {
 
 import type { ProductId } from '../navigation/types';
 import type { Cents } from './money';
+import { cleanName, nameProblem } from '../features/account/person';
 import {
   DELIVERY,
   FREE_DELIVERY_FROM,
+  nobody,
   products,
   seed,
   type CardState,
@@ -42,8 +44,18 @@ export type DemoAction =
   | { type: 'placeOrder'; pay: 'wallet' | 'card'; slot: SlotId }
   | { type: 'setCard'; change: Partial<CardState> }
   | { type: 'addCard'; last4: string }
-  | { type: 'signIn'; name: string; news: boolean }
+  /** Signs in with a name that has a letter; the address stays as it is. */
+  | {
+      type: 'signIn';
+      name: string;
+      phone: string;
+      born: string | null;
+      news: boolean;
+    }
+  /** Forgets the person and their settings; the money, the cart and the messages stay. */
   | { type: 'signOut' }
+  /** The sample photo in or out; there is no camera or photo library in the demo. */
+  | { type: 'setPhoto'; on: boolean }
   | { type: 'read'; id: string }
   | { type: 'readAll' }
   | { type: 'setAlert'; key: 'payments' | 'haptics'; on: boolean };
@@ -272,19 +284,37 @@ export function reduce(state: DemoState, action: DemoAction): DemoState {
     case 'addCard':
       return { ...state, cards: [...state.cards, action.last4] };
 
-    case 'signIn':
+    case 'signIn': {
+      const name = cleanName(action.name);
+      if (nameProblem(name) !== null) {
+        return state;
+      }
+
       return {
         ...state,
         user: {
           ...state.user,
           signedIn: true,
-          name: action.name,
+          name,
+          phone: action.phone,
+          born: action.born,
           news: action.news,
+          photo: false,
         },
       };
+    }
 
     case 'signOut':
-      return { ...state, user: { ...state.user, signedIn: false } };
+      return {
+        ...state,
+        user: { ...nobody, address: state.user.address },
+        alerts: seed.alerts,
+      };
+
+    case 'setPhoto':
+      return state.user.photo === action.on
+        ? state
+        : { ...state, user: { ...state.user, photo: action.on } };
 
     case 'read':
       return {
