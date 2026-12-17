@@ -412,44 +412,93 @@ describe('Date Input -> default placeholder', () => {
   })
 
   describe('accessibility of the field', () => {
-    it('is a button named by the input label, with the shown date as its value', async () => {
-      const {getByRole} = await render(
+    // The visible label row is read on its own, as for the text inputs, whose fields are not
+    // named by it. So the field is not named by the label either: it reads its own text.
+    it('is a button that reads its own text, not the label again', async () => {
+      const {getByTestId, getByRole} = await render(
         <Input
           name='birth'
           type='date'
+          mode='date'
           label='Birth date'
-          value='2024-01-31T00:00:00.000Z'
+          value='2024-01-31'
           onDateChange={() => {}}
         />
       )
 
-      const field = getByRole('button', {name: 'Birth date'})
-      expect(field.props.testID).toBe('date-input-value-container')
-      expect(field.props.accessibilityValue?.text).toBeTruthy()
+      const field = getByTestId('date-input-value-container')
+      expect(field.props.accessibilityRole).toBe('button')
+      expect(field.props.accessibilityLabel).toBeUndefined()
+      // The date is the text it reads, so it is not repeated as a value.
+      expect(field.props.accessibilityValue?.text).toBeUndefined()
+      expect(getByRole('button', {name: '2024-01-31'})).toBe(field)
     })
 
-    it("takes the app's accessibilityLabel over the label", async () => {
+    it("is named by the app's accessibilityLabel, with the shown date as its value", async () => {
       const {getByRole} = await render(
         <Input
           name='birth'
           type='date'
+          mode='date'
           label='Birth date'
           accessibilityLabel='Date of birth'
+          value='2024-01-31'
           onDateChange={() => {}}
         />
       )
 
-      expect(getByRole('button', {name: 'Date of birth'}).props.testID).toBe(
-        'date-input-value-container'
-      )
+      const field = getByRole('button', {name: 'Date of birth'})
+      expect(field.props.testID).toBe('date-input-value-container')
+      expect(field.props.accessibilityValue?.text).toBe('2024-01-31')
     })
 
-    it('without a label, is named by its placeholder', async () => {
+    it.each([undefined, ''])('has no value while it is empty (value %j)', async (value) => {
+      const {getByTestId} = await render(
+        <Input
+          name='birth'
+          type='date'
+          accessibilityLabel='Date of birth'
+          value={value}
+          onDateChange={() => {}}
+        />
+      )
+
+      // React Native's Pressable always sends an object; none of its fields may be set.
+      expect(getByTestId('date-input-value-container').props.accessibilityValue).toEqual({
+        max: undefined,
+        min: undefined,
+        now: undefined,
+        text: undefined,
+      })
+    })
+
+    it('without a value, reads its placeholder', async () => {
       const {getByRole} = await render(
         <DateInput name='d' placeholder='Pick a day' onDateChange={() => {}} />
       )
 
       expect(getByRole('button', {name: 'Pick a day'})).toBeTruthy()
+    })
+
+    it('is announced as disabled, and its calendar icon is no button then', async () => {
+      const {getByTestId} = await render(
+        <Input name='birth' type='date' label='Birth date' disabled onDateChange={() => {}} />
+      )
+
+      const field = getByTestId('date-input-value-container')
+      expect(field.props.accessibilityState).toEqual(expect.objectContaining({disabled: true}))
+      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBeUndefined()
+    })
+
+    it('is not announced as disabled while it is enabled', async () => {
+      const {getByTestId} = await render(
+        <Input name='birth' type='date' label='Birth date' onDateChange={() => {}} />
+      )
+
+      expect(getByTestId('date-input-value-container').props.accessibilityState?.disabled).not.toBe(
+        true
+      )
+      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBe('button')
     })
   })
 })

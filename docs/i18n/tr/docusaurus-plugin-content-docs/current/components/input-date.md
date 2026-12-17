@@ -85,8 +85,11 @@ const [date, setDate] = useState<Date>()
 
 ## Erişilebilirlik {#accessibility}
 
-Alan, ekran okuyucular için bir butondur. Adı verdiğiniz `accessibilityLabel`, yoksa input'un
-`label`'ı, o da yoksa placeholder'dır; gösterilen tarih de değeridir.
+Alan, ekran okuyucular için bir butondur ve kendi metnini okur: gösterilen tarihi ya da
+placeholder'ı. Input'un görünen `label`'ı, text input'larda olduğu gibi, ondan önce ayrı okunur; bu
+yüzden alan bir kez daha onunla adlandırılmaz. Alanı kendiniz adlandırmak için `accessibilityLabel`
+verin; gösterilen tarih o zaman değeridir. `disabled` bir alan disabled olarak okunur ve takvim
+ikonu o zaman buton değildir.
 
 ## Props {#props}
 

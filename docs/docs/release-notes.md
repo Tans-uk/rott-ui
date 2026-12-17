@@ -335,11 +335,13 @@ the fonts (see the font migration above).
   Check: with the setting on, skeletons no longer shimmer.
 - **`Header` titles, `ActionMenu` items and the `DateInput` field have roles and names.** The
   `Header` title now has `accessibilityRole="header"`. Each `ActionMenu` item is a button named by its
-  `title`. The `DateInput` field (not the picker inside its modal) is a button named by the app's
-  `accessibilityLabel`, else the input's `label`, else the placeholder, with the shown date as its
-  `accessibilityValue`. Check: snapshot tests of a `Header` with a title (also `ResultScreen`), of an
-  `ActionMenu` and of a `DateInput` gain these props; a test that looks for a button by role may now
-  find more than one.
+  `title`. The `DateInput` field (not the picker inside its modal) is a button that reads its own
+  text, the date or the placeholder. The input's visible `label` is read on its own before it, as
+  for the text inputs, so the field is not named after it again. An app's `accessibilityLabel` names
+  the field, and the shown date is then its `accessibilityValue`. A disabled field is announced as
+  disabled, and its calendar icon is then no button. Check: snapshot tests of a `Header` with a
+  title (also `ResultScreen`) and of an `ActionMenu` gain these props, a disabled `DateInput` gains
+  `disabled`; a test that looks for a button by role may now find more than one.
 
 ### Deprecated
 

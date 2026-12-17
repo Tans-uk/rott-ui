@@ -85,8 +85,11 @@ const [date, setDate] = useState<Date>()
 
 ## Accessibility
 
-The field is a button for screen readers. It is named by your `accessibilityLabel`, else by the
-input's `label`, else by the placeholder, and the shown date is its value.
+The field is a button for screen readers. It reads its own text: the shown date, or the
+placeholder. The input's visible `label` is read on its own before it, as for the text inputs, so
+the field is not named after it again. Pass `accessibilityLabel` to name the field yourself; the
+shown date is then its value. A `disabled` field is announced as disabled, and its calendar icon is
+then not a button.
 
 ## Props
 

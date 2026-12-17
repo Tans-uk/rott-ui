@@ -291,11 +291,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
 - **`Header` başlıkları, `ActionMenu` öğeleri ve `DateInput` alanı rol ve ad taşıyor.** `Header`
   başlığı artık `accessibilityRole="header"` taşıyor. Her `ActionMenu` öğesi `title`'ıyla adlandırılmış
-  bir buton. `DateInput` alanı (modal içindeki picker değil), uygulamanın `accessibilityLabel`'ı, yoksa
-  input'un `label`'ı, o da yoksa placeholder ile adlandırılmış bir buton; gösterilen tarih
-  `accessibilityValue`'su. Kontrol edin: başlıklı bir `Header` (`ResultScreen` dahil), bir
-  `ActionMenu` ve bir `DateInput` içeren snapshot testleri bu prop'ları kazanır; rolüyle buton arayan
-  bir test artık birden fazla buton bulabilir.
+  bir buton. `DateInput` alanı (modal içindeki picker değil), kendi metnini (tarihi ya da
+  placeholder'ı) okuyan bir buton. Input'un görünen `label`'ı, text input'larda olduğu gibi, ondan önce
+  ayrı okunur; bu yüzden alan bir kez daha onunla adlandırılmıyor. Uygulamanın `accessibilityLabel`'ı
+  alanı adlandırır, gösterilen tarih o zaman `accessibilityValue`'su olur. Disabled bir alan disabled
+  olarak okunuyor ve takvim ikonu o zaman buton değil. Kontrol edin: başlıklı bir `Header`
+  (`ResultScreen` dahil) ve bir `ActionMenu` içeren snapshot testleri bu prop'ları, disabled bir
+  `DateInput` `disabled`'ı kazanır; rolüyle buton arayan bir test artık birden fazla buton bulabilir.
 
 ### Deprecated {#deprecated}
 

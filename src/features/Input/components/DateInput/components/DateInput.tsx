@@ -366,7 +366,8 @@ export const DateInput: FC<DateInputProps> = ({
     mode: 'stroke' as const,
     strokeWidth: 2,
     ...rightIcon,
-    onPress: openPicker,
+    // A disabled field opens nothing, so its icon is no button either.
+    onPress: disabled ? undefined : openPicker,
   }
 
   const shownText =
@@ -378,9 +379,10 @@ export const DateInput: FC<DateInputProps> = ({
       : value
         ? formatByDateMode(mode, value)
         : undefined
-  const labelProp = (props as {label?: string | {text?: string}}).label
-  const labelText = typeof labelProp === 'string' ? labelProp : labelProp?.text
-  const fieldLabel = props.accessibilityLabel ?? labelText ?? placeholder
+  // The visible label row is read on its own, as for the text inputs, whose fields the library
+  // does not name after it. So the field reads its own text (the date or the placeholder), unless
+  // the app names it; then the shown date is its value.
+  const fieldLabel = props.accessibilityLabel
 
   return (
     <>
@@ -392,12 +394,10 @@ export const DateInput: FC<DateInputProps> = ({
             testID={testID ?? 'date-input-value-container'}
             justifyContentCenter
             textSize='lg'
-            // The field is what a screen reader lands on, so it carries the name: the app's
-            // accessibilityLabel, else the input's label, else the placeholder. The shown date is
-            // its value.
             accessibilityRole='button'
             accessibilityLabel={fieldLabel}
-            accessibilityValue={shownText !== undefined ? {text: shownText} : undefined}
+            accessibilityValue={fieldLabel && shownText ? {text: shownText} : undefined}
+            disabled={disabled}
             text={shownText ?? placeholder}
             textStyle={DateInputStyles().pressableTextStyle}
             style={StyleSheet.flatten([
