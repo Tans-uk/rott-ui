@@ -474,3 +474,37 @@ describe('Button -> content colour follows a built-in backgroundColor', () => {
 })
 
 commonUiTestExtension(<Button testID={testId.buttonTestId} />, testId.buttonTestId)
+
+describe('Button -> size object accepts sizes only', () => {
+  it('rejects a height or width that is not a size or a number', () => {
+    // Checked by the compiler: an unused directive fails the type check.
+    // @ts-expect-error 'huge' is not a size
+    const huge = <Button size={{height: 'huge'}}>{testId.buttonText}</Button>
+    // @ts-expect-error 'wide' is not a size
+    const wide = <Button size={{width: 'wide'}}>{testId.buttonText}</Button>
+
+    expect([huge, wide]).toHaveLength(2)
+  })
+
+  it('sizes the button with xl and xxl', async () => {
+    const {buttonTestId, buttonText} = testId
+    const {getByTestId} = await render(
+      <Button testID={buttonTestId} size={{width: 'xxl', height: 'xl'}}>
+        {buttonText}
+      </Button>
+    )
+
+    expect(getByTestId(buttonTestId)).toHaveStyle({width: '92.5%', height: display.px(64)})
+  })
+
+  it('sizes the button with numbers', async () => {
+    const {buttonTestId, buttonText} = testId
+    const {getByTestId} = await render(
+      <Button testID={buttonTestId} size={{width: 120, height: 48}}>
+        {buttonText}
+      </Button>
+    )
+
+    expect(getByTestId(buttonTestId)).toHaveStyle({width: display.px(120), height: display.px(48)})
+  })
+})

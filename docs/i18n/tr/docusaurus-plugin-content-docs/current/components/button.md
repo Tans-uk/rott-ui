@@ -94,6 +94,9 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 <Button size={{ width: 'md', height: 'lg' }}>Medium wide, large tall</Button>
 ```
 
+`width` ve `height`'in her biri yukarıdaki tablodan bir boyut (`xl` ve `xxl` dahil) ya da sabit boyutlar
+gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`.
+
 `size` verilmediğinde buton default olarak `{ height: 'lg' }` kullanır: tam genişlik, 56 yükseklik.
 
 ## İkonlarla {#with-icons}
@@ -135,7 +138,7 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `variant` | `Variant` | `'primary'` | Renk variant'ı |
-| `size` | `Size \| { width, height }` | `{ height: 'lg' }` | Buton boyutu |
+| `size` | `Size \| { width?: Size \| number, height?: Size \| number }` | `{ height: 'lg' }` | Buton boyutu |
 | `borderWidth` | `number` | `*-outline` için `2`, diğerlerinde yok | Border genişliği; tüm variant'larda dikkate alınır |
 | `borderColor` | `string` | `*-outline` için variant rengi, diğerlerinde yok | Border rengi: theme renk adı ya da literal renk; tüm variant'larda dikkate alınır |
 | `backgroundColor` | `string` | variant rengi | Dolgu rengi: theme renk adı ya da literal renk |

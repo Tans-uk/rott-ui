@@ -213,6 +213,10 @@ the fonts (see the font migration above).
   but it was not listed, so a package manager did not ask for it. Check: an app that uses Rott UI and
   does not have it installed fails to build; install version 8.0.0 or later. See
   [Installation](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` and `size.height` are type checked.** They were meant to take a size or a
+  number but accepted any text; they now take `Size | number`, `xl` and `xxl` included. Check: a
+  text that is not a size, such as `height: 'huge'`, is now a type error; it was drawn at the default
+  height.
 
 ### Deprecated
 

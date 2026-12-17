@@ -96,6 +96,9 @@ box rather than overflowing it.
 <Button size={{ width: 'md', height: 'lg' }}>Medium wide, large tall</Button>
 ```
 
+Each of `width` and `height` takes a size from the table above, `xl` and `xxl` included, or a number
+of points, scaled like the fixed sizes: `size={{ width: 'xl', height: 48 }}`.
+
 When no `size` is given the button defaults to `{ height: 'lg' }` — full width, 56 tall.
 
 ## With Icons
@@ -137,7 +140,7 @@ presses, so a slow request cannot be submitted twice.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `variant` | `Variant` | `'primary'` | Color variant |
-| `size` | `Size \| { width, height }` | `{ height: 'lg' }` | Button size |
+| `size` | `Size \| { width?: Size \| number, height?: Size \| number }` | `{ height: 'lg' }` | Button size |
 | `borderWidth` | `number` | `2` for `*-outline`, none otherwise | Border width; honored on every variant |
 | `borderColor` | `string` | variant color for `*-outline`, none otherwise | Border color: a theme color name or a literal color; honored on every variant |
 | `backgroundColor` | `string` | variant color | Fill color: a theme color name or a literal color |

@@ -166,6 +166,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ancak listelenmediği için package manager onu istemiyordu. Kontrol edin: Rott UI kullanan ve bu paketi
   kurmamış bir uygulamanın build'i başarısız olur; 8.0.0 veya üstünü kurun. Bkz.
   [Kurulum](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` ve `size.height` tip kontrolünden geçiyor.** Bir boyut ya da sayı almaları
+  gerekiyordu ama her metni kabul ediyorlardı; artık `xl` ve `xxl` dahil `Size | number` alıyorlar.
+  Kontrol edin: `height: 'huge'` gibi boyut olmayan bir metin artık tip hatasıdır; default yükseklikte
+  çiziliyordu.
 
 ### Deprecated {#deprecated}
 

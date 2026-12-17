@@ -5,7 +5,7 @@ import {StyleSheet} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
 import {formatMessage} from '../../../../../libs'
-import {ModalIdEnum} from '../../../../../models'
+import {ModalIdEnum, type Size} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
 import {display} from '../../../../../utils'
 import {Button} from '../../../../Button'
@@ -407,7 +407,9 @@ export const DateInput: FC<DateInputProps> = ({
       {viewType === 'button' && (
         <Button
           testID={testID ?? 'date-input-test-id'}
-          size={{height: props?.height ?? 'md'}}
+          // `height` is the common string | number prop; a string that is not a size falls back to
+          // the button's default height, as it did before the size type was checked.
+          size={{height: (props?.height ?? 'md') as Size | number}}
           leftIcon={{
             name: props.icon?.name ?? 'calendar',
             width: 20,
