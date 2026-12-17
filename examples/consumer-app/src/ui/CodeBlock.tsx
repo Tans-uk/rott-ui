@@ -1,12 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 
 import { Platform, StyleSheet } from 'react-native';
 
-import Clipboard from '@react-native-clipboard/clipboard';
 import { Button, Item, Label } from '@tansuk/rott-ui';
 
-/** How long the copy button says "Copied". */
-const COPIED_FOR = 2000;
+import { useCopy } from './useCopy';
 
 const styles = StyleSheet.create({
   /** The system's own monospace face; the app bundles no code font. */
@@ -15,29 +13,7 @@ const styles = StyleSheet.create({
 
 /** A block of code on the coat's dark colour, with a button that copies it. */
 export function CodeBlock({ code }: { code: string }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (timer.current) {
-        clearTimeout(timer.current);
-      }
-    },
-    [],
-  );
-
-  const copy = () => {
-    Clipboard.setString(code);
-    setCopied(true);
-    if (timer.current) {
-      clearTimeout(timer.current);
-    }
-    timer.current = setTimeout(() => {
-      timer.current = null;
-      setCopied(false);
-    }, COPIED_FOR);
-  };
+  const [copied, copy] = useCopy();
 
   return (
     <Item
@@ -54,7 +30,7 @@ export function CodeBlock({ code }: { code: string }) {
           size={{ width: 'sm', height: 'md' }}
           leftIcon={{ name: copied ? 'check-circle' : 'copy' }}
           accessibilityLabel={copied ? 'Copied' : 'Copy'}
-          onPress={copy}
+          onPress={() => copy(code)}
         >
           {copied ? 'Copied' : 'Copy'}
         </Button>

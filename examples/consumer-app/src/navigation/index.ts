@@ -1,6 +1,6 @@
 export { navigationRef, RootNavigator } from './RootNavigator';
 export { TabBar } from './TabBar';
-export { useOpen, type Open } from './useOpen';
+export { useOpen, useSwitchTo, type Open } from './useOpen';
 export type {
   ProductId,
   RootStackParamList,

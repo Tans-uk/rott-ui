@@ -40,3 +40,10 @@ export function formatMoney(cents: Cents): string {
 export function formatSigned(cents: Cents): string {
   return cents < 0 ? formatMoney(cents) : `+${formatMoney(cents)}`;
 }
+
+/** "$500" for whole dollars, "$4.50" otherwise: prices and limits. */
+export function formatShort(cents: Cents): string {
+  const text = formatMoney(cents);
+
+  return cents % 100 === 0 ? text.slice(0, -3) : text;
+}

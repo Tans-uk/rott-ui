@@ -333,6 +333,6 @@ describe('a coat change three screens deep', () => {
     expect(screen.getByText('Shop')).toBeTruthy();
 
     act(() => navigationRef.goBack());
-    expect(screen.getByText('Cards')).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Freeze card' })).toBeTruthy();
   });
 });

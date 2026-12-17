@@ -4,7 +4,12 @@
  * @format
  */
 
-import { formatMoney, formatSigned, parseAmount } from '../src/data/money';
+import {
+  formatMoney,
+  formatShort,
+  formatSigned,
+  parseAmount,
+} from '../src/data/money';
 
 describe('parseAmount', () => {
   it.each([
@@ -54,5 +59,14 @@ describe('formatMoney', () => {
   it('writes a sign in front of every amount that moves', () => {
     expect(formatSigned(4000)).toBe('+$40.00');
     expect(formatSigned(-2340)).toBe('−$23.40');
+  });
+});
+
+describe('formatShort', () => {
+  it('drops the cents of whole dollars only', () => {
+    expect(formatShort(50000)).toBe('$500');
+    expect(formatShort(3800)).toBe('$38');
+    expect(formatShort(450)).toBe('$4.50');
+    expect(formatShort(123400)).toBe('$1,234');
   });
 });

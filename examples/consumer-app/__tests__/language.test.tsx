@@ -203,11 +203,13 @@ describe('the library in the chosen language', () => {
       </AppProviders>,
     );
     act(() => navigationRef.navigate('Wallet'));
-    expect(screen.getByText('Wallet')).toBeTruthy();
+    expect(screen.getByText('Total balance')).toBeTruthy();
 
     act(() => setLanguage!('tr'));
 
-    expect(screen.getByText('Cüzdan')).toBeTruthy();
+    // The title in the header and the place in the menu.
+    expect(screen.getAllByText('Cüzdan')).toHaveLength(2);
+    expect(screen.getByText('Toplam bakiye')).toBeTruthy();
     // Still on the same screen after the remount.
     expect(navigationRef.getRootState()?.routes.map(r => r.name)).toEqual([
       'Tabs',

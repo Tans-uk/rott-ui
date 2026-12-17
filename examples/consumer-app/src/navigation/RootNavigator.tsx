@@ -21,6 +21,8 @@ import { FlowsScreen } from '../features/flows/FlowsScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { PlaceholderScreen } from '../features/placeholder/PlaceholderScreen';
 import { ThemeScreen } from '../features/theme/ThemeScreen';
+import { CardsScreen } from '../features/wallet/CardsScreen';
+import { WalletScreen } from '../features/wallet/WalletScreen';
 import { TabBar } from './TabBar';
 import type { RootStackParamList, RouteName, TabParamList } from './types';
 
@@ -30,10 +32,11 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
 /** Screens that later tasks build. Until then each shows its name and a way back. */
-const placeholders: Exclude<RouteName, 'Tabs' | 'Checks'>[] = [
+const placeholders: Exclude<
+  RouteName,
+  'Tabs' | 'Checks' | 'Wallet' | 'Cards'
+>[] = [
   'Component',
-  'Wallet',
-  'Cards',
   'SendMoney',
   'Shop',
   'Product',
@@ -105,6 +108,8 @@ export function RootNavigator({
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Checks" component={ChecksScreen} />
+        <Stack.Screen name="Wallet" component={WalletScreen} />
+        <Stack.Screen name="Cards" component={CardsScreen} />
         {placeholders.map(name => (
           <Stack.Screen key={name} name={name} component={PlaceholderScreen} />
         ))}

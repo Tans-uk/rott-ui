@@ -16,6 +16,63 @@ export const en = {
     Account: 'Account',
     Inbox: 'Inbox',
   },
+  /** The words a screen reader says for the sign of an amount. */
+  sign: { minus: 'minus', plus: 'plus' },
+  /** The Wallet's menu at the bottom of its screens. */
+  walletMenu: {
+    wallet: 'Wallet',
+    cards: 'Cards',
+    send: 'Send money',
+    inbox: 'Inbox',
+    account: 'Account',
+  },
+  wallet: {
+    backToApps: 'Back to apps',
+    inbox: 'Inbox',
+    inboxUnread: (count: number) => `Inbox, ${count} unread`,
+    totalBalance: 'Total balance',
+    hideBalance: 'Hide balance',
+    showBalance: 'Show balance',
+    balanceHidden: 'Balance hidden',
+    sendMoney: 'Send money',
+    myCards: 'My cards',
+    filter: { all: 'All', income: 'Income', spending: 'Spending' },
+    pending: 'Pending',
+  },
+  cards: {
+    back: 'Back',
+    addCard: 'Add a card',
+    cardName: 'Everyday',
+    frozen: 'Frozen',
+    /** The card as a screen reader says it. */
+    cardLabel: (last4: string, holder: string, expires: string) =>
+      `Everyday card ending in ${last4}, ${holder}, expires ${expires}`,
+    settings: 'Card settings',
+    freeze: 'Freeze card',
+    freezeHint: 'Stops every payment until you turn it off',
+    online: 'Online payments',
+    contactless: 'Contactless',
+    alerts: 'Payment alerts',
+    required: 'Required',
+    limit: 'Spending limit',
+    perDay: (amount: string) => `${amount} a day`,
+    copy: 'Copy card number',
+    copied: 'Copied',
+    freezeTitle: 'Freeze this card?',
+    freezeText: 'Payments and withdrawals will be declined.',
+    cancel: 'Cancel',
+    freezeConfirm: 'Freeze',
+    added: 'Card added',
+    addedText: (last4: string) =>
+      `The card ending in ${last4} is ready to use.`,
+    sheet: {
+      number: 'Card number',
+      expires: 'Expires',
+      cvc: 'CVC',
+      add: 'Add card',
+      close: 'Close',
+    },
+  },
   /** The words of the demo data: dates, titles, notes and messages. */
   seed: {
     day: {

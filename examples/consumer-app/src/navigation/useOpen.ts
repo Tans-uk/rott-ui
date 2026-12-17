@@ -27,6 +27,18 @@ const sameParams = (a: Params, b: Params) => {
   );
 };
 
+/** The root stack, from the navigation object of any screen. */
+function rootOf(
+  navigation: NavigationProp<ParamListBase>,
+): NavigationProp<ParamListBase> {
+  let root = navigation;
+  for (let parent = root.getParent(); parent; parent = parent.getParent()) {
+    root = parent;
+  }
+
+  return root;
+}
+
 /**
  * Opens a screen of the root stack from any screen, the tabs included.
  *
@@ -41,11 +53,7 @@ export function useOpen(): Open {
 
   return useCallback<Open>(
     (name, params) => {
-      let root: NavigationProp<ParamListBase> = navigation;
-      for (let parent = root.getParent(); parent; parent = parent.getParent()) {
-        root = parent;
-      }
-
+      const root = rootOf(navigation);
       const state = root.getState();
       const top = state?.routes[state.index];
       // `Tabs` always goes through: its params stay as they were while the person changes tabs by
@@ -66,5 +74,35 @@ export function useOpen(): Open {
       );
     },
     [navigation],
+  );
+}
+
+/**
+ * Moves between the screens of one app, as its menu at the bottom does: a screen already in the
+ * stack is gone back to, so going back and forth does not pile screens up; any other screen opens
+ * as with `useOpen`. Pressing the screen that is on top does nothing.
+ */
+export function useSwitchTo(): Open {
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const open = useOpen();
+
+  return useCallback<Open>(
+    (name, params) => {
+      const root = rootOf(navigation);
+      const state = root.getState();
+      const top = state?.routes[state.index];
+
+      if (top?.name === name) {
+        return;
+      }
+      if (state?.routes.some(route => route.name === name)) {
+        root.dispatch(StackActions.popTo(name, params));
+
+        return;
+      }
+
+      open(name, params);
+    },
+    [navigation, open],
   );
 }
