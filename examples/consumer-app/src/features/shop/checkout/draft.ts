@@ -6,6 +6,9 @@ import { cardComplete, emptyCard, type CardValues } from '../../../ui/CardFields
 /** The numbered steps of Checkout; the result comes after them. */
 export const CHECKOUT_STEPS = 3;
 
+/** A way to pay: the wallet, another card typed in, or an added card. */
+export type PayWay = 'wallet' | 'card' | `saved:${string}`;
+
 /**
  * What the person has entered so far. It lives in the route's params, so it survives a remount
  * of the navigator (a coat or language change) and goes with the screen when the workflow ends.
@@ -23,9 +26,6 @@ export interface CheckoutDraft {
   /** The order is placed; it is never placed twice for one draft. */
   paid: boolean;
 }
-
-/** A way to pay: the wallet, another card typed in, or an added card. */
-export type PayWay = 'wallet' | 'card' | `saved:${string}`;
 
 /** The id of the added card a way to pay names, or `null` for the wallet and another card. */
 export const savedCardOf = (pay: PayWay): string | null =>
