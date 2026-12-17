@@ -98,6 +98,35 @@ describe('useScrollPlace', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['a screen reader scrolls', 120],
+    ['the person scrolls without a drag, for example with a keyboard', 40],
+  ])('gives up when %s first', (_, y) => {
+    const result = open(240);
+
+    act(() =>
+      result.current.props.onScroll({
+        nativeEvent: { contentOffset: { x: 0, y } },
+      } as never),
+    );
+    grow(result, 900);
+
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('keeps waiting through a scroll event that moved nothing', () => {
+    const result = open(240);
+
+    act(() =>
+      result.current.props.onScroll({
+        nativeEvent: { contentOffset: { x: 0, y: 0 } },
+      } as never),
+    );
+    grow(result, 900);
+
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
   it('gives up when the content is still too short after a second', () => {
     jest.useFakeTimers();
     const result = open(240);

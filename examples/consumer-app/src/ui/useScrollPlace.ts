@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { Platform, type LayoutChangeEvent } from 'react-native';
+import {
+  Platform,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 
 /** How long Android waits for the content to be tall enough for the place. */
 const WAIT_MS = 1000;
@@ -16,8 +21,9 @@ interface Scrollable {
  * iOS takes the place as the starting offset. Android ignores that prop, so there the view
  * scrolls once its content is tall enough to reach the place: the first content size can be
  * short, while rows are still being laid out, and it can come before the view's own layout. It
- * gives up when the person starts scrolling first, or when the content has not grown that tall
- * within a second; the view then stays where it is. The props go to the scroll view.
+ * gives up when anything else scrolls the view first (a drag, a screen reader, a keyboard), or
+ * when the content has not grown that tall within a second; the view then stays where it is. The
+ * props go to the scroll view.
  */
 export function useScrollPlace(place: number) {
   const [start] = useState(place);
@@ -68,6 +74,13 @@ export function useScrollPlace(place: number) {
       onContentSizeChange,
       onScrollBeginDrag: () => {
         waiting.current = false;
+      },
+      // Until this hook scrolls, the view sits at the top: any offset there means something else
+      // scrolled it, such as a screen reader, which does not drag.
+      onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        if (Math.abs(event.nativeEvent.contentOffset.y) > 0.5) {
+          waiting.current = false;
+        }
       },
     },
   };
