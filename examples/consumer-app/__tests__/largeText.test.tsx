@@ -230,6 +230,28 @@ describe('small buttons', () => {
   });
 });
 
+describe('the step header', () => {
+  /** How tall the header row is drawn: the room its title and "Step n of 4" have. */
+  const headerHeight = () =>
+    styleOf(screen.getAllByTestId('header-test-id')[0]).minHeight as number;
+
+  it('grows with the text, so "Step n of 4" never reaches the bar below it', async () => {
+    await openScreen('SendMoney', { step: 3 });
+    expect(screen.getByText('Step 3 of 4')).toBeTruthy();
+    const usual = headerHeight();
+
+    // At the default size the title and the count take about 44 of the 56 points; both grow
+    // with the text, so the header grows as much and keeps room above the bar.
+    for (const fontScale of [1.5, 2.4]) {
+      setFontScale(fontScale);
+      expect(headerHeight()).toBeGreaterThanOrEqual(usual * fontScale - 1);
+    }
+
+    setFontScale(1);
+    expect(headerHeight()).toBe(usual);
+  });
+});
+
 describe('the tab bar', () => {
   it('keeps each name on one line, readable, and lets it grow only so far', async () => {
     renderApp();

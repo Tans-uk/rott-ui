@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { useWindowDimensions } from 'react-native';
+
 import { Header, Item } from '@tansuk/rott-ui';
 
 import { useText } from '../i18n/LanguageProvider';
@@ -8,6 +10,8 @@ import type { Steps } from './useSteps';
 
 /** As wide as the back control, so the title stays in the middle. */
 const SIDE = 56;
+/** The header's height at the default text size, the library's own. */
+const HEIGHT = 56;
 
 /**
  * The top of a workflow on `grey-800`: the back control, the title, "Step n of 4" and a bar per
@@ -17,10 +21,19 @@ const SIDE = 56;
 export function StepHeader({ title, steps }: { title: string; steps: Steps }) {
   const t = useText().steps;
   const { step, count, done, back } = steps;
+  // The title and "Step n of 4" take about 44 of the 56 points and grow with the system text,
+  // so the header grows as much: they keep room around them, above the bars too, at every size.
+  const { fontScale } = useWindowDimensions();
+  const height = Math.max(HEIGHT, Math.ceil(HEIGHT * fontScale));
 
   if (done) {
     return (
-      <Header backgroundColor="grey-800" paddingHorizontal={8} title={title} />
+      <Header
+        backgroundColor="grey-800"
+        paddingHorizontal={8}
+        height={height}
+        title={title}
+      />
     );
   }
 
@@ -29,6 +42,7 @@ export function StepHeader({ title, steps }: { title: string; steps: Steps }) {
       <Header
         backgroundColor="grey-800"
         paddingHorizontal={8}
+        height={height}
         title={title}
         subTitle={{
           text: t.of(step, count),
