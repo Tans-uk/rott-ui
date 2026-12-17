@@ -156,8 +156,10 @@ export const DateInput: FC<DateInputProps> = ({
   }
 
   // Android: the picker is the system dialog. The one that is open, so a second tap opens no
-  // other and an unmount or `disabled` can close it; null while none is open.
-  const androidDialog = useRef<'date' | 'time' | null>(null)
+  // other and an unmount or `disabled` can close it; null while none is open. Each dialog gets its
+  // own object, its token: an answer counts only while its token is the open one, so a late answer
+  // of a closed dialog cannot free or fill one opened after it in the same mode.
+  const androidDialog = useRef<{mode: 'date' | 'time'} | null>(null)
   const mounted = useRef(true)
   const disabledNow = useRef(disabled)
   disabledNow.current = disabled
@@ -167,8 +169,8 @@ export const DateInput: FC<DateInputProps> = ({
     const {design} = props as AndroidNativeProps
     // A Material dialog is closed through its own module, so the design goes along.
     const dismiss = DateTimePickerAndroid.dismiss as (...args: unknown[]) => Promise<boolean>
-    if (design) dismiss(androidDialog.current, design)
-    else dismiss(androidDialog.current)
+    if (design) dismiss(androidDialog.current.mode, design)
+    else dismiss(androidDialog.current.mode)
     androidDialog.current = null
   }
 
@@ -256,7 +258,7 @@ export const DateInput: FC<DateInputProps> = ({
         : 'spinner'
 
     const openAndroidDialog = (
-      dialogMode: 'date' | 'time',
+      token: {mode: 'date' | 'time'},
       dialogValue: Date,
       onSet: (date: Date) => void
     ) =>
@@ -269,7 +271,7 @@ export const DateInput: FC<DateInputProps> = ({
         firstDayOfWeek,
         // A dialog that could not open lets the next tap try again.
         onError: (error: Error) => {
-          androidDialog.current = null
+          if (androidDialog.current === token) androidDialog.current = null
           onError?.(error)
         },
         initialInputMode,
@@ -277,8 +279,8 @@ export const DateInput: FC<DateInputProps> = ({
         fullscreen,
         design,
         testID: testID ?? 'date-input-test-id',
-        mode: dialogMode,
-        display: displayFor(dialogMode),
+        mode: token.mode,
+        display: displayFor(token.mode),
         value: dialogValue,
         minimumDate: forPicker(minimumDate),
         maximumDate: forPicker(maximumDate),
@@ -295,8 +297,9 @@ export const DateInput: FC<DateInputProps> = ({
             ? {label: neutralButtonLabel ?? formatMessage('COMMON.CLEAR'), ...neutralButton}
             : undefined,
         onChange: (event: DateTimePickerEvent, chosen?: Date) => {
-          // A dialog closed by an unmount or by `disabled` has already been let go.
-          if (androidDialog.current !== dialogMode) return
+          // A dialog closed by an unmount or by `disabled` has already been let go, and one opened
+          // after it has a token of its own.
+          if (androidDialog.current !== token) return
           androidDialog.current = null
           if (!mounted.current || disabledNow.current) return
 
@@ -309,13 +312,14 @@ export const DateInput: FC<DateInputProps> = ({
       })
 
     const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
-      androidDialog.current = dialogMode
+      const token = {mode: dialogMode}
+      androidDialog.current = token
       try {
-        openAndroidDialog(dialogMode, dialogValue, onSet)
+        openAndroidDialog(token, dialogValue, onSet)
       } catch (error) {
         // The package validates before it opens anything. Whatever it throws, the field stays
         // usable, and the developer still sees the error.
-        androidDialog.current = null
+        if (androidDialog.current === token) androidDialog.current = null
         if (onError) onError(error as Error)
         else console.error(error)
       }

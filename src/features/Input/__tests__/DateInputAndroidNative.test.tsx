@@ -177,4 +177,46 @@ describe('DateInput on Android, through the package’s own open', () => {
       expect(nativeCalls().date).toHaveLength(2)
     })
   })
+
+  describe('answers of dialogs that are gone', () => {
+    it('ignores a late answer after the field unmounted', async () => {
+      const onDateChange = jest.fn()
+      const view = await render(<DateInput name='d' mode='date' onDateChange={onDateChange} />)
+      tapField()
+      const dialog = last('date')
+      await view.unmountAsync()
+
+      await settle(dialog, {action: 'dateSetAction', timestamp: Date.now(), utcOffset: 0})
+      expect(onDateChange).not.toHaveBeenCalled()
+    })
+
+    it('does not let an old dialog’s late answer free or fill a newly opened one', async () => {
+      const onDateChange = jest.fn()
+      const view = await render(<DateInput name='d' mode='date' onDateChange={onDateChange} />)
+      tapField()
+      const old = last('date')
+
+      // Closed by `disabled`, opened again in the same mode.
+      await view.rerenderAsync(
+        <DateInput name='d' mode='date' disabled onDateChange={onDateChange} />
+      )
+      await view.rerenderAsync(<DateInput name='d' mode='date' onDateChange={onDateChange} />)
+      tapField()
+      expect(nativeCalls().date).toHaveLength(2)
+      const current = last('date')
+
+      await settle(old, {action: 'dismissedAction'})
+      tapField()
+      expect(nativeCalls().date).toHaveLength(2)
+
+      expect(onDateChange).not.toHaveBeenCalled()
+
+      await settle(current, {
+        action: 'dateSetAction',
+        timestamp: new Date(2001, 1, 3, 12).getTime(),
+        utcOffset: 0,
+      })
+      expect(onDateChange).toHaveBeenCalledWith(new Date(2001, 1, 3))
+    })
+  })
 })
