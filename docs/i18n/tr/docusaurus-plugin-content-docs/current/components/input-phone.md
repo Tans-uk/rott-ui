@@ -42,6 +42,10 @@ import {Input} from '@tansuk/rott-ui'
 
 Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Yapıştırılan, otomatik doldurulan ya da rehberden seçilen bir numara `+90`, `0090`, `90` (ardından on iki rakam geliyorsa) ya da `0` ile başlayabilir; bu ön ekin yerini `0` alır ve on rakamın hepsi kalır.
 
+Ön ek bir kez, numara geldiğinde atılır: boş alana, seçili bir numaranın üstüne ya da alana bütün bir numara yapıştırıldığında. Bundan sonra alan `0(532) 123 45 67` gösterir; yazmak ya da silmek rakam rakam çalışır, bu yüzden `0(905) 321 23 45` gibi bir numara bütün kalır. Bir parantezi ya da boşluğu silmek önündeki rakamı siler. Boşaltılan alan `''` bildirir.
+
+Alan `value` ve `onChangeText` ile (controlled; ülke kodlu bir `value` kodsuz gösterilir) ve yalnız `onChangeText` ile (alan kendi metnini tutar) çalışır.
+
 Başka formattaki numaralar için [`type='numeric'`](/docs/components/input-numeric) ya da `type='default'` kullanın ve metni kendiniz biçimlendirin.
 
 ## Rehberden Seçim {#contacts-picker}
@@ -65,7 +69,7 @@ Sağdaki ikon rehberi açar. Android'de önce `READ_CONTACTS` iznini ister. `sel
 | `name` | `string` | **Zorunlu** - Input tanımlayıcısı |
 | `type` | `'phone'` | **Zorunlu** - 'phone' olmalıdır |
 | `value` | `string` | Mevcut değer |
-| `onChangeText` | `(text: string) => void` | Değişiklik handler'ı; maskesiz olarak `0` ve rakamları alır |
+| `onChangeText` | `(text: string) => void` | Değişiklik handler'ı; maskesiz olarak `0` ve rakamları, boş alan için `''` alır |
 | `selectContacts` | `boolean` | Rehber ikonunu gösterir. Varsayılan `true` |
 | `placeholder` | `string` | Placeholder metni. Varsayılan `0(XXX) XXX XX XX` |
 | `label` | `string \| InputLabelProps` | Input label'ı |

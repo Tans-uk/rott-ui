@@ -270,6 +270,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   yapıştırmayı kesiyordu. Ülke kodu artık maskeden önce okunuyor ve native alana yalnız 16'dan küçük
   bir `maxLength` iletiliyor (maske metni 16 karakterde tutar). Baştaki `0` çalışıyordu, çalışmaya
   devam ediyor. Kontrol edin: phone input içeren snapshot testleri `maxLength={16}`'yı kaybeder.
+- **`Input type="phone"` ülke kodunu bir kez, numara geldiğinde atıyor.** Kod her değişiklikte alanın
+  metninde yeniden aranıyordu; bu yüzden yapıştırılan `905321234567` silinirken başka bir numaraya
+  dönüşüyor ve parent bildirilen değeri henüz göstermemişken kod alanda görünür kalıyordu. Artık
+  yalnız bütün olarak gelen bir numara (boş alana, seçili bir numaranın üstüne ya da alana bütün bir
+  numara yapıştırıldığında) `+90`, `0090`, `90` ya da `0` ön ekini kaybediyor; alan sonra
+  `0(532) 123 45 67` gösteriyor ve yazmak ya da silmek rakam rakam çalışıyor. `0(905) …` gibi bir
+  numara bütün kalıyor. Bir parantezi ya da boşluğu silmek önündeki rakamı siliyor. Ülke kodlu bir
+  `value` kodsuz gösteriliyor. Alan `value` olmadan da çalışıyor (önceden hiç metin tutmuyordu).
+  Kontrol edin: boşaltılan alan `''` bildiriyor; `'0'` bildiriyordu. Tam bir numara eskisi gibi
+  bildiriliyor.
 - **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk
   karakterini alıyordu; bu yüzden bir emoji ya da tire baş harf olabiliyordu (`😀 Ali`, `😀A`
   veriyordu). Artık harf taşıyan ilk ve son kelimenin ilk harfini alıyor; harfsiz bir isim ikonu

@@ -315,6 +315,15 @@ the fonts (see the font migration above).
   paste. The country code is now read before the mask, and only a `maxLength` below 16 reaches the
   native field (the mask keeps the text to 16). A leading `0` worked and still does. Check: snapshot
   tests of a phone input lose `maxLength={16}`.
+- **`Input type="phone"` drops a country code once, when the number arrives.** The code was looked
+  for again in the field's text on every change, so a pasted `905321234567` turned into another
+  number while it was deleted, and the code stayed visible while the parent had not yet rendered the
+  reported value. Now only a number put in whole (into an empty field, over a selected number, or a
+  whole number pasted into the field) loses its `+90`, `0090`, `90` or `0`; the field then shows
+  `0(532) 123 45 67`, and typing or deleting works digit by digit. A number such as `0(905) …` stays
+  whole. Deleting a bracket or a space deletes the digit in front of it. A `value` with a country
+  code is shown without it. The field also works without `value` (it kept no text before). Check:
+  an emptied field reports `''`; it reported `'0'`. A complete number is reported as before.
 - **`Avatar` initials are letters only.** The initials took the first character of the first and
   the last word, so an emoji or a hyphen could be an initial (`😀 Ali` gave `😀A`). They now take the
   first letter of the first and of the last word that have one; a name without letters shows the
