@@ -119,9 +119,10 @@ On **Android** the picker is the system dialog, with no sheet around it:
 - With `allowClear` and a value, its third button clears the field.
 - `datetime` asks for the day first, then for the time; cancelling the time changes nothing.
 - The buttons read OK, Cancel and Clear in the library's language. Pass `positiveButton`, `negativeButton` or `neutralButton` (`{label, textColor}`) to change them.
-- `display` picks the look: `spinner` (the default, wheels, which reach a distant year quickly, as for a birth date) or `calendar`; `clock` for times. These options also reach the dialog: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
+- `display` picks the look: `spinner` (the default, wheels, which reach a distant year quickly, as for a birth date) or `calendar` for days, `spinner` or `clock` for times. A look is used only in the dialog it fits; otherwise that dialog uses `spinner`. In `datetime`, `calendar` applies to the day and `clock` to the time. These options also reach the dialog: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
 - The dialog follows the app's Android theme, light or dark.
 - A second tap while it is open opens no other; it closes when the field unmounts or becomes `disabled`.
+- If the dialog cannot open (the package rejects an option), the field stays usable and the error goes to your `onError`, or to `console.error` without one.
 
 The `modal-*` modes show the library's list of quick choices on both platforms; "Select Date" then opens the platform's picker.
 

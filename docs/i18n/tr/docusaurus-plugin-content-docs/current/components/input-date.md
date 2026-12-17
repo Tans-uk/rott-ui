@@ -119,9 +119,10 @@ ikonu o zaman buton değildir.
 - `allowClear` ve bir değer varken üçüncü butonu alanı temizler.
 - `datetime` önce günü, sonra saati sorar; saati iptal etmek hiçbir şeyi değiştirmez.
 - Butonlar kütüphanenin dilinde Tamam, İptal ve Temizle yazar. Değiştirmek için `positiveButton`, `negativeButton` ya da `neutralButton` (`{label, textColor}`) verin.
-- `display` görünümü seçer: `spinner` (default; çarklar, doğum tarihi gibi uzak bir yıla hızlı ulaşır) ya da `calendar`; saatler için `clock`. Bu seçenekler de dialog'a ulaşır: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
+- `display` görünümü seçer: günler için `spinner` (default; çarklar, doğum tarihi gibi uzak bir yıla hızlı ulaşır) ya da `calendar`, saatler için `spinner` ya da `clock`. Bir görünüm yalnız uyduğu dialog'da kullanılır; uymadığı dialog `spinner` kullanır. `datetime`'da `calendar` güne, `clock` saate uygulanır. Bu seçenekler de dialog'a ulaşır: `is24Hour`, `minuteInterval`, `firstDayOfWeek`, `design`, `title`, `initialInputMode`, `fullscreen`, `onError`.
 - Dialog, uygulamanın Android temasını izler, açık ya da koyu.
 - Açıkken ikinci bir dokunuş başka dialog açmaz; alan unmount olduğunda ya da `disabled` olduğunda kapanır.
+- Dialog açılamazsa (package bir seçeneği reddederse) alan kullanılabilir kalır ve hata `onError`'ınıza, yoksa `console.error`'a gider.
 
 `modal-*` modları iki platformda da kütüphanenin hızlı seçim listesini gösterir; "Tarih Seç" sonra platformun picker'ını açar.
 

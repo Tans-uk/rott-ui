@@ -377,8 +377,9 @@ the fonts (see the font migration above).
   `minimumDate`, `maximumDate` and `date` work as on iOS. A double tap opens one dialog, and it
   closes when the field unmounts or becomes `disabled`. The buttons read OK, Cancel and Clear in
   the library's language (they followed the phone's language); `positiveButton`, `negativeButton`
-  and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default);
-  `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
+  and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default)
+  where it fits: `calendar` only for days, `clock` only for times, so it cannot make the dialog
+  fail to open; `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
   now typed. The `modal-*` lists and iOS are unchanged. Check: on Android there is no
   `date-input-modal` or `date-input-confirm-button` to find in tests; the dialog gets the
   `testID`.

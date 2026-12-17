@@ -40,6 +40,15 @@ const toPickerDate = (dateValue?: string | null): Date => {
 }
 
 /**
+ * The looks each Android dialog accepts. The package throws for `clock` on a date dialog and for
+ * `calendar` on a time dialog, so a `display` that does not fit falls back to the default there.
+ */
+const ANDROID_DISPLAYS = {
+  date: ['spinner', 'default', 'calendar'],
+  time: ['spinner', 'default', 'clock'],
+} as const
+
+/**
  * Noon of a moment's day. In date mode every date the native picker gets sits at noon: the
  * JavaScript engine and the platform can disagree about the offset of a past date by an hour or
  * two (one may use today's offset where the other uses the historical one), and at midnight that
@@ -241,8 +250,16 @@ export const DateInput: FC<DateInputProps> = ({
     } = props as AndroidNativeProps & {timeZoneOffsetInMinutes?: number}
     const pickerMode = mode.replace('modal-', '') as 'date' | 'time' | 'datetime'
 
-    const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
-      androidDialog.current = dialogMode
+    const displayFor = (dialogMode: 'date' | 'time') =>
+      dialogDisplay && (ANDROID_DISPLAYS[dialogMode] as readonly string[]).includes(dialogDisplay)
+        ? dialogDisplay
+        : 'spinner'
+
+    const openAndroidDialog = (
+      dialogMode: 'date' | 'time',
+      dialogValue: Date,
+      onSet: (date: Date) => void
+    ) =>
       DateTimePickerAndroid.open({
         is24Hour,
         minuteInterval,
@@ -261,7 +278,7 @@ export const DateInput: FC<DateInputProps> = ({
         design,
         testID: testID ?? 'date-input-test-id',
         mode: dialogMode,
-        display: dialogDisplay ?? 'spinner',
+        display: displayFor(dialogMode),
         value: dialogValue,
         minimumDate: forPicker(minimumDate),
         maximumDate: forPicker(maximumDate),
@@ -290,6 +307,18 @@ export const DateInput: FC<DateInputProps> = ({
           }
         },
       })
+
+    const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
+      androidDialog.current = dialogMode
+      try {
+        openAndroidDialog(dialogMode, dialogValue, onSet)
+      } catch (error) {
+        // The package validates before it opens anything. Whatever it throws, the field stays
+        // usable, and the developer still sees the error.
+        androidDialog.current = null
+        if (onError) onError(error as Error)
+        else console.error(error)
+      }
     }
 
     const start = value ? toPickerDate(value) : openingDate()

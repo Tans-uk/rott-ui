@@ -335,8 +335,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   gibi çalışıyor. Çift dokunuş tek dialog açıyor; dialog, alan unmount olduğunda ya da `disabled`
   olduğunda kapanıyor. Butonlar kütüphanenin dilinde Tamam, İptal ve Temizle yazıyor (telefonun
   dilini izliyorlardı); `positiveButton`, `negativeButton` ve `neutralButton` onları değiştirir.
-  `display` artık dialog'a ulaşıyor (default `spinner` kalıyor); `is24Hour`, `minuteInterval`,
-  `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
+  `display` artık uyduğu dialog'a ulaşıyor (default `spinner` kalıyor): `calendar` yalnız
+  günlere, `clock` yalnız saatlere; bu yüzden dialog'un açılmasını engelleyemiyor; `is24Hour`,
+  `minuteInterval`, `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık tipli. `modal-*`
   listeleri ve iOS değişmedi. Kontrol edin: Android'de testlerde aranacak bir `date-input-modal` ya
   da `date-input-confirm-button` yok; `testID` dialog'a gidiyor.
 - **Built-in ikonlar her uygulamada istenen rengi alıyor.** İkonlardaki `#000`'ı `fill` prop'una,
