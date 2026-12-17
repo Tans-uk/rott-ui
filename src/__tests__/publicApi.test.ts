@@ -8,4 +8,12 @@ describe('package root exports', () => {
     expect(typeof root.resolveTone).toBe('function')
     expect(root.Badge).toBeDefined()
   })
+
+  it('does not expose the phone number helpers of PhoneInput', () => {
+    const root = require('../index')
+
+    expect(root).not.toHaveProperty('phoneDigits')
+    expect(root).not.toHaveProperty('nextPhoneDigits')
+    expect(root.PhoneInput).toBeDefined()
+  })
 })
