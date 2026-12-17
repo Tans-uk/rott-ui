@@ -12,6 +12,11 @@ export interface DateInputProps
   data?: DataModel[]
   viewType?: 'input' | 'button'
   allowClear?: boolean
+  /**
+   * The day the picker opens at while the field is empty. It fills nothing until the person
+   * confirms; a `value` wins over it, and a day outside `minimumDate`/`maximumDate` becomes the
+   * nearest allowed one. Without it an empty field opens at now.
+   */
   date?: Date
   icon?: IconProps
   /**

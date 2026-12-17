@@ -342,6 +342,11 @@ the fonts (see the font migration above).
   disabled, and its calendar icon is then no button. Check: snapshot tests of a `Header` with a
   title (also `ResultScreen`) and of an `ActionMenu` gain these props, a disabled `DateInput` gains
   `disabled`; a test that looks for a button by role may now find more than one.
+- **`DateInput`'s `date` prop opens the picker at that day.** The prop was passed to the picker,
+  which reads only `value`, so it did nothing. An empty field now opens at `date`, on iOS and
+  Android, and fills nothing until the person confirms; a `value` wins over it, and a day outside
+  `minimumDate`/`maximumDate` becomes the nearest allowed one. Without `date` an empty field opens
+  at now, as before.
 
 ### Deprecated
 

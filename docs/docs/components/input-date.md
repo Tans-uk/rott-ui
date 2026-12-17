@@ -103,6 +103,7 @@ then not a button.
 | `onDateChange` | `(date: Date) => void` | Date change handler |
 | `minimumDate` | `Date` | Minimum selectable date |
 | `maximumDate` | `Date` | Maximum selectable date |
+| `date` | `Date` | The day the picker opens at while the field is empty. It fills nothing until the person confirms; `value` wins over it, and a day outside `minimumDate`/`maximumDate` becomes the nearest allowed one. Without it an empty field opens at now |
 | `label` | `string \| InputLabelProps` | Input label |
 | `placeholder` | `string` | Shown while there is no value. Defaults to "Select a date" in the active language |
 | `modalId` | `number` | Replaces the id of the picker modal the input shows and hides. See [Picker modal id](#modal-id) |

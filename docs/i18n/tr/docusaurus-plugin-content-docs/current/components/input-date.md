@@ -103,6 +103,7 @@ ikonu o zaman buton değildir.
 | `onDateChange` | `(date: Date) => void` | Tarih değişikliği handler'ı |
 | `minimumDate` | `Date` | Seçilebilecek en erken tarih |
 | `maximumDate` | `Date` | Seçilebilecek en geç tarih |
+| `date` | `Date` | Alan boşken picker'ın açıldığı gün. Kişi onaylayana kadar hiçbir şey doldurmaz; `value` ondan önce gelir, `minimumDate`/`maximumDate` dışındaki bir gün en yakın izinli güne çekilir. Verilmezse boş alan şimdiki zamanda açılır |
 | `label` | `string \| InputLabelProps` | Input label'ı |
 | `placeholder` | `string` | Değer yokken gösterilir. Default olarak aktif dilde "Lütfen bir tarih seçiniz" (İngilizcede "Select a date") |
 | `modalId` | `number` | Input'un gösterip gizlediği picker modal'ının id'sini değiştirir. Bkz. [Picker modal id'si](#modal-id) |

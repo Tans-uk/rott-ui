@@ -298,6 +298,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   olarak okunuyor ve takvim ikonu o zaman buton değil. Kontrol edin: başlıklı bir `Header`
   (`ResultScreen` dahil) ve bir `ActionMenu` içeren snapshot testleri bu prop'ları, disabled bir
   `DateInput` `disabled`'ı kazanır; rolüyle buton arayan bir test artık birden fazla buton bulabilir.
+- **`DateInput`'un `date` prop'u picker'ı o günde açıyor.** Prop yalnız `value`'yu okuyan picker'a
+  iletiliyordu, bu yüzden hiçbir şey yapmıyordu. Boş bir alan artık iOS'ta ve Android'de `date`'te
+  açılıyor ve kişi onaylayana kadar hiçbir şey doldurmuyor; `value` ondan önce gelir,
+  `minimumDate`/`maximumDate` dışındaki bir gün en yakın izinli güne çekilir. `date` olmadan boş bir
+  alan eskisi gibi şimdiki zamanda açılır.
 
 ### Deprecated {#deprecated}
 

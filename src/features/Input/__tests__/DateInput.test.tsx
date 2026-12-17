@@ -411,6 +411,93 @@ describe('Date Input -> default placeholder', () => {
     expect(queryByText('Lütfen bir tarih seçiniz')).toBeNull()
   })
 
+  describe('the date prop', () => {
+    const dateInputTestId = 'date-input-test-id'
+    const dateInputValueContainerTestId = 'date-input-value-container'
+    const dateInputConfirmButtonTestId = 'date-input-confirm-button'
+    const dayOf = (ms: number) => {
+      const d = new Date(ms)
+
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    }
+    const open = async (ui: React.ReactElement) => {
+      const view = await render(ui)
+      fireEvent.press(view.getByTestId(dateInputValueContainerTestId))
+
+      return {...view, picker: view.getByTestId(dateInputTestId)}
+    }
+
+    it('opens an empty field at that day and fills nothing until OK', async () => {
+      const onDateChange = jest.fn()
+      const {picker, getByTestId, getByText} = await open(
+        <DateInput
+          name='d'
+          mode='date'
+          placeholder='Pick a day'
+          date={new Date(2000, 5, 15)}
+          onDateChange={onDateChange}
+        />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual([2000, 6, 15])
+      expect(onDateChange).not.toHaveBeenCalled()
+      expect(getByText('Pick a day')).toBeOnTheScreen()
+
+      fireEvent.press(getByTestId(dateInputConfirmButtonTestId))
+      expect(onDateChange).toHaveBeenCalledTimes(1)
+      expect(onDateChange).toHaveBeenCalledWith(new Date(2000, 5, 15))
+    })
+
+    it('gives way to a value', async () => {
+      const {picker} = await open(
+        <DateInput name='d' mode='date' value='1990-05-17' date={new Date(2000, 5, 15)} />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual([1990, 5, 17])
+    })
+
+    it.each([
+      ['before the minimum', new Date(1999, 0, 1), [2000, 1, 1]],
+      ['after the maximum', new Date(2031, 0, 1), [2030, 12, 31]],
+      ['inside the range', new Date(2010, 3, 3), [2010, 4, 3]],
+    ])('opens at the nearest allowed day when it is %s', async (_case, date, day) => {
+      const {picker} = await open(
+        <DateInput
+          name='d'
+          mode='date'
+          date={date}
+          minimumDate={new Date(2000, 0, 1)}
+          maximumDate={new Date(2030, 11, 31)}
+        />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual(day)
+    })
+
+    it('reaches the picker in the list modes too', async () => {
+      const {getByTestId, getAllByTestId} = await render(
+        <DateInput
+          name='d'
+          mode='modal-date'
+          date={new Date(2000, 5, 15)}
+          data={[{label: 'Today', value: new Date()}]}
+        />
+      )
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      const items = getAllByTestId('date-input-modal-picker-item-test-id')
+      fireEvent.press(items[items.length - 1]!)
+
+      expect(dayOf(getByTestId(dateInputTestId).props.date)).toEqual([2000, 6, 15])
+    })
+
+    it('without it, an empty field opens at today as before', async () => {
+      const {picker} = await open(<DateInput name='d' mode='date' />)
+
+      expect(dayOf(picker.props.date)).toEqual(dayOf(Date.now()))
+    })
+  })
+
   describe('accessibility of the field', () => {
     // The visible label row is read on its own, as for the text inputs, whose fields are not
     // named by it. So the field is not named by the label either: it reads its own text.

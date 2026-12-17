@@ -84,6 +84,7 @@ export const DateInput: FC<DateInputProps> = ({
   leftIcon,
   rightIcon,
   modalId,
+  date,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -161,10 +162,19 @@ export const DateInput: FC<DateInputProps> = ({
   }
   const {showModal, hideModal} = useModal()
 
-  // Built when it opens, from the current value, so confirming without scrolling commits the
-  // date the picker shows.
+  // The day an empty field opens at: the `date` prop, moved into the allowed range, else now.
+  const openingDate = () => {
+    if (!date) return new Date()
+    if (minimumDate && date.getTime() < minimumDate.getTime()) return minimumDate
+    if (maximumDate && date.getTime() > maximumDate.getTime()) return maximumDate
+
+    return date
+  }
+
+  // Built when it opens, from the current value (else the opening day), so confirming without
+  // scrolling commits the date the picker shows.
   const showNativeDatePicker = () => {
-    pickerDate.current = toPickerDate(value)
+    pickerDate.current = value ? toPickerDate(value) : openingDate()
     showModal({
       id: nativePickerId,
       testID: 'date-input-modal',
