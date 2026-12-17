@@ -189,5 +189,21 @@ describe('CVC Input -> Custom Input', () => {
       expect(StyleSheet.flatten(info.props.style)?.position).not.toBe('absolute')
       expect(info.props.accessibilityRole).toBe('button')
     })
+
+    it('used on its own with a label, still shows the icon control', async () => {
+      const view = await render(<CVCInput name='cvc' label='CVC' testID={inputTestId} />)
+
+      const info = view.getByRole('button', {name: en['CVC.INFO.TITLE']})
+      expect(info.props.testID).toBe(cvcIconTestId)
+    })
+
+    it('through Input with a label, shows one help control, in the label row', async () => {
+      const view = await renderWithLabel()
+
+      expect(view.getAllByTestId(cvcIconTestId)).toHaveLength(1)
+      expect(
+        within(view.getByTestId('input-label-row-test-id')).getByTestId(cvcIconTestId)
+      ).toBeTruthy()
+    })
   })
 })

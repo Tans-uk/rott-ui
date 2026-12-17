@@ -203,11 +203,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da onlara
   çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa metnin
   tamamı, sığmıyorsa satırın sonunda yalnız ikon. Tam genişlikte, kısa label'lı bir alan eskisi gibi
-  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür. Bilgi kontrolü CVC bilgi başlığıyla
+  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan `CVCInput`'ta
+  da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
   ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44 point
   ve CVC diyaloğunu yine açıyor. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
   alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık
-  göstermez.
+  göstermez, bu yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda
+  kalabilir.
 - **Renk verilmemiş `Input` ikonları görünüyor.** `variant` ya da `color` verilmemiş bir `leftIcon`
   veya `rightIcon`, `Icon`'un default beyazıyla çiziliyordu; bu yüzden default açık input'ta
   görünmüyordu. Artık input'un metin rengini alıyor: `light` temada `grey-900`, `dark` temada

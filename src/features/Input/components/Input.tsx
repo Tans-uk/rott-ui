@@ -88,7 +88,15 @@ export const Input: FC<InputProps> = memo((props) => {
         return <DefaultInput {...initializedProps} {...props} {...fieldSpacingReset} />
 
       case 'cvc':
-        return <CVCInput {...initializedProps} {...props} {...fieldSpacingReset} />
+        return (
+          <CVCInput
+            {...initializedProps}
+            {...props}
+            {...fieldSpacingReset}
+            // The label row below draws the help when there is a label.
+            helpInLabelRow={!!label}
+          />
+        )
 
       case 'expireDate':
         return <ExpireDateInput {...initializedProps} {...props} {...fieldSpacingReset} />

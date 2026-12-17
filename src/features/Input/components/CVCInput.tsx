@@ -16,7 +16,8 @@ export const CVCInput: FC<CVCInputProps> = ({
   size,
   leftIcon,
   rightIcon,
-  label,
+  label: _label,
+  helpInLabelRow,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -51,9 +52,9 @@ export const CVCInput: FC<CVCInputProps> = ({
       </InputField>
     )
 
-  // With a label, Input draws the help text in the label row; without one, only the icon
-  // shows, beside the digits.
-  if (label) return input
+  // Input says when it draws the help in its label row; otherwise (no label, or this component
+  // used on its own) the icon control shows beside the digits.
+  if (helpInLabelRow) return input
 
   return (
     <Item row alignItemsCenter>
