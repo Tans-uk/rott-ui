@@ -17,7 +17,7 @@ import {
   useLanguage,
 } from './src/i18n/LanguageProvider';
 import { RootNavigator } from './src/navigation';
-import { coatColors } from './src/theme/coats';
+import { coatColors, coatTones } from './src/theme/coats';
 import { CoatProvider, useCoat } from './src/theme/CoatProvider';
 
 /** What outlives a coat or a language change: the language, then the coat. */
@@ -39,6 +39,7 @@ export function AppTheme({ children }: PropsWithChildren) {
   const config = useMemo(
     () => ({
       colors: coatColors(coat),
+      tones: coatTones(coat),
       options: { language: { name: libraryLanguage[language] } },
     }),
     [coat, language],

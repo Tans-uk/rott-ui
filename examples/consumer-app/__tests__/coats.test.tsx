@@ -7,7 +7,12 @@
 import { defaultThemeConfig } from '@tansuk/rott-ui';
 
 import { contrast, parse } from '../../../src/__tests__/utils/contrast';
-import { coatColors, coatNames, type CoatName } from '../src/theme/coats';
+import {
+  coatColors,
+  coatNames,
+  coatTones,
+  type CoatName,
+} from '../src/theme/coats';
 
 /** An rgba() colour laid over an opaque background, as the screen shows it. */
 const over = (color: string, background: string) => {
@@ -114,6 +119,43 @@ describe('coats', () => {
       expect(contrast(over(colors[text], back), back)).toBeGreaterThanOrEqual(
         4.5,
       );
+    });
+  });
+
+  it.each([
+    ['Rottweiler', undefined],
+    ['Weimaraner', '#C9C9D1'],
+    ['Golden', '#E6D5BB'],
+    ['Husky', undefined],
+  ])('%s sets the neutral solid background %s', (name, solid) => {
+    expect(coatTones(name as CoatName).neutral?.solidBackground).toBe(solid);
+  });
+
+  describe.each(coatNames)('%s tones', name => {
+    const colors: Record<string, string> = {
+      ...defaultThemeConfig.colors,
+      ...coatColors(name),
+    };
+    const resolve = (value: string) => colors[value] ?? value;
+    const tones = Object.entries(defaultThemeConfig.tones).flatMap(
+      ([tone, slots]) => {
+        const merged = { ...slots, ...coatTones(name)[tone] };
+
+        return [
+          [`${tone} soft`, merged.foreground, merged.background],
+          [`${tone} solid`, merged.solidForeground, merged.solidBackground],
+        ] as [string, string, string][];
+      },
+    );
+
+    it('has the six tones', () => {
+      expect(tones).toHaveLength(12);
+    });
+
+    it.each(tones)('%s reaches 4.5:1', (_, foreground, background) => {
+      expect(
+        contrast(resolve(foreground), resolve(background)),
+      ).toBeGreaterThanOrEqual(4.5);
     });
   });
 });

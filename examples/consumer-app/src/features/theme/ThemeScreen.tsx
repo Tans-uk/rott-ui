@@ -76,7 +76,7 @@ function CoatPicker() {
   return (
     <ScreenHeader title="Pick a coat">
       <Item flex={0} alignItemsCenter marginTop={2} marginBottom={14}>
-        <DogFace width={250} outlined />
+        <DogFace width={250} head={false} />
       </Item>
       <Item
         flex={0}
@@ -114,7 +114,10 @@ function Samples() {
         // The track is 32 points high; this makes the target 48.
         hitSlop={8}
       />
-      <Badge label="Badge" tone="primary" />
+      {/* Badge keeps to the top of its row by itself; this centres it. */}
+      <Item flex={0} justifyContentCenter>
+        <Badge label="Badge" tone="primary" size="md" />
+      </Item>
     </Item>
   );
 }
@@ -144,6 +147,7 @@ function Tones() {
               flex={2}
               justifyContentCenter
               paddingHorizontal={18}
+              testID={`tone-${name}-soft`}
               backgroundColor={slots.background}
             >
               <Label
@@ -159,6 +163,7 @@ function Tones() {
               flex={1}
               justifyContentCenter
               alignItemsCenter
+              testID={`tone-${name}-solid`}
               backgroundColor={slots.solidBackground}
             >
               <Label
@@ -186,9 +191,8 @@ export function ThemeScreen() {
   const open = useOpen();
 
   return (
-    // The Container gives the strip under the status bar the colour of the header. It takes a
-    // colour, not a name: it does not resolve theme names.
-    <Container noPadding backgroundColor={themeConfig.colors['grey-900']}>
+    // The Container gives the strip under the status bar the colour of the header.
+    <Container noPadding backgroundColor="grey-900">
       <Content flex={1} scrollEnabled noPadding backgroundColor="white">
         <Halves
           first={

@@ -71,6 +71,25 @@ const channels = (hex: string) => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
+/** A tone slot a coat changes; the library's tone takes the rest. */
+type CoatTones = Record<string, { solidBackground?: string }>;
+
+/**
+ * The neutral solid tone puts grey-900 text on grey-200, which the coats leave as it is. Where the
+ * coat's grey-900 is too light for it, the coat gives the tone a lighter background of its own.
+ */
+const tones: Record<CoatName, CoatTones> = {
+  Rottweiler: {},
+  Weimaraner: { neutral: { solidBackground: '#C9C9D1' } },
+  Golden: { neutral: { solidBackground: '#E6D5BB' } },
+  Husky: {},
+};
+
+/** The tone slots a coat changes, for RottProvider's `tones`. */
+export function coatTones(name: CoatName): CoatTones {
+  return tones[name];
+}
+
 /** Every colour a coat sets, by theme name, in the order the spec lists them. */
 export function coatColors(name: CoatName): Record<string, string> {
   const coat = table[name];

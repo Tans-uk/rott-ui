@@ -10,6 +10,7 @@ import { processColor, StatusBar } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Label, Modal, RottProvider } from '@tansuk/rott-ui';
+import { SystemBars } from 'react-native-edge-to-edge';
 
 import App, { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
@@ -27,16 +28,24 @@ const openTheme = () =>
 
 const coat = (name: string) => screen.getByRole('radio', { name });
 
-/** The status bar style on screen once the frame's updates have run. */
-const statusBarStyle = async () => {
+/** The status bar on screen once the frame's updates have run: its icons and whether it shows. */
+const statusBar = async () => {
   await act(() => new Promise<void>(resolve => setImmediate(resolve)));
-  const calls = (StatusBar.setBarStyle as jest.Mock).mock.calls;
+  const last = (mock: jest.Mock) =>
+    mock.mock.calls[mock.mock.calls.length - 1]?.[0];
 
-  return calls[calls.length - 1]?.[0];
+  return {
+    style: last(StatusBar.setBarStyle as jest.Mock),
+    hidden: last(StatusBar.setHidden as jest.Mock),
+  };
 };
 
 beforeEach(() => {
+  // A known start: hidden, dark icons. The bars module only calls through on a change.
+  SystemBars.setHidden({ statusBar: true });
+  SystemBars.setStyle({ statusBar: 'dark' });
   jest.spyOn(StatusBar, 'setBarStyle').mockImplementation(() => {});
+  jest.spyOn(StatusBar, 'setHidden').mockImplementation(() => {});
 });
 
 afterEach(() => {
@@ -75,7 +84,7 @@ describe('Pick a coat', () => {
     expect(coat('Rottweiler').props.accessibilityState?.checked).toBe(false);
   });
 
-  it('draws the dog in the picked coat, outlined on the dark header', () => {
+  it('draws the dog in the picked coat, only ears and markings on the coat', () => {
     render(<App />);
     openTheme();
     const fill = (testID: string) =>
@@ -85,15 +94,30 @@ describe('Pick a coat', () => {
     fireEvent.press(coat('Husky'));
 
     expect(fill('dog-muzzle')).toBe(processColor('#DCE6EC'));
-    expect(fill('dog-head')).toBe(processColor('#26323D'));
-    const outlined = screen.getAllByTestId('dog-outline', {
-      includeHiddenElements: true,
+    expect(fill('dog-nose')).toBe(processColor('#26323D'));
+    // The header has the colour of his coat: no head, no outline.
+    expect(
+      screen.queryByTestId('dog-head', { includeHiddenElements: true }),
+    ).toBeNull();
+    expect(
+      screen.queryAllByTestId('dog-outline', { includeHiddenElements: true }),
+    ).toHaveLength(0);
+  });
+
+  it('paints the neutral solid tone of the coat', () => {
+    render(<App />);
+    openTheme();
+    const neutralSolid = () => screen.getByTestId('tone-neutral-solid');
+
+    expect(neutralSolid()).toHaveStyle({
+      backgroundColor: 'rgba(162, 150, 138, 1)',
     });
-    for (const node of outlined) {
-      expect(node.props.stroke?.payload).toBe(
-        processColor('rgba(243, 238, 231, 1)'),
-      );
-    }
+
+    fireEvent.press(coat('Weimaraner'));
+    expect(neutralSolid()).toHaveStyle({ backgroundColor: '#C9C9D1' });
+
+    fireEvent.press(coat('Golden'));
+    expect(neutralSolid()).toHaveStyle({ backgroundColor: '#E6D5BB' });
   });
 
   it('colours the tab bar from the coat', () => {
@@ -121,6 +145,9 @@ describe('rott.config.ts', () => {
     expect(text).toContain(
       "import { defaultThemeConfig, defineRottConfig } from '@tansuk/rott-ui/config';",
     );
+    expect(text).toContain(
+      '    neutral: {\n      ...defaultThemeConfig.tones.neutral,',
+    );
     for (const line of [
       "'grey-900': '#4A4A55',",
       "'grey-800': '#505059',",
@@ -130,6 +157,7 @@ describe('rott.config.ts', () => {
       "'primary-800': '#453873',",
       "'primary-700': '#5B4B8A',",
       "'neutral-alpha-900': 'rgba(74, 74, 85, 0.9)',",
+      "solidBackground: '#C9C9D1',",
     ]) {
       expect(text).toContain(line);
     }
@@ -210,29 +238,32 @@ describe('the rest of the tab', () => {
 });
 
 describe('the status bar', () => {
-  it('has light icons over the dark tops of the tabs, the checks and their screens', async () => {
+  it('shows light icons over the dark tops of the tabs, the checks and their screens', async () => {
+    const shown = { style: 'light-content', hidden: false };
     render(<App />);
-    expect(await statusBarStyle()).toBe('light-content');
+    expect(await statusBar()).toEqual(shown);
 
-    openTheme();
-    expect(await statusBarStyle()).toBe('light-content');
+    for (const tab of ['Apps', 'Flows', 'Theme']) {
+      fireEvent.press(screen.getByRole('tab', { name: tab }));
+      expect(await statusBar()).toEqual(shown);
+    }
 
     fireEvent.press(coat('Husky'));
-    expect(await statusBarStyle()).toBe('light-content');
+    expect(await statusBar()).toEqual(shown);
 
     fireEvent.press(screen.getByRole('button', { name: 'Library checks' }));
-    expect(await statusBarStyle()).toBe('light-content');
+    expect(await statusBar()).toEqual(shown);
 
-    // A scenario mounts a Container of its own while the checks stay on screen.
+    // A check mounts a Container of its own, which hides the status bar, while Checks stays open.
     fireEvent.press(screen.getByTestId('scenario-chip'));
-    expect(await statusBarStyle()).toBe('light-content');
+    expect(await statusBar()).toEqual(shown);
 
     fireEvent.press(screen.getByTestId('scenario-back-button'));
-    act(() => navigationRef.goBack());
-    expect(await statusBarStyle()).toBe('light-content');
+    expect(await statusBar()).toEqual(shown);
 
-    fireEvent.press(screen.getByRole('tab', { name: 'Apps' }));
-    expect(await statusBarStyle()).toBe('light-content');
+    act(() => navigationRef.goBack());
+    fireEvent.press(screen.getByRole('tab', { name: 'Components' }));
+    expect(await statusBar()).toEqual(shown);
   });
 });
 
@@ -271,5 +302,37 @@ describe('a coat change while a sheet is open', () => {
     expect(screen.queryByText('Sheet body')).toBeNull();
     expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
     expect(screen.getByText('Library checks')).toBeTruthy();
+  });
+});
+
+describe('a coat change three screens deep', () => {
+  let setCoat: ((name: CoatName) => void) | undefined;
+  const Probe = () => {
+    const current = useCoat();
+    useEffect(() => {
+      setCoat = current.setCoat;
+    }, [current]);
+
+    return null;
+  };
+
+  it('lands on the third screen', () => {
+    render(
+      <AppProviders>
+        <Probe />
+        <AppContent />
+      </AppProviders>,
+    );
+    act(() => navigationRef.navigate('Wallet'));
+    act(() => navigationRef.navigate('Cards'));
+    act(() => navigationRef.navigate('Shop'));
+
+    act(() => setCoat!('Golden'));
+
+    expect(rootRoutes()).toEqual(['Tabs', 'Wallet', 'Cards', 'Shop']);
+    expect(screen.getByText('Shop')).toBeTruthy();
+
+    act(() => navigationRef.goBack());
+    expect(screen.getByText('Cards')).toBeTruthy();
   });
 });

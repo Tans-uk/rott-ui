@@ -44,6 +44,11 @@ interface DogFaceProps {
   coat?: CoatName;
   /** A light line around him, for a dark surface where his head would disappear. */
   outlined?: boolean;
+  /**
+   * Draws his head. Leave it out on a surface of his coat's colour, such as the coat header, where
+   * only the ears and the markings show. Defaults to true.
+   */
+  head?: boolean;
   /** Without one he is decoration, hidden from screen readers. */
   accessibilityLabel?: string;
 }
@@ -57,6 +62,7 @@ export function DogFace({
   mood = 'happy',
   coat,
   outlined = false,
+  head = true,
   accessibilityLabel,
 }: DogFaceProps) {
   const current = useCoat().coat;
@@ -109,7 +115,8 @@ export function DogFace({
       </G>
     );
 
-  const silhouette = [HEAD, LEFT_EAR, RIGHT_EAR].concat(
+  const silhouette = (head ? [HEAD] : []).concat(
+    [LEFT_EAR, RIGHT_EAR],
     mood === 'happy' ? [TONGUE_SHAPE] : [],
   );
 
@@ -135,11 +142,12 @@ export function DogFace({
             d={d}
             fill={outline}
             stroke={outline}
-            strokeWidth={14}
+            // As in the bundled pictures: 10 units, half of it outside the shape.
+            strokeWidth={10}
             strokeLinejoin="round"
           />
         ))}
-      <Path testID="dog-head" d={HEAD} fill={black} />
+      {head && <Path testID="dog-head" d={HEAD} fill={black} />}
       <Path d={LEFT_EAR} fill={ear} />
       <Path d={RIGHT_EAR} fill={ear} />
       {mood === 'happy' && (
@@ -161,7 +169,14 @@ export function DogFace({
         strokeWidth={6}
         strokeLinecap="round"
       />
-      <Ellipse cx={170} cy={166} rx={27} ry={19} fill={black} />
+      <Ellipse
+        testID="dog-nose"
+        cx={170}
+        cy={166}
+        rx={27}
+        ry={19}
+        fill={black}
+      />
       <Ellipse cx={163} cy={159} rx={8} ry={4.5} fill={EYE} opacity={0.35} />
       <Ellipse
         cx={122}

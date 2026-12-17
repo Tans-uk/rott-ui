@@ -7,18 +7,23 @@ import { SystemBars } from 'react-native-edge-to-edge';
 export type Surface = 'dark' | 'light';
 
 /**
- * Sets the status bar icons for the screen it stands in: light over a dark surface, dark over a
- * light one, on iOS and on Android edge to edge.
+ * Shows the status bar for the screen it stands in, with light icons over a dark surface and dark
+ * ones over a light surface, on iOS and on Android edge to edge.
  *
- * The bars follow the most recently mounted `SystemBars`. Every library `Container` mounts one with
- * dark icons, whatever its background, and tabs and screens below the top of the stack stay
- * mounted. So this one mounts only while its screen is focused, and goes after the screen's
- * `Container` in the tree (`ScreenHeader` does both), so that it mounts after it.
+ * Every library `Container` hides the status bar unless it is given `showStatusBar`, and the bars
+ * follow the most recently mounted `SystemBars`. Tabs and screens below the top of the stack stay
+ * mounted, so this one mounts only while its screen is focused, and goes after the screen's
+ * `Container` in the tree (`ScreenHeader` does both), so that it mounts after it. The icons would
+ * mostly be right without it, as a `Container` matches them to its background; the screen's top
+ * can differ from that background, so they are set here too.
  */
 export function ScreenStatusBar({ over }: { over: Surface }) {
   const focused = useIsFocused();
 
   return focused ? (
-    <SystemBars style={over === 'dark' ? 'light' : 'dark'} />
+    <SystemBars
+      style={over === 'dark' ? 'light' : 'dark'}
+      hidden={{ statusBar: false }}
+    />
   ) : null;
 }

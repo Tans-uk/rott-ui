@@ -1,4 +1,4 @@
-import { coatColors, type CoatName } from '../../theme/coats';
+import { coatColors, coatTones, type CoatName } from '../../theme/coats';
 
 /** A colour name as it is written in an object literal: quoted only when it has to be. */
 const key = (name: string) =>
@@ -14,6 +14,15 @@ export function rottConfigCode(coat: CoatName): string {
     .map(([name, value]) => `    ${key(name)}: '${value}',`)
     .join('\n');
 
+  const tones = Object.entries(coatTones(coat)).flatMap(([tone, slots]) => [
+    `    ${key(tone)}: {`,
+    `      ...defaultThemeConfig.tones.${tone},`,
+    ...Object.entries(slots).map(
+      ([slot, value]) => `      ${key(slot)}: '${value}',`,
+    ),
+    '    },',
+  ]);
+
   return [
     '// rott.config.ts',
     "import { defaultThemeConfig, defineRottConfig } from '@tansuk/rott-ui/config';",
@@ -24,6 +33,9 @@ export function rottConfigCode(coat: CoatName): string {
     '    ...defaultThemeConfig.colors,',
     colors,
     '  },',
+    ...(tones.length
+      ? ['  tones: {', '    ...defaultThemeConfig.tones,', ...tones, '  },']
+      : []),
     '} as const);',
   ].join('\n');
 }

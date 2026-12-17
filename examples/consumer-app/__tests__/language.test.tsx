@@ -102,6 +102,71 @@ describe('the language the app starts in', () => {
   );
 });
 
+describe('the language when the phone does not say', () => {
+  let shown: Language | undefined;
+  const Probe = () => {
+    const { language } = useLanguage();
+    useEffect(() => {
+      shown = language;
+    }, [language]);
+
+    return null;
+  };
+  const start = () => {
+    render(
+      <AppProviders>
+        <Probe />
+      </AppProviders>,
+    );
+
+    return shown;
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    shown = undefined;
+  });
+
+  it.each([
+    ['nothing', () => undefined],
+    ['an empty list', () => []],
+    ['no list', (key: string) => (key === 'AppleLocale' ? undefined : 'tr')],
+  ])('on ios, given %s, starts in English', (_, get) => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.spyOn(Settings, 'get').mockImplementation(get);
+
+    expect(start()).toBe('en');
+  });
+
+  it('on ios, when the settings throw, starts in English', () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    jest.spyOn(Settings, 'get').mockImplementation(() => {
+      throw new Error('no settings module');
+    });
+
+    expect(start()).toBe('en');
+  });
+
+  it('on android, without a locale, starts in English', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(I18nManager, 'getConstants').mockReturnValue({
+      isRTL: false,
+      doLeftAndRightSwapInRTL: true,
+    });
+
+    expect(start()).toBe('en');
+  });
+
+  it('on android, when the module throws, starts in English', () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    jest.spyOn(I18nManager, 'getConstants').mockImplementation(() => {
+      throw new Error('no i18n module');
+    });
+
+    expect(start()).toBe('en');
+  });
+});
+
 describe('the library in the chosen language', () => {
   let setLanguage: ((language: Language) => void) | undefined;
   const Probe = () => {
