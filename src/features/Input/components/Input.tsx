@@ -201,7 +201,9 @@ export const Input: FC<InputProps> = memo((props) => {
               testID='input-label-test-id'
               fontSize={isLabelObject && label.size ? label.size : 'xs'}
               fontFamily={isLabelObject && label.fontFamily ? label.fontFamily : 'bold'}
-              style={{letterSpacing: 0.5}}
+              // On cvc the help sits after the label, so the label shrinks and wraps to leave
+              // room for its icon.
+              style={{letterSpacing: 0.5, ...(type === 'cvc' ? {flexShrink: 1} : null)}}
               variant={
                 isLabelObject
                   ? (label.variant ?? (label.theme === 'dark' ? 'grey-900' : 'grey-200'))
@@ -218,6 +220,7 @@ export const Input: FC<InputProps> = memo((props) => {
                 fontSize={label.descriptionSize ?? 'xs'}
                 fontFamily={label.fontFamily ?? 'medium'}
                 variant={label.descriptionVariant ?? 'grey-200'}
+                style={type === 'cvc' ? {flexShrink: 1} : undefined}
                 marginLeft={4}>
                 {`(${labelCase(label.description)})`}
               </Label>

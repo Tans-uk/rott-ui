@@ -249,7 +249,8 @@ the fonts (see the font migration above).
   CARD)" text and its icon were drawn at a fixed spot, 60 points from the start of the field, so on a
   narrow field (two fields side by side on a phone) they ran past the edge of the screen, and a label
   longer than about 60 points ran into them. With a `label` they now sit in the label row after the
-  label: the whole text where it fits, otherwise only the icon at the end of the row. A full-width
+  label: the whole text where it fits, otherwise only the icon at the end of the row; a label too
+  long for the row wraps to leave the icon its place. A full-width
   field with a short label looks as before. Without a `label` only the icon shows, beside the digits,
 and so does `CVCInput` used on its own, with or without a `label`.
   The info control is announced as a button named by the CVC info title ("CVC - Card Verification

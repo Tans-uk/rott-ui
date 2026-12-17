@@ -20,7 +20,6 @@ const MEASURE_WIDTH = 10000
 const styles = StyleSheet.create({
   slot: {
     flex: 1,
-    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -83,6 +82,9 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
   const measured = slot !== undefined && textWidth !== undefined
   const showText = !iconOnly && measured && textWidth <= slot.width - offset
 
+  // The slot never gets narrower than the icon, so a long label shrinks instead of covering it.
+  const reserveIcon = {minWidth: iconSize + gap}
+
   const content = (withText: boolean) => (
     <>
       {withText && (
@@ -125,6 +127,7 @@ export const CVCInfo: FC<CVCInfoProps> = ({iconOnly = false}) => {
       testID='cvc-info-slot'
       style={[
         styles.slot,
+        reserveIcon,
         showText ? styles.atStart : styles.atEnd,
         measured ? styles.shown : styles.unmeasured,
       ]}

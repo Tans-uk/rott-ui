@@ -205,5 +205,21 @@ describe('CVC Input -> Custom Input', () => {
         within(view.getByTestId('input-label-row-test-id')).getByTestId(cvcIconTestId)
       ).toBeTruthy()
     })
+
+    it('keeps room for the icon after a label wider than the row: the label shrinks and wraps', async () => {
+      const view = await renderWithLabel('A LABEL FAR TOO LONG TO FIT IN ONE ROW BESIDE THE HELP')
+
+      const label = StyleSheet.flatten(view.getByTestId('input-label-test-id').props.style)
+      expect(label?.flexShrink).toBe(1)
+      const slot = StyleSheet.flatten(view.getByTestId(slotId).props.style)
+      expect(slot?.minWidth).toBeGreaterThanOrEqual(display.px(18) + display.px(4))
+    })
+
+    it('leaves the label of other input types as it was', async () => {
+      const view = await render(<Input name='name' type='default' label='Name' />)
+
+      const label = StyleSheet.flatten(view.getByTestId('input-label-test-id').props.style)
+      expect(label?.flexShrink).toBeUndefined()
+    })
   })
 })

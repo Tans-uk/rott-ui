@@ -202,7 +202,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ikonu sabit bir yere, alanın başından 60 point sağa çiziliyordu; bu yüzden dar bir alanda (telefonda
   yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da onlara
   çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa metnin
-  tamamı, sığmıyorsa satırın sonunda yalnız ikon. Tam genişlikte, kısa label'lı bir alan eskisi gibi
+  tamamı, sığmıyorsa satırın sonunda yalnız ikon; satıra sığmayacak kadar uzun bir label, ikona yer
+  bırakmak için alt satıra geçer. Tam genişlikte, kısa label'lı bir alan eskisi gibi
   görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan `CVCInput`'ta
   da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
   ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı en az 44 point
