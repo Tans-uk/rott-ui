@@ -137,7 +137,7 @@ export const AmountInput: FC<AmountInputProps> = ({
 
   return (
     <Item relative onTouchStart={() => amountRef.current?.focus()} {...props}>
-      <InputField size={size} leftIcon={leftIcon} rightIcon={currencyIcon}>
+      <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={currencyIcon}>
         <Item row>
           <TextInput
             ref={amountRef}

@@ -86,7 +86,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
     : rightIcon
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={contactIcon}>
+    <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={contactIcon}>
       <MaskInput
         testID='phone-input-test-id'
         editable={!disabled}

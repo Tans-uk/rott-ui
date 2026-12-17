@@ -372,7 +372,7 @@ export const DateInput: FC<DateInputProps> = ({
   return (
     <>
       {viewType === 'input' && (
-        <InputField size={size} leftIcon={leftIcon} rightIcon={calendarIcon}>
+        <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={calendarIcon}>
           <Pressable
             size='full'
             height={InputStyleNormalizer({size}).height}

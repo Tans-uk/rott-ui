@@ -208,6 +208,15 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ve CVC diyaloğunu yine açıyor. Kontrol edin: CVC input'u içeren snapshot testleri değişir; dar bir
   alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni artık
   göstermez.
+- **Renk verilmemiş `Input` ikonları görünüyor.** `variant` ya da `color` verilmemiş bir `leftIcon`
+  veya `rightIcon`, `Icon`'un default beyazıyla çiziliyordu; bu yüzden default açık input'ta
+  görünmüyordu. Artık input'un metin rengini alıyor: `light` temada `grey-900`, `dark` temada
+  `white`; ikon alan her tipte (`default`, multiline, `email`, `phone`, `amount`, `numeric`,
+  `creditCard`, `expireDate`, `cvc`, `iban`, `password`, `pinPassword`, `plateNumber`, `date`,
+  `select`, `multiSelect`, `statement`, `checkbox`). İkonun kendi `variant` ya da `color`'ı kazanır;
+  hazır trailing ikonlar (şifre gözü, telefon rehberi, IBAN, tutar para birimi, tarih takvimi, select
+  oku) renklerini korur. Kontrol edin: açık bir input'ta bilerek beyaz bıraktığınız bir ikon artık
+  koyu; ona `variant: 'white'` verin.
 
 ### Deprecated {#deprecated}
 

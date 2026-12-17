@@ -46,7 +46,7 @@ export const CVCInput: FC<CVCInputProps> = ({
     !leftIcon && !rightIcon ? (
       field
     ) : (
-      <InputField size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
+      <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
         {field}
       </InputField>
     )

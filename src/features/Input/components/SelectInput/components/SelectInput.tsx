@@ -241,7 +241,7 @@ export const SelectInput: FC<SelectInputProps> = ({
         justifyContentCenter
         marginBottom={description || selectItem?.description ? 8 : undefined}
         onPress={handleSelectInputModal}>
-        <InputField size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
+        <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
           <Item
             row
             alignItemsCenter

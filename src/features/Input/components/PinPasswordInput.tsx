@@ -41,7 +41,7 @@ export const PinPasswordInput: FC<PinPasswordInputProps> = ({
   if (!leftIcon && !rightIcon) return field
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
+    <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={rightIcon}>
       {field}
     </InputField>
   )

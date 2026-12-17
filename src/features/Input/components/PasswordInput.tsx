@@ -59,7 +59,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   }
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={eyeIcon}>
+    <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={eyeIcon}>
       <TextInput
         testID='input-test-id'
         ref={inputRef}
