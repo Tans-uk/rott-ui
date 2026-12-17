@@ -8,6 +8,8 @@ import {
   createNavigationContainerRef,
   DarkTheme,
   NavigationContainer,
+  type InitialState,
+  type NavigationState,
   type Theme,
 } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -81,11 +83,25 @@ function useNavigationTheme(): Theme {
   );
 }
 
-export function RootNavigator() {
+interface RootNavigatorProps {
+  /** Where the person was before the coat or the language changed. */
+  initialState?: InitialState;
+  onStateChange?: (state: NavigationState | undefined) => void;
+}
+
+export function RootNavigator({
+  initialState,
+  onStateChange,
+}: RootNavigatorProps) {
   const theme = useNavigationTheme();
 
   return (
-    <NavigationContainer ref={navigationRef} theme={theme}>
+    <NavigationContainer
+      ref={navigationRef}
+      theme={theme}
+      initialState={initialState}
+      onStateChange={onStateChange}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="Tabs" component={Tabs} />
         <Stack.Screen name="Checks" component={ChecksScreen} />

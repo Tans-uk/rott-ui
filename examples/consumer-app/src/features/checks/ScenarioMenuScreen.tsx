@@ -13,6 +13,7 @@ import {
 } from '@tansuk/rott-ui';
 
 import { BackButton } from '../../ui/BackButton';
+import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
 
 import { AvatarScenariosScreen } from './avatar-scenarios';
 import { AlertScenariosScreen } from './alert-scenarios';
@@ -139,6 +140,8 @@ export default function ScenarioMenuScreen() {
     return (
       <View style={styles.fill}>
         <Screen />
+        {/* After the scenario, so it mounts after the scenario's own Container. */}
+        <ScreenStatusBar key={selected.key} over="dark" />
         <Pressable
           testID="scenario-back-button"
           accessibilityRole="button"
@@ -177,6 +180,7 @@ export default function ScenarioMenuScreen() {
           </Item>
         ))}
       </Content>
+      <ScreenStatusBar over="dark" />
     </Container>
   );
 }

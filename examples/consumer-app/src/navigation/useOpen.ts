@@ -48,10 +48,17 @@ export function useOpen(): Open {
 
       const state = root.getState();
       const top = state?.routes[state.index];
-      if (top?.name === name && sameParams(top.params, params)) {
+      // `Tabs` always goes through: its params stay as they were while the person changes tabs by
+      // hand, so equal params do not mean the tab it names is the one on screen.
+      if (
+        name !== 'Tabs' &&
+        top?.name === name &&
+        sameParams(top.params, params)
+      ) {
         return;
       }
 
+      // The root's param list is the app's, but this navigation object is typed for any stack.
       root.dispatch(
         name === 'Tabs'
           ? StackActions.popTo(name, params)

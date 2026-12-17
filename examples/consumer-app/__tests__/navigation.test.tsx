@@ -6,7 +6,11 @@
 
 import React, { useEffect } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { NavigationContainer, StackActions } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  StackActions,
+  TabActions,
+} from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RottProvider } from '@tansuk/rott-ui';
@@ -180,6 +184,58 @@ describe('useOpen with Tabs', () => {
     expect(root.routes.map(r => r.name)).toEqual(['Tabs']);
     const tabs = root.routes[0].state!;
     expect(tabs.routes[tabs.index!].name).toBe('Theme');
+  });
+
+  it('picks the tab again after it was changed by hand', () => {
+    const Stack = createNativeStackNavigator<RootStackParamList>();
+    const Tab = createBottomTabNavigator();
+    let open: ReturnType<typeof useOpen> | undefined;
+
+    const Probe = () => {
+      const o = useOpen();
+      useEffect(() => {
+        open = o;
+      }, [o]);
+
+      return null;
+    };
+    const Blank = () => null;
+    const Tabs = () => (
+      <Tab.Navigator>
+        <Tab.Screen name="Components" component={Probe} />
+        <Tab.Screen name="Theme" component={Blank} />
+      </Tab.Navigator>
+    );
+    const selectedTab = () => {
+      const tabs = rootState().routes[0].state!;
+
+      return tabs.routes[tabs.index!].name;
+    };
+
+    render(
+      <RottProvider>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator screenOptions={{ headerShown: false }}>
+            <Stack.Screen name="Tabs" component={Tabs} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </RottProvider>,
+    );
+
+    act(() => open!('Tabs', { screen: 'Theme' }));
+    expect(selectedTab()).toBe('Theme');
+
+    // What pressing a tab does: the tabs change, the params of the Tabs route stay.
+    act(() =>
+      navigationRef.dispatch({
+        ...TabActions.jumpTo('Components'),
+        target: rootState().routes[0].state!.key,
+      }),
+    );
+    expect(selectedTab()).toBe('Components');
+
+    act(() => open!('Tabs', { screen: 'Theme' }));
+    expect(selectedTab()).toBe('Theme');
   });
 });
 

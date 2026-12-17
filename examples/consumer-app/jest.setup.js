@@ -42,3 +42,17 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default
 )
+
+jest.mock('@react-native-clipboard/clipboard', () =>
+  require('@react-native-clipboard/clipboard/jest/clipboard-mock')
+)
+
+// iOS reads the phone's languages from the settings module, which has no native side here.
+jest.mock('react-native/Libraries/Settings/NativeSettingsManager', () => ({
+  __esModule: true,
+  default: {
+    getConstants: () => ({settings: {AppleLanguages: ['en-US'], AppleLocale: 'en_US'}}),
+    setValues: jest.fn(),
+    deleteValues: jest.fn(),
+  },
+}))

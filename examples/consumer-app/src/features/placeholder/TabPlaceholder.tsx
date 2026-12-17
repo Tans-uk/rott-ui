@@ -2,6 +2,8 @@ import React, { type PropsWithChildren } from 'react';
 
 import { Container, Content, Item, Label } from '@tansuk/rott-ui';
 
+import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
+
 /** A tab before its screen is built: its title, and room below for links. */
 export function TabPlaceholder({
   title,
@@ -27,6 +29,7 @@ export function TabPlaceholder({
         </Item>
         {children}
       </Content>
+      <ScreenStatusBar over="dark" />
     </Container>
   );
 }
