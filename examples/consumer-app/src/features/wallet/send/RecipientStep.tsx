@@ -15,10 +15,9 @@ import {
 import type { Contact } from '../../../data/seed';
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
-import { fieldLabel } from '../../../ui/fieldLabel';
+import { FIELD_BORDER, fieldLabel } from '../../../ui/fieldLabel';
 import { matches } from '../../../ui/search';
 import { SpokenRow } from '../../../ui/SpokenRow';
-import { FIELD_BORDER } from './fields';
 import type { StepProps } from './stepProps';
 
 const ways = ['contacts', 'iban'] as const;

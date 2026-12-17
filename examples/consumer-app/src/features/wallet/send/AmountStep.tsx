@@ -6,9 +6,8 @@ import { formatMoney, formatShort, parseAmount } from '../../../data/money';
 import { useDemo } from '../../../data/store';
 import { useText } from '../../../i18n/LanguageProvider';
 import { EdgeChips } from '../../../ui/EdgeChips';
-import { fieldLabel } from '../../../ui/fieldLabel';
+import { FIELD_BORDER, fieldLabel } from '../../../ui/fieldLabel';
 import { checkAmount, recipient } from './draft';
-import { FIELD_BORDER } from './fields';
 import type { StepProps } from './stepProps';
 
 /** $20, $40, $100 and $250, in cents. */
