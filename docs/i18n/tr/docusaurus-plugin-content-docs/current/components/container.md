@@ -6,14 +6,14 @@ description: Safe area'yı yöneten root wrapper component'i
 
 # Container
 
-Container component'i, ekranlarınızın root wrapper'ıdır. Safe area'ları yönetir, tutarlı padding sağlar ve status bar config'ini yönetir.
+Container component'i, ekranlarınızın root wrapper'ıdır. Üstteki safe area için boşluğu korur, ekranın arka planını boyar ve status bar'ı yönetir. Kendi
+başına padding eklemez.
 
 ## Özellikler {#features}
 
 - 📱 Otomatik safe area yönetimi
 - 🎨 Özelleştirilebilir arka planlar
-- 📏 İsteğe bağlı padding kontrolü
-- 🔒 Modal ekran desteği
+- 📏 Padding prop'ları, default olarak padding yok
 - 👆 Backdrop'a basma yönetimi
 
 ## Temel Kullanım {#basic-usage}
@@ -26,11 +26,15 @@ import { Container } from '@tansuk/rott-ui';
 </Container>
 ```
 
-## Padding'siz {#without-padding}
+## Padding {#padding}
+
+Container'a siz vermedikçe padding'i yoktur; `paddingHorizontal` ya da başka bir padding prop'u ile
+verirsiniz. `noPadding`, `paddingHorizontal`'ı 0 yapar, verdiğiniz bir `paddingHorizontal`'ın da
+üzerine; diğer padding prop'larını değiştirmez ve `paddingHorizontal` yoksa hiçbir şey değiştirmez.
 
 ```tsx
-<Container noPadding>
-  {/* Tam genişlikte içerik */}
+<Container paddingHorizontal={16}>
+  {/* İki kenardan 16 point içeride içerik */}
 </Container>
 ```
 
@@ -47,11 +51,7 @@ import { Container } from '@tansuk/rott-ui';
 
 ## Modal Ekran {#modal-screen}
 
-```tsx
-<Container isModalScreen>
-  {/* Modal içeriği */}
-</Container>
-```
+`isModalScreen`'in hiçbir etkisi yoktur. Deprecated'dır ve ileride bir release'te kaldırılacaktır.
 
 ## Status Bar {#status-bar}
 
@@ -73,9 +73,9 @@ dıştakine göre kazanır.
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | - | Ekran içeriği |
-| `noPadding` | `boolean` | `false` | Padding'i kaldırır |
+| `noPadding` | `boolean` | `false` | `paddingHorizontal`'ı 0 yapar, verdiğinizin de üzerine. Default olarak padding yoktur |
 | `center` | `boolean` | `false` | İçeriği ortalar |
-| `isModalScreen` | `boolean` | `false` | Modal config'i |
+| `isModalScreen` | `boolean` | `false` | Deprecated: hiçbir etkisi yoktur |
 | `disableSafeAreaView` | `boolean` | `false` | Üst safe area boşluğunu kaldırır |
 | `backgroundColor` | `string` | `grey-800` | `grey-900` gibi bir tema renk adı ya da bir renk. Verilmezse (ya da `null` verilirse) Container `grey-800` boyar; paletinizde yoksa kütüphanenin kendi `grey-800`'ünü |
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |

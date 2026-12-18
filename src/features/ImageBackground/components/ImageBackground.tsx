@@ -9,6 +9,7 @@ import {
 import {ImageBackgroundStyles} from '../styles'
 
 interface ImageBackgroundProps extends RNImageBackgroundProps {
+  /** @deprecated Has no effect and will be removed in a future release. */
   disableSafeAreaView?: boolean
   /** Fades the picture and the children together, from 0 to 1. A `style` opacity wins. */
   opacity?: number

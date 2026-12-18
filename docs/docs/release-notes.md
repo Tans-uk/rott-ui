@@ -477,6 +477,8 @@ your code:
 - `fontWeights` in the theme config.
 - `favorite` on `CommonItem`.
 - `fullScreen` on `Container`. Use `disableSafeAreaView` to remove the top inset.
+- `isModalScreen` on `Container`.
+- `disableSafeAreaView` on `ImageBackground`.
 - `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
 
 ### Needs a device check

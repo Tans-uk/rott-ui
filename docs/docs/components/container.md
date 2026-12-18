@@ -6,14 +6,14 @@ description: Root wrapper component with safe area handling
 
 # Container
 
-The Container component is the root wrapper for your screens. It handles safe areas, provides consistent padding, and manages status bar configuration.
+The Container component is the root wrapper for your screens. It keeps the space for the top safe area, paints the screen background and manages the status bar.
+It adds no padding of its own.
 
 ## Features
 
 - 📱 Automatic safe area handling
 - 🎨 Customizable backgrounds
-- 📏 Optional padding control
-- 🔒 Modal screen support
+- 📏 Padding props, none by default
 - 👆 Backdrop press handling
 
 ## Basic Usage
@@ -26,11 +26,15 @@ import { Container } from '@tansuk/rott-ui';
 </Container>
 ```
 
-## Without Padding
+## Padding
+
+A Container has no padding unless you give it some, with `paddingHorizontal` or any other padding
+prop. `noPadding` sets `paddingHorizontal` to 0, also over a `paddingHorizontal` you pass; it does
+not change the other padding props, and without `paddingHorizontal` it changes nothing.
 
 ```tsx
-<Container noPadding>
-  {/* Full-width content */}
+<Container paddingHorizontal={16}>
+  {/* Content 16 points from either edge */}
 </Container>
 ```
 
@@ -47,11 +51,7 @@ wins on its own axis.
 
 ## Modal Screen
 
-```tsx
-<Container isModalScreen>
-  {/* Modal content */}
-</Container>
-```
+`isModalScreen` has no effect. It is deprecated and will be removed in a future release.
 
 ## Status Bar
 
@@ -72,9 +72,9 @@ shows, so a Container inside another, or on a screen opened later, wins over the
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | - | Screen content |
-| `noPadding` | `boolean` | `false` | Remove padding |
+| `noPadding` | `boolean` | `false` | Sets `paddingHorizontal` to 0, also over one you pass. There is no padding by default |
 | `center` | `boolean` | `false` | Center content |
-| `isModalScreen` | `boolean` | `false` | Modal configuration |
+| `isModalScreen` | `boolean` | `false` | Deprecated: has no effect |
 | `disableSafeAreaView` | `boolean` | `false` | Remove the space for the top safe area |
 | `backgroundColor` | `string` | `grey-800` | A theme colour name, such as `grey-900`, or a colour. Without one (or with `null`) the Container paints `grey-800`, the library's own when your palette has none |
 | `closeOnClick` | `boolean` | `false` | Backdrop press enabled |

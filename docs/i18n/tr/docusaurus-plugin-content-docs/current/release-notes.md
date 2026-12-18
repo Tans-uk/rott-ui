@@ -438,6 +438,8 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - Theme config'inde `fontWeights`.
 - `CommonItem` üzerinde `favorite`.
 - `Container` üzerinde `fullScreen`. Üst boşluğu kaldırmak için `disableSafeAreaView` kullanın.
+- `Container` üzerinde `isModalScreen`.
+- `ImageBackground` üzerinde `disableSafeAreaView`.
 - `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
