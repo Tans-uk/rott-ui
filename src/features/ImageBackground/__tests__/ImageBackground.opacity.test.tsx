@@ -1,33 +1,35 @@
 import React from 'react'
 
-import {StyleSheet, Text} from 'react-native'
+import {ImageBackground as RNImageBackground, StyleSheet, Text} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
 import {ImageBackground} from '../components'
 
 const source = {uri: 'picture.png'}
 
-/** The view that holds the picture and the children: what the opacity fades. */
-const holder = async (props: Partial<React.ComponentProps<typeof ImageBackground>>) => {
-  const {getByText} = await render(
+/** The props React Native's ImageBackground receives from ours. */
+const nativeProps = async (props: Partial<React.ComponentProps<typeof ImageBackground>>) => {
+  const {UNSAFE_getByType} = await render(
     <ImageBackground source={source} {...props}>
       <Text>Over the picture</Text>
     </ImageBackground>
   )
 
-  return StyleSheet.flatten(getByText('Over the picture').parent?.parent?.props.style)
+  return UNSAFE_getByType(RNImageBackground).props
 }
 
 describe('ImageBackground opacity', () => {
-  it('fades the picture and its children together', async () => {
-    expect((await holder({opacity: 0.5}))?.opacity).toBe(0.5)
+  it('hands the prop on to React Native as it is', async () => {
+    expect((await nativeProps({opacity: 0.5})).opacity).toBe(0.5)
   })
 
-  it('leaves them opaque without it', async () => {
-    expect((await holder({}))?.opacity).toBeUndefined()
+  it('puts no opacity from the prop on the container style', async () => {
+    expect(StyleSheet.flatten((await nativeProps({opacity: 0.5})).style)?.opacity).toBeUndefined()
   })
 
-  it('gives way to an opacity in style', async () => {
-    expect((await holder({opacity: 0.5, style: {opacity: 0.8}}))?.opacity).toBe(0.8)
+  it('leaves an opacity in style on the container', async () => {
+    const props = await nativeProps({opacity: 0.5, style: {opacity: 0.8}})
+
+    expect(StyleSheet.flatten(props.style)?.opacity).toBe(0.8)
   })
 })

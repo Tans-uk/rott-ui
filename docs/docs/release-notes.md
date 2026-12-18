@@ -327,10 +327,6 @@ the fonts (see the font migration above).
   returns nothing (or a Promise of nothing), so `onPress={() => Notification.info('Saved')}`, which
   returns the toast's id, did not compile although it ran. A handler may now return anything; the
   value is ignored as before. Check: braces or a `void` added only to satisfy this type can go.
-- **`ImageBackground` `opacity` takes effect.** The prop was declared but handed on to the picture
-  inside, which ignored it. It now fades the picture and the children together; an `opacity` in
-  `style` still wins. Check: an app that passed `opacity` to an `ImageBackground` now sees it
-  applied, children included.
 - **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
   on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own

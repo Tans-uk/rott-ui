@@ -284,10 +284,6 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `onPress={() => Notification.info('Saved')}` çalıştığı halde derlenmiyordu. Handler artık her şeyi
   döndürebilir; dönen değer eskisi gibi yok sayılır. Kontrol edin: yalnızca bu tipi geçmek için
   eklenmiş süslü parantezler ya da `void` kaldırılabilir.
-- **`ImageBackground` `opacity` etkili oluyor.** Prop tanımlıydı ama içerideki görsele
-  aktarılıyordu ve görsel onu yok sayıyordu. Artık görseli ve children'ı birlikte soldurur; `style`
-  içindeki bir `opacity` yine kazanır. Kontrol edin: bir `ImageBackground`'a `opacity` veren bir
-  uygulama artık onu children dahil uygulanmış görür.
 - **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı

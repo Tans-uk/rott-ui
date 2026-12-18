@@ -29,7 +29,6 @@ Standart React Native ImageBackground prop'ları, ayrıca:
 
 | Prop | Tip | Default | Açıklama |
 |------|-----|---------|----------|
-| `opacity` | `number` | - | Görseli ve children'ı birlikte soldurur, 0 ile 1 arası. `style` içindeki bir `opacity` kazanır |
 | `disableSafeAreaView` | `boolean` | - | Deprecated: hiçbir etkisi yoktur |
 
 ## Örnekler {#examples}

@@ -29,7 +29,6 @@ Standard React Native ImageBackground props, plus:
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `opacity` | `number` | - | Fades the picture and the children together, from 0 to 1. An `opacity` in `style` wins |
 | `disableSafeAreaView` | `boolean` | - | Deprecated: has no effect |
 
 ## Examples
