@@ -10,13 +10,23 @@ import {ImageBackgroundStyles} from '../styles'
 
 interface ImageBackgroundProps extends RNImageBackgroundProps {
   disableSafeAreaView?: boolean
+  /** Fades the picture and the children together, from 0 to 1. A `style` opacity wins. */
   opacity?: number
 }
 
-export const ImageBackground: FC<ImageBackgroundProps> = ({source, style, children, ...props}) => {
+export const ImageBackground: FC<ImageBackgroundProps> = ({
+  source,
+  style,
+  children,
+  opacity,
+  ...props
+}) => {
   return (
     <RNImageBackground
-      style={StyleSheet.flatten([ImageBackgroundStyles().defaultImageContainerStyle, style])}
+      style={StyleSheet.flatten([
+        ImageBackgroundStyles({opacity}).defaultImageContainerStyle,
+        style,
+      ])}
       source={source}
       {...props}>
       {children}
