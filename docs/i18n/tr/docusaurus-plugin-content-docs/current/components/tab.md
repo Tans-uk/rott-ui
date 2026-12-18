@@ -65,6 +65,9 @@ function TabExample() {
 | `isSelected` | `boolean` | Seçim state'i |
 | `onPress` | `() => void` | Basma handler'ı |
 | `onLayout` | `(event) => void` | Layout callback'i |
+| `width` | `number \| string` | Genişlik: bir sayı diğer boyutlar gibi ekrana göre ölçeklenir, bir yüzde olduğu gibi kullanılır. `width` ya da `size` verilmezse bir tab referans cihazda 159.5 genişliğindedir |
+| `size` | `Size` | Parent'ın payı olarak genişlik, `xs` (%10) ile `full` (%100) arası; `width` onun üstünde kazanır |
+| `borderRadius`, `borderTopStartRadius`, `borderTopEndRadius`, `borderBottomStartRadius`, `borderBottomEndRadius` | `number \| string` | Köşe yarıçapları, `Item`'daki gibi çizilir |
 
 ## TabWidget ile {#with-tabwidget}
 
