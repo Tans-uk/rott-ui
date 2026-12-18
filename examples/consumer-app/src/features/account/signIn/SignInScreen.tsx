@@ -17,6 +17,7 @@ import { Halves } from '../../../ui/Halves';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
+import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { today } from '../../../data/person';
 import { CodeStep } from './CodeStep';
@@ -136,7 +137,14 @@ export function SignInScreen() {
     // The Container gives the strip under the status bar the colour of the header.
     <Container noPadding backgroundColor="grey-800">
       <StepHeader title={texts.screens.SignIn} steps={steps} />
-      <Content flex={1} scrollEnabled noPadding backgroundColor="white">
+      {/* Each step's field sits above the buttons of the step. */}
+      <Content
+        flex={1}
+        scrollEnabled
+        noPadding
+        backgroundColor="white"
+        scrollViewProps={tapsThroughKeyboard}
+      >
         <Halves
           first={<SignInDog step={shown} />}
           second={

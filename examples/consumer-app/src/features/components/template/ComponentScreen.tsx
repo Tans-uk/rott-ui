@@ -13,6 +13,7 @@ import { Container, Content } from '@tansuk/rott-ui';
 import type { RootStackParamList } from '../../../navigation/types';
 import { Halves } from '../../../ui/Halves';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
+import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { pageNamed } from '../registry';
 import type { ComponentPage } from '../types';
 import { CodeHalf, PreviewHalf } from './PageParts';
@@ -53,7 +54,8 @@ export function ComponentScreen() {
         noPadding
         backgroundColor="white"
         contentContainerStyle={styles.fill}
-        scrollViewProps={{ testID: 'component-scroll' }}
+        // A preview may hold a text field (Input, FormContainer) above the controls and the code.
+        scrollViewProps={{ ...tapsThroughKeyboard, testID: 'component-scroll' }}
       >
         <Halves
           first={<PreviewHalf page={page} state={state} set={set} />}

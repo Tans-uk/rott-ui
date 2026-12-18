@@ -20,6 +20,7 @@ import { ResultView } from '../../../ui/ResultView';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
+import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { CartStep } from './CartStep';
 import { CheckoutProblem } from './CheckoutProblem';
@@ -103,7 +104,11 @@ export function CheckoutScreen() {
     const placed = run(
       saved !== null
         ? { type: 'placeOrder', pay: 'saved', card: saved, slot: current.slot }
-        : { type: 'placeOrder', pay: current.pay as 'wallet' | 'card', slot: current.slot },
+        : {
+            type: 'placeOrder',
+            pay: current.pay as 'wallet' | 'card',
+            slot: current.slot,
+          },
     );
     if (!placed) {
       return;
@@ -166,6 +171,8 @@ export function CheckoutScreen() {
             paddingBottom={24}
             gap={16}
             backgroundColor="grey-100"
+            // The delivery and payment fields sit above choices and buttons to tap.
+            scrollViewProps={tapsThroughKeyboard}
           >
             {broken !== null && (
               <CheckoutProblem broken={broken} onFix={goTo} />

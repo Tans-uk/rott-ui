@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect } from 'react';
+import { Keyboard } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
   NavigationContainer,
@@ -87,6 +88,22 @@ describe('useOpen', () => {
     });
 
     expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
+  });
+
+  it('closes the keyboard when it opens a screen, and not when the screen is already there', () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    render(<App />);
+    fireEvent.press(screen.getByRole('tab', { name: 'Theme' }));
+    const link = screen.getByRole('button', { name: 'Library checks' });
+
+    act(() => {
+      fireEvent.press(link);
+      fireEvent.press(link);
+    });
+
+    expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    dismiss.mockRestore();
   });
 
   it('opens the screen again after going back', () => {

@@ -185,9 +185,13 @@ to `table` and its tone changes (often none) to `tones`. Give the dog's ears a s
 
 **A screen.** Add its route and params to `RootStackParamList` in `src/navigation/types.ts`, and a
 `Stack.Screen` to `src/navigation/RootNavigator.tsx`. Open it from anywhere with `useOpen()`:
-`open('MyScreen')`, which opens it once even when tapped twice. Put `ScreenStatusBar` after the
-screen's `Container`, as the other screens do, so the status bar icons suit its top. A screen of
-one of the apps takes its title from `screens` in the texts.
+`open('MyScreen')`, which opens it once even when tapped twice, and closes the keyboard. Put
+`ScreenStatusBar` after the screen's `Container`, as the other screens do, so the status bar icons
+suit its top. A screen of one of the apps takes its title from `screens` in the texts. If its
+scrolling `Content` holds a text field above things to tap, give it
+`scrollViewProps={tapsThroughKeyboard}` (`src/ui/tapsThroughKeyboard.ts`): otherwise the first tap
+while the keyboard is up only closes the keyboard. A scrolling `ChipGroup` inside it still does
+that; it cannot be given the setting.
 
 **A library check.** Create the screen under `src/features/checks/<name>`, with the expected result
 next to each case, and add it to the list in `src/features/checks/ScenarioMenuScreen.tsx`.
@@ -195,8 +199,8 @@ next to each case, and add it to the list in `src/features/checks/ScenarioMenuSc
 ## Adding a component page
 
 A page is one definition; the template in `src/features/components/template` draws the header,
-the preview, the controls, the code and the examples from it. `pages/Badge.tsx` is a short one to
-copy.
+the preview, the controls, the code and the examples from it. `pages/Image.tsx`, the smallest, is
+a good one to copy.
 
 1. Create `src/features/components/pages/<Name>.tsx`, `<Name>` being the library export. It exports
    one constant, `export const <name>Page: ComponentPage<<Name>State> = { … }`, where `<Name>State`

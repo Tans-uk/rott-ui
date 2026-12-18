@@ -17,6 +17,7 @@ import { FrozenCardAlert } from '../../../ui/FrozenCardAlert';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
+import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { AmountStep } from './AmountStep';
 import { CodeStep } from './CodeStep';
@@ -141,7 +142,14 @@ export function SendMoneyScreen() {
         <>
           {/* The side space is inside the scroll view, so rows such as the quick amounts can
               reach the screen's edges. */}
-          <Content flex={1} scrollEnabled noPadding backgroundColor="grey-100">
+          {/* The steps' fields sit above contacts, quick amounts and buttons to tap. */}
+          <Content
+            flex={1}
+            scrollEnabled
+            noPadding
+            backgroundColor="grey-100"
+            scrollViewProps={tapsThroughKeyboard}
+          >
             <Item
               flex={0}
               paddingHorizontal={16}
