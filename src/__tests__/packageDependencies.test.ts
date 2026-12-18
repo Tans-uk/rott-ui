@@ -1,5 +1,6 @@
 import * as fs from 'fs'
 import {builtinModules} from 'module'
+import * as os from 'os'
 import * as path from 'path'
 
 import * as ts from 'typescript'
@@ -98,15 +99,38 @@ describe('the package ships the SVG transformer config of its icons', () => {
   })
 
   it('is in the files npm publishes, at the package root', () => {
+    // Packs a stand-in folder: packing the real one makes npm 10 run `prepare` despite
+    // `--ignore-scripts`, which rebuilds the package and prints before the JSON.
     const {execFileSync} = jest.requireActual('child_process') as typeof import('child_process')
-    const output = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    })
-    const files: string[] = JSON.parse(output)[0].files.map((file: {path: string}) => file.path)
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rott-ui-pack-'))
 
-    expect(files).toContain('src/assets/icons/svg/interface/help.svg')
-    expect(files).toContain('.svgrrc')
-  }, 60000)
+    try {
+      const {scripts: _scripts, ...withoutScripts} = packageJson
+      fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(withoutScripts))
+      for (const file of [
+        '.svgrrc',
+        '.eslintrc',
+        'src/.hidden',
+        'src/assets/icons/svg/interface/help.svg',
+      ]) {
+        fs.mkdirSync(path.dirname(path.join(dir, file)), {recursive: true})
+        fs.writeFileSync(path.join(dir, file), '')
+      }
+
+      const output = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], {
+        cwd: dir,
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      })
+      const files: string[] = JSON.parse(output)[0].files.map((file: {path: string}) => file.path)
+
+      expect(files).toContain('src/assets/icons/svg/interface/help.svg')
+      expect(files).toContain('.svgrrc')
+      // `!**/.*` in `files` still keeps other dot files out; `.svgrrc` is listed after it.
+      expect(files).not.toContain('.eslintrc')
+      expect(files).not.toContain('src/.hidden')
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true})
+    }
+  }, 30000)
 })
