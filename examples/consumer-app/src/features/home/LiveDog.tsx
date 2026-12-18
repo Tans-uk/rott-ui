@@ -19,6 +19,7 @@ import {
 import { DOG_HEIGHT, DOG_WIDTH, DogFace } from '../../art/DogFace';
 import { useOpen } from '../../navigation/useOpen';
 import { useReduceMotion } from '../../ui/useReduceMotion';
+import { useScreenReader } from '../../ui/useScreenReader';
 import { DISPLAY_TEXT_LIMIT, useLargeText } from '../../ui/useLargeText';
 import { badgePage } from '../components/pages/Badge';
 import { buttonPage } from '../components/pages/Button';
@@ -145,7 +146,10 @@ const TARGET = 44;
  * The link's height, in points: the library scales its own size props to the screen, which would
  * take it under 44 on a phone narrower than its reference.
  */
-const linkStyles = StyleSheet.create({ target: { minHeight: TARGET } });
+const linkStyles = StyleSheet.create({
+  target: { minHeight: TARGET },
+  unseen: { opacity: 0 },
+});
 
 /** A touch area of at least 44 points around a part, centred where the part is. */
 const target = (
@@ -291,8 +295,32 @@ function Brow({
   );
 }
 
-/** "Open it": opens the page of the part the line names, once even when tapped twice. */
-function PageLink({ page }: { page: { name: string } }) {
+/** The link's box, shared by the link and the room kept for it. */
+const linkBox = {
+  flex: 0,
+  justifyContentCenter: true,
+  paddingHorizontal: 16,
+  borderRadius: TARGET / 2,
+  backgroundColor: 'secondary',
+} as const;
+
+const openIt = (
+  <Label flex={0} variant="grey-900" fontSize={15} fontFamily="bold">
+    Open it
+  </Label>
+);
+
+/**
+ * "Open it": opens the page of the part the line names, once even when tapped twice. A finger on
+ * it holds the dog, as a finger on one of his parts does, so the link does not go from under it.
+ */
+function PageLink({
+  page,
+  onHold,
+}: {
+  page: { name: string };
+  onHold(held: boolean): void;
+}) {
   const open = useOpen();
 
   return (
@@ -300,18 +328,34 @@ function PageLink({ page }: { page: { name: string } }) {
       testID="dog-link"
       accessibilityRole="link"
       accessibilityLabel={`Open the ${page.name} page`}
-      flex={0}
-      justifyContentCenter
-      paddingHorizontal={16}
-      borderRadius={TARGET / 2}
-      backgroundColor="secondary"
+      {...linkBox}
       onPress={() => open('Component', { page: page.name })}
+      onPressIn={() => onHold(true)}
+      onPressOut={() => onHold(false)}
       style={linkStyles.target}
     >
-      <Label flex={0} variant="grey-900" fontSize={15} fontFamily="bold">
-        Open it
-      </Label>
+      {openIt}
     </Pressable>
+  );
+}
+
+/**
+ * The room of the link, kept while there is none: the link's own box, unseen, untouchable and
+ * hidden from screen readers. With large text the link stands below the line, and without it
+ * the gallery below would move each time a part is pressed or let go.
+ */
+function LinkRoom() {
+  return (
+    <Item
+      testID="dog-link-room"
+      {...linkBox}
+      pointerEvents="none"
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[linkStyles.target, linkStyles.unseen]}
+    >
+      {openIt}
+    </Item>
   );
 }
 
@@ -349,6 +393,7 @@ export function LiveDog({ width: guess }: LiveDogProps) {
   const focused = useIsFocused();
   const reduce = useReduceMotion();
   const large = useLargeText();
+  const screenReader = useScreenReader();
 
   const scale = Math.min(width, DOG_WIDTH) / DOG_WIDTH;
   const unit = (n: number) => n * scale;
@@ -358,9 +403,10 @@ export function LiveDog({ width: guess }: LiveDogProps) {
   const tongueMs = reduce ? 0 : TONGUE_MS;
   const nose = dog.part === 'nose';
 
-  // Anything left changed, a part named or not, goes back by itself after a rest.
+  // Anything left changed, a part named or not, goes back by itself after a rest; not while a
+  // screen reader is on, which may be on the link: React Native does not say where its focus is.
   const changed = dog.part !== null || dog.left || dog.right || dog.up;
-  const waiting = changed && held === 0 && focused;
+  const waiting = changed && held === 0 && focused && !screenReader;
   useEffect(() => {
     if (!waiting) {
       return;
@@ -550,7 +596,11 @@ export function LiveDog({ width: guess }: LiveDogProps) {
         >
           {line}
         </Label>
-        {dog.part && <PageLink page={dogPages[dog.part]} />}
+        {dog.part ? (
+          <PageLink page={dogPages[dog.part]} onHold={hold} />
+        ) : (
+          large && <LinkRoom />
+        )}
       </Item>
     </>
   );

@@ -94,6 +94,9 @@ afterEach(() => {
   jest
     .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
     .mockResolvedValue(false);
+  jest
+    .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+    .mockResolvedValue(false);
   jest.restoreAllMocks();
   jest.useRealTimers();
 });
@@ -626,6 +629,64 @@ describe("the line's link", () => {
     const routes = navigationRef.getRootState()?.routes ?? [];
     expect(routes.filter(route => route.name === 'Component')).toHaveLength(1);
     expect(top()?.params).toEqual({ page: 'Button' });
+  });
+
+  const link = () =>
+    screen.queryByRole('link', { name: 'Open the Button page' });
+
+  it('goes with the line when he lets go by himself', () => {
+    jest.useFakeTimers();
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+    expect(link()).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(RELEASE_MS));
+
+    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(link()).toBeNull();
+  });
+
+  it('stays while a finger is on it, and goes by the usual rest after', () => {
+    jest.useFakeTimers();
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+
+    fireEvent(link()!, 'pressIn');
+    act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
+    expect(link()).toBeTruthy();
+
+    fireEvent(link()!, 'pressOut');
+    act(() => jest.advanceTimersByTime(RELEASE_MS - 1));
+    expect(link()).toBeTruthy();
+    act(() => jest.advanceTimersByTime(1));
+    expect(link()).toBeNull();
+  });
+
+  it('stays while a screen reader is on, and goes by the usual rest once it is off', async () => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+      .mockResolvedValue(true);
+    const listeners: Record<string, (on: boolean) => void> = {};
+    jest
+      .spyOn(AccessibilityInfo, 'addEventListener')
+      .mockImplementation((name, handler) => {
+        listeners[name] = handler as unknown as (on: boolean) => void;
+
+        return { remove: () => {} } as ReturnType<
+          typeof AccessibilityInfo.addEventListener
+        >;
+      });
+    await renderSettled();
+
+    fireEvent.press(button('Press the nose'));
+    act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
+    expect(link()).toBeTruthy();
+    expect(line()).toHaveTextContent('The nose is a Button');
+
+    act(() => listeners.screenReaderChanged(false));
+    act(() => jest.advanceTimersByTime(RELEASE_MS));
+    expect(link()).toBeNull();
   });
 
   it('goes when he is back at rest', () => {

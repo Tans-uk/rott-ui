@@ -319,6 +319,39 @@ describe('display titles', () => {
 
     expect(styleOf(both()).flexDirection).not.toBe('row');
   });
+
+  it("keep the room of the dog's link below his line with large text, so nothing below moves", async () => {
+    setFontScale(1.3);
+    renderApp();
+    await settle();
+    // At rest the room is kept by the link's own box, unseen, untouchable and unheard.
+    const room = screen.getByTestId('dog-link-room', {
+      includeHiddenElements: true,
+    });
+    expect(styleOf(room).opacity).toBe(0);
+    expect(room.props.pointerEvents).toBe('none');
+    expect(screen.queryByRole('link')).toBeNull();
+    const holder = commonView(screen.getByTestId('dog-line'), room);
+    const usual = { ...styleOf(room) };
+    delete usual.opacity;
+    // `Item` leaves `flex: 0` unset, `Pressable` writes it: the same in React Native.
+    delete usual.flex;
+
+    fireEvent.press(screen.getByRole('button', { name: 'Press the nose' }));
+
+    const link = screen.getByRole('link', { name: 'Open the Button page' });
+    expect(commonView(screen.getByTestId('dog-line'), link)).toBe(holder);
+    expect(styleOf(link)).toEqual(expect.objectContaining(usual));
+  });
+
+  it('keep no room for the link at the usual size, where it stands beside the line', async () => {
+    renderApp();
+    await settle();
+
+    expect(
+      screen.queryByTestId('dog-link-room', { includeHiddenElements: true }),
+    ).toBeNull();
+  });
 });
 
 describe('the step header', () => {
