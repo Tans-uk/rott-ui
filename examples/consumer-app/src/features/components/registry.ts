@@ -1,6 +1,12 @@
+import { bottomMenuPage } from './pages/BottomMenu';
 import { buttonPage } from './pages/Button';
 import { inputPage } from './pages/Input';
 import { modalPage } from './pages/Modal';
+import { pressablePage } from './pages/Pressable';
+import { tabPage } from './pages/Tab';
+import { tabWidgetPage } from './pages/TabWidget';
+import { togglePage } from './pages/Toggle';
+import { toggleRowPage } from './pages/ToggleRow';
 import type { ComponentPage } from './types';
 
 /**
@@ -10,7 +16,13 @@ import type { ComponentPage } from './types';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const registry: ComponentPage<any>[] = [
   buttonPage,
+  pressablePage,
+  tabPage,
+  tabWidgetPage,
+  bottomMenuPage,
   inputPage,
+  togglePage,
+  toggleRowPage,
   modalPage,
 ];
 
