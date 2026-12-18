@@ -131,6 +131,7 @@ describe('searching', () => {
     ['otp', finds(['Input'])],
     ['TOGGLE', finds(['Input', 'Toggle', 'ToggleRow'])],
     ['button', finds(['Button'])],
+    ['settings', finds(['ToggleRow'])],
   ])('finds the right pages for "%s"', (text, expected) => {
     renderApp();
 
@@ -179,7 +180,8 @@ describe('searching', () => {
     renderApp();
 
     fireEvent.press(screen.getByRole('radio', { name: 'Input' }));
-    search('in');
+    // Only the Input page answers to "otp" (its keyword), in the Input category too.
+    search('otp');
     act(() => coat?.setCoat('Golden'));
     await settle();
 
@@ -188,6 +190,6 @@ describe('searching', () => {
       screen
         .getAllByLabelText('Search components')
         .find(node => node.props.onChangeText)!.props.value,
-    ).toBe('in');
+    ).toBe('otp');
   });
 });

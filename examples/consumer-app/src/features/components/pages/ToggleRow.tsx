@@ -73,7 +73,7 @@ export const toggleRowPage: ComponentPage<ToggleRowState> = {
   docs: 'toggle-row',
   summary:
     'A settings row where the title, description and switch act as one control.',
-  keywords: ['switch'],
+  keywords: ['switch', 'settings'],
   tile: {
     span: 1,
     tone: 'grey-100',
