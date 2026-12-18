@@ -360,6 +360,19 @@ describe('the preview box', () => {
     expect(style.height).toBeUndefined();
   });
 
+  it('leaves the preview to screen readers as its own controls, with no name the box cannot carry', async () => {
+    await openPage('Button');
+
+    // A label on a view that is not one element is never read; making it one would hide the
+    // preview's own controls.
+    const box = screen.getByTestId('component-preview');
+    expect(box.props.accessible).toBeFalsy();
+    expect(box.props.accessibilityLabel).toBeUndefined();
+    expect(
+      within(box).getByRole('button', { name: 'Send money' }),
+    ).toBeTruthy();
+  });
+
   it('passes each size.height of the Button page to the Button, each taller than the one before', async () => {
     const heights: number[] = [];
     for (const height of ['xs', 'sm', 'md', 'lg', 'xl']) {

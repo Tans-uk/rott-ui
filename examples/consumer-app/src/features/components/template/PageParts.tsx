@@ -27,7 +27,6 @@ export function PreviewHalf<State extends object>({
       <PageHeader name={page.name} summary={page.summary} docs={page.docs} />
       <Item
         testID="component-preview"
-        accessibilityLabel="Live preview"
         flex={0}
         minHeight={208}
         backgroundColor="secondary"
