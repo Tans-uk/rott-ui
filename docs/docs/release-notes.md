@@ -364,7 +364,9 @@ the fonts (see the font migration above).
   that goes back to `undefined` clears it, as in the email input. The digits after the fixed `0`
   never start with another `0` (a `0` typed in front of them, or brought there by a deletion, is
   dropped), so a controlled parent that passes the reported value straight back always sees the same
-  number. Check:
+  number. A `90` typed by hand in front of the number is read as the country code once the number
+  runs past ten digits: typing `905321234567` ends as `0(532) 123 45 67`, while a complete ten-digit
+  number that starts with `90` stays as it is. Check:
   an emptied field reports `''`; it reported `'0'`. A complete number is reported as before.
 - **`Avatar` initials are letters only.** The initials took the first character of the first and
   the last word, so an emoji or a hyphen could be an initial (`😀 Ali` gave `😀A`). They now take the

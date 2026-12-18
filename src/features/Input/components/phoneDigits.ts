@@ -37,7 +37,8 @@ export const phoneDigits = (text: string) => {
  * A text that no longer starts with the field's own `0(` was put in whole (an empty field, or
  * one whose text was all selected), so its country code is dropped once, here. Otherwise the
  * change is an edit of the shown number: typed or deleted digits count one by one, and only a
- * whole number pasted into it replaces it. A 0 that ends up in front is dropped, so a value
+ * whole number pasted into it replaces it. More than ten digits that start with 90 lose the 90
+ * (a country code typed by hand). A 0 that ends up in front is dropped, so a value
  * the field reports reads back, through phoneDigits, as the same digits.
  */
 export const nextPhoneDigits = (before: string, text: string) => {
@@ -64,7 +65,11 @@ export const nextPhoneDigits = (before: string, text: string) => {
     const pasted = phoneDigits(inserted)
     if (pasted.length === DIGITS) return pasted
 
-    return local(head + digitsOf(inserted) + tail)
+    const digits = head + digitsOf(inserted) + tail
+
+    // An overflow reveals the country code: more than ten digits that start with 90 are a 90 typed
+    // by hand in front of the number. Ten or fewer digits are never read again.
+    return local(digits.length > DIGITS && digits.startsWith('90') ? digits.slice(2) : digits)
   }
 
   // Deleting only a bracket or a space deletes the digit in front of it.

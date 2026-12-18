@@ -131,15 +131,27 @@ describe.each(MODES)('PhoneInput sequences (%s)', (mode) => {
       expect([field.shown(), field.last()]).toEqual([shown, reported])
     }
 
-    // An eleventh digit does not fit.
-    await field.type('6')
-    expect([field.shown(), field.last()]).toEqual(['0(905) 321 23 45', '09053212345'])
-
     // Deleting keeps the 90 too.
     for (const shown of ['0(905) 321 23 4', '0(905) 321 23', '0(905) 321 2', '0(905) 321']) {
       await field.backspace()
       expect(field.shown()).toBe(shown)
     }
+  })
+
+  it('reads a 90 typed by hand as the country code once the number runs past ten digits', async () => {
+    const field = await setup(mode)
+
+    for (const char of '9053212345') await field.type(char)
+    expect([field.shown(), field.last()]).toEqual(['0(905) 321 23 45', '09053212345'])
+
+    await field.type('6')
+    expect([field.shown(), field.last()]).toEqual(['0(532) 123 45 6', '0532123456'])
+    await field.type('7')
+    expect([field.shown(), field.last()]).toEqual(['0(532) 123 45 67', '05321234567'])
+
+    // Full: a further digit does not fit.
+    await field.type('8')
+    expect([field.shown(), field.last()]).toEqual(['0(532) 123 45 67', '05321234567'])
   })
 
   it('keeps a pasted number that starts with 90 after the 0 whole', async () => {

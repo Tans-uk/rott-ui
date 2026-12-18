@@ -321,6 +321,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `value`, e-posta input'unda olduğu gibi alanı temizliyor. Sabit `0`'dan sonraki rakamlar hiçbir
   zaman başka bir `0` ile başlamıyor (önlerine yazılan ya da bir silmeyle başa gelen `0` atılıyor);
   bu yüzden bildirilen değeri olduğu gibi geri veren controlled bir parent hep aynı numarayı görüyor.
+  Numaranın önüne elle yazılan bir `90`, numara on rakamı aştığında ülke kodu sayılıyor:
+  `905321234567` yazmak `0(532) 123 45 67` ile bitiyor; `90` ile başlayan tam on rakamlı bir numara
+  ise olduğu gibi kalıyor.
   Kontrol edin: boşaltılan alan `''` bildiriyor; `'0'` bildiriyordu. Tam bir numara eskisi gibi
   bildiriliyor.
 - **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk

@@ -22,8 +22,8 @@ const TERMS_SHEET = 6401;
 /**
  * The library's phone field writes Turkish numbers: a fixed 0, then ten digits as
  * 0(555) 010 20 30. It hands over "0" and the digits after it, which never start with another 0,
- * and drops a +90, 0090, 90 or 0 in front of a number pasted or autofilled whole. The draft keeps
- * the digits after the 0.
+ * and drops a +90, 0090, 90 or 0 in front of a number pasted or autofilled whole; a 90 typed by
+ * hand goes once the number runs past ten digits. The draft keeps the digits after the 0.
  */
 const digitsOf = (text: string) =>
   text.replace(/\D/g, '').slice(1, PHONE_DIGITS + 1);

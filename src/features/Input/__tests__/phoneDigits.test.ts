@@ -45,6 +45,15 @@ describe('nextPhoneDigits', () => {
     expect(nextPhoneDigits('0(905) 321', '0(0905) 321')).toBe('905321')
   })
 
+  it('reads a 90 in front of more than ten digits as the country code', () => {
+    expect(nextPhoneDigits('0(905) 321 23 45', '0(905) 321 23 456')).toBe('532123456')
+    // Typed in front of a whole number: the 9 does not fit yet and pushes the last digit out.
+    expect(nextPhoneDigits('0(532) 123 45 67', '0(9532) 123 45 67')).toBe('9532123456')
+    expect(nextPhoneDigits('0(953) 212 34 56', '0(9053) 212 34 56')).toBe('532123456')
+    // Ten digits are kept as they are.
+    expect(nextPhoneDigits('0(905) 321 23 4', '0(905) 321 23 45')).toBe('9053212345')
+  })
+
   it('drops a 0 that a deletion brings to the front', () => {
     expect(nextPhoneDigits('0(503) 212 34 56', '0(03) 212 34 56')).toBe('32123456')
     expect(nextPhoneDigits('0(509) 032 12 34', '0(09) 032 12 34')).toBe('90321234')
