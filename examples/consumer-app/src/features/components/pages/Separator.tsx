@@ -88,13 +88,27 @@ export const separatorPage: ComponentPage<SeparatorState> = {
     tone: 'primary-100',
     render: () => (
       <Item width={110} gap={14}>
-        <Item width={72} height={9} borderRadius={4} backgroundColor="grey-900" />
+        <Item
+          width={72}
+          height={9}
+          borderRadius={4}
+          backgroundColor="grey-900"
+        />
         <Separator width="100%" height={2} variant="primary" />
-        <Item width={92} height={9} borderRadius={4} backgroundColor="grey-900" />
+        <Item
+          width={92}
+          height={9}
+          borderRadius={4}
+          backgroundColor="grey-900"
+        />
       </Item>
     ),
   },
-  initial: { orientation: 'horizontal', thickness: 1, variant: 'neutral-alpha-200' },
+  initial: {
+    orientation: 'horizontal',
+    thickness: 1,
+    variant: 'neutral-alpha-200',
+  },
   controls: [
     {
       label: 'orientation',

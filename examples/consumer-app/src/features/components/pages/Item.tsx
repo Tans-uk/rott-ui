@@ -84,9 +84,24 @@ export const itemPage: ComponentPage<ItemState> = {
     tone: 'primary-100',
     render: () => (
       <Item row alignItemsFlexEnd gap={8}>
-        <Item width={32} height={52} borderRadius={6} backgroundColor="primary" />
-        <Item width={32} height={32} borderRadius={6} backgroundColor="secondary" />
-        <Item width={32} height={42} borderRadius={6} backgroundColor="grey-900" />
+        <Item
+          width={32}
+          height={52}
+          borderRadius={6}
+          backgroundColor="primary"
+        />
+        <Item
+          width={32}
+          height={32}
+          borderRadius={6}
+          backgroundColor="secondary"
+        />
+        <Item
+          width={32}
+          height={42}
+          borderRadius={6}
+          backgroundColor="grey-900"
+        />
       </Item>
     ),
   },

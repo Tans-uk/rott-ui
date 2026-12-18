@@ -59,7 +59,11 @@ const codeOf = ({ backgroundColor, padding, center }: ContainerState) =>
  * status bar, so `disableSafeAreaView` is set, in the code too. Without a colour it paints its own
  * `grey-800`, so that one is not written.
  */
-function ContainerPreview({ backgroundColor, padding, center }: ContainerState) {
+function ContainerPreview({
+  backgroundColor,
+  padding,
+  center,
+}: ContainerState) {
   return (
     <Item width={160} height={208} borderRadius={18} overflowHidden>
       <Container
@@ -176,5 +180,7 @@ export const containerPage: ComponentPage<ContainerState> = {
   ],
   preview: state => <ContainerPreview {...state} />,
   code: codeOf,
-  examples: [{ title: 'Header, content and footer', render: () => <AScreen /> }],
+  examples: [
+    { title: 'Header, content and footer', render: () => <AScreen /> },
+  ],
 };

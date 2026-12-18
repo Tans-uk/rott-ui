@@ -38,7 +38,9 @@ const codeOf = ({ theme }: FormContainerState) =>
       `    name="${field.name}"`,
       `    type="${field.type}"`,
       `    theme="${theme}"`,
-      `    label={{text: '${field.label}', uppercase: false, variant: '${labelVariant(theme)}'}}`,
+      `    label={{text: '${
+        field.label
+      }', uppercase: false, variant: '${labelVariant(theme)}'}}`,
       `    placeholder="${field.placeholder}"`,
       '  />',
     ]),
@@ -131,7 +133,8 @@ export const formContainerPage: ComponentPage<FormContainerState> = {
       title: 'In a real screen',
       render: () => (
         <Label flex={0} variant="grey-900" fontSize={15}>
-          The delivery step of Checkout is one form: a name, an address and a note.
+          The delivery step of Checkout is one form: a name, an address and a
+          note.
         </Label>
       ),
       open: {

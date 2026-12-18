@@ -47,12 +47,7 @@ function HeaderPreview({ back, subTitle, rightIcon }: HeaderState) {
   const [lastPressed, setLastPressed] = useState('nothing yet');
 
   return (
-    <Item
-      width="100%"
-      borderRadius={16}
-      backgroundColor="white"
-      overflowHidden
-    >
+    <Item width="100%" borderRadius={16} backgroundColor="white" overflowHidden>
       <Header
         title={TITLE}
         subTitle={subTitle ? SUB_TITLE : undefined}
@@ -87,7 +82,12 @@ function OnALightScreen() {
   const [lastPressed, setLastPressed] = useState('nothing yet');
 
   return (
-    <Item borderRadius={12} borderWidth={1} borderColor="grey-200" overflowHidden>
+    <Item
+      borderRadius={12}
+      borderWidth={1}
+      borderColor="grey-200"
+      overflowHidden
+    >
       <Header
         title="Shop"
         back

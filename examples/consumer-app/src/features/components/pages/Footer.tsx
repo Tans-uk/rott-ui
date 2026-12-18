@@ -12,7 +12,7 @@ interface FooterState {
 const codeOf = ({ buttons, gap }: FooterState) =>
   [
     `<Footer gap={${gap}} useBottomInset={false}>`,
-    "  <Button size=\"full\" onPress={() => setLastPressed('Continue')}>",
+    '  <Button size="full" onPress={() => setLastPressed(\'Continue\')}>',
     '    Continue',
     '  </Button>',
     ...(buttons === 'two'
