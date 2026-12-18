@@ -57,7 +57,7 @@ function tabCode({ selected }: TabState): string {
   ].join('\n');
 }
 
-/** Three tabs that share the bar: each shrinks from Tab's fixed width to a third. */
+/** Three tabs that share the bar: each is given a width, narrower than Tab's default. */
 function ThreeAcross() {
   const [selected, setSelected] = useState('Open');
 
@@ -79,7 +79,7 @@ function ThreeAcross() {
           onPress={() => setSelected(title)}
           accessibilityRole="tab"
           height={44}
-          flexShrink={1}
+          width={100}
           {...(title === selected ? PILL : {})}
         />
       ))}
@@ -106,8 +106,8 @@ export const tabPage: ComponentPage<TabState> = {
         paddingHorizontal={3}
         paddingVertical={3}
       >
-        <Tab title="One" isSelected height={36} flexShrink={1} {...PILL} />
-        <Tab title="Two" isSelected={false} height={36} flexShrink={1} />
+        <Tab title="One" isSelected height={36} width={66} {...PILL} />
+        <Tab title="Two" isSelected={false} height={36} width={66} />
       </Item>
     ),
   },

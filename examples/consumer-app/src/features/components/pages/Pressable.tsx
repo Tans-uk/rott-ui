@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 
-import { StyleSheet } from 'react-native';
-
 import { Icon, Item, Label, Notification, Pressable } from '@tansuk/rott-ui';
 
 import type { ComponentPage } from '../types';
@@ -11,7 +9,7 @@ interface PressableState {
 }
 
 /** A disabled Pressable is not dimmed by the library; the page dims it, and says so in the code. */
-const styles = StyleSheet.create({ dimmed: { opacity: 0.5 } });
+const DIMMED = 0.5;
 
 /** The card the code describes, prop for prop. It counts its own presses, as a screen would. */
 function PressablePreview({ disabled }: PressableState) {
@@ -28,7 +26,7 @@ function PressablePreview({ disabled }: PressableState) {
       backgroundColor="white"
       accessibilityRole="button"
       disabled={disabled}
-      style={disabled ? styles.dimmed : undefined}
+      opacity={disabled ? DIMMED : undefined}
       onPress={() => setCount(count + 1)}
     >
       <Icon name="star" width={24} height={24} variant="primary" />
@@ -120,7 +118,7 @@ export const pressablePage: ComponentPage<PressableState> = {
       '  borderRadius={12}',
       '  backgroundColor="white"',
       '  accessibilityRole="button"',
-      ...(disabled ? ['  disabled', '  style={styles.dimmed}'] : []),
+      ...(disabled ? ['  disabled', `  opacity={${DIMMED}}`] : []),
       '  onPress={() => setCount(count + 1)}',
       '>',
       '  <Icon name="star" width={24} height={24} variant="primary" />',
@@ -130,9 +128,6 @@ export const pressablePage: ComponentPage<PressableState> = {
       '</Pressable>',
     ].join('\n'),
   setup: [
-    "import { StyleSheet } from 'react-native';",
-    '',
-    `const styles = StyleSheet.create({ dimmed: { opacity: ${styles.dimmed.opacity} } });`,
     'declare const count: number;',
     'declare function setCount(count: number): void;',
   ].join('\n'),
