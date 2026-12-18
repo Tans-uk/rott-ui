@@ -217,7 +217,7 @@ describe('the colour pairs of the template', () => {
       screen.getByTestId('examples-heading'),
       ...screen.getAllByTestId('example-title'),
       ...screen.getAllByTestId('example-open'),
-    ].flatMap(textPairs);
+    ].flatMap(part => textPairs(part));
 
   it.each(coatNames)('keeps to the pairs of the spec in %s', async name => {
     // BottomMenu has a button to a real screen under an example, and chips with words on them.

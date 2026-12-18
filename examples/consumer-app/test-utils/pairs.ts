@@ -95,11 +95,33 @@ export interface TextPair {
   allowed: boolean;
 }
 
+/** Whether a node lies inside a view with the given test id. */
+function inside(node: ReactTestInstance, testID: string): boolean {
+  for (let current = node.parent; current; current = current.parent) {
+    if (current.props.testID === testID) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export interface TextPairOptions {
+  /**
+   * The test id of parts whose text is left out, such as the inside of a gallery tile: the
+   * library's own drawing of a component, shown on purpose and hidden from screen readers.
+   */
+  leaveOut?: string;
+}
+
 /**
  * Every text under `root` with its colour and the colour below it, and whether the pair is one of
  * the spec's, in the colours of the current coat. A colour that is no theme colour fails.
  */
-export function textPairs(root: ReactTestInstance): TextPair[] {
+export function textPairs(
+  root: ReactTestInstance,
+  { leaveOut }: TextPairOptions = {},
+): TextPair[] {
   const colors = themeConfig.colors as Record<string, string>;
   const allowed = allowedPairs.map(([text, ground]) => [
     colors[text],
@@ -113,6 +135,7 @@ export function textPairs(root: ReactTestInstance): TextPair[] {
 
       return content.trim().length > 0;
     })
+    .filter(node => !leaveOut || !inside(node, leaveOut))
     .map(node => {
       const color = styleOf(node).color as string;
       const ground = groundOf(node);

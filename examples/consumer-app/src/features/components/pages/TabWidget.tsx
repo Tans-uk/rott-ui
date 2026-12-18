@@ -101,37 +101,14 @@ export const tabWidgetPage: ComponentPage<TabWidgetState> = {
   tile: {
     span: 1,
     tone: 'grey-900',
-    // Drawn from library parts: the real bar writes its other titles in `neutral-alpha-700`, a
-    // colour the app's text pairs do not include, and the gallery's text keeps to those pairs.
     render: () => (
-      <Item
-        flex={0}
-        row
-        width={136}
-        backgroundColor="grey-100"
-        borderRadius={10}
-        paddingHorizontal={3}
-        paddingVertical={3}
-      >
-        {['All', 'In', 'Out'].map((title, index) => (
-          <Item
-            key={title}
-            flex={1}
-            alignItemsCenter
-            paddingVertical={8}
-            borderRadius={8}
-            backgroundColor={index === 0 ? 'white' : undefined}
-          >
-            <Label
-              flex={0}
-              variant={index === 0 ? 'grey-900' : 'neutral-alpha-900'}
-              fontSize={11}
-              fontFamily={index === 0 ? 'bold' : 'regular'}
-            >
-              {title}
-            </Label>
-          </Item>
-        ))}
+      <Item flex={0} width={136}>
+        <TabWidget
+          flex={0}
+          variant="segmented"
+          pager={false}
+          titles={['All', 'In', 'Out']}
+        />
       </Item>
     ),
   },

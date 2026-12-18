@@ -16,6 +16,7 @@ import { Badge, Button, Pressable } from '@tansuk/rott-ui';
 
 import App, { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
+import { registry } from '../src/features/components/registry';
 import { styleOf } from '../test-utils/edges';
 import { textPairs } from '../test-utils/pairs';
 import { useCoat } from '../src/theme/CoatProvider';
@@ -560,8 +561,16 @@ describe('in every coat and language', () => {
       act(() => language?.setLanguage('tr'));
 
       expect(line()).toHaveTextContent('Go on, press the nose');
-      const pairs = textPairs(screen.getByTestId('home-scroll'));
+      // A tile's inside is the library's own drawing of the component, shown on purpose and
+      // hidden from screen readers; the tile's name is the app's text and is checked.
+      const pairs = textPairs(screen.getByTestId('home-scroll'), {
+        leaveOut: 'component-tile-inside',
+      });
       expect(pairs.length).toBeGreaterThan(3);
+      const texts = pairs.map(p => p.text);
+      for (const page of registry) {
+        expect(texts).toContain(page.name);
+      }
       expect(pairs.filter(p => !p.allowed)).toEqual([]);
     },
   );

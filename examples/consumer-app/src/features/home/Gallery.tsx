@@ -70,6 +70,7 @@ function Tile({ page }: { page: Page }) {
       onPress={() => open('Component', { page: page.name })}
     >
       <Item
+        testID="component-tile-inside"
         absolute
         top={0}
         left={0}
