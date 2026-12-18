@@ -275,6 +275,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
   almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor`
   verin.
+- **`Container` `center` children'ı ortalıyor.** Prop belgelenmiş ve tiplenmişti ama hiçbir şey
+  yapmıyordu; children sol üstte kalıyordu. Artık iki yönde de ortalanıyor; onunla birlikte verilen
+  bir `alignItems*` ya da `justifyContent*` prop'u kendi ekseninde kazanır. Kontrol edin: `center`
+  verilmiş bir `Container` children'ını artık ortada gösterir.
 - **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı

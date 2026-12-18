@@ -319,6 +319,10 @@ the fonts (see the font migration above).
   icons. A `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an
   app whose own palette has no `grey-800` now gets a dark default `Container` where it got none;
   give `backgroundColor` to keep another colour.
+- **`Container` `center` centres its children.** The prop was documented and typed but did
+  nothing, so the children stayed at the top left. They are now centred both ways; an
+  `alignItems*` or `justifyContent*` prop given with it wins on its own axis. Check: a `Container`
+  that had `center` set now shows its children in the middle.
 - **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
   on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own

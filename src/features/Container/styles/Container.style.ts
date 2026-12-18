@@ -3,9 +3,11 @@ import {StyleSheet} from 'react-native'
 import {commonUiStyleProperties} from '../../../utils'
 import {colorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 
-export const ContainerStyles = ({flex, noPadding, ...props}: any) =>
+export const ContainerStyles = ({flex, noPadding, center, ...props}: any) =>
   StyleSheet.create({
     defaultContainerStyle: {
+      // `center` centres the children both ways; an alignment prop given with it wins.
+      ...(center ? {alignItems: 'center', justifyContent: 'center'} : null),
       ...commonUiStyleProperties(props),
       flex: flex ?? 1,
       paddingHorizontal: noPadding ? 0 : props.paddingHorizontal,

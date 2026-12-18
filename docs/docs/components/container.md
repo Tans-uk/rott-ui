@@ -36,6 +36,9 @@ import { Container } from '@tansuk/rott-ui';
 
 ## Centered Content
 
+`center` centres the children both ways. An `alignItems*` or `justifyContent*` prop given with it
+wins on its own axis.
+
 ```tsx
 <Container center>
   <Label text="Centered Content" />

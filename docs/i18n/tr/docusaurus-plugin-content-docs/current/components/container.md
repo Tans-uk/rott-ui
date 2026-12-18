@@ -36,6 +36,9 @@ import { Container } from '@tansuk/rott-ui';
 
 ## Ortalanmış İçerik {#centered-content}
 
+`center` children'ı iki yönde de ortalar. Onunla birlikte verilen bir `alignItems*` ya da
+`justifyContent*` prop'u kendi ekseninde kazanır.
+
 ```tsx
 <Container center>
   <Label text="Centered Content" />
