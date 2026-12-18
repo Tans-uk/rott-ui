@@ -455,6 +455,22 @@ describe('the Alert page', () => {
   });
 });
 
+describe('the Image page', () => {
+  it('names each bundled image once for a screen reader, by its caption', async () => {
+    await openPage('Image');
+
+    for (const name of [
+      'rott-happy',
+      'rott-curious',
+      'rott-sad',
+      'rott-asleep',
+    ]) {
+      expect(screen.queryAllByLabelText(name)).toHaveLength(0);
+      expect(screen.getAllByText(name)).toHaveLength(1);
+    }
+  });
+});
+
 describe('the Modal page', () => {
   it('opens the real sheet with what the controls say, and closes it from code', async () => {
     await openPage('Modal');

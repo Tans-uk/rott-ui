@@ -23,18 +23,16 @@ const BUNDLED = [
   'rott-asleep',
 ] as const;
 
-/** Every bundled picture with its name under it, two to a row. */
+/**
+ * Every bundled picture with its name under it, two to a row. The caption names the picture for a
+ * screen reader; a label on the picture too would read the name twice.
+ */
 function BundledImages() {
   return (
     <Item flex={0} row flexWrap="wrap" justifyContentSpaceBetween gap={12}>
       {BUNDLED.map(name => (
         <Item key={name} flex={0} alignItemsCenter gap={6}>
-          <Image
-            name={name}
-            width={112}
-            height={112}
-            accessibilityLabel={name}
-          />
+          <Image name={name} width={112} height={112} />
           <Label flex={0} variant="grey-900" fontSize={13}>
             {name}
           </Label>
