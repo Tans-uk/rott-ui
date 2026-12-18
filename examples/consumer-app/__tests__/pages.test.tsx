@@ -611,6 +611,30 @@ describe('the Timer page', () => {
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
   });
+
+  it.each([30, 90, 180])(
+    'shows in its code the card, the timer and the three buttons the preview draws, from %i',
+    async from => {
+      await openPage('Timer', { from });
+      const code = shownCode();
+
+      expect(code).toContain(`useTimer(${from})`);
+      expect(code).toMatch(
+        /<Item\n\s+flex=\{0\}\n\s+width="100%"\n\s+backgroundColor="white"/,
+      );
+      expect(code).toMatch(/<TimerComponent\n\s+flex=\{0\}/);
+      expect(code).toMatch(/<Item flex=\{0\} row width="100%" gap=\{8\}>/);
+      expect(
+        code.match(/<Button variant="primary" size=\{\{height: 'md'\}\}/g),
+      ).toHaveLength(1);
+      expect(
+        code.match(
+          /<Button\s+variant="primary-outline"\s+size=\{\{height: 'md'\}\}/g,
+        ),
+      ).toHaveLength(2);
+      expect(code).not.toContain('<>');
+    },
+  );
 });
 
 describe('the List page', () => {
