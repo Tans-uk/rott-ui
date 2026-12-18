@@ -10,6 +10,7 @@ import {
 } from '@tansuk/rott-ui';
 
 import { CodeBlock } from '../../../ui/CodeBlock';
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 type Picture = 'rott-happy' | 'rott-sad' | 'rott-curious';
@@ -36,7 +37,8 @@ const OUTCOME: Record<Picture, { title: string; description: string }> = {
 
 const HEADER = 'Send money';
 
-const done = () => Notification.info('Done', 'The flow would close here.');
+const done = () =>
+  pageToast(Notification.info('Done', 'The flow would close here.'));
 
 /** The params the preview's screen gets; `codeOf` writes the same ones out. */
 const paramsOf = ({ state }: ResultState): ResultScreenParamModel => ({

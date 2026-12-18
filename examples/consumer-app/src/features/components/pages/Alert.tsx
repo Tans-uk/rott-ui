@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { Alert, Button, Item, Notification } from '@tansuk/rott-ui';
 
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 interface AlertState {
@@ -19,7 +20,7 @@ const BANNER = {
 } as const;
 
 const addMoney = () =>
-  Notification.info(BANNER.action, 'Money would be added here.');
+  pageToast(Notification.info(BANNER.action, 'Money would be added here.'));
 
 /**
  * The banner with a close button, which the page owns: closing it hides it, and a button brings it

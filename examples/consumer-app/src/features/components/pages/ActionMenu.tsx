@@ -9,6 +9,7 @@ import {
   type ActionModel,
 } from '@tansuk/rott-ui';
 
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 interface ActionMenuState {
@@ -96,7 +97,7 @@ const iban = (name: string, title: string, text: string): ActionModel => ({
   title,
   action: () => {
     ActionMenu.hideActionMenu();
-    Notification.info(title, text);
+    pageToast(Notification.info(title, text));
   },
 });
 

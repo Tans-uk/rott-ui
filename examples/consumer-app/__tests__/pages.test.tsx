@@ -529,6 +529,45 @@ describe('the Notification page', () => {
   });
 });
 
+describe('a page that shows toasts', () => {
+  afterEach(() => act(() => Notification.hideAll()));
+
+  const toastTitle = () =>
+    screen.queryByTestId('notification-title-test-id')?.props.children;
+
+  it('hides the toasts it showed when the page goes, and only then', async () => {
+    await openPage('Notification');
+    const success = jest.spyOn(Notification, 'success');
+    const hide = jest.spyOn(Notification, 'hide');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Show the toast' }));
+    await settle();
+    const id = success.mock.results[0].value as string;
+    expect(id).toBeTruthy();
+    expect(toastTitle()).toBe('Money sent');
+
+    // A real screen on top leaves the page, and its toast, where they are.
+    fireEvent.press(screen.getByRole('button', { name: 'Open a product' }));
+    await settle();
+    expect(top()?.name).toBe('Product');
+    expect(hide).not.toHaveBeenCalled();
+    expect(toastTitle()).toBe('Money sent');
+
+    act(() => navigationRef.goBack());
+    await settle();
+    expect(top()?.name).toBe('Component');
+    expect(hide).not.toHaveBeenCalled();
+
+    // Back to the components: the page goes, and its toast with it.
+    act(() => navigationRef.goBack());
+    await settle();
+    expect(top()?.name).toBe('Tabs');
+    expect(hide).toHaveBeenCalledWith(id);
+    expect(hide).toHaveBeenCalledTimes(1);
+    expect(toastTitle()).toBeUndefined();
+  });
+});
+
 describe('the Result page', () => {
   it("shows the library's own screen with the params the code passes", async () => {
     await openPage('Result', { state: 'rott-sad' });

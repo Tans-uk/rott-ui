@@ -16,6 +16,7 @@ import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { pageNamed } from '../registry';
 import type { ComponentPage } from '../types';
 import { CodeHalf, PreviewHalf } from './PageParts';
+import { useHidePageToasts } from './pageToasts';
 
 const styles = StyleSheet.create({
   /** The content is at least as tall as the screen, so the white reaches the bottom. */
@@ -32,6 +33,8 @@ export function ComponentScreen() {
   const params = useRoute<RouteProp<RootStackParamList, 'Component'>>().params;
   // A page's state is its own; the registry holds pages of every state.
   const page = pageNamed(params.page) as ComponentPage<object> | undefined;
+  // The toasts the page showed go with it.
+  useHidePageToasts();
 
   if (!page) {
     return null;
