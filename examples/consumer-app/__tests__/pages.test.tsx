@@ -177,6 +177,20 @@ describe.each(pages.map(page => [page.name, page] as const))(
         `https://docs-rottui.tansuk.dev/docs/components/${page.docs}`,
       );
     });
+
+    it('keeps its name on one line, smaller when it does not fit', async () => {
+      await openPage(page.name);
+      const title = within(screen.getByTestId('page-header')).getByRole(
+        'header',
+        { name: page.name },
+      );
+
+      // A name is one word: it shrinks rather than break; a short one keeps its size.
+      expect(title.props.numberOfLines).toBe(1);
+      expect(title.props.adjustsFontSizeToFit).toBe(true);
+      expect(title.props.minimumFontScale).toBeGreaterThan(0);
+      expect(title.props.minimumFontScale).toBeLessThanOrEqual(0.5);
+    });
   },
 );
 
@@ -196,6 +210,18 @@ describe('the template', () => {
     await settle();
 
     expect(top()?.name).toBe('Tabs');
+  });
+
+  it('gives the Docs link a touch target of at least 44 points on any phone', async () => {
+    await openPage('Button');
+    const link = screen.getByRole('link', {
+      name: 'Button docs, opens in your browser',
+    });
+
+    // Not a size prop: the library scales those to the phone, under 44 on a narrow one.
+    const style = styleOf(link);
+    expect(style.minHeight).toBe(44);
+    expect(style.height).toBeUndefined();
   });
 
   it('says so when the docs cannot be opened', async () => {

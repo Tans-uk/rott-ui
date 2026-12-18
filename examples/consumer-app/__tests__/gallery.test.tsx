@@ -6,7 +6,14 @@
  */
 
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
 import { Button } from '@tansuk/rott-ui';
 
 import { AppContent, AppProviders } from '../App';
@@ -111,6 +118,22 @@ describe('the tiles', () => {
     expect(still).toBe(true);
     // Only the tile answers to the name: the Button inside is out of the screen reader's reach.
     expect(screen.getAllByRole('button', { name: 'Button' })).toHaveLength(1);
+  });
+
+  it('keeps every name on one line of its tile, smaller when it does not fit', () => {
+    renderApp();
+
+    for (const name of names) {
+      const tile = screen.getByTestId(`component-tile-${name}`);
+      const label = within(tile).getByText(name);
+      // A name is one word: it shrinks rather than break, within the tile's sides.
+      expect(label.props.numberOfLines).toBe(1);
+      expect(label.props.adjustsFontSizeToFit).toBe(true);
+      expect(label.props.minimumFontScale).toBeLessThanOrEqual(0.5);
+      const style = StyleSheet.flatten(label.props.style);
+      expect(typeof style.left).toBe('number');
+      expect(style.right).toBe(style.left);
+    }
   });
 
   it('opens the page of a tile', async () => {

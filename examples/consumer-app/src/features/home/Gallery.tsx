@@ -21,7 +21,7 @@ import {
 import { EdgeChips } from '../../ui/EdgeChips';
 import { matches } from '../../ui/search';
 import { FIELD_BORDER } from '../../ui/fieldLabel';
-import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, NAME_MIN_SCALE } from '../../ui/useLargeText';
 
 export interface GalleryFilters {
   query: string;
@@ -87,6 +87,7 @@ function Tile({ page }: { page: Page }) {
       <Label
         absolute
         left={14}
+        right={14}
         bottom={11}
         flex={0}
         variant={inkOn[tone]}
@@ -94,6 +95,10 @@ function Tile({ page }: { page: Page }) {
         fontSize={18}
         maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
         letterSpacing={-0.4}
+        // A name is one word: in half a row, or with large text, it gets smaller, never broken.
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={NAME_MIN_SCALE}
       >
         {page.name}
       </Label>

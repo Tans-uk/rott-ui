@@ -1,13 +1,24 @@
 import React from 'react';
 
-import { Linking } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import { Icon, Item, Label, Notification, Pressable } from '@tansuk/rott-ui';
 
 import { DOCS } from '../../account/AccountSettings';
 import { BackButton } from '../../../ui/BackButton';
-import { DISPLAY_TEXT_LIMIT } from '../../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, NAME_MIN_SCALE } from '../../../ui/useLargeText';
 import { pageToast } from './pageToasts';
+
+/** The smallest touch target, in points. */
+const TARGET = 44;
+
+/**
+ * The Docs link's height, in points: the library scales its own size props to the screen, which
+ * would take it under 44 on a phone narrower than its reference.
+ */
+const styles = StyleSheet.create({
+  target: { minHeight: TARGET },
+});
 
 /** The page of a component on the docs site, from its path under /docs/components. */
 export const docsAddress = (path: string) => `${DOCS}/docs/components/${path}`;
@@ -71,8 +82,8 @@ export function PageHeader({ name, summary, docs }: PageHeaderProps) {
           row
           alignItemsCenter
           gap={6}
-          height={44}
           paddingHorizontal={12}
+          style={styles.target}
           onPress={openDocs}
         >
           <Label flex={0} variant="secondary" fontSize={15} fontFamily="bold">
@@ -96,6 +107,10 @@ export function PageHeader({ name, summary, docs }: PageHeaderProps) {
         letterSpacing={-1.5}
         marginTop={2}
         accessibilityRole="header"
+        // A name is one word: on a narrow phone or with large text it gets smaller, never broken.
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={NAME_MIN_SCALE}
       >
         {name}
       </Label>
