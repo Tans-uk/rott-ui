@@ -1,8 +1,16 @@
+import { avatarPage } from './pages/Avatar';
+import { badgePage } from './pages/Badge';
 import { bottomMenuPage } from './pages/BottomMenu';
 import { buttonPage } from './pages/Button';
+import { chipPage } from './pages/Chip';
+import { emptyStatePage } from './pages/EmptyState';
+import { iconPage } from './pages/Icon';
+import { imagePage } from './pages/Image';
 import { inputPage } from './pages/Input';
+import { labelPage } from './pages/Label';
 import { modalPage } from './pages/Modal';
 import { pressablePage } from './pages/Pressable';
+import { skeletonPage } from './pages/Skeleton';
 import { tabPage } from './pages/Tab';
 import { tabWidgetPage } from './pages/TabWidget';
 import { togglePage } from './pages/Toggle';
@@ -23,6 +31,14 @@ export const registry: ComponentPage<any>[] = [
   inputPage,
   togglePage,
   toggleRowPage,
+  labelPage,
+  badgePage,
+  avatarPage,
+  chipPage,
+  iconPage,
+  imagePage,
+  emptyStatePage,
+  skeletonPage,
   modalPage,
 ];
 

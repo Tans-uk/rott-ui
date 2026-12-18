@@ -16,10 +16,17 @@ import {
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
-import { Label, Modal } from '@tansuk/rott-ui';
+import {
+  defaultThemeConfig,
+  Label,
+  Modal,
+  Pressable,
+  type IconKeys,
+} from '@tansuk/rott-ui';
 
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
+import { iconPage } from '../src/features/components/pages/Icon';
 import { registry } from '../src/features/components/registry';
 import {
   states,
@@ -359,5 +366,38 @@ describe('the Modal page', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
     await settle();
     expect(screen.queryByText('Turn on alerts?')).toBeNull();
+  });
+});
+
+describe('the Icon page', () => {
+  it('draws only the icons near the screen, and puts the one picked in the preview and the code', async () => {
+    await openPage('Icon', { size: 32 });
+
+    // Every built-in icon is in the list, but only the columns near the screen are drawn.
+    const drawn = screen
+      .UNSAFE_getAllByType(Pressable)
+      .filter(cell => String(cell.props.testID).startsWith('icon-pick-'));
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(drawn.length).toBeLessThan(
+      Object.keys(defaultThemeConfig.icons).length,
+    );
+
+    // Until the list has measured itself, which never happens here, it keeps its cells hidden
+    // from touches; the cell's own press is called instead.
+    const cell = drawn[1];
+    const name = cell.props.accessibilityLabel as IconKeys;
+    expect(cell.props.accessibilityState).toEqual({ checked: false });
+    act(() => cell.props.onPress());
+    await settle();
+
+    expect(shownCode()).toBe(
+      iconPage.code({ name, size: 32, variant: 'primary' }),
+    );
+    expect(
+      screen
+        .UNSAFE_getAllByType(Pressable)
+        .find(other => other.props.testID === `icon-pick-${name}`)!.props
+        .accessibilityState,
+    ).toEqual({ checked: true });
   });
 });
