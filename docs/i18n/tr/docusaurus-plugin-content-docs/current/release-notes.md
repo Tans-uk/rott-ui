@@ -434,9 +434,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **Bir `ChipGroup` chip'ine dokunuş, klavye açıkken chip'e ulaşıyor.** Chip'ler, ilk dokunuşu
   klavyeye bırakan yatay bir scroll view içinde duruyordu; bu yüzden bir alan odaktayken bir chip'e
   ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;
-  `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: klavye açıkken bir chip'e tek
-  dokunuş artık onu seçer ve klavye açık kalır; satırda chip'lerin arasına dokunmak klavyeyi yine
-  kapatır.
+  `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: grup bir `Container`, bir
+  `ModalContainer` ya da `keyboardShouldPersistTaps='handled'` verilmiş bir scroll view içindeyse,
+  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır. React Native'in
+  varsayılanını koruyan bir scroll view içinde (örneğin `scrollEnabled` verilmiş bir `Content`)
+  ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki scroll view alır. Satırda
+  chip'lerin arasına dokunmak klavyeyi yine kapatır.
 - **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
   durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
   başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca

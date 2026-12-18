@@ -471,8 +471,12 @@ the fonts (see the font migration above).
 - **A tap on a `ChipGroup` chip reaches the chip while the keyboard is up.** The chips sit in a
   horizontal scroll view that let the keyboard take the first tap, so with a field focused the
   first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
-  `Container` and `ModalContainer` already do. Check: with the keyboard up, one tap on a chip now
-  selects it and the keyboard stays open; a tap on the row between chips still closes it.
+  `Container` and `ModalContainer` already do. Check: where the group sits in a `Container`, a
+  `ModalContainer` or a scroll view with `keyboardShouldPersistTaps='handled'`, one tap on a chip
+  now selects it with the keyboard up, and the keyboard stays open. Inside a scroll view that keeps
+  React Native's default (a `Content` with `scrollEnabled`, for one) the first tap still only
+  closes the keyboard, because the outer scroll view takes it. A tap on the row between chips
+  still closes the keyboard.
 - **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
   stopped the timer and coming back started it, whatever it was doing before, so a timer that was
   never started or was paused began to count by itself. Now only a timer that was counting when
