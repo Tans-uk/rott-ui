@@ -64,9 +64,7 @@ const tapsGoThrough = (node: ReactTestInstance) =>
 
 /** The scroll views of the rows of chips whose `testID` matches. */
 const chipRows = (testID: RegExp) =>
-  screen
-    .getAllByTestId(testID)
-    .filter(node => typeof node.type === 'string');
+  screen.getAllByTestId(testID).filter(node => typeof node.type === 'string');
 
 const chipTapsGoThrough = (testID: RegExp) => {
   const rows = chipRows(testID);
