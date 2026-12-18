@@ -336,8 +336,10 @@ the fonts (see the font migration above).
   got no such padding, so in an app that draws under the status bar (edge to edge) the toast covered
   it. On Android a toast now starts at the larger of 30 points and the top inset plus 8 points; iOS
   is unchanged. An app that is not edge to edge has a top inset of 0 on Android and keeps 30, and so
-  does a `NotificationProvider` with no `SafeAreaProvider` above it. Check: on Android edge to edge,
-  toasts appear lower, 8 points below the status bar.
+  does a `NotificationProvider` with no `SafeAreaProvider` above it. A hand-written mock of
+  `react-native-safe-area-context` in an app's tests that has the hooks but neither
+  `SafeAreaFrameContext` nor `SafeAreaInsetsContext` works too: the toast keeps 30. Check: on
+  Android edge to edge, toasts appear lower, 8 points below the status bar.
 - **`Input type="otp"` keeps digits typed with no pause.** After every caret move the field sent a
   caret that was not at the end of the shown code back to that end. With a parent that renders the
   new value late (a value kept in navigation params or a store), the shown code was shorter than

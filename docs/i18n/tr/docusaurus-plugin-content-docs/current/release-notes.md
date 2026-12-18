@@ -293,7 +293,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   uygulamada toast status bar'ı örtüyordu. Android'de toast artık 30 point ile üst inset'in 8 point
   fazlasından büyük olanında başlıyor; iOS değişmedi. Edge to edge olmayan bir uygulamanın Android'de
   üst inset'i 0'dır ve 30'da kalır; üstünde `SafeAreaProvider` olmayan bir `NotificationProvider` da
-  öyle. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
+  öyle. Bir uygulamanın testlerinde hook'ları olan ama ne `SafeAreaFrameContext` ne de
+  `SafeAreaInsetsContext` içeren elle yazılmış bir `react-native-safe-area-context` mock'u da sorun
+  çıkarmıyor: toast 30'da kalıyor. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
   daha aşağıda, status bar'ın 8 point altında görünür.
 - **`Input type="otp"` arasız yazılan rakamları koruyor.** Alan her imleç hareketinden sonra,
   gösterilen kodun sonunda olmayan bir imleci o sona geri gönderiyordu. Yeni değeri geç render eden

@@ -2,6 +2,7 @@ import React from 'react'
 
 import {Platform, Text} from 'react-native'
 
+import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
 import {NotificationProvider} from '../providers/NotificationProvider'
 import {ToasterNotificationProvider} from '../providers/ToasterNotificationProvider'
 
@@ -99,5 +100,27 @@ describe('Notification providers and the safe area', () => {
     )
 
     expect(lastOffsetTop()).toBe(60)
+  })
+
+  it('useOptionalSafeArea gives the corrected insets when both contexts are provided', async () => {
+    const {Dimensions} = require('react-native')
+    const {width, height} = Dimensions.get('screen')
+    const Probe = () => <Text testID='insets'>{JSON.stringify(useOptionalSafeArea())}</Text>
+
+    // A frame shorter than the screen: the insets come from the frame and the screen.
+    await render(
+      <SafeAreaFrameContext.Provider value={{x: 0, y: 40, width, height: height - 60}}>
+        <SafeAreaInsetsContext.Provider value={{top: 0, bottom: 0, left: 0, right: 0}}>
+          <Probe />
+        </SafeAreaInsetsContext.Provider>
+      </SafeAreaFrameContext.Provider>
+    )
+
+    expect(JSON.parse(screen.getByTestId('insets').props.children)).toEqual({
+      top: 40,
+      bottom: 20,
+      left: 0,
+      right: 0,
+    })
   })
 })
