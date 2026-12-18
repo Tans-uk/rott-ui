@@ -68,7 +68,11 @@ const LOADING_ROW_CODE = [
  * three rows, so the page passes an `EmptyState` of its own, which the list draws as it is.
  */
 const noContacts = (
-  <EmptyState icon="user" iconSize={56} title="No contacts yet" />
+  <EmptyState
+    icon="user"
+    iconSize={56}
+    title={{ text: 'No contacts yet', variant: 'grey-900' }}
+  />
 );
 
 const codeOf = ({ state, separator }: ListState) =>
@@ -88,7 +92,11 @@ const codeOf = ({ state, separator }: ListState) =>
     ...(state === 'empty'
       ? [
           '  emptyState={',
-          '    <EmptyState icon="user" iconSize={56} title="No contacts yet" />',
+          '    <EmptyState',
+          '      icon="user"',
+          '      iconSize={56}',
+          "      title={{text: 'No contacts yet', variant: 'grey-900'}}",
+          '    />',
           '  }',
         ]
       : []),

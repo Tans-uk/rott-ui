@@ -26,6 +26,7 @@ import {
   FavoriteSwipeComponent,
   Pressable,
   Skeleton,
+  themeConfig,
   type IconKeys,
 } from '@tansuk/rott-ui';
 
@@ -667,6 +668,18 @@ describe('the List page', () => {
     await layOut();
     expect(stage().queryByText('Jonas Okafor')).toBeNull();
     expect(stage().getByText('No contacts yet')).toBeTruthy();
+  });
+
+  it('draws the empty state title in a dark colour on the white list, and writes it so', async () => {
+    await openPage('List', { state: 'empty' });
+    await layOut();
+
+    expect(styleOf(stage().getByText('No contacts yet')).color).toBe(
+      themeConfig.colors['grey-900'],
+    );
+    expect(shownCode()).toContain(
+      "title={{text: 'No contacts yet', variant: 'grey-900'}}",
+    );
   });
 
   it('swipes a row open to the favourite action, which a screen reader reaches as an action', async () => {
