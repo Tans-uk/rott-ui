@@ -73,5 +73,13 @@ it('builds one snippet per page and state, each importing what its code names', 
     for (const file of files) {
       fs.writeFileSync(path.join(FOLDER, file.name), file.text);
     }
+    // The type check passes on an empty folder (rott.config.ts keeps the program non-empty), so a
+    // write that went wrong would go unseen there.
+    expect(
+      fs
+        .readdirSync(FOLDER)
+        .filter(name => name.endsWith('.tsx'))
+        .sort(),
+    ).toEqual(files.map(file => file.name).sort());
   }
 });
