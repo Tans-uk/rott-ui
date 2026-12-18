@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { Linking } from 'react-native';
+import { Linking, ScrollView } from 'react-native';
 import {
   act,
   fireEvent,
@@ -24,6 +24,7 @@ import {
   Modal,
   Notification,
   Pressable,
+  Skeleton,
   type IconKeys,
 } from '@tansuk/rott-ui';
 
@@ -569,5 +570,38 @@ describe('the Timer page', () => {
     await wait(1100);
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
+  });
+});
+
+describe('the List page', () => {
+  const stage = () => within(screen.getByTestId('component-preview-stage'));
+
+  /** The library lists in a FlashList, which draws its rows once it knows its size. */
+  const layOut = async () => {
+    for (const scroll of stage().UNSAFE_getAllByType(ScrollView)) {
+      fireEvent(scroll, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 342, height: 183 } },
+      });
+    }
+    await settle();
+  };
+
+  it('draws the contacts, loading rows, or its own empty state, as the code says', async () => {
+    await openPage('List', { state: 'data' });
+    await layOut();
+    expect(stage().getByText('Jonas Okafor')).toBeTruthy();
+    expect(stage().queryByText('No contacts yet')).toBeNull();
+    screen.unmount();
+
+    await openPage('List', { state: 'loading' });
+    await layOut();
+    expect(stage().queryByText('Jonas Okafor')).toBeNull();
+    expect(stage().UNSAFE_getAllByType(Skeleton).length).toBeGreaterThan(0);
+    screen.unmount();
+
+    await openPage('List', { state: 'empty' });
+    await layOut();
+    expect(stage().queryByText('Jonas Okafor')).toBeNull();
+    expect(stage().getByText('No contacts yet')).toBeTruthy();
   });
 });

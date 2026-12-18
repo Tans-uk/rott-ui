@@ -87,7 +87,10 @@ describe('the tiles', () => {
         ),
       ).toBe(true);
     }
-    expect(screen.queryByRole('radio', { name: 'Layout' })).toBeNull();
+    for (const category of categories) {
+      const chip = screen.queryByRole('radio', { name: category });
+      expect(!!chip).toBe(registry.some(page => page.category === category));
+    }
     fireEvent.press(screen.getByRole('radio', { name: 'All' }));
     expect(shown()).toHaveLength(registry.length);
   });

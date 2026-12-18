@@ -6,15 +6,25 @@ import { badgePage } from './pages/Badge';
 import { bottomMenuPage } from './pages/BottomMenu';
 import { buttonPage } from './pages/Button';
 import { chipPage } from './pages/Chip';
+import { commonItemPage } from './pages/CommonItem';
+import { containerPage } from './pages/Container';
+import { contentPage } from './pages/Content';
 import { emptyStatePage } from './pages/EmptyState';
+import { footerPage } from './pages/Footer';
+import { formContainerPage } from './pages/FormContainer';
+import { headerPage } from './pages/Header';
 import { iconPage } from './pages/Icon';
 import { imagePage } from './pages/Image';
+import { imageBackgroundPage } from './pages/ImageBackground';
 import { inputPage } from './pages/Input';
+import { itemPage } from './pages/Item';
 import { labelPage } from './pages/Label';
+import { listPage } from './pages/List';
 import { modalPage } from './pages/Modal';
 import { notificationPage } from './pages/Notification';
 import { pressablePage } from './pages/Pressable';
 import { resultPage } from './pages/Result';
+import { separatorPage } from './pages/Separator';
 import { skeletonPage } from './pages/Skeleton';
 import { tabPage } from './pages/Tab';
 import { tabWidgetPage } from './pages/TabWidget';
@@ -52,6 +62,16 @@ export const registry: ComponentPage<any>[] = [
   notificationPage,
   resultPage,
   timerPage,
+  listPage,
+  commonItemPage,
+  separatorPage,
+  formContainerPage,
+  imageBackgroundPage,
+  containerPage,
+  contentPage,
+  headerPage,
+  footerPage,
+  itemPage,
 ];
 
 /** The page of a component, by its name. */
