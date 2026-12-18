@@ -77,6 +77,11 @@ describe('tabs', () => {
 });
 
 describe('useOpen', () => {
+  // A spy is put back even when an assertion before the end of its test fails.
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('pushes one screen when the link is pressed twice in the same tick', () => {
     render(<App />);
     fireEvent.press(screen.getByRole('tab', { name: 'Theme' }));
@@ -103,7 +108,6 @@ describe('useOpen', () => {
 
     expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
     expect(dismiss).toHaveBeenCalledTimes(1);
-    dismiss.mockRestore();
   });
 
   it('opens the screen again after going back', () => {
