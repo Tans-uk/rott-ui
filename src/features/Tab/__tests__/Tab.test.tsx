@@ -87,6 +87,14 @@ describe('Tab -> Custom Component', () => {
 
     expect(tabElement).toHaveAccessibilityState({selected: false})
   })
+
+  it('rounds its corners with borderRadius', async () => {
+    const {getByTestId} = await render(
+      <Tab testID='tab' title='Day' isSelected borderRadius={8} backgroundColor='secondary' />
+    )
+
+    expect(getByTestId('tab')).toHaveStyle({borderRadius: 8})
+  })
 })
 
 commonUiTestExtension(<Tab testID={testId.tabTestId('tab')} />, testId.tabTestId('tab'))

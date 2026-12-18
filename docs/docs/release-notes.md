@@ -439,6 +439,10 @@ the fonts (see the font migration above).
   its own. The installation guide now says when an app's own icons need a `.svgrrc`, and names the
   right `react-native-svg-transformer` version (1.5.1 or later; it said 5.0.0, which does not
   exist).
+- **`Pressable` and `Tab` round their corners.** Both took `borderRadius` and the four corner radii
+  (`borderTopStartRadius` and the rest) from the common props but never drew them, so a pressable
+  card or a pill-shaped tab stayed square. They are now drawn, as `Item` draws them. Check: a
+  `Pressable` or `Tab` that passes a radius it did not mean to show now has round corners.
 
 ### Deprecated
 

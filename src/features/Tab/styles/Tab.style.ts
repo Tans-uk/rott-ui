@@ -6,7 +6,8 @@ import {commonUiStyleProperties, display} from '../../../utils'
 export const TabStyle = (props?: any) =>
   StyleSheet.create({
     container: {
-      ...(commonUiStyleProperties(props) as any),
+      // borderRadius and the corner radii are only read when asked for, as Item does.
+      ...(commonUiStyleProperties({...props, includeBorderRadius: true}) as any),
 
       width: display.px(159.5),
       alignItems: 'center',

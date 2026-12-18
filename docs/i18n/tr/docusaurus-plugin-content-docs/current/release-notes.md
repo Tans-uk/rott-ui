@@ -399,6 +399,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kendi ikonlarına uygulamaya devam ediyor. Kurulum rehberi artık uygulamanın kendi ikonlarının ne
   zaman `.svgrrc` istediğini söylüyor ve doğru `react-native-svg-transformer` sürümünü veriyor
   (1.5.1 ya da sonrası; var olmayan 5.0.0 yazıyordu).
+- **`Pressable` ve `Tab` köşelerini yuvarlıyor.** İkisi de ortak prop'lardan `borderRadius`'u ve dört
+  köşe yarıçapını (`borderTopStartRadius` ve diğerleri) alıyor ama hiç çizmiyordu; bu yüzden
+  basılabilir bir kart ya da hap biçimli bir tab köşeli kalıyordu. Artık `Item`'daki gibi çiziliyorlar.
+  Kontrol edin: göstermek istemediği bir yarıçap veren bir `Pressable` ya da `Tab` artık yuvarlak
+  köşeli.
 
 ### Deprecated {#deprecated}
 

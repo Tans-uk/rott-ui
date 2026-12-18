@@ -90,5 +90,22 @@ describe('Pressable -> Custom Component', () => {
     expect(textElement).toHaveStyle({fontWeight: 'bold'})
   })
 
+  it('rounds its corners with borderRadius and the corner radii', async () => {
+    const {getByTestId} = await render(
+      <>
+        <Pressable testID='round' borderRadius={12} />
+        <Pressable testID='top' borderTopStartRadius={24} borderTopEndRadius={20} />
+        <Pressable testID='bottom' borderBottomStartRadius={8} borderBottomEndRadius={4} />
+      </>
+    )
+
+    expect(getByTestId('round')).toHaveStyle({borderRadius: 12})
+    expect(getByTestId('top')).toHaveStyle({borderTopStartRadius: 24, borderTopEndRadius: 20})
+    expect(getByTestId('bottom')).toHaveStyle({
+      borderBottomStartRadius: 8,
+      borderBottomEndRadius: 4,
+    })
+  })
+
   commonUiTestExtension(<Pressable testID={testId.pressableTestId} />, testId.pressableTestId)
 })
