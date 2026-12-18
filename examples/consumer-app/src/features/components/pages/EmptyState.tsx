@@ -2,6 +2,7 @@ import React from 'react';
 
 import { EmptyState, Notification } from '@tansuk/rott-ui';
 
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 interface EmptyStateState {
@@ -19,8 +20,10 @@ const ACTION = 'Clear filters';
 const LINK = 'Browse everything';
 
 /** What the buttons would do on a real screen. */
-const clear = () => Notification.info(ACTION, 'The filters would clear here.');
-const browse = () => Notification.info(LINK, 'Every product would show here.');
+const clear = () =>
+  pageToast(Notification.info(ACTION, 'The filters would clear here.'));
+const browse = () =>
+  pageToast(Notification.info(LINK, 'Every product would show here.'));
 
 export const emptyStatePage: ComponentPage<EmptyStateState> = {
   name: 'EmptyState',

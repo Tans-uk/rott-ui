@@ -7,6 +7,7 @@ import { Icon, Item, Label, Notification, Pressable } from '@tansuk/rott-ui';
 import { DOCS } from '../../account/AccountSettings';
 import { BackButton } from '../../../ui/BackButton';
 import { DISPLAY_TEXT_LIMIT } from '../../../ui/useLargeText';
+import { pageToast } from './pageToasts';
 
 /** The page of a component on the docs site, from its path under /docs/components. */
 export const docsAddress = (path: string) => `${DOCS}/docs/components/${path}`;
@@ -28,9 +29,11 @@ export function PageHeader({ name, summary, docs }: PageHeaderProps) {
 
   const openDocs = () => {
     Linking.openURL(address).catch(() =>
-      Notification.warning(
-        'The docs did not open',
-        `Open ${address.replace(/^https:\/\//, '')} in a browser.`,
+      pageToast(
+        Notification.warning(
+          'The docs did not open',
+          `Open ${address.replace(/^https:\/\//, '')} in a browser.`,
+        ),
       ),
     );
   };

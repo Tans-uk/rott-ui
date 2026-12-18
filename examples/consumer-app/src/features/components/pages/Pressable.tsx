@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 
 import { Icon, Item, Label, Notification, Pressable } from '@tansuk/rott-ui';
 
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 interface PressableState {
@@ -48,7 +49,9 @@ function FindUsCard() {
       minHeight={56}
       accessibilityRole="button"
       accessibilityLabel="Find us, open the map"
-      onPress={() => Notification.info('Find us', 'A map would open here.')}
+      onPress={() =>
+        pageToast(Notification.info('Find us', 'A map would open here.'))
+      }
     >
       <Item
         flex={0}

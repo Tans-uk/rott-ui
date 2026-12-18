@@ -8,6 +8,7 @@ import {
   type CommonItemProps,
 } from '@tansuk/rott-ui';
 
+import { pageToast } from '../template/pageToasts';
 import type { ComponentPage } from '../types';
 
 type Right = 'chevron' | 'text' | 'radio' | 'check';
@@ -24,9 +25,8 @@ const AMOUNT = '$62.10';
 const BADGE = { label: 'Auto-pay', tone: 'success' } as const;
 
 /** What a row that opens something does here: the row has nowhere to go on this page. */
-const open = () => {
-  Notification.info(TITLE, 'The bill would open here.');
-};
+const open = () =>
+  pageToast(Notification.info(TITLE, 'The bill would open here.'));
 
 /** The props the right side adds, as the preview passes them; `codeOf` writes the same ones. */
 function rightProps(
@@ -55,14 +55,14 @@ function codeOf({ leftIcon, right, badge }: CommonItemState): string {
     right === 'chevron'
       ? ['  showChevron', '  onPress={open}']
       : right === 'text'
-        ? [`  trailingText="${AMOUNT}"`, '  onPress={open}']
-        : [
-            '  showSelected',
-            '  selectedPosition="right"',
-            `  selectedIconType="${right}"`,
-            '  selected={selected}',
-            '  onPress={() => setSelected(!selected)}',
-          ];
+      ? [`  trailingText="${AMOUNT}"`, '  onPress={open}']
+      : [
+          '  showSelected',
+          '  selectedPosition="right"',
+          `  selectedIconType="${right}"`,
+          '  selected={selected}',
+          '  onPress={() => setSelected(!selected)}',
+        ];
 
   return [
     '<CommonItem',
@@ -87,11 +87,11 @@ function codeOf({ leftIcon, right, badge }: CommonItemState): string {
 function CommonItemPreview({ leftIcon, right, badge }: CommonItemState) {
   const [selected, setSelected] = useState(true);
   const left =
-    leftIcon === 'icon'
-      ? 'bill'
-      : leftIcon === 'avatar'
-        ? <Avatar name={TITLE} tone="primary" />
-        : undefined;
+    leftIcon === 'icon' ? (
+      'bill'
+    ) : leftIcon === 'avatar' ? (
+      <Avatar name={TITLE} tone="primary" />
+    ) : undefined;
 
   return (
     <CommonItem
@@ -164,17 +164,19 @@ export const commonItemPage: ComponentPage<CommonItemState> = {
             title="Personal details"
             leftIcon="user"
             showChevron
-            onPress={() => {
-              Notification.info('Personal details', 'They would open here.');
-            }}
+            onPress={() =>
+              pageToast(
+                Notification.info('Personal details', 'They would open here.'),
+              )
+            }
           />
           <CommonItem
             title="Security"
             leftIcon="lock"
             showChevron
-            onPress={() => {
-              Notification.info('Security', 'It would open here.');
-            }}
+            onPress={() =>
+              pageToast(Notification.info('Security', 'It would open here.'))
+            }
           />
         </CommonItemGroup>
       ),
