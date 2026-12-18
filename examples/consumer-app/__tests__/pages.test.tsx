@@ -71,8 +71,11 @@ const openPage = async (page: string, state?: object) => {
   await settle();
 };
 
+/** The page's own code half; an example may show a code block of its own. */
+const pageCode = () => within(screen.getByTestId('page-code'));
+
 const shownCode = () =>
-  [screen.getByTestId('code-block-text').props.children].flat().join('');
+  [pageCode().getByTestId('code-block-text').props.children].flat().join('');
 
 /** A page of any state, as the registry holds them. */
 type AnyPage = ComponentPage<Record<string, unknown>>;
@@ -134,7 +137,9 @@ describe.each(pages.map(page => [page.name, page] as const))(
 
         expect(shownCode()).toBe(page.code(expected));
         // After the first copy the button says "Copied" for a moment.
-        fireEvent.press(screen.getByRole('button', { name: /^Cop(y|ied)$/ }));
+        fireEvent.press(
+          pageCode().getByRole('button', { name: /^Cop(y|ied)$/ }),
+        );
         expect(Clipboard.setString).toHaveBeenLastCalledWith(
           page.code(expected),
         );

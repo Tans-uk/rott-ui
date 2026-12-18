@@ -1,7 +1,5 @@
 import React from 'react';
 
-import { Platform, StyleSheet } from 'react-native';
-
 import {
   Image,
   Item,
@@ -11,6 +9,7 @@ import {
   type ResultScreenParamModel,
 } from '@tansuk/rott-ui';
 
+import { CodeBlock } from '../../../ui/CodeBlock';
 import type { ComponentPage } from '../types';
 
 type Picture = 'rott-happy' | 'rott-sad' | 'rott-curious';
@@ -63,11 +62,6 @@ function codeOf({ state }: ResultState): string {
     '/>',
   ].join('\n');
 }
-
-const styles = StyleSheet.create({
-  /** The system's own monospace face, as the page's code uses. */
-  code: { fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }) },
-});
 
 /** How an app registers the screen once and then opens it, as written in the app's navigator. */
 const REGISTER = [
@@ -156,27 +150,7 @@ export const resultPage: ComponentPage<ResultState> = {
             result. This app ends its flows on a screen of its own, so the
             registration is shown here as code.
           </Label>
-          {/*
-           * Code as text, without the page's code block: that block's copy button and text are
-           * the page's own, and the page has one of each.
-           */}
-          <Item
-            flex={0}
-            backgroundColor="grey-900"
-            borderRadius={16}
-            paddingHorizontal={14}
-            paddingVertical={14}
-          >
-            <Label
-              flex={0}
-              variant="grey-100"
-              fontSize={13}
-              selectable
-              style={styles.code}
-            >
-              {REGISTER}
-            </Label>
-          </Item>
+          <CodeBlock code={REGISTER} />
         </Item>
       ),
     },
