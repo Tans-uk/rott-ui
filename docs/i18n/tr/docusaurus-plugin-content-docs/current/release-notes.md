@@ -334,7 +334,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`Skeleton` telefon daha az hareket istediğinde durağan.** Parıltısı, kütüphanenin diğer
   animasyonlu component'lerinin aksine Hareketi Azalt (iOS) ya da Animasyonları kaldır (Android) açıkken
   de çalışıyordu. Artık o durumda durağan bir placeholder gösteriyor; gösterilirken ayar açılırsa
-  duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
+  duruyor. Ayarı yalnızca parıldayabilecek bir skeleton okuyor: `noAnimation` verilmiş ya da
+  gösterilmeyen bir skeleton okumuyor, bu yüzden cevap geldiğinde ikinci kez çizilmiyor. Kontrol edin:
+  ayar açıkken skeleton'lar artık parıldamaz; parıldayan bir skeleton render edip beklemeyen bir test
+  `act` içine alınmamış bir güncelleme bildirebilir, durağan bir skeleton bildirmez.
 - **`Header` başlıkları, `ActionMenu` öğeleri ve `DateInput` alanı rol ve ad taşıyor.** `Header`
   başlığı artık `accessibilityRole="header"` taşıyor. Her `ActionMenu` öğesi `title`'ıyla adlandırılmış
   bir buton. `DateInput` alanı (modal içindeki picker değil), kendi metnini (tarihi ya da

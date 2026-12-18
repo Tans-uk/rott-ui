@@ -375,8 +375,11 @@ the fonts (see the font migration above).
   icon.
 - **`Skeleton` is still when the phone asks for less motion.** Its shimmer ran even with Reduce
   Motion (iOS) or Remove animations (Android) on, unlike the library's other animated components. It
-  now shows a still placeholder then, and stops if the setting is turned on while it shows.
-  Check: with the setting on, skeletons no longer shimmer.
+  now shows a still placeholder then, and stops if the setting is turned on while it shows. Only a
+  skeleton that may shimmer reads the setting: one with `noAnimation`, or one that is not shown, does
+  not, so it is not drawn a second time when the answer arrives. Check: with the setting on,
+  skeletons no longer shimmer; a test that renders a shimmering skeleton and does not wait may report
+  an update not wrapped in `act`, which a still one does not.
 - **`Header` titles, `ActionMenu` items and the `DateInput` field have roles and names.** The
   `Header` title now has `accessibilityRole="header"`. Each `ActionMenu` item is a button named by its
   `title`. The `DateInput` field (not the picker inside its modal) is a button that reads its own

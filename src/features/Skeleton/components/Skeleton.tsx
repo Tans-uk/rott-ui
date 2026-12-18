@@ -68,8 +68,13 @@ export const Skeleton: FC<SkeletonProps> = ({
   })
 
   // null until the system setting is read, so the shimmer never starts against reduce motion.
+  // Only a skeleton that may shimmer reads it: a still or hidden one has no use for the answer,
+  // and setting it would draw the skeleton again for nothing.
+  const mayShimmer = show && !noAnimation
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null)
   useEffect(() => {
+    if (!mayShimmer) return
+
     let active = true
     AccessibilityInfo.isReduceMotionEnabled()
       .catch(() => false)
@@ -81,8 +86,11 @@ export const Skeleton: FC<SkeletonProps> = ({
     return () => {
       active = false
       subscription?.remove()
+      // Unknown again: the setting may change while nothing listens, so the next shimmer waits
+      // for a fresh answer.
+      setReduceMotion(null)
     }
-  }, [])
+  }, [mayShimmer])
 
   useEffect(() => {
     if (!show) return
