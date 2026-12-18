@@ -250,6 +250,15 @@ The rules, checked by the tests or in review:
   `noAnimation`, the Timer tile is `TimerComponent` without `useTimer`.
 - **The preview stands in a row as wide as the preview box and as tall as itself**, so a component
   that defaults to `flex: 1` fills the width, not the box's spare height.
+- **The code gives the same result in a screen's column; do not lean on the preview's row.** In a
+  column, a `flex: 1` (a library default for Button without a width, ImageBackground, TabWidget,
+  or one written into the code) takes the column's height over the component's own, or collapses
+  in a content-sized parent such as a scroll view. So what the preview puts in the row does not
+  flex: give the width it needs (`size={{width: 'full', height}}`, `width="100%"`), or wrap the
+  preview in `<Item flex={0} width="100%">`, which stands for the screen's column and is not part
+  of the code. Code that only makes sense in a parent with a size (an `Item` that fills, `Content`)
+  is previewed in a frame that the page's comment names. `__tests__/previewRoots.test.tsx` checks
+  that nothing in the row flexes, in every state; how it looks pasted is seen on a device.
 - **Toasts go through `pageToast`** from `template/pageToasts.ts`
   (`pageToast(Notification.info(…))`), so the toasts a page showed are hidden when it goes.
 - **Colours by theme name**, and text only in the colour pairs the spec lists; a test checks the

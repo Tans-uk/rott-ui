@@ -334,7 +334,7 @@ describe('the preview box', () => {
     expect(style.height).toBeUndefined();
   });
 
-  it('draws the Button at the height size.height names, one taller than the other', async () => {
+  it('passes each size.height of the Button page to the Button, each taller than the one before', async () => {
     const heights: number[] = [];
     for (const height of ['xs', 'sm', 'md', 'lg', 'xl']) {
       await openPage('Button', { height });
@@ -342,8 +342,6 @@ describe('the preview box', () => {
         screen.getByTestId('component-preview-stage'),
       ).getByRole('button', { name: 'Send money' });
       const style = styleOf(button);
-      // The library gives a Button without a width `flex: 1`; in the row that is its width.
-      expect(style.flex).toBe(1);
       expect(typeof style.height).toBe('number');
       heights.push(style.height as number);
       screen.unmount();
@@ -652,8 +650,11 @@ describe('the Skeleton page', () => {
       .UNSAFE_getAllByType(Skeleton)
       .map(
         shape =>
-          styleOf(shape.findAll(node => typeof node.type === 'string')[0])
-            .width as number,
+          styleOf(
+            shape.findAll(
+              (node: { type: unknown }) => typeof node.type === 'string',
+            )[0],
+          ).width as number,
       );
     // The library scales numeric widths to the phone; the measured width is in points already.
     expect(widths).toHaveLength(3);

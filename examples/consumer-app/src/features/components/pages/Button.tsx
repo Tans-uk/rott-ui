@@ -69,7 +69,7 @@ export const buttonPage: ComponentPage<ButtonState> = {
   preview: ({ variant, height, state, icon }) => (
     <Button
       variant={variant}
-      size={{ height }}
+      size={{ width: 'full', height }}
       isLoading={state === 'loading'}
       loadingText={state === 'loading' ? 'Sending' : undefined}
       disabled={state === 'disabled'}
@@ -83,7 +83,7 @@ export const buttonPage: ComponentPage<ButtonState> = {
     [
       '<Button',
       `  variant="${variant}"`,
-      `  size={{height: '${height}'}}`,
+      `  size={{width: 'full', height: '${height}'}}`,
       ...(state === 'loading'
         ? ['  isLoading', '  loadingText="Sending"']
         : []),

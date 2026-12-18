@@ -13,55 +13,59 @@ interface ImageBackgroundState {
 /** Hills at dusk, a picture bundled with the app. */
 const hills = require('../../../assets/images/hills.png');
 
-/** The preview's height; the row it stands in gives it its width. */
+/** The preview's height. */
 const HEIGHT = 200;
 const OVERLAY = 'neutral-alpha-400';
 
 const styles = StyleSheet.create({
-  preview: { height: HEIGHT },
-  // ImageBackground grows to fill its parent; on the tile and in the examples the parent has a size.
+  // ImageBackground grows to fill its parent (`flex: 1`), so the parent gives it its size: a
+  // height in its own style would give way to that flex in a screen's column.
   fill: { width: '100%', height: '100%' },
 });
 
 const codeOf = ({ overlay }: ImageBackgroundState) =>
   [
-    `<ImageBackground source={hills} style={{height: ${HEIGHT}}}>`,
-    '  <Item',
-    '    flex={1}',
-    '    justifyContentFlexEnd',
-    '    paddingHorizontal={20}',
-    '    paddingVertical={18}',
-    ...(overlay ? [`    backgroundColor="${OVERLAY}"`] : []),
-    '  >',
-    '    <Label flex={0} variant="white" fontSize={24} fontFamily="bold">',
-    '      Weekend trails',
-    '    </Label>',
-    '    <Label flex={0} variant="white" fontSize={14}>',
-    '      Six walks under an hour',
-    '    </Label>',
-    '  </Item>',
-    '</ImageBackground>',
+    `<Item width="100%" height={${HEIGHT}}>`,
+    "  <ImageBackground source={hills} style={{width: '100%', height: '100%'}}>",
+    '    <Item',
+    '      flex={1}',
+    '      justifyContentFlexEnd',
+    '      paddingHorizontal={20}',
+    '      paddingVertical={18}',
+    ...(overlay ? [`      backgroundColor="${OVERLAY}"`] : []),
+    '    >',
+    '      <Label flex={0} variant="white" fontSize={24} fontFamily="bold">',
+    '        Weekend trails',
+    '      </Label>',
+    '      <Label flex={0} variant="white" fontSize={14}>',
+    '        Six walks under an hour',
+    '      </Label>',
+    '    </Item>',
+    '  </ImageBackground>',
+    '</Item>',
   ].join('\n');
 
 /** The picture with its words, and, with the overlay on, a see-through dark layer between them. */
 function ImageBackgroundPreview({ overlay }: ImageBackgroundState) {
   return (
-    <ImageBackground source={hills} style={styles.preview}>
-      <Item
-        flex={1}
-        justifyContentFlexEnd
-        paddingHorizontal={20}
-        paddingVertical={18}
-        backgroundColor={overlay ? OVERLAY : undefined}
-      >
-        <Label flex={0} variant="white" fontSize={24} fontFamily="bold">
-          Weekend trails
-        </Label>
-        <Label flex={0} variant="white" fontSize={14}>
-          Six walks under an hour
-        </Label>
-      </Item>
-    </ImageBackground>
+    <Item width="100%" height={HEIGHT}>
+      <ImageBackground source={hills} style={styles.fill}>
+        <Item
+          flex={1}
+          justifyContentFlexEnd
+          paddingHorizontal={20}
+          paddingVertical={18}
+          backgroundColor={overlay ? OVERLAY : undefined}
+        >
+          <Label flex={0} variant="white" fontSize={24} fontFamily="bold">
+            Weekend trails
+          </Label>
+          <Label flex={0} variant="white" fontSize={14}>
+            Six walks under an hour
+          </Label>
+        </Item>
+      </ImageBackground>
+    </Item>
   );
 }
 

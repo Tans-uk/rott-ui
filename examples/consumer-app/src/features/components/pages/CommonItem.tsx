@@ -4,6 +4,7 @@ import {
   Avatar,
   CommonItem,
   CommonItemGroup,
+  Item,
   Notification,
   type CommonItemProps,
 } from '@tansuk/rott-ui';
@@ -66,7 +67,6 @@ function codeOf({ leftIcon, right, badge }: CommonItemState): string {
 
   return [
     '<CommonItem',
-    '  flex={1}',
     '  backgroundColor="white"',
     '  borderRadius={12}',
     `  title="${TITLE}"`,
@@ -93,17 +93,19 @@ function CommonItemPreview({ leftIcon, right, badge }: CommonItemState) {
       <Avatar name={TITLE} tone="primary" />
     ) : undefined;
 
+  // The column a screen would give it: the row takes its width and its own height.
   return (
-    <CommonItem
-      flex={1}
-      backgroundColor="white"
-      borderRadius={12}
-      title={TITLE}
-      subTitle={SUB_TITLE}
-      leftIcon={left}
-      badge={badge ? BADGE : undefined}
-      {...rightProps(right, selected, setSelected)}
-    />
+    <Item flex={0} width="100%">
+      <CommonItem
+        backgroundColor="white"
+        borderRadius={12}
+        title={TITLE}
+        subTitle={SUB_TITLE}
+        leftIcon={left}
+        badge={badge ? BADGE : undefined}
+        {...rightProps(right, selected, setSelected)}
+      />
+    </Item>
   );
 }
 

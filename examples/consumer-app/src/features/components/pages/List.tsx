@@ -82,7 +82,6 @@ const codeOf = ({ state, separator }: ListState) =>
     '  renderItem={renderContact}',
     `  estimatedItemSize={${ROW}}`,
     '  itemsToShow={3}',
-    '  flex={1}',
     '  backgroundColor="white"',
     '  borderRadius={12}',
     ...(separator ? ['  renderSeparator'] : []),
@@ -107,21 +106,23 @@ const codeOf = ({ state, separator }: ListState) =>
 function ListPreview({ state, separator }: ListState) {
   const loading = state === 'loading';
 
+  // The column a screen would give it: the list takes its width and its own height.
   return (
-    <List
-      data={state === 'data' ? contacts : []}
-      renderItem={renderContact}
-      estimatedItemSize={ROW}
-      itemsToShow={3}
-      flex={1}
-      backgroundColor="white"
-      borderRadius={12}
-      renderSeparator={separator || undefined}
-      isLoading={loading || undefined}
-      skeletonCount={loading ? 3 : undefined}
-      listSkeletonItem={loading ? loadingRow : undefined}
-      emptyState={state === 'empty' ? noContacts : undefined}
-    />
+    <Item flex={0} width="100%">
+      <List
+        data={state === 'data' ? contacts : []}
+        renderItem={renderContact}
+        estimatedItemSize={ROW}
+        itemsToShow={3}
+        backgroundColor="white"
+        borderRadius={12}
+        renderSeparator={separator || undefined}
+        isLoading={loading || undefined}
+        skeletonCount={loading ? 3 : undefined}
+        listSkeletonItem={loading ? loadingRow : undefined}
+        emptyState={state === 'empty' ? noContacts : undefined}
+      />
+    </Item>
   );
 }
 

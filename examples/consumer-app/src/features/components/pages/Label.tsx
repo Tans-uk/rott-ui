@@ -73,6 +73,7 @@ export const labelPage: ComponentPage<LabelState> = {
   ],
   preview: ({ fontSize, fontWeight, variant }) => (
     <Label
+      flex={0}
       fontSize={fontSize}
       fontWeight={fontWeight}
       variant={variant}
@@ -84,6 +85,7 @@ export const labelPage: ComponentPage<LabelState> = {
   code: ({ fontSize, fontWeight, variant }) =>
     [
       '<Label',
+      '  flex={0}',
       `  fontSize="${fontSize}"`,
       `  fontWeight={${fontWeight}}`,
       `  variant="${variant}"`,
