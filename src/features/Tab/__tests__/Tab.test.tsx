@@ -2,6 +2,7 @@ import React from 'react'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {Label} from '../../Label'
 import {Tab} from '../Tab'
 
@@ -86,6 +87,20 @@ describe('Tab -> Custom Component', () => {
     tabElement = getByTestId(tabTestId('tab'))
 
     expect(tabElement).toHaveAccessibilityState({selected: false})
+  })
+
+  it('takes the width it is given, and keeps its own width without one', async () => {
+    const {getByTestId} = await render(
+      <>
+        <Tab testID='narrow' title='Day' width={100} />
+        <Tab testID='half' title='Week' width='50%' />
+        <Tab testID='default' title='Month' />
+      </>
+    )
+
+    expect(getByTestId('narrow')).toHaveStyle({width: display.normalize(100)})
+    expect(getByTestId('half')).toHaveStyle({width: '50%'})
+    expect(getByTestId('default')).toHaveStyle({width: display.px(159.5)})
   })
 
   it('rounds its corners with borderRadius', async () => {

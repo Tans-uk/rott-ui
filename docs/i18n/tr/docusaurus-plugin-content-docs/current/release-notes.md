@@ -404,6 +404,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   basılabilir bir kart ya da hap biçimli bir tab köşeli kalıyordu. Artık `Item`'daki gibi çiziliyorlar.
   Kontrol edin: göstermek istemediği bir yarıçap veren bir `Pressable` ya da `Tab` artık yuvarlak
   köşeli.
+- **`Tab` verilen `width`'i alıyor.** Varsayılan genişliği (referans cihazda 159.5) ortak
+  prop'lardan sonra yazılıyordu; bu yüzden `width` ve `size` yok sayılıyor, üç tab bir telefonun
+  genişliğine sığmıyordu. Artık verilen genişlik kazanıyor; verilmezse varsayılan kalıyor. Kontrol
+  edin: uygulamak istemediği bir `width` ya da `size` veren bir `Tab` artık onu alıyor.
 
 ### Deprecated {#deprecated}
 

@@ -443,6 +443,10 @@ the fonts (see the font migration above).
   (`borderTopStartRadius` and the rest) from the common props but never drew them, so a pressable
   card or a pill-shaped tab stayed square. They are now drawn, as `Item` draws them. Check: a
   `Pressable` or `Tab` that passes a radius it did not mean to show now has round corners.
+- **`Tab` takes the `width` it is given.** Its default width (159.5 at the reference device) was set
+  after the common props, so `width` and `size` were ignored and three tabs did not fit across a
+  phone. A given width now wins; without one the default stays. Check: a `Tab` that passes a
+  `width` or `size` it did not mean to apply now takes it.
 
 ### Deprecated
 
