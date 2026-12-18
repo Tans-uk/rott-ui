@@ -447,6 +447,10 @@ the fonts (see the font migration above).
   after the common props, so `width` and `size` were ignored and three tabs did not fit across a
   phone. A given width now wins; without one the default stays. Check: a `Tab` that passes a
   `width` or `size` it did not mean to apply now takes it.
+- **`opacity` is a typed common prop.** Components that take the common props already applied
+  `opacity`, but the type did not list it, so TypeScript rejected it everywhere but `Item` and
+  `Icon`. It is now declared as a number or a numeric string (`'0.5'` is read as `0.5`, as `Icon`
+  already did). Check: nothing changes for code that compiled before.
 
 ### Deprecated
 

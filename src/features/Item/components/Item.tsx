@@ -15,7 +15,6 @@ interface ItemProps extends ViewProps, CommonUiProps {
   skeletonNoAnimation?: boolean
   skeletonColors?: (string | number)[]
   skeletonBackgroundColor?: string
-  opacity?: number
 }
 
 // TODO: Animated View sonra incelenecek

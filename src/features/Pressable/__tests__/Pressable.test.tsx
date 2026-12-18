@@ -107,5 +107,18 @@ describe('Pressable -> Custom Component', () => {
     })
   })
 
+  it('takes opacity as a common prop', async () => {
+    // `opacity` is part of CommonUiProps; without it this does not compile.
+    const {getByTestId} = await render(
+      <>
+        <Pressable testID='dimmed' opacity={0.5} />
+        <Pressable testID='from-text' opacity='0.4' />
+      </>
+    )
+
+    expect(getByTestId('dimmed')).toHaveStyle({opacity: 0.5})
+    expect(getByTestId('from-text')).toHaveStyle({opacity: 0.4})
+  })
+
   commonUiTestExtension(<Pressable testID={testId.pressableTestId} />, testId.pressableTestId)
 })

@@ -408,6 +408,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   prop'lardan sonra yazılıyordu; bu yüzden `width` ve `size` yok sayılıyor, üç tab bir telefonun
   genişliğine sığmıyordu. Artık verilen genişlik kazanıyor; verilmezse varsayılan kalıyor. Kontrol
   edin: uygulamak istemediği bir `width` ya da `size` veren bir `Tab` artık onu alıyor.
+- **`opacity` tipli bir ortak prop.** Ortak prop'ları alan component'ler `opacity`'yi zaten
+  uyguluyordu, ama tip onu listelemiyordu; bu yüzden TypeScript onu `Item` ve `Icon` dışında her
+  yerde reddediyordu. Artık bir sayı ya da sayı içeren bir string olarak tanımlı (`'0.5'`, `Icon`'un
+  zaten yaptığı gibi `0.5` okunuyor). Kontrol edin: daha önce derlenen kodda bir şey değişmiyor.
 
 ### Deprecated {#deprecated}
 
