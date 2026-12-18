@@ -393,6 +393,52 @@ describe('the preview box', () => {
   });
 });
 
+describe('quiet text on the pages', () => {
+  /** The spec's quiet text on light: neutral-alpha-900, not grey-800, which pairs with nothing light. */
+  it.each([
+    ['Pressable', 'Open the map', undefined],
+    ['Avatar', 'Shared a bill', undefined],
+    ['Skeleton', 'Paid you back', { show: false }],
+    ['Label', 'xxxl', undefined],
+  ] as const)(
+    'the %s page draws "%s" in neutral-alpha-900',
+    async (page, text, state) => {
+      await openPage(page, state);
+
+      // Not the chips of a control, which may carry the same word.
+      const inControls = (node: { parent: unknown }) => {
+        for (let up = node.parent as typeof node | null; up; ) {
+          if (
+            (up as { props?: { testID?: string } }).props?.testID ===
+            'page-controls'
+          ) {
+            return true;
+          }
+          up = up.parent as typeof node | null;
+        }
+
+        return false;
+      };
+      const found = screen.getAllByText(text).filter(node => !inControls(node));
+      expect(found.length).toBeGreaterThan(0);
+      for (const node of found) {
+        expect(styleOf(node).color).toBe(
+          themeConfig.colors['neutral-alpha-900'],
+        );
+      }
+    },
+  );
+
+  it('writes the quiet line of the Skeleton page in neutral-alpha-900', () => {
+    const skeleton = pages.find(page => page.name === 'Skeleton')!;
+
+    expect(skeleton.code({ ...skeleton.initial, show: false })).toContain(
+      '<Label flex={0} variant="neutral-alpha-900" fontSize={14}>',
+    );
+    expect(skeleton.code(skeleton.initial)).not.toContain('grey-800');
+  });
+});
+
 describe('the Modal page', () => {
   it('opens the real sheet with what the controls say, and closes it from code', async () => {
     await openPage('Modal');

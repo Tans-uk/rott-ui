@@ -30,7 +30,7 @@ function TypeScale() {
     <Item flex={0} gap={12}>
       {SCALE.map(({ size, points }) => (
         <Item key={size} flex={0} row alignItemsCenter gap={12}>
-          <Label flex={0} width={40} variant="grey-800" fontSize={12}>
+          <Label flex={0} width={40} variant="neutral-alpha-900" fontSize={12}>
             {size}
           </Label>
           <Label flex={1} variant="grey-900" fontSize={size} numberOfLines={1}>

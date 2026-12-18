@@ -60,7 +60,7 @@ function SkeletonPreview({ show, animation }: SkeletonState) {
             >
               Jonas Okafor
             </Label>
-            <Label flex={0} variant="grey-800" fontSize={14}>
+            <Label flex={0} variant="neutral-alpha-900" fontSize={14}>
               Paid you back
             </Label>
           </Item>
@@ -109,7 +109,7 @@ const codeOf = ({ show, animation }: SkeletonState) =>
     '          <Label flex={0} variant="grey-900" fontSize={16} fontFamily="semiBold">',
     '            Jonas Okafor',
     '          </Label>',
-    '          <Label flex={0} variant="grey-800" fontSize={14}>',
+    '          <Label flex={0} variant="neutral-alpha-900" fontSize={14}>',
     '            Paid you back',
     '          </Label>',
     '        </Item>',
