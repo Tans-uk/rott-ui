@@ -93,6 +93,9 @@ const TRACKING_CODE = [
   '<Content',
   '  flex={1}',
   '  scrollEnabled',
+  '  paddingHorizontal={16}',
+  '  paddingVertical={12}',
+  '  gap={8}',
   '  scrollViewProps={{',
   '    nestedScrollEnabled: true,',
   '    scrollEventThrottle: 16,',
@@ -181,8 +184,12 @@ export const contentPage: ComponentPage<ContentState> = {
   ],
   preview: state => <ContentPreview {...state} />,
   code: codeOf,
-  setup: "const times = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'];",
+  setup:
+    "const times = ['Morning', 'Midday', 'Afternoon', 'Evening', 'Night'];",
   examples: [
-    { title: 'Tracking the scroll position', render: () => <TrackingTheScroll /> },
+    {
+      title: 'Tracking the scroll position',
+      render: () => <TrackingTheScroll />,
+    },
   ],
 };
