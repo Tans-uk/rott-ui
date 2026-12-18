@@ -190,8 +190,7 @@ to `table` and its tone changes (often none) to `tones`. Give the dog's ears a s
 suit its top. A screen of one of the apps takes its title from `screens` in the texts. If its
 scrolling `Content` holds a text field above things to tap, give it
 `scrollViewProps={tapsThroughKeyboard}` (`src/ui/tapsThroughKeyboard.ts`): otherwise the first tap
-while the keyboard is up only closes the keyboard. A scrolling `ChipGroup` inside it still does
-that; it cannot be given the setting.
+while the keyboard is up only closes the keyboard.
 
 **A library check.** Create the screen under `src/features/checks/<name>`, with the expected result
 next to each case, and add it to the list in `src/features/checks/ScenarioMenuScreen.tsx`.

@@ -1,6 +1,7 @@
 /**
  * A tap while the keyboard is up reaches what it lands on: every scrolling screen with a text field
  * above things to tap lets taps through its scroll view (`keyboardShouldPersistTaps="handled"`).
+ * A row of chips is a scroll view of its own inside that one, so it is checked too.
  * Jest shows no keyboard, so these pin the setting; the behaviour itself is seen on a device.
  *
  * @format
@@ -61,17 +62,33 @@ const tapsGoThrough = (node: ReactTestInstance) =>
     'handled',
   );
 
+/** The scroll views of the rows of chips whose `testID` matches. */
+const chipRows = (testID: RegExp) =>
+  screen
+    .getAllByTestId(testID)
+    .filter(node => typeof node.type === 'string');
+
+const chipTapsGoThrough = (testID: RegExp) => {
+  const rows = chipRows(testID);
+  expect(rows.length).toBeGreaterThan(0);
+  rows.forEach(row =>
+    expect(row.props.keyboardShouldPersistTaps).toBe('handled'),
+  );
+};
+
 describe('a tap while the keyboard is up', () => {
   it('reaches a tile or a chip below the search on the Components tab', async () => {
     await open([]);
 
     tapsGoThrough(field('Search components'));
+    chipTapsGoThrough(/^component-categories-scroll$/);
   });
 
   it('reaches a product below the search in the Shop', async () => {
     await open([['Shop']]);
 
     tapsGoThrough(field('Search gear'));
+    chipTapsGoThrough(/^chip-group-scroll$/);
   });
 
   it('reaches a contact below the search in Send money', async () => {
@@ -98,6 +115,7 @@ describe('a tap while the keyboard is up', () => {
       await open([['Component', { page }]]);
 
       tapsGoThrough(fieldIn('component-preview'));
+      chipTapsGoThrough(/^control-.+-scroll$/);
     },
   );
 });
