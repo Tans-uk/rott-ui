@@ -163,7 +163,7 @@ starts at `rows` lines and grows as the user types.
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `name` | `IconKeys` | **Required** | Icon to render |
-| `variant` | `Variant` | - | Tint via theme variant |
+| `variant` | `Variant` | The input's text colour | Tint via theme variant |
 | `color` | `string` | - | Tint via raw color (takes precedence over `variant`) |
 | `onPress` | `(event) => void` | - | Makes the icon pressable |
 
@@ -231,6 +231,9 @@ color into the SVG). `color` takes precedence over `variant`:
 <Input name='email' type='email' leftIcon={{name: 'mail', variant: 'primary'}} />
 <Input name='locked' type='default' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
 ```
+
+An icon without `variant` or `color` takes the input's text colour: `grey-900` on the `light`
+theme, `white` on `dark`. The built-in trailing icons below keep their own colour.
 
 #### Pressable icons
 

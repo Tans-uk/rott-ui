@@ -19,6 +19,8 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
   onPress,
   url,
   phone,
+  accessibilityLabel,
+  accessibilityState,
 }) => {
   const isPhone = !!phone && !phone.isEmpty()
 
@@ -30,6 +32,9 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
       height={56}
       width={containerStyle ? 56 : undefined}
       style={containerStyle}
+      accessibilityRole='button'
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={accessibilityState}
       onPress={async (event) => {
         if (process.env.NODE_ENV === 'development' && isPhone) return
         else if (isPhone) await Linking.openURL(`tel:${phone}`)

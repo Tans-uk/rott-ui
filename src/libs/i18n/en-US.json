@@ -1,6 +1,8 @@
 {
   "TEST": "ASD",
   "TEST.WITH.PARAM": "TEST WITH {testText}",
+  "TEST.ALERT.DIALOG.TITLE": "Test area",
+  "TEST.ALERT.DIALOG.TEXT": "This is a test area. Development is not finished yet.",
 
   "COMMON.OK": "Ok",
   "COMMON.CANCEL": "Cancel",
@@ -81,6 +83,7 @@
   "INPUT.DATE": "Date",
   "INPUT.TIME": "Time",
   "INPUT.DATETIME": "DateTime",
+  "INPUT.DATE.PLACEHOLDER": "Select a date",
   "INPUT.TCNUMBER": "TC Identity Number",
   "INPUT.CUSTOMERNUMBER": "Customer Number",
   "INPUT.USERNUMBER": "User Number",

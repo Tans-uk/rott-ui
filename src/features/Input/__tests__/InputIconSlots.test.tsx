@@ -1,6 +1,7 @@
 import React from 'react'
 
-import {render} from '../../../__tests__/utils/testUtils'
+import {render, within} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {Input} from '../components'
 import type {InputProps, InputType} from '../models'
 
@@ -67,4 +68,70 @@ describe('Input -> leftIcon/rightIcon slots (all types)', () => {
       expect(queryByTestId('input-field-left-icon')).toBeNull()
     }
   )
+})
+
+describe('Input -> icons without a colour follow the theme (all InputField types)', () => {
+  const fieldCases: IconSlotCase[] = [
+    ...cases.filter(({type}) => type !== 'toggle'),
+    {type: 'default', extraProps: {multiline: true}},
+  ]
+  // These draw their own right icon in a colour of their own, which an app's rightIcon keeps.
+  const ownRightIcon: InputType[] = [
+    'password',
+    'iban',
+    'phone',
+    'amount',
+    'date',
+    'select',
+    'multiSelect',
+  ]
+
+  const iconColour = (view: Awaited<ReturnType<typeof render>>, slot: string) =>
+    within(view.getByTestId(slot)).getByTestId('mock-icon').props.fill
+
+  it.each(
+    fieldCases.flatMap((c) => [
+      {...c, theme: 'light' as const, colour: themeConfig.colors['grey-900']},
+      {...c, theme: 'dark' as const, colour: themeConfig.colors.white},
+    ])
+  )(
+    'draws a bare icon of type $type in the $theme theme in the text colour',
+    async ({type, extraProps, theme, colour}) => {
+      const inputProps = {
+        name: `${type}-icon-colour-test`,
+        type,
+        theme,
+        leftIcon: {name: 'mail'},
+        rightIcon: {name: 'search'},
+        ...extraProps,
+      } as unknown as InputProps
+
+      const view = await render(<Input {...inputProps} />)
+
+      expect(iconColour(view, 'input-field-left-icon')).toBe(colour)
+      if (!ownRightIcon.includes(type)) {
+        expect(iconColour(view, 'input-field-right-icon')).toBe(colour)
+      }
+    }
+  )
+
+  it("keeps an icon's own variant and colour", async () => {
+    const view = await render(
+      <Input
+        name='own-colour'
+        type='default'
+        leftIcon={{name: 'mail', variant: 'primary'}}
+        rightIcon={{name: 'search', color: '#123456'}}
+      />
+    )
+
+    expect(iconColour(view, 'input-field-left-icon')).toBe(themeConfig.colors.primary)
+    expect(iconColour(view, 'input-field-right-icon')).toBe('#123456')
+  })
+
+  it('keeps the colour an input sets for its own icon', async () => {
+    const view = await render(<Input name='iban' type='iban' rightIcon={{name: 'search'}} />)
+
+    expect(iconColour(view, 'input-field-right-icon')).toBe(themeConfig.colors['grey-200'])
+  })
 })

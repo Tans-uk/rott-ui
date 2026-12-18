@@ -106,7 +106,7 @@ Paket olmadan da `TabWidget` **plain mode**'da çalışır: tab bar'ı, ardında
 <TabWidget variant="segmented" appearance="solid" tone="primary" titles={['Today', 'All']} />
 ```
 
-- `outline`: hafif gölgeli beyaz bir indicator; `neutral` dışındaki tone'larda tone renginde border. Gölge yalnızca `outline` için geçerlidir.
+- `outline`: hafif gölgeli beyaz bir indicator; `neutral` dışındaki tone'larda tone renginde border. Gölge yalnızca `outline` için geçerlidir. Android'de `boxShadow` ile çizilir; React Native bunu Android 9 (API 28) ve sonrasında, New Architecture ile çizer; daha eski Android sürümlerinde ve eski mimaride indicator düz görünür.
 - `soft` ve `solid`: tone'un soft ya da solid arka planı; border ve gölge yoktur.
 
 ### Fit ve çok sayıda başlık {#fit-and-many-titles}

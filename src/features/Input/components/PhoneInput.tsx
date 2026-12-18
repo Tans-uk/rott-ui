@@ -1,14 +1,38 @@
-import React, {type FC} from 'react'
+import React, {useRef, useState, type FC} from 'react'
 
-import {PermissionsAndroid, Platform, StyleSheet} from 'react-native'
+import {PermissionsAndroid, Platform, StyleSheet, TextInput} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import type {PhoneInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {InputField} from './InputField'
+import {nextPhoneDigits, phoneDigits} from './phoneDigits'
 
-import MaskInput from 'react-native-mask-input'
+import {formatWithMask, type MaskArray} from 'react-native-mask-input'
 import {selectContactPhone} from 'react-native-select-contact'
+
+const PHONE_MASK: MaskArray = [
+  '0',
+  '(',
+  /\d/,
+  /\d/,
+  /\d/,
+  ')',
+  ' ',
+  /\d/,
+  /\d/,
+  /\d/,
+  ' ',
+  /\d/,
+  /\d/,
+  ' ',
+  /\d/,
+  /\d/,
+]
+
+/** What the field shows for these digits: nothing, or the 0 and the mask. */
+const display = (local: string) =>
+  local ? formatWithMask({text: '0' + local, mask: PHONE_MASK}).masked : ''
 
 export const PhoneInput: FC<PhoneInputProps> = ({
   fontSize,
@@ -20,6 +44,8 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   maxLength = 16,
   leftIcon,
   rightIcon,
+  value,
+  defaultValue,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -27,29 +53,34 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
-  const MASK = [
-    '0',
-    '(',
-    /\d/,
-    /\d/,
-    /\d/,
-    ')',
-    ' ',
-    /\d/,
-    /\d/,
-    /\d/,
-    ' ',
-    /\d/,
-    /\d/,
-    ' ',
-    /\d/,
-    /\d/,
-  ]
+  // Controlled when the caller passes a value; otherwise the field keeps its own digits.
+  const isControlled = value !== undefined
+  const [innerDigits, setInnerDigits] = useState(() => phoneDigits(defaultValue ?? ''))
+  const [wasControlled, setWasControlled] = useState(isControlled)
 
-  const handleTextChange = (inputText: string) => {
-    const formattedText = inputText.replace(/^(\+90|90|0)/, '').replace(/[^0-9]/g, '')
-    onChangeText?.('0' + formattedText)
+  // A value that goes back to undefined is a reset, as in EmailInput: the field starts empty
+  // instead of showing digits it kept before it became controlled.
+  if (wasControlled !== isControlled) {
+    setWasControlled(isControlled)
+    if (!isControlled) setInnerDigits('')
   }
+  const shown = display(isControlled ? phoneDigits(value) : innerDigits)
+
+  // The text the native field holds before the next change. React Native puts a controlled
+  // field's value back after every change, so that is what was rendered last. An uncontrolled
+  // field's changes may come before the re-render, so each change moves it on.
+  const before = useRef(shown)
+  before.current = shown
+
+  const report = (local: string) => {
+    if (!isControlled) {
+      setInnerDigits(local)
+      before.current = display(local)
+    }
+    onChangeText?.(local ? '0' + local : '')
+  }
+
+  const handleTextChange = (text: string) => report(nextPhoneDigits(before.current, text))
 
   const getPhoneNumberPermissionRequest = async () => {
     try {
@@ -68,9 +99,9 @@ export const PhoneInput: FC<PhoneInputProps> = ({
 
         let {selectedPhone} = selection
 
-        return handleTextChange(selectedPhone?.number?.replace(/^(\+90|90|0)/, ''))
+        return report(phoneDigits(selectedPhone?.number ?? ''))
       })
-      .catch(() => handleTextChange(''))
+      .catch(() => report(''))
   }
 
   const contactIcon = selectContacts
@@ -86,17 +117,19 @@ export const PhoneInput: FC<PhoneInputProps> = ({
     : rightIcon
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={contactIcon}>
-      <MaskInput
+    <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={contactIcon}>
+      <TextInput
         testID='phone-input-test-id'
         editable={!disabled}
-        mask={MASK}
-        maxLength={maxLength >= 16 ? 16 : maxLength}
+        // The field keeps the text to 16 characters. A native limit of 16 would cut a pasted
+        // "+90 532 123 45 67" (17) before the field sees it, so only a smaller limit is passed on.
+        maxLength={maxLength < PHONE_MASK.length ? maxLength : undefined}
         placeholder='0(XXX) XXX XX XX'
         keyboardType='number-pad'
-        onChangeText={(_masked, unmasked) => handleTextChange(unmasked)}
         style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
         {...props}
+        value={shown}
+        onChangeText={handleTextChange}
       />
     </InputField>
   )

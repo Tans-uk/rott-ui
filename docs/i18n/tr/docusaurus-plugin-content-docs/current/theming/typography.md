@@ -97,7 +97,7 @@ npx react-native-asset
 
 Araç dosyaları native projelere kopyalar ve bağladıklarının bir manifest'ini tutar (bkz. [dokümantasyonu](https://github.com/unimonkiez/react-native-asset)). Font'ların geldiğini Xcode'da ve APK'da kontrol edin.
 
-**Dosyaları kopyalamadan.** Bu repository'deki örnek uygulama native build'leri paket klasörüne yönlendirir; böylece binary dosyalar tek yerde durur:
+**Dosyaları kopyalamadan.** Bu repository'deki [örnek uygulama](https://github.com/Tans-uk/rott-ui/tree/development/examples/consumer-app) native build'leri paket klasörüne yönlendirir; böylece binary dosyalar tek yerde durur:
 
 - iOS: yedi dosyayı Xcode projesine referans olarak ekleyin (Add Files to ..., "Copy items if needed" kapalı, uygulama target'ının Resources'una), ardından adlarını `Info.plist` içine yazın:
 

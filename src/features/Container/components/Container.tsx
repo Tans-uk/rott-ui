@@ -3,8 +3,9 @@ import React, {type FC, type PropsWithChildren} from 'react'
 import {ScrollView, StyleSheet, View, type ViewProps} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
-import {type CommonUiProps} from '../../../models'
+import {type CommonUiProps, type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
+import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {Pressable} from '../../Pressable'
 import {ContainerStyles} from '../styles'
 
@@ -19,6 +20,26 @@ interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
   isModalScreen?: boolean
   /** @deprecated Has no effect and will be removed in a future release. Use `disableSafeAreaView` to remove the top inset. */
   fullScreen?: boolean
+}
+
+/**
+ * The status bar icons for a background: light where the theme puts white text on that colour
+ * (the default `grey-800` included), dark elsewhere. A literal colour, and `transparent`, whose
+ * surface is unknown, keep dark icons.
+ */
+function statusBarStyle(backgroundColor: string | null | undefined): 'light' | 'dark' {
+  // No colour (or null, from JavaScript) paints the default grey-800, which is the library's own
+  // when the app palette lacks it, so it is judged as grey-800 even then.
+  if (backgroundColor == null) {
+    return textcolorFromVariant('grey-800') === themeColorOrDefault('white') ? 'light' : 'dark'
+  }
+  if (!Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)) {
+    return 'dark'
+  }
+
+  return textcolorFromVariant(backgroundColor as Variant) === themeColorOrDefault('white')
+    ? 'light'
+    : 'dark'
 }
 
 /**
@@ -63,7 +84,10 @@ export const Container: FC<ContainerProps> = ({
         style,
       ])}
       {...props}>
-      <SystemBars style='dark' hidden={{statusBar: !showStatusBar}} />
+      <SystemBars
+        style={statusBarStyle(props.backgroundColor)}
+        hidden={{statusBar: !showStatusBar}}
+      />
       {!disableSafeAreaView && <View style={{height: top}} />}
 
       {closeOnClick && (

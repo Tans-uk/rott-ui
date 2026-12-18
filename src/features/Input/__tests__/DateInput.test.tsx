@@ -1,10 +1,11 @@
 import React from 'react'
 
 import {act, fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
 import {ModalIdEnum} from '../../../models'
 import {RottProvider} from '../../../providers'
 import {Modal, modalRef} from '../../Modal'
-import {DateInput} from '../components'
+import {DateInput, Input} from '../components'
 
 import {startOfDay} from 'date-fns'
 
@@ -356,6 +357,235 @@ describe('Date Input -> Custom Input', () => {
       }))
 
       expect(await openedHeight(undefined, many)).toBe(100)
+    })
+  })
+})
+
+describe('Date Input -> default placeholder', () => {
+  const inLanguage = (language: string, ui: React.ReactElement) => (
+    <RottProvider config={{options: {language: {name: language}}}}>{ui}</RottProvider>
+  )
+
+  afterEach(() => {
+    setActiveLanguage('en-US')
+  })
+
+  it('is English by default', async () => {
+    const {getByText} = await render(<DateInput name='test' />)
+
+    expect(getByText('Select a date')).toBeOnTheScreen()
+  })
+
+  it('follows the language when it changes', async () => {
+    const {getByText, rerenderAsync} = await render(
+      inLanguage('en-US', <DateInput name='test' />),
+      {
+        wrapper: undefined,
+      }
+    )
+    expect(getByText('Select a date')).toBeOnTheScreen()
+
+    await rerenderAsync(inLanguage('tr-TR', <DateInput name='test' />))
+
+    expect(getByText('Lütfen bir tarih seçiniz')).toBeOnTheScreen()
+  })
+
+  it('is translated on the button view too', async () => {
+    const {getByText} = await render(
+      inLanguage('tr-TR', <DateInput name='test' viewType='button' />),
+      {
+        wrapper: undefined,
+      }
+    )
+
+    expect(getByText('Lütfen bir tarih seçiniz')).toBeOnTheScreen()
+  })
+
+  it('gives way to an explicit placeholder', async () => {
+    const {getByText, queryByText} = await render(
+      inLanguage('tr-TR', <DateInput name='test' placeholder='Pick a day' />),
+      {wrapper: undefined}
+    )
+
+    expect(getByText('Pick a day')).toBeOnTheScreen()
+    expect(queryByText('Lütfen bir tarih seçiniz')).toBeNull()
+  })
+
+  describe('the date prop', () => {
+    const dateInputTestId = 'date-input-test-id'
+    const dateInputValueContainerTestId = 'date-input-value-container'
+    const dateInputConfirmButtonTestId = 'date-input-confirm-button'
+    const dayOf = (ms: number) => {
+      const d = new Date(ms)
+
+      return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
+    }
+    const open = async (ui: React.ReactElement) => {
+      const view = await render(ui)
+      fireEvent.press(view.getByTestId(dateInputValueContainerTestId))
+
+      return {...view, picker: view.getByTestId(dateInputTestId)}
+    }
+
+    it('opens an empty field at that day and fills nothing until OK', async () => {
+      const onDateChange = jest.fn()
+      const {picker, getByTestId, getByText} = await open(
+        <DateInput
+          name='d'
+          mode='date'
+          placeholder='Pick a day'
+          date={new Date(2000, 5, 15)}
+          onDateChange={onDateChange}
+        />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual([2000, 6, 15])
+      expect(onDateChange).not.toHaveBeenCalled()
+      expect(getByText('Pick a day')).toBeOnTheScreen()
+
+      fireEvent.press(getByTestId(dateInputConfirmButtonTestId))
+      expect(onDateChange).toHaveBeenCalledTimes(1)
+      expect(onDateChange).toHaveBeenCalledWith(new Date(2000, 5, 15))
+    })
+
+    it('gives way to a value', async () => {
+      const {picker} = await open(
+        <DateInput name='d' mode='date' value='1990-05-17' date={new Date(2000, 5, 15)} />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual([1990, 5, 17])
+    })
+
+    it.each([
+      ['before the minimum', new Date(1999, 0, 1), [2000, 1, 1]],
+      ['after the maximum', new Date(2031, 0, 1), [2030, 12, 31]],
+      ['inside the range', new Date(2010, 3, 3), [2010, 4, 3]],
+    ])('opens at the nearest allowed day when it is %s', async (_case, date, day) => {
+      const {picker} = await open(
+        <DateInput
+          name='d'
+          mode='date'
+          date={date}
+          minimumDate={new Date(2000, 0, 1)}
+          maximumDate={new Date(2030, 11, 31)}
+        />
+      )
+
+      expect(dayOf(picker.props.date)).toEqual(day)
+    })
+
+    it('reaches the picker in the list modes too', async () => {
+      const {getByTestId, getAllByTestId} = await render(
+        <DateInput
+          name='d'
+          mode='modal-date'
+          date={new Date(2000, 5, 15)}
+          data={[{label: 'Today', value: new Date()}]}
+        />
+      )
+
+      fireEvent.press(getByTestId(dateInputValueContainerTestId))
+      const items = getAllByTestId('date-input-modal-picker-item-test-id')
+      fireEvent.press(items[items.length - 1]!)
+
+      expect(dayOf(getByTestId(dateInputTestId).props.date)).toEqual([2000, 6, 15])
+    })
+
+    it('without it, an empty field opens at today as before', async () => {
+      const {picker} = await open(<DateInput name='d' mode='date' />)
+
+      expect(dayOf(picker.props.date)).toEqual(dayOf(Date.now()))
+    })
+  })
+
+  describe('accessibility of the field', () => {
+    // The visible label row is read on its own, as for the text inputs, whose fields are not
+    // named by it. So the field is not named by the label either: it reads its own text.
+    it('is a button that reads its own text, not the label again', async () => {
+      const {getByTestId, getByRole} = await render(
+        <Input
+          name='birth'
+          type='date'
+          mode='date'
+          label='Birth date'
+          value='2024-01-31'
+          onDateChange={() => {}}
+        />
+      )
+
+      const field = getByTestId('date-input-value-container')
+      expect(field.props.accessibilityRole).toBe('button')
+      expect(field.props.accessibilityLabel).toBeUndefined()
+      // The date is the text it reads, so it is not repeated as a value.
+      expect(field.props.accessibilityValue?.text).toBeUndefined()
+      expect(getByRole('button', {name: '2024-01-31'})).toBe(field)
+    })
+
+    it("is named by the app's accessibilityLabel, with the shown date as its value", async () => {
+      const {getByRole} = await render(
+        <Input
+          name='birth'
+          type='date'
+          mode='date'
+          label='Birth date'
+          accessibilityLabel='Date of birth'
+          value='2024-01-31'
+          onDateChange={() => {}}
+        />
+      )
+
+      const field = getByRole('button', {name: 'Date of birth'})
+      expect(field.props.testID).toBe('date-input-value-container')
+      expect(field.props.accessibilityValue?.text).toBe('2024-01-31')
+    })
+
+    it.each([undefined, ''])('has no value while it is empty (value %j)', async (value) => {
+      const {getByTestId} = await render(
+        <Input
+          name='birth'
+          type='date'
+          accessibilityLabel='Date of birth'
+          value={value}
+          onDateChange={() => {}}
+        />
+      )
+
+      // React Native's Pressable always sends an object; none of its fields may be set.
+      expect(getByTestId('date-input-value-container').props.accessibilityValue).toEqual({
+        max: undefined,
+        min: undefined,
+        now: undefined,
+        text: undefined,
+      })
+    })
+
+    it('without a value, reads its placeholder', async () => {
+      const {getByRole} = await render(
+        <DateInput name='d' placeholder='Pick a day' onDateChange={() => {}} />
+      )
+
+      expect(getByRole('button', {name: 'Pick a day'})).toBeTruthy()
+    })
+
+    it('is announced as disabled, and its calendar icon is no button then', async () => {
+      const {getByTestId} = await render(
+        <Input name='birth' type='date' label='Birth date' disabled onDateChange={() => {}} />
+      )
+
+      const field = getByTestId('date-input-value-container')
+      expect(field.props.accessibilityState).toEqual(expect.objectContaining({disabled: true}))
+      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBeUndefined()
+    })
+
+    it('is not announced as disabled while it is enabled', async () => {
+      const {getByTestId} = await render(
+        <Input name='birth' type='date' label='Birth date' onDateChange={() => {}} />
+      )
+
+      expect(getByTestId('date-input-value-container').props.accessibilityState?.disabled).not.toBe(
+        true
+      )
+      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBe('button')
     })
   })
 })

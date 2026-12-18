@@ -71,7 +71,9 @@ import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 vb.) aktif theme ile merge edilir. [`rott.config.ts`](/docs/theming/rott-config) de kullanıyorsanız
 **birincil kaynak `rott.config.ts`'tir ve key çakışmalarında her zaman o kazanır** —
 `RottProvider config` üzerinden gelen değerler onu tamamlar, ancak orada zaten tanımlı
-olan key'leri override etmez.
+olan key'leri override etmez. `colors`, `tones`, `fontFamilies`, `modal` ve `referenceDevice` için
+library default'una eşit bir `rott.config.ts` değeri tanımlı sayılmaz; bu yüzden provider'ın değeri onu
+geçer; bkz. [RottProvider'dan Renkler](/docs/theming/colors#colours-from-rottprovider).
 
 :::tip
 **Stabil** bir `config` referansı verin — onu modül scope'unda tanımlayın ya da

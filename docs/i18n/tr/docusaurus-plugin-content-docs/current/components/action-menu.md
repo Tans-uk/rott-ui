@@ -70,6 +70,12 @@ ActionMenu.showActionMenu({
 });
 ```
 
+## Erişilebilirlik {#accessibility}
+
+Her öğe `title`'ıyla adlandırılmış bir buton olarak okunur. Bir öğeye dokunmak onun `action`'ını
+çağırır ve menüyü açık bırakır; kapanmasını istiyorsanız action içinde `ActionMenu.hideActionMenu()`
+çağırın.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

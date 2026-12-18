@@ -221,7 +221,7 @@ export const config = defineRottConfig({
 } as const);
 ```
 
-To change a tone's convention colour (for example `success-100`), set it in `rott.config` `colors`, or repoint the slot with `tones`. `RottProvider` `config.colors` cannot override Rott-UI's default colour names.
+To change a tone's convention colour (for example `success-100`), set it in `rott.config` `colors`, or repoint the slot with `tones`. `RottProvider` `config.colors` can set it too, unless `rott.config` changes that colour itself; see [Colours from RottProvider](./colors.md#colours-from-rottprovider).
 
 #### Repointing a slot
 

@@ -2,7 +2,7 @@ import React, {type FC, type PropsWithChildren} from 'react'
 
 import {type GestureResponderEvent} from 'react-native'
 
-import {type Size} from '../../../models'
+import {type Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -12,6 +12,8 @@ import {inputIconGapNormalizer, InputStyleNormalizer} from '../utils'
 
 interface InputFieldProps extends PropsWithChildren {
   size?: Size
+  /** The input's theme. An icon without a colour of its own takes the input's text colour for it. */
+  theme?: 'light' | 'dark'
   leftIcon?: InputIconProps
   rightIcon?: InputIconProps
   /** Stops an icon press bubbling to the root for types with a root Pressable, such as checkbox and toggle. */
@@ -31,6 +33,8 @@ export interface IconSlotProps {
   stopPropagation?: boolean
   testID: string
   centerY?: number
+  /** Used when the icon has no `variant`; a `color` on the icon wins over both. */
+  defaultVariant?: Variant
 }
 
 export const IconSlot: FC<IconSlotProps> = ({
@@ -41,6 +45,7 @@ export const IconSlot: FC<IconSlotProps> = ({
   stopPropagation,
   testID,
   centerY,
+  defaultVariant,
 }) => {
   const {onPress, width, height, accessibilityLabel, ...iconProps} = icon
   const spacing = side === 'left' ? {marginRight: gap} : {marginLeft: gap}
@@ -55,7 +60,14 @@ export const IconSlot: FC<IconSlotProps> = ({
       ? undefined
       : {marginTop: Math.max(0, centerY - display.px(iconHeight) / 2)}
 
-  const iconElement = <Icon width={iconWidth} height={iconHeight} {...iconProps} />
+  const iconElement = (
+    <Icon
+      width={iconWidth}
+      height={iconHeight}
+      {...iconProps}
+      variant={iconProps.variant ?? defaultVariant}
+    />
+  )
 
   if (!onPress) {
     return (
@@ -95,9 +107,14 @@ export const InputField: FC<InputFieldProps> = ({
   rightIcon,
   stopPropagation,
   iconCenterY,
+  theme,
   children,
 }) => {
   const gap = inputIconGapNormalizer(size)
+  // The colour of the input's own text: dark on the light theme, white on the dark one.
+  // Without a theme, Icon's own default stays.
+  const iconVariant: Variant | undefined =
+    theme === 'dark' ? 'white' : theme === 'light' ? 'grey-900' : undefined
 
   return (
     <Item
@@ -112,6 +129,7 @@ export const InputField: FC<InputFieldProps> = ({
           size={size}
           stopPropagation={stopPropagation}
           centerY={iconCenterY}
+          defaultVariant={iconVariant}
         />
       )}
 
@@ -126,6 +144,7 @@ export const InputField: FC<InputFieldProps> = ({
           size={size}
           stopPropagation={stopPropagation}
           centerY={iconCenterY}
+          defaultVariant={iconVariant}
         />
       )}
     </Item>

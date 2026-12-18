@@ -38,7 +38,12 @@ export const CheckBoxInput: FC<CheckBoxInputProps> = ({
       testID={testID ?? 'checkbox-input-test-id'}
       onPress={() => !disabled && onCheckChange && onCheckChange(!checked)}
       {...props}>
-      <InputField size={size} leftIcon={leftIcon} rightIcon={rightIcon} stopPropagation>
+      <InputField
+        theme={theme}
+        size={size}
+        leftIcon={leftIcon}
+        rightIcon={rightIcon}
+        stopPropagation>
         <Item
           row
           alignItemsCenter

@@ -70,6 +70,11 @@ ActionMenu.showActionMenu({
 });
 ```
 
+## Accessibility
+
+Each item is announced as a button named by its `title`. Tapping an item calls its `action` and
+leaves the menu open; close it in the action with `ActionMenu.hideActionMenu()` if you want it closed.
+
 ## Props
 
 | Prop | Type | Default | Description |

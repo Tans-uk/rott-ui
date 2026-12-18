@@ -6,6 +6,7 @@ import {useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
 import {Content} from '../../Content'
 import type {BottomMenuItemModel} from '../models'
+import {itemKeys} from '../utils'
 import {BottomMenuItem} from './BottomMenuItem'
 
 interface BottomMenuProps {
@@ -33,8 +34,8 @@ export const BottomMenu: FC<BottomMenuProps> = ({menuItems}) => {
       backgroundColor={themeConfig.colors.secondary}
       height={absoluteHeight}
       heightNormalizeBased>
-      {menuItems.map((props) => (
-        <BottomMenuItem key={`${props?.title ?? 'Main_'}`} {...props} />
+      {itemKeys(menuItems).map(({key, item}) => (
+        <BottomMenuItem key={key} {...item} />
       ))}
     </Content>
   )

@@ -55,6 +55,7 @@ const menuItems: BottomMenuItemModel[] = [
   },
   {
     image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
     containerStyle: { top: -24 }, // Yükseltilmiş buton
     onPress: () => {},
   },
@@ -85,6 +86,30 @@ const menuItems: BottomMenuItemModel[] = [
 | `containerStyle` | `ViewStyle` | Container style'ı |
 | `phone` | `string` | Aranacak telefon numarası |
 | `url` | `string` | Açılacak URL |
+| `accessibilityLabel` | `string` | Ekran okuyucuların okuduğu ad; default'u `title` |
+| `accessibilityState` | `AccessibilityState` | Örneğin bulunulan yerin öğesinde `{selected: true}` |
+
+## Erişilebilirlik {#accessibility}
+
+Her öğe ekran okuyucular için `title`'ıyla adlandırılmış bir butondur. Yalnız ikonu ya da görseli
+olan bir öğenin okunacak başlığı yoktur; ona bir `accessibilityLabel` verin. Bulunulan yerin öğesini
+`accessibilityState={{selected: true}}` ile işaretleyin:
+
+```tsx
+const menuItems: BottomMenuItemModel[] = [
+  {
+    icon: { name: 'banking' },
+    title: 'Home',
+    accessibilityState: { selected: activeTab === 'home' },
+    onPress: () => setActiveTab('home'),
+  },
+  {
+    image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
+    onPress: () => openQRScanner(),
+  },
+];
+```
 
 ## Örnekler {#examples}
 
@@ -131,6 +156,7 @@ const menuItems: BottomMenuItemModel[] = [
   { icon: { name: 'search' }, title: 'Search', onPress: () => {} },
   {
     image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
     containerStyle: { top: -24 },
     onPress: () => openQRScanner(),
   },

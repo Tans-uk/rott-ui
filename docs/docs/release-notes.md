@@ -81,6 +81,87 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     `grey-900`), because those are the readable pairs for the new colours.
   - An explicit `color`, `variant` or icon `variant` always wins. Migration: if you relied on white
     content on one of these backgrounds, pass `color="white"` (or the icon `variant`).
+- **`referenceDevice` takes effect.** Sizes were always scaled from 390×844. Check: if your
+  `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
+  paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
+  look.
+- **`fontFamilies` takes effect.** It maps each font role to your own font, for example
+  `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
+  must name fonts that are linked to the app. A key that is not a role, such as a font face name,
+  does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
+- **Colours passed to `RottProvider` take effect.** `config.colors` could only add new names; a
+  built-in name such as `primary` kept the theme's value. Now the provider's colour wins unless
+  `rott.config` changes that colour itself; a `rott.config` entry that is the same string as the
+  default does not count.
+  Check: built-in names you already pass in `config.colors` now change those colours; remove them to
+  keep the old look. A change made while the app runs shows where something renders again; change the
+  `key` of `RottProvider` to apply it everywhere. See
+  [Colours from RottProvider](./theming/colors.md#colours-from-rottprovider).
+- **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
+  the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
+  margin, `width="100%"` is wider than its parent, so drop the width there.
+- **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
+  out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
+- **All four toast colours come from the theme.** `success-notification`, `danger-notification`,
+  `warning-notification` and `info-notification` now set the colour of the matching toast; the
+  toasts used fixed values before. Check: a toast whose colour you changed through those names now
+  follows them, and the default success toast is green (`#5CC98A`) instead of teal.
+- **The `EmptyState` link is readable on a dark surface.** `secondaryAction` was always `primary`
+  (rust, about 2.2:1 on the default `Container`). It is now `secondary` when the empty state shows
+  a title or description in white (by default or set by you), and still `primary` otherwise, so `AlertDialog` is
+  unchanged. A new optional `variant` on `secondaryAction` sets the colour and wins. Check: a link
+  under a white title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
+- **`@react-native-community/datetimepicker` is a peer dependency.** `DateInput` has always used it,
+  but it was not listed, so a package manager did not ask for it. Check: an app that uses Rott UI and
+  does not have it installed fails to build; install version 8.0.0 or later. See
+  [Installation](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` and `size.height` are type checked.** They were meant to take a size or a
+  number but accepted any text; they now take `Size | number`, `xl` and `xxl` included. Check: a
+  text that is not a size, such as `height: 'huge'`, is now a type error; it was drawn at the default
+  height.
+- **Built-in texts follow the language.** The default placeholder of `DateInput` and the texts of
+  `AlertDialog.test()` were always Turkish; they now come from the translated texts, so they follow
+  the language set in `RottProvider`. An explicit `placeholder` still wins. Check: an app that does not set
+  the language gets English ("Select a date"); set `options.language` to `tr-TR` or pass
+  `placeholder` to keep the Turkish text. Snapshot tests of such a `DateInput` change.
+- **An emptied phone field reports `''`.** `Input type="phone"` and `PhoneInput` reported `'0'` once
+  the whole number was deleted; they now report `''` (see the phone entries under Fixed). Migration:
+  a `required()` rule or any other empty check that passed for `'0'` now fails, as it should; change
+  code and tests that compare the value with `'0'`. A complete number is reported as before.
+- **A CVC input without a label shows only the help button.** `Input type="cvc"` without a `label`,
+  and `CVCInput` used on its own, no longer show the "(PASSWORD ON THE BACK OF THE CARD)" text. They
+  show only its question-mark icon beside the digits: a button named "CVC - Card Verification Code"
+  that opens the same dialog. With a `label` the text sits in the label row, or only the icon where
+  the row is too narrow (see the CVC entry under Fixed). Migration: a test that looks for the help
+  text looks for the button by its name instead; snapshot tests of a CVC input change.
+- **Tests of `DateInput` change.**
+  - On Android, `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` and the
+    picker's `date-input-test-id` are no longer elements: the field opens the system dialog, which
+    gets the `testID`. Migration: tap `date-input-value-container`, spy on
+    `DateTimePickerAndroid.open` to read the dialog's options, and answer through the `onChange` it
+    was given; see [Testing on Android](./components/input-date.md#testing-on-android).
+  - In `date` mode the picker's `value`, `minimumDate` and `maximumDate` sit at noon of their day;
+    they were at midnight. Migration: a test that reads them compares the day. `onDateChange` still
+    gives midnight.
+- **More controls are buttons for screen readers.** `Button`, the `Header` back control and its
+  pressable icons, `BottomMenu` and `ActionMenu` items, the `DateInput` field and the CVC help icon
+  now have `accessibilityRole="button"` (see their entries under Fixed). Migration: a test that
+  finds a button by role and expects one match, such as `getByRole('button')`, may now find several;
+  give it the name, for example `getByRole('button', {name: 'Save'})`. Snapshot tests of these
+  components gain `accessibilityRole` and `accessibilityLabel`.
+- **`Input` icons without a colour take the text colour.** A `leftIcon` or `rightIcon` without
+  `variant` or `color` was white; it is now the input's text colour, `grey-900` on `light` and
+  `white` on `dark` (see the entry under Fixed). Migration: an icon you kept white on purpose, for
+  example on a field you painted dark, needs `variant: 'white'`.
+- **Built-in icons are drawn with the package's `.svgrrc`. Restart Metro once with `--reset-cache`
+  after updating.** The package now ships the SVG transformer config that maps the icons' colours to
+  `fill` and `stroke` (see the entry under Fixed). Migration:
+  - Start Metro once with `--reset-cache`, for example `npx react-native start --reset-cache`. Metro
+    caches every transformed file by its content, and most icon files did not change in this
+    release, so without it they keep the colours of their old transform: black or grey in an app
+    without its own `.svgrrc`.
+  - An app with its own `.svgrrc` with other values: they no longer apply to Rott UI's icons, only
+    to the app's own. Colour Rott UI's icons with `variant` and `color`.
 
 ### Keep the previous colours
 
@@ -167,31 +248,6 @@ Two things a palette cannot restore: the readable text colours above (so a `seco
 dark text and an `info` button has white text, whatever the palette; pass `color` to change it), and
 the fonts (see the font migration above).
 
-### Changed
-
-- **`referenceDevice` takes effect.** Sizes were always scaled from 390×844. Check: if your
-  `rott.config` or `RottProvider` config sets another device, widths, heights, margins and
-  paddings now scale from it. Text sizes other than button text do not. Remove the key to keep the old
-  look.
-- **`fontFamilies` takes effect.** It maps each font role to your own font, for example
-  `bold: 'Inter-Bold'`, in every component. Check: a map you already pass must be keyed by role and
-  must name fonts that are linked to the app. A key that is not a role, such as a font face name,
-  does nothing. See [Custom Fonts](./theming/typography.md#custom-fonts).
-- **Percentages in `width`, `height` and the `min*`/`max*` props apply.** `width="50%"` used to pass
-  the types and do nothing. Check: search for percentage strings on kit components; with a horizontal
-  margin, `width="100%"` is wider than its parent, so drop the width there.
-- **`Modal.showModal` draws the modal without `visible: true`.** Check: a call that left `visible`
-  out and showed nothing now shows its modal. Pass `visible: false` to keep it hidden.
-- **All four toast colours come from the theme.** `success-notification`, `danger-notification`,
-  `warning-notification` and `info-notification` now set the colour of the matching toast; the
-  toasts used fixed values before. Check: a toast whose colour you changed through those names now
-  follows them, and the default success toast is green (`#5CC98A`) instead of teal.
-- **The `EmptyState` link is readable on a dark surface.** `secondaryAction` was always `primary`
-  (rust, about 2.2:1 on the default `Container`). It is now `secondary` when the empty state shows
-  a title or description in white (by default or set by you), and still `primary` otherwise, so `AlertDialog` is
-  unchanged. A new optional `variant` on `secondaryAction` sets the colour and wins. Check: a link
-  under a white title or description changes from rust to tan; pass `variant: 'primary'` to keep it.
-
 ### Fixed
 
 - **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
@@ -201,6 +257,188 @@ the fonts (see the font migration above).
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
 - `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
+- **`Button` is announced as a button.** It had no accessibility role, so screen readers read only
+  its text. It now has `accessibilityRole="button"`, reports `disabled` when disabled and `busy`
+  while loading; your own `accessibilityRole`, `accessibilityLabel` and `accessibilityState` win.
+  Give a button with only an icon an `accessibilityLabel`. Check: a test that looks for a button by
+  role may now find more than one; snapshot tests that contain a `Button` (also `ButtonGroup`,
+  `ResultScreen`, `AlertDialog` and `ActionMenu`) gain `accessibilityRole="button"`.
+- **`Header` icons are announced as buttons with a name.** The back control and a `leftIcon` or
+  `rightIcon` with an `onPress` had no role and no name. They now have `accessibilityRole="button"`;
+  the back control is named by the translated "Back" / "Geri", and an `accessibilityLabel` in
+  `leftIcon` or `rightIcon` goes on the pressable control (not on the picture). An icon without
+  `onPress` gets no role. Check: a test that looks for a button by role may now find more than one;
+  snapshot tests of a `Header` with a back control or a pressable icon (also a `Modal` with a close
+  button) gain `accessibilityRole`, and `accessibilityLabel` for a back control.
+- **`Container` paints a theme colour name.** `backgroundColor="grey-900"` was passed on as the text
+  `grey-900`, which is not a colour, so the background was not painted. Theme colour names now
+  resolve, and a literal colour passes through as before. Check: a `Container` given a colour name
+  now shows that colour where it showed none.
+- **`Container` status bar icons follow its background.** They were always dark, even over the
+  Container's own dark default (`grey-800`). They are now light where the theme puts white text on the
+  background (`grey-800`, `grey-900`, `primary`), and dark on light colours (`white`, `grey-100`,
+  `secondary`), on `transparent`, and on a literal colour. Whether the status bar is shown is
+  unchanged: it is still hidden unless `showStatusBar` is set. Check: an app that shows the status bar
+  over a dark `Container` now gets light icons.
+- **`Input type="cvc"` keeps its help text inside the field.** The "(PASSWORD ON THE BACK OF THE
+  CARD)" text and its icon were drawn at a fixed spot, 60 points from the start of the field, so on
+  a narrow field (two fields side by side on a phone) they ran past the edge of the screen, and a
+  label longer than about 60 points ran into them. With a `label` they now sit in the label row
+  after the label: the whole text where it fits, otherwise only the icon at the end of the row; a
+  label too long for the row wraps to leave the icon its place. A full-width field with a short
+  label looks as before. Without a `label` only the icon shows, beside the digits, and so does
+  `CVCInput` used on its own, with or without a `label`. The info control is announced as a button
+  named by the CVC info title ("CVC - Card Verification Code"), its touch target is 44 points tall
+  (reaching no higher than the input's top spacing, and leaving the field its touches where they
+  overlap), and it still opens the CVC dialog. The help adds no height to the label row, so the
+  field lines up with a neighbouring field. Its icon is a question mark (`circle-help`); it was a
+  tick (`check-circle`), which reads as "correct". Check: snapshot tests of a CVC input change; a
+  narrow field or a long label now shows only the icon; a CVC input without a label no longer shows
+  the text, so a test that looks for the help text may have to look for the button by its name
+  instead.
+- **`Input` icons without a colour are visible.** A `leftIcon` or `rightIcon` without `variant` or
+  `color` was drawn in `Icon`'s default white, so it could not be seen on the default light input.
+  It now takes the input's text colour: `grey-900` on the `light` theme, `white` on `dark`, on every
+  type that takes icons (`default`, multiline, `email`, `phone`, `amount`, `numeric`, `creditCard`,
+  `expireDate`, `cvc`, `iban`, `password`, `pinPassword`, `plateNumber`, `date`, `select`,
+  `multiSelect`, `statement`, `checkbox`). An icon's own `variant` or `color` wins, and the built-in
+  trailing icons (password eye, phone contacts, IBAN, amount currency, date calendar, select
+  chevron) keep their colour. Check: an icon you left white on purpose on a light input is now dark;
+  give it `variant: 'white'`.
+- **`BottomMenu` items are announced as buttons, and two items without a title no longer clash.**
+  Items were keyed by their title, so two items without one (or with the same one) shared a React
+  key; each item now gets a key of its own. Each item now has `accessibilityRole="button"` and is
+  named by its `title`; the item model takes `accessibilityLabel` (wins over the title) and
+  `accessibilityState`, for example `{selected: true}` on the item for the current place. Give an
+  item with only an icon or an image an `accessibilityLabel`. Check: a test that looks for a button
+  by role may now find more than one; snapshot tests of a `BottomMenu` gain `accessibilityRole` and
+  `accessibilityLabel`.
+- **`Container` falls back to `grey-800` for `null` and for a palette without it.** An app palette
+  in `rott.config` that has no `grey-800` left the default `Container` unpainted (and, in this
+  release, gave it dark status bar icons); it now paints the library's own `grey-800` with light
+  icons. A `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an
+  app whose own palette has no `grey-800` now gets a dark default `Container` where it got none;
+  give `backgroundColor` to keep another colour.
+- **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
+  on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
+  painted solid black inside (black boxes in `money-transfer`). Each shape now has its own
+  `fill="none"`. Check: these icons now show only their lines; `Icon` itself is unchanged.
+- **`TabWidget` segments have no grey frame on Android.** With `appearance="outline"` every segment
+  had an elevation to stay above the indicator, and Android painted that elevation's shadow through
+  the transparent segment: a grey frame inside every tab, selected or not. The segments now have no
+  elevation, and the indicator's shadow is a `boxShadow` that matches iOS. Check: on Android, the
+  selected tab is a white pill with a soft shadow and the others have none. React Native draws
+  `boxShadow` on Android 9 (API 28) and later, with the New Architecture; elsewhere the pill has no
+  shadow.
+- **Toasts sit below the status bar on Android.** A toast was placed 30 points from the top of the
+  window. On iOS the toast library pads the part that overlaps the safe area, so a toast starts at
+  the larger of 30 points and the top inset (62 points on a phone with a Dynamic Island). Android
+  got no such padding, so in an app that draws under the status bar (edge to edge) the toast covered
+  it. On Android a toast now starts at the larger of 30 points and the top inset plus 8 points; iOS
+  is unchanged. An app that is not edge to edge has a top inset of 0 on Android and keeps 30, and so
+  does a `NotificationProvider` with no `SafeAreaProvider` above it. A hand-written mock of
+  `react-native-safe-area-context` in an app's tests that has the hooks but neither
+  `SafeAreaFrameContext` nor `SafeAreaInsetsContext` works too: the toast keeps 30. Check: on
+  Android edge to edge, toasts appear lower, 8 points below the status bar.
+- **`Input type="otp"` keeps digits typed with no pause.** After every caret move the field sent a
+  caret that was not at the end of the shown code back to that end. With a parent that renders the
+  new value late (a value kept in navigation params or a store), the shown code was shorter than
+  the typed one, so a burst of digits (a hardware keyboard, a scanner, automation) moved the caret
+  back into the code and the last digits were lost. Only a caret before the end of the shown code is
+  moved now. Check: a tap in the middle of the code still puts the caret back at the end.
+- **`Input type="phone"` keeps all ten digits of a pasted number.** A number pasted or autofilled
+  with `+90` (or `0090`, or `90` without a plus) went through the mask before the country code was
+  removed, so the code took the place of the first two digits and the last two were lost
+  (`+90 532 123 45 67` became `0905321234`). The native `maxLength` of 16 also cut a 17-character
+  paste. The country code is now read before the mask, and only a `maxLength` below 16 reaches the
+  native field (the mask keeps the text to 16). A leading `0` worked and still does. Check: snapshot
+  tests of a phone input lose `maxLength={16}`.
+- **`Input type="phone"` drops a country code once, when the number arrives.** The code was looked
+  for again in the field's text on every change, so a pasted `905321234567` turned into another
+  number while it was deleted, and the code stayed visible while the parent had not yet rendered the
+  reported value. Now only a number put in whole (into an empty field, over a selected number, or a
+  whole number pasted into the field) loses its `+90`, `0090`, `90` or `0`; the field then shows
+  `0(532) 123 45 67`, and typing or deleting works digit by digit. A number such as `0(905) …` stays
+  whole. Deleting a bracket or a space deletes the digit in front of it. A `value` with a country
+  code is shown without it. The field also works without `value` (it kept no text before); a `value`
+  that goes back to `undefined` clears it, as in the email input. The digits after the fixed `0`
+  never start with another `0` (a `0` typed in front of them, or brought there by a deletion, is
+  dropped), so a controlled parent that passes the reported value straight back always sees the same
+  number. A `90` typed by hand in front of the number is read as the country code once the number
+  runs past ten digits: typing `905321234567` ends as `0(532) 123 45 67`, while a complete ten-digit
+  number that starts with `90` stays as it is. Check:
+  an emptied field reports `''`; it reported `'0'`. A complete number is reported as before.
+- **`Avatar` initials are letters only.** The initials took the first character of the first and
+  the last word, so an emoji or a hyphen could be an initial (`😀 Ali` gave `😀A`). They now take the
+  first letter of the first and of the last word that have one; a name without letters shows the
+  icon, and the avatar is still named by `name`. Check: such names now show other initials or the
+  icon.
+- **`Skeleton` is still when the phone asks for less motion.** Its shimmer ran even with Reduce
+  Motion (iOS) or Remove animations (Android) on, unlike the library's other animated components. It
+  now shows a still placeholder then, and stops if the setting is turned on while it shows.
+  Check: with the setting on, skeletons no longer shimmer.
+- **`Header` titles, `ActionMenu` items and the `DateInput` field have roles and names.** The
+  `Header` title now has `accessibilityRole="header"`. Each `ActionMenu` item is a button named by its
+  `title`. The `DateInput` field (not the picker inside its modal) is a button that reads its own
+  text, the date or the placeholder. The input's visible `label` is read on its own before it, as
+  for the text inputs, so the field is not named after it again. An app's `accessibilityLabel` names
+  the field, and the shown date is then its `accessibilityValue`. A disabled field is announced as
+  disabled, and its calendar icon is then no button. Check: snapshot tests of a `Header` with a
+  title (also `ResultScreen`) and of an `ActionMenu` gain these props, a disabled `DateInput` gains
+  `disabled`; a test that looks for a button by role may now find more than one.
+- **`DateInput`'s `date` prop opens the picker at that day.** The prop was passed to the picker,
+  which reads only `value`, so it did nothing. An empty field now opens at `date`, on iOS and
+  Android, and fills nothing until the person confirms; a `value` wins over it, and a day outside
+  `minimumDate`/`maximumDate` becomes the nearest allowed one. Without `date` an empty field opens
+  at now, as before.
+- **`DateInput` in `date` mode keeps a calendar day.** The picker got dates at midnight, and the
+  phone and the JavaScript engine can disagree about the offset of a past date by an hour or two:
+  an engine may use today's offset where the platform uses the one that applied then, wherever a
+  time zone's offset has changed. The native wheel then saw the evening before, so a field opened
+  a day early, a `maximumDate` excluded its own day (and allowed the day before) and turning only
+  the year of a stored value could move its day; on Android the dialog's limits moved the same way.
+  In `date` mode every date the picker gets (the value, the opening day, `minimumDate`,
+  `maximumDate`) now sits at noon of its day, and the limits are compared by day.
+  `onDateChange` still gives midnight of the chosen day on the app's clock, and the field still
+  shows `value` as given. `time` and `datetime` modes are unchanged. Check: a test that reads the
+  picker's `value`, `minimumDate` or `maximumDate` in `date` mode now sees noon of the day.
+- **The `help`, `id-card` and `share` icons are lines in the asked colour.** Their lines were
+  spelled `stroke="black"`, which the SVG transformer does not map to a prop, and their shape had no
+  `fill` of its own. In stroke mode the shape was painted solid black (`help` was a black disc); in
+  fill mode, the default, it was filled with the asked colour and outlined in black, so the lines
+  inside disappeared. The lines now use `#000`, the colour mapped to the fill colour, and the shape
+  has `fill="none"`: in both modes the icons are lines in the asked colour, as the other line icons
+  are in stroke mode. Check: these icons in fill mode, among them the read-only `SelectInput`'s
+  `id-card`, now show lines instead of a filled shape.
+- **`DateInput` lets a person pick a date on Android.** Android's picker is a system dialog, but
+  the library drew it inside the sheet it uses for the iOS wheel, so the sheet's dim layer and an
+  empty white sheet lay over the dialog: a touch on the dialog closed both, and only the sheet's
+  OK, which filled the preset day, did anything. On Android the field now opens only the system
+  dialog. Its OK fills the field in the same shape as on iOS; cancel, back and a touch outside
+  change nothing; with `allowClear` and a value its third button clears. `datetime` asks for the
+  day, then the time (Android has no combined dialog); cancelling the time changes nothing.
+  `minimumDate`, `maximumDate` and `date` work as on iOS. A double tap opens one dialog, and it
+  closes when the field unmounts or becomes `disabled`. The buttons read OK, Cancel and Clear in
+  the library's language (they followed the phone's language); `positiveButton`, `negativeButton`
+  and `neutralButton` change them. `display` now reaches the dialog (`spinner` stays the default)
+  where it fits: `calendar` only for days, `clock` only for times, so it cannot make the dialog
+  fail to open; `is24Hour`, `minuteInterval`, `firstDayOfWeek` and the Material options still do, and they are
+  now typed, for every 8.x of the picker. The `modal-*` lists and iOS are unchanged. Check: on Android `date-input-modal`,
+  `date-input-confirm-button`, `date-input-clear-button` and the picker's `date-input-test-id` are
+  no longer elements; the `testID` goes to the system dialog. A test still taps
+  `date-input-value-container`, spies on `DateTimePickerAndroid.open` to read the dialog's options,
+  and answers through the `onChange` it was given (see
+  [Testing on Android](./components/input-date.md#testing-on-android)).
+- **Built-in icons take the asked colour in every app.** The SVG transformer config that turns the
+  icons' `#000` into the `fill` prop and `#999` into the `stroke` prop (`.svgrrc`) was not in the
+  package, so in an app without its own copy, which the installation guide never asked for, every
+  built-in icon kept its literal black or grey and ignored `variant` and `color`. The package now
+  ships it; the transformer reads it from the package before any config of the app. Check: an app
+  that has its own `.svgrrc` with other values (other colours mapped, or other options such as
+  `dimensions` or `svgProps`) no longer applies them to Rott UI's icons; it still applies them to
+  its own. The installation guide now says when an app's own icons need a `.svgrrc`, and names the
+  right `react-native-svg-transformer` version (1.5.1 or later; it said 5.0.0, which does not
+  exist).
 
 ### Deprecated
 
@@ -220,10 +458,13 @@ your code:
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the
   curious one, and that text, icons and the spinner are readable on `secondary` and `warning`
-  surfaces. Android and real devices are still to check.
-- Still to check: on Android and real devices, everything above (Public Sans, the bundled images,
-  the default empty states and the readable colours); on iOS, the readable colours on `info`
-  surfaces beyond the legacy `Alert`.
+  surfaces.
+- Checked on the Android emulator (API 35, Release): that the linked Public Sans and Bricolage
+  Grotesque files load (including `ş ğ ı İ`), that a palette passed to `RottProvider` recolours the
+  whole app, the place of toasts, the `outline` `TabWidget`, and picking a date with `DateInput`.
+- Still to check: everything on real devices; on Android, the bundled images, the default empty
+  states and the readable colours on `secondary` and `warning` surfaces; on iOS, the readable
+  colours on `info` surfaces beyond the legacy `Alert`.
 
 ## 0.17.0
 

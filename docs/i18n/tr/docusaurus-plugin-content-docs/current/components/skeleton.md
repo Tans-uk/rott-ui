@@ -35,6 +35,9 @@ import { Skeleton } from '@tansuk/rott-ui';
 <Skeleton show={true} width={200} height={20} noAnimation />
 ```
 
+Telefon daha az hareket istediğinde de (iOS'ta Hareketi Azalt, Android'de Animasyonları kaldır)
+skeleton durağandır; gösterilirken bu ayar açılırsa durur.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

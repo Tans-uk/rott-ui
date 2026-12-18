@@ -94,6 +94,9 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 <Button size={{ width: 'md', height: 'lg' }}>Medium wide, large tall</Button>
 ```
 
+`width` ve `height`'in her biri yukarıdaki tablodan bir boyut (`xl` ve `xxl` dahil) ya da sabit boyutlar
+gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`.
+
 `size` verilmediğinde buton default olarak `{ height: 'lg' }` kullanır: tam genişlik, 56 yükseklik.
 
 ## İkonlarla {#with-icons}
@@ -130,12 +133,26 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 `isLoading` true olduğu sürece buton label'ı yerine bir spinner gösterir ve basmaları
 yok sayar; böylece yavaş bir request iki kez gönderilemez.
 
+## Erişilebilirlik {#accessibility}
+
+Ekran okuyucu butonu buton olarak, metniyle adlandırarak okur. `disabled` verildiğinde accessibility
+state'i `disabled`, `isLoading` true olduğu sürece `busy` bildirir (basmalar yok sayıldığı için
+`disabled` da). Kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
+kazanır; verdiğiniz state butonun kendi state'iyle birleştirilir, `disabled` ise her zaman butonun
+basılabilir olup olmadığını izler.
+
+Yalnız ikon ya da görsel içeren bir butonun okunacak metni yoktur; ona `accessibilityLabel` verin:
+
+```tsx
+<Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Kaldır" onPress={handleRemove} />
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `variant` | `Variant` | `'primary'` | Renk variant'ı |
-| `size` | `Size \| { width, height }` | `{ height: 'lg' }` | Buton boyutu |
+| `size` | `Size \| { width?: Size \| number, height?: Size \| number }` | `{ height: 'lg' }` | Buton boyutu |
 | `borderWidth` | `number` | `*-outline` için `2`, diğerlerinde yok | Border genişliği; tüm variant'larda dikkate alınır |
 | `borderColor` | `string` | `*-outline` için variant rengi, diğerlerinde yok | Border rengi: theme renk adı ya da literal renk; tüm variant'larda dikkate alınır |
 | `backgroundColor` | `string` | variant rengi | Dolgu rengi: theme renk adı ya da literal renk |
@@ -150,6 +167,9 @@ yok sayar; böylece yavaş bir request iki kez gönderilemez.
 | `leftImage` | `ButtonImageProps` | - | Sol görsel |
 | `rightImage` | `ButtonImageProps` | - | Sağ görsel |
 | `onPress` | `() => void` | - | Basma handler'ı |
+| `accessibilityRole` | `AccessibilityRole` | `'button'` | Ekran okuyucunun okuduğu rol |
+| `accessibilityLabel` | `string` | metin | Ekran okuyucunun okuduğu ad; butonda metin yoksa gerekir |
+| `accessibilityState` | `AccessibilityState` | prop'lardan `disabled`, `busy` | Butonun kendi state'iyle birleştirilir |
 
 ## Örnekler {#examples}
 

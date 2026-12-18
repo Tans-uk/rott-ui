@@ -13,6 +13,31 @@ const {configure} = require('@testing-library/react-native')
 global.IS_REACT_NATIVE_TEST_ENVIRONMENT = true
 configure({concurrentRoot: false})
 
+// Node 20's clearImmediate counts any object it gets as a pending immediate gone, even a handle
+// Jest's fake clock made. Modules keep such handles across a switch back to real timers
+// (react-native-edge-to-edge's SystemBars clears its last one on the next update), the count
+// drops below zero, and no setImmediate callback runs again: React's act and the cleanup after
+// each test then wait for good. Newer Node ignores what is not one of its own immediates; so
+// does this. __tests__/timerSwitch.test.ts covers it.
+{
+  const clearRealImmediate = global.clearImmediate
+  global.clearImmediate = function clearImmediate(immediate) {
+    if (immediate?._onImmediate) {
+      clearRealImmediate(immediate)
+    }
+  }
+}
+
+// React Native's mock reports text twice the system default; the screens are tested at the
+// default, and the large-text tests set the size they need (test-utils/largeText.ts).
+{
+  const {Dimensions} = require('react-native')
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+}
+
 jest.mock('react-native-device-info', () =>
   require('react-native-device-info/jest/react-native-device-info-mock')
 )
@@ -22,8 +47,6 @@ jest.mock('react-native-keyboard-controller', () => require('react-native-keyboa
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'))
 
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker')
-
-jest.mock('react-native-date-picker', () => 'DatePicker')
 
 // The real addListener returns a subscription that callers remove() when they unmount; an
 // automock returns undefined, and unmounting a KeyboardAvoidingView would throw.
@@ -40,14 +63,21 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
   return {__esModule: true, default: NativeEventEmitter}
 })
 
-jest.mock('react-native-safe-area-context', () => {
-  const inset = {top: 0, right: 0, bottom: 0, left: 0}
+// The package's own mock: React Navigation reads its contexts and initial metrics too.
+jest.mock('react-native-safe-area-context', () =>
+  require('react-native-safe-area-context/jest/mock').default
+)
 
-  return {
-    SafeAreaProvider: ({children}) => children,
-    SafeAreaConsumer: ({children}) => children(inset),
-    SafeAreaView: ({children}) => children,
-    useSafeAreaInsets: () => inset,
-    useSafeAreaFrame: () => ({height: 800, width: 340, x: 0, y: 0}),
-  }
-})
+jest.mock('@react-native-clipboard/clipboard', () =>
+  require('@react-native-clipboard/clipboard/jest/clipboard-mock')
+)
+
+// iOS reads the phone's languages from the settings module, which has no native side here.
+jest.mock('react-native/Libraries/Settings/NativeSettingsManager', () => ({
+  __esModule: true,
+  default: {
+    getConstants: () => ({settings: {AppleLanguages: ['en-US'], AppleLocale: 'en_US'}}),
+    setValues: jest.fn(),
+    deleteValues: jest.fn(),
+  },
+}))

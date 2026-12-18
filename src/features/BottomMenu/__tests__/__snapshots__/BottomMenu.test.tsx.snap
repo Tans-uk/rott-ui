@@ -41,6 +41,8 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
       testID="bottom-menu-container"
     >
       <View
+        accessibilityLabel="Menu 1"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
@@ -122,6 +124,8 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
         </Text>
       </View>
       <View
+        accessibilityLabel="Menu 2"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,

@@ -123,4 +123,14 @@ describe('ActionMenuHeader -> Custom Component', () => {
 
     expect(container).toHaveTextContent(titleMock + subTitleMock)
   })
+
+  it('announces each item as a button named by its title', async () => {
+    const {getByRole} = await render(
+      <ActionMenuComponent title='Menu' data={mockExampleList} itemHeight={56} maxItem={5} />
+    )
+
+    for (const {title} of mockExampleList) {
+      expect(getByRole('button', {name: title})).toBeTruthy()
+    }
+  })
 })

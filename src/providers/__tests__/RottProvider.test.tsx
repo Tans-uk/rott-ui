@@ -46,13 +46,12 @@ describe('RottProvider -> config merge into themeConfig', () => {
     expect(themeConfig.colors.brandX).toBe('#abcabc')
   })
 
-  it('rott.config (theme) overrides config on key collisions', async () => {
-    // 'white' exists in the default theme; a config override must NOT win
-    const themeWhite = themeConfig.colors.white
+  it('config replaces a built-in colour that rott.config does not change', async () => {
+    // 'white' is a built-in colour; this file's rott.config leaves it at the default, so the
+    // provider wins. RottProvider.colors.test.tsx covers a rott.config that changes a colour.
     await render(<RottProvider config={{colors: {white: '#000000'}}}>{null}</RottProvider>)
 
-    expect(themeConfig.colors.white).toBe(themeWhite)
-    expect(themeConfig.colors.white).not.toBe('#000000')
+    expect(themeConfig.colors.white).toBe('#000000')
   })
 
   it('an icon registered via RottProvider config renders through <Icon> end to end', async () => {

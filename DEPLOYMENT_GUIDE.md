@@ -29,7 +29,7 @@ to:
 ### 3. Missing Peer Dependencies
 
 **Problem**: Library dependencies were missing in example app
-**Solution**: Added essential peer dependencies to example/package.json:
+**Solution**: Added essential peer dependencies to examples/consumer-app/package.json:
 
 - `react-native-safe-area-context`
 - `react-native-device-info`
@@ -56,17 +56,15 @@ yarn example
 # Platform specific
 yarn example:android
 yarn example:ios
-yarn example:web
 ```
 
-From example directory:
+From the example app's directory:
 
 ```bash
-cd example
+cd examples/consumer-app
 yarn start
 yarn android
 yarn ios
-yarn web
 ```
 
 ## Dependencies Installation Strategy
@@ -87,7 +85,7 @@ Core dependencies needed for basic UI components:
 Install as needed when showcasing specific components:
 
 - `react-native-mask-input` - for Input components (IBAN, Phone, etc.)
-- `react-native-date-picker` - for DateInput
+- `@react-native-community/datetimepicker` - for DateInput
 - `react-native-linear-gradient` - for gradient styling
 - `react-native-toast-notifications` - for Notification component
 - etc.

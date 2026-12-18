@@ -82,15 +82,23 @@ defineHiddenMethod(
   }
 )
 
+/** A letter with the combining marks that follow it, such as an s with a cedilla. */
+const LETTER = /\p{L}\p{M}*/u
+
+/**
+ * The first letter of the first and of the last word that have one, uppercased in `locale`
+ * (so `i` becomes `İ` in Turkish). Emoji, digits and punctuation are not initials; a name
+ * without letters gives an empty string.
+ */
 defineHiddenMethod(String.prototype, 'toInitials', function (this: string, locale?: string) {
-  const words = this.normalize('NFC').trim().split(/\s+/).filter(Boolean)
-  if (words.length === 0) return ''
+  const letters = this.normalize('NFC')
+    .trim()
+    .split(/\s+/)
+    .map((word) => LETTER.exec(word)?.[0])
+    .filter((letter): letter is string => letter !== undefined)
+  if (letters.length === 0) return ''
 
-  const firstLetter = (word: string) => Array.from(word)[0]!
-  const letters =
-    words.length === 1
-      ? firstLetter(words[0]!)
-      : firstLetter(words[0]!) + firstLetter(words[words.length - 1]!)
+  const initials = letters.length === 1 ? letters[0]! : letters[0]! + letters[letters.length - 1]!
 
-  return letters.toLocaleUpperCase(locale)
+  return initials.toLocaleUpperCase(locale)
 })

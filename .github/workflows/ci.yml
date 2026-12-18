@@ -38,6 +38,8 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
+    # A suite that hangs should fail in minutes, not hold a runner for the 6-hour default.
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,6 +52,13 @@ jobs:
 
       - name: Run the FlashList 1.x suites
         run: yarn test:flashlist-v1 --maxWorkers=2
+
+      # The example app tests the library's components the way an app uses them. Its Jest reads
+      # the library from src/, so nothing has to be built first; the install above covers the
+      # app's own node_modules (a workspace).
+      - name: Run the example app's tests
+        working-directory: examples/consumer-app
+        run: yarn jest --maxWorkers=2
 
   build-library:
     # Runs on every push and pull request: releases are cut from development, so a

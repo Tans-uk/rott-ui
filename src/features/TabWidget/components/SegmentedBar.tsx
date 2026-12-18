@@ -48,8 +48,13 @@ interface Frame {
 // Platform.select has no default branch; spread keeps the style object valid elsewhere.
 // Built lazily: themeConfig is not populated yet when this module is first imported (the
 // providers <-> features import cycle), so it must not be read at module scope.
-const INDICATOR_ELEVATION = 2
-
+//
+// Android gets a boxShadow, not elevation. Elevation lifts the indicator above the labels, and
+// lifting the labels in turn (they have a rounded outline but no background) makes Android paint
+// their shadow through them: a grey frame inside every tab. A boxShadow does not change the
+// drawing order, so the labels, drawn after the indicator, stay on top. Apps on the old
+// architecture, and Android older than 9 (API 28; MIN_OUTSET_BOX_SHADOW_SDK_VERSION in React
+// Native), get a flat indicator on Android.
 const getShadowStyle = () => ({
   ...Platform.select({
     ios: {
@@ -58,13 +63,13 @@ const getShadowStyle = () => ({
       shadowRadius: 3,
       shadowOffset: {width: 0, height: 1},
     },
-    android: {elevation: INDICATOR_ELEVATION},
+    android: {
+      boxShadow: [
+        {offsetX: 0, offsetY: 1, blurRadius: 3, color: themeConfig.colors['neutral-shadow-300']},
+      ],
+    },
   }),
 })
-
-// Android draws a higher elevation above lower siblings regardless of order, so the label
-// segments (no background, hence no shadow of their own) sit above the indicator.
-const getSegmentElevation = () => Platform.select({android: {elevation: INDICATOR_ELEVATION + 1}})
 
 const styles = StyleSheet.create({
   content: {flexDirection: 'row'},
@@ -200,7 +205,6 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
       )}
       {titles.map((title, i) => {
         const isSelected = i === index
-        const lift = appearance === 'outline' ? getSegmentElevation() : undefined
 
         return (
           <Pressable
@@ -211,11 +215,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
             accessibilityLabel={title}
             accessibilityState={{selected: isSelected, disabled}}
             onLayout={onSegmentLayout(i)}
-            style={[
-              styles.segment,
-              ...(lift ? [lift] : []),
-              !scrolling && fit === 'equal' && styles.equal,
-            ]}
+            style={[styles.segment, !scrolling && fit === 'equal' && styles.equal]}
             onPress={() => {
               if (disabled || isSelected) return
               emittedRef.current = i

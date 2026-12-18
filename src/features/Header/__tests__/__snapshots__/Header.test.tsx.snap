@@ -82,6 +82,7 @@ exports[`Header -> Custom Component works with a title alone and matches the sna
           }
         >
           <Text
+            accessibilityRole="header"
             justifyContentCenter={true}
             numberOfLines={1}
             style={

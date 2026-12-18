@@ -121,6 +121,7 @@ export const DefaultInput: FC<DefaultInputProps> = ({
 
   return (
     <InputField
+      theme={theme}
       size={size}
       leftIcon={leftIcon}
       rightIcon={rightIcon}

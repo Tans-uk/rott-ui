@@ -6,7 +6,8 @@
     "types": ["react-native", "jest", "node"],
     "paths": {
       "rott.config": ["./rott.config.ts"],
-      "@tansuk/rott-ui": ["../../src"]
+      "@tansuk/rott-ui": ["../../src"],
+      "@tansuk/rott-ui/package.json": ["../../package.json"]
     }
   },
   // The library's global types (Nullable, String and Array extensions) live in src/global.d.ts,

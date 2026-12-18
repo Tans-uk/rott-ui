@@ -3,7 +3,7 @@ import React, {memo, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks'
 import {themeConfig} from '../../../providers'
-import {colorFromVariant} from '../../../utils'
+import {colorFromVariant, display} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -15,7 +15,8 @@ import {INPUT_FIELD_PADDING} from '../utils/fieldPadding'
 import {AmountInput} from './AmountInput/components/AmountInput'
 import {CheckBoxInput} from './CheckBoxInput'
 import {CreditCardInput} from './CreditCardInput'
-import {CVCInput} from './CVCInput'
+import {CVCInfo} from './CVCInfo'
+import {CVCInputField} from './CVCInputField'
 import {DateInput} from './DateInput'
 import {DefaultInput} from './DefaultInput'
 import {EmailInput} from './EmailInput'
@@ -87,7 +88,15 @@ export const Input: FC<InputProps> = memo((props) => {
         return <DefaultInput {...initializedProps} {...props} {...fieldSpacingReset} />
 
       case 'cvc':
-        return <CVCInput {...initializedProps} {...props} {...fieldSpacingReset} />
+        return (
+          <CVCInputField
+            {...initializedProps}
+            {...props}
+            {...fieldSpacingReset}
+            // The label row below draws the help when there is a label.
+            helpInLabelRow={!!label}
+          />
+        )
 
       case 'expireDate':
         return <ExpireDateInput {...initializedProps} {...props} {...fieldSpacingReset} />
@@ -170,6 +179,9 @@ export const Input: FC<InputProps> = memo((props) => {
   const labelPadding =
     labelInset === 'border' ? 0 : typeof labelInset === 'number' ? labelInset : fieldPadding
 
+  // The space above the label row; Item normalizes it.
+  const labelMarginTop = (isLabelObject ? label.marginTop : undefined) ?? 16
+
   const labelUppercase = !isLabelObject || label.uppercase !== false
   const labelCase = (text?: string) =>
     labelUppercase ? text?.toLocaleUpperCase(language?.name) : text
@@ -177,9 +189,7 @@ export const Input: FC<InputProps> = memo((props) => {
   return (
     <Item {...outerSpacing}>
       <Item
-        paddingTop={
-          label && type !== 'toggle' ? ((isLabelObject ? label.marginTop : undefined) ?? 16) : 0
-        }
+        paddingTop={label && type !== 'toggle' ? labelMarginTop : 0}
         style={InputStyles({disabled}).textInputContainer}>
         {label && type !== 'toggle' && (
           <Item
@@ -192,7 +202,9 @@ export const Input: FC<InputProps> = memo((props) => {
               testID='input-label-test-id'
               fontSize={isLabelObject && label.size ? label.size : 'xs'}
               fontFamily={isLabelObject && label.fontFamily ? label.fontFamily : 'bold'}
-              style={{letterSpacing: 0.5}}
+              // On cvc the help sits after the label, so the label shrinks and wraps to leave
+              // room for its icon.
+              style={{letterSpacing: 0.5, ...(type === 'cvc' ? {flexShrink: 1} : null)}}
               variant={
                 isLabelObject
                   ? (label.variant ?? (label.theme === 'dark' ? 'grey-900' : 'grey-200'))
@@ -209,6 +221,7 @@ export const Input: FC<InputProps> = memo((props) => {
                 fontSize={label.descriptionSize ?? 'xs'}
                 fontFamily={label.fontFamily ?? 'medium'}
                 variant={label.descriptionVariant ?? 'grey-200'}
+                style={type === 'cvc' ? {flexShrink: 1} : undefined}
                 marginLeft={4}>
                 {`(${labelCase(label.description)})`}
               </Label>
@@ -235,6 +248,8 @@ export const Input: FC<InputProps> = memo((props) => {
                 />
               </Pressable>
             )}
+
+            {type === 'cvc' && <CVCInfo reachUp={display.normalize(labelMarginTop, 'width')} />}
           </Item>
         )}
 

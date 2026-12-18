@@ -51,6 +51,8 @@ export const Button: FC<ButtonProps> = ({
   style,
   text,
   ripple = false,
+  accessibilityRole = 'button',
+  accessibilityState,
   ...props
 }) => {
   const {rippleElement, rippleContainerStyles, handleRipplePressIn} = useRippleAnimation()
@@ -60,6 +62,7 @@ export const Button: FC<ButtonProps> = ({
     color,
     backgroundColor: props.backgroundColor,
   })
+  const isDisabled = !!(props.disabled || isLoading)
 
   return (
     <TouchableOpacity
@@ -90,6 +93,15 @@ export const Button: FC<ButtonProps> = ({
         style,
       ])}
       {...props}
+      accessibilityRole={accessibilityRole}
+      // The app's own state wins. React Native then replaces `disabled` with the disabled prop
+      // below, but only when that is set: `props.disabled || isLoading` is undefined when neither
+      // is given (and when disabled is false and isLoading is not given), so the app's value stands.
+      accessibilityState={{
+        ...(isDisabled ? {disabled: true} : null),
+        ...(isLoading ? {busy: true} : null),
+        ...accessibilityState,
+      }}
       disabled={props.disabled || isLoading}>
       {ripple && rippleElement}
 

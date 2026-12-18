@@ -80,7 +80,7 @@ export const IbanInput: FC<IbanInputProps> = ({
   }
 
   return (
-    <InputField size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
+    <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
       <MaskInput
         editable={!disabled}
         testID='iban-input-test-id'

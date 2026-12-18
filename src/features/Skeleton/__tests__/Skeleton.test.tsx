@@ -1,10 +1,14 @@
 import React from 'react'
 
-import {render} from '../../../__tests__/utils/testUtils'
+import {AccessibilityInfo} from 'react-native'
+
+import {act, render} from '../../../__tests__/utils/testUtils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Skeleton} from '../components'
 import type {SkeletonStyleProps} from '../models'
+
+import {withRepeat} from 'react-native-reanimated'
 
 const testId = {
   itemTestId: 'item-test-id',
@@ -104,5 +108,43 @@ describe('Skeleton -> Custom Component', () => {
 
     const content = getByText(DummyText)
     expect(content).toBeOnTheScreen()
+  })
+
+  describe('reduced motion', () => {
+    const listeners: ((enabled: boolean) => void)[] = []
+
+    const renderWith = async (reduceMotion: boolean) => {
+      jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduceMotion)
+      jest
+        .spyOn(AccessibilityInfo, 'addEventListener')
+        .mockImplementation((_event: string, listener: any) => {
+          listeners.push(listener)
+
+          return {remove: jest.fn()} as any
+        })
+      ;(withRepeat as jest.Mock).mockClear()
+      const view = await render(<Skeleton testID='s' show width={80} height={16} />)
+      // Let the setting arrive.
+      await act(async () => {})
+
+      return view
+    }
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+      listeners.length = 0
+    })
+
+    it('stays still when the phone asks for less motion', async () => {
+      await renderWith(true)
+
+      expect(withRepeat).not.toHaveBeenCalled()
+    })
+
+    it('shimmers otherwise', async () => {
+      await renderWith(false)
+
+      expect(withRepeat).toHaveBeenCalledTimes(1)
+    })
   })
 })

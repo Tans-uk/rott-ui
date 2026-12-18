@@ -165,7 +165,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `name` | `IconKeys` | **Zorunlu** | Render edilecek ikon |
-| `variant` | `Variant` | - | Theme variant'ı ile renklendirme |
+| `variant` | `Variant` | Input'un metin rengi | Theme variant'ı ile renklendirme |
 | `color` | `string` | - | Ham renk değeri ile renklendirme (`variant`'a göre önceliklidir) |
 | `onPress` | `(event) => void` | - | İkonu basılabilir yapar |
 
@@ -233,6 +233,9 @@ göre ölçeklenir).
 <Input name='email' type='email' leftIcon={{name: 'mail', variant: 'primary'}} />
 <Input name='locked' type='default' leftIcon={{name: 'lock', color: '#FF6B6B'}} />
 ```
+
+`variant` ya da `color` verilmemiş bir ikon input'un metin rengini alır: `light` temada `grey-900`,
+`dark` temada `white`. Aşağıdaki hazır trailing ikonlar kendi renklerini korur.
 
 #### Basılabilir ikonlar {#pressable-icons}
 

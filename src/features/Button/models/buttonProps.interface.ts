@@ -15,8 +15,8 @@ export interface ButtonProps
   size?:
     | Size
     | {
-        width?: Omit<Size, 'xl' | 'xxl'> | number
-        height?: Omit<Size, 'xl' | 'xxl'> | number
+        width?: Size | number
+        height?: Size | number
       }
 
   leftImage?: ButtonImageProps

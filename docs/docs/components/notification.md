@@ -10,6 +10,10 @@ Notification shows short toast messages at the top of the screen. `RottProvider`
 it up; once it has rendered, call the static methods from anywhere in your app, including
 a component's first-mount effect.
 
+A toast starts 30 points from the top of the window, or lower where the status bar needs it: on iOS
+at the top inset (62 points on a phone with a Dynamic Island), on Android 8 points below the status
+bar when the app draws under it (edge to edge).
+
 ## Features
 
 - 🎨 Four variants: success, warning, danger and info

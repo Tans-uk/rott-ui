@@ -37,6 +37,89 @@ migration adımıyla birlikte listelenir.
   - Built-in bir arka planı olan (`transparent` olmayan) `Alert`, `InputValidation` ve `Header` aynısını yapar. `Header`; `transparent`, `*-outline` arka plan (o da transparent'tır), `defaultBackgroundColor` (bu durumda bar `backgroundColor` ne derse desin `grey-800`'dür) ve literal renk ile beyaz kalır.
   - `secondary` ve `warning` üzerindeki metin artık `grey-900`, `info` üzerinde beyaz (eskiden `grey-900`); çünkü yeni renkler için okunaklı çiftler bunlardır.
   - Açıkça verilen `color`, `variant` veya ikon `variant`'ı her zaman kazanır. Migration: bu arka planlardan birinde beyaz içeriğe güveniyorsanız `color="white"` (ya da ikon `variant`'ı) verin.
+- **`referenceDevice` etkili oluyor.** Boyutlar her zaman 390×844'ten ölçekleniyordu. Kontrol edin:
+  `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
+  ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
+  korumak için key'i kaldırın.
+- **`fontFamilies` etkili oluyor.** Her font rolünü kendi font'unuza eşler, örneğin `bold: 'Inter-Bold'`,
+  tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
+  font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
+  [Özel Fontlar](./theming/typography.md#custom-fonts).
+- **`RottProvider`'a verilen renkler etkili oluyor.** `config.colors` yalnızca yeni adlar ekleyebiliyordu;
+  `primary` gibi built-in bir ad theme'in değerini koruyordu. Artık `rott.config` o rengi kendisi
+  değiştirmedikçe provider'ın rengi kazanır; default ile aynı string olan bir `rott.config` girdisi
+  sayılmaz. Kontrol
+  edin: `config.colors`'ta zaten verdiğiniz built-in adlar artık o renkleri değiştirir; eski görünümü
+  korumak için onları kaldırın. Uygulama çalışırken yapılan bir değişiklik yeniden render olan yerde
+  görünür; her yerde uygulamak için `RottProvider`'ın `key`'ini değiştirin. Bkz.
+  [RottProvider'dan Renkler](./theming/colors.md#colours-from-rottprovider).
+- **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
+  ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
+  `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
+- **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
+  hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
+- **Dört toast renginin hepsi theme'den geliyor.** `success-notification`, `danger-notification`,
+  `warning-notification` ve `info-notification`, ilgili toast'ın rengini belirler; toast'lar eskiden sabit
+  değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
+  default success toast'ı teal yerine yeşildir (`#5CC98A`).
+- **`EmptyState` linki koyu yüzeyde okunaklı.** `secondaryAction` her zaman `primary` idi (rust, default
+  `Container` üzerinde yaklaşık 2.2:1). Artık empty state beyaz bir title ya da description
+  gösteriyorsa (default ya da sizin verdiğiniz) `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
+  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: beyaz bir title ya
+  da description'ın altındaki link rust'tan tan'a döner; korumak için `variant: 'primary'` verin.
+- **`@react-native-community/datetimepicker` bir peer dependency.** `DateInput` onu hep kullanıyordu,
+  ancak listelenmediği için package manager onu istemiyordu. Kontrol edin: Rott UI kullanan ve bu paketi
+  kurmamış bir uygulamanın build'i başarısız olur; 8.0.0 veya üstünü kurun. Bkz.
+  [Kurulum](./getting-started/installation.md#install-peer-dependencies).
+- **`Button` `size.width` ve `size.height` tip kontrolünden geçiyor.** Bir boyut ya da sayı almaları
+  gerekiyordu ama her metni kabul ediyorlardı; artık `xl` ve `xxl` dahil `Size | number` alıyorlar.
+  Kontrol edin: `height: 'huge'` gibi boyut olmayan bir metin artık tip hatasıdır; default yükseklikte
+  çiziliyordu.
+- **Built-in metinler dili izliyor.** `DateInput`'un default placeholder'ı ve `AlertDialog.test()`'in
+  metinleri her zaman Türkçeydi; artık çevrilmiş metinlerden geliyorlar ve `RottProvider`'da ayarlanan
+  dili izliyorlar. Açıkça verilen bir `placeholder` yine kazanır. Kontrol edin: dili ayarlamayan bir
+  uygulama İngilizce metni ("Select a date") alır; Türkçe metni korumak için `options.language`'ı
+  `tr-TR` yapın ya da `placeholder` verin. Böyle bir `DateInput`'un snapshot testleri değişir.
+- **Boşaltılan telefon alanı `''` bildiriyor.** `Input type="phone"` ve `PhoneInput`, numaranın
+  tamamı silindiğinde `'0'` bildiriyordu; artık `''` bildiriyor (bkz. Düzeltmeler altındaki telefon
+  maddeleri). Migration: `'0'` için geçen bir `required()` kuralı ya da başka bir boşluk kontrolü
+  artık, olması gerektiği gibi, geçmez; değeri `'0'` ile karşılaştıran kodu ve testleri değiştirin.
+  Tam bir numara eskisi gibi bildirilir.
+- **Label'sız bir CVC input'u yalnız yardım butonunu gösteriyor.** `label`'sız bir `Input
+  type="cvc"` ve tek başına kullanılan `CVCInput` artık "(KART ARKASINDAKI ŞİFRE)" metnini
+  göstermiyor. Yalnız soru işareti ikonu rakamların yanında görünür: aynı diyaloğu açan, "CVC - Kart
+  Doğrulama Kodu" adlı bir buton. `label` varsa metin label satırında durur, satır dar kalırsa
+  yalnız ikon (bkz. Düzeltmeler altındaki CVC maddesi). Migration: yardım metnini arayan bir test
+  onun yerine butonu adıyla arar; CVC input'u içeren snapshot testleri değişir.
+- **`DateInput` testleri değişiyor.**
+  - Android'de `date-input-modal`, `date-input-confirm-button`, `date-input-clear-button` ve
+    picker'ın `date-input-test-id`'si artık element değil: alan sistem dialog'unu açar, `testID` de
+    ona gider. Migration: `date-input-value-container`'a dokunun, dialog'un seçeneklerini okumak
+    için `DateTimePickerAndroid.open`'ı izleyin (spy) ve ona verilen `onChange` ile cevap verin;
+    bkz. [Android'de test](./components/input-date.md#testing-on-android).
+  - `date` modunda picker'ın `value`, `minimumDate` ve `maximumDate` değerleri gününün öğle saatinde
+    duruyor; gece yarısındaydılar. Migration: bunları okuyan bir test günü karşılaştırır.
+    `onDateChange` yine gece yarısını verir.
+- **Daha fazla kontrol screen reader için buton.** `Button`, `Header`'ın geri kontrolü ve
+  basılabilir ikonları, `BottomMenu` ve `ActionMenu` öğeleri, `DateInput` alanı ve CVC yardım ikonu
+  artık `accessibilityRole="button"` taşıyor (bkz. Düzeltmeler altındaki maddeleri). Migration:
+  butonu rolüyle bulan ve tek eşleşme bekleyen bir test, örneğin `getByRole('button')`, artık birden
+  fazla bulabilir; adını verin, örneğin `getByRole('button', {name: 'Kaydet'})`. Bu component'lerin
+  snapshot testlerine `accessibilityRole` ve `accessibilityLabel` eklenir.
+- **Renk verilmemiş `Input` ikonları metin rengini alıyor.** `variant` ya da `color` verilmemiş bir
+  `leftIcon` veya `rightIcon` beyazdı; artık input'un metin rengini alıyor: `light` temada
+  `grey-900`, `dark` temada `white` (bkz. Düzeltmeler altındaki madde). Migration: bilerek beyaz
+  bıraktığınız bir ikon, örneğin koyuya boyadığınız bir alanda, `variant: 'white'` ister.
+- **Built-in ikonlar package'ın `.svgrrc`'si ile çiziliyor. Güncellemeden sonra Metro'yu bir kez
+  `--reset-cache` ile başlatın.** Package artık ikonların renklerini `fill` ve `stroke`'a çeviren
+  SVG transformer config'ini içeriyor (bkz. Düzeltmeler altındaki madde). Migration:
+  - Metro'yu bir kez `--reset-cache` ile başlatın, örneğin `npx react-native start --reset-cache`.
+    Metro dönüştürdüğü her dosyayı içeriğine göre cache'ler ve bu release'te ikon dosyalarının çoğu
+    değişmedi; bu yüzden onsuz ikonlar eski dönüşümün renklerini korur: kendi `.svgrrc`'si olmayan
+    bir uygulamada siyah ya da gri.
+  - Başka değerler içeren kendi `.svgrrc`'si olan bir uygulama: bu değerler artık Rott UI'ın
+    ikonlarına değil, yalnız uygulamanın kendi ikonlarına uygulanır. Rott UI'ın ikonlarını `variant`
+    ve `color` ile renklendirin.
 
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
@@ -120,31 +203,6 @@ export const config = defineRottConfig({
 
 Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkleri (yani palet ne olursa olsun `secondary` butonun metni koyu, `info` butonun metni beyazdır; değiştirmek için `color` verin) ve font'lar (yukarıdaki font migration'ına bakın).
 
-### Değişiklikler {#changed}
-
-- **`referenceDevice` etkili oluyor.** Boyutlar her zaman 390×844'ten ölçekleniyordu. Kontrol edin:
-  `rott.config` ya da `RottProvider` config'iniz başka bir cihaz veriyorsa genişlik, yükseklik, margin
-  ve padding'ler artık ondan ölçeklenir. Buton metni dışındaki metin boyutları ölçeklenmez. Eski görünümü
-  korumak için key'i kaldırın.
-- **`fontFamilies` etkili oluyor.** Her font rolünü kendi font'unuza eşler, örneğin `bold: 'Inter-Bold'`,
-  tüm component'lerde. Kontrol edin: zaten verdiğiniz bir eşleme rol bazında olmalı ve uygulamaya eklenmiş
-  font'ların adlarını içermelidir. Rol olmayan bir key, örneğin bir font adı, bir şey yapmaz. Bkz.
-  [Özel Fontlar](./theming/typography.md#custom-fonts).
-- **`width`, `height` ve `min*`/`max*` prop'larındaki yüzdeler uygulanıyor.** `width="50%"` tiplerden geçiyor
-  ama bir şey yapmıyordu. Kontrol edin: kit component'lerinde yüzde string'lerini arayın; yatay margin ile
-  `width="100%"` parent'ından geniş olur, orada width'i kaldırın.
-- **`Modal.showModal`, modal'ı `visible: true` olmadan çiziyor.** Kontrol edin: `visible` verilmediği için
-  hiçbir şey göstermeyen bir çağrı artık modal'ını gösterir. Gizli tutmak için `visible: false` verin.
-- **Dört toast renginin hepsi theme'den geliyor.** `success-notification`, `danger-notification`,
-  `warning-notification` ve `info-notification`, ilgili toast'ın rengini belirler; toast'lar eskiden sabit
-  değerler kullanıyordu. Kontrol edin: bu adlarla rengini değiştirdiğiniz bir toast artık onları izler ve
-  default success toast'ı teal yerine yeşildir (`#5CC98A`).
-- **`EmptyState` linki koyu yüzeyde okunaklı.** `secondaryAction` her zaman `primary` idi (rust, default
-  `Container` üzerinde yaklaşık 2.2:1). Artık empty state beyaz bir title ya da description
-  gösteriyorsa (default ya da sizin verdiğiniz) `secondary`, aksi halde yine `primary`; bu yüzden `AlertDialog` değişmez. `secondaryAction`
-  üzerindeki yeni opsiyonel `variant` rengi belirler ve her zaman kazanır. Kontrol edin: beyaz bir title ya
-  da description'ın altındaki link rust'tan tan'a döner; korumak için `variant: 'primary'` verin.
-
 ### Düzeltmeler {#fixed}
 
 - **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
@@ -154,6 +212,193 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
 - `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
+- **`Button` buton olarak okunuyor.** Accessibility rolü yoktu, bu yüzden ekran okuyucular yalnız
+  metnini okuyordu. Artık `accessibilityRole="button"` taşıyor, devre dışıyken `disabled`, yüklenirken
+  `busy` bildiriyor; kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
+  kazanır. Yalnız ikonlu bir butona `accessibilityLabel` verin. Kontrol edin: rolüyle buton arayan bir
+  test artık birden fazla buton bulabilir; `Button` içeren snapshot testleri (`ButtonGroup`,
+  `ResultScreen`, `AlertDialog` ve `ActionMenu` dahil) `accessibilityRole="button"` kazanır.
+- **`Header` ikonları adıyla buton olarak okunuyor.** Geri kontrolünün ve `onPress` verilmiş `leftIcon`
+  ya da `rightIcon`'un rolü ve adı yoktu. Artık `accessibilityRole="button"` taşıyorlar; geri kontrolünün
+  adı çevrilmiş "Back" / "Geri" metnidir, `leftIcon` ya da `rightIcon` içindeki `accessibilityLabel` ise
+  görsele değil basılabilen kontrole gider. `onPress`'i olmayan bir ikon rol almaz. Kontrol edin: rolüyle
+  buton arayan bir test artık birden fazla buton bulabilir; geri kontrolü ya da basılabilen ikonu olan
+  bir `Header`'ın snapshot testleri (kapatma butonlu `Modal` dahil) `accessibilityRole`, geri kontrolünde
+  ayrıca `accessibilityLabel` kazanır.
+- **`Container` tema renk adını boyuyor.** `backgroundColor="grey-900"` renk olmayan `grey-900` metni
+  olarak aktarılıyordu, bu yüzden arka plan boyanmıyordu. Tema renk adları artık renge çözülüyor; düz
+  bir renk değeri eskisi gibi olduğu gibi geçiyor. Kontrol edin: renk adı verilmiş bir `Container`,
+  hiç renk göstermediği yerde artık o rengi gösterir.
+- **`Container` status bar ikonları arka plana uyuyor.** Container'ın kendi koyu default'u (`grey-800`)
+  üzerinde bile her zaman koyuydular. Artık temanın beyaz metin koyduğu arka planlarda (`grey-800`,
+  `grey-900`, `primary`) açık, açık renklerde (`white`, `grey-100`, `secondary`), `transparent`'ta ve
+  düz bir renk değerinde koyu. Status bar'ın gösterilip gösterilmediği değişmedi: `showStatusBar` set
+  edilmedikçe hâlâ gizli. Kontrol edin: koyu bir `Container` üzerinde status bar gösteren bir uygulama
+  artık açık ikonlar alır.
+- **`Input type="cvc"` yardım metnini alanın içinde tutuyor.** "(KART ARKASINDAKI ŞİFRE)" metni ve
+  ikonu sabit bir yere, alanın başından 60 point sağa çiziliyordu; bu yüzden dar bir alanda
+  (telefonda yan yana iki alan) ekranın kenarından taşıyor, yaklaşık 60 point'ten uzun bir label da
+  onlara çarpıyordu. `label` varsa artık label satırında, label'dan sonra duruyorlar: sığıyorsa
+  metnin tamamı, sığmıyorsa satırın sonunda yalnız ikon; satıra sığmayacak kadar uzun bir label,
+  ikona yer bırakmak için alt satıra geçer. Tam genişlikte, kısa label'lı bir alan eskisi gibi
+  görünür. `label` yoksa yalnız ikon, rakamların yanında görünür; tek başına kullanılan
+  `CVCInput`'ta da, `label` olsun ya da olmasın, aynısı geçerli. Bilgi kontrolü CVC bilgi başlığıyla
+  ("CVC - Kart Doğrulama Kodu") adlandırılmış bir buton olarak okunuyor, dokunma alanı 44 point
+  yüksekliğinde (input'un üst boşluğundan yukarı uzanmıyor, çakıştığı yerde dokunuşu alana
+  bırakıyor) ve CVC diyaloğunu yine açıyor. Yardım label satırını yükseltmez; böylece alan,
+  yanındaki alanla aynı hizada başlar. İkonu soru işareti (`circle-help`); önceden "doğru" diye
+  okunan bir tik (`check-circle`) idi. Kontrol edin: CVC input'u içeren snapshot testleri değişir;
+  dar bir alan ya da uzun bir label artık yalnız ikonu gösterir; label'sız bir CVC input'u metni
+  artık göstermez, bu yüzden yardım metnini arayan bir test onun yerine butonu adıyla aramak zorunda
+  kalabilir.
+- **Renk verilmemiş `Input` ikonları görünüyor.** `variant` ya da `color` verilmemiş bir `leftIcon`
+  veya `rightIcon`, `Icon`'un default beyazıyla çiziliyordu; bu yüzden default açık input'ta
+  görünmüyordu. Artık input'un metin rengini alıyor: `light` temada `grey-900`, `dark` temada
+  `white`; ikon alan her tipte (`default`, multiline, `email`, `phone`, `amount`, `numeric`,
+  `creditCard`, `expireDate`, `cvc`, `iban`, `password`, `pinPassword`, `plateNumber`, `date`,
+  `select`, `multiSelect`, `statement`, `checkbox`). İkonun kendi `variant` ya da `color`'ı kazanır;
+  hazır trailing ikonlar (şifre gözü, telefon rehberi, IBAN, tutar para birimi, tarih takvimi,
+  select oku) renklerini korur. Kontrol edin: açık bir input'ta bilerek beyaz bıraktığınız bir ikon
+  artık koyu; ona `variant: 'white'` verin.
+- **`BottomMenu` öğeleri buton olarak okunuyor ve başlıksız iki öğe artık çakışmıyor.** Öğeler
+  başlıklarıyla key'leniyordu; bu yüzden başlığı olmayan (ya da aynı başlığı taşıyan) iki öğe aynı
+  React key'ini paylaşıyordu; artık her öğe kendine ait bir key alıyor. Her öğe artık
+  `accessibilityRole="button"` taşıyor ve `title`'ıyla adlandırılıyor; öğe modeli
+  `accessibilityLabel` (başlığa göre önceliklidir) ve `accessibilityState` kabul ediyor, örneğin
+  bulunulan yerin öğesinde `{selected: true}`. Yalnız ikonu ya da görseli olan bir öğeye
+  `accessibilityLabel` verin. Kontrol edin: rolüyle buton arayan bir test artık birden fazla buton
+  bulabilir; `BottomMenu` snapshot testleri `accessibilityRole` ve `accessibilityLabel` kazanır.
+- **`Container`, `null` için ve `grey-800`'ü olmayan bir palette `grey-800`'e düşüyor.**
+  `rott.config` içinde `grey-800` bulunmayan bir uygulama paleti, default `Container`'ı boyanmamış
+  bırakıyordu (bu sürümde ayrıca koyu status bar ikonları veriyordu); artık kütüphanenin kendi
+  `grey-800`'ünü açık ikonlarla boyuyor. JavaScript'ten verilebilen `backgroundColor={null}` de aynı
+  şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
+  almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor`
+  verin.
+- **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
+  tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
+  içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
+  var. Kontrol edin: bu ikonlar artık yalnız çizgilerini gösterir; `Icon`'un kendisi değişmedi.
+- **`TabWidget` segment'leri Android'de gri çerçevesiz.** `appearance="outline"` ile her segment,
+  indicator'ın üstünde kalmak için bir elevation taşıyordu ve Android bu elevation'ın gölgesini
+  saydam segment'in içinden boyuyordu: seçili olsun olmasın her tab'ın içinde gri bir çerçeve.
+  Segment'ler artık elevation taşımıyor; indicator'ın gölgesi iOS'takine denk bir `boxShadow`.
+  Kontrol edin: Android'de seçili tab yumuşak gölgeli beyaz bir hap, diğerlerinin gölgesi yok. React
+  Native `boxShadow`'u Android 9 (API 28) ve sonrasında, New Architecture ile çizer; başka yerde
+  hapın gölgesi yoktur.
+- **Toast'lar Android'de status bar'ın altında duruyor.** Toast, pencerenin üstünden 30 point aşağıya
+  yerleşiyordu. iOS'ta toast kütüphanesi toast'ın safe area ile çakışan kısmını boşlukla doldurur;
+  bu yüzden toast 30 point ile üst inset'ten büyük olanında başlar (Dynamic Island'lı bir telefonda
+  62 point). Android'de böyle bir boşluk yoktu; status bar'ın altına da çizen (edge to edge) bir
+  uygulamada toast status bar'ı örtüyordu. Android'de toast artık 30 point ile üst inset'in 8 point
+  fazlasından büyük olanında başlıyor; iOS değişmedi. Edge to edge olmayan bir uygulamanın Android'de
+  üst inset'i 0'dır ve 30'da kalır; üstünde `SafeAreaProvider` olmayan bir `NotificationProvider` da
+  öyle. Bir uygulamanın testlerinde hook'ları olan ama ne `SafeAreaFrameContext` ne de
+  `SafeAreaInsetsContext` içeren elle yazılmış bir `react-native-safe-area-context` mock'u da sorun
+  çıkarmıyor: toast 30'da kalıyor. Kontrol edin: Android'de edge to edge bir uygulamada toast'lar
+  daha aşağıda, status bar'ın 8 point altında görünür.
+- **`Input type="otp"` arasız yazılan rakamları koruyor.** Alan her imleç hareketinden sonra,
+  gösterilen kodun sonunda olmayan bir imleci o sona geri gönderiyordu. Yeni değeri geç render eden
+  bir parent'ta (navigation params ya da bir store'da tutulan değer) gösterilen kod yazılandan kısa
+  kalıyordu; bu yüzden arasız gelen rakamlar (donanım klavyesi, tarayıcı, otomasyon) imleci kodun
+  içine geri götürüyor ve son rakamlar kayboluyordu. Artık yalnız gösterilen kodun sonundan önceki
+  bir imleç taşınıyor. Kontrol edin: kodun ortasına dokunmak imleci yine sona götürür.
+- **`Input type="phone"` yapıştırılan numaranın on rakamını da koruyor.** `+90` (ya da `0090`, ya da
+  artısız `90`) ile yapıştırılan veya otomatik doldurulan bir numara, ülke kodu kaldırılmadan önce
+  maskeden geçiyordu; bu yüzden kod ilk iki rakamın yerini alıyor ve son iki rakam kayboluyordu
+  (`+90 532 123 45 67`, `0905321234` oluyordu). 16'lık native `maxLength` de 17 karakterlik bir
+  yapıştırmayı kesiyordu. Ülke kodu artık maskeden önce okunuyor ve native alana yalnız 16'dan küçük
+  bir `maxLength` iletiliyor (maske metni 16 karakterde tutar). Baştaki `0` çalışıyordu, çalışmaya
+  devam ediyor. Kontrol edin: phone input içeren snapshot testleri `maxLength={16}`'yı kaybeder.
+- **`Input type="phone"` ülke kodunu bir kez, numara geldiğinde atıyor.** Kod her değişiklikte alanın
+  metninde yeniden aranıyordu; bu yüzden yapıştırılan `905321234567` silinirken başka bir numaraya
+  dönüşüyor ve parent bildirilen değeri henüz göstermemişken kod alanda görünür kalıyordu. Artık
+  yalnız bütün olarak gelen bir numara (boş alana, seçili bir numaranın üstüne ya da alana bütün bir
+  numara yapıştırıldığında) `+90`, `0090`, `90` ya da `0` ön ekini kaybediyor; alan sonra
+  `0(532) 123 45 67` gösteriyor ve yazmak ya da silmek rakam rakam çalışıyor. `0(905) …` gibi bir
+  numara bütün kalıyor. Bir parantezi ya da boşluğu silmek önündeki rakamı siliyor. Ülke kodlu bir
+  `value` kodsuz gösteriliyor. Alan `value` olmadan da çalışıyor (önceden hiç metin tutmuyordu); yeniden `undefined` olan bir
+  `value`, e-posta input'unda olduğu gibi alanı temizliyor. Sabit `0`'dan sonraki rakamlar hiçbir
+  zaman başka bir `0` ile başlamıyor (önlerine yazılan ya da bir silmeyle başa gelen `0` atılıyor);
+  bu yüzden bildirilen değeri olduğu gibi geri veren controlled bir parent hep aynı numarayı görüyor.
+  Numaranın önüne elle yazılan bir `90`, numara on rakamı aştığında ülke kodu sayılıyor:
+  `905321234567` yazmak `0(532) 123 45 67` ile bitiyor; `90` ile başlayan tam on rakamlı bir numara
+  ise olduğu gibi kalıyor.
+  Kontrol edin: boşaltılan alan `''` bildiriyor; `'0'` bildiriyordu. Tam bir numara eskisi gibi
+  bildiriliyor.
+- **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk
+  karakterini alıyordu; bu yüzden bir emoji ya da tire baş harf olabiliyordu (`😀 Ali`, `😀A`
+  veriyordu). Artık harf taşıyan ilk ve son kelimenin ilk harfini alıyor; harfsiz bir isim ikonu
+  gösterir ve avatar yine `name` ile adlandırılır. Kontrol edin: böyle isimler artık başka baş harfler
+  ya da ikon gösterir.
+- **`Skeleton` telefon daha az hareket istediğinde durağan.** Parıltısı, kütüphanenin diğer
+  animasyonlu component'lerinin aksine Hareketi Azalt (iOS) ya da Animasyonları kaldır (Android) açıkken
+  de çalışıyordu. Artık o durumda durağan bir placeholder gösteriyor; gösterilirken ayar açılırsa
+  duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
+- **`Header` başlıkları, `ActionMenu` öğeleri ve `DateInput` alanı rol ve ad taşıyor.** `Header`
+  başlığı artık `accessibilityRole="header"` taşıyor. Her `ActionMenu` öğesi `title`'ıyla adlandırılmış
+  bir buton. `DateInput` alanı (modal içindeki picker değil), kendi metnini (tarihi ya da
+  placeholder'ı) okuyan bir buton. Input'un görünen `label`'ı, text input'larda olduğu gibi, ondan önce
+  ayrı okunur; bu yüzden alan bir kez daha onunla adlandırılmıyor. Uygulamanın `accessibilityLabel`'ı
+  alanı adlandırır, gösterilen tarih o zaman `accessibilityValue`'su olur. Disabled bir alan disabled
+  olarak okunuyor ve takvim ikonu o zaman buton değil. Kontrol edin: başlıklı bir `Header`
+  (`ResultScreen` dahil) ve bir `ActionMenu` içeren snapshot testleri bu prop'ları, disabled bir
+  `DateInput` `disabled`'ı kazanır; rolüyle buton arayan bir test artık birden fazla buton bulabilir.
+- **`DateInput`'un `date` prop'u picker'ı o günde açıyor.** Prop yalnız `value`'yu okuyan picker'a
+  iletiliyordu, bu yüzden hiçbir şey yapmıyordu. Boş bir alan artık iOS'ta ve Android'de `date`'te
+  açılıyor ve kişi onaylayana kadar hiçbir şey doldurmuyor; `value` ondan önce gelir,
+  `minimumDate`/`maximumDate` dışındaki bir gün en yakın izinli güne çekilir. `date` olmadan boş bir
+  alan eskisi gibi şimdiki zamanda açılır.
+- **`DateInput`, `date` modunda takvim gününü koruyor.** Picker tarihleri gece yarısında alıyordu;
+  telefon ile JavaScript motoru ise geçmiş bir tarihin saat dilimi farkında bir iki saat
+  ayrışabiliyor: saat dilimi farkı değişmiş her yerde motor bugünkü farkı, platform o günkü farkı
+  kullanabiliyor. Native çark bu durumda önceki akşamı görüyordu; alan bir gün erken açılıyor, bir
+  `maximumDate` kendi gününü dışarıda bırakıyor (ve önceki güne izin veriyor), kayıtlı bir değerin
+  yalnız yılını çevirmek gününü kaydırabiliyordu; Android'de dialog'un sınırları da aynı şekilde
+  kayıyordu. `date` modunda picker'a giden her tarih (değer, açılış günü, `minimumDate`,
+  `maximumDate`) artık gününün öğle saatinde duruyor ve sınırlar gün olarak karşılaştırılıyor.
+  `onDateChange` seçilen günün uygulama saatine göre gece yarısını vermeye devam ediyor, alan da
+  `value`'yu verildiği gibi gösteriyor. `time` ve `datetime` modları değişmedi. Kontrol edin:
+  `date` modunda picker'ın `value`, `minimumDate` ya da `maximumDate`'ini okuyan bir test artık
+  günün öğle saatini görür.
+- **`help`, `id-card` ve `share` ikonları istenen renkte çizgiler.** Çizgileri SVG transformer'ın
+  bir prop'a eşlemediği `stroke="black"` ile yazılmıştı ve şekillerinin kendi `fill`'i yoktu. Stroke
+  modunda şekil düz siyah boyanıyordu (`help` siyah bir daireydi); default olan fill modunda istenen
+  renkle dolduruluyor ve siyah çerçeveleniyordu, bu yüzden içindeki çizgiler kayboluyordu. Çizgiler
+  artık fill rengine eşlenen `#000`'ı kullanıyor ve şeklin `fill="none"`'u var: iki modda da ikonlar,
+  diğer çizgi ikonlarının stroke modunda olduğu gibi, istenen renkte çizgiler. Kontrol edin: bu
+  ikonlar fill modunda, read-only `SelectInput`'un `id-card`'ı dahil, artık dolu bir şekil yerine
+  çizgi gösterir.
+- **`DateInput` Android'de tarih seçtiriyor.** Android'in picker'ı bir sistem dialog'u, ama
+  kütüphane onu iOS çarkı için kullandığı sheet'in içinde çiziyordu; bu yüzden sheet'in karartma
+  katmanı ve boş beyaz bir sheet dialog'un üstünde duruyordu: dialog'a dokunmak ikisini de
+  kapatıyor, yalnız sheet'in önceden ayarlı günü dolduran Tamam butonu bir şey yapıyordu. Android'de
+  alan artık yalnız sistem dialog'unu açıyor. Tamam butonu alanı iOS'takiyle aynı biçimde dolduruyor;
+  iptal, geri tuşu ve dışarıya dokunmak hiçbir şeyi değiştirmiyor; `allowClear` ve bir değer varken
+  üçüncü butonu temizliyor. `datetime` önce günü, sonra saati soruyor (Android'de birleşik dialog
+  yok); saati iptal etmek hiçbir şeyi değiştirmiyor. `minimumDate`, `maximumDate` ve `date` iOS'taki
+  gibi çalışıyor. Çift dokunuş tek dialog açıyor; dialog, alan unmount olduğunda ya da `disabled`
+  olduğunda kapanıyor. Butonlar kütüphanenin dilinde Tamam, İptal ve Temizle yazıyor (telefonun
+  dilini izliyorlardı); `positiveButton`, `negativeButton` ve `neutralButton` onları değiştirir.
+  `display` artık uyduğu dialog'a ulaşıyor (default `spinner` kalıyor): `calendar` yalnız
+  günlere, `clock` yalnız saatlere; bu yüzden dialog'un açılmasını engelleyemiyor; `is24Hour`,
+  `minuteInterval`, `firstDayOfWeek` ve Material seçenekleri ulaşmaya devam ediyor ve artık picker'ın her 8.x sürümü için tipli. `modal-*`
+  listeleri ve iOS değişmedi. Kontrol edin: Android'de `date-input-modal`,
+  `date-input-confirm-button`, `date-input-clear-button` ve picker'ın `date-input-test-id`'si artık
+  element değil; `testID` sistem dialog'una gidiyor. Bir test yine `date-input-value-container`'a
+  dokunur, dialog'un seçeneklerini okumak için `DateTimePickerAndroid.open`'ı izler (spy) ve ona
+  verilen `onChange` ile cevap verir (bkz.
+  [Android'de test](./components/input-date.md#testing-on-android)).
+- **Built-in ikonlar her uygulamada istenen rengi alıyor.** İkonlardaki `#000`'ı `fill` prop'una,
+  `#999`'u `stroke` prop'una çeviren SVG transformer config'i (`.svgrrc`) package'ta yoktu; bu yüzden
+  kendi kopyası olmayan bir uygulamada (kurulum rehberi bunu hiç istemiyordu) her built-in ikon
+  düz siyahını ya da grisini koruyor, `variant` ve `color`'ı yok sayıyordu. Package artık onu
+  içeriyor; transformer onu uygulamanın herhangi bir config'inden önce package'tan okuyor. Kontrol
+  edin: başka değerler içeren (başka renk eşlemeleri ya da `dimensions`, `svgProps` gibi başka
+  seçenekler) kendi `.svgrrc`'si olan bir uygulama bunları artık Rott UI'ın ikonlarına uygulamıyor;
+  kendi ikonlarına uygulamaya devam ediyor. Kurulum rehberi artık uygulamanın kendi ikonlarının ne
+  zaman `.svgrrc` istediğini söylüyor ve doğru `react-native-svg-transformer` sürümünü veriyor
+  (1.5.1 ya da sonrası; var olmayan 5.0.0 yazıyordu).
 
 ### Deprecated {#deprecated}
 
@@ -172,10 +417,12 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
   göstermesi, ayrıca `secondary` ve `warning` yüzeylerinde metin, ikon ve spinner'ın okunaklı olması.
-  Android ve gerçek cihazlar henüz kontrol edilmedi.
-- Henüz kontrol edilmedi: Android'de ve gerçek cihazlarda yukarıdakilerin hepsi (Public Sans, paketlenmiş
-  görseller, default empty state'ler ve okunaklı renkler); iOS'ta legacy `Alert` dışındaki `info`
-  yüzeylerindeki okunaklı renkler.
+- Android emulator'da kontrol edildi (API 35, Release): bağlanan Public Sans ve Bricolage Grotesque
+  dosyalarının yüklendiği (`ş ğ ı İ` dahil), `RottProvider`'a verilen paletin tüm uygulamayı yeniden
+  renklendirdiği, toast'ların yeri, `outline` `TabWidget` ve `DateInput` ile tarih seçimi.
+- Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
+  state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
+  `info` yüzeylerde okunaklı renkler.
 
 ## 0.17.0 {#0170}
 

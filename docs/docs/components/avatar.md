@@ -42,7 +42,7 @@ If the photo fails to load, the avatar falls back to the initials, or to the ico
 
 ## Initials
 
-The initials are the first letter of the first word and the first letter of the last word of `name`. A name with one word gives one letter. The letters are uppercased using the RottProvider language, so a Turkish locale handles `i` and `ı` correctly. The language is `config.options.language` passed to `RottProvider` (the way apps switch language at runtime) or `options.language` in [`rott.config`](/docs/theming/rott-config); `config` wins when both are set.
+The initials are the first letter of the first word and of the last word of `name` that have a letter; emoji, digits and punctuation are skipped. A name with one such word gives one letter, and a name without letters shows the icon. The letters are uppercased using the RottProvider language, so a Turkish locale handles `i` and `ı` correctly. The language is `config.options.language` passed to `RottProvider` (the way apps switch language at runtime) or `options.language` in [`rott.config`](/docs/theming/rott-config); `config` wins when both are set.
 
 | `name` | Initials |
 |---|---|

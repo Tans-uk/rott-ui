@@ -35,6 +35,9 @@ import { Skeleton } from '@tansuk/rott-ui';
 <Skeleton show={true} width={200} height={20} noAnimation />
 ```
 
+The skeleton is also still when the phone asks for less motion (Reduce Motion on iOS, Remove
+animations on Android), and stops if that is turned on while it shows.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -43,6 +43,8 @@ import { RottProvider, defaultThemeConfig } from '@tansuk/rott-ui';
 </RottProvider>
 ```
 
+A colour given here replaces the built-in one unless your `rott.config` changes that colour itself; see [Colours from RottProvider](./colors.md#colours-from-rottprovider). Components read the theme while they render, so a change made while the app runs shows only where something renders again. To apply it everywhere at once, change the `key` of `RottProvider`.
+
 ### 2. rott.config.ts (Compile-Time)
 
 Create a `rott.config.ts` file for type-safe theming with autocomplete:

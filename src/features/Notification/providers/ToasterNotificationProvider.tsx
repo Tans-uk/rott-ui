@@ -6,6 +6,9 @@ import React, {
   type Ref,
 } from 'react'
 
+import {Platform} from 'react-native'
+
+import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
 import {themeColorOrDefault} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {NotificationComponent} from '../components'
@@ -38,6 +41,11 @@ const CountingToast = CountingToastContainer as unknown as ComponentType<
   ToastContainerProps & ToastCountProps & {ref?: Ref<ToastContainer>}
 >
 
+/** The least distance from the top of the window to a toast. */
+const TOAST_MIN_TOP = 30
+/** On Android, the gap between the status bar and a toast. */
+const TOAST_GAP_BELOW_INSET = 8
+
 interface ToasterNotificationProviderProps extends PropsWithChildren, ToastCountProps {
   /** Receives the toast container that shows and hides this provider's toasts. */
   toastRef?: Ref<ToastContainer>
@@ -48,6 +56,16 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
   toastRef,
   onToastCountChange,
 }) => {
+  // An app may render the provider outside a SafeAreaProvider; the inset is 0 there.
+  const {top} = useOptionalSafeArea()
+  // The toast library wraps top toasts in React Native's SafeAreaView. On iOS it pads only the part
+  // of the toast that overlaps the top inset, so a toast 30 from the top starts at
+  // max(30, inset). Android gets no padding from it, so the inset is handled here:
+  // max(30, inset + 8), a small gap below the status bar. An app that is not edge to edge draws
+  // below the bar, and its top inset is 0.
+  const offsetTop =
+    Platform.OS === 'android' ? Math.max(TOAST_MIN_TOP, top + TOAST_GAP_BELOW_INSET) : TOAST_MIN_TOP
+
   // An app palette may lack the notification colours, so the icon gets the resolved colour.
   const notificationIcon = (name: IconKeys, kind: NotificationKind) => {
     return (
@@ -72,7 +90,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
         animationType='slide-in'
         animationDuration={250}
         offset={50}
-        offsetTop={30}
+        offsetTop={offsetTop}
         offsetBottom={40}
         swipeEnabled={true}
         renderType={{

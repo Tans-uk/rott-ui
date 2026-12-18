@@ -221,7 +221,7 @@ export const config = defineRottConfig({
 } as const);
 ```
 
-Bir tone'un convention rengini (örneğin `success-100`) değiştirmek için onu `rott.config` içindeki `colors`'ta tanımlayın ya da slot'u `tones` ile yeniden yönlendirin. `RottProvider`'ın `config.colors`'ı Rott-UI'ın varsayılan renk adlarını override edemez.
+Bir tone'un convention rengini (örneğin `success-100`) değiştirmek için onu `rott.config` içindeki `colors`'ta tanımlayın ya da slot'u `tones` ile yeniden yönlendirin. `RottProvider`'ın `config.colors`'ı da onu verebilir, yeter ki `rott.config` o rengi kendisi değiştirmesin; bkz. [RottProvider'dan Renkler](./colors.md#colours-from-rottprovider).
 
 #### Slot'u yeniden yönlendirme {#repointing-a-slot}
 

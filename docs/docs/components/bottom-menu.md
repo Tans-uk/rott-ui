@@ -55,6 +55,7 @@ const menuItems: BottomMenuItemModel[] = [
   },
   {
     image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
     containerStyle: { top: -24 }, // Elevated button
     onPress: () => {},
   },
@@ -85,6 +86,30 @@ const menuItems: BottomMenuItemModel[] = [
 | `containerStyle` | `ViewStyle` | Container style |
 | `phone` | `string` | Phone number to call |
 | `url` | `string` | URL to open |
+| `accessibilityLabel` | `string` | Name read by screen readers; defaults to `title` |
+| `accessibilityState` | `AccessibilityState` | For example `{selected: true}` on the item for the current place |
+
+## Accessibility
+
+Each item is a button for screen readers, named by its `title`. An item with only an icon or an
+image has no title to read, so give it an `accessibilityLabel`. Mark the item for the current place
+with `accessibilityState={{selected: true}}`:
+
+```tsx
+const menuItems: BottomMenuItemModel[] = [
+  {
+    icon: { name: 'banking' },
+    title: 'Home',
+    accessibilityState: { selected: activeTab === 'home' },
+    onPress: () => setActiveTab('home'),
+  },
+  {
+    image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
+    onPress: () => openQRScanner(),
+  },
+];
+```
 
 ## Examples
 
@@ -131,6 +156,7 @@ const menuItems: BottomMenuItemModel[] = [
   { icon: { name: 'search' }, title: 'Search', onPress: () => {} },
   {
     image: { name: 'scan-button', width: 56, height: 56 },
+    accessibilityLabel: 'Scan',
     containerStyle: { top: -24 },
     onPress: () => openQRScanner(),
   },

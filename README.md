@@ -341,6 +341,12 @@ provider config and any unknown locale falls back to the default.
   variants only autocomplete under TS
 - iOS and Android
 
+## Example app
+
+[`examples/consumer-app`](examples/consumer-app/README.md) is an app built only from these
+components: a wallet, a shop, an account, three workflows and four colour themes. Its README says
+how to run it on iOS and Android.
+
 ## Contributing
 
 See the [contributing guide](CONTRIBUTING.md).

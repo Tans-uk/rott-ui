@@ -12,6 +12,7 @@ module.exports = {
           'react': './node_modules/react',
           'react-intl': './node_modules/react-intl',
           'react-native': './node_modules/react-native',
+          '@react-native-community/datetimepicker': './node_modules/@react-native-community/datetimepicker',
           '@react-native-community/netinfo': './node_modules/@react-native-community/netinfo',
           '@shopify/flash-list': './node_modules/@shopify/flash-list',
           'date-fns': './node_modules/date-fns',

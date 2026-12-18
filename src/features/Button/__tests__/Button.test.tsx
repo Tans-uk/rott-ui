@@ -474,3 +474,139 @@ describe('Button -> content colour follows a built-in backgroundColor', () => {
 })
 
 commonUiTestExtension(<Button testID={testId.buttonTestId} />, testId.buttonTestId)
+
+describe('Button -> size object accepts sizes only', () => {
+  it('rejects a height or width that is not a size or a number', () => {
+    // Checked by the compiler: an unused directive fails the type check.
+    // @ts-expect-error 'huge' is not a size
+    const huge = <Button size={{height: 'huge'}}>{testId.buttonText}</Button>
+    // @ts-expect-error 'wide' is not a size
+    const wide = <Button size={{width: 'wide'}}>{testId.buttonText}</Button>
+
+    expect([huge, wide]).toHaveLength(2)
+  })
+
+  it('sizes the button with xl and xxl', async () => {
+    const {buttonTestId, buttonText} = testId
+    const {getByTestId} = await render(
+      <Button testID={buttonTestId} size={{width: 'xxl', height: 'xl'}}>
+        {buttonText}
+      </Button>
+    )
+
+    expect(getByTestId(buttonTestId)).toHaveStyle({width: '92.5%', height: display.px(64)})
+  })
+
+  it('sizes the button with numbers', async () => {
+    const {buttonTestId, buttonText} = testId
+    const {getByTestId} = await render(
+      <Button testID={buttonTestId} size={{width: 120, height: 48}}>
+        {buttonText}
+      </Button>
+    )
+
+    expect(getByTestId(buttonTestId)).toHaveStyle({width: display.px(120), height: display.px(48)})
+  })
+})
+
+describe('Button -> accessibility', () => {
+  it('is announced as a button named by its text', async () => {
+    const {getByRole} = await render(<Button text='Save' />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeOnTheScreen()
+  })
+
+  it('is announced as a button named by its children', async () => {
+    const {getByRole} = await render(<Button>Save</Button>)
+
+    expect(getByRole('button', {name: 'Save'})).toBeOnTheScreen()
+  })
+
+  it('reports disabled when it is disabled', async () => {
+    const {getByRole} = await render(<Button text='Save' disabled />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeDisabled()
+    expect(getByRole('button', {name: 'Save'})).toHaveAccessibilityState({disabled: true})
+  })
+
+  it('is not disabled by default', async () => {
+    const {getByRole} = await render(<Button text='Save' />)
+
+    expect(getByRole('button', {name: 'Save'})).toBeEnabled()
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState?.busy).toBeUndefined()
+  })
+
+  it('reports busy and disabled while loading', async () => {
+    const {getByRole} = await render(
+      <Button text='Save' accessibilityLabel='Save' isLoading loadingText='Saving' />
+    )
+    const button = getByRole('button', {name: 'Save'})
+
+    expect(button).toHaveAccessibilityState({busy: true, disabled: true})
+  })
+
+  it('merges the app accessibilityState with its own', async () => {
+    const {getByRole} = await render(
+      <Button
+        text='Save'
+        accessibilityLabel='Save'
+        isLoading
+        accessibilityState={{expanded: true}}
+      />
+    )
+
+    expect(getByRole('button', {name: 'Save'})).toHaveAccessibilityState({
+      busy: true,
+      disabled: true,
+      expanded: true,
+    })
+  })
+
+  it('lets the app accessibilityState win', async () => {
+    const {getByRole} = await render(
+      <Button text='Save' isLoading accessibilityLabel='Save' accessibilityState={{busy: false}} />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.busy).toBe(false)
+  })
+
+  // React Native replaces accessibilityState.disabled with the disabled it receives only when that
+  // is set; Button passes `disabled || isLoading`, which is undefined when neither is given.
+  it("keeps the app's disabled state when neither disabled nor isLoading is given", async () => {
+    const {getByRole} = await render(
+      <Button text='Save' accessibilityLabel='Save' accessibilityState={{disabled: true}} />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.disabled).toBe(true)
+  })
+
+  it("lets React Native override the app's disabled state once isLoading is set", async () => {
+    const {getByRole} = await render(
+      <Button
+        text='Save'
+        accessibilityLabel='Save'
+        isLoading={false}
+        accessibilityState={{disabled: true}}
+      />
+    )
+
+    expect(getByRole('button', {name: 'Save'}).props.accessibilityState.disabled).toBe(false)
+  })
+
+  it('lets the app accessibilityRole and accessibilityLabel win', async () => {
+    const {getByRole, queryByRole} = await render(
+      <Button text='Docs' accessibilityRole='link' accessibilityLabel='Open the docs' />
+    )
+
+    expect(getByRole('link', {name: 'Open the docs'})).toBeOnTheScreen()
+    expect(queryByRole('button')).toBeNull()
+  })
+
+  it('names an icon-only button with the app accessibilityLabel', async () => {
+    const {getByRole} = await render(
+      <Button leftIcon={{name: 'remove-circle'}} accessibilityLabel='Remove' />
+    )
+
+    expect(getByRole('button', {name: 'Remove'})).toBeOnTheScreen()
+  })
+})

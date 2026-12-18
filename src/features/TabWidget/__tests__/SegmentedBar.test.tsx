@@ -135,23 +135,57 @@ describe('SegmentedBar', () => {
     })
   })
 
-  describe('android elevation', () => {
+  describe('android shadow', () => {
     beforeEach(() => {
       jest.spyOn(Platform, 'select').mockImplementation((spec: any) => spec.android)
     })
 
-    it('lifts the segments above the outline indicator so the label stays visible', async () => {
+    // Elevation on a transparent, rounded view makes Android paint its shadow through the view,
+    // a grey frame inside every tab. The indicator's shadow is a boxShadow instead, which does
+    // not lift it, so the segments drawn after it stay on top without elevation of their own.
+    it('gives no segment an elevation, selected or not', async () => {
       const {getByTestId} = await render(bar({appearance: 'outline'}))
       measure(getByTestId as never, 3)
-      const indicator = flat(getByTestId('b-segment-indicator')).elevation
-      expect(indicator).toBe(2)
-      expect(flat(getByTestId('b-segment-0')).elevation).toBeGreaterThan(indicator)
+
+      for (const i of [0, 1, 2]) {
+        const segment = flat(getByTestId(`b-segment-${i}`))
+        expect(segment.elevation).toBeUndefined()
+        expect(segment.boxShadow).toBeUndefined()
+      }
     })
 
-    it('adds no elevation for the flat appearances', async () => {
+    it('draws the outline indicator shadow as a boxShadow, without elevation', async () => {
+      const {getByTestId} = await render(bar({appearance: 'outline'}))
+      measure(getByTestId as never, 3)
+      const indicator = flat(getByTestId('b-segment-indicator'))
+
+      expect(indicator.elevation).toBeUndefined()
+      expect(indicator.boxShadow).toEqual([
+        {
+          offsetX: 0,
+          offsetY: 1,
+          blurRadius: 3,
+          color: themeConfig.colors['neutral-shadow-300'],
+        },
+      ])
+    })
+
+    it('draws the indicator before the segments, so the labels sit above it', async () => {
+      const view = await render(bar({appearance: 'outline'}))
+      measure(view.getByTestId as never, 3)
+      // Depth-first, so the order of the testIDs is the drawing order of siblings.
+      const ids = view.UNSAFE_root.findAll(
+        (node: {props: {testID?: unknown}}) => typeof node.props.testID === 'string'
+      ).map((node: {props: {testID?: unknown}}) => node.props.testID as string)
+
+      expect(ids.indexOf('b-segment-indicator')).toBeLessThan(ids.indexOf('b-segment-0'))
+    })
+
+    it('adds no shadow for the flat appearances', async () => {
       const {getByTestId} = await render(bar({appearance: 'solid'}))
       measure(getByTestId as never, 3)
       expect(flat(getByTestId('b-segment-0')).elevation).toBeUndefined()
+      expect(flat(getByTestId('b-segment-indicator')).boxShadow).toBeUndefined()
     })
   })
 

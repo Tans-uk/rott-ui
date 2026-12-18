@@ -78,7 +78,26 @@ Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
 ```tsx
 <Header
   title="Modal Title"
-  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack() }}
+  rightIcon={{ name: 'remove-big', onPress: () => navigation.goBack(), accessibilityLabel: 'Kapat' }}
+/>
+```
+
+## Erişilebilirlik {#accessibility}
+
+Başlık header rolü taşır; ekran okuyucular doğrudan ona atlayabilir.
+
+Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş `leftIcon` ya da
+`rightIcon`. `onPress`'i olmayan bir ikon rol almaz.
+
+- Geri kontrolünün adı çevrilmiş "Back" / "Geri" metnidir ve `RottProvider`'da ayarlanan dili izler.
+- İkonun metni yoktur; bu yüzden `leftIcon` ve `rightIcon`'a `accessibilityLabel` verin. Label içindeki
+  görsele değil, basılabilen kontrole gider. Solda geri kontrolünün default adının da yerine geçer.
+
+```tsx
+<Header
+  title="Gelen Kutusu"
+  leftIcon={{ name: 'burgermenu', onPress: openDrawer, accessibilityLabel: 'Menü' }}
+  rightIcon={{ name: 'search', onPress: openSearch, accessibilityLabel: 'Ara' }}
 />
 ```
 
@@ -94,8 +113,8 @@ Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
 | `logo` | `ImageTypes` | - | Logo görselinin adı; başlığın yerine gösterilir |
 | `leftElement` | `ReactNode` | - | Sol element |
 | `rightElement` | `ReactNode` | - | Sağ element |
-| `leftIcon` | `HeaderIconProps` | - | Sol ikon; isteğe bağlı `onPress` alır |
-| `rightIcon` | `HeaderIconProps` | - | Sağ ikon; isteğe bağlı `onPress` alır |
+| `leftIcon` | `HeaderIconProps` | - | Sol ikon; isteğe bağlı `onPress` ve `accessibilityLabel` alır |
+| `rightIcon` | `HeaderIconProps` | - | Sağ ikon; isteğe bağlı `onPress` ve `accessibilityLabel` alır |
 
 ## Örnekler {#examples}
 

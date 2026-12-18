@@ -18,10 +18,17 @@ module.exports = {
    */
   moduleNameMapper: {
     '^@tansuk/rott-ui$': path.join(rottUiRoot, 'src/index.tsx'),
+    // The library exports its package.json; the Components tab reads the version from it.
+    '^@tansuk/rott-ui/package.json$': path.join(rottUiRoot, 'package.json'),
     '^rott.config$': path.join(__dirname, 'rott.config.ts'),
     '^react$': path.join(__dirname, 'node_modules/react'),
     '^react-native$': path.join(__dirname, 'node_modules/react-native'),
-    '\\.svg': path.join(rottUiRoot, '__mocks__/svgMock.js'),
+    // The library imports the date picker too; the repo root has its own copy.
+    '^@react-native-community/datetimepicker$': path.join(
+      __dirname,
+      'node_modules/@react-native-community/datetimepicker'
+    ),
+    '\\.svg': path.join(__dirname, '__mocks__/svgMock.js'),
   },
 
   setupFilesAfterEnv: [path.join(__dirname, 'jest.setup.js')],

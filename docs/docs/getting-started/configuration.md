@@ -71,7 +71,9 @@ The `config` you pass to `RottProvider` (`colors`, `icons`, `images`, `fontSizes
 etc.) is merged into the active theme. If you also use [`rott.config.ts`](/docs/theming/rott-config),
 **`rott.config.ts` is the primary source and wins on any key collision** — values
 from `RottProvider config` supplement it but do not override keys already defined
-there.
+there. For `colors`, `tones`, `fontFamilies`, `modal` and `referenceDevice`, a `rott.config.ts`
+value equal to the library default does not count as defined, so the provider's value wins over it;
+see [Colours from RottProvider](/docs/theming/colors#colours-from-rottprovider).
 
 :::tip
 Pass a **stable** `config` reference — define it at module scope or memoize it

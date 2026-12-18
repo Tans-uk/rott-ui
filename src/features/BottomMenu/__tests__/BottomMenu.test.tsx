@@ -45,4 +45,28 @@ describe('Component -> BottomMenu', () => {
     expect(bottomMenuItem).toBeOnTheScreen()
     expect(bottomMenuItem2).toBeOnTheScreen()
   })
+
+  it('keys items without a title apart, so React reports no duplicate key', async () => {
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      const {getAllByRole} = await render(
+        <BottomMenu
+          menuItems={[
+            {icon: {name: 'arrow-down'}, accessibilityLabel: 'Scan'},
+            {icon: {name: 'arrow-down'}, accessibilityLabel: 'Send'},
+            {icon: {name: 'arrow-down'}},
+            {icon: {name: 'arrow-down'}},
+          ]}
+        />
+      )
+
+      const duplicateKey = consoleError.mock.calls.some((call) =>
+        call.some((arg) => typeof arg === 'string' && arg.includes('same key'))
+      )
+      expect(duplicateKey).toBe(false)
+      expect(getAllByRole('button')).toHaveLength(4)
+    } finally {
+      consoleError.mockRestore()
+    }
+  })
 })

@@ -43,6 +43,8 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
       height={itemHeight}
       justifyContentCenter
       alignItemsCenter
+      accessibilityRole='button'
+      accessibilityLabel={renderItemTitle}
       onPress={() => onAction()}>
       <Label fontSize='lg' variant='grey-900' fontWeight={500}>
         {renderItemTitle}

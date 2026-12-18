@@ -1,7 +1,7 @@
 import React from 'react'
 
-import {fireEvent, render, waitFor, within} from '../../../__tests__/utils/testUtils'
-import {themeConfig} from '../../../providers'
+import {fireEvent, render, renderAsync, waitFor, within} from '../../../__tests__/utils/testUtils'
+import {RottProvider, themeConfig} from '../../../providers'
 import {Icon, type IconKeys} from '../../Icon'
 import type {ImageTypes} from '../../Image'
 import {Header} from '../components'
@@ -388,5 +388,75 @@ describe('Header -> readable on a built-in background', () => {
     const {getByText} = await render(<Header title='Light' defaultBackgroundColor />)
 
     expect(getByText('Light')).toHaveStyle({color: themeConfig.colors.white})
+  })
+})
+
+describe('Header -> accessibility', () => {
+  it('names the back control as a translated button', async () => {
+    const {getByRole} = await render(<Header title='Profile' back goBackFunction={jest.fn()} />)
+
+    expect(getByRole('button', {name: 'Back'})).toBeOnTheScreen()
+  })
+
+  it('relabels the back control when the provider language changes', async () => {
+    const header = <Header title='Profile' back goBackFunction={jest.fn()} />
+    const withLanguage = (name: string) => (
+      <RottProvider config={{options: {language: {name}}} as any}>{header}</RottProvider>
+    )
+    const view = await renderAsync(withLanguage('en-US'))
+
+    expect(view.getByRole('button', {name: 'Back'})).toBeOnTheScreen()
+
+    await view.rerenderAsync(withLanguage('tr-TR'))
+    expect(view.getByRole('button', {name: 'Geri'})).toBeOnTheScreen()
+  })
+
+  it('lets the leftIcon accessibilityLabel name the back control', async () => {
+    const {getByRole} = await render(
+      <Header
+        back
+        goBackFunction={jest.fn()}
+        leftIcon={{name: 'arrow-left', accessibilityLabel: 'Close the form'}}
+      />
+    )
+
+    expect(getByRole('button', {name: 'Close the form'})).toBeOnTheScreen()
+  })
+
+  it('puts the left and right icon labels on the pressable controls, not the pictures', async () => {
+    const {getByRole} = await render(
+      <Header
+        title='Inbox'
+        leftIcon={{name: 'arrow-left', accessibilityLabel: 'Menu', onPress: jest.fn()}}
+        rightIcon={{name: 'remove-circle', accessibilityLabel: 'Search', onPress: jest.fn()}}
+      />
+    )
+    const left = getByRole('button', {name: 'Menu'})
+    const right = getByRole('button', {name: 'Search'})
+
+    expect(left.props.testID).toBe('header-left-pressable-test-id')
+    expect(right.props.testID).toBe('header-right-pressable-test-id')
+    expect(
+      within(left).getByTestId('header-left-icon-test-id').props.accessibilityLabel
+    ).toBeUndefined()
+    expect(
+      within(right).getByTestId('header-right-icon-test-id').props.accessibilityLabel
+    ).toBeUndefined()
+  })
+
+  it('gives no role to an icon that is not pressable', async () => {
+    const {queryByRole, getByTestId} = await render(
+      <Header title='Inbox' leftIcon={{name: 'arrow-left'}} rightIcon={{name: 'remove-circle'}} />
+    )
+
+    expect(queryByRole('button')).toBeNull()
+    expect(getByTestId('header-left-pressable-test-id').props.accessibilityRole).toBeUndefined()
+    expect(getByTestId('header-right-pressable-test-id').props.accessibilityRole).toBeUndefined()
+  })
+
+  it('gives the title the header role', async () => {
+    const {getByRole} = await render(<Header title='Wallet' />)
+
+    expect(getByRole('header', {name: 'Wallet'}).props.testID).toBe('header-title-test-id')
   })
 })

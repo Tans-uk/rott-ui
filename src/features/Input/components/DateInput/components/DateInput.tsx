@@ -1,11 +1,11 @@
 // React Imports
 import React, {useEffect, useRef, type FC} from 'react'
 
-import {StyleSheet} from 'react-native'
+import {Platform, StyleSheet} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
 import {formatMessage} from '../../../../../libs'
-import {ModalIdEnum} from '../../../../../models'
+import {ModalIdEnum, type Size} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
 import {display} from '../../../../../utils'
 import {Button} from '../../../../Button'
@@ -18,11 +18,15 @@ import {Separator} from '../../../../Separator'
 import {DateInputStyles, InputStyles} from '../../../styles'
 import {formatByDateMode, InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
-import type {DataModel, DateInputProps} from '../models'
+import type {DataModel, DateInputAndroidDialogProps, DateInputProps} from '../models'
 
 import {startOfDay} from 'date-fns'
 
-import DatePicker from '@react-native-community/datetimepicker'
+import DatePicker, {
+  DateTimePickerAndroid,
+  type AndroidNativeProps,
+  type DateTimePickerEvent,
+} from '@react-native-community/datetimepicker'
 
 /** A date-only value ("2026-01-10") is a calendar date in the device's time zone, not UTC. */
 const DATE_ONLY = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -34,6 +38,26 @@ const toPickerDate = (dateValue?: string | null): Date => {
 
   return dateValue ? new Date(dateValue) : new Date()
 }
+
+/**
+ * The looks each Android dialog accepts. The package throws for `clock` on a date dialog and for
+ * `calendar` on a time dialog, so a `display` that does not fit falls back to the default there.
+ */
+const ANDROID_DISPLAYS = {
+  date: ['spinner', 'default', 'calendar'],
+  time: ['spinner', 'default', 'clock'],
+} as const
+
+/** The Android dialog that is open: its mode and the design it opened with. */
+type AndroidDialogToken = {mode: 'date' | 'time'; design?: DateInputAndroidDialogProps['design']}
+
+/**
+ * Noon of a moment's day. In date mode every date the native picker gets sits at noon: the
+ * JavaScript engine and the platform can disagree about the offset of a past date by an hour or
+ * two (one may use today's offset where the other uses the historical one), and at midnight that
+ * moves the day the wheel shows. At noon it cannot.
+ */
+const noonOf = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12)
 
 /**
  *
@@ -68,7 +92,7 @@ const toPickerDate = (dateValue?: string | null): Date => {
  * `={true}` unless you also pass `={false}` somewhere.
  */
 export const DateInput: FC<DateInputProps> = ({
-  placeholder = 'Lütfen bir tarih seçiniz',
+  placeholder: placeholderProp,
   onDateChange,
   mode = 'date',
   allowClear = false,
@@ -84,6 +108,7 @@ export const DateInput: FC<DateInputProps> = ({
   leftIcon,
   rightIcon,
   modalId,
+  date,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -92,6 +117,8 @@ export const DateInput: FC<DateInputProps> = ({
   ...props
 }) => {
   const {language} = useRottContext()
+  // Read on every render, so the default follows a language change.
+  const placeholder = placeholderProp ?? formatMessage('INPUT.DATE.PLACEHOLDER')
   const selectedItem = useRef<DataModel>(undefined)
   // Date the native picker shows; one per instance, so two inputs never share it.
   const pickerDate = useRef<Date>(toPickerDate(value))
@@ -99,38 +126,87 @@ export const DateInput: FC<DateInputProps> = ({
   const nativePickerId = modalId ?? ModalIdEnum.NativeDatePicker
   const listPickerId = modalId ?? ModalIdEnum.DatePickerModal
 
+  const isDateMode = !mode.includes('time')
+  // In date mode a date is a calendar day: what the picker gets sits at noon (see noonOf), and
+  // what it hands back is read as its day, which noon keeps even an hour or two off.
+  const forPicker = <T extends Date | undefined>(date: T): T =>
+    (date && isDateMode ? noonOf(date) : date) as T
+  const compared = (date: Date) => (isDateMode ? startOfDay(date).getTime() : date.getTime())
+
   const handleConfirmPress = (date?: Date | DataModel) => {
     let validDate: Date
 
     const isDataModel = date && 'label' in date
     const selectedDate = isDataModel ? date.value : date
+    const chosen = selectedDate ?? pickerDate.current
 
-    if (
-      minimumDate &&
-      (selectedDate ? selectedDate.getTime() : pickerDate.current.getTime()) <
-        minimumDate?.getTime()
-    ) {
-      validDate = minimumDate
-    } else if (
-      maximumDate &&
-      (selectedDate ? selectedDate.getTime() : pickerDate.current.getTime()) >
-        maximumDate?.getTime()
-    ) {
-      validDate = maximumDate
-    } else validDate = selectedDate ?? pickerDate.current
+    if (minimumDate && compared(chosen) < compared(minimumDate)) validDate = minimumDate
+    else if (maximumDate && compared(chosen) > compared(maximumDate)) validDate = maximumDate
+    else validDate = chosen
 
-    validDate = mode.includes('time') ? validDate : startOfDay(validDate)
+    // Date mode reports midnight of the day, on the JavaScript clock, as it always has.
+    validDate = isDateMode ? startOfDay(validDate) : validDate
 
     onDateChange?.(validDate)
     selectedItem.current = isDataModel ? {...date, value: validDate} : {label: '', value: validDate}
     Modal.hideModal(nativePickerId)
   }
 
+  // What the latest render knows. An Android dialog answers after renders that may have changed
+  // the limits, the handler or the dialog's options; `datetime` even opens its time dialog from
+  // that answer.
+  const newest = {
+    handleConfirmPress,
+    onDateChange,
+    minimumDate,
+    maximumDate,
+    forPicker,
+    props,
+    allowClear,
+    value,
+    testID,
+  }
+  const latest = useRef(newest)
+  latest.current = newest
+
   const handleClearPress = () => {
     Modal.hideModal()
     pickerDate.current = new Date()
     onDateChange?.(null as any)
   }
+
+  // Android: the picker is the system dialog. The one that is open, so a second tap opens no
+  // other and an unmount or `disabled` can close it; null while none is open. Each dialog gets its
+  // own object, its token: an answer counts only while its token is the open one, so a late answer
+  // of a closed dialog cannot free or fill one opened after it in the same mode.
+  const androidDialog = useRef<AndroidDialogToken | null>(null)
+  const mounted = useRef(true)
+  const disabledNow = useRef(disabled)
+  disabledNow.current = disabled
+
+  const closeAndroidDialog = () => {
+    const dialog = androidDialog.current
+    if (!dialog) return
+    androidDialog.current = null
+    // A Material dialog is closed through its own module, so the design it opened with goes along.
+    const dismiss = DateTimePickerAndroid.dismiss as (...args: unknown[]) => Promise<boolean>
+    const closing = dialog.design ? dismiss(dialog.mode, dialog.design) : dismiss(dialog.mode)
+    // It fails when the app has no activity; then there is no dialog left to close either.
+    Promise.resolve(closing).catch(() => {})
+  }
+
+  useEffect(() => {
+    mounted.current = true
+
+    return () => {
+      mounted.current = false
+      closeAndroidDialog()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (disabled) closeAndroidDialog()
+  }, [disabled])
 
   const isSameDay = (date1: Date, date2: Date) =>
     date1?.getDate() === date2?.getDate() &&
@@ -159,10 +235,143 @@ export const DateInput: FC<DateInputProps> = ({
   }
   const {showModal, hideModal} = useModal()
 
-  // Built when it opens, from the current value, so confirming without scrolling commits the
-  // date the picker shows.
+  // The day an empty field opens at: the `date` prop, moved into the allowed range, else now.
+  const openingDate = () => {
+    if (!date) return new Date()
+    if (minimumDate && date.getTime() < minimumDate.getTime()) return minimumDate
+    if (maximumDate && date.getTime() > maximumDate.getTime()) return maximumDate
+
+    return date
+  }
+
+  /**
+   * Android opens its own system dialog, so no sheet is drawn around it: the dialog's OK fills the
+   * field, its cancel, the back button and a touch outside change nothing, and its neutral button
+   * clears with `allowClear`. Android has no date-and-time dialog, so `datetime` asks for the day,
+   * then for the time.
+   */
+  const showAndroidDialog = () => {
+    if (androidDialog.current) return
+    const pickerMode = mode.replace('modal-', '') as 'date' | 'time' | 'datetime'
+
+    // The app's onError, else the console: a dialog that cannot open is never silent.
+    const report = (error: Error) => {
+      const {onError} = latest.current.props as AndroidNativeProps
+      if (onError) onError(error)
+      else console.error(error)
+    }
+
+    // Every option comes from the newest render when its dialog opens, so the time dialog of
+    // `datetime` follows props that changed while the date dialog was open.
+    const openAndroidDialog = (
+      token: AndroidDialogToken,
+      dialogValue: Date,
+      onSet: (date: Date) => void
+    ) => {
+      const now = latest.current
+      const {
+        display: dialogDisplay,
+        is24Hour,
+        minuteInterval,
+        timeZoneName,
+        timeZoneOffsetInMinutes,
+        positiveButton,
+        negativeButton,
+        neutralButton,
+        positiveButtonLabel,
+        negativeButtonLabel,
+        neutralButtonLabel,
+        firstDayOfWeek,
+        initialInputMode,
+        title,
+        fullscreen,
+      } = now.props as AndroidNativeProps & {timeZoneOffsetInMinutes?: number}
+      const display =
+        dialogDisplay && (ANDROID_DISPLAYS[token.mode] as readonly string[]).includes(dialogDisplay)
+          ? dialogDisplay
+          : 'spinner'
+
+      DateTimePickerAndroid.open({
+        is24Hour,
+        minuteInterval,
+        timeZoneName,
+        // Read by the dialog, though its types do not list it.
+        ...({timeZoneOffsetInMinutes} as object),
+        firstDayOfWeek,
+        // A dialog that could not open lets the next tap try again.
+        onError: (error: Error) => {
+          if (androidDialog.current !== token) return
+          androidDialog.current = null
+          report(error)
+        },
+        initialInputMode,
+        title,
+        fullscreen,
+        design: token.design,
+        testID: now.testID ?? 'date-input-test-id',
+        mode: token.mode,
+        display,
+        value: dialogValue,
+        minimumDate: now.forPicker(now.minimumDate),
+        maximumDate: now.forPicker(now.maximumDate),
+        positiveButton: {
+          label: positiveButtonLabel ?? formatMessage('COMMON.OK'),
+          ...positiveButton,
+        },
+        negativeButton: {
+          label: negativeButtonLabel ?? formatMessage('COMMON.CANCEL'),
+          ...negativeButton,
+        },
+        neutralButton:
+          now.allowClear && now.value
+            ? {label: neutralButtonLabel ?? formatMessage('COMMON.CLEAR'), ...neutralButton}
+            : undefined,
+        onChange: (event: DateTimePickerEvent, chosen?: Date) => {
+          // A dialog closed by an unmount or by `disabled` has already been let go, and one opened
+          // after it has a token of its own.
+          if (androidDialog.current !== token) return
+          androidDialog.current = null
+          if (!mounted.current || disabledNow.current) return
+
+          if (event.type === 'set' && chosen) onSet(chosen)
+          else if (event.type === 'neutralButtonPressed') {
+            pickerDate.current = new Date()
+            latest.current.onDateChange?.(null as any)
+          }
+        },
+      })
+    }
+
+    const open = (dialogMode: 'date' | 'time', dialogValue: Date, onSet: (date: Date) => void) => {
+      const {design} = latest.current.props as DateInputAndroidDialogProps
+      const token: AndroidDialogToken = {mode: dialogMode, design}
+      androidDialog.current = token
+      try {
+        openAndroidDialog(token, dialogValue, onSet)
+      } catch (error) {
+        // The package validates before it opens anything. Whatever it throws, the field stays
+        // usable, and the developer still sees the error.
+        if (androidDialog.current === token) androidDialog.current = null
+        report(error as Error)
+      }
+    }
+
+    const start = value ? toPickerDate(value) : openingDate()
+    pickerDate.current = start
+
+    if (pickerMode === 'datetime') {
+      open('date', start, (day) =>
+        open('time', day, (moment) => latest.current.handleConfirmPress(moment))
+      )
+    } else open(pickerMode, forPicker(start), (chosen) => latest.current.handleConfirmPress(chosen))
+  }
+
+  // Built when it opens, from the current value (else the opening day), so confirming without
+  // scrolling commits the date the picker shows.
   const showNativeDatePicker = () => {
-    pickerDate.current = toPickerDate(value)
+    if (Platform.OS === 'android') return showAndroidDialog()
+
+    pickerDate.current = value ? toPickerDate(value) : openingDate()
     showModal({
       id: nativePickerId,
       testID: 'date-input-modal',
@@ -205,9 +414,9 @@ export const DateInput: FC<DateInputProps> = ({
           <DatePicker
             testID={testID ?? 'date-input-test-id'}
             mode={mode?.replace('modal-', '') as any}
-            value={pickerDate.current}
-            minimumDate={minimumDate}
-            maximumDate={maximumDate}
+            value={forPicker(pickerDate.current)}
+            minimumDate={forPicker(minimumDate)}
+            maximumDate={forPicker(maximumDate)}
             locale={language.name}
             themeVariant='light'
             {...props}
@@ -364,32 +573,39 @@ export const DateInput: FC<DateInputProps> = ({
     mode: 'stroke' as const,
     strokeWidth: 2,
     ...rightIcon,
-    onPress: openPicker,
+    // A disabled field opens nothing, so its icon is no button either.
+    onPress: disabled ? undefined : openPicker,
   }
+
+  const shownText =
+    data && value
+      ? (data.find((item) => {
+          return isSelected(item)
+        })?.label ??
+        formatByDateMode(mode.replace('modal-', '') as 'date' | 'time' | 'datetime', value))
+      : value
+        ? formatByDateMode(mode, value)
+        : undefined
+  // The visible label row is read on its own, as for the text inputs, whose fields the library
+  // does not name after it. So the field reads its own text (the date or the placeholder), unless
+  // the app names it; then the shown date is its value.
+  const fieldLabel = props.accessibilityLabel
 
   return (
     <>
       {viewType === 'input' && (
-        <InputField size={size} leftIcon={leftIcon} rightIcon={calendarIcon}>
+        <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={calendarIcon}>
           <Pressable
             size='full'
             height={InputStyleNormalizer({size}).height}
             testID={testID ?? 'date-input-value-container'}
             justifyContentCenter
             textSize='lg'
-            text={
-              data && value
-                ? (data.find((item) => {
-                    return isSelected(item)
-                  })?.label ??
-                  formatByDateMode(
-                    mode.replace('modal-', '') as 'date' | 'time' | 'datetime',
-                    value
-                  ))
-                : value
-                  ? formatByDateMode(mode, value)
-                  : placeholder
-            }
+            accessibilityRole='button'
+            accessibilityLabel={fieldLabel}
+            accessibilityValue={fieldLabel && shownText ? {text: shownText} : undefined}
+            disabled={disabled}
+            text={shownText ?? placeholder}
             textStyle={DateInputStyles().pressableTextStyle}
             style={StyleSheet.flatten([
               InputStyles({
@@ -407,7 +623,9 @@ export const DateInput: FC<DateInputProps> = ({
       {viewType === 'button' && (
         <Button
           testID={testID ?? 'date-input-test-id'}
-          size={{height: props?.height ?? 'md'}}
+          // `height` is the common string | number prop; a string that is not a size falls back to
+          // the button's default height, as it did before the size type was checked.
+          size={{height: (props?.height ?? 'md') as Size | number}}
           leftIcon={{
             name: props.icon?.name ?? 'calendar',
             width: 20,

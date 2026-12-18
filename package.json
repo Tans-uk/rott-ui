@@ -35,7 +35,8 @@
     "!**/__tests__",
     "!**/__fixtures__",
     "!**/__mocks__",
-    "!**/.*"
+    "!**/.*",
+    ".svgrrc"
   ],
   "scripts": {
     "docs": "cd docs && npm start",
@@ -44,7 +45,6 @@
     "example:pod": "yarn workspace UIExample pod",
     "example:android": "yarn workspace UIExample android",
     "example:ios": "yarn workspace UIExample ios",
-    "example:web": "yarn workspace UIExample web",
     "test": "jest",
     "test:u": "jest -u",
     "test:flashlist-v1": "jest -c jest.flashlist-v1.config.ts",
@@ -144,6 +144,7 @@
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
+    "@react-native-community/datetimepicker": ">=8.0.0",
     "@react-native-community/netinfo": ">=11.0.0",
     "@shopify/flash-list": ">=1.8.0",
     "date-fns": ">=4.0.0",
