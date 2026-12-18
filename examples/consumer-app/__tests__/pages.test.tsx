@@ -28,6 +28,7 @@ import {
 } from '../src/features/components/types';
 import { useCoat } from '../src/theme/CoatProvider';
 import { coatNames } from '../src/theme/coats';
+import { styleOf } from '../test-utils/edges';
 import { textPairs } from '../test-utils/pairs';
 
 let coat: ReturnType<typeof useCoat> | undefined;
@@ -300,6 +301,38 @@ describe('an example that opens a real screen', () => {
     const wrong: OpenScreen = { label: 'x', screen: 'Shop', params: { id: 1 } };
 
     expect([noId, wrong]).toHaveLength(2);
+  });
+});
+
+describe('the preview box', () => {
+  it('puts every preview in a row as tall as itself, so no preview takes the spare height', async () => {
+    await openPage('Button');
+
+    const style = styleOf(screen.getByTestId('component-preview-stage'));
+    expect(style.flexDirection).toBe('row');
+    // Neither grows nor has a height of its own: it is as tall as the preview in it.
+    expect(style.flex ?? 0).toBe(0);
+    expect(style.flexGrow ?? 0).toBe(0);
+    expect(style.height).toBeUndefined();
+  });
+
+  it('draws the Button at the height size.height names, one taller than the other', async () => {
+    const heights: number[] = [];
+    for (const height of ['xs', 'sm', 'md', 'lg', 'xl']) {
+      await openPage('Button', { height });
+      const button = within(
+        screen.getByTestId('component-preview-stage'),
+      ).getByRole('button', { name: 'Send money' });
+      const style = styleOf(button);
+      // The library gives a Button without a width `flex: 1`; in the row that is its width.
+      expect(style.flex).toBe(1);
+      expect(typeof style.height).toBe('number');
+      heights.push(style.height as number);
+      screen.unmount();
+    }
+
+    expect([...heights].sort((a, b) => a - b)).toEqual(heights);
+    expect(new Set(heights).size).toBe(5);
   });
 });
 

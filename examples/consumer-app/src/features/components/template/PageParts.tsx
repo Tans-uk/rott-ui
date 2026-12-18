@@ -39,7 +39,22 @@ export function PreviewHalf<State extends object>({
         alignItemsCenter
         overflowHidden
       >
-        {page.preview(state, set)}
+        {/*
+         * The preview stands in a row as wide as the box and as tall as itself. Many library
+         * components default to `flex: 1`; in the box's column that would take the box's spare
+         * height and override their own (a Button ignored its size.height). In a row it fills
+         * the width only, and the height stays the component's.
+         */}
+        <Item
+          testID="component-preview-stage"
+          flex={0}
+          row
+          width="100%"
+          justifyContentCenter
+          alignItemsCenter
+        >
+          {page.preview(state, set)}
+        </Item>
       </Item>
       <Item flex={0} paddingHorizontal={16} paddingTop={16}>
         <Controls controls={page.controls} state={state} set={set} />
