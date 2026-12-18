@@ -13,6 +13,21 @@ const {configure} = require('@testing-library/react-native')
 global.IS_REACT_NATIVE_TEST_ENVIRONMENT = true
 configure({concurrentRoot: false})
 
+// Node 20's clearImmediate counts any object it gets as a pending immediate gone, even a handle
+// Jest's fake clock made. Modules keep such handles across a switch back to real timers
+// (react-native-edge-to-edge's SystemBars clears its last one on the next update), the count
+// drops below zero, and no setImmediate callback runs again: React's act and the cleanup after
+// each test then wait for good. Newer Node ignores what is not one of its own immediates; so
+// does this. __tests__/timerSwitch.test.ts covers it.
+{
+  const clearRealImmediate = global.clearImmediate
+  global.clearImmediate = function clearImmediate(immediate) {
+    if (immediate?._onImmediate) {
+      clearRealImmediate(immediate)
+    }
+  }
+}
+
 // React Native's mock reports text twice the system default; the screens are tested at the
 // default, and the large-text tests set the size they need (test-utils/largeText.ts).
 {
