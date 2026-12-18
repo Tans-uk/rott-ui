@@ -323,6 +323,10 @@ the fonts (see the font migration above).
   nothing, so the children stayed at the top left. They are now centred both ways; an
   `alignItems*` or `justifyContent*` prop given with it wins on its own axis. Check: a `Container`
   that had `center` set now shows its children in the middle.
+- **`CommonItem` `onPress` takes a handler that returns a value.** Its type asked for one that
+  returns nothing (or a Promise of nothing), so `onPress={() => Notification.info('Saved')}`, which
+  returns the toast's id, did not compile although it ran. A handler may now return anything; the
+  value is ignored as before. Check: braces or a `void` added only to satisfy this type can go.
 - **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
   on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own

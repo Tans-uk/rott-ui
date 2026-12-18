@@ -279,6 +279,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   yapmıyordu; children sol üstte kalıyordu. Artık iki yönde de ortalanıyor; onunla birlikte verilen
   bir `alignItems*` ya da `justifyContent*` prop'u kendi ekseninde kazanır. Kontrol edin: `center`
   verilmiş bir `Container` children'ını artık ortada gösterir.
+- **`CommonItem` `onPress` değer döndüren bir handler kabul ediyor.** Tipi hiçbir şey (ya da
+  hiçbir şeyin Promise'ini) döndürmeyen bir handler istiyordu; bu yüzden toast'un id'sini döndüren
+  `onPress={() => Notification.info('Saved')}` çalıştığı halde derlenmiyordu. Handler artık her şeyi
+  döndürebilir; dönen değer eskisi gibi yok sayılır. Kontrol edin: yalnızca bu tipi geçmek için
+  eklenmiş süslü parantezler ya da `void` kaldırılabilir.
 - **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
