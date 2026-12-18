@@ -278,7 +278,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`Container` `center` children'ı ortalıyor.** Prop belgelenmiş ve tiplenmişti ama hiçbir şey
   yapmıyordu; children sol üstte kalıyordu. Artık iki yönde de ortalanıyor; onunla birlikte verilen
   bir `alignItems*` ya da `justifyContent*` prop'u kendi ekseninde kazanır. Kontrol edin: `center`
-  verilmiş bir `Container` children'ını artık ortada gösterir.
+  verilmiş bir `Container` children'ını artık ortada gösterir; `alignItems: 'center'` onların
+  genişliğe yayılmasını da durdurur, bu yüzden `center` taşıyan ve önceden doğru görünen bir ekran
+  children'ını artık içerik genişliğinde, ortada gösterir. Eski görünüm için `center`'ı kaldırın.
 - **`CommonItem` `onPress` değer döndüren bir handler kabul ediyor.** Tipi hiçbir şey (ya da
   hiçbir şeyin Promise'ini) döndürmeyen bir handler istiyordu; bu yüzden toast'un id'sini döndüren
   `onPress={() => Notification.info('Saved')}` çalıştığı halde derlenmiyordu. Handler artık her şeyi
@@ -414,8 +416,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`Pressable` ve `Tab` köşelerini yuvarlıyor.** İkisi de ortak prop'lardan `borderRadius`'u ve dört
   köşe yarıçapını (`borderTopStartRadius` ve diğerleri) alıyor ama hiç çizmiyordu; bu yüzden
   basılabilir bir kart ya da hap biçimli bir tab köşeli kalıyordu. Artık `Item`'daki gibi çiziliyorlar.
-  Kontrol edin: göstermek istemediği bir yarıçap veren bir `Pressable` ya da `Tab` artık yuvarlak
-  köşeli.
+  Kontrol edin: `rounded` ya da `borderRadius` ile birlikte `backgroundColor` verilmiş bir `Header`
+  `leftIcon` ya da `rightIcon`'u artık ikonun arkasında bir daire ya da yuvarlak köşeli bir arka
+  plan gösterir; `borderRadius` verilmiş bir `CommonItem` onu artık satırında çizer; yarıçap veren
+  diğer her `Pressable` ya da `Tab` artık yuvarlak köşelidir.
 - **`Tab` verilen `width`'i alıyor.** Varsayılan genişliği (referans cihazda 159.5) ortak
   prop'lardan sonra yazılıyordu; bu yüzden `width` ve `size` yok sayılıyor, üç tab bir telefonun
   genişliğine sığmıyordu. Artık verilen genişlik kazanıyor; verilmezse varsayılan kalıyor. Kontrol
@@ -423,7 +427,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`opacity` tipli bir ortak prop.** Ortak prop'ları alan component'ler `opacity`'yi zaten
   uyguluyordu, ama tip onu listelemiyordu; bu yüzden TypeScript onu `Item` ve `Icon` dışında her
   yerde reddediyordu. Artık bir sayı ya da sayı içeren bir string olarak tanımlı (`'0.5'`, `Icon`'un
-  zaten yaptığı gibi `0.5` okunuyor). Kontrol edin: daha önce derlenen kodda bir şey değişmiyor.
+  zaten yaptığı gibi `0.5` okunuyor). Kontrol edin: `Item`'ın kendi `opacity`'si `number` idi ve
+  artık `number | string`; bu tipi bir React Native style'ına aktaran kod (örneğin
+  `ComponentProps<typeof Item>['opacity']` değerini `style`'a koyan bir sarmalayıcı) bir sayı
+  istiyor: değeri parse edin ya da tipi daraltın.
 - **Bir `ChipGroup` chip'ine dokunuş, klavye açıkken chip'e ulaşıyor.** Chip'ler, ilk dokunuşu
   klavyeye bırakan yatay bir scroll view içinde duruyordu; bu yüzden bir alan odaktayken bir chip'e
   ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;

@@ -322,7 +322,9 @@ the fonts (see the font migration above).
 - **`Container` `center` centres its children.** The prop was documented and typed but did
   nothing, so the children stayed at the top left. They are now centred both ways; an
   `alignItems*` or `justifyContent*` prop given with it wins on its own axis. Check: a `Container`
-  that had `center` set now shows its children in the middle.
+  that had `center` set now shows its children in the middle, and `alignItems: 'center'` also
+  stops them from stretching across, so a screen that carried `center` and looked right before now
+  shows its children at their content width in the middle. Remove `center` to get the old look.
 - **`CommonItem` `onPress` takes a handler that returns a value.** Its type asked for one that
   returns nothing (or a Promise of nothing), so `onPress={() => Notification.info('Saved')}`, which
   returns the toast's id, did not compile although it ran. A handler may now return anything; the
@@ -453,7 +455,9 @@ the fonts (see the font migration above).
 - **`Pressable` and `Tab` round their corners.** Both took `borderRadius` and the four corner radii
   (`borderTopStartRadius` and the rest) from the common props but never drew them, so a pressable
   card or a pill-shaped tab stayed square. They are now drawn, as `Item` draws them. Check: a
-  `Pressable` or `Tab` that passes a radius it did not mean to show now has round corners.
+  `Header` `leftIcon` or `rightIcon` with `rounded` or `borderRadius` and a `backgroundColor` now
+  shows a circle or a rounded background behind the icon; a `CommonItem` given `borderRadius` now
+  draws it on its row; any other `Pressable` or `Tab` that passes a radius now has round corners.
 - **`Tab` takes the `width` it is given.** Its default width (159.5 at the reference device) was set
   after the common props, so `width` and `size` were ignored and three tabs did not fit across a
   phone. A given width now wins; without one the default stays. Check: a `Tab` that passes a
@@ -461,7 +465,9 @@ the fonts (see the font migration above).
 - **`opacity` is a typed common prop.** Components that take the common props already applied
   `opacity`, but the type did not list it, so TypeScript rejected it everywhere but `Item` and
   `Icon`. It is now declared as a number or a numeric string (`'0.5'` is read as `0.5`, as `Icon`
-  already did). Check: nothing changes for code that compiled before.
+  already did). Check: `Item`'s own `opacity` was `number` and is now `number | string`, so code
+  that reads that type into a React Native style (for example a wrapper that puts a
+  `ComponentProps<typeof Item>['opacity']` into `style`) needs a number: parse it or narrow the type.
 - **A tap on a `ChipGroup` chip reaches the chip while the keyboard is up.** The chips sit in a
   horizontal scroll view that let the keyboard take the first tap, so with a field focused the
   first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
