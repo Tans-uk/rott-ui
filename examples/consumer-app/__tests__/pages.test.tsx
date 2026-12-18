@@ -439,6 +439,22 @@ describe('quiet text on the pages', () => {
   });
 });
 
+describe('the Alert page', () => {
+  it('shows the banner again when a control changes after it was closed', async () => {
+    await openPage('Alert');
+    const stage = () => within(screen.getByTestId('component-preview-stage'));
+
+    fireEvent.press(stage().getByRole('button', { name: 'Close' }));
+    expect(stage().queryByText('Low balance')).toBeNull();
+    expect(stage().getByRole('button', { name: 'Show it again' })).toBeTruthy();
+
+    pick('tone', 'danger');
+
+    expect(stage().getByText('Low balance')).toBeTruthy();
+    expect(stage().queryByRole('button', { name: 'Show it again' })).toBeNull();
+  });
+});
+
 describe('the Modal page', () => {
   it('opens the real sheet with what the controls say, and closes it from code', async () => {
     await openPage('Modal');

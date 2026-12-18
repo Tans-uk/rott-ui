@@ -23,8 +23,8 @@ const addMoney = () =>
   pageToast(Notification.info(BANNER.action, 'Money would be added here.'));
 
 /**
- * The banner with a close button, which the page owns: closing it hides it, and a button brings it
- * back. The library never removes an Alert by itself.
+ * The banner with a close button, which the page owns: closing it hides it, and a button or a
+ * change of a control brings it back. The library never removes an Alert by itself.
  */
 function AlertPreview({ tone, appearance, action }: AlertState) {
   const [shown, setShown] = useState(true);
@@ -110,7 +110,13 @@ export const alertPage: ComponentPage<AlertState> = {
       name: on => (on ? 'on' : 'off'),
     },
   ],
-  preview: state => <AlertPreview {...state} />,
+  // A banner closed by hand comes back when a control changes: the new key mounts a new one.
+  preview: state => (
+    <AlertPreview
+      key={`${state.tone}-${state.appearance}-${state.action}`}
+      {...state}
+    />
+  ),
   code: codeOf,
   setup: [
     'declare function addMoney(): void;',
