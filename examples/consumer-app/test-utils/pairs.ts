@@ -25,15 +25,63 @@ export const allowedPairs: [string, string][] = [
 
 const isHost = (node: ReactTestInstance) => typeof node.type === 'string';
 
-/** The colour a text is drawn on: the nearest view above it with a background that is not clear. */
+const backgroundOf = (node: ReactTestInstance) => {
+  const background = styleOf(node).backgroundColor as string | undefined;
+
+  return background && background !== 'transparent' ? background : undefined;
+};
+
+/** The host views right below a host view, through the components between them. */
+function hostChildren(node: ReactTestInstance): ReactTestInstance[] {
+  return node.children.flatMap(child =>
+    typeof child === 'string'
+      ? []
+      : isHost(child)
+        ? [child]
+        : hostChildren(child),
+  );
+}
+
+/** The nearest host view above a node. */
+function hostParent(node: ReactTestInstance): ReactTestInstance | null {
+  let parent = node.parent;
+  while (parent && !isHost(parent)) {
+    parent = parent.parent;
+  }
+
+  return parent;
+}
+
+/**
+ * The library's chip draws its colour on a pill that lies behind its label: a view beside the
+ * view the label is in, not above it. Its test id ends in `-pill`.
+ */
+function pillBeside(node: ReactTestInstance): ReactTestInstance | undefined {
+  const parent = hostParent(node);
+
+  return parent
+    ? hostChildren(parent).find(
+        child =>
+          child !== node &&
+          String(child.props.testID ?? '').endsWith('-pill') &&
+          backgroundOf(child) !== undefined,
+      )
+    : undefined;
+}
+
+/**
+ * The colour a text is drawn on: the nearest view above it with a background that is not clear,
+ * or a chip's pill behind it.
+ */
 function groundOf(node: ReactTestInstance): string | undefined {
   for (let current = node.parent; current; current = current.parent) {
     if (!isHost(current)) {
       continue;
     }
-    const background = styleOf(current).backgroundColor as string | undefined;
-    if (background && background !== 'transparent') {
-      return background;
+    const pill = pillBeside(current);
+    const ground = backgroundOf(current) ?? (pill && backgroundOf(pill));
+    if (ground) {
+      return ground;
     }
   }
 
