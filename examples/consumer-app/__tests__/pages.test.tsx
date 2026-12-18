@@ -17,9 +17,12 @@ import {
 import { StackActions } from '@react-navigation/native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import {
+  ActionMenu,
+  AlertDialog,
   defaultThemeConfig,
   Label,
   Modal,
+  Notification,
   Pressable,
   type IconKeys,
 } from '@tansuk/rott-ui';
@@ -399,5 +402,167 @@ describe('the Icon page', () => {
         .find(other => other.props.testID === `icon-pick-${name}`)!.props
         .accessibilityState,
     ).toEqual({ checked: true });
+  });
+});
+
+describe('the AlertDialog page', () => {
+  it('opens the real dialog the code describes, and shows which answer came back', async () => {
+    await openPage('AlertDialog');
+    const show = jest.spyOn(AlertDialog, 'show');
+    const answer = () =>
+      screen.getByTestId('alert-dialog-answer').props.children as string;
+    expect(answer()).toBe('No answer yet');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Delete card' }));
+    await settle();
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        title: 'Delete this card?',
+        presentation: 'dialog',
+        dismissible: true,
+      }),
+    );
+    expect(show.mock.lastCall?.[0]).not.toHaveProperty('buttonLayout');
+    expect(screen.getByText('Delete this card?')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Delete' }));
+    await settle();
+    expect(screen.queryByText('Delete this card?')).toBeNull();
+    expect(answer()).toBe('The answer was true');
+
+    pick('presentation', 'sheet');
+    fireEvent.press(screen.getByRole('button', { name: 'Delete card' }));
+    await settle();
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        presentation: 'sheet',
+        buttonLayout: 'vertical',
+      }),
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: 'Keep' }));
+    await settle();
+    expect(screen.queryByText('Delete this card?')).toBeNull();
+    expect(answer()).toBe('The answer was false');
+  });
+});
+
+describe('the ActionMenu page', () => {
+  /** The library lists the actions in a FlashList, which draws them once it knows its size. */
+  const layOut = async () => {
+    fireEvent(screen.getByTestId('action-menu-test-id'), 'layout', {
+      nativeEvent: { layout: { x: 0, y: 0, width: 342, height: 200 } },
+    });
+    await settle();
+  };
+
+  it('opens the real menu the code describes, and an action closes it', async () => {
+    await openPage('ActionMenu');
+    const show = jest.spyOn(ActionMenu, 'showActionMenu');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+    await settle();
+    await layOut();
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: 'Profile photo' }),
+    );
+    expect(show.mock.lastCall?.[0].data?.map(item => item.title)).toEqual([
+      'Take a photo',
+      'Choose from library',
+      'Remove photo',
+    ]);
+    expect(screen.getByText('Profile photo')).toBeTruthy();
+
+    fireEvent.press(
+      screen.getByRole('button', { name: 'Choose from library' }),
+    );
+    await settle();
+    expect(screen.queryByText('Take a photo')).toBeNull();
+    expect(screen.getByTestId('action-menu-chosen').props.children).toBe(
+      'Chosen: Choose from library',
+    );
+
+    pick('title', 'off');
+    fireEvent.press(screen.getByRole('button', { name: 'Photo options' }));
+    await settle();
+    await layOut();
+    expect(show.mock.lastCall?.[0]).not.toHaveProperty('title');
+    expect(screen.queryByText('Profile photo')).toBeNull();
+    expect(screen.getByText('Take a photo')).toBeTruthy();
+  });
+});
+
+describe('the Notification page', () => {
+  afterEach(() => act(() => Notification.hideAll()));
+
+  it('shows the real toast the code describes, with and without its description', async () => {
+    await openPage('Notification');
+    const danger = jest.spyOn(Notification, 'danger');
+
+    pick('method', 'danger');
+    fireEvent.press(screen.getByRole('button', { name: 'Show the toast' }));
+    await settle();
+    expect(danger).toHaveBeenLastCalledWith(
+      'Payment failed',
+      'Your bank declined it.',
+    );
+    // The toast itself: the "All four" example has a button with the same words.
+    expect(
+      screen.getByTestId('notification-title-test-id').props.children,
+    ).toBe('Payment failed');
+    expect(screen.getByText('Your bank declined it.')).toBeTruthy();
+
+    act(() => Notification.hideAll());
+    await settle();
+    pick('description', 'off');
+    fireEvent.press(screen.getByRole('button', { name: 'Show the toast' }));
+    await settle();
+    expect(danger).toHaveBeenLastCalledWith('Payment failed');
+    expect(screen.getByTestId('notification-title-test-id')).toBeTruthy();
+    expect(screen.queryByTestId('notification-desc-test-id')).toBeNull();
+  });
+});
+
+describe('the Result page', () => {
+  it("shows the library's own screen with the params the code passes", async () => {
+    await openPage('Result', { state: 'rott-sad' });
+
+    const frame = within(screen.getByTestId('result-preview-frame'));
+    expect(frame.getByTestId('result-container-test-id')).toBeTruthy();
+    expect(frame.getByText('Waiting for your bank')).toBeTruthy();
+    expect(frame.getByText('This can take an hour.')).toBeTruthy();
+    expect(frame.getByRole('button', { name: 'Done' })).toBeTruthy();
+  });
+});
+
+describe('the Timer page', () => {
+  /** Waits for real time to pass, so the timer's ticks land inside act. */
+  const wait = (ms: number) =>
+    act(() => new Promise<void>(done => setTimeout(done, ms)));
+  const shownTime = () =>
+    within(screen.getByTestId('component-preview-stage')).getByTestId(
+      'timerTestId',
+    ).props.children as string;
+
+  it('waits for Start, counts down from the time it is given, and stops when the page goes', async () => {
+    await openPage('Timer', { from: 30 });
+    expect(shownTime()).toBe('0:30');
+
+    await wait(1100);
+    expect(shownTime()).toBe('0:30');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+    await wait(1100);
+    expect(shownTime()).toBe('0:29');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Pause' }));
+    await wait(1100);
+    expect(shownTime()).toBe('0:29');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Start' }));
+    screen.unmount();
+    await wait(1100);
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
   });
 });

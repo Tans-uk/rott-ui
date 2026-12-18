@@ -1,3 +1,6 @@
+import { actionMenuPage } from './pages/ActionMenu';
+import { alertPage } from './pages/Alert';
+import { alertDialogPage } from './pages/AlertDialog';
 import { avatarPage } from './pages/Avatar';
 import { badgePage } from './pages/Badge';
 import { bottomMenuPage } from './pages/BottomMenu';
@@ -9,10 +12,13 @@ import { imagePage } from './pages/Image';
 import { inputPage } from './pages/Input';
 import { labelPage } from './pages/Label';
 import { modalPage } from './pages/Modal';
+import { notificationPage } from './pages/Notification';
 import { pressablePage } from './pages/Pressable';
+import { resultPage } from './pages/Result';
 import { skeletonPage } from './pages/Skeleton';
 import { tabPage } from './pages/Tab';
 import { tabWidgetPage } from './pages/TabWidget';
+import { timerPage } from './pages/Timer';
 import { togglePage } from './pages/Toggle';
 import { toggleRowPage } from './pages/ToggleRow';
 import type { ComponentPage } from './types';
@@ -40,6 +46,12 @@ export const registry: ComponentPage<any>[] = [
   emptyStatePage,
   skeletonPage,
   modalPage,
+  alertPage,
+  alertDialogPage,
+  actionMenuPage,
+  notificationPage,
+  resultPage,
+  timerPage,
 ];
 
 /** The page of a component, by its name. */
