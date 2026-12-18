@@ -462,6 +462,11 @@ the fonts (see the font migration above).
   `opacity`, but the type did not list it, so TypeScript rejected it everywhere but `Item` and
   `Icon`. It is now declared as a number or a numeric string (`'0.5'` is read as `0.5`, as `Icon`
   already did). Check: nothing changes for code that compiled before.
+- **A tap on a `ChipGroup` chip reaches the chip while the keyboard is up.** The chips sit in a
+  horizontal scroll view that let the keyboard take the first tap, so with a field focused the
+  first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
+  `Container` and `ModalContainer` already do. Check: with the keyboard up, one tap on a chip now
+  selects it and the keyboard stays open; a tap on the row between chips still closes it.
 
 ### Deprecated
 

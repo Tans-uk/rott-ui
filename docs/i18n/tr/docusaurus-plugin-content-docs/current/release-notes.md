@@ -424,6 +424,12 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   uyguluyordu, ama tip onu listelemiyordu; bu yüzden TypeScript onu `Item` ve `Icon` dışında her
   yerde reddediyordu. Artık bir sayı ya da sayı içeren bir string olarak tanımlı (`'0.5'`, `Icon`'un
   zaten yaptığı gibi `0.5` okunuyor). Kontrol edin: daha önce derlenen kodda bir şey değişmiyor.
+- **Bir `ChipGroup` chip'ine dokunuş, klavye açıkken chip'e ulaşıyor.** Chip'ler, ilk dokunuşu
+  klavyeye bırakan yatay bir scroll view içinde duruyordu; bu yüzden bir alan odaktayken bir chip'e
+  ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;
+  `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: klavye açıkken bir chip'e tek
+  dokunuş artık onu seçer ve klavye açık kalır; satırda chip'lerin arasına dokunmak klavyeyi yine
+  kapatır.
 
 ### Deprecated {#deprecated}
 
