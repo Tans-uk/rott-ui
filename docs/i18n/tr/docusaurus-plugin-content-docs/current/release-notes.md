@@ -318,7 +318,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `0(532) 123 45 67` gösteriyor ve yazmak ya da silmek rakam rakam çalışıyor. `0(905) …` gibi bir
   numara bütün kalıyor. Bir parantezi ya da boşluğu silmek önündeki rakamı siliyor. Ülke kodlu bir
   `value` kodsuz gösteriliyor. Alan `value` olmadan da çalışıyor (önceden hiç metin tutmuyordu); yeniden `undefined` olan bir
-  `value`, e-posta input'unda olduğu gibi alanı temizliyor.
+  `value`, e-posta input'unda olduğu gibi alanı temizliyor. Sabit `0`'dan sonraki rakamlar hiçbir
+  zaman başka bir `0` ile başlamıyor (önlerine yazılan ya da bir silmeyle başa gelen `0` atılıyor);
+  bu yüzden bildirilen değeri olduğu gibi geri veren controlled bir parent hep aynı numarayı görüyor.
   Kontrol edin: boşaltılan alan `''` bildiriyor; `'0'` bildiriyordu. Tam bir numara eskisi gibi
   bildiriliyor.
 - **`Avatar` baş harfleri yalnız harflerden oluşuyor.** Baş harfler ilk ve son kelimenin ilk

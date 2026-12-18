@@ -219,6 +219,38 @@ describe.each(MODES)('PhoneInput sequences (%s)', (mode) => {
     expect([field.shown(), field.last()]).toEqual(['0(531) 234 56 7', '0531234567'])
   })
 
+  it('takes a 0 typed in front of the digits as the fixed 0', async () => {
+    const field = await setup(mode)
+
+    await field.type('9')
+    await field.type('0')
+    expect(field.shown()).toBe('0(90')
+
+    // Before the 9.
+    await field.pasteAt(2, '0')
+    expect([field.shown(), field.last()]).toEqual(['0(90', '090'])
+
+    await field.type('5')
+    expect([field.shown(), field.last()]).toEqual(['0(905', '0905'])
+  })
+
+  it('drops a 0 that a deletion brings to the front', async () => {
+    const field = await setup(mode)
+
+    await field.paste('5032123456')
+    expect(field.shown()).toBe('0(503) 212 34 56')
+    // The 5, so the 0 behind it comes to the front.
+    await field.deleteAt(2)
+    expect([field.shown(), field.last()]).toEqual(['0(321) 234 56', '032123456'])
+
+    await field.paste('5090321234')
+    await field.deleteAt(2)
+    expect([field.shown(), field.last()]).toEqual(['0(903) 212 34', '090321234'])
+
+    await field.backspace()
+    expect([field.shown(), field.last()]).toEqual(['0(903) 212 3', '09032123'])
+  })
+
   it('reports an empty field as empty, not as the fixed 0', async () => {
     const field = await setup(mode)
 

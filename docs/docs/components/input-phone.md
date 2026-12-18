@@ -42,7 +42,7 @@ import {Input} from '@tansuk/rott-ui'
 
 The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A number that is pasted, autofilled or picked from the contacts may start with `+90`, `0090`, `90` (when twelve digits follow) or `0`; that prefix is replaced by the `0` and all ten digits stay.
 
-The prefix is dropped once, when the number arrives: into an empty field, over a selected number, or as a whole number pasted into the field. From then on the field shows `0(532) 123 45 67`, and typing or deleting works digit by digit, so a number such as `0(905) 321 23 45` stays whole. Deleting a bracket or a space deletes the digit in front of it. An emptied field reports `''`.
+The prefix is dropped once, when the number arrives: into an empty field, over a selected number, or as a whole number pasted into the field. From then on the field shows `0(532) 123 45 67`, and typing or deleting works digit by digit, so a number such as `0(905) 321 23 45` stays whole. Deleting a bracket or a space deletes the digit in front of it. The digits after the fixed `0` never start with another `0`: a `0` typed in front of them, or brought to the front by a deletion, is dropped, so the field never reports `00…`. An emptied field reports `''`.
 
 The field works with `value` and `onChangeText` (controlled; a `value` with a country code is shown without it) and with `onChangeText` alone (the field keeps its own text). A `value` that goes back to `undefined` clears the field. A parent that does not render a reported change keeps its own value on screen, and the next change starts from it.
 

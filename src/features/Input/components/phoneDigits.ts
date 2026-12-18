@@ -9,20 +9,26 @@ const DIGITS = 10
 const digitsOf = (text: string) => text.replace(/\D/g, '')
 
 /**
+ * The digits after the fixed 0 never start with another 0: the 0 after the country code is the one
+ * the field already shows. A reported `00…` would also read back as the `0090` country code.
+ */
+const local = (digits: string) => digits.replace(/^0+/, '').slice(0, DIGITS)
+
+/**
  * The digits after the 0 of a number that arrives whole: pasted, autofilled, picked from the
  * contacts or given as `value`. It may start with `+90`, `0090`, `90` (when twelve digits follow
- * from it) or `0`; that prefix is dropped. Spaces, hyphens, brackets and dots are ignored.
+ * from it) or `0`; that prefix is dropped, and so is any 0 left in front. Spaces, hyphens,
+ * brackets and dots are ignored.
  */
 export const phoneDigits = (text: string) => {
   const digits = digitsOf(text)
-  let local = digits
+  let rest = digits
 
-  if (/^\s*\+/.test(text) && digits.startsWith('90')) local = digits.slice(2)
-  else if (digits.startsWith('0090')) local = digits.slice(4)
-  else if (digits.length >= 12 && digits.startsWith('90')) local = digits.slice(2)
-  else if (digits.startsWith('0')) local = digits.slice(1)
+  if (/^\s*\+/.test(text) && digits.startsWith('90')) rest = digits.slice(2)
+  else if (digits.startsWith('0090')) rest = digits.slice(4)
+  else if (digits.length >= 12 && digits.startsWith('90')) rest = digits.slice(2)
 
-  return local.slice(0, DIGITS)
+  return local(rest)
 }
 
 /**
@@ -31,7 +37,8 @@ export const phoneDigits = (text: string) => {
  * A text that no longer starts with the field's own `0(` was put in whole (an empty field, or
  * one whose text was all selected), so its country code is dropped once, here. Otherwise the
  * change is an edit of the shown number: typed or deleted digits count one by one, and only a
- * whole number pasted into it replaces it.
+ * whole number pasted into it replaces it. A 0 that ends up in front is dropped, so a value
+ * the field reports reads back, through phoneDigits, as the same digits.
  */
 export const nextPhoneDigits = (before: string, text: string) => {
   if (!text.startsWith('0(') || !before.startsWith('0(')) return phoneDigits(text)
@@ -57,11 +64,11 @@ export const nextPhoneDigits = (before: string, text: string) => {
     const pasted = phoneDigits(inserted)
     if (pasted.length === DIGITS) return pasted
 
-    return (head + digitsOf(inserted) + tail).slice(0, DIGITS)
+    return local(head + digitsOf(inserted) + tail)
   }
 
   // Deleting only a bracket or a space deletes the digit in front of it.
-  if (removed && !digitsOf(removed)) return head.slice(0, -1) + tail
+  if (removed && !digitsOf(removed)) return local(head.slice(0, -1) + tail)
 
-  return (head + tail).slice(0, DIGITS)
+  return local(head + tail)
 }
