@@ -430,6 +430,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: klavye açıkken bir chip'e tek
   dokunuş artık onu seçer ve klavye açık kalır; satırda chip'lerin arasına dokunmak klavyeyi yine
   kapatır.
+- **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
+  durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
+  başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca
+  uygulamadan çıkılırken sayan bir timer, eskisi gibi dışarıda geçen süre düşülerek devam ediyor.
+  Kontrol edin: `start()`'ı bekleyen ya da `stop()` ile duraklatılmış bir timer uygulama geri
+  geldiğinde olduğu yerde kalır; hiç başlatılmamış bir timer da uygulamadan çıkıldıktan sonra artık
+  `finished: true` bildirmez.
 
 ### Deprecated {#deprecated}
 

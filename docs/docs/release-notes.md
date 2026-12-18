@@ -467,6 +467,12 @@ the fonts (see the font migration above).
   first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
   `Container` and `ModalContainer` already do. Check: with the keyboard up, one tap on a chip now
   selects it and the keyboard stays open; a tap on the row between chips still closes it.
+- **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
+  stopped the timer and coming back started it, whatever it was doing before, so a timer that was
+  never started or was paused began to count by itself. Now only a timer that was counting when
+  the app left goes on, less the time away, as before. Check: a timer that waits for `start()`, or
+  one paused with `stop()`, stays where it was after the app comes back, and a timer never started
+  no longer reports `finished: true` once the app has been left.
 
 ### Deprecated
 

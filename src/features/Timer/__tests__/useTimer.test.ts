@@ -216,4 +216,62 @@ describe('Hooks -> useTimer', () => {
     // Assert
     expect(result.current.time).toEqual(timerInitialTime - 70)
   })
+
+  describe('on return to the foreground', () => {
+    const changeAppState = (state: string) =>
+      act(() => addEventListenerMock.mock.calls.at(-1)[1](state))
+
+    /** Leaves the app for `seconds`; no tick runs meanwhile, only the clock moves on. */
+    const away = (seconds: number, states: string[] = ['background']) => {
+      states.forEach(changeAppState)
+      act(() => jest.advanceTimersByTime(seconds * 1000))
+      changeAppState('active')
+    }
+
+    it('does not start a timer that was never started', () => {
+      const {result} = renderHook(() => useTimer(timerInitialTime, 'countdown'))
+
+      away(20)
+      advanceTicks(5)
+
+      expect(result.current.time).toEqual(timerInitialTime)
+      expect(result.current.finished).toBe(false)
+    })
+
+    it('does not start a paused timer', () => {
+      const {result} = renderHook(() => useTimer(timerInitialTime, 'countdown'))
+      act(result.current.start)
+      advanceTicks(10)
+      act(result.current.stop)
+
+      away(20, ['inactive', 'background'])
+      advanceTicks(5)
+
+      expect(result.current.time).toEqual(timerInitialTime - 10)
+    })
+
+    it('goes on with a counting timer, less the time away', () => {
+      const {result} = renderHook(() => useTimer(timerInitialTime, 'countdown'))
+      act(result.current.start)
+      advanceTicks(10)
+
+      away(20, ['inactive', 'background'])
+      expect(result.current.time).toEqual(timerInitialTime - 30)
+
+      advanceTicks(5)
+      expect(result.current.time).toEqual(timerInitialTime - 35)
+    })
+
+    it('does not start a timer that was paused after an earlier return', () => {
+      const {result} = renderHook(() => useTimer(timerInitialTime, 'countdown'))
+      act(result.current.start)
+      away(10)
+      act(result.current.stop)
+
+      away(20)
+      advanceTicks(5)
+
+      expect(result.current.time).toEqual(timerInitialTime - 10)
+    })
+  })
 })
