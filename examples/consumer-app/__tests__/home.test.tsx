@@ -16,13 +16,18 @@ import { Badge, Button, Pressable } from '@tansuk/rott-ui';
 
 import App, { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
-import { registry } from '../src/features/components/registry';
+import { pageNamed, registry } from '../src/features/components/registry';
 import { styleOf } from '../test-utils/edges';
 import { textPairs } from '../test-utils/pairs';
 import { useCoat } from '../src/theme/CoatProvider';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 import { coatNames } from '../src/theme/coats';
-import { blinkPause, RELEASE_MS } from '../src/features/home/LiveDog';
+import {
+  blinkPause,
+  dogPages,
+  RELEASE_MS,
+  type DogPart,
+} from '../src/features/home/LiveDog';
 
 let coat: ReturnType<typeof useCoat> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -105,12 +110,13 @@ describe('the header', () => {
 });
 
 describe('the dog at rest', () => {
-  it('invites to press the nose, with no link while the pages do not exist', () => {
+  it('invites to press the nose, with no link to a page', () => {
     render(<App />);
 
     expect(line()).toHaveTextContent('Go on, press the nose');
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByText('Open it')).toBeNull();
+    expect(screen.queryByTestId('dog-link')).toBeNull();
     expect(eyesOpen()).toBe(true);
     expect(translateY('dog-tongue')).toBeLessThan(0);
   });
@@ -542,6 +548,96 @@ describe('after a few seconds of rest', () => {
   });
 });
 
+describe("the line's link", () => {
+  /** Lets the stack tidy up after a push. */
+  const settle = () =>
+    act(() => new Promise<void>(done => setTimeout(done, 50)));
+  const top = () => {
+    const state = navigationRef.getRootState();
+
+    return state?.routes[state.index];
+  };
+  /** The page each part is, as the spec names it. */
+  const parts: [string, DogPart, string, () => void][] = [
+    [
+      'the nose',
+      'nose',
+      'Button',
+      () => fireEvent.press(button('Press the nose')),
+    ],
+    [
+      'an eye',
+      'eye',
+      'Pressable',
+      () => fireEvent.press(button('Close the right eye')),
+    ],
+    [
+      'the brows',
+      'brow',
+      'Badge',
+      () => fireEvent.press(button('Raise the brows')),
+    ],
+  ];
+
+  it('leads to pages the registry has, under the names the spec gives them', () => {
+    for (const [, kind, name] of parts) {
+      // A page renamed or dropped from the registry fails here, rather than the link opening nothing.
+      expect([kind, pageNamed(name)]).toEqual([kind, dogPages[kind]]);
+      expect(registry).toContain(dogPages[kind]);
+    }
+  });
+
+  it.each(parts)(
+    'after %s, names it and opens its page',
+    async (_part, _kind, name, press) => {
+      render(<App />);
+
+      press();
+
+      // "Brows are Badges": the page's name, in the line's own words.
+      expect(line()).toHaveTextContent(new RegExp(`\\b${name}`));
+      const link = screen.getByRole('link', { name: `Open the ${name} page` });
+      expect(link).toHaveTextContent('Open it');
+      const style = styleOf(link);
+      expect(Number(style.minHeight ?? style.height)).toBeGreaterThanOrEqual(
+        44,
+      );
+
+      fireEvent.press(link);
+      await settle();
+
+      expect(top()?.name).toBe('Component');
+      expect(top()?.params).toEqual({ page: name });
+      expect(screen.getByRole('header', { name })).toBeTruthy();
+    },
+  );
+
+  it('opens one page when the link is pressed twice at once', async () => {
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+
+    act(() => {
+      const link = screen.getByRole('link', { name: 'Open the Button page' });
+      fireEvent.press(link);
+      fireEvent.press(link);
+    });
+    await settle();
+
+    const routes = navigationRef.getRootState()?.routes ?? [];
+    expect(routes.filter(route => route.name === 'Component')).toHaveLength(1);
+    expect(top()?.params).toEqual({ page: 'Button' });
+  });
+
+  it('goes when he is back at rest', () => {
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+    fireEvent.press(button('Put the tongue back'));
+
+    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
 describe('below the dog', () => {
   it('has the gallery of component pages', () => {
     render(<App />);
@@ -572,6 +668,14 @@ describe('in every coat and language', () => {
         expect(texts).toContain(page.name);
       }
       expect(pairs.filter(p => !p.allowed)).toEqual([]);
+
+      // The link the line offers once a part is pressed.
+      fireEvent.press(button('Press the nose'));
+      const pressed = textPairs(screen.getByTestId('home-scroll'), {
+        leaveOut: 'component-tile-inside',
+      });
+      expect(pressed.map(p => p.text)).toContain('Open it');
+      expect(pressed.filter(p => !p.allowed)).toEqual([]);
     },
   );
 });

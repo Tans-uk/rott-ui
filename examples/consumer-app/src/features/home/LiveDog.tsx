@@ -17,8 +17,12 @@ import {
 } from '@tansuk/rott-ui';
 
 import { DOG_HEIGHT, DOG_WIDTH, DogFace } from '../../art/DogFace';
+import { useOpen } from '../../navigation/useOpen';
 import { useReduceMotion } from '../../ui/useReduceMotion';
-import { DISPLAY_TEXT_LIMIT } from '../../ui/useLargeText';
+import { DISPLAY_TEXT_LIMIT, useLargeText } from '../../ui/useLargeText';
+import { badgePage } from '../components/pages/Badge';
+import { buttonPage } from '../components/pages/Button';
+import { pressablePage } from '../components/pages/Pressable';
 
 const styles = StyleSheet.create({
   absolute: { position: 'absolute' },
@@ -97,6 +101,16 @@ export const dogLines: Record<DogPart | 'rest', string> = {
   brow: 'Brows are Badges',
 };
 
+/**
+ * The page each part is, as the registry holds it: the link opens a page by the name the page
+ * carries, so a renamed page is followed, and a test pins that the registry has these pages.
+ */
+export const dogPages: Record<DogPart, { name: string }> = {
+  nose: buttonPage,
+  eye: pressablePage,
+  brow: badgePage,
+};
+
 /** How long the eyes stay shut in a blink, and the pause before one: a few seconds, never even. */
 const BLINK_MS = 140;
 export const blinkPause = {
@@ -126,6 +140,12 @@ const NOSE = { left: 136, top: 140, width: 68, height: 52 };
 const TONGUE_IN = -44;
 /** The smallest touch target, in points. */
 const TARGET = 44;
+
+/**
+ * The link's height, in points: the library scales its own size props to the screen, which would
+ * take it under 44 on a phone narrower than its reference.
+ */
+const linkStyles = StyleSheet.create({ target: { minHeight: TARGET } });
 
 /** A touch area of at least 44 points around a part, centred where the part is. */
 const target = (
@@ -271,6 +291,30 @@ function Brow({
   );
 }
 
+/** "Open it": opens the page of the part the line names, once even when tapped twice. */
+function PageLink({ page }: { page: { name: string } }) {
+  const open = useOpen();
+
+  return (
+    <Pressable
+      testID="dog-link"
+      accessibilityRole="link"
+      accessibilityLabel={`Open the ${page.name} page`}
+      flex={0}
+      justifyContentCenter
+      paddingHorizontal={16}
+      borderRadius={TARGET / 2}
+      backgroundColor="secondary"
+      onPress={() => open('Component', { page: page.name })}
+      style={linkStyles.target}
+    >
+      <Label flex={0} variant="grey-900" fontSize={15} fontFamily="bold">
+        Open it
+      </Label>
+    </Pressable>
+  );
+}
+
 interface LiveDogProps {
   /**
    * The width he may take, in points, until his own room has been measured; he is never wider
@@ -283,9 +327,9 @@ interface LiveDogProps {
  * The dog of the home screen, every part a real library component: the nose a `Button` (ears
  * up, tongue out), each eye a `Pressable` (closes), the brows two `Badge`s on one `Pressable`
  * (rise). The drawing is `DogFace`, in layers, so the parts that move can move on their own.
- * Below him a line names the part pressed last; at rest it invites to press the nose. It has no
- * link while the component pages do not exist. After a few seconds without a press or a finger on
- * him he lets go of every part, and the line invites again.
+ * Below him a line names the part pressed last and links to its page; at rest it invites to press
+ * the nose and has no link. After a few seconds without a press or a finger on him he lets go of
+ * every part, and the line invites again.
  *
  * He is placed in points, not with the library's size props: those scale to the screen (a 402
  * point wide phone makes 340 into 350), while the drawing does not, which put him 5 points left of
@@ -304,6 +348,7 @@ export function LiveDog({ width: guess }: LiveDogProps) {
   const [blinks, setBlinks] = useState(0);
   const focused = useIsFocused();
   const reduce = useReduceMotion();
+  const large = useLargeText();
 
   const scale = Math.min(width, DOG_WIDTH) / DOG_WIDTH;
   const unit = (n: number) => n * scale;
@@ -479,20 +524,34 @@ export function LiveDog({ width: guess }: LiveDogProps) {
           />
         </Item>
       </Item>
-      <Label
-        testID="dog-line"
+      {/*
+       * Two lines are kept free, so the dog does not move when the line grows. The link stands
+       * beside the line, which wraps in the room left; with large text it goes below, where the
+       * line beside it would break its words.
+       */}
+      <Item
         flex={0}
-        variant="white"
-        fontFamily="display"
-        fontSize={30}
-        maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
-        letterSpacing={-1}
-        // Two lines are kept free, so the dog does not move when the line grows.
+        row={!large}
+        alignItemsCenter={!large}
+        alignItemsFlexStart={large}
+        gap={12}
         minHeight={64}
         marginTop={6}
       >
-        {line}
-      </Label>
+        <Label
+          testID="dog-line"
+          flex={0}
+          flexShrink={1}
+          variant="white"
+          fontFamily="display"
+          fontSize={30}
+          maxFontSizeMultiplier={DISPLAY_TEXT_LIMIT}
+          letterSpacing={-1}
+        >
+          {line}
+        </Label>
+        {dog.part && <PageLink page={dogPages[dog.part]} />}
+      </Item>
     </>
   );
 }
