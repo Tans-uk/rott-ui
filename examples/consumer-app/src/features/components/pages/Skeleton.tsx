@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 
-import { Avatar, Item, Label, Skeleton } from '@tansuk/rott-ui';
+import { Dimensions } from 'react-native';
+
+import { Avatar, Item, Label, Skeleton, themeConfig } from '@tansuk/rott-ui';
 
 import type { ComponentPage } from '../types';
 
@@ -118,23 +120,41 @@ const codeOf = ({ show, animation }: SkeletonState) =>
   ].join('\n');
 
 /**
- * Two product cards loading side by side. Skeleton takes widths in points, not percentages, so
- * each card measures its column and sizes its shapes from it.
+ * A width measured on the screen, for Skeleton. Skeleton takes numbers only, and scales each one by
+ * the window's width over the reference device's, as every component scales sizes; a measured
+ * width is in points already, so that scale is divided out first. Otherwise the shapes are too
+ * wide on a phone wider than the reference (about 10% on a 430-point phone) and cross the card.
+ */
+const unscaled = (points: number) =>
+  (points * themeConfig.referenceDevice.width) / Dimensions.get('window').width;
+
+/**
+ * Two product cards loading side by side. Skeleton takes no percentages, so each card measures
+ * its column and sizes its shapes from it.
  */
 function ProductCardColumn({ lines }: { lines: [number, number] }) {
   const [width, setWidth] = useState(0);
 
   return (
     <Item
+      testID="product-card-column"
       flex={1}
       gap={8}
       onLayout={event => setWidth(Math.floor(event.nativeEvent.layout.width))}
     >
       {width > 0 && (
         <>
-          <Skeleton show width={width} height={84} radius={12} />
-          <Skeleton show width={Math.round(width * lines[0])} height={14} />
-          <Skeleton show width={Math.round(width * lines[1])} height={14} />
+          <Skeleton show width={unscaled(width)} height={84} radius={12} />
+          <Skeleton
+            show
+            width={unscaled(Math.floor(width * lines[0]))}
+            height={14}
+          />
+          <Skeleton
+            show
+            width={unscaled(Math.floor(width * lines[1]))}
+            height={14}
+          />
         </>
       )}
     </Item>

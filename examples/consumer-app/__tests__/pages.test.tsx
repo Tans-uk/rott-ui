@@ -638,6 +638,31 @@ describe('the Timer page', () => {
   );
 });
 
+describe('the Skeleton page', () => {
+  it('draws the shapes of a product card as wide as their column, whatever the phone', async () => {
+    await openPage('Skeleton');
+    const column = screen.getAllByTestId('product-card-column')[0];
+    act(() =>
+      fireEvent(column, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 0, width: 150, height: 120 } },
+      }),
+    );
+
+    const widths = within(column)
+      .UNSAFE_getAllByType(Skeleton)
+      .map(
+        shape =>
+          styleOf(shape.findAll(node => typeof node.type === 'string')[0])
+            .width as number,
+      );
+    // The library scales numeric widths to the phone; the measured width is in points already.
+    expect(widths).toHaveLength(3);
+    [150, 120, 60].forEach((points, index) =>
+      expect(Math.abs(widths[index] - points)).toBeLessThanOrEqual(1),
+    );
+  });
+});
+
 describe('the List page', () => {
   const stage = () => within(screen.getByTestId('component-preview-stage'));
 
