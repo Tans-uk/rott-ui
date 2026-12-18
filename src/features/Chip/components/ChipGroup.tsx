@@ -240,6 +240,8 @@ export function ChipGroup<T extends ChipValue>(props: ChipGroupProps<T>) {
         testID={`${id}-scroll`}
         horizontal
         showsHorizontalScrollIndicator={false}
+        // A tap on a chip reaches the chip while the keyboard is up, as in Container.
+        keyboardShouldPersistTaps='handled'
         contentContainerStyle={{paddingHorizontal: contentPaddingHorizontal, gap}}>
         {chips}
       </ScrollView>

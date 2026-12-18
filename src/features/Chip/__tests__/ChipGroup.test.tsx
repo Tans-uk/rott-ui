@@ -161,6 +161,12 @@ describe('ChipGroup', () => {
     })
   })
 
+  it('lets a tap on a chip reach the chip while the keyboard is up', async () => {
+    const view = await render(<ChipGroup items={abc} value='a' onChange={jest.fn()} />)
+
+    expect(view.getByTestId('chip-group-scroll').props.keyboardShouldPersistTaps).toBe('handled')
+  })
+
   it('scrolls to the selected chip after layout, without animation', async () => {
     const view = await render(
       <ChipGroup contentPaddingHorizontal={16} items={abc} value='c' onChange={jest.fn()} />

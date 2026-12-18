@@ -30,9 +30,6 @@ import {CommonItemContainer} from './CommonItemContainer'
  * @param showSelected - Whether the selected state is shown
  * @param selectedPosition - Where the selected indicator sits
  * @param selected - Whether the item is selected
- * @param swipeable - Kaydirma Efekti
- * @param renderRightActions - Kaydirma Efektinde Sag Tarafta Renderlanacak Item Degerleri
- * @param renderLeftActions - Kaydirma Efektinde Sol Tarafta Renderlanacak Item Degerleri
  * @param badge - One badge or a list of badges (BadgeProps)
  * @param badgePosition - Badges below the text or on the right, before the trailing text (default `below`)
  * @param trailingText - Text on the right; accepts a string or a LabelProps object

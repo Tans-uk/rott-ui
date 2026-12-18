@@ -275,6 +275,17 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   şekilde default'a düşüyor. Kontrol edin: kendi paletinde `grey-800` olmayan bir uygulama, renk
   almadığı yerde artık koyu bir default `Container` alır; başka bir renk için `backgroundColor`
   verin.
+- **`Container` `center` children'ı ortalıyor.** Prop belgelenmiş ve tiplenmişti ama hiçbir şey
+  yapmıyordu; children sol üstte kalıyordu. Artık iki yönde de ortalanıyor; onunla birlikte verilen
+  bir `alignItems*` ya da `justifyContent*` prop'u kendi ekseninde kazanır. Kontrol edin: `center`
+  verilmiş bir `Container` children'ını artık ortada gösterir; `alignItems: 'center'` onların
+  genişliğe yayılmasını da durdurur, bu yüzden `center` taşıyan ve önceden doğru görünen bir ekran
+  children'ını artık içerik genişliğinde, ortada gösterir. Eski görünüm için `center`'ı kaldırın.
+- **`CommonItem` `onPress` değer döndüren bir handler kabul ediyor.** Tipi hiçbir şey (ya da
+  hiçbir şeyin Promise'ini) döndürmeyen bir handler istiyordu; bu yüzden toast'un id'sini döndüren
+  `onPress={() => Notification.info('Saved')}` çalıştığı halde derlenmiyordu. Handler artık her şeyi
+  döndürebilir; dönen değer eskisi gibi yok sayılır. Kontrol edin: yalnızca bu tipi geçmek için
+  eklenmiş süslü parantezler ya da `void` kaldırılabilir.
 - **`money-transfer`, `refresh` ve `menu-circle-test` ikonları çizgi olarak çiziliyor.** Çizimin
   tamamındaki `fill="none"`'a dayanıyorlardı; stroke mode'daki `Icon` bunu ezdiği için şekillerinin
   içi siyaha boyanıyordu (`money-transfer`'da siyah kutular). Artık her şeklin kendi `fill="none"`'ı
@@ -334,7 +345,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`Skeleton` telefon daha az hareket istediğinde durağan.** Parıltısı, kütüphanenin diğer
   animasyonlu component'lerinin aksine Hareketi Azalt (iOS) ya da Animasyonları kaldır (Android) açıkken
   de çalışıyordu. Artık o durumda durağan bir placeholder gösteriyor; gösterilirken ayar açılırsa
-  duruyor. Kontrol edin: ayar açıkken skeleton'lar artık parıldamaz.
+  duruyor. Ayarı yalnızca parıldayabilecek bir skeleton okuyor: `noAnimation` verilmiş ya da
+  gösterilmeyen bir skeleton okumuyor, bu yüzden cevap geldiğinde ikinci kez çizilmiyor. Kontrol edin:
+  ayar açıkken skeleton'lar artık parıldamaz; parıldayan bir skeleton render edip beklemeyen bir test
+  `act` içine alınmamış bir güncelleme bildirebilir, durağan bir skeleton bildirmez.
 - **`Header` başlıkları, `ActionMenu` öğeleri ve `DateInput` alanı rol ve ad taşıyor.** `Header`
   başlığı artık `accessibilityRole="header"` taşıyor. Her `ActionMenu` öğesi `title`'ıyla adlandırılmış
   bir buton. `DateInput` alanı (modal içindeki picker değil), kendi metnini (tarihi ya da
@@ -399,6 +413,40 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kendi ikonlarına uygulamaya devam ediyor. Kurulum rehberi artık uygulamanın kendi ikonlarının ne
   zaman `.svgrrc` istediğini söylüyor ve doğru `react-native-svg-transformer` sürümünü veriyor
   (1.5.1 ya da sonrası; var olmayan 5.0.0 yazıyordu).
+- **`Pressable` ve `Tab` köşelerini yuvarlıyor.** İkisi de ortak prop'lardan `borderRadius`'u ve dört
+  köşe yarıçapını (`borderTopStartRadius` ve diğerleri) alıyor ama hiç çizmiyordu; bu yüzden
+  basılabilir bir kart ya da hap biçimli bir tab köşeli kalıyordu. Artık `Item`'daki gibi çiziliyorlar.
+  Kontrol edin: `rounded` ya da `borderRadius` ile birlikte `backgroundColor` verilmiş bir `Header`
+  `leftIcon` ya da `rightIcon`'u artık ikonun arkasında bir daire ya da yuvarlak köşeli bir arka
+  plan gösterir; `borderRadius` verilmiş bir `CommonItem` onu artık satırında çizer; yarıçap veren
+  diğer her `Pressable` ya da `Tab` artık yuvarlak köşelidir.
+- **`Tab` verilen `width`'i alıyor.** Varsayılan genişliği (referans cihazda 159.5) ortak
+  prop'lardan sonra yazılıyordu; bu yüzden `width` ve `size` yok sayılıyor, üç tab bir telefonun
+  genişliğine sığmıyordu. Artık verilen genişlik kazanıyor; verilmezse varsayılan kalıyor. Kontrol
+  edin: uygulamak istemediği bir `width` ya da `size` veren bir `Tab` artık onu alıyor.
+- **`opacity` tipli bir ortak prop.** Ortak prop'ları alan component'ler `opacity`'yi zaten
+  uyguluyordu, ama tip onu listelemiyordu; bu yüzden TypeScript onu `Item` ve `Icon` dışında her
+  yerde reddediyordu. Artık bir sayı ya da sayı içeren bir string olarak tanımlı (`'0.5'`, `Icon`'un
+  zaten yaptığı gibi `0.5` okunuyor). Kontrol edin: `Item`'ın kendi `opacity`'si `number` idi ve
+  artık `number | string`; bu tipi bir React Native style'ına aktaran kod (örneğin
+  `ComponentProps<typeof Item>['opacity']` değerini `style`'a koyan bir sarmalayıcı) bir sayı
+  istiyor: değeri parse edin ya da tipi daraltın.
+- **Bir `ChipGroup` chip'ine dokunuş, klavye açıkken chip'e ulaşıyor.** Chip'ler, ilk dokunuşu
+  klavyeye bırakan yatay bir scroll view içinde duruyordu; bu yüzden bir alan odaktayken bir chip'e
+  ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;
+  `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: grup bir `Container`, bir
+  `ModalContainer` ya da `keyboardShouldPersistTaps='handled'` verilmiş bir scroll view içindeyse,
+  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır. React Native'in
+  varsayılanını koruyan bir scroll view içinde (örneğin `scrollEnabled` verilmiş bir `Content`)
+  ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki scroll view alır. Satırda
+  chip'lerin arasına dokunmak klavyeyi yine kapatır.
+- **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
+  durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
+  başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca
+  uygulamadan çıkılırken sayan bir timer, eskisi gibi dışarıda geçen süre düşülerek devam ediyor.
+  Kontrol edin: `start()`'ı bekleyen ya da `stop()` ile duraklatılmış bir timer uygulama geri
+  geldiğinde olduğu yerde kalır; hiç başlatılmamış bir timer da uygulamadan çıkıldıktan sonra artık
+  `finished: true` bildirmez.
 
 ### Deprecated {#deprecated}
 
@@ -409,6 +457,8 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - Theme config'inde `fontWeights`.
 - `CommonItem` üzerinde `favorite`.
 - `Container` üzerinde `fullScreen`. Üst boşluğu kaldırmak için `disableSafeAreaView` kullanın.
+- `Container` üzerinde `isModalScreen`.
+- `ImageBackground` üzerinde `disableSafeAreaView`.
 - `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}

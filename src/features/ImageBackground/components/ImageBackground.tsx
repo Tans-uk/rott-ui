@@ -9,6 +9,7 @@ import {
 import {ImageBackgroundStyles} from '../styles'
 
 interface ImageBackgroundProps extends RNImageBackgroundProps {
+  /** @deprecated Has no effect and will be removed in a future release. */
   disableSafeAreaView?: boolean
   opacity?: number
 }

@@ -25,7 +25,11 @@ import { ImageBackground } from '@tansuk/rott-ui';
 
 ## Props {#props}
 
-Standart React Native ImageBackground prop'ları.
+Standart React Native ImageBackground prop'ları, ayrıca:
+
+| Prop | Tip | Default | Açıklama |
+|------|-----|---------|----------|
+| `disableSafeAreaView` | `boolean` | - | Deprecated: hiçbir etkisi yoktur |
 
 ## Örnekler {#examples}
 

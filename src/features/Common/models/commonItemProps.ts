@@ -35,6 +35,7 @@ export interface CommonItemProps extends CommonUiProps {
   selected?: boolean
   /** @deprecated Has no effect and will be removed in a future release. */
   favorite?: boolean
-  onPress?: (value?: any) => Promise<void> | void | undefined
+  /** Called with `value` when the row is pressed. What it returns is ignored. */
+  onPress?: (value?: any) => unknown
   value?: any
 }

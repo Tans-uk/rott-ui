@@ -65,6 +65,9 @@ function TabExample() {
 | `isSelected` | `boolean` | Selection state |
 | `onPress` | `() => void` | Press handler |
 | `onLayout` | `(event) => void` | Layout callback |
+| `width` | `number \| string` | Width: a number is scaled to the screen like other sizes, a percentage is used as it is. Without `width` or `size` a tab is 159.5 wide at the reference device |
+| `size` | `Size` | Width as a share of the parent, from `xs` (10%) to `full` (100%); `width` wins over it |
+| `borderRadius`, `borderTopStartRadius`, `borderTopEndRadius`, `borderBottomStartRadius`, `borderBottomEndRadius` | `number \| string` | Corner radii, drawn as on `Item` |
 
 ## With TabWidget
 

@@ -16,12 +16,18 @@ import { Badge, Button, Pressable } from '@tansuk/rott-ui';
 
 import App, { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
+import { pageNamed, registry } from '../src/features/components/registry';
 import { styleOf } from '../test-utils/edges';
 import { textPairs } from '../test-utils/pairs';
 import { useCoat } from '../src/theme/CoatProvider';
 import { useLanguage } from '../src/i18n/LanguageProvider';
 import { coatNames } from '../src/theme/coats';
-import { blinkPause, RELEASE_MS } from '../src/features/home/LiveDog';
+import {
+  blinkPause,
+  dogPages,
+  RELEASE_MS,
+  type DogPart,
+} from '../src/features/home/LiveDog';
 
 let coat: ReturnType<typeof useCoat> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -88,6 +94,9 @@ afterEach(() => {
   jest
     .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
     .mockResolvedValue(false);
+  jest
+    .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+    .mockResolvedValue(false);
   jest.restoreAllMocks();
   jest.useRealTimers();
 });
@@ -104,12 +113,13 @@ describe('the header', () => {
 });
 
 describe('the dog at rest', () => {
-  it('invites to press the nose, with no link while the pages do not exist', () => {
+  it('invites to press the nose, with no link to a page', () => {
     render(<App />);
 
     expect(line()).toHaveTextContent('Go on, press the nose');
     expect(screen.queryByRole('link')).toBeNull();
     expect(screen.queryByText('Open it')).toBeNull();
+    expect(screen.queryByTestId('dog-link')).toBeNull();
     expect(eyesOpen()).toBe(true);
     expect(translateY('dog-tongue')).toBeLessThan(0);
   });
@@ -541,18 +551,161 @@ describe('after a few seconds of rest', () => {
   });
 });
 
+describe("the line's link", () => {
+  /** Lets the stack tidy up after a push. */
+  const settle = () =>
+    act(() => new Promise<void>(done => setTimeout(done, 50)));
+  const top = () => {
+    const state = navigationRef.getRootState();
+
+    return state?.routes[state.index];
+  };
+  /** The page each part is, as the spec names it. */
+  const parts: [string, DogPart, string, () => void][] = [
+    [
+      'the nose',
+      'nose',
+      'Button',
+      () => fireEvent.press(button('Press the nose')),
+    ],
+    [
+      'an eye',
+      'eye',
+      'Pressable',
+      () => fireEvent.press(button('Close the right eye')),
+    ],
+    [
+      'the brows',
+      'brow',
+      'Badge',
+      () => fireEvent.press(button('Raise the brows')),
+    ],
+  ];
+
+  it('leads to pages the registry has, under the names the spec gives them', () => {
+    for (const [, kind, name] of parts) {
+      // A page renamed or dropped from the registry fails here, rather than the link opening nothing.
+      expect([kind, pageNamed(name)]).toEqual([kind, dogPages[kind]]);
+      expect(registry).toContain(dogPages[kind]);
+    }
+  });
+
+  it.each(parts)(
+    'after %s, names it and opens its page',
+    async (_part, _kind, name, press) => {
+      render(<App />);
+
+      press();
+
+      // "Brows are Badges": the page's name, in the line's own words.
+      expect(line()).toHaveTextContent(new RegExp(`\\b${name}`));
+      const link = screen.getByRole('link', { name: `Open the ${name} page` });
+      expect(link).toHaveTextContent('Open it');
+      const style = styleOf(link);
+      expect(Number(style.minHeight ?? style.height)).toBeGreaterThanOrEqual(
+        44,
+      );
+
+      fireEvent.press(link);
+      await settle();
+
+      expect(top()?.name).toBe('Component');
+      expect(top()?.params).toEqual({ page: name });
+      expect(screen.getByRole('header', { name })).toBeTruthy();
+    },
+  );
+
+  it('opens one page when the link is pressed twice at once', async () => {
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+
+    act(() => {
+      const link = screen.getByRole('link', { name: 'Open the Button page' });
+      fireEvent.press(link);
+      fireEvent.press(link);
+    });
+    await settle();
+
+    const routes = navigationRef.getRootState()?.routes ?? [];
+    expect(routes.filter(route => route.name === 'Component')).toHaveLength(1);
+    expect(top()?.params).toEqual({ page: 'Button' });
+  });
+
+  const link = () =>
+    screen.queryByRole('link', { name: 'Open the Button page' });
+
+  it('goes with the line when he lets go by himself', () => {
+    jest.useFakeTimers();
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+    expect(link()).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(RELEASE_MS));
+
+    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(link()).toBeNull();
+  });
+
+  it('stays while a finger is on it, and goes by the usual rest after', () => {
+    jest.useFakeTimers();
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+
+    fireEvent(link()!, 'pressIn');
+    act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
+    expect(link()).toBeTruthy();
+
+    fireEvent(link()!, 'pressOut');
+    act(() => jest.advanceTimersByTime(RELEASE_MS - 1));
+    expect(link()).toBeTruthy();
+    act(() => jest.advanceTimersByTime(1));
+    expect(link()).toBeNull();
+  });
+
+  it('stays while a screen reader is on, and goes by the usual rest once it is off', async () => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
+      .mockResolvedValue(true);
+    const listeners: Record<string, (on: boolean) => void> = {};
+    jest
+      .spyOn(AccessibilityInfo, 'addEventListener')
+      .mockImplementation((name, handler) => {
+        listeners[name] = handler as unknown as (on: boolean) => void;
+
+        return { remove: () => {} } as ReturnType<
+          typeof AccessibilityInfo.addEventListener
+        >;
+      });
+    await renderSettled();
+
+    fireEvent.press(button('Press the nose'));
+    act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
+    expect(link()).toBeTruthy();
+    expect(line()).toHaveTextContent('The nose is a Button');
+
+    act(() => listeners.screenReaderChanged(false));
+    act(() => jest.advanceTimersByTime(RELEASE_MS));
+    expect(link()).toBeNull();
+  });
+
+  it('goes when he is back at rest', () => {
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+    fireEvent.press(button('Put the tongue back'));
+
+    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+});
+
 describe('below the dog', () => {
-  it('leads to the example apps', async () => {
+  it('has the gallery of component pages', () => {
     render(<App />);
 
-    fireEvent.press(button('Open the example apps'));
-    // The tab bar finishes switching on a short timer of its own.
-    await act(() => new Promise<void>(done => setTimeout(done, 50)));
-
-    expect(
-      screen.getByRole('tab', { name: 'Apps' }).props.accessibilityState
-        ?.selected,
-    ).toBe(true);
+    expect(screen.getByLabelText('Search components')).toBeTruthy();
+    expect(button('Button')).toBeTruthy();
+    expect(screen.queryByText('Open the example apps')).toBeNull();
   });
 });
 
@@ -565,9 +718,25 @@ describe('in every coat and language', () => {
       act(() => language?.setLanguage('tr'));
 
       expect(line()).toHaveTextContent('Go on, press the nose');
-      const pairs = textPairs(screen.getByTestId('home-scroll'));
+      // A tile's inside is the library's own drawing of the component, shown on purpose and
+      // hidden from screen readers; the tile's name is the app's text and is checked.
+      const pairs = textPairs(screen.getByTestId('home-scroll'), {
+        leaveOut: 'component-tile-inside',
+      });
       expect(pairs.length).toBeGreaterThan(3);
+      const texts = pairs.map(p => p.text);
+      for (const page of registry) {
+        expect(texts).toContain(page.name);
+      }
       expect(pairs.filter(p => !p.allowed)).toEqual([]);
+
+      // The link the line offers once a part is pressed.
+      fireEvent.press(button('Press the nose'));
+      const pressed = textPairs(screen.getByTestId('home-scroll'), {
+        leaveOut: 'component-tile-inside',
+      });
+      expect(pressed.map(p => p.text)).toContain('Open it');
+      expect(pressed.filter(p => !p.allowed)).toEqual([]);
     },
   );
 });

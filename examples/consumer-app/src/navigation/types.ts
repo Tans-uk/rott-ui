@@ -3,11 +3,13 @@ import type { ProductTab } from '../features/shop/ProductDetail';
 import type { Category, OptionId } from '../data/seed';
 import type { SignInDraft } from '../features/account/signIn/draft';
 import type { SendDraft } from '../features/wallet/send/draft';
+import type { Category as ComponentCategory } from '../features/components/types';
 
 export type ProductId = 'lead' | 'bowl' | 'toy' | 'bed' | 'collar' | 'flask';
 
 export type TabParamList = {
-  Components: undefined;
+  /** What the gallery is filtered by, kept across a coat or language change. */
+  Components: { query?: string; category?: ComponentCategory } | undefined;
   Apps: undefined;
   /** `y` is how far down the person had scrolled, kept while they are in a workflow. */
   Flows: { y?: number } | undefined;
@@ -48,6 +50,11 @@ export type RootStackParamList = {
    */
   Inbox: { filter?: InboxFilter; kept?: string[]; open?: string } | undefined;
   Checks: undefined;
+  /**
+   * A component page: `page` is the component's name; `state` is what its controls are set to,
+   * kept across a coat or language change. Without it the page starts from its own start.
+   */
+  Component: { page: string; state?: object };
 };
 
 export type RouteName = keyof RootStackParamList;

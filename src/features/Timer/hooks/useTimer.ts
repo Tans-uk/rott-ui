@@ -9,7 +9,10 @@ export const useTimer = (initialTime: number, type: 'countdown' | 'circle' = 'co
 
   const intervalRef = useRef<NodeJS.Timeout | number | null>(null)
   const appState = useRef(AppState.currentState)
+  // Set only while a timer that was counting is away; a stopped timer records nothing.
   const outDate = useRef<Nullable<Date>>(null)
+  const countingRef = useRef(false)
+  countingRef.current = counting && !finished
 
   // Clear any existing interval to prevent memory leaks
   const clearTimerInterval = useCallback(() => {
@@ -87,7 +90,7 @@ export const useTimer = (initialTime: number, type: 'countdown' | 'circle' = 'co
         nextAppState === 'active' &&
         outDate.current
       ) {
-        // Arka Plandan Gelme Zamanini Hesapla
+        // Go on from where the time away left the timer
         const now = new Date()
         const diff = now.getTime() - outDate.current.getTime()
         const newTime = time - Math.round(diff / 1000)
@@ -98,8 +101,8 @@ export const useTimer = (initialTime: number, type: 'countdown' | 'circle' = 'co
         } else if (type === 'countdown') reset()
         else restart()
         outDate.current = null
-      } else if (nextAppState.match(/inactive|background/)) {
-        // Arka Plana Atilma Zamanini Kaydet
+      } else if (nextAppState.match(/inactive|background/) && countingRef.current) {
+        // Record when a counting timer left; `inactive` then `background` keeps the first time.
         outDate.current = new Date()
         stop()
       }

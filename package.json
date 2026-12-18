@@ -49,7 +49,7 @@
     "test:u": "jest -u",
     "test:flashlist-v1": "jest -c jest.flashlist-v1.config.ts",
     "typecheck": "tsc && tsc -p tsconfig.flashlist-v1.json",
-    "typecheck:examples": "cd examples/consumer-app && node -e \"require('./metro.config.js')\" && tsc --noEmit -p tsconfig.json",
+    "typecheck:examples": "cd examples/consumer-app && node -e \"require('./metro.config.js')\" && tsc --noEmit -p tsconfig.json && WRITE_SNIPPETS=1 NODE_OPTIONS=--max-old-space-size=2048 yarn jest --maxWorkers=2 --workerIdleMemoryLimit=1GB __tests__/writeSnippets.test.ts && tsc --noEmit -p tsconfig.snippets.json",
     "lint": "eslint \"**/*.{js,mjs,ts,tsx}\"",
     "clean": "del-cli lib",
     "generate:assets": "ts-node --compiler-options '{\"module\":\"commonjs\",\"moduleResolution\":\"node\"}' scripts/generate-assets.ts",

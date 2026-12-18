@@ -90,5 +90,35 @@ describe('Pressable -> Custom Component', () => {
     expect(textElement).toHaveStyle({fontWeight: 'bold'})
   })
 
+  it('rounds its corners with borderRadius and the corner radii', async () => {
+    const {getByTestId} = await render(
+      <>
+        <Pressable testID='round' borderRadius={12} />
+        <Pressable testID='top' borderTopStartRadius={24} borderTopEndRadius={20} />
+        <Pressable testID='bottom' borderBottomStartRadius={8} borderBottomEndRadius={4} />
+      </>
+    )
+
+    expect(getByTestId('round')).toHaveStyle({borderRadius: 12})
+    expect(getByTestId('top')).toHaveStyle({borderTopStartRadius: 24, borderTopEndRadius: 20})
+    expect(getByTestId('bottom')).toHaveStyle({
+      borderBottomStartRadius: 8,
+      borderBottomEndRadius: 4,
+    })
+  })
+
+  it('takes opacity as a common prop', async () => {
+    // `opacity` is part of CommonUiProps; without it this does not compile.
+    const {getByTestId} = await render(
+      <>
+        <Pressable testID='dimmed' opacity={0.5} />
+        <Pressable testID='from-text' opacity='0.4' />
+      </>
+    )
+
+    expect(getByTestId('dimmed')).toHaveStyle({opacity: 0.5})
+    expect(getByTestId('from-text')).toHaveStyle({opacity: 0.4})
+  })
+
   commonUiTestExtension(<Pressable testID={testId.pressableTestId} />, testId.pressableTestId)
 })

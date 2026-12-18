@@ -21,6 +21,7 @@ import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
+import { waitForTabBar } from '../test-utils/tabBar';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -57,7 +58,7 @@ const openOn = (name: 'Wallet' | 'Cards') => {
  */
 const openOnSettled = async (name: 'Wallet' | 'Cards') => {
   openOn(name);
-  await act(() => new Promise<void>(done => setTimeout(done, 50)));
+  await waitForTabBar();
 };
 
 /** What a sighted person sees, including what screen readers hear as part of a whole row. */
@@ -154,9 +155,9 @@ describe('Wallet home', () => {
     expect(rows()[1]).toBe('Green Market, Today, 09:14, minus $23.40, Pending');
 
     act(() => language?.setLanguage('tr'));
-    expect(screen.queryAllByTestId(/^transaction-/)[0].props.accessibilityLabel).toBe(
-      'Jonas Okafor, Az önce, eksi $40.00, Not, Dinner',
-    );
+    expect(
+      screen.queryAllByTestId(/^transaction-/)[0].props.accessibilityLabel,
+    ).toBe('Jonas Okafor, Az önce, eksi $40.00, Not, Dinner');
   });
 
   it('filters the transactions by All, Income and Spending', () => {
@@ -228,7 +229,7 @@ describe('Wallet home', () => {
 
     fireEvent.press(screen.getByRole('button', { name: 'Back to apps' }));
     // The tab bar finishes switching on a short timer of its own.
-    await act(() => new Promise<void>(done => setTimeout(done, 50)));
+    await waitForTabBar();
     expect(rootRoutes()).toEqual(['Tabs']);
   });
 });
@@ -475,12 +476,18 @@ describe('adding a card', () => {
     expect(add()).toBeDisabled();
 
     // Made-up numbers that fail the Luhn check, so none of them is a real card.
-    fireEvent.changeText(screen.getByLabelText('Card number'), '4242 4242 4242 424');
+    fireEvent.changeText(
+      screen.getByLabelText('Card number'),
+      '4242 4242 4242 424',
+    );
     fireEvent.changeText(screen.getByLabelText('Expires'), '1230');
     fireEvent.changeText(screen.getByLabelText('CVC'), '123');
     expect(add()).toBeDisabled();
 
-    fireEvent.changeText(screen.getByLabelText('Card number'), '4242424242424241');
+    fireEvent.changeText(
+      screen.getByLabelText('Card number'),
+      '4242424242424241',
+    );
     fireEvent.changeText(screen.getByLabelText('CVC'), '12');
     expect(add()).toBeDisabled();
 
@@ -512,7 +519,10 @@ describe('adding a card', () => {
     await screen.findByLabelText('Card number');
     // The icon slot of the field that holds the card number, not of the settings behind the sheet.
     let field: ReactTestInstance | null = screen.getByLabelText('Card number');
-    while (field && !field.findAll(n => n.props.testID === 'input-field-left-icon').length) {
+    while (
+      field &&
+      !field.findAll(n => n.props.testID === 'input-field-left-icon').length
+    ) {
       field = field.parent;
     }
     const [icon] = drawings(field!);

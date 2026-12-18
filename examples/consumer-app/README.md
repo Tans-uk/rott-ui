@@ -8,8 +8,10 @@ this repository's `src/`, so a change in the library shows here without a build.
 Four tabs:
 
 - **Components**: the library's name and version, and the dog. His nose is a `Button`, each eye a
-  `Pressable`, the brows are `Badge`s; the line below names what you pressed. (The gallery of all
-  components comes with the component pages.)
+  `Pressable`, the brows are `Badge`s; the line below names what you pressed and opens its page.
+  Below him, a gallery of all 33 components by category, with a search. Each tile opens the
+  component's page: a live preview, controls that change it, the code for what the preview shows,
+  and examples, some of which open the real screen in an app that uses the component.
 - **Apps**: three small apps.
   - **Wallet**: a balance, transactions, cards (freeze, limits, add a card), Send money.
   - **Shop**: products, a product page, a cart and Checkout.
@@ -158,6 +160,8 @@ src/
   ui/                   shared pieces: headers, step header and footer, code block, rows
   features/
     home/ apps/ flows/ theme/       the four tabs
+    components/                     the component pages (pages/), their list (registry.ts), the
+                                    template that draws them (template/)
     wallet/ shop/ account/          the three apps and their workflows
     checks/                         Library checks: the device-check screens and their menu
 __tests__/              Jest tests, one file per screen or part
@@ -181,12 +185,100 @@ to `table` and its tone changes (often none) to `tones`. Give the dog's ears a s
 
 **A screen.** Add its route and params to `RootStackParamList` in `src/navigation/types.ts`, and a
 `Stack.Screen` to `src/navigation/RootNavigator.tsx`. Open it from anywhere with `useOpen()`:
-`open('MyScreen')`, which opens it once even when tapped twice. Put `ScreenStatusBar` after the
-screen's `Container`, as the other screens do, so the status bar icons suit its top. A screen of
-one of the apps takes its title from `screens` in the texts.
+`open('MyScreen')`, which opens it once even when tapped twice, and closes the keyboard. Put
+`ScreenStatusBar` after the screen's `Container`, as the other screens do, so the status bar icons
+suit its top. A screen of one of the apps takes its title from `screens` in the texts. If its
+scrolling `Content` holds a text field above things to tap, give it
+`scrollViewProps={tapsThroughKeyboard}` (`src/ui/tapsThroughKeyboard.ts`): otherwise the first tap
+while the keyboard is up only closes the keyboard.
 
 **A library check.** Create the screen under `src/features/checks/<name>`, with the expected result
 next to each case, and add it to the list in `src/features/checks/ScenarioMenuScreen.tsx`.
+
+## Adding a component page
+
+A page is one definition; the template in `src/features/components/template` draws the header,
+the preview, the controls, the code and the examples from it. `pages/Image.tsx`, the smallest, is
+a good one to copy.
+
+1. Create `src/features/components/pages/<Name>.tsx`, `<Name>` being the library export. It exports
+   one constant, `export const <name>Page: ComponentPage<<Name>State> = { … }`, where `<Name>State`
+   has one field per control.
+2. In `src/features/components/registry.ts`, import it and add it to `registry` in its place within
+   its category: that order is the order of the tiles in each category.
+3. Add its name and category to `TABLE` in `__tests__/registry.test.ts`, which pins the gallery to
+   the spec's list of components.
+
+The tile, the route (`open('Component', { page: '<Name>' })`), the page tests and the snippet check
+find the page through the registry; nothing else needs registering.
+
+The fields, from `src/features/components/types.ts`:
+
+| Field | What it is for |
+|---|---|
+| `name` | The export name: the page's title, the tile's name and the route's `page` param. |
+| `category` | One of `categories`: the gallery section and chip it is under. |
+| `docs` | The path under `/docs/components/` on the docs site, which the header's Docs link opens. |
+| `summary` | The sentence under the title. |
+| `keywords` | Optional extra words the search matches, as "toast" finds Notification. |
+| `tile` | `span` 1 (half a row) or 2 (a row of its own); `tone`, the tile's colour, which sets the name's colour; `render`, the component drawn on the tile. |
+| `initial` | The state the page opens in. |
+| `controls` | One row of chips each: `label`, the state field it sets (`key`), its `values`, and `name` for how a value reads on its chip (by default the value itself). |
+| `preview` | Draws the component for a state; it also gets `set`, for a preview that changes the state. |
+| `code` | The code for a state, as a string. |
+| `setup` | Optional declarations the code needs but does not show, such as the list a select draws from. |
+| `examples` | Each a `title` and a `render`. With `open` (`{ label, screen, params }`) a button under it opens that screen of Wallet, Shop or Account; the params are checked against the route. |
+
+The rules, checked by the tests or in review:
+
+- **The code is exactly what the preview renders**, prop for prop. The page tests check that the
+  code shown and copied is `code(state)` in every state; `yarn typecheck:examples` writes the code
+  of every state to `.snippets/` and compiles it against the library. That the preview matches it
+  is checked in review.
+- **Controls are values of the page state.** The state lives in the route's params, so it survives
+  a coat or language change, and both the preview and the code are drawn from it alone. A preview
+  may keep state of its own only for what no control sets (the Pressable page counts presses).
+- **Every state renders without a warning.** The tests open the page in its starting state and in
+  each value of each control on its own, from the starting state; combinations are not checked.
+- **`setup`** goes above the code at the top level of the snippet file. The library's runtime
+  exports that the code and `setup` name are imported for you; a type is not, so `setup` imports it
+  itself (`import type { SelectProps } from '@tansuk/rott-ui';`). Its names must not clash with
+  the library's exports.
+- **Tiles show the real component**, small, not touchable and hidden from screen readers; the tile
+  is one button named after the component. The Components tab stays mounted while the app runs, so
+  a tile must not run timers or animations or measure itself: the Skeleton tile is drawn with
+  `noAnimation`, the Timer tile is `TimerComponent` without `useTimer`.
+- **The preview stands in a row as wide as the preview box and as tall as itself**, so a component
+  that defaults to `flex: 1` fills the width, not the box's spare height.
+- **The code gives the same result in a screen's column; do not lean on the preview's row.** In a
+  column, a `flex: 1` (a library default for Button without a width, ImageBackground, TabWidget,
+  or one written into the code) takes the column's height over the component's own, or collapses
+  in a content-sized parent such as a scroll view. So what the preview puts in the row does not
+  flex: give the width it needs (`size={{width: 'full', height}}`, `width="100%"`), or wrap the
+  preview in `<Item flex={0} width="100%">`, which stands for the screen's column and is not part
+  of the code. Code that only makes sense in a parent with a size (an `Item` that fills, `Content`)
+  is previewed in a frame that the page's comment names. `__tests__/previewRoots.test.tsx` checks
+  that nothing in the row flexes, in every state; how it looks pasted is seen on a device.
+- **Toasts go through `pageToast`** from `template/pageToasts.ts`
+  (`pageToast(Notification.info(…))`), so the toasts a page showed are hidden when it goes.
+- **Colours by theme name**, and text only in the colour pairs the spec lists; a test checks the
+  template's pairs in every coat.
+- **English, written in place.** Component pages are not translated.
+
+Before committing, from `examples/consumer-app`, with the limits of the [Tests](#tests) section:
+
+```sh
+NODE_OPTIONS=--max-old-space-size=2048 yarn jest --maxWorkers=2 --workerIdleMemoryLimit=1GB \
+  __tests__/pages.test.tsx __tests__/gallery.test.tsx __tests__/registry.test.ts
+yarn lint
+yarn prettier --check <your files>
+```
+
+and from the repository root:
+
+```sh
+yarn typecheck:examples
+```
 
 ## Tests
 

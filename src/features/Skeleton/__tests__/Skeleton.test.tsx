@@ -146,5 +146,45 @@ describe('Skeleton -> Custom Component', () => {
 
       expect(withRepeat).toHaveBeenCalledTimes(1)
     })
+
+    // A still or hidden skeleton has no use for the setting. Reading it anyway drew the skeleton
+    // again once the answer came, an update a test that does not wait for it reports as not
+    // wrapped in act. Other parts of the tree (the provider) read it too, so the reads are
+    // compared with the same tree without a skeleton.
+    const readsFor = async (ui: React.ReactElement) => {
+      const read = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+      read.mockClear()
+      const view = await render(ui)
+      await act(async () => {})
+      const count = read.mock.calls.length
+      await view.unmountAsync()
+      read.mockRestore()
+
+      return count
+    }
+
+    it.each([
+      ['with noAnimation', <Skeleton key='still' show noAnimation width={80} height={16} />],
+      ['while hidden', <Skeleton key='hidden' show={false} width={80} height={16} />],
+    ])('does not read the setting %s', async (_title, skeleton) => {
+      const without = await readsFor(<Item />)
+
+      expect(await readsFor(<Item>{skeleton}</Item>)).toBe(without)
+    })
+
+    it('reads the setting once it may shimmer, and stays still if the phone asks for less motion', async () => {
+      const view = await renderWith(true)
+      await view.rerenderAsync(<Skeleton testID='s' show noAnimation width={80} height={16} />)
+      await act(async () => {})
+      const before = (AccessibilityInfo.isReduceMotionEnabled as jest.Mock).mock.calls.length
+
+      await view.rerenderAsync(<Skeleton testID='s' show width={80} height={16} />)
+      await act(async () => {})
+
+      expect((AccessibilityInfo.isReduceMotionEnabled as jest.Mock).mock.calls.length).toBe(
+        before + 1
+      )
+      expect(withRepeat).not.toHaveBeenCalled()
+    })
   })
 })

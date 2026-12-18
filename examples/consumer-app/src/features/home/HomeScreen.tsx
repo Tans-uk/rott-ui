@@ -1,14 +1,21 @@
 import React from 'react';
 
 import { StyleSheet, useWindowDimensions } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { Button, Container, Content, Item, Label } from '@tansuk/rott-ui';
+import {
+  useNavigation,
+  useRoute,
+  type NavigationProp,
+  type ParamListBase,
+  type RouteProp,
+} from '@react-navigation/native';
+import { Container, Content, Item, Label } from '@tansuk/rott-ui';
 import { version } from '@tansuk/rott-ui/package.json';
 
 import type { TabParamList } from '../../navigation/types';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
+import { tapsThroughKeyboard } from '../../ui/tapsThroughKeyboard';
+import { Gallery, type GalleryFilters } from './Gallery';
 import { LiveDog } from './LiveDog';
 
 const styles = StyleSheet.create({
@@ -73,41 +80,27 @@ function DogHalf() {
 }
 
 /**
- * The second half. The component pages and their gallery come later; until then it leads to the
- * example apps, which are built from nothing but the library.
- */
-function AppsInvite() {
-  const navigation = useNavigation<BottomTabNavigationProp<TabParamList>>();
-
-  return (
-    <Item paddingHorizontal={20} paddingTop={24} paddingBottom={28} gap={12}>
-      <Label
-        flex={0}
-        variant="grey-900"
-        fontFamily="display"
-        fontSize={24}
-        letterSpacing={-0.6}
-        accessibilityRole="header"
-      >
-        Built from the library
-      </Label>
-      <Label flex={0} variant="neutral-alpha-900" fontSize={16}>
-        Wallet, Shop and Account use nothing but Rott UI components.
-      </Label>
-      <Item marginTop={4}>
-        <Button variant="primary" onPress={() => navigation.navigate('Apps')}>
-          Open the example apps
-        </Button>
-      </Item>
-    </Item>
-  );
-}
-
-/**
  * Components: a dark header with "Rott UI", the version from the library's package.json, and
- * the dog, whose every part is a library component. English only.
+ * the dog, whose every part is a library component; below, the gallery of component pages.
+ * English only. A thin parent: the search and the category live in the tab's params, where they
+ * survive a coat or language change. Searching hides the dog, so the results come up to the top.
  */
 export function HomeScreen() {
+  const navigation = useNavigation<NavigationProp<ParamListBase>>();
+  const params = useRoute<RouteProp<TabParamList, 'Components'>>().params;
+  const filters: GalleryFilters = {
+    query: params?.query ?? '',
+    category: params?.category ?? null,
+  };
+
+  const onFilters = (change: Partial<GalleryFilters>) => {
+    const next = { ...filters, ...change };
+    navigation.setParams({
+      query: next.query,
+      category: next.category ?? undefined,
+    });
+  };
+
   return (
     // The Container gives the strip under the status bar the colour of the header.
     <Container noPadding backgroundColor="grey-900">
@@ -117,9 +110,13 @@ export function HomeScreen() {
         noPadding
         backgroundColor="white"
         contentContainerStyle={styles.fill}
-        scrollViewProps={{ testID: 'home-scroll' }}
+        // The search is at the top: a tap on a tile or a chip goes through while it has the keyboard.
+        scrollViewProps={{ ...tapsThroughKeyboard, testID: 'home-scroll' }}
       >
-        <Halves first={<DogHalf />} second={<AppsInvite />} />
+        <Halves
+          first={filters.query.trim() === '' ? <DogHalf /> : null}
+          second={<Gallery filters={filters} onFilters={onFilters} />}
+        />
       </Content>
       <ScreenStatusBar over="dark" />
     </Container>

@@ -19,6 +19,7 @@ import { InboxScreen } from '../features/account/InboxScreen';
 import { SignInScreen } from '../features/account/signIn/SignInScreen';
 import { AppsScreen } from '../features/apps/AppsScreen';
 import { ChecksScreen } from '../features/checks';
+import { ComponentScreen } from '../features/components/template/ComponentScreen';
 import { FlowsScreen } from '../features/flows/FlowsScreen';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { CheckoutScreen } from '../features/shop/checkout/CheckoutScreen';
@@ -108,6 +109,7 @@ export function RootNavigator({
         <Stack.Screen name="SignIn" component={SignInScreen} />
         <Stack.Screen name="Account" component={AccountScreen} />
         <Stack.Screen name="Inbox" component={InboxScreen} />
+        <Stack.Screen name="Component" component={ComponentScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -1,5 +1,7 @@
 import { useCallback } from 'react';
 
+import { Keyboard } from 'react-native';
+
 import {
   StackActions,
   useNavigation,
@@ -47,7 +49,8 @@ function rootOf(
  * nothing happens. The stack's state changes as soon as a screen is pushed, before it has drawn or
  * finished sliding in, so a second tap in the same tick or during the animation finds it there.
  * Opening it again after leaving it, or with other params, pushes it as usual. `Tabs` is never
- * pushed: the stack goes back to it, to the tab its params name.
+ * pushed: the stack goes back to it, to the tab its params name. The keyboard closes: a tap on a
+ * tile or a product goes through while a search has it, and it belongs to the screen left behind.
  */
 export function useOpen(): Open {
   const navigation = useNavigation<NavigationProp<ParamListBase>>();
@@ -67,6 +70,7 @@ export function useOpen(): Open {
         return;
       }
 
+      Keyboard.dismiss();
       // The root's param list is the app's, but this navigation object is typed for any stack.
       root.dispatch(
         name === 'Tabs'

@@ -5,6 +5,7 @@
  */
 
 import React, { useEffect } from 'react';
+import { Keyboard } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import {
   NavigationContainer,
@@ -76,6 +77,11 @@ describe('tabs', () => {
 });
 
 describe('useOpen', () => {
+  // A spy is put back even when an assertion before the end of its test fails.
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('pushes one screen when the link is pressed twice in the same tick', () => {
     render(<App />);
     fireEvent.press(screen.getByRole('tab', { name: 'Theme' }));
@@ -87,6 +93,21 @@ describe('useOpen', () => {
     });
 
     expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
+  });
+
+  it('closes the keyboard when it opens a screen, and not when the screen is already there', () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    render(<App />);
+    fireEvent.press(screen.getByRole('tab', { name: 'Theme' }));
+    const link = screen.getByRole('button', { name: 'Library checks' });
+
+    act(() => {
+      fireEvent.press(link);
+      fireEvent.press(link);
+    });
+
+    expect(rootRoutes()).toEqual(['Tabs', 'Checks']);
+    expect(dismiss).toHaveBeenCalledTimes(1);
   });
 
   it('opens the screen again after going back', () => {

@@ -238,7 +238,9 @@ export const commonUiStyleProperties = (props?: any) => {
   // Box shadow
   if (props?.boxShadow !== undefined) styles.boxShadow = props.boxShadow
 
-  if (props?.opacity !== undefined) styles.opacity = props.opacity
+  if (props?.opacity !== undefined) {
+    styles.opacity = typeof props.opacity === 'string' ? parseFloat(props.opacity) : props.opacity
+  }
 
   return styles
 }

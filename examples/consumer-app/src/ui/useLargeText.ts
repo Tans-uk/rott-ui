@@ -18,6 +18,13 @@ export const LARGE_TEXT = 1.2;
 export const DISPLAY_TEXT_LIMIT = 1.35;
 
 /**
+ * The smallest a component's name may get to stay on one line (`adjustsFontSizeToFit`), as a share
+ * of its size: a name is one word and is never broken. Half leaves room for the longest,
+ * ImageBackground, on a narrow phone with large text; a name that fits keeps its size.
+ */
+export const NAME_MIN_SCALE = 0.5;
+
+/**
  * Whether the person reads with large text, so that things set side by side go one under the
  * other. It follows the setting while the app runs.
  */

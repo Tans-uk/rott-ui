@@ -12,11 +12,18 @@ import {ContainerStyles} from '../styles'
 import {SystemBars} from 'react-native-edge-to-edge'
 
 interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
+  /** Centres the children both ways. */
   center?: boolean
+  /**
+   * Sets `paddingHorizontal` to 0, also over one you pass. A Container has no padding of its own,
+   * so without `paddingHorizontal` this changes nothing.
+   */
   noPadding?: boolean
   showStatusBar?: boolean
   closeOnClick?: boolean
+  /** Leaves out the space for the top safe area. */
   disableSafeAreaView?: boolean
+  /** @deprecated Has no effect and will be removed in a future release. */
   isModalScreen?: boolean
   /** @deprecated Has no effect and will be removed in a future release. Use `disableSafeAreaView` to remove the top inset. */
   fullScreen?: boolean
@@ -43,10 +50,11 @@ function statusBarStyle(backgroundColor: string | null | undefined): 'light' | '
 }
 
 /**
- * Container Component
- * @param {boolean} disableSafeAreaView - SafeAreaView is disabled by default
- * @param {boolean} center - Center alignment is disabled by default
- * @param {boolean} noPadding - Padding is enabled by default
+ * Container Component: the root of a screen. It paints the background, keeps the space for the
+ * top safe area and sets the status bar. It adds no padding of its own.
+ * @param {boolean} disableSafeAreaView - Leaves out the space for the top safe area (default `false`)
+ * @param {boolean} center - Centres the children both ways (default `false`)
+ * @param {boolean} noPadding - Sets `paddingHorizontal` to 0, also over one you pass (default `false`)
  */
 export const Container: FC<ContainerProps> = ({
   disableSafeAreaView,

@@ -17,6 +17,7 @@ import { navigationRef } from '../src/navigation';
 import type { RootStackParamList } from '../src/navigation/types';
 import { styleOf } from '../test-utils/edges';
 import { amountsIn, cutAmounts, setFontScale } from '../test-utils/largeText';
+import { waitForTabBar } from '../test-utils/tabBar';
 import { DISPLAY_TEXT_LIMIT } from '../src/ui/useLargeText';
 
 let demo: ReturnType<typeof useDemo> | undefined;
@@ -26,8 +27,11 @@ const Probe = () => {
   return null;
 };
 
-/** Lets a screen finish what it does on its own after it opens. */
-const settle = () => act(() => new Promise<void>(done => setTimeout(done, 50)));
+/**
+ * Lets a screen finish what it does on its own after it opens, the tab view's own last update
+ * included (see `waitForTabBar`).
+ */
+const settle = waitForTabBar;
 
 const renderApp = () =>
   render(
@@ -81,7 +85,9 @@ describe('amounts', () => {
       }),
     );
 
-    expect(screen.getByText('−$40.00', { includeHiddenElements: true })).toBeTruthy();
+    expect(
+      screen.getByText('−$40.00', { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(cutAmounts(root())).toEqual([]);
   });
 
@@ -271,9 +277,7 @@ describe('display titles', () => {
       const big = bigTexts();
 
       expect(big.length).toBeGreaterThan(0);
-      expect(big.filter(text => text.limit !== DISPLAY_TEXT_LIMIT)).toEqual(
-        [],
-      );
+      expect(big.filter(text => text.limit !== DISPLAY_TEXT_LIMIT)).toEqual([]);
     },
   );
 
@@ -281,9 +285,9 @@ describe('display titles', () => {
     renderApp();
     await settle();
 
-    expect(
-      screen.getByTestId('dog-line').props.maxFontSizeMultiplier,
-    ).toBe(DISPLAY_TEXT_LIMIT);
+    expect(screen.getByTestId('dog-line').props.maxFontSizeMultiplier).toBe(
+      DISPLAY_TEXT_LIMIT,
+    );
     expect(
       screen.getByText(/^Version /).props.maxFontSizeMultiplier,
     ).toBeUndefined();
@@ -299,6 +303,58 @@ describe('display titles', () => {
 
     expect(styleOf(holder).flexDirection).toBe('row');
     expect(styleOf(holder).flexWrap).toBe('wrap');
+  });
+
+  it("put the dog's link below his line with large text, where the line beside it would break its words", async () => {
+    renderApp();
+    await settle();
+    fireEvent.press(screen.getByRole('button', { name: 'Press the nose' }));
+    const line = () => screen.getByTestId('dog-line');
+    const both = () =>
+      commonView(
+        line(),
+        screen.getByRole('link', { name: 'Open the Button page' }),
+      );
+    expect(styleOf(both()).flexDirection).toBe('row');
+    // Beside the link, the line wraps within the room left rather than pushing the link out.
+    expect(styleOf(line()).flexShrink).toBe(1);
+
+    setFontScale(1.3);
+
+    expect(styleOf(both()).flexDirection).not.toBe('row');
+  });
+
+  it("keep the room of the dog's link below his line with large text, so nothing below moves", async () => {
+    setFontScale(1.3);
+    renderApp();
+    await settle();
+    // At rest the room is kept by the link's own box, unseen, untouchable and unheard.
+    const room = screen.getByTestId('dog-link-room', {
+      includeHiddenElements: true,
+    });
+    expect(styleOf(room).opacity).toBe(0);
+    expect(room.props.pointerEvents).toBe('none');
+    expect(screen.queryByRole('link')).toBeNull();
+    const holder = commonView(screen.getByTestId('dog-line'), room);
+    const usual = { ...styleOf(room) };
+    delete usual.opacity;
+    // `Item` leaves `flex: 0` unset, `Pressable` writes it: the same in React Native.
+    delete usual.flex;
+
+    fireEvent.press(screen.getByRole('button', { name: 'Press the nose' }));
+
+    const link = screen.getByRole('link', { name: 'Open the Button page' });
+    expect(commonView(screen.getByTestId('dog-line'), link)).toBe(holder);
+    expect(styleOf(link)).toEqual(expect.objectContaining(usual));
+  });
+
+  it('keep no room for the link at the usual size, where it stands beside the line', async () => {
+    renderApp();
+    await settle();
+
+    expect(
+      screen.queryByTestId('dog-link-room', { includeHiddenElements: true }),
+    ).toBeNull();
   });
 });
 

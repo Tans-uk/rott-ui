@@ -319,6 +319,16 @@ the fonts (see the font migration above).
   icons. A `backgroundColor={null}`, possible from JavaScript, falls back the same way. Check: an
   app whose own palette has no `grey-800` now gets a dark default `Container` where it got none;
   give `backgroundColor` to keep another colour.
+- **`Container` `center` centres its children.** The prop was documented and typed but did
+  nothing, so the children stayed at the top left. They are now centred both ways; an
+  `alignItems*` or `justifyContent*` prop given with it wins on its own axis. Check: a `Container`
+  that had `center` set now shows its children in the middle, and `alignItems: 'center'` also
+  stops them from stretching across, so a screen that carried `center` and looked right before now
+  shows its children at their content width in the middle. Remove `center` to get the old look.
+- **`CommonItem` `onPress` takes a handler that returns a value.** Its type asked for one that
+  returns nothing (or a Promise of nothing), so `onPress={() => Notification.info('Saved')}`, which
+  returns the toast's id, did not compile although it ran. A handler may now return anything; the
+  value is ignored as before. Check: braces or a `void` added only to satisfy this type can go.
 - **The `money-transfer`, `refresh` and `menu-circle-test` icons are drawn as outlines.** They rely
   on `fill="none"` on the whole drawing, which `Icon` in stroke mode overrides, so their shapes were
   painted solid black inside (black boxes in `money-transfer`). Each shape now has its own
@@ -375,8 +385,11 @@ the fonts (see the font migration above).
   icon.
 - **`Skeleton` is still when the phone asks for less motion.** Its shimmer ran even with Reduce
   Motion (iOS) or Remove animations (Android) on, unlike the library's other animated components. It
-  now shows a still placeholder then, and stops if the setting is turned on while it shows.
-  Check: with the setting on, skeletons no longer shimmer.
+  now shows a still placeholder then, and stops if the setting is turned on while it shows. Only a
+  skeleton that may shimmer reads the setting: one with `noAnimation`, or one that is not shown, does
+  not, so it is not drawn a second time when the answer arrives. Check: with the setting on,
+  skeletons no longer shimmer; a test that renders a shimmering skeleton and does not wait may report
+  an update not wrapped in `act`, which a still one does not.
 - **`Header` titles, `ActionMenu` items and the `DateInput` field have roles and names.** The
   `Header` title now has `accessibilityRole="header"`. Each `ActionMenu` item is a button named by its
   `title`. The `DateInput` field (not the picker inside its modal) is a button that reads its own
@@ -439,6 +452,37 @@ the fonts (see the font migration above).
   its own. The installation guide now says when an app's own icons need a `.svgrrc`, and names the
   right `react-native-svg-transformer` version (1.5.1 or later; it said 5.0.0, which does not
   exist).
+- **`Pressable` and `Tab` round their corners.** Both took `borderRadius` and the four corner radii
+  (`borderTopStartRadius` and the rest) from the common props but never drew them, so a pressable
+  card or a pill-shaped tab stayed square. They are now drawn, as `Item` draws them. Check: a
+  `Header` `leftIcon` or `rightIcon` with `rounded` or `borderRadius` and a `backgroundColor` now
+  shows a circle or a rounded background behind the icon; a `CommonItem` given `borderRadius` now
+  draws it on its row; any other `Pressable` or `Tab` that passes a radius now has round corners.
+- **`Tab` takes the `width` it is given.** Its default width (159.5 at the reference device) was set
+  after the common props, so `width` and `size` were ignored and three tabs did not fit across a
+  phone. A given width now wins; without one the default stays. Check: a `Tab` that passes a
+  `width` or `size` it did not mean to apply now takes it.
+- **`opacity` is a typed common prop.** Components that take the common props already applied
+  `opacity`, but the type did not list it, so TypeScript rejected it everywhere but `Item` and
+  `Icon`. It is now declared as a number or a numeric string (`'0.5'` is read as `0.5`, as `Icon`
+  already did). Check: `Item`'s own `opacity` was `number` and is now `number | string`, so code
+  that reads that type into a React Native style (for example a wrapper that puts a
+  `ComponentProps<typeof Item>['opacity']` into `style`) needs a number: parse it or narrow the type.
+- **A tap on a `ChipGroup` chip reaches the chip while the keyboard is up.** The chips sit in a
+  horizontal scroll view that let the keyboard take the first tap, so with a field focused the
+  first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
+  `Container` and `ModalContainer` already do. Check: where the group sits in a `Container`, a
+  `ModalContainer` or a scroll view with `keyboardShouldPersistTaps='handled'`, one tap on a chip
+  now selects it with the keyboard up, and the keyboard stays open. Inside a scroll view that keeps
+  React Native's default (a `Content` with `scrollEnabled`, for one) the first tap still only
+  closes the keyboard, because the outer scroll view takes it. A tap on the row between chips
+  still closes the keyboard.
+- **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
+  stopped the timer and coming back started it, whatever it was doing before, so a timer that was
+  never started or was paused began to count by itself. Now only a timer that was counting when
+  the app left goes on, less the time away, as before. Check: a timer that waits for `start()`, or
+  one paused with `stop()`, stays where it was after the app comes back, and a timer never started
+  no longer reports `finished: true` once the app has been left.
 
 ### Deprecated
 
@@ -450,6 +494,8 @@ your code:
 - `fontWeights` in the theme config.
 - `favorite` on `CommonItem`.
 - `fullScreen` on `Container`. Use `disableSafeAreaView` to remove the top inset.
+- `isModalScreen` on `Container`.
+- `disableSafeAreaView` on `ImageBackground`.
 - `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
 
 ### Needs a device check

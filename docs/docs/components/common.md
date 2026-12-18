@@ -187,7 +187,7 @@ Single-row wrapper used inside CommonItem. To group several rows, use [CommonIte
 | `selected` | `boolean` | Selected state |
 | `selectedPosition` | `'left' \| 'right'` | Where the selection indicator goes; without it none is drawn |
 | `selectedIconType` | `'check' \| 'radio'` | Selection icon |
-| `onPress` | `() => void` | Press handler |
+| `onPress` | `(value?) => unknown` | Called with the row's `value` when the row is pressed (and by an icon without its own `onPress`); what it returns is ignored |
 
 ### CommonItemGroup Props
 

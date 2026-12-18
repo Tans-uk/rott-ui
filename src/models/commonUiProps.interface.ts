@@ -79,6 +79,11 @@ export interface CommonUiProps {
   bottom?: number
 
   overflowHidden?: boolean
+  /**
+   * From 0 (invisible) to 1 (the default). A string such as `'0.5'` is read as a number, so
+   * `Icon`'s SVG opacity (a number or a string) can be passed on to any component.
+   */
+  opacity?: number | string
 
   letterSpacing?: string | number
 

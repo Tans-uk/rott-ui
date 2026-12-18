@@ -187,7 +187,7 @@ CommonItem'ın içinde kullanılan tek satırlık wrapper. Birden çok satırı 
 | `selected` | `boolean` | Seçili state'i |
 | `selectedPosition` | `'left' \| 'right'` | Seçim göstergesinin yeri; verilmezse gösterge çizilmez |
 | `selectedIconType` | `'check' \| 'radio'` | Seçim ikonu |
-| `onPress` | `() => void` | Basma handler'ı |
+| `onPress` | `(value?) => unknown` | Satıra basıldığında (ve kendi `onPress`'i olmayan bir ikona basıldığında) satırın `value`'su ile çağrılır; döndürdüğü değer yok sayılır |
 
 ### CommonItemGroup Prop'ları {#commonitemgroup-props}
 

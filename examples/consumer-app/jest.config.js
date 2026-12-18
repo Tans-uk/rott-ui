@@ -31,6 +31,10 @@ module.exports = {
     '\\.svg': path.join(__dirname, '__mocks__/svgMock.js'),
   },
 
+  // The sample code of the component pages is written here for the type check, not for Jest.
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/.snippets/'],
+  modulePathIgnorePatterns: ['<rootDir>/.snippets/'],
+
   setupFilesAfterEnv: [path.join(__dirname, 'jest.setup.js')],
 
   transformIgnorePatterns: [
