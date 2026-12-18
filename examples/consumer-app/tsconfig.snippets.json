@@ -1,0 +1,12 @@
+{
+  // Compiles the sample code of the component pages, written to .snippets/ by
+  // __tests__/writeSnippets.test.ts, against the library. Run by `yarn typecheck:examples`.
+  "extends": "./tsconfig.json",
+  "include": [
+    "./rott.config.ts",
+    ".snippets/**/*.tsx",
+    ".rott/**/*.d.ts",
+    "../../src/global.d.ts"
+  ],
+  "exclude": ["**/Pods/**"]
+}

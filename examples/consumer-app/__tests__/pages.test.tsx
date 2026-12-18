@@ -1,0 +1,286 @@
+/**
+ * The component pages: every page in every state of its controls, the code that follows them, and
+ * the template's header, copy button and examples.
+ *
+ * @format
+ */
+
+import React from 'react';
+import { Linking } from 'react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
+import { StackActions } from '@react-navigation/native';
+import Clipboard from '@react-native-clipboard/clipboard';
+import { Label, Modal } from '@tansuk/rott-ui';
+
+import { AppContent, AppProviders } from '../App';
+import { navigationRef } from '../src/navigation';
+import { registry } from '../src/features/components/registry';
+import {
+  states,
+  type ComponentPage,
+  type OpenScreen,
+} from '../src/features/components/types';
+import { useCoat } from '../src/theme/CoatProvider';
+
+let coat: ReturnType<typeof useCoat> | undefined;
+const Probe = () => {
+  coat = useCoat();
+
+  return null;
+};
+
+const top = () => {
+  const state = navigationRef.getRootState();
+
+  return state?.routes[state.index];
+};
+
+/** Lets the tab view and the stack tidy up after a mount or a push. */
+const settle = () => act(() => new Promise<void>(done => setTimeout(done, 50)));
+
+/** The app on a component page, with its controls set to `state`. */
+const openPage = async (page: string, state?: object) => {
+  render(
+    <AppProviders>
+      <Probe />
+      <AppContent />
+    </AppProviders>,
+  );
+  act(() =>
+    navigationRef.dispatch(StackActions.push('Component', { page, state })),
+  );
+  await settle();
+};
+
+const shownCode = () =>
+  [screen.getByTestId('code-block-text').props.children].flat().join('');
+
+/** A page of any state, as the registry holds them. */
+type AnyPage = ComponentPage<Record<string, unknown>>;
+
+/** Picks a value of a control by the words on its chip. */
+const pick = (control: string, chip: string) =>
+  fireEvent.press(
+    within(screen.getByTestId(`control-${control}`)).getByRole('radio', {
+      name: chip,
+    }),
+  );
+
+const chipName = (page: AnyPage, key: string, value: unknown) => {
+  const control = page.controls.find(c => String(c.key) === key)!;
+
+  return control.name ? control.name(value) : String(value);
+};
+
+let errors: jest.SpyInstance;
+let warnings: jest.SpyInstance;
+beforeEach(() => {
+  errors = jest.spyOn(console, 'error').mockImplementation(() => {});
+  warnings = jest.spyOn(console, 'warn').mockImplementation(() => {});
+});
+afterEach(() => {
+  jest.restoreAllMocks();
+  act(() => Modal.hideAllModal(() => true));
+});
+
+const pages = registry as AnyPage[];
+
+describe.each(pages.map(page => [page.name, page] as const))(
+  'the %s page',
+  (_name, page) => {
+    it.each(states(page).map(s => [s.title, s.state] as const))(
+      'renders its preview and its code in %s, without warnings',
+      async (_title, state) => {
+        await openPage(page.name, state);
+
+        const preview = screen.getByTestId('component-preview');
+        expect(preview.children.length).toBeGreaterThan(0);
+        expect(shownCode()).toBe(page.code(state));
+        expect(errors).not.toHaveBeenCalled();
+        expect(warnings).not.toHaveBeenCalled();
+      },
+    );
+
+    it('changes the code with each control, and copies exactly the code shown', async () => {
+      await openPage(page.name);
+
+      let expected = page.initial;
+      for (const control of page.controls) {
+        const key = String(control.key);
+        const values = control.values;
+        const other = values.find(value => value !== expected[key])!;
+
+        pick(key, chipName(page, key, other));
+        expected = { ...expected, [key]: other };
+
+        expect(shownCode()).toBe(page.code(expected));
+        // After the first copy the button says "Copied" for a moment.
+        fireEvent.press(screen.getByRole('button', { name: /^Cop(y|ied)$/ }));
+        expect(Clipboard.setString).toHaveBeenLastCalledWith(
+          page.code(expected),
+        );
+      }
+      expect(page.code(expected)).not.toBe(page.code(page.initial));
+    });
+
+    it('keeps what the controls are set to when the coat changes', async () => {
+      await openPage(page.name);
+      const control = page.controls[0];
+      const key = String(control.key);
+      const other = control.values.find(value => value !== page.initial[key]);
+
+      pick(key, chipName(page, key, other));
+      act(() => coat?.setCoat('Husky'));
+      await settle();
+
+      expect(shownCode()).toBe(page.code({ ...page.initial, [key]: other }));
+    });
+
+    it('opens its page on the docs site', async () => {
+      await openPage(page.name);
+      const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
+
+      fireEvent.press(
+        screen.getByRole('link', {
+          name: `${page.name} docs, opens in your browser`,
+        }),
+      );
+
+      expect(open).toHaveBeenCalledWith(
+        `https://docs-rottui.tansuk.dev/docs/components/${page.docs}`,
+      );
+    });
+  },
+);
+
+describe('the template', () => {
+  it('has a header with the name and its sentence, and goes back to the components', async () => {
+    await openPage('Button');
+
+    expect(screen.getByRole('header', { name: 'Button' })).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Starts an action. Any theme colour, seven heights, icons on either side.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByRole('header', { name: 'Examples' })).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Back to components' }));
+    await settle();
+
+    expect(top()?.name).toBe('Tabs');
+  });
+
+  it('says so when the docs cannot be opened', async () => {
+    await openPage('Modal');
+    jest.spyOn(Linking, 'openURL').mockRejectedValue(new Error('no browser'));
+
+    await act(async () => {
+      fireEvent.press(
+        screen.getByRole('link', { name: 'Modal docs, opens in your browser' }),
+      );
+    });
+    await settle();
+
+    expect(screen.getByText('The docs did not open')).toBeTruthy();
+  });
+
+  it('gives every control a name for screen readers', async () => {
+    await openPage('Button');
+
+    for (const label of ['variant', 'size.height', 'State', 'Icon']) {
+      expect(screen.getByLabelText(label)).toBeTruthy();
+    }
+  });
+});
+
+describe('an example that opens a real screen', () => {
+  const sample: ComponentPage<{ size: 'small' | 'large' }> = {
+    name: 'Sample',
+    category: 'Display',
+    docs: 'sample',
+    summary: 'Only for this test.',
+    tile: { span: 1, tone: 'grey-100', render: () => null },
+    initial: { size: 'small' },
+    controls: [{ label: 'size', key: 'size', values: ['small', 'large'] }],
+    preview: ({ size }) => <Label>{size}</Label>,
+    code: ({ size }) => `<Sample size="${size}" />`,
+    examples: [
+      {
+        title: 'In a real screen',
+        render: () => <Label>Cards are listed in Wallet.</Label>,
+        open: { label: 'Open Cards in Wallet', screen: 'Cards' },
+      },
+      {
+        title: 'A product',
+        render: () => <Label>The lead.</Label>,
+        open: {
+          label: 'Open the lead',
+          screen: 'Product',
+          params: { id: 'lead' },
+        },
+      },
+    ],
+  };
+
+  beforeAll(() => registry.push(sample));
+  afterAll(() => registry.pop());
+
+  it('opens the screen it names, with its params', async () => {
+    await openPage('Sample');
+
+    fireEvent.press(
+      screen.getByRole('button', { name: 'Open Cards in Wallet' }),
+    );
+    await settle();
+    expect(top()?.name).toBe('Cards');
+
+    act(() => navigationRef.goBack());
+    await settle();
+    fireEvent.press(screen.getByRole('button', { name: 'Open the lead' }));
+    await settle();
+    expect(top()?.name).toBe('Product');
+    expect(top()?.params).toEqual({ id: 'lead' });
+  });
+
+  it('takes only the params of the screen it names', () => {
+    // @ts-expect-error A product page needs its id.
+    const noId: OpenScreen = { label: 'x', screen: 'Product' };
+    // @ts-expect-error Shop has no such param.
+    const wrong: OpenScreen = { label: 'x', screen: 'Shop', params: { id: 1 } };
+
+    expect([noId, wrong]).toHaveLength(2);
+  });
+});
+
+describe('the Modal page', () => {
+  it('opens the real sheet with what the controls say, and closes it from code', async () => {
+    await openPage('Modal');
+    const show = jest.spyOn(Modal, 'showModal');
+
+    pick('height', '50');
+    pick('showHandle', 'off');
+    fireEvent.press(screen.getByRole('button', { name: 'Open the sheet' }));
+    await settle();
+
+    expect(show).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        id: 7101,
+        height: 50,
+        sheetRadius: 24,
+        showHandle: false,
+      }),
+    );
+    expect(screen.getByText('Turn on alerts?')).toBeTruthy();
+
+    fireEvent.press(screen.getByRole('button', { name: 'Not now' }));
+    await settle();
+    expect(screen.queryByText('Turn on alerts?')).toBeNull();
+  });
+});

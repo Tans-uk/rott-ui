@@ -542,17 +542,12 @@ describe('after a few seconds of rest', () => {
 });
 
 describe('below the dog', () => {
-  it('leads to the example apps', async () => {
+  it('has the gallery of component pages', () => {
     render(<App />);
 
-    fireEvent.press(button('Open the example apps'));
-    // The tab bar finishes switching on a short timer of its own.
-    await act(() => new Promise<void>(done => setTimeout(done, 50)));
-
-    expect(
-      screen.getByRole('tab', { name: 'Apps' }).props.accessibilityState
-        ?.selected,
-    ).toBe(true);
+    expect(screen.getByLabelText('Search components')).toBeTruthy();
+    expect(button('Button')).toBeTruthy();
+    expect(screen.queryByText('Open the example apps')).toBeNull();
   });
 });
 
