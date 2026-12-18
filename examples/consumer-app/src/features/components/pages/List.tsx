@@ -4,6 +4,7 @@ import {
   Avatar,
   EmptyState,
   FavoriteSwipeComponent,
+  Icon,
   Item,
   Label,
   List,
@@ -11,6 +12,7 @@ import {
   Skeleton,
 } from '@tansuk/rott-ui';
 
+import { SwipeRow } from '../../../ui/SwipeRow';
 import type { ComponentPage } from '../types';
 
 interface ListState {
@@ -115,18 +117,31 @@ function ListPreview({ state, separator }: ListState) {
   );
 }
 
+/** How wide the favourite action is; the library draws it 48 wide. */
+const ACTION_WIDTH = 48;
+
 /**
- * Contacts with the favourite action open beside each row. The library draws the action a swipe
- * reveals, `FavoriteSwipeComponent`; the swipe itself comes from the gesture library an app uses.
+ * Contacts that a swipe to the left slides open to uncover the library's favourite action,
+ * `FavoriteSwipeComponent`. The library has no swipe, so the app builds it (`SwipeRow`) from React
+ * Native's own horizontal scroll view. Pressing the action toggles the favourite and closes the
+ * row; a screen reader reaches the action from the row's actions, without a swipe.
  */
 function SwipeToFavourite() {
   const [favourites, setFavourites] = useState<boolean[]>([false, true, false]);
+  // Counts the presses of an action: each one closes the rows again.
+  const [presses, setPresses] = useState(0);
+
+  const toggle = (at: number, favourite: boolean) => {
+    setFavourites(all => all.map((was, i) => (i === at ? favourite : was)));
+    setPresses(count => count + 1);
+  };
 
   return (
-    <Item gap={12}>
+    <Item testID="swipe-to-favourite" gap={12}>
       <Label flex={0} variant="grey-900" fontSize={15}>
-        A swipe opens the action beside a row; here it is shown open. Press it
-        to add or remove a favourite.
+        Swipe a row to the left and press the star. The library draws the action
+        but has no swipe, so this app builds the swipe from a sideways scroll
+        view.
       </Label>
       <List
         data={contacts}
@@ -136,20 +151,44 @@ function SwipeToFavourite() {
         renderSeparator
         borderRadius={12}
         keyExtractor={(item: Contact) => item.name}
-        renderItem={({ item, index }: { item: Contact; index: number }) => (
-          <Item row height={ROW}>
-            <Item flex={1}>{renderContact({ item })}</Item>
-            <FavoriteSwipeComponent
-              index={index}
-              favorite={!!favourites[index]}
-              handleFavoriteChange={(at, favourite) =>
-                setFavourites(all =>
-                  all.map((was, i) => (i === at ? favourite : was)),
-                )
+        renderItem={({ item, index }: { item: Contact; index: number }) => {
+          const favourite = !!favourites[index];
+
+          return (
+            <SwipeRow
+              testID={`swipe-row-${index}`}
+              label={`${item.name}${favourite ? ', favourite' : ''}`}
+              actionLabel={
+                favourite ? 'Remove from favourites' : 'Add to favourites'
               }
-            />
-          </Item>
-        )}
+              onAction={() => toggle(index, !favourite)}
+              closeKey={presses}
+              actionWidth={ACTION_WIDTH}
+              action={
+                <FavoriteSwipeComponent
+                  index={index}
+                  favorite={favourite}
+                  handleFavoriteChange={toggle}
+                />
+              }
+            >
+              <Item row alignItemsCenter backgroundColor="white">
+                <Item flex={1}>{renderContact({ item })}</Item>
+                {favourite && (
+                  <Item paddingRight={16}>
+                    <Icon
+                      testID="favourite-star"
+                      name="star-fill"
+                      width={20}
+                      height={20}
+                      variant="warning"
+                    />
+                  </Item>
+                )}
+              </Item>
+            </SwipeRow>
+          );
+        }}
       />
     </Item>
   );

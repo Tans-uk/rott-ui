@@ -23,6 +23,7 @@ import {
   Label,
   Modal,
   Notification,
+  FavoriteSwipeComponent,
   Pressable,
   Skeleton,
   type IconKeys,
@@ -642,5 +643,53 @@ describe('the List page', () => {
     await layOut();
     expect(stage().queryByText('Jonas Okafor')).toBeNull();
     expect(stage().getByText('No contacts yet')).toBeTruthy();
+  });
+
+  it('swipes a row open to the favourite action, which a screen reader reaches as an action', async () => {
+    await openPage('List');
+    const example = () => within(screen.getByTestId('swipe-to-favourite'));
+    // The list draws its rows once it knows its size; then each row learns its own width.
+    for (let round = 0; round < 2; round += 1) {
+      for (const scroll of example().UNSAFE_getAllByType(ScrollView)) {
+        fireEvent(scroll, 'layout', {
+          nativeEvent: { layout: { x: 0, y: 0, width: 310, height: 183 } },
+        });
+      }
+      await settle();
+    }
+
+    const row = () => example().getByTestId('swipe-row-0');
+    // The row is a sideways scroll view with the library's action after the contact.
+    const swipe = within(row()).UNSAFE_getByType(ScrollView);
+    expect(swipe.props.horizontal).toBe(true);
+    expect(swipe.props.snapToOffsets[0]).toBe(0);
+    expect(swipe.props.snapToOffsets[1]).toBeGreaterThan(0);
+    expect(
+      within(row()).UNSAFE_getAllByType(FavoriteSwipeComponent),
+    ).toHaveLength(1);
+
+    expect(row().props.accessibilityLabel).toBe('Jonas Okafor');
+    expect(row().props.accessibilityActions).toEqual([
+      { name: 'action', label: 'Add to favourites' },
+    ]);
+    expect(within(row()).queryByTestId('favourite-star')).toBeNull();
+
+    // A screen reader runs the action without a swipe.
+    fireEvent(row(), 'accessibilityAction', {
+      nativeEvent: { actionName: 'action' },
+    });
+    await settle();
+    expect(row().props.accessibilityLabel).toBe('Jonas Okafor, favourite');
+    expect(row().props.accessibilityActions).toEqual([
+      { name: 'action', label: 'Remove from favourites' },
+    ]);
+    expect(within(row()).getByTestId('favourite-star')).toBeTruthy();
+
+    // A finger presses the action the swipe uncovered.
+    fireEvent.press(within(row()).getByText('Remove from Favorites'));
+    await settle();
+    expect(row().props.accessibilityLabel).toBe('Jonas Okafor');
+    expect(errors).not.toHaveBeenCalled();
+    expect(warnings).not.toHaveBeenCalled();
   });
 });
