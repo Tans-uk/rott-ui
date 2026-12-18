@@ -56,6 +56,7 @@ function Example({ example }: { example: PageExample }) {
   return (
     <Item flex={0} gap={8}>
       <Label
+        testID="example-title"
         flex={0}
         variant="neutral-alpha-900"
         fontSize={14}
@@ -77,6 +78,7 @@ function Example({ example }: { example: PageExample }) {
         {example.render()}
         {target && (
           <Button
+            testID="example-open"
             variant="primary-outline"
             size={{ width: 'full', height: 'md' }}
             rightIcon={{ name: 'arrow-right' }}
@@ -99,10 +101,13 @@ export function CodeHalf<State extends object>({
 }: HalfProps<State>) {
   return (
     <Item flex={0} paddingHorizontal={16} paddingTop={16} paddingBottom={32}>
-      <CodeBlock code={page.code(state)} />
+      <Item testID="page-code" flex={0}>
+        <CodeBlock code={page.code(state)} />
+      </Item>
       {page.examples.length > 0 && (
         <Item flex={0} gap={16} marginTop={26}>
           <Label
+            testID="examples-heading"
             flex={0}
             variant="grey-900"
             fontFamily="display"

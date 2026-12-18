@@ -27,6 +27,8 @@ import {
   type OpenScreen,
 } from '../src/features/components/types';
 import { useCoat } from '../src/theme/CoatProvider';
+import { coatNames } from '../src/theme/coats';
+import { textPairs } from '../test-utils/pairs';
 
 let coat: ReturnType<typeof useCoat> | undefined;
 const Probe = () => {
@@ -197,6 +199,48 @@ describe('the template', () => {
     for (const label of ['variant', 'size.height', 'State', 'Icon']) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
+  });
+});
+
+describe('the colour pairs of the template', () => {
+  /**
+   * The template's own text: the header, the controls, the code with its copy button, the
+   * "Examples" heading, the titles of the examples and their buttons to a real screen. The preview
+   * and the examples themselves show the library's own colours on purpose, so they are left out.
+   */
+  const templateText = () =>
+    [
+      screen.getByTestId('page-header'),
+      screen.getByTestId('page-controls'),
+      screen.getByTestId('page-code'),
+      screen.getByTestId('examples-heading'),
+      ...screen.getAllByTestId('example-title'),
+      ...screen.getAllByTestId('example-open'),
+    ].flatMap(textPairs);
+
+  it.each(coatNames)('keeps to the pairs of the spec in %s', async name => {
+    // BottomMenu has a button to a real screen under an example, and chips with words on them.
+    await openPage('BottomMenu');
+    act(() => coat?.setCoat(name));
+    await settle();
+
+    const pairs = templateText();
+    // The name, its sentence, "Docs", two control labels and their four chips, the code and
+    // "Copy", "Examples", two example titles and the button under one of them.
+    expect(pairs.map(p => p.text)).toEqual(
+      expect.arrayContaining([
+        'BottomMenu',
+        'Docs',
+        'items',
+        'raised item',
+        'Copy',
+        'Examples',
+        'Three items',
+        'In a real screen',
+        'Open Wallet',
+      ]),
+    );
+    expect(pairs.filter(p => !p.allowed)).toEqual([]);
   });
 });
 

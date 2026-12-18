@@ -37,6 +37,7 @@ export function PageHeader({ name, summary, docs }: PageHeaderProps) {
 
   return (
     <Item
+      testID="page-header"
       flex={0}
       backgroundColor="grey-900"
       paddingHorizontal={20}

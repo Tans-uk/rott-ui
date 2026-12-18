@@ -21,7 +21,7 @@ export function Controls<State extends object>({
   set,
 }: ControlsProps<State>) {
   return (
-    <Item flex={0} gap={8}>
+    <Item testID="page-controls" flex={0} gap={8}>
       {controls.map(control => {
         const key = String(control.key);
         const values = control.values as readonly unknown[];
