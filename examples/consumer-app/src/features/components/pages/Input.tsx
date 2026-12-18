@@ -330,7 +330,7 @@ export const inputPage: ComponentPage<InputState> = {
         'statement',
       ],
     },
-    { label: 'State', key: 'state', values: ['default', 'error', 'disabled'] },
+    { label: 'state', key: 'state', values: ['default', 'error', 'disabled'] },
   ],
   // A new type starts empty, as a new field would.
   preview: state => <InputPreview key={state.type} {...state} />,

@@ -60,11 +60,11 @@ export const buttonPage: ComponentPage<ButtonState> = {
       values: ['xs', 'sm', 'md', 'lg', 'xl'],
     },
     {
-      label: 'State',
+      label: 'state',
       key: 'state',
       values: ['default', 'loading', 'disabled'],
     },
-    { label: 'Icon', key: 'icon', values: ['none', 'left', 'right'] },
+    { label: 'icon', key: 'icon', values: ['none', 'left', 'right'] },
   ],
   preview: ({ variant, height, state, icon }) => (
     <Button

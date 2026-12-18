@@ -241,9 +241,11 @@ describe('the template', () => {
   it('gives every control a name for screen readers', async () => {
     await openPage('Button');
 
-    for (const label of ['variant', 'size.height', 'State', 'Icon']) {
+    for (const label of ['variant', 'size.height', 'state', 'icon']) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
+    await openPage('Input');
+    expect(screen.getByLabelText('state')).toBeTruthy();
   });
 });
 
