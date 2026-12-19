@@ -7,11 +7,12 @@ import {useWindowDimensions} from 'react-native'
  * default size. At the default size and below, every value here is what the components drew
  * before, so nothing changes there.
  *
- * - `shrinkToFit`: text props for a one-line label in a width it does not choose (a tab, a bar
- *   item, a title between two icons). The text gets smaller until it fits instead of ending in
- *   "...". The smallest scale is the default size, which the label was laid out for. React Native
- *   honours `minimumFontScale` only on the old architecture on iOS; on the new architecture, on
- *   both platforms, the floor is 4 points, and the text still stops at the first size that fits.
+ * - `shrinkToFit`: text props that let a one-line label get smaller until it fits instead of
+ *   ending in "...". Do not spread them on a label directly: `FittingLabel` applies them only to a
+ *   label that fits its width at the normal text size, so it never gets smaller than that size.
+ *   `minimumFontScale` (the normal size) is honoured only by the old architecture on iOS; on the
+ *   new architecture (required by the reanimated version this package needs) React Native ignores
+ *   it on both platforms and would shrink down to 4 points, which is why `FittingLabel` measures.
  * - `boxHeight`: for a box that can grow with its text (a badge, a chip, a button), the fixed
  *   height becomes a minimum. The large-text value also clears `height`, so it can go after a
  *   style that sets one.
