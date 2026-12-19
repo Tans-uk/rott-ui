@@ -216,7 +216,7 @@ describe('his place', () => {
 });
 
 describe('pressing the parts', () => {
-  it('the nose: ears up, tongue out, and the line names it; again: back to rest', () => {
+  it('the nose: ears up, tongue out, and the line names it; again: back to rest, the line kept', () => {
     render(<App />);
 
     fireEvent.press(button('Press the nose'));
@@ -228,7 +228,7 @@ describe('pressing the parts', () => {
 
     fireEvent.press(button('Put the tongue back'));
 
-    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(line()).toHaveTextContent('The nose is a Button');
     expect(translateY('dog-ears')).toBe(0);
     expect(translateY('dog-tongue')).toBeLessThan(0);
     expect(button('Press the nose')).toBeTruthy();
@@ -312,7 +312,7 @@ describe('pressing the parts', () => {
       fireEvent.press(nose);
       fireEvent.press(nose);
     });
-    expect(line()).toHaveTextContent('Go on, press the nose');
+    expect(line()).toHaveTextContent('The nose is a Button');
     expect(translateY('dog-tongue')).toBeLessThan(0);
     // The nose opens both eyes, as on the canvas.
     expect(eyesOpen()).toBe(true);
@@ -433,26 +433,32 @@ describe('blinking', () => {
 });
 
 describe('after a few seconds of rest', () => {
-  const restLine = 'Go on, press the nose';
+  /** Whether every part is back as it is at rest. */
+  const atRest = () =>
+    eyesOpen() &&
+    translateY('dog-brow-left') === 0 &&
+    translateY('dog-ears') === 0 &&
+    translateY('dog-tongue') < 0;
 
   it.each([
-    ['an eye', 'Close the left eye'],
-    ['the brows', 'Raise the brows'],
-    ['the nose', 'Press the nose'],
+    ['an eye', 'Close the left eye', 'Each eye is a Pressable'],
+    ['the brows', 'Raise the brows', 'Brows are Badges'],
+    ['the nose', 'Press the nose', 'The nose is a Button'],
   ])(
-    'lets go of %s: the line invites again, and he blinks again',
-    (_, name) => {
+    'lets go of %s and blinks again, but keeps the line that names it',
+    (_, name, named) => {
       jest.useFakeTimers();
       jest.spyOn(blinkPause, 'next').mockReturnValue(2500);
       render(<App />);
 
       fireEvent.press(button(name));
       act(() => jest.advanceTimersByTime(RELEASE_MS - 1));
-      expect(line()).not.toHaveTextContent(restLine);
+      expect(atRest()).toBe(false);
 
       act(() => jest.advanceTimersByTime(1));
 
-      expect(line()).toHaveTextContent(restLine);
+      expect(line()).toHaveTextContent(named);
+      expect(atRest()).toBe(true);
       expect(eyesOpen()).toBe(true);
       expect(translateY('dog-brow-left')).toBe(0);
       expect(translateY('dog-ears')).toBe(0);
@@ -475,14 +481,17 @@ describe('after a few seconds of rest', () => {
     expect(line()).toHaveTextContent('Brows are Badges');
     expect(eyeHeight('left')).toBe(CLOSED);
 
+    expect(translateY('dog-brow-left')).toBe(-9);
+
     fireEvent(button('Lower the brows'), 'pressIn');
     act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
-    expect(line()).toHaveTextContent('Brows are Badges');
+    expect(translateY('dog-brow-left')).toBe(-9);
+    expect(eyeHeight('left')).toBe(CLOSED);
 
     fireEvent(button('Lower the brows'), 'pressOut');
     act(() => jest.advanceTimersByTime(RELEASE_MS));
-    expect(line()).toHaveTextContent(restLine);
-    expect(eyeHeight('left')).toBe(OPEN);
+    expect(atRest()).toBe(true);
+    expect(line()).toHaveTextContent('Brows are Badges');
   });
 
   it('lets go of the brows left up after the nose put him back', () => {
@@ -492,7 +501,7 @@ describe('after a few seconds of rest', () => {
     fireEvent.press(button('Raise the brows'));
     fireEvent.press(button('Press the nose'));
     fireEvent.press(button('Put the tongue back'));
-    expect(line()).toHaveTextContent(restLine);
+    expect(line()).toHaveTextContent('The nose is a Button');
     expect(translateY('dog-brow-left')).toBe(-9);
 
     act(() => jest.advanceTimersByTime(RELEASE_MS));
@@ -512,7 +521,8 @@ describe('after a few seconds of rest', () => {
     expect(announce).toHaveBeenCalledTimes(1);
     act(() => jest.advanceTimersByTime(RELEASE_MS));
 
-    expect(line()).toHaveTextContent(restLine);
+    expect(eyesOpen()).toBe(true);
+    expect(line()).toHaveTextContent('Each eye is a Pressable');
     expect(announce).toHaveBeenCalledTimes(1);
   });
 
@@ -525,8 +535,8 @@ describe('after a few seconds of rest', () => {
     fireEvent.press(button('Close the left eye'));
     act(() => jest.advanceTimersByTime(RELEASE_MS));
 
-    expect(line()).toHaveTextContent(restLine);
     expect(eyeHeight('left')).toBe(OPEN);
+    expect(line()).toHaveTextContent('Each eye is a Pressable');
     expect(timing.mock.calls.length).toBeGreaterThan(0);
     expect(
       timing.mock.calls.every(([, config]) => config?.duration === 0),
@@ -543,7 +553,7 @@ describe('after a few seconds of rest', () => {
     fireEvent.press(screen.getByRole('tab', { name: 'Theme' }));
     act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
     fireEvent.press(screen.getByRole('tab', { name: 'Components' }));
-    expect(line()).toHaveTextContent('Each eye is a Pressable');
+    expect(eyeHeight('left')).toBe(CLOSED);
 
     unmount();
     act(() => jest.advanceTimersByTime(10000));
@@ -634,7 +644,7 @@ describe("the line's link", () => {
   const link = () =>
     screen.queryByRole('link', { name: 'Open the Button page' });
 
-  it('goes with the line when he lets go by himself', () => {
+  it('stays when he lets go by himself, and still opens the page of the part', () => {
     jest.useFakeTimers();
     render(<App />);
     fireEvent.press(button('Press the nose'));
@@ -642,27 +652,61 @@ describe("the line's link", () => {
 
     act(() => jest.advanceTimersByTime(RELEASE_MS));
 
-    expect(line()).toHaveTextContent('Go on, press the nose');
-    expect(link()).toBeNull();
+    // He is back at rest: tongue in, ears down.
+    expect(translateY('dog-tongue')).toBeLessThan(0);
+    expect(translateY('dog-ears')).toBe(0);
+    expect(line()).toHaveTextContent('The nose is a Button');
+    act(() => jest.advanceTimersByTime(10 * RELEASE_MS));
+    expect(link()).toBeTruthy();
+
+    fireEvent.press(link()!);
+    act(() => jest.advanceTimersByTime(100));
+
+    expect(top()?.name).toBe('Component');
+    expect(top()?.params).toEqual({ page: 'Button' });
   });
 
-  it('stays while a finger is on it, and goes by the usual rest after', () => {
+  it('is replaced, with the line, by the next part pressed', () => {
+    jest.useFakeTimers();
+    render(<App />);
+    fireEvent.press(button('Press the nose'));
+
+    fireEvent.press(button('Close the left eye'));
+
+    expect(line()).toHaveTextContent('Each eye is a Pressable');
+    expect(link()).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Open the Pressable page' }),
+    ).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(RELEASE_MS));
+    fireEvent.press(button('Raise the brows'));
+
+    expect(line()).toHaveTextContent('Brows are Badges');
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(
+      screen.getByRole('link', { name: 'Open the Badge page' }),
+    ).toBeTruthy();
+  });
+
+  it('holds the dog while a finger is on it, and he lets go by the usual rest after', () => {
     jest.useFakeTimers();
     render(<App />);
     fireEvent.press(button('Press the nose'));
 
     fireEvent(link()!, 'pressIn');
     act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
-    expect(link()).toBeTruthy();
+    expect(translateY('dog-tongue')).toBe(0);
 
     fireEvent(link()!, 'pressOut');
     act(() => jest.advanceTimersByTime(RELEASE_MS - 1));
-    expect(link()).toBeTruthy();
+    expect(translateY('dog-tongue')).toBe(0);
     act(() => jest.advanceTimersByTime(1));
-    expect(link()).toBeNull();
+    expect(translateY('dog-tongue')).toBeLessThan(0);
+    expect(link()).toBeTruthy();
   });
 
-  it('stays while a screen reader is on, and goes by the usual rest once it is off', async () => {
+  it('keeps the dog as he is while a screen reader is on, and lets go by the usual rest once it is off', async () => {
     jest.useFakeTimers();
     jest
       .spyOn(AccessibilityInfo, 'isScreenReaderEnabled')
@@ -681,21 +725,44 @@ describe("the line's link", () => {
 
     fireEvent.press(button('Press the nose'));
     act(() => jest.advanceTimersByTime(3 * RELEASE_MS));
+    // Each part is named by what a press does: a release would rename the nose under the focus.
+    expect(button('Put the tongue back')).toBeTruthy();
     expect(link()).toBeTruthy();
-    expect(line()).toHaveTextContent('The nose is a Button');
 
     act(() => listeners.screenReaderChanged(false));
     act(() => jest.advanceTimersByTime(RELEASE_MS));
-    expect(link()).toBeNull();
+    expect(button('Press the nose')).toBeTruthy();
+    expect(line()).toHaveTextContent('The nose is a Button');
+    expect(link()).toBeTruthy();
   });
 
-  it('goes when he is back at rest', () => {
+  it('stays when the nose puts him back at rest', () => {
     render(<App />);
     fireEvent.press(button('Press the nose'));
     fireEvent.press(button('Put the tongue back'));
 
+    expect(line()).toHaveTextContent('The nose is a Button');
+    expect(link()).toBeTruthy();
+  });
+
+  it('is gone, with the line inviting again, once a search has hidden the dog and is cleared', () => {
+    render(<App />);
+    const search = (text: string) =>
+      fireEvent.changeText(
+        screen
+          .getAllByLabelText('Search components')
+          .find(node => node.props.onChangeText)!,
+        text,
+      );
+    fireEvent.press(button('Press the nose'));
+
+    search('badge');
+    expect(screen.queryByTestId('dog-line')).toBeNull();
+    search('');
+
     expect(line()).toHaveTextContent('Go on, press the nose');
     expect(screen.queryByRole('link')).toBeNull();
+    expect(translateY('dog-tongue')).toBeLessThan(0);
   });
 });
 

@@ -18,6 +18,7 @@ import type { RootStackParamList } from '../src/navigation/types';
 import { styleOf } from '../test-utils/edges';
 import { amountsIn, cutAmounts, setFontScale } from '../test-utils/largeText';
 import { DISPLAY_TEXT_LIMIT } from '../src/ui/useLargeText';
+import { RELEASE_MS } from '../src/features/home/LiveDog';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 const Probe = () => {
@@ -324,7 +325,7 @@ describe('display titles', () => {
     setFontScale(1.3);
     renderApp();
     await settle();
-    // At rest the room is kept by the link's own box, unseen, untouchable and unheard.
+    // Before the first press the room is kept by the link's own box, unseen, untouchable and unheard.
     const room = screen.getByTestId('dog-link-room', {
       includeHiddenElements: true,
     });
@@ -342,6 +343,30 @@ describe('display titles', () => {
     const link = screen.getByRole('link', { name: 'Open the Button page' });
     expect(commonView(screen.getByTestId('dog-line'), link)).toBe(holder);
     expect(styleOf(link)).toEqual(expect.objectContaining(usual));
+  });
+
+  it("keep the dog's link, and no room for it, once he has let go by himself", async () => {
+    setFontScale(1.3);
+    renderApp();
+    await settle();
+    jest.useFakeTimers();
+    try {
+      fireEvent.press(screen.getByRole('button', { name: 'Press the nose' }));
+      act(() => jest.advanceTimersByTime(RELEASE_MS));
+
+      // He is back at rest, named by what a press on his nose does.
+      expect(
+        screen.getByRole('button', { name: 'Press the nose' }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole('link', { name: 'Open the Button page' }),
+      ).toBeTruthy();
+      expect(
+        screen.queryByTestId('dog-link-room', { includeHiddenElements: true }),
+      ).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('keep no room for the link at the usual size, where it stands beside the line', async () => {
