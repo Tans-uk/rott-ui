@@ -517,7 +517,7 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `circle` bir buton, label'ı olmayan bir buton ve `style` ile verilen bir yükseklik kendi
   yüksekliğini koruyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
   büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini kaydırır;
-  `ButtonGroup`, `Footer` ve `AlertDialog` butonları da öyle. React Native'in Jest mock'unun font
+  `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da öyle. React Native'in Jest mock'unun font
   scale'inde (2) koşan bir snapshot testi label'ı olan bir butonda `height` yerine `minHeight`,
   label'da da `adjustsFontSizeToFit` ve `minimumFontScale` görür.
 - **`Header`, sistem yazı boyutu büyütüldüğünde uzun bir başlığı kısaltmak yerine küçültüyor.**
@@ -547,7 +547,7 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   en büyük iOS boyutlarıyla "Wal...", dört öğeyle varsayılanın 2 katında "Payme..."). Varsayılan
   boyutun üstünde başlıklar artık sığana kadar küçülüyor. Varsayılan yazı boyutunda ve altında hiçbir
   şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir öğe başlığı kısa bir
-  başlıktan daha küçük çizilir; en büyük iki iOS boyutunda kısa bir başlık bile öğenin ikonu ile
+  başlıktan daha küçük çizilir; en büyük üç iOS boyutunda kısa bir başlık bile öğenin ikonu ile
   başlığını 56 point'lik öğeden uzun yapar (bkz.
   [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
   font scale'inde (2) koşan bir snapshot testi her öğe başlığında `adjustsFontSizeToFit` ve
@@ -596,6 +596,18 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - Android emulator'da kontrol edildi (API 35, Release): bağlanan Public Sans ve Bricolage Grotesque
   dosyalarının yüklendiği (`ş ğ ı İ` dahil), `RottProvider`'a verilen paletin tüm uygulamayı yeniden
   renklendirdiği, toast'ların yeri, `outline` `TabWidget` ve `DateInput` ile tarih seçimi.
+- Henüz kontrol edilmedi, büyütülmüş sistem yazı boyutuyla (iOS'ta Larger Text en büyük
+  erişilebilirlik boyutuna kadar, Android'de font boyutu en büyüğünde): `Badge`, `Chip` ve
+  `Button`'ın label'larıyla birlikte büyüdüğü; `TabWidget` sekme başlıklarının, `BottomMenu` öğe
+  başlıklarının, `Header` başlığı ile alt başlığının, `CommonItem` trailing text'inin ve daralan
+  `Badge`, `Chip` ve `Button` label'larının "..." ile bitmek yerine küçüldüğü. React Native'in new
+  architecture'ında `minimumFontScale`'in etkisi yok: sığmayan bir label 4 point'e kadar küçülür;
+  label'ların okunur kaldığını kontrol edin. Bu sürümde değişmeyen bilinen sınırlar: alt başlığı
+  olan bir `Header`, varsayılan yazı boyutunun yaklaşık 1,5 katından itibaren 56 point'lik bar'ından
+  uzundur; iOS'un AX3 erişilebilirlik boyutundan itibaren (yaklaşık 2,6 katı) bir `BottomMenu`
+  öğesinin ikonu ile başlığı 56 point'lik öğeden uzundur; en büyük iOS boyutlarında bir `Tab`
+  başlığı, sekmeden geniş bir kelimenin içinden bölünür; bir `Button` `loadingText`'i alt satıra
+  geçer ve butondan uzun olabilir.
 - Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
   state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
   `info` yüzeylerde okunaklı renkler.

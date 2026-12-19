@@ -548,7 +548,8 @@ the fonts (see the font migration above).
   with a label grows with it: its height is a minimum. A `circle` button, a button without a label
   and a height set in `style` keep their height. At the default text size and below nothing
   changes. Check: with a larger system text size a button can be taller than its size, which moves
-  what is below it; `ButtonGroup`, `Footer` and `AlertDialog` buttons do the same. A snapshot test
+  what is below it; the buttons of `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` and
+  `ResultScreen` do the same. A snapshot test
   that runs at the font scale of React Native's Jest mock (2) sees `minHeight` in place of `height`
   on a button with a label, and `adjustsFontSizeToFit` and `minimumFontScale` on the label.
 - **`Header` shrinks a long title instead of shortening it when the system text is larger.** The
@@ -577,7 +578,7 @@ the fonts (see the font migration above).
   the largest iOS sizes, "Payme..." with four items at 2 times the default). Above the default size
   the titles now get smaller until they fit. At the default text size and below nothing changes.
   Check: with a larger system text size a long item title is drawn smaller than a short one; with
-  the two largest iOS sizes a short title still makes the item's icon and title taller than the
+  the three largest iOS sizes a short title still makes the item's icon and title taller than the
   56-point item (see [Needs a device check](#needs-a-device-check)). A snapshot test that runs at
   the font scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and
   `minimumFontScale` on every item title.
@@ -625,6 +626,17 @@ your code:
 - Checked on the Android emulator (API 35, Release): that the linked Public Sans and Bricolage
   Grotesque files load (including `ş ğ ı İ`), that a palette passed to `RottProvider` recolours the
   whole app, the place of toasts, the `outline` `TabWidget`, and picking a date with `DateInput`.
+- Still to check, with a larger system text size (iOS Larger Text up to the largest accessibility
+  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels,
+  and that tab titles of `TabWidget`, item titles of `BottomMenu`, the `Header` title and subtitle,
+  `CommonItem` trailing text, and squeezed `Badge`, `Chip` and `Button` labels get smaller instead
+  of ending in "...". On React Native's new architecture `minimumFontScale` has no effect: a label
+  that does not fit shrinks down to 4 points, so check that labels stay readable. Known limits, not
+  changed in this release: a `Header` with a subtitle is taller than its 56-point bar from about 1.5
+  times the default text size; from the iOS accessibility size AX3 (about 2.6 times) a
+  `BottomMenu` item's icon and title are taller than the 56-point item; with the largest iOS sizes a
+  `Tab` title breaks inside a word that is wider than the tab; a `Button` `loadingText` wraps and
+  can be taller than the button.
 - Still to check: everything on real devices; on Android, the bundled images, the default empty
   states and the readable colours on `secondary` and `warning` surfaces; on iOS, the readable
   colours on `info` surfaces beyond the legacy `Alert`.
