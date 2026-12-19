@@ -59,7 +59,7 @@ function TabExample() {
 
 ## Title colours
 
-By default an unselected title is `grey-100` and the selected one `grey-900`, with nothing drawn behind them, so on a single ground one of the two cannot be read. Pass `titleVariant` and `selectedTitleVariant` to pick colours that read on the ground behind your tabs; both take a theme colour name. The example under [With Content](#with-content) sets them for a white bar.
+By default an unselected title is `grey-100` and the selected one `grey-900`, with nothing drawn behind them, so on a single ground one of the two cannot be read. Pass `titleVariant` and `selectedTitleVariant` to pick colours that read on the ground behind your tabs; both take a theme colour name. The example under [With Content](#with-content) sets them for a white bar and gives the selected tab a dark ground of its own, so the selection is not marked by colour alone.
 
 ## Props
 
@@ -126,8 +126,12 @@ function TabScreen() {
             key={name}
             title={name[0].toUpperCase() + name.slice(1)}
             width="33%"
+            paddingVertical={8}
+            borderRadius={20}
+            // The selected tab has a ground of its own, so colour is not all that marks it.
+            backgroundColor={tab === name ? 'grey-800' : undefined}
             titleVariant="grey-800"
-            selectedTitleVariant="primary"
+            selectedTitleVariant="white"
             isSelected={tab === name}
             onPress={() => setTab(name)}
           />

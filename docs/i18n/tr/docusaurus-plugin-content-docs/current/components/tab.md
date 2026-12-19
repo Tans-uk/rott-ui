@@ -59,7 +59,7 @@ function TabExample() {
 
 ## Başlık renkleri {#title-colours}
 
-Default olarak seçili olmayan başlık `grey-100`, seçili olan `grey-900` renktedir ve arkalarına hiçbir şey çizilmez; bu yüzden tek bir zemin üzerinde ikisinden biri okunamaz. Tab'larınızın arkasındaki zeminde okunan renkleri seçmek için `titleVariant` ve `selectedTitleVariant` verin; ikisi de bir theme renk adı alır. [İçerik ile](#with-content) altındaki örnek bunları beyaz bir bar için verir.
+Default olarak seçili olmayan başlık `grey-100`, seçili olan `grey-900` renktedir ve arkalarına hiçbir şey çizilmez; bu yüzden tek bir zemin üzerinde ikisinden biri okunamaz. Tab'larınızın arkasındaki zeminde okunan renkleri seçmek için `titleVariant` ve `selectedTitleVariant` verin; ikisi de bir theme renk adı alır. [İçerik ile](#with-content) altındaki örnek bunları beyaz bir bar için verir ve seçili tab'a kendine ait koyu bir zemin verir; böylece seçimi yalnızca renk işaretlemez.
 
 ## Props {#props}
 
@@ -126,8 +126,12 @@ function TabScreen() {
             key={name}
             title={name[0].toUpperCase() + name.slice(1)}
             width="33%"
+            paddingVertical={8}
+            borderRadius={20}
+            // Seçili tab'ın kendi zemini var; onu yalnızca renk işaretlemiyor.
+            backgroundColor={tab === name ? 'grey-800' : undefined}
             titleVariant="grey-800"
-            selectedTitleVariant="primary"
+            selectedTitleVariant="white"
             isSelected={tab === name}
             onPress={() => setTab(name)}
           />
