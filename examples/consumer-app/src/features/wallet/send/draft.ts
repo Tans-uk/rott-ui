@@ -24,6 +24,8 @@ export interface SendDraft {
   note: string;
   favourite: boolean;
   code: string;
+  /** When the code was sent (`Date.now()`), or `null` before one is; the wait counts from it. */
+  codeSentAt: number | null;
   /** The money has moved; it never moves twice for one draft. */
   sent: boolean;
 }
@@ -38,6 +40,7 @@ export const emptyDraft: SendDraft = {
   note: '',
   favourite: false,
   code: '',
+  codeSentAt: null,
   sent: false,
 };
 

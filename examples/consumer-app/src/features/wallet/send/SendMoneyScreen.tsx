@@ -62,10 +62,11 @@ export function SendMoneyScreen() {
   const latest = useRef(draft);
   latest.current = draft;
 
-  // A workflow opened at a later step keeps its filled-in values when the person goes back.
+  // A workflow opened at a later step keeps its filled-in values when the person goes back. The
+  // newest draft, as a step may have changed it already: the code step's effects run first.
   useEffect(() => {
     if (!kept && first.current !== emptyDraft) {
-      navigation.setParams({ draft: first.current });
+      navigation.setParams({ draft: latest.current });
     }
   }, [kept, navigation]);
 
@@ -103,6 +104,12 @@ export function SendMoneyScreen() {
     next();
   };
 
+  /** A new code: its wait starts when the code step shows it. */
+  const sendCode = () => {
+    update({ codeSentAt: null });
+    next();
+  };
+
   const again = () => {
     latest.current = emptyDraft;
     navigation.setParams({ draft: emptyDraft });
@@ -128,7 +135,7 @@ export function SendMoneyScreen() {
   const action = [
     { text: t.continue, onPress: next },
     { text: t.continue, onPress: next },
-    { text: t.send, onPress: next },
+    { text: t.send, onPress: sendCode },
     { text: t.confirm, onPress: confirm },
   ][step - 1];
 

@@ -6,7 +6,7 @@ import { shownPhone } from '../../../data/person';
 import { StepTitle } from './StepTitle';
 import type { StepProps } from './stepProps';
 
-/** Step 2: the six-digit code, kept in the draft so that it survives a remount. */
+/** Step 2: the six-digit code, and when it was sent, kept in the draft to survive a remount. */
 export function CodeStep({ draft, update }: StepProps) {
   const t = useText().signIn;
 
@@ -17,6 +17,8 @@ export function CodeStep({ draft, update }: StepProps) {
         sent={t.codeSent(shownPhone(draft.phone))}
         value={draft.code}
         onChangeText={code => update({ code })}
+        sentAt={draft.codeSentAt}
+        onSent={codeSentAt => update({ codeSentAt })}
       />
     </>
   );

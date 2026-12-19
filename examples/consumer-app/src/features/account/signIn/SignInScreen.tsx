@@ -58,10 +58,11 @@ export function SignInScreen() {
   const latest = useRef(draft);
   latest.current = draft;
 
-  // A workflow opened at a later step keeps its filled-in values when the person goes back.
+  // A workflow opened at a later step keeps its filled-in values when the person goes back. The
+  // newest draft, as a step may have changed it already: the code step's effects run first.
   useEffect(() => {
     if (!kept && first.current !== emptyDraft) {
-      navigation.setParams({ draft: first.current });
+      navigation.setParams({ draft: latest.current });
     }
   }, [kept, navigation]);
 
@@ -124,11 +125,17 @@ export function SignInScreen() {
     next();
   };
 
+  /** A new code: its wait starts when the code step shows it. */
+  const sendCode = () => {
+    update({ codeSentAt: null });
+    next();
+  };
+
   // On the way to Account the last step stays on screen.
   const shown = Math.min(step, SIGN_IN_STEPS);
   const props = { draft, update };
   const action = [
-    { text: t.sendCode, onPress: next },
+    { text: t.sendCode, onPress: sendCode },
     { text: t.continue, onPress: next },
     { text: t.create, onPress: create },
   ][shown - 1];
