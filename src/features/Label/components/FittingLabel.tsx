@@ -1,6 +1,6 @@
 import React, {useReducer, type FC} from 'react'
 
-import {StyleSheet, type LayoutChangeEvent, type TextLayoutEventData} from 'react-native'
+import {StyleSheet, View, type LayoutChangeEvent, type TextLayoutEventData} from 'react-native'
 
 import {useLargeText} from '../../../hooks/useLargeText'
 import type {LabelProps} from '../models'
@@ -26,13 +26,14 @@ const ROUNDING = 0.5
 const SHRINK_SLACK = 0.03
 
 const styles = StyleSheet.create({
-  measuring: {
+  // The copy sits in a view: Android honours pointerEvents only on a view group, so a Text on its
+  // own would still take touches over its 1500-point width.
+  holder: {
     position: 'absolute',
     top: 0,
     left: 0,
     width: MEASURE_WIDTH,
-    maxWidth: MEASURE_WIDTH,
-    minWidth: 0,
+    alignItems: 'flex-start',
     opacity: 0,
   },
 })
@@ -127,17 +128,23 @@ const LargeFittingLabel: FC<
       <Label {...props} {...(fits ? shrinkToFit : null)} onLayout={onLayout}>
         {text}
       </Label>
-      <Label
-        {...fontProps}
-        style={[style, styles.measuring]}
-        allowFontScaling={false}
+      <View
+        style={styles.holder}
+        pointerEvents='none'
+        // Not flattened away: the view must exist for pointerEvents to apply on Android.
+        collapsable={false}
         accessible={false}
         importantForAccessibility='no-hide-descendants'
-        accessibilityElementsHidden
-        pointerEvents='none'
-        onTextLayout={onMeasured}>
-        {text}
-      </Label>
+        accessibilityElementsHidden>
+        <Label
+          {...fontProps}
+          style={style}
+          allowFontScaling={false}
+          accessible={false}
+          onTextLayout={onMeasured}>
+          {text}
+        </Label>
+      </View>
     </>
   )
 }

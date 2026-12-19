@@ -61,18 +61,28 @@ describe('FittingLabel', () => {
     await setFontScale(2)
     const view = await render(label)
     const [visible, measuring] = partsOf(view, 'Incoming')
+    // Android honours pointerEvents only on a view group, not on a Text: the copy sits in a View.
+    let holder = measuring.parent!
+    while (typeof holder.type !== 'string') holder = holder.parent!
 
     expect(view.getAllByText('Incoming')).toEqual([visible])
     expect(measuring.props.testID).toBeUndefined()
     expect(measuring.props.numberOfLines).toBeUndefined()
     expect(measuring.props.accessible).toBe(false)
-    expect(measuring.props.importantForAccessibility).toBe('no-hide-descendants')
-    expect(measuring.props.accessibilityElementsHidden).toBe(true)
-    expect(measuring.props.pointerEvents).toBe('none')
-    expect(StyleSheet.flatten(measuring.props.style)).toMatchObject({
+    expect(StyleSheet.flatten(measuring.props.style)).toMatchObject({fontSize: 12})
+    expect(holder.type).toBe('View')
+    expect(holder.props.pointerEvents).toBe('none')
+    expect(holder.props.collapsable).toBe(false)
+    expect(holder.props.accessible).toBe(false)
+    expect(holder.props.importantForAccessibility).toBe('no-hide-descendants')
+    expect(holder.props.accessibilityElementsHidden).toBe(true)
+    expect(StyleSheet.flatten(holder.props.style)).toMatchObject({
       position: 'absolute',
+      top: 0,
+      left: 0,
+      width: 1500,
       opacity: 0,
-      fontSize: 12,
+      alignItems: 'flex-start',
     })
   })
 
