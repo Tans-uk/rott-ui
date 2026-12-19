@@ -652,6 +652,12 @@ your code:
 - Still to check: everything on real devices; on Android, the bundled images, the default empty
   states and the readable colours on `secondary` and `warning` surfaces; on iOS, the readable
   colours on `info` surfaces beyond the legacy `Alert`.
+- Still to check, on iOS and Android, because Jest draws no layout and shows no keyboard: that the
+  built-in `List` empty state in a list held to less than its height (by `height`, `itemsToShow` or
+  a `maxHeight`) shrinks its picture and shows its whole title, on a phone wider and one narrower
+  than 390 points; and that with the keyboard up one tap on a button or chip inside a scrolling
+  `Content` acts, a tap on empty space closes the keyboard, and a sheet opened from such a button
+  appears with the keyboard still up unless the app dismisses it.
 
 ## 0.17.0
 

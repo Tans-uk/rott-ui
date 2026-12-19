@@ -623,6 +623,12 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
   state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
   `info` yüzeylerde okunaklı renkler.
+- Henüz kontrol edilmedi, iOS'ta ve Android'de, çünkü Jest layout çizmez ve klavye göstermez:
+  yüksekliğinden kısa tutulan bir listede (`height`, `itemsToShow` ya da bir `maxHeight` ile) yerleşik
+  `List` empty state'inin görselini küçültüp başlığını bütün gösterdiği, 390 point'ten geniş ve dar
+  birer telefonda; klavye açıkken kaydırılabilir bir `Content` içindeki bir button ya da chip'e tek
+  dokunuşun çalıştığı, boş bir alana dokunuşun klavyeyi kapattığı ve böyle bir button'dan açılan bir
+  sheet'in, uygulama klavyeyi kapatmadıkça klavye açıkken göründüğü.
 
 ## 0.17.0 {#0170}
 
