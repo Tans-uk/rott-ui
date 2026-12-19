@@ -17,7 +17,6 @@ import { navigationRef } from '../src/navigation';
 import type { RootStackParamList } from '../src/navigation/types';
 import { styleOf } from '../test-utils/edges';
 import { amountsIn, cutAmounts, setFontScale } from '../test-utils/largeText';
-import { waitForTabBar } from '../test-utils/tabBar';
 import { DISPLAY_TEXT_LIMIT } from '../src/ui/useLargeText';
 
 let demo: ReturnType<typeof useDemo> | undefined;
@@ -27,11 +26,8 @@ const Probe = () => {
   return null;
 };
 
-/**
- * Lets a screen finish what it does on its own after it opens, the tab view's own last update
- * included (see `waitForTabBar`).
- */
-const settle = waitForTabBar;
+/** Lets a screen finish what it does on its own after it opens. */
+const settle = () => act(() => new Promise<void>(done => setTimeout(done, 50)));
 
 const renderApp = () =>
   render(

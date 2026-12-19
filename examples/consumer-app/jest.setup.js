@@ -7,6 +7,18 @@
  * jest.mock() factory, which babel-jest rejects. Mocking only the native modules an
  * app actually has to mock also keeps this closer to a real consumer setup.
  */
+
+// Unmounts what a test rendered as soon as the test ends, before Testing Library's own cleanup.
+// That cleanup first waits a turn of the event loop outside act, and a timer the app left running
+// fires there: React Navigation's bottom tab view sets its state 32 ms after every tab change,
+// mount included, and printed "An update to BottomTabView inside a test was not wrapped in
+// act(...)" whenever a test ended just before that timer. Unmounted at once, the tab view clears
+// its timer, and the cleanup that follows finds nothing left to do. Declared before anything
+// else so that it runs first: hooks of one block run in the order they were declared.
+afterEach(() => {
+  require('@testing-library/react-native').cleanup()
+})
+
 require('@testing-library/jest-native/extend-expect')
 const {configure} = require('@testing-library/react-native')
 

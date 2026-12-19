@@ -21,7 +21,6 @@ import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
-import { waitForTabBar } from '../test-utils/tabBar';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -50,15 +49,6 @@ const openOn = (name: 'Wallet' | 'Cards') => {
     </AppProviders>,
   );
   act(() => navigationRef.dispatch(StackActions.push(name)));
-};
-
-/**
- * As `openOn`, then waits until the tab bar has finished its own short timer, which it starts
- * when it mounts: a test that waits for a sheet would otherwise let it fire outside `act`.
- */
-const openOnSettled = async (name: 'Wallet' | 'Cards') => {
-  openOn(name);
-  await waitForTabBar();
 };
 
 /** What a sighted person sees, including what screen readers hear as part of a whole row. */
@@ -212,7 +202,7 @@ describe('Wallet home', () => {
     expect(topRoute()).toBe('Wallet');
   });
 
-  it('leads to Send money, Cards and the Inbox from the top of the screen', async () => {
+  it('leads to Send money, Cards and the Inbox from the top of the screen', () => {
     openOn('Wallet');
 
     fireEvent.press(sendMoneyButton());
@@ -228,8 +218,6 @@ describe('Wallet home', () => {
     act(() => navigationRef.goBack());
 
     fireEvent.press(screen.getByRole('button', { name: 'Back to apps' }));
-    // The tab bar finishes switching on a short timer of its own.
-    await waitForTabBar();
     expect(rootRoutes()).toEqual(['Tabs']);
   });
 });
@@ -469,7 +457,7 @@ describe('adding a card', () => {
   const add = () => screen.getByRole('button', { name: 'Add card' });
 
   it('enables Add card only when the number, the expiry and the CVC are complete', async () => {
-    await openOnSettled('Cards');
+    openOn('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     expect(await screen.findByLabelText('Card number')).toBeTruthy();
@@ -513,7 +501,7 @@ describe('adding a card', () => {
   });
 
   it('draws the card number field icon in the text colour of the field', async () => {
-    await openOnSettled('Cards');
+    openOn('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     await screen.findByLabelText('Card number');
@@ -531,7 +519,7 @@ describe('adding a card', () => {
   });
 
   it('opens empty the second time', async () => {
-    await openOnSettled('Cards');
+    openOn('Cards');
     const openSheet = () =>
       fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
 
@@ -555,7 +543,7 @@ describe('adding a card', () => {
   });
 
   it('says in Turkish that the card is ready', async () => {
-    await openOnSettled('Cards');
+    openOn('Cards');
     act(() => language?.setLanguage('tr'));
 
     fireEvent.press(screen.getByRole('button', { name: 'Kart ekle' }));
@@ -574,8 +562,8 @@ describe('adding a card', () => {
     ).toBeTruthy();
   });
 
-  it('lists the added cards below the Everyday card, with the last four digits and the expiry', async () => {
-    await openOnSettled('Cards');
+  it('lists the added cards below the Everyday card, with the last four digits and the expiry', () => {
+    openOn('Cards');
     act(() => {
       demo!.dispatch({ type: 'addCard', last4: '4241', expires: '12/30' });
       demo!.dispatch({ type: 'addCard', last4: '5551', expires: '03/28' });
@@ -596,14 +584,14 @@ describe('adding a card', () => {
     ).toBeTruthy();
   });
 
-  it('shows no list while no card was added', async () => {
-    await openOnSettled('Cards');
+  it('shows no list while no card was added', () => {
+    openOn('Cards');
 
     expect(screen.queryByText('Added cards')).toBeNull();
   });
 
   it('closes without adding anything', async () => {
-    await openOnSettled('Cards');
+    openOn('Cards');
 
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     await screen.findByLabelText('Card number');
