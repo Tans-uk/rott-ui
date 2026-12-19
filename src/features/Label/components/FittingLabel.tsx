@@ -78,34 +78,6 @@ const textOf = (props: LabelProps) => {
   return typeof content === 'string' || typeof content === 'number' ? String(content) : undefined
 }
 
-/**
- * A one-line `Label` that, with a larger system text size, gets smaller until it fits its width
- * instead of ending in "...", but never smaller than it is at the normal text size.
- *
- * React Native's new architecture ignores `minimumFontScale`, so the floor is built here: a hidden
- * copy of the label, drawn at the normal text size (`allowFontScaling={false}`), measures its
- * one-line width, and the label shrinks only if that width fits the width it is drawn in. A label
- * that does not fit even at the normal size keeps its "...", as it always had.
- *
- * At the normal text size and below this is exactly a `Label`: no copy, no extra props. A label
- * the app sizes itself (`adjustsFontSizeToFit` set, `numberOfLines` other than 1, or content that
- * is not text) is a plain `Label` too.
- */
-export const FittingLabel: FC<LabelProps> = (props) => {
-  const {large, shrinkToFit} = useLargeText()
-  const text = textOf(props)
-  const fitting =
-    large &&
-    shrinkToFit !== undefined &&
-    text !== undefined &&
-    props.numberOfLines === 1 &&
-    props.adjustsFontSizeToFit === undefined
-
-  if (!fitting) return <Label {...props} />
-
-  return <LargeFittingLabel {...props} text={text} shrinkToFit={shrinkToFit} />
-}
-
 const LargeFittingLabel: FC<
   LabelProps & {
     text: string
@@ -160,4 +132,32 @@ const LargeFittingLabel: FC<
       </Label>
     </>
   )
+}
+
+/**
+ * A one-line `Label` that, with a larger system text size, gets smaller until it fits its width
+ * instead of ending in "...", but never smaller than it is at the normal text size.
+ *
+ * React Native's new architecture ignores `minimumFontScale`, so the floor is built here: a hidden
+ * copy of the label, drawn at the normal text size (`allowFontScaling={false}`), measures its
+ * one-line width, and the label shrinks only if that width fits the width it is drawn in. A label
+ * that does not fit even at the normal size keeps its "...", as it always had.
+ *
+ * At the normal text size and below this is exactly a `Label`: no copy, no extra props. A label
+ * the app sizes itself (`adjustsFontSizeToFit` set, `numberOfLines` other than 1, or content that
+ * is not text) is a plain `Label` too.
+ */
+export const FittingLabel: FC<LabelProps> = (props) => {
+  const {large, shrinkToFit} = useLargeText()
+  const text = textOf(props)
+  const fitting =
+    large &&
+    shrinkToFit !== undefined &&
+    text !== undefined &&
+    props.numberOfLines === 1 &&
+    props.adjustsFontSizeToFit === undefined
+
+  if (!fitting) return <Label {...props} />
+
+  return <LargeFittingLabel {...props} text={text} shrinkToFit={shrinkToFit} />
 }

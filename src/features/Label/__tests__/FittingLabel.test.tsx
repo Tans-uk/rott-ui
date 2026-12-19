@@ -8,19 +8,6 @@ import {FittingLabel} from '../components/FittingLabel'
 
 const hidden = {includeHiddenElements: true}
 
-/** Jest draws no layout: these report the sizes a device would. */
-const measure = (view: Awaited<ReturnType<typeof render>>, text: string, widths: Widths) => {
-  const [visible, measuring] = partsOf(view, text)
-  if (widths.natural !== undefined) {
-    fireEvent(measuring, 'textLayout', {nativeEvent: {lines: [{width: widths.natural}]}})
-  }
-  if (widths.drawn !== undefined) {
-    fireEvent(visible, 'layout', {
-      nativeEvent: {layout: {x: 0, y: 0, width: widths.drawn, height: 20}},
-    })
-  }
-}
-
 interface Widths {
   /** One-line width of the label at the normal text size. */
   natural?: number
@@ -37,6 +24,19 @@ const partsOf = (view: Awaited<ReturnType<typeof render>>, text: string) => {
   expect(measuring.length).toBeLessThanOrEqual(1)
 
   return [visible[0], measuring[0]] as const
+}
+
+/** Jest draws no layout: these report the sizes a device would. */
+const measure = (view: Awaited<ReturnType<typeof render>>, text: string, widths: Widths) => {
+  const [visible, measuring] = partsOf(view, text)
+  if (widths.natural !== undefined) {
+    fireEvent(measuring, 'textLayout', {nativeEvent: {lines: [{width: widths.natural}]}})
+  }
+  if (widths.drawn !== undefined) {
+    fireEvent(visible, 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: widths.drawn, height: 20}},
+    })
+  }
 }
 
 const label = <FittingLabel numberOfLines={1} fontSize='sm' testID='label' text='Incoming' />
