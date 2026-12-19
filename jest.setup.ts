@@ -12,6 +12,17 @@ global.IS_REACT_NATIVE_TEST_ENVIRONMENT = true
 /** React 19 + RNTL: sync render must not use concurrent root or act() leaves a floating thenable */
 configure({concurrentRoot: false})
 
+// React Native's mock reports a system text size twice the default (font scale 2). Every test
+// starts at the default, where snapshots are taken; a large-text test sets the size it needs
+// with setFontScale (src/__tests__/utils/fontScale.ts).
+{
+  const {Dimensions} = require('react-native')
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+}
+
 export const mockRNCNetInfo = require('@react-native-community/netinfo/jest/netinfo-mock')
 jest.mock('@react-native-community/netinfo', () => mockRNCNetInfo)
 
