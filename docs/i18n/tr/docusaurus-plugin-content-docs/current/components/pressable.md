@@ -57,6 +57,16 @@ import { Pressable } from '@tansuk/rott-ui';
 </Pressable>
 ```
 
+## Disabled {#disabled}
+
+Disabled bir `Pressable` basmaya yanıt vermez, ama etkin olanla aynı görünür: kendine ait bir disabled görünümü çizmez. Görünümü kendiniz verin, örneğin `opacity` ile:
+
+```tsx
+<Pressable disabled={!canSave} opacity={canSave ? 1 : 0.4} onPress={save}>
+  <Label text="Save" />
+</Pressable>
+```
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
