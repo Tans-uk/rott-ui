@@ -541,6 +541,17 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   sekme başlığı kısa bir başlıktan daha küçük çizilir; dörtten fazla başlığı olan bir `segmented`
   bar eskisi gibi scroll edilir. React Native'in Jest mock'unun font scale'inde (2) koşan bir
   snapshot testi her sekme başlığında `adjustsFontSizeToFit` ve `minimumFontScale` görür.
+- **`BottomMenu`, sistem yazı boyutu büyütüldüğünde uzun bir öğe başlığını kısaltmak yerine
+  küçültüyor.** Öğeler bar'ın genişliğini eşit paylaşıyor ve her başlık tek satıra tutuluyor; bu
+  yüzden büyütülmüş sistem yazı boyutunda öğesinden geniş bir başlık "..." ile bitiyordu (beş öğe ve
+  en büyük iOS boyutlarıyla "Wal...", dört öğeyle varsayılanın 2 katında "Payme..."). Varsayılan
+  boyutun üstünde başlıklar artık sığana kadar küçülüyor. Varsayılan yazı boyutunda ve altında hiçbir
+  şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir öğe başlığı kısa bir
+  başlıktan daha küçük çizilir; en büyük iki iOS boyutunda kısa bir başlık bile öğenin ikonu ile
+  başlığını 56 point'lik öğeden uzun yapar (bkz.
+  [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
+  font scale'inde (2) koşan bir snapshot testi her öğe başlığında `adjustsFontSizeToFit` ve
+  `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

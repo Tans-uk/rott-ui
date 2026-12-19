@@ -571,6 +571,16 @@ the fonts (see the font migration above).
   one; a `segmented` bar with more than four titles scrolls as before. A snapshot test that runs at
   the font scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and `minimumFontScale`
   on every tab title.
+- **`BottomMenu` shrinks a long item title instead of shortening it when the system text is
+  larger.** The items share the bar's width equally and each title is held to one line, so with a
+  larger system text size a title wider than its item ended in "..." ("Wal..." with five items and
+  the largest iOS sizes, "Payme..." with four items at 2 times the default). Above the default size
+  the titles now get smaller until they fit. At the default text size and below nothing changes.
+  Check: with a larger system text size a long item title is drawn smaller than a short one; with
+  the two largest iOS sizes a short title still makes the item's icon and title taller than the
+  56-point item (see [Needs a device check](#needs-a-device-check)). A snapshot test that runs at
+  the font scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and
+  `minimumFontScale` on every item title.
 
 ### Added {#added-0180}
 

@@ -1,6 +1,7 @@
 import React from 'react'
 
 import {bottomMenuListItemMock} from '../__mocks__'
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {BottomMenuItem} from '../components'
 
@@ -65,5 +66,29 @@ describe('Component -> BottomMenuItem', () => {
 
       expect(getByRole('button', {name: 'Menu 1', selected: true})).toBeTruthy()
     })
+  })
+})
+
+describe('Component -> BottomMenuItem with a larger system text size', () => {
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('keeps the plain one-line title at the default size', async () => {
+    const {getByText} = await render(<BottomMenuItem title='Payments' />)
+
+    expect(getByText('Payments').props.numberOfLines).toBe(1)
+    expect(getByText('Payments').props.adjustsFontSizeToFit).toBeUndefined()
+    expect(getByText('Payments').props.minimumFontScale).toBeUndefined()
+  })
+
+  it('shrinks a title wider than its item instead of ending it in "..."', async () => {
+    await setFontScale(2)
+    const {getByText} = await render(<BottomMenuItem title='Payments' />)
+
+    expect(getByText('Payments').props.numberOfLines).toBe(1)
+    expect(getByText('Payments').props.adjustsFontSizeToFit).toBe(true)
+    expect(getByText('Payments').props.minimumFontScale).toBe(0.5)
+    expect(getByText('Payments')).toHaveStyle({fontSize: 10})
   })
 })
