@@ -1,5 +1,6 @@
 import React, {useEffect, useState, type FC} from 'react'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {commonUiStyleProperties} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -8,8 +9,10 @@ import {Pressable} from '../../Pressable'
 import type {ChipProps} from '../models'
 import {
   CHIP_DISABLED_OPACITY,
+  CHIP_MIN_TARGET,
   CHIP_PRESSED_OPACITY,
   chipBodyPaddingStyle,
+  chipGrownPillStyle,
   chipMetrics,
   chipPillStyle,
   chipRootStyle,
@@ -65,6 +68,9 @@ export const Chip: FC<ChipProps> = ({
   const [pressed, setPressed] = useState<'body' | 'remove' | null>(null)
   const id = testID ?? 'chip'
   const {fontSize, iconSize} = chipMetrics[size]
+  // Above the default text size the chip grows with its label, and a label its row squeezes
+  // shrinks instead of ending in "..."; at the default size both stay as they were.
+  const {large, shrinkToFit, boxHeight} = useLargeText()
   const colors = getChipColors({appearance, tone, selected})
   // These three describe the pill, not the transparent touch row; the consumer's value wins.
   const pillOverrides = commonUiStyleProperties({backgroundColor, borderColor, borderWidth})
@@ -136,13 +142,18 @@ export const Chip: FC<ChipProps> = ({
     <Item
       {...props}
       testID={id}
-      style={[chipRootStyle(size), disabled && {opacity: CHIP_DISABLED_OPACITY}]}>
+      style={[
+        chipRootStyle(size),
+        large && boxHeight(CHIP_MIN_TARGET),
+        disabled && {opacity: CHIP_DISABLED_OPACITY},
+      ]}>
       <Item
         testID={`${id}-pill`}
         pointerEvents='none'
         {...hiddenFromA11y}
         style={[
           chipPillStyle(size),
+          large && chipGrownPillStyle(size),
           {backgroundColor: colors.background, borderColor: colors.border},
           pillOverrides,
         ]}
@@ -175,7 +186,8 @@ export const Chip: FC<ChipProps> = ({
           fontWeight={selected ? 700 : 400}
           color={colors.text}
           numberOfLines={1}
-          ellipsizeMode='tail'>
+          ellipsizeMode='tail'
+          {...shrinkToFit}>
           {label}
         </Label>
         {countText !== null && (

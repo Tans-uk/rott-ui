@@ -2,6 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text, View} from 'react-native'
 
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant} from '../../../utils'
 import {Chip} from '../components'
@@ -234,5 +235,83 @@ describe('Chip localization without app translations', () => {
   it('uses the app translation when present', async () => {
     const {getByRole} = await renderWith({'CHIP.REMOVE': '{label} kaldır'})
     expect(getByRole('button', {name: 'Kedi kaldır'})).toBeTruthy()
+  })
+})
+
+describe('Chip with a larger system text size', () => {
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  const colors = getChipColors({appearance: 'outline', tone: 'primary', selected: false})
+
+  it('keeps the fixed heights and the one-line label at the default size', async () => {
+    const {getByTestId, getByText} = await render(
+      <>
+        <Chip testID='md' label='Medium' />
+        <Chip testID='sm' label='Small' size='sm' />
+      </>
+    )
+
+    expect(flat(getByTestId('md'))).toEqual({
+      alignItems: 'stretch',
+      alignSelf: 'flex-start',
+      flexDirection: 'row',
+      height: 44,
+    })
+    expect(flat(getByTestId('md-pill', hidden))).toEqual({
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: 2,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 1,
+      backgroundColor: colors.background,
+      borderColor: colors.border,
+      flex: undefined,
+      flexDirection: 'column',
+    })
+    expect(flat(getByTestId('sm-pill', hidden))).toMatchObject({top: 6, height: 32})
+    expect(flat(getByTestId('sm-pill', hidden)).bottom).toBeUndefined()
+    expect(getByText('Medium').props.adjustsFontSizeToFit).toBeUndefined()
+    expect(getByText('Medium').props.minimumFontScale).toBeUndefined()
+  })
+
+  it('grows with its label: the heights become minimums', async () => {
+    await setFontScale(1.5)
+    const {getByTestId} = await render(
+      <>
+        <Chip testID='md' label='Medium' />
+        <Chip testID='sm' label='Small' size='sm' />
+      </>
+    )
+
+    expect(flat(getByTestId('md'))).toMatchObject({minHeight: 44})
+    expect(flat(getByTestId('md')).height).toBeUndefined()
+    // The pill keeps its inset from the touch row instead of a height, so it grows with it.
+    expect(flat(getByTestId('md-pill', hidden))).toMatchObject({
+      top: 2,
+      bottom: 2,
+      borderRadius: 20,
+    })
+    expect(flat(getByTestId('md-pill', hidden)).height).toBeUndefined()
+    expect(flat(getByTestId('sm-pill', hidden))).toMatchObject({
+      top: 6,
+      bottom: 6,
+      borderRadius: 16,
+    })
+    expect(flat(getByTestId('sm-pill', hidden)).height).toBeUndefined()
+  })
+
+  it('shrinks a label that does not fit its width instead of ending it in "..."', async () => {
+    await setFontScale(2)
+    const {getByText} = await render(<Chip label='A long filter name' count={3} />)
+    const label = getByText('A long filter name')
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBe(true)
+    expect(label.props.minimumFontScale).toBe(0.5)
+    expect(label).toHaveStyle({fontSize: 14})
   })
 })

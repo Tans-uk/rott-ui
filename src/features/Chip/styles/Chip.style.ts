@@ -40,12 +40,22 @@ const pill = (size: ChipSize) => {
   } as const
 }
 
+// Above the default text size the pill keeps its inset from the touch row instead of a height,
+// so it grows with the row; at the default size the two give the same pill.
+const grownPill = (size: ChipSize) => {
+  const {height} = chipMetrics[size]
+
+  return {height: undefined, bottom: (Math.max(CHIP_MIN_TARGET, height) - height) / 2} as const
+}
+
 // Created once; only the colours and the disabled opacity vary per render and are passed inline.
 export const chipStyles = StyleSheet.create({
   smRoot: root('sm'),
   mdRoot: root('md'),
   smPill: pill('sm'),
   mdPill: pill('md'),
+  smPillGrown: grownPill('sm'),
+  mdPillGrown: grownPill('md'),
   smBodyPadding: {
     paddingLeft: chipMetrics.sm.paddingHorizontal,
     paddingRight: chipMetrics.sm.paddingHorizontal,
@@ -81,3 +91,5 @@ export const chipBodyPaddingStyle = (size: ChipSize, removable: boolean) =>
 export const chipRootStyle = (size: ChipSize) => chipStyles[`${size}Root`]
 
 export const chipPillStyle = (size: ChipSize) => chipStyles[`${size}Pill`]
+
+export const chipGrownPillStyle = (size: ChipSize) => chipStyles[`${size}PillGrown`]

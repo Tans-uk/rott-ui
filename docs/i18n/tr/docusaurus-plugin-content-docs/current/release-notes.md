@@ -497,6 +497,17 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   yarıçapını korur. React Native'in Jest mock'unun font scale'inde (varsayılan 1 değil, 2) koşan bir
   snapshot testi badge'de `height` yerine `minHeight`, etiketinde de `adjustsFontSizeToFit` ve
   `minimumFontScale` görür.
+- **`Chip`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Touch row'un (44 point)
+  ve içine çizilen pill'in (`sm` için 32, `md` için 40) sabit yükseklikleri vardı; bu yüzden iOS'un
+  erişilebilirlik boyutlarından itibaren (varsayılanın yaklaşık 2,6 katı) label pill'den, yaklaşık
+  3,1 katından itibaren de row'dan taşıyordu. Varsayılan boyutun üstünde bu yükseklikler artık birer
+  minimum: row label ile birlikte büyüyor, pill de bir yükseklik yerine row'un kenarlarına olan
+  uzaklığını koruyor. Row'un daralttığı bir label "..." ile bitmek yerine sığana kadar küçülüyor.
+  Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: en büyük iOS yazı
+  boyutlarında bir chip 44 point'ten uzundur ve wrap modundaki bir `ChipGroup` satırlarını daha uzun
+  chip'lere göre aralar. React Native'in Jest mock'unun font scale'inde (2) koşan bir snapshot testi
+  chip'te `height` yerine `minHeight`, pill'inde `height` yerine `bottom`, label'ında da
+  `adjustsFontSizeToFit` ve `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

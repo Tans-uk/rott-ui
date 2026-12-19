@@ -529,6 +529,17 @@ the fonts (see the font migration above).
   is taller than 20 or 24 points and keeps the corner radius of its size. A snapshot test that runs
   at the font scale of React Native's Jest mock (2, not the default 1) sees `minHeight` in place of
   `height` on the badge, and `adjustsFontSizeToFit` and `minimumFontScale` on its label.
+- **`Chip` grows with its label when the system text is larger.** The touch row (44 points) and
+  the pill drawn in it (32 for `sm`, 40 for `md`) had fixed heights, so from the iOS accessibility
+  sizes on (about 2.6 times the default) the label stuck out of the pill, and from about 3.1 times
+  out of the row. Above the default size those heights are now minimums: the row grows with the
+  label and the pill keeps its distance from the row's edges instead of a height. A label its row
+  squeezes gets smaller until it fits instead of ending in "...". At the default text size and
+  below nothing changes. Check: with the largest iOS text sizes a chip is taller than 44 points and
+  a `ChipGroup` in wrap mode spaces its rows by the taller chips. A snapshot test that runs at the
+  font scale of React Native's Jest mock (2) sees `minHeight` in place of `height` on the chip,
+  `bottom` in place of `height` on its pill, and `adjustsFontSizeToFit` and `minimumFontScale` on
+  its label.
 
 ### Added {#added-0180}
 
