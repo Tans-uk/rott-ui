@@ -1,7 +1,7 @@
 import React from 'react'
 
 import {bottomMenuListItemMock} from '../__mocks__'
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {BottomMenuItem} from '../components'
 
@@ -82,13 +82,23 @@ describe('Component -> BottomMenuItem with a larger system text size', () => {
     expect(getByText('Payments').props.minimumFontScale).toBeUndefined()
   })
 
-  it('shrinks a title wider than its item instead of ending it in "..."', async () => {
+  it('shrinks a title that fits its item at the normal text size', async () => {
     await setFontScale(2)
-    const {getByText} = await render(<BottomMenuItem title='Payments' />)
+    const view = await render(<BottomMenuItem title='Payments' />)
+    const label = fitLabel(view, 'Payments', {natural: 48, drawn: 74})
 
-    expect(getByText('Payments').props.numberOfLines).toBe(1)
-    expect(getByText('Payments').props.adjustsFontSizeToFit).toBe(true)
-    expect(getByText('Payments').props.minimumFontScale).toBe(0.5)
-    expect(getByText('Payments')).toHaveStyle({fontSize: 10})
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBe(true)
+    expect(label.props.minimumFontScale).toBe(0.5)
+    expect(label).toHaveStyle({fontSize: 10})
+  })
+
+  it('keeps the "..." of a title too wide for its item even at the normal text size', async () => {
+    await setFontScale(2)
+    const view = await render(<BottomMenuItem title='Payments' />)
+    const label = fitLabel(view, 'Payments', {natural: 80, drawn: 74})
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBeUndefined()
   })
 })

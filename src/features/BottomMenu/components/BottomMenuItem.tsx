@@ -2,11 +2,10 @@ import React, {type FC} from 'react'
 
 import {Linking} from 'react-native'
 
-import {useLargeText} from '../../../hooks/useLargeText'
 import {themeConfig} from '../../../providers'
 import {Icon} from '../../Icon'
 import {Image} from '../../Image'
-import {Label} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import type {BottomMenuItemModel} from '../models'
 import {BottomMenuStyles} from '../styles'
@@ -24,8 +23,6 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
   accessibilityState,
 }) => {
   const isPhone = !!phone && !phone.isEmpty()
-  // Above the default text size a title wider than its item shrinks instead of ending in "...".
-  const {shrinkToFit} = useLargeText()
 
   return (
     <Pressable
@@ -69,15 +66,14 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
       )}
 
       {title && (
-        <Label
+        <FittingLabel
           style={BottomMenuStyles().textStyle}
           variant='grey-900'
           fontSize='xs'
           fontWeight='bold'
-          numberOfLines={1}
-          {...shrinkToFit}>
+          numberOfLines={1}>
           {title}
-        </Label>
+        </FittingLabel>
       )}
     </Pressable>
   )
