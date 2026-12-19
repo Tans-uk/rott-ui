@@ -173,6 +173,23 @@ export const List: FC<ListProps<any>> = forwardRef(
     const fitsShortList = shortHeight !== undefined && shortHeight < minContainerHeight
     const emptyStateHeight = fitsShortList ? shortHeight : containerHeight
 
+    // An emptyState given as an object: its backgroundColor paints the frame around the built-in
+    // empty state; every other prop (imageProps, the style props, ...) goes on to the EmptyState.
+    const emptyStateObject =
+      typeof emptyState === 'object' &&
+      emptyState !== null &&
+      !isValidElement(emptyState) &&
+      !Array.isArray(emptyState)
+        ? (emptyState as EmptyStateProps)
+        : undefined
+    const {
+      backgroundColor: emptyStateBackgroundColor,
+      // Never read by EmptyState; kept off its view.
+      background: _background,
+      imageProps: emptyStateImageProps,
+      ...emptyStateRest
+    } = emptyStateObject ?? {}
+
     return (
       <Item
         flex={flex}
@@ -197,9 +214,7 @@ export const List: FC<ListProps<any>> = forwardRef(
                   borderTopStartRadius={8}
                   borderBottomStartRadius={8}
                   borderBottomEndRadius={8}
-                  backgroundColor={
-                    (emptyState as EmptyStateProps)?.backgroundColor ?? 'transparent'
-                  }
+                  backgroundColor={emptyStateBackgroundColor ?? 'transparent'}
                   alignItemsCenter
                   justifyContentCenter
                   style={ListStyles({containerHeight: emptyStateHeight}).emptyStateContainer} // containerHeight is read via onLayout, so this is styled directly rather than through the display utils
@@ -209,25 +224,22 @@ export const List: FC<ListProps<any>> = forwardRef(
                   opacity={containerHeight ? 1 : 0}
                   {...emptyStateContainerProps}>
                   <EmptyState
-                    {...(fitsShortList && {flexShrink: 1, imageProps: {flexShrink: 1}})}
-                    width={(emptyState as EmptyStateProps)?.width ?? 182}
-                    height={(emptyState as EmptyStateProps)?.height ?? 182}
+                    {...emptyStateRest}
+                    {...(fitsShortList && {flexShrink: 1})}
+                    imageProps={
+                      fitsShortList
+                        ? {...emptyStateImageProps, flexShrink: 1}
+                        : emptyStateImageProps
+                    }
+                    width={emptyStateRest.width ?? 182}
+                    height={emptyStateRest.height ?? 182}
                     name={
-                      (emptyState as EmptyStateProps)?.icon !== undefined
+                      emptyStateRest.icon !== undefined
                         ? undefined
-                        : ((emptyState as EmptyStateProps)?.name ?? 'rott-asleep')
+                        : (emptyStateRest.name ?? 'rott-asleep')
                     }
-                    icon={(emptyState as EmptyStateProps)?.icon}
-                    tone={(emptyState as EmptyStateProps)?.tone}
-                    iconSize={(emptyState as EmptyStateProps)?.iconSize}
-                    action={(emptyState as EmptyStateProps)?.action}
-                    secondaryAction={(emptyState as EmptyStateProps)?.secondaryAction}
-                    size={(emptyState as EmptyStateProps)?.size}
-                    testID={(emptyState as EmptyStateProps)?.testID ?? 'list-empty-test-id'}
-                    title={
-                      (emptyState as EmptyStateProps)?.title ?? formatMessage('LIST.EMPTY.WARN')
-                    }
-                    description={(emptyState as EmptyStateProps)?.description}
+                    testID={emptyStateRest.testID ?? 'list-empty-test-id'}
+                    title={emptyStateRest.title ?? formatMessage('LIST.EMPTY.WARN')}
                   />
                 </Item>
               )}

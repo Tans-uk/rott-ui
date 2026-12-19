@@ -1,8 +1,10 @@
 import React from 'react'
 
-import {Text} from 'react-native'
+import {StyleSheet, Text, type StyleProp, type ViewStyle} from 'react-native'
 
 import {render, waitFor} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
+import {display} from '../../../utils'
 import {Separator} from '../../Separator'
 import {List} from '../components'
 
@@ -162,6 +164,76 @@ describe('List -> empty state forwarding', () => {
     expect(getByTestId('empty-state-icon-test-id', {includeHiddenElements: true})).toBeTruthy()
     expect(getByTestId('clear')).toBeTruthy()
     expect(queryByTestId('empty-state-image-test-id')).toBeNull()
+  })
+})
+
+describe('List -> empty state given as an object', () => {
+  const flat = (node: {props: {style?: unknown}}) =>
+    StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>) ?? {}
+
+  it("hands the app's imageProps on to the picture", async () => {
+    const {getByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        emptyState={{imageProps: {marginBottom: 12, accessibilityLabel: 'A sleeping dog'}}}
+      />
+    )
+    const image = getByTestId('empty-state-image-test-id')
+
+    expect(flat(image).marginBottom).toBe(display.normalize(12))
+    expect(image.props.accessibilityLabel).toBe('A sleeping dog')
+  })
+
+  it("hands the app's style props on to the empty state", async () => {
+    const {getByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        emptyState={{marginTop: 8, paddingHorizontal: 4, opacity: 0.5}}
+      />
+    )
+    const emptyState = flat(getByTestId('list-empty-test-id'))
+
+    expect(emptyState.marginTop).toBe(display.normalize(8))
+    expect(emptyState.paddingHorizontal).toBe(display.normalize(4))
+    expect(emptyState.opacity).toBe(0.5)
+  })
+
+  it('paints its backgroundColor on the frame around the empty state, once', async () => {
+    const {getByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        emptyState={{backgroundColor: 'grey-100'}}
+      />
+    )
+    const emptyState = getByTestId('list-empty-test-id')
+    let frame = emptyState.parent
+    while (
+      frame &&
+      !(typeof frame.type === 'string' && flat(frame).paddingVertical !== undefined)
+    ) {
+      frame = frame.parent
+    }
+
+    expect(flat(frame!).backgroundColor).toBe(themeConfig.colors['grey-100'])
+    expect(flat(emptyState).backgroundColor).toBeUndefined()
+  })
+
+  it('keeps the shrinking picture of a short list together with the app imageProps', async () => {
+    const {getByTestId} = await render(
+      <List
+        data={[]}
+        renderItem={() => <Text>row</Text>}
+        height={120}
+        emptyState={{imageProps: {marginBottom: 12}}}
+      />
+    )
+    const image = flat(getByTestId('empty-state-image-test-id'))
+
+    expect(image.flexShrink).toBe(1)
+    expect(image.marginBottom).toBe(display.normalize(12))
   })
 })
 

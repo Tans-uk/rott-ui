@@ -64,6 +64,8 @@ The default image is registered with the rest of the bundled images. An [empty `
 
 The built-in empty state is at least 283 points tall. In a list held to a shorter height (by `height`, `itemsToShow` or a numeric `maxHeight`) it takes the list's height instead, and its picture shrinks so that the text stays whole.
 
+An `emptyState` given as an object is drawn by [EmptyState](./empty-state.md): its `backgroundColor` paints the rounded frame around it, and its other props, `imageProps` and the style props such as `marginTop` included, go to the `EmptyState`.
+
 ## With Loading
 
 ```tsx

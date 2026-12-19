@@ -64,6 +64,8 @@ Default görsel, paketle gelen diğer görsellerle birlikte kaydedilir. [Boş `r
 
 Yerleşik empty state en az 283 point yüksekliğindedir. Daha kısa bir yüksekliğe tutulan bir listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) bunun yerine listenin yüksekliğini alır ve metin bütün kalsın diye görseli küçülür.
 
+Nesne olarak verilen bir `emptyState`'i [EmptyState](./empty-state.md) çizer: `backgroundColor`'ı etrafındaki yuvarlak köşeli çerçeveyi boyar, diğer prop'ları da, `imageProps` ve `marginTop` gibi style prop'ları dahil, `EmptyState`'e gider.
+
 ## Yükleme State'i ile {#with-loading}
 
 ```tsx

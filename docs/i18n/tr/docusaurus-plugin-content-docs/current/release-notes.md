@@ -478,6 +478,13 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `description` düşüyordu. Kontrol edin: `title` ve `description` verilmiş bir `emptyState` artık
   her birini bir kez gösterir; yalnızca `title` verilmiş olan onu altında tekrarlamaz. İçindeki bir
   `backgroundColor` empty state'i eskisi gibi boyar.
+- **`List`, bir `emptyState` nesnesinin her prop'unu empty state'e iletiyor.** Ona yalnızca sabit
+  bir küme (`name`, `icon`, `title`, `description`, action'lar ve birkaç tane daha) ulaşıyordu; bu
+  yüzden `imageProps` ve `marginTop` ya da `paddingHorizontal` gibi style prop'ları düşüyordu. Artık
+  `EmptyState`'e gidiyorlar; `backgroundColor` ise yine etrafındaki çerçeveyi boyar. Kontrol edin:
+  `emptyState`'inde `imageProps` ya da style prop'ları veren bir liste artık bunları gösterir; bu,
+  görseli ya da metni kaydırabilir veya yeniden boyutlandırabilir; ikisini de vermeyen bir liste
+  eskisi gibi görünür.
 
 ### Eklenenler {#added-0180}
 

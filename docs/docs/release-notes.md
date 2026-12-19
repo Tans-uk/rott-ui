@@ -512,6 +512,12 @@ the fonts (see the font migration above).
   showed the app's `title` twice, the second time in place of the `description`, which was dropped.
   Check: an `emptyState` with a `title` and a `description` now shows each once; one with only a
   `title` no longer repeats it below. A `backgroundColor` in it paints the empty state as before.
+- **`List` hands every prop of an `emptyState` object to the empty state.** Only a fixed set
+  (`name`, `icon`, `title`, `description`, the actions and a few more) reached it, so `imageProps`
+  and the style props, such as `marginTop` or `paddingHorizontal`, were dropped. They now go to the
+  `EmptyState`, and its `backgroundColor` still paints the frame around it. Check: a list whose
+  `emptyState` passes `imageProps` or style props now shows them, which can move or resize the
+  picture or the text; a list that passes neither looks as before.
 
 ### Added {#added-0180}
 
