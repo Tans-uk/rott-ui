@@ -2,6 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
@@ -529,5 +530,56 @@ describe('Common -> Common Item', () => {
       expect(pressable.flex).toBe(0)
       expect(pressable.flexGrow).toBe(1)
     })
+  })
+})
+
+describe('Common -> Common Item with a larger system text size', () => {
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('keeps the plain one-line trailing text at the default size', async () => {
+    const {getByTestId} = await render(<CommonItem title='Rent' trailingText='Due tomorrow' />)
+    const text = getByTestId('trailing-text-test-id')
+
+    expect(text.props.numberOfLines).toBe(1)
+    expect(text.props.adjustsFontSizeToFit).toBeUndefined()
+    expect(text.props.minimumFontScale).toBeUndefined()
+  })
+
+  it('shrinks trailing text wider than its half of the row instead of ending it in "..."', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(<CommonItem title='Rent' trailingText='Due tomorrow' />)
+    const text = getByTestId('trailing-text-test-id')
+
+    expect(text.props.numberOfLines).toBe(1)
+    expect(text.props.adjustsFontSizeToFit).toBe(true)
+    expect(text.props.minimumFontScale).toBe(0.5)
+  })
+
+  it('lets the text props of a trailingText object win', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <CommonItem
+        title='Rent'
+        trailingText={{text: 'Due tomorrow', numberOfLines: 2, adjustsFontSizeToFit: false}}
+      />
+    )
+    const text = getByTestId('trailing-text-test-id')
+
+    expect(text.props.numberOfLines).toBe(2)
+    expect(text.props.adjustsFontSizeToFit).toBe(false)
+  })
+
+  it('leaves the title, subtitle and description free to wrap', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <CommonItem title='Rent' subTitle='Flat 4' description='Paid on the first' />
+    )
+
+    for (const id of ['title-test-id', 'subtitle-test-id', 'description-test-id']) {
+      expect(getByTestId(id).props.numberOfLines).toBeUndefined()
+      expect(getByTestId(id).props.adjustsFontSizeToFit).toBeUndefined()
+    }
   })
 })

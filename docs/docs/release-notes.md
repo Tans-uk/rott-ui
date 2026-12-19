@@ -581,6 +581,15 @@ the fonts (see the font migration above).
   56-point item (see [Needs a device check](#needs-a-device-check)). A snapshot test that runs at
   the font scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and
   `minimumFontScale` on every item title.
+- **`CommonItem` shrinks long trailing text instead of shortening it when the system text is
+  larger.** The trailing text is held to one line in at most half of the row, so from about 2 times
+  the default text size a value such as "Due tomorrow" ended in "...". Above the default size it now
+  gets smaller until it fits; text props in a `trailingText` object (`numberOfLines`,
+  `adjustsFontSizeToFit`) still win. The title, subtitle and description already wrap and are
+  unchanged, and the row's badges follow the `Badge` entry above. At the default text size and
+  below nothing changes. Check: with a larger system text size long trailing text is drawn smaller
+  than the title. A snapshot test that runs at the font scale of React Native's Jest mock (2) sees
+  `adjustsFontSizeToFit` and `minimumFontScale` on the trailing text.
 
 ### Added {#added-0180}
 

@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {isValidElement, memo, useContext, type FC} from 'react'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
@@ -74,6 +75,9 @@ export const CommonItem: FC<CommonItemProps> = memo(
     // Re-renders on a config change (e.g. the reference device); memo would otherwise keep old sizes.
     useRottContext()
     const inGroup = useContext(CommonItemGroupContext)
+    // Above the default text size trailing text wider than its half of the row shrinks instead of
+    // ending in "..."; a trailingText object's own text props still win.
+    const {shrinkToFit} = useLargeText()
     const badges = (badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]).map(
       (item, index) => ({key: `${index}-${item.label}`, props: item})
     )
@@ -344,6 +348,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                       fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
                       fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
                       numberOfLines={1}
+                      {...shrinkToFit}
                       flexShrink={1}
                       marginLeft={showRightBadges ? 8 : undefined}
                       {...(typeof trailingText === 'object' ? {...trailingText} : null)}>

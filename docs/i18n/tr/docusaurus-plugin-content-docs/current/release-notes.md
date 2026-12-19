@@ -552,6 +552,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
   font scale'inde (2) koşan bir snapshot testi her öğe başlığında `adjustsFontSizeToFit` ve
   `minimumFontScale` görür.
+- **`CommonItem`, sistem yazı boyutu büyütüldüğünde uzun trailing text'i kısaltmak yerine
+  küçültüyor.** Trailing text, satırın en fazla yarısında tek satıra tutuluyor; bu yüzden varsayılan
+  yazı boyutunun yaklaşık 2 katından itibaren "Due tomorrow" gibi bir değer "..." ile bitiyordu.
+  Varsayılan boyutun üstünde artık sığana kadar küçülüyor; bir `trailingText` nesnesindeki metin
+  prop'ları (`numberOfLines`, `adjustsFontSizeToFit`) yine kazanıyor. Başlık, alt başlık ve
+  açıklama zaten alt satıra geçiyor ve değişmedi; satırın badge'leri yukarıdaki `Badge` maddesine
+  uyuyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem
+  yazı boyutunda uzun trailing text başlıktan daha küçük çizilir. React Native'in Jest mock'unun
+  font scale'inde (2) koşan bir snapshot testi trailing text'te `adjustsFontSizeToFit` ve
+  `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 
