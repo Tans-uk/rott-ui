@@ -62,6 +62,8 @@ import { List } from '@tansuk/rott-ui';
 
 The default image is registered with the rest of the bundled images. An [empty `rott.config`](/docs/theming/rott-config#empty-config) registers none, so the default empty state then shows no picture and `Image` logs a warning in development: pass your own `name` or an `icon`, or register the bundled images.
 
+The built-in empty state is at least 283 points tall. In a list held to a shorter height (by `height`, `itemsToShow` or a numeric `maxHeight`) it takes the list's height instead, and its picture shrinks so that the text stays whole.
+
 ## With Loading
 
 ```tsx

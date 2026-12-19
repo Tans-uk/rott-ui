@@ -62,6 +62,8 @@ import { List } from '@tansuk/rott-ui';
 
 Default görsel, paketle gelen diğer görsellerle birlikte kaydedilir. [Boş `rott.config`](/docs/theming/rott-config#empty-config) hiçbirini kaydetmez; default empty state bu durumda resim göstermez ve `Image` development'ta uyarı loglar: kendi `name`'inizi ya da bir `icon` verin, ya da paketle gelen görselleri kaydedin.
 
+Yerleşik empty state en az 283 point yüksekliğindedir. Daha kısa bir yüksekliğe tutulan bir listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) bunun yerine listenin yüksekliğini alır ve metin bütün kalsın diye görseli küçülür.
+
 ## Yükleme State'i ile {#with-loading}
 
 ```tsx

@@ -151,6 +151,28 @@ export const List: FC<ListProps<any>> = forwardRef(
       estimatedItemSize: calculatedEstimatedItemSize,
     }
 
+    const containerStyle = StyleSheet.flatten([
+      ListStyles({
+        width,
+        height: itemsToShow
+          ? itemsToShow * calculatedEstimatedItemSize + (renderSeparator ? itemsToShow * 1 : 0)
+          : height,
+        includeBorderRadius: true,
+        ...props,
+      }).defaultListContainerStyle,
+      style,
+    ])
+
+    // A list held to a height in points (its height, `itemsToShow` or a maxHeight) that is shorter
+    // than the built-in empty state cuts it off: the empty state then takes the list's height,
+    // and its picture gives up what the text needs. Any other list keeps the empty state as it was.
+    const heldTo = [containerStyle?.height, containerStyle?.maxHeight].filter(
+      (value): value is number => typeof value === 'number'
+    )
+    const shortHeight = heldTo.length ? Math.min(...heldTo) : undefined
+    const fitsShortList = shortHeight !== undefined && shortHeight < minContainerHeight
+    const emptyStateHeight = fitsShortList ? shortHeight : containerHeight
+
     return (
       <Item
         flex={flex}
@@ -159,17 +181,7 @@ export const List: FC<ListProps<any>> = forwardRef(
           containerHeight === 0 &&
           setContainerHeight(Math.max(minContainerHeight, e.nativeEvent.layout.height))
         }
-        style={StyleSheet.flatten([
-          ListStyles({
-            width,
-            height: itemsToShow
-              ? itemsToShow * calculatedEstimatedItemSize + (renderSeparator ? itemsToShow * 1 : 0)
-              : height,
-            includeBorderRadius: true,
-            ...props,
-          }).defaultListContainerStyle,
-          style,
-        ])}>
+        style={containerStyle}>
         <FlashList
           data={dataType}
           ref={ref}
@@ -190,13 +202,14 @@ export const List: FC<ListProps<any>> = forwardRef(
                   }
                   alignItemsCenter
                   justifyContentCenter
-                  style={ListStyles({containerHeight}).emptyStateContainer} // containerHeight is read via onLayout, so this is styled directly rather than through the display utils
+                  style={ListStyles({containerHeight: emptyStateHeight}).emptyStateContainer} // containerHeight is read via onLayout, so this is styled directly rather than through the display utils
                   /** TODO: use display: 'none' instead of opacity until containerHeight is known.
                    * Left as is for now because it broke the tests.
                    */
                   opacity={containerHeight ? 1 : 0}
                   {...emptyStateContainerProps}>
                   <EmptyState
+                    {...(fitsShortList && {flexShrink: 1, imageProps: {flexShrink: 1}})}
                     width={(emptyState as EmptyStateProps)?.width ?? 182}
                     height={(emptyState as EmptyStateProps)?.height ?? 182}
                     name={

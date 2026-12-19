@@ -492,6 +492,14 @@ the fonts (see the font migration above).
   `maximumDate` was never passed, and `time` and `datetime` modes are unchanged. Check: with a
   `minimumDate` that is not at midnight, choosing its day or an earlier one now gives that moment
   instead of midnight; a test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
+- **`List`'s built-in empty state fits a short list.** The empty state was at least 283 points
+  tall and centred in that height, so in a list held to less (by `height`, `itemsToShow` or a
+  numeric `maxHeight`) its bottom, the title included, was cut off and could not be scrolled to.
+  In such a list the empty state now takes the list's height, and its picture shrinks so that the
+  text stays whole. Taller lists, lists without a height of their own and an `emptyState` given as
+  an element are unchanged. Check: an empty list shorter than 283 points shows a smaller picture
+  with its title; a snapshot test of such a list gains `flexShrink: 1` on the empty state and on
+  its image, and the empty state's height becomes the list's.
 
 ### Deprecated
 

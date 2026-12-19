@@ -456,6 +456,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `maximumDate` hiç aşılmıyordu; `time` ve `datetime` modları değişmedi. Kontrol edin: gece yarısında
   olmayan bir `minimumDate` ile onun gününü ya da daha önceki bir günü seçmek artık gece yarısı yerine
   o anı verir; `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
+- **`List`'in yerleşik empty state'i kısa bir listeye sığıyor.** Empty state en az 283 point
+  yüksekliğindeydi ve bu yüksekliğe ortalanıyordu; bu yüzden daha kısa bir yüksekliğe tutulan bir
+  listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) başlık dahil alt kısmı
+  kesiliyor ve oraya scroll edilemiyordu. Böyle bir listede empty state artık listenin yüksekliğini
+  alıyor ve metin bütün kalsın diye görseli küçülüyor. Daha uzun listeler, kendi yüksekliği olmayan
+  listeler ve element olarak verilen bir `emptyState` değişmedi. Kontrol edin: 283 point'ten kısa boş
+  bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
+  empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
 
 ### Deprecated {#deprecated}
 
