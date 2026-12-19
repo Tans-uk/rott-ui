@@ -121,6 +121,34 @@ describe('FittingLabel', () => {
     expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBe(true)
   })
 
+  it('stops shrinking when the first width after switching on is narrower than the normal-size label', async () => {
+    await setFontScale(2)
+    const view = await render(label)
+    // Switching the shrink on left the width as it was, so no layout came in between.
+    measure(view, 'Incoming', {natural: 50, drawn: 80})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBe(true)
+
+    measure(view, 'Incoming', {drawn: 40})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBeUndefined()
+
+    // The room widens again: the label fits at the normal size and may shrink again.
+    measure(view, 'Incoming', {drawn: 90})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBe(true)
+  })
+
+  it('keeps shrinking through the platform rounding of a shrunk label in the same room', async () => {
+    await setFontScale(2)
+    const view = await render(label)
+    measure(view, 'Incoming', {natural: 100, drawn: 100})
+    // iOS stops shrinking within about 1% of the room; Android in whole pixels.
+    measure(view, 'Incoming', {drawn: 98})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBe(true)
+
+    // A room clearly narrower than the normal-size label is not rounding.
+    measure(view, 'Incoming', {drawn: 96})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBeUndefined()
+  })
+
   it('measures again when the label changes', async () => {
     await setFontScale(2)
     const view = await render(label)

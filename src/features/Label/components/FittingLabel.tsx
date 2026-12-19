@@ -15,8 +15,15 @@ const MEASURE_WIDTH = 1500
 /** Layout rounding: a label this much wider than its width still counts as fitting. */
 const ROUNDING = 0.5
 
-/** A drawn width that moves by more than this while shrinking means the cell changed. */
-const CELL_CHANGE = 1
+/**
+ * While shrinking, a drawn width this much (a share of the normal-size width) below the label's
+ * normal-size width still counts as the same room. The platforms stop shrinking a little short of
+ * the room: iOS within about 1% of it (its search steps are 0.5% of the font scale, up to about
+ * 1.8% of the width at the largest sizes), Android in whole pixels of a size already rounded to
+ * pixels. Without this slack a label in a room exactly its normal-size width could switch on and
+ * off on every layout.
+ */
+const SHRINK_SLACK = 0.03
 
 const styles = StyleSheet.create({
   measuring: {
@@ -31,27 +38,35 @@ const styles = StyleSheet.create({
 })
 
 interface FitState {
-  /** One-line width of the label at the normal text size, and the text it was measured for. */
+  /** Width of the label at the normal text size, and the text it was measured for. */
   natural?: {text: string; width: number}
   /** The latest width the label was drawn in; never more than the room it has. */
   drawn?: number
   /** Whether the label shrinks to fit. */
   fits: boolean
-  /** The first width drawn while shrinking; a later different width means the cell changed. */
-  base?: number
 }
 
 type FitAction = {type: 'natural'; text: string; width: number} | {type: 'drawn'; width: number}
 
+/**
+ * Judges every width, with the slack only while shrinking. Not shrinking, the drawn width is the
+ * room or the label's own width, so it switches on only when the normal-size label fits the room.
+ * Shrinking, a narrower room shows at once: the shrunk label can be no wider than its room. It
+ * cannot flip back and forth: switching on needs a room of at least the normal-size width, in
+ * which the shrunk label is at least (1 - slack) of that width, so it stays on; switching off
+ * needs a drawn width below (1 - slack) of it, so the room is narrower than the label at the
+ * normal size and the label, no longer shrinking, is drawn no wider than that room and stays off.
+ */
 const decide = (state: FitState): FitState => {
   const {natural, drawn} = state
   if (natural === undefined || drawn === undefined) {
     return state.fits ? {...state, fits: false} : state
   }
-  const fits = natural.width <= drawn + ROUNDING
+  const needed = state.fits ? natural.width * (1 - SHRINK_SLACK) : natural.width
+  const fits = needed <= drawn + ROUNDING
   if (fits === state.fits) return state
 
-  return {...state, fits, base: undefined}
+  return {...state, fits}
 }
 
 const reducer = (state: FitState, action: FitAction): FitState => {
@@ -60,16 +75,9 @@ const reducer = (state: FitState, action: FitAction): FitState => {
 
     return decide({...state, natural: {text: action.text, width: action.width}})
   }
-  const {width} = action
-  if (state.fits) {
-    if (state.base === undefined) return {...state, base: width, drawn: width}
-    if (Math.abs(width - state.base) <= CELL_CHANGE) return {...state, drawn: width}
+  if (state.drawn === action.width) return state
 
-    // The cell changed while shrinking: judge again with the width the label has now.
-    return decide({...state, drawn: width, base: undefined})
-  }
-
-  return decide({...state, drawn: width})
+  return decide({...state, drawn: action.width})
 }
 
 const textOf = (props: LabelProps) => {
