@@ -10,9 +10,12 @@ export const CODE_LENGTH = 6;
 /** Seconds until a new code can be sent. */
 const WAIT = 90;
 
-/** Whole seconds of the wait still to go for a code sent at `sentAt`; none once it ran out. */
+/**
+ * Whole seconds of the wait still to go for a code sent at `sentAt`: none once it ran out, and
+ * never more than the whole wait, even when the phone's clock has moved back since.
+ */
 const leftOf = (sentAt: number) =>
-  Math.max(0, WAIT - Math.floor((Date.now() - sentAt) / 1000));
+  Math.min(WAIT, Math.max(0, WAIT - Math.floor((Date.now() - sentAt) / 1000)));
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
