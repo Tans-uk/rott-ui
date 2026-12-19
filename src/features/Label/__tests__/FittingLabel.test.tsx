@@ -9,7 +9,7 @@ import {FittingLabel} from '../components/FittingLabel'
 const hidden = {includeHiddenElements: true}
 
 interface Widths {
-  /** One-line width of the label at the normal text size. */
+  /** Width of the label's box (text and its own padding) on one line at the normal text size. */
   natural?: number
   /** Width the label is drawn in. */
   drawn?: number
@@ -30,7 +30,9 @@ const partsOf = (view: Awaited<ReturnType<typeof render>>, text: string) => {
 const measure = (view: Awaited<ReturnType<typeof render>>, text: string, widths: Widths) => {
   const [visible, measuring] = partsOf(view, text)
   if (widths.natural !== undefined) {
-    fireEvent(measuring, 'textLayout', {nativeEvent: {lines: [{width: widths.natural}]}})
+    fireEvent(measuring, 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: widths.natural, height: 20}},
+    })
   }
   if (widths.drawn !== undefined) {
     fireEvent(visible, 'layout', {
@@ -84,6 +86,61 @@ describe('FittingLabel', () => {
       opacity: 0,
       alignItems: 'flex-start',
     })
+  })
+
+  it('gives the hidden copy nothing that identifies the label', async () => {
+    await setFontScale(2)
+    const ref = jest.fn()
+    const view = await render(
+      <FittingLabel
+        // A Header title or CommonItem trailingText object can carry one (React 19 passes refs as props).
+        {...({ref} as object)}
+        numberOfLines={1}
+        text='Incoming'
+        testID='label'
+        nativeID='native'
+        id='element'
+        accessibilityLabel='Incoming money'
+        accessibilityHint='Opens the list'
+        aria-label='Incoming money'
+      />
+    )
+    const [visible, measuring] = partsOf(view, 'Incoming')
+
+    for (const key of [
+      'testID',
+      'nativeID',
+      'id',
+      'accessibilityLabel',
+      'accessibilityHint',
+      'aria-label',
+    ]) {
+      expect(measuring.props[key]).toBeUndefined()
+    }
+    expect(visible.props.nativeID).toBe('native')
+    expect(visible.props.testID).toBe('label')
+    // The app's ref reaches the label on show, and only it.
+    expect(ref).toHaveBeenCalledTimes(1)
+  })
+
+  it("measures the copy with the label's own padding and none of its sizing", async () => {
+    await setFontScale(2)
+    const padded = {paddingHorizontal: 10, width: 80, flex: 1, maxWidth: 90}
+    const view = await render(<FittingLabel numberOfLines={1} text='Incoming' style={padded} />)
+    const [, measuring] = partsOf(view, 'Incoming')
+    const style = StyleSheet.flatten(measuring.props.style)
+
+    expect(style.paddingHorizontal).toBe(10)
+    expect(style.width).toBeUndefined()
+    expect(style.maxWidth).toBeUndefined()
+    expect(style.flex).toBeUndefined()
+    expect(style.position).toBe('relative')
+
+    // Box widths, padding included on both sides of the comparison: 70 of text + 20 of padding.
+    measure(view, 'Incoming', {natural: 90, drawn: 85})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBeUndefined()
+    measure(view, 'Incoming', {drawn: 95})
+    expect(partsOf(view, 'Incoming')[0].props.adjustsFontSizeToFit).toBe(true)
   })
 
   it('keeps the plain label until both sizes are known', async () => {

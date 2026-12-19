@@ -20,8 +20,8 @@ interface TextQueries {
 
 /**
  * Reports the sizes a device would give a `FittingLabel` (Jest draws no layout) and returns the
- * label on show. `natural` is its one-line width at the normal text size, measured by its hidden
- * copy; `drawn` is the width it is drawn in.
+ * label on show. `natural` is the width of its box on one line at the normal text size, measured
+ * by its hidden copy; `drawn` is the width it is drawn in.
  */
 export const fitLabel = (
   view: TextQueries,
@@ -34,7 +34,9 @@ export const fitLabel = (
   if (visible.length !== 1 || measuring.length !== 1) {
     throw new Error(`expected one label "${text}" and one hidden copy measuring it`)
   }
-  fireEvent(measuring[0], 'textLayout', {nativeEvent: {lines: [{width: natural}]}})
+  fireEvent(measuring[0], 'layout', {
+    nativeEvent: {layout: {x: 0, y: 0, width: natural, height: 20}},
+  })
   fireEvent(visible[0], 'layout', {nativeEvent: {layout: {x: 0, y: 0, width: drawn, height: 20}}})
 
   return view

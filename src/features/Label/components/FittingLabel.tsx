@@ -1,6 +1,6 @@
 import React, {useReducer, type FC} from 'react'
 
-import {StyleSheet, View, type LayoutChangeEvent, type TextLayoutEventData} from 'react-native'
+import {StyleSheet, View, type LayoutChangeEvent} from 'react-native'
 
 import {useLargeText} from '../../../hooks/useLargeText'
 import type {LabelProps} from '../models'
@@ -36,10 +36,62 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     opacity: 0,
   },
+  // The copy is measured as a box, text and its own padding, like the label it measures; the
+  // label's own sizing and position do not apply to it.
+  copy: {
+    position: 'relative',
+    top: undefined,
+    right: undefined,
+    bottom: undefined,
+    left: undefined,
+    width: undefined,
+    minWidth: undefined,
+    maxWidth: undefined,
+    flex: undefined,
+    flexGrow: undefined,
+    flexShrink: undefined,
+    flexBasis: undefined,
+    alignSelf: undefined,
+  },
 })
 
+/** Props the copy must not get: they identify the label, act on it, or limit its lines. */
+const NOT_FOR_THE_COPY = new Set([
+  'ref',
+  'testID',
+  'nativeID',
+  'id',
+  'accessible',
+  'accessibilityLabel',
+  'accessibilityHint',
+  'accessibilityRole',
+  'accessibilityState',
+  'accessibilityValue',
+  'accessibilityActions',
+  'accessibilityLabelledBy',
+  'onAccessibilityAction',
+  'role',
+  'numberOfLines',
+  'ellipsizeMode',
+  'adjustsFontSizeToFit',
+  'minimumFontScale',
+  'onLayout',
+  'onTextLayout',
+  'onPress',
+  'onPressIn',
+  'onPressOut',
+  'onLongPress',
+  'selectable',
+  'style',
+])
+
+const copyPropsOf = (props: LabelProps) =>
+  Object.fromEntries(
+    Object.entries(props).filter(([key]) => !NOT_FOR_THE_COPY.has(key) && !key.startsWith('aria-'))
+  ) as LabelProps
+
 interface FitState {
-  /** Width of the label at the normal text size, and the text it was measured for. */
+  /** Width of the label's box (text and own padding) at the normal text size, and its text. */
   natural?: {text: string; width: number}
   /** The latest width the label was drawn in; never more than the room it has. */
   drawn?: number
@@ -102,26 +154,11 @@ const LargeFittingLabel: FC<
     dispatch({type: 'drawn', width: event.nativeEvent.layout.width})
   }
 
-  const onMeasured = (event: {nativeEvent: TextLayoutEventData}) => {
-    const {lines} = event.nativeEvent
-    const width = lines.reduce((widest, line) => Math.max(widest, line.width), 0)
-    dispatch({type: 'natural', text, width})
+  // The copy's box at the normal text size: text on one line plus the label's own padding, the
+  // same measure as the label's drawn width.
+  const onMeasured = (event: LayoutChangeEvent) => {
+    dispatch({type: 'natural', text, width: event.nativeEvent.layout.width})
   }
-
-  const {
-    testID: _testID,
-    numberOfLines: _numberOfLines,
-    ellipsizeMode: _ellipsizeMode,
-    onLayout: _onLayout,
-    onTextLayout: _onTextLayout,
-    onPress: _onPress,
-    onLongPress: _onLongPress,
-    accessibilityLabel: _accessibilityLabel,
-    accessibilityRole: _accessibilityRole,
-    accessible: _accessible,
-    style,
-    ...fontProps
-  } = props
 
   return (
     <>
@@ -137,11 +174,11 @@ const LargeFittingLabel: FC<
         importantForAccessibility='no-hide-descendants'
         accessibilityElementsHidden>
         <Label
-          {...fontProps}
-          style={style}
+          {...copyPropsOf(props)}
+          style={[props.style, styles.copy]}
           allowFontScaling={false}
           accessible={false}
-          onTextLayout={onMeasured}>
+          onLayout={onMeasured}>
           {text}
         </Label>
       </View>
@@ -154,8 +191,10 @@ const LargeFittingLabel: FC<
  * instead of ending in "...", but never smaller than it is at the normal text size.
  *
  * React Native's new architecture ignores `minimumFontScale`, so the floor is built here: a hidden
- * copy of the label, drawn at the normal text size (`allowFontScaling={false}`), measures its
- * one-line width, and the label shrinks only if that width fits the width it is drawn in. A label
+ * copy of the label, drawn at the normal text size (`allowFontScaling={false}`), measures its box
+ * on one line (text and the label's own padding; a percentage padding counts against a 1500-point
+ * width, which only makes the copy wider), and the label shrinks only if that fits the width it
+ * is drawn in. The copy gets nothing that identifies the label (no ref, ids or names). A label
  * that does not fit even at the normal size keeps its "...", as it always had.
  *
  * At the normal text size and below this is exactly a `Label`: no copy, no extra props. A label
