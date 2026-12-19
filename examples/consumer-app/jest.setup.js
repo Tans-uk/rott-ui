@@ -12,11 +12,13 @@
 // That cleanup first waits a turn of the event loop outside act, and a timer the app left running
 // fires there: React Navigation's bottom tab view sets its state 32 ms after every tab change,
 // mount included, and printed "An update to BottomTabView inside a test was not wrapped in
-// act(...)" whenever a test ended just before that timer. Unmounted at once, the tab view clears
-// its timer, and the cleanup that follows finds nothing left to do. Declared before anything
-// else so that it runs first: hooks of one block run in the order they were declared.
-afterEach(() => {
-  require('@testing-library/react-native').cleanup()
+// act(...)" whenever a test ended just before that timer. cleanupAsync unmounts the first render
+// inside act before it awaits anything, and each next one as the act before it ends, so no turn
+// of the event loop passes outside act; unmounted, the tab view clears its timer. The cleanup
+// that follows finds nothing left to do. Declared before anything else so that it runs first:
+// hooks of one block run in the order they were declared.
+afterEach(async () => {
+  await require('@testing-library/react-native').cleanupAsync()
 })
 
 require('@testing-library/jest-native/extend-expect')
