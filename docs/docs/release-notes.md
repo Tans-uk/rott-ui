@@ -508,6 +508,10 @@ the fonts (see the font migration above).
   an element are unchanged. Check: an empty list shorter than 283 points shows a smaller picture
   with its title; a snapshot test of such a list gains `flexShrink: 1` on the empty state and on
   its image, and the empty state's height becomes the list's.
+- **`SelectInput` shows the description of its `emptyState`.** The empty state of the option list
+  showed the app's `title` twice, the second time in place of the `description`, which was dropped.
+  Check: an `emptyState` with a `title` and a `description` now shows each once; one with only a
+  `title` no longer repeats it below. A `backgroundColor` in it paints the empty state as before.
 
 ### Added {#added-0180}
 

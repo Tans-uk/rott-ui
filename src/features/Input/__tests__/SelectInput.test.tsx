@@ -1,7 +1,22 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {SelectInput} from '../components'
+
+/** The nearest view around a node that paints a ground: the built-in empty state's frame. */
+const groundAround = (node: {parent: any}) => {
+  for (let current = node.parent; current; current = current.parent) {
+    const style = StyleSheet.flatten(current.props.style)
+    if (typeof current.type === 'string' && style?.backgroundColor !== undefined) {
+      return style.backgroundColor
+    }
+  }
+
+  return undefined
+}
 
 describe('Select Input -> Custom Input', () => {
   const testId = {
@@ -510,5 +525,57 @@ describe('Select Input -> Custom Input', () => {
     const image = await waitFor(() => getByTestId('empty-state-image-test-id'))
 
     expect(JSON.stringify(image.props.source)).toContain('rott-curious')
+  })
+
+  it("hands the app's empty state title, description and background on, each once", async () => {
+    const {
+      select: {selectTestId, selectSelectionTestId},
+    } = testId
+    const {getByTestId, getAllByText, queryAllByText} = await render(
+      <SelectInput
+        name='test'
+        testID={selectTestId}
+        list={[]}
+        label={defaultLabel}
+        emptyState={{
+          title: 'No match',
+          description: 'Try another word',
+          backgroundColor: 'grey-100',
+          testID: 'select-empty',
+        }}
+      />
+    )
+
+    fireEvent.press(getByTestId(selectSelectionTestId))
+
+    await waitFor(() => getByTestId('select-empty'))
+
+    expect(getAllByText('No match')).toHaveLength(1)
+    expect(queryAllByText('Try another word')).toHaveLength(1)
+    expect(getByTestId('empty-state-desc-test-id')).toHaveTextContent('Try another word')
+    // The built-in empty state's frame, around the EmptyState itself, takes the background.
+    expect(groundAround(getByTestId('select-empty'))).toBe(themeConfig.colors['grey-100'])
+  })
+
+  it('keeps a transparent ground and no description by default', async () => {
+    const {
+      select: {selectTestId, selectSelectionTestId},
+    } = testId
+    const {getByTestId, queryByTestId} = await render(
+      <SelectInput
+        name='test'
+        testID={selectTestId}
+        list={[]}
+        label={defaultLabel}
+        emptyState={{title: 'No match', testID: 'select-empty'}}
+      />
+    )
+
+    fireEvent.press(getByTestId(selectSelectionTestId))
+
+    await waitFor(() => getByTestId('select-empty'))
+
+    expect(queryByTestId('empty-state-desc-test-id')).toBeNull()
+    expect(groundAround(getByTestId('select-empty'))).toBe(themeConfig.colors.transparent)
   })
 })

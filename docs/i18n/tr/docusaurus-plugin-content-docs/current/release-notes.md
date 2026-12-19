@@ -473,6 +473,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   listeler ve element olarak verilen bir `emptyState` değişmedi. Kontrol edin: 283 point'ten kısa boş
   bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
   empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
+- **`SelectInput`, `emptyState`'inin açıklamasını gösteriyor.** Seçenek listesinin empty state'i
+  uygulamanın `title`'ını iki kez gösteriyordu; ikincisi `description`'ın yerindeydi ve
+  `description` düşüyordu. Kontrol edin: `title` ve `description` verilmiş bir `emptyState` artık
+  her birini bir kez gösterir; yalnızca `title` verilmiş olan onu altında tekrarlamaz. İçindeki bir
+  `backgroundColor` empty state'i eskisi gibi boyar.
 
 ### Eklenenler {#added-0180}
 
