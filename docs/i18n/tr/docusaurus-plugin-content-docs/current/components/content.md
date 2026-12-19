@@ -89,7 +89,7 @@ function MyScreen() {
 
 ## Klavye açıkken dokunuşlar {#taps-while-the-keyboard-is-up}
 
-`Content` kaydırılabilir olduğunda scroll view'ına `keyboardShouldPersistTaps='handled'` verir: klavye açıkken bir button, satır ya da chip'e tek dokunuş hemen çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. İlk dokunuşun yalnızca klavyeyi kapattığı eski davranışa dönmek için `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` verin.
+`Content` kaydırılabilir olduğunda scroll view'ına `keyboardShouldPersistTaps='handled'` verir: klavye açıkken bir button, satır ya da chip'e tek dokunuş hemen çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. Bir button'un karşıladığı dokunuş klavyeyi kapatmaz; bu yüzden bir Gönder ya da İleri button'u klavye açıkken çalışır, açtığı bir sheet, modal ya da alert de açık klavyenin üzerinde görünür: sheet açan ya da bir sonraki adıma geçen handler'larda `Keyboard.dismiss()` çağırın. İlk dokunuşun yalnızca klavyeyi kapattığı eski davranışa dönmek için `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` verin.
 
 ## Scroll event'leri ve ref {#scroll-events-and-ref}
 

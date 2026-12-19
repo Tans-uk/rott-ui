@@ -120,6 +120,34 @@ migration adımıyla birlikte listelenir.
   - Başka değerler içeren kendi `.svgrrc`'si olan bir uygulama: bu değerler artık Rott UI'ın
     ikonlarına değil, yalnız uygulamanın kendi ikonlarına uygulanır. Rott UI'ın ikonlarını `variant`
     ve `color` ile renklendirin.
+- **Kaydırılabilir bir `Content` içindeki dokunuş, klavye açıkken hedefine ulaşıyor ve klavye açık
+  kalıyor.** `scrollEnabled` ya da `keyboardAvoidingView` verildiğinde `Content`'in scroll view'ı
+  React Native'in varsayılanını koruyordu; bu yüzden bir alan odaktayken bir button, satır ya da
+  chip'e ilk dokunuş yalnızca klavyeyi kapatıyordu. Artık `Container` ve `ModalContainer` gibi
+  `keyboardShouldPersistTaps='handled'` veriyor; `scrollViewProps` içindeki bir değer yine kazanır.
+  Kontrol edin: klavye açıkken kaydırılabilir bir `Content` içindeki bir button'a tek dokunuş artık
+  çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. Bir button ya da satırın karşıladığı
+  dokunuş artık klavyeyi kapatmaz: bir Gönder ya da İleri button'u klavye açıkken çalışır, açtığı
+  bir sheet, modal ya da alert de klavye açıkken görünür. Migration: sheet açan ya da bir sonraki
+  adıma geçen handler'larda `Keyboard.dismiss()` çağırın ya da eski davranışı
+  `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` ile koruyun. Kaydırılabilir bir
+  `Content`'in snapshot testi, scroll view'ında `keyboardShouldPersistTaps="handled"` kazanır.
+- **`DateInput` `date` modunda `minimumDate`'ten önceki bir anı hiç bildirmiyor.** Minimumdan önceki
+  bir gün `minimumDate` ile değiştiriliyor, sonra gününün gece yarısına çekiliyordu; minimumun kendi
+  günü de bu gece yarısını veriyordu. Bu yüzden saati olan bir `minimumDate` (örneğin bugün 15:00)
+  aşılıyor ve uygulamanın `date >= minimumDate` kontrolü başarısız oluyordu. Seçilen günün gece
+  yarısı `minimumDate`'ten önceyse `onDateChange` artık `minimumDate`'in kendisini veriyor; diğer her
+  gün iOS'ta ve Android'de, `modal-date` listesinin günleri için de, yine gece yarısını veriyor.
+  `maximumDate` hiç aşılmıyordu; `time` ve `datetime` modları değişmedi. Kontrol edin:
+  - Alışılmış "şu andan önce değil" kurulumunda, `minimumDate={new Date()}`, bugünü seçmek artık gece
+    yarısını değil, bugünü o `minimumDate`'in saatiyle verir.
+  - Minimumun gününde bir `value` ile mount olan bir alan (örneğin yerel gece yarısı olarak okunan
+    `'2026-12-19'`) mount'ta eskisi gibi `onDateChange`'i çağırır, ama artık aynı gece yarısıyla
+    değil `minimumDate` ile. `Date`'i ya da bir ISO string'i saklayan bir uygulama, ekran açılınca
+    değerinin değiştiğini görür: form "dirty" olur, "kaydedilmemiş değişiklikler" uyarıları ya da
+    autosave tetiklenebilir. Migration: değeri değişmiş saymadan önce anı değil günü karşılaştırın
+    ya da yalnızca gün önemliyse `minimumDate`'i gece yarısında verin (`startOfDay(new Date())`).
+  - `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
 
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
@@ -437,18 +465,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: grup bir `Container`, bir
   `ModalContainer` ya da `keyboardShouldPersistTaps='handled'` verilmiş bir scroll view içindeyse,
   klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır; kaydırılabilir bir
-  `Content` de artık dokunuşları iletiyor (bir sonraki maddeye bakın). React Native'in varsayılanını
-  koruyan bir scroll view içinde ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki
-  scroll view alır. Satırda chip'lerin arasına dokunmak klavyeyi yine kapatır.
-- **Kaydırılabilir bir `Content` içindeki dokunuş, klavye açıkken hedefine ulaşıyor.**
-  `scrollEnabled` ya da `keyboardAvoidingView` verildiğinde `Content`'in scroll view'ı React
-  Native'in varsayılanını koruyordu; bu yüzden bir alan odaktayken bir button, satır ya da chip'e
-  ilk dokunuş yalnızca klavyeyi kapatıyordu. Artık `Container` ve `ModalContainer` gibi
-  `keyboardShouldPersistTaps='handled'` veriyor; `scrollViewProps` içindeki bir değer yine kazanır.
-  Kontrol edin: klavye açıkken kaydırılabilir bir `Content` içindeki bir button'a tek dokunuş artık
-  çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. Eski davranışı korumak için
-  `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` verin. Kaydırılabilir bir `Content`'in
-  snapshot testi, scroll view'ında `keyboardShouldPersistTaps="handled"` kazanır.
+  `Content` de artık dokunuşları iletiyor (Breaking change'ler altındaki maddesine bakın). React
+  Native'in varsayılanını koruyan bir scroll view içinde ilk dokunuş yine yalnızca klavyeyi kapatır,
+  çünkü dokunuşu dıştaki scroll view alır. Satırda chip'lerin arasına dokunmak klavyeyi yine
+  kapatır.
 - **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
   durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
   başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca
@@ -456,15 +476,6 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   Kontrol edin: `start()`'ı bekleyen ya da `stop()` ile duraklatılmış bir timer uygulama geri
   geldiğinde olduğu yerde kalır; hiç başlatılmamış bir timer da uygulamadan çıkıldıktan sonra artık
   `finished: true` bildirmez.
-- **`DateInput` `date` modunda `minimumDate`'ten önceki bir anı hiç bildirmiyor.** Minimumdan önceki
-  bir gün `minimumDate` ile değiştiriliyor, sonra gününün gece yarısına çekiliyordu; minimumun kendi
-  günü de bu gece yarısını veriyordu. Bu yüzden saati olan bir `minimumDate` (örneğin bugün 15:00)
-  aşılıyor ve uygulamanın `date >= minimumDate` kontrolü başarısız oluyordu. Seçilen günün gece
-  yarısı `minimumDate`'ten önceyse `onDateChange` artık `minimumDate`'in kendisini veriyor; diğer her
-  gün iOS'ta ve Android'de, `modal-date` listesinin günleri için de, yine gece yarısını veriyor.
-  `maximumDate` hiç aşılmıyordu; `time` ve `datetime` modları değişmedi. Kontrol edin: gece yarısında
-  olmayan bir `minimumDate` ile onun gününü ya da daha önceki bir günü seçmek artık gece yarısı yerine
-  o anı verir; `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
 - **`List`'in yerleşik empty state'i kısa bir listeye sığıyor.** Empty state en az 283 point
   yüksekliğindeydi ve bu yüksekliğe ortalanıyordu; bu yüzden daha kısa bir yüksekliğe tutulan bir
   listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) başlık dahil alt kısmı

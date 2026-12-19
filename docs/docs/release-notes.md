@@ -162,6 +162,34 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     without its own `.svgrrc`.
   - An app with its own `.svgrrc` with other values: they no longer apply to Rott UI's icons, only
     to the app's own. Colour Rott UI's icons with `variant` and `color`.
+- **A tap inside a scrolling `Content` reaches its target while the keyboard is up, and the
+  keyboard stays up.** With `scrollEnabled` or `keyboardAvoidingView`, `Content`'s scroll view kept
+  React Native's default, so with a field focused the first tap on a button, row or chip only
+  closed the keyboard. It now sets `keyboardShouldPersistTaps='handled'`, as `Container` and
+  `ModalContainer` do; a value in `scrollViewProps` still wins. Check: with the keyboard up, one tap
+  on a button inside a scrolling `Content` now acts, and a tap on empty space still closes the
+  keyboard. A tap that a button or row handles no longer closes the keyboard: a Submit or Next
+  button acts with the keyboard still up, and a sheet, modal or alert it opens appears with the
+  keyboard raised. Migration: call `Keyboard.dismiss()` in the handlers that open a sheet or move
+  on, or keep the old behaviour with `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}`. A
+  snapshot test of a scrolling `Content` gains `keyboardShouldPersistTaps="handled"` on its scroll
+  view.
+- **`DateInput` in `date` mode never reports a moment before `minimumDate`.** A day before the
+  minimum was replaced by `minimumDate` and then moved to midnight of its day, and the day of the
+  minimum gave that midnight too, so a `minimumDate` with a time of day (for example today at
+  15:00) was undercut and an app's check `date >= minimumDate` failed. When midnight of the chosen
+  day is earlier than `minimumDate`, `onDateChange` now gives `minimumDate` itself; every other day
+  still gives its midnight, on iOS and Android and for the days of a `modal-date` list too.
+  `maximumDate` was never passed, and `time` and `datetime` modes are unchanged. Check:
+  - With the usual "not before now" setup, `minimumDate={new Date()}`, choosing today now gives
+    today at the time of day of that `minimumDate`, not midnight.
+  - A field that mounts with a `value` on the minimum's day (for example `'2026-12-19'`, read as
+    local midnight) calls `onDateChange` on mount, as before, but now with `minimumDate` instead of
+    that same midnight. An app that stores the `Date` or an ISO string sees its value change when
+    the screen opens: a form becomes "dirty", and "unsaved changes" prompts or autosave can fire.
+    Migration: compare the day rather than the moment before treating the value as changed, or
+    give `minimumDate` at midnight (`startOfDay(new Date())`) when a day is all that matters.
+  - A test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
 
 ### Keep the previous colours
 
@@ -474,32 +502,15 @@ the fonts (see the font migration above).
   `Container` and `ModalContainer` already do. Check: where the group sits in a `Container`, a
   `ModalContainer` or a scroll view with `keyboardShouldPersistTaps='handled'`, one tap on a chip
   now selects it with the keyboard up, and the keyboard stays open; a scrolling `Content` now passes
-  taps on as well (see the next entry). Inside a scroll view that keeps React Native's default the
-  first tap still only closes the keyboard, because the outer scroll view takes it. A tap on the
-  row between chips still closes the keyboard.
-- **A tap inside a scrolling `Content` reaches its target while the keyboard is up.** With
-  `scrollEnabled` or `keyboardAvoidingView`, `Content`'s scroll view kept React Native's default,
-  so with a field focused the first tap on a button, row or chip only closed the keyboard. It now
-  sets `keyboardShouldPersistTaps='handled'`, as `Container` and `ModalContainer` do; a value in
-  `scrollViewProps` still wins. Check: with the keyboard up, one tap on a button inside a scrolling
-  `Content` now acts, and a tap on empty space still closes the keyboard. To keep the old
-  behaviour, pass `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}`. A snapshot test of a
-  scrolling `Content` gains `keyboardShouldPersistTaps="handled"` on its scroll view.
+  taps on as well (see its entry under Breaking changes). Inside a scroll view that keeps React
+  Native's default the first tap still only closes the keyboard, because the outer scroll view
+  takes it. A tap on the row between chips still closes the keyboard.
 - **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
   stopped the timer and coming back started it, whatever it was doing before, so a timer that was
   never started or was paused began to count by itself. Now only a timer that was counting when
   the app left goes on, less the time away, as before. Check: a timer that waits for `start()`, or
   one paused with `stop()`, stays where it was after the app comes back, and a timer never started
   no longer reports `finished: true` once the app has been left.
-- **`DateInput` in `date` mode never reports a moment before `minimumDate`.** A day before the
-  minimum was replaced by `minimumDate` and then moved to midnight of its day, and the day of the
-  minimum gave that midnight too, so a `minimumDate` with a time of day (for example today at
-  15:00) was undercut and an app's check `date >= minimumDate` failed. When midnight of the chosen
-  day is earlier than `minimumDate`, `onDateChange` now gives `minimumDate` itself; every other day
-  still gives its midnight, on iOS and Android and for the days of a `modal-date` list too.
-  `maximumDate` was never passed, and `time` and `datetime` modes are unchanged. Check: with a
-  `minimumDate` that is not at midnight, choosing its day or an earlier one now gives that moment
-  instead of midnight; a test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
 - **`List`'s built-in empty state fits a short list.** The empty state was at least 283 points
   tall and centred in that height, so in a list held to less (by `height`, `itemsToShow` or a
   numeric `maxHeight`) its bottom, the title included, was cut off and could not be scrolled to.

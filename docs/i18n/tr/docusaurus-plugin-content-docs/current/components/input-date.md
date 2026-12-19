@@ -40,7 +40,7 @@ const [date, setDate] = useState<Date>()
 
 - Alan, `value`'yu verdiğiniz gibi gösterir; bu yüzden okunmasını istediğiniz biçimde formatlayın.
 - Picker aynı string'i `new Date(value)` ile okur; JavaScript'in parse edebildiği bir tarih olmalıdır. `yyyy-MM-dd` değeri cihazın saat diliminde yorumlanır.
-- `value` ile mount olan bir input, `onDateChange`'i o tarihle bir kez çağırır.
+- `value` ile mount olan bir input, `onDateChange`'i bir kez çağırır; tarih önce `minimumDate` ve `maximumDate` arasına çekilir, `date` modunda da bir sonraki maddedeki gibi bildirilir. Bu yüzden bildirilen tarih `value`'dan farklı olabilir: saati olan bir `minimumDate`'in gününde `minimumDate`'in kendisidir.
 - `date` modunda bir tarih bir takvim günüdür. `onDateChange`, seçilen günün uygulama saatine göre gece yarısını verir; o gece yarısı daha erken kalacaksa (saati olan bir minimumun kendi gününde) `minimumDate`'in kendisini verir. Picker her tarihi (değeri, açılış gününü, `minimumDate`'i, `maximumDate`'i) gününün öğle saatinde alır; bu yüzden telefon ile JavaScript motoru geçmiş bir tarihin saat dilimi farkında bir iki saat ayrıştığında gösterdiği gün kaymaz. `time` ve `datetime` modları saatleri değiştirmeden iletir.
 
 ## Tarih Modları {#date-modes}
