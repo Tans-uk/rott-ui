@@ -470,7 +470,9 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) başlık dahil alt kısmı
   kesiliyor ve oraya scroll edilemiyordu. Böyle bir listede empty state artık listenin yüksekliğini
   alıyor ve metin bütün kalsın diye görseli küçülüyor. Daha uzun listeler, kendi yüksekliği olmayan
-  listeler ve element olarak verilen bir `emptyState` değişmedi. Kontrol edin: 283 point'ten kısa boş
+  listeler ve element olarak verilen bir `emptyState` değişmedi. Bir liste, referans cihazda 283
+  point'ten kısaysa kısa sayılır; bu değer empty state'in kendisi gibi ekrana göre ölçeklenir (430
+  point genişliğindeki bir telefonda yaklaşık 312, 375 point'lik birinde 272). Kontrol edin: böyle boş
   bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
   empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
 - **`SelectInput`, `emptyState`'inin açıklamasını gösteriyor.** Seçenek listesinin empty state'i

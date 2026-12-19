@@ -505,9 +505,11 @@ the fonts (see the font migration above).
   numeric `maxHeight`) its bottom, the title included, was cut off and could not be scrolled to.
   In such a list the empty state now takes the list's height, and its picture shrinks so that the
   text stays whole. Taller lists, lists without a height of their own and an `emptyState` given as
-  an element are unchanged. Check: an empty list shorter than 283 points shows a smaller picture
-  with its title; a snapshot test of such a list gains `flexShrink: 1` on the empty state and on
-  its image, and the empty state's height becomes the list's.
+  an element are unchanged. A list counts as short when it is less than 283 points tall on the
+  reference device, scaled to the screen like the empty state itself (about 312 on a 430-point-wide
+  phone, 272 on a 375-point one). Check: such an empty list shows a smaller picture with its title;
+  a snapshot test of such a list gains `flexShrink: 1` on the empty state and on its image, and the
+  empty state's height becomes the list's.
 - **`SelectInput` shows the description of its `emptyState`.** The empty state of the option list
   showed the app's `title` twice, the second time in place of the `description`, which was dropped.
   Check: an `emptyState` with a `title` and a `description` now shows each once; one with only a

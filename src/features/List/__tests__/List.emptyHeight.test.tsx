@@ -3,6 +3,7 @@ import React from 'react'
 import {StyleSheet, Text} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {List} from '../components'
 
 /**
@@ -68,13 +69,28 @@ describe('List -> built-in empty state height', () => {
     const screen = await renderEmptyList({height: 400})
     const listHeight = flat(listContainer(screen)).height as number
 
-    expect(listHeight).toBeGreaterThan(283)
+    expect(listHeight).toBeGreaterThan(display.normalize(283))
     expect(flat(emptyContainer(screen)).height).toBe(listHeight)
     expect(flat(screen.getByTestId('list-empty-test-id'))).not.toHaveProperty('flexShrink')
     expect(flat(screen.getByTestId('empty-state-image-test-id'))).not.toHaveProperty('flexShrink')
     expect(flat(screen.getByTestId('empty-state-image-test-id')).height).toBe(
       flat(screen.getByTestId('empty-state-image-test-id')).width
     )
+  })
+
+  // React Native's Jest setup mocks a 750-point-wide window, not the 390-point reference device,
+  // so sizes are scaled here; the list's height and the empty state's must be compared scaled.
+  it('judges a short list in scaled points on a screen wider than the reference', async () => {
+    expect(display.normalize(283)).toBeGreaterThan(283)
+
+    const screen = await renderEmptyList({height: 200})
+    const listHeight = flat(listContainer(screen)).height as number
+
+    expect(listHeight).toBeGreaterThan(283)
+    expect(listHeight).toBeLessThan(display.normalize(283))
+    expect(flat(emptyContainer(screen)).height).toBe(listHeight)
+    expect(flat(screen.getByTestId('list-empty-test-id')).flexShrink).toBe(1)
+    expect(flat(screen.getByTestId('empty-state-image-test-id')).flexShrink).toBe(1)
   })
 
   it('is unchanged in a list without a height of its own: at least 283 points', async () => {

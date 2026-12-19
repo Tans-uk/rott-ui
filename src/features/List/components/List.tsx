@@ -170,7 +170,10 @@ export const List: FC<ListProps<any>> = forwardRef(
       (value): value is number => typeof value === 'number'
     )
     const shortHeight = heldTo.length ? Math.min(...heldTo) : undefined
-    const fitsShortList = shortHeight !== undefined && shortHeight < minContainerHeight
+    // The list's height is scaled from the reference device, and so is everything the empty state
+    // draws, so the empty state's height is scaled too before the two are compared.
+    const fitsShortList =
+      shortHeight !== undefined && shortHeight < display.normalize(minContainerHeight)
     const emptyStateHeight = fitsShortList ? shortHeight : containerHeight
 
     // An emptyState given as an object: its backgroundColor paints the frame around the built-in
