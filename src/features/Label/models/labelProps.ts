@@ -12,4 +12,8 @@ export interface LabelProps extends TextProps, CommonUiProps, PropsWithChildren 
   fontWeight?: FontWeight
   fontFamily?: FontFamily
   letterSpacing?: number
+  /**
+   * @deprecated Has no effect, as a `Label` never applies `flex`; pass it in `style` instead.
+   */
+  flex?: number
 }

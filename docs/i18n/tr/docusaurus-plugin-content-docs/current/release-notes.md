@@ -469,6 +469,9 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - `Container` üzerinde `isModalScreen`.
 - `ImageBackground` üzerinde `disableSafeAreaView`.
 - `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
+- `Label` üzerinde `flex`. Ortak prop'lar üzerinden tiplenmiş, ama bir `Label` onu hiç uygulamadı.
+  Bunun yerine `style` içinde verin. Kontrol edin: `flex` veren bir `Label` eskisi gibi görünür;
+  değeri `style`'a taşımak onu etkili hale getirir ve layout'u değiştirebilir.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 

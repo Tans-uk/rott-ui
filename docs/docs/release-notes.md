@@ -506,6 +506,9 @@ your code:
 - `isModalScreen` on `Container`.
 - `disableSafeAreaView` on `ImageBackground`.
 - `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
+- `flex` on `Label`. It is typed through the shared props, but a `Label` never applied it. Pass it
+  in `style` instead. Check: a `Label` that passes `flex` looks as before; moving the value into
+  `style` makes it take effect and can change the layout.
 
 ### Needs a device check
 

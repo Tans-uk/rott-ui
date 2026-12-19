@@ -92,6 +92,7 @@ fallback when there are no children).
 | `fontWeight` | `FontWeight` | - | `100`-`900`, `'normal'` or `'bold'` |
 | `textCenter` | `boolean` | `false` | Center align |
 | `numberOfLines` | `number` | - | Max lines |
+| `flex` | `number` | - | Deprecated: has no effect. Pass it in `style` instead, for example `style={{ flex: 1 }}` |
 
 ## Examples
 
