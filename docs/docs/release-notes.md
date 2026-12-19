@@ -561,6 +561,16 @@ the fonts (see the font migration above).
   bar (see [Needs a device check](#needs-a-device-check)). A snapshot test that runs at the font
   scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and `minimumFontScale` on the
   title and the subtitle.
+- **`TabWidget` shrinks a long tab title instead of shortening it when the system text is
+  larger.** Every bar shares its width equally between the tabs and holds each title to one line,
+  so with a larger system text size a title wider than its tab ended in "..." ("Inco..." with the
+  largest iOS sizes, "Pending (3)" from 1.5 times the default in a segmented bar of three). Above
+  the default size the titles of the `underline` bar, with or without the pager, and of the
+  `segmented` bar now get smaller until they fit. At the default text size and below nothing
+  changes. Check: with a larger system text size a long tab title is drawn smaller than a short
+  one; a `segmented` bar with more than four titles scrolls as before. A snapshot test that runs at
+  the font scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and `minimumFontScale`
+  on every tab title.
 
 ### Added {#added-0180}
 

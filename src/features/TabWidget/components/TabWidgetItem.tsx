@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {type FC} from 'react'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
@@ -34,6 +35,8 @@ export const TabWidgetItem: FC<
   disabled,
   ...props
 }) => {
+  // Above the default text size a title wider than its tab shrinks instead of ending in "...".
+  const {shrinkToFit} = useLargeText()
   // TabWidget renders this only in pager mode, which requires the package; a direct use needs it too.
   const tabView = loadTabView()
   if (!tabView) {
@@ -71,6 +74,7 @@ export const TabWidgetItem: FC<
               fontWeight={700}
               fontFamily='bold'
               numberOfLines={1}
+              {...shrinkToFit}
               color={themeConfig.colors.white}>
               {route.title}
             </Label>

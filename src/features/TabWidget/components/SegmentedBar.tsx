@@ -9,6 +9,7 @@ import {
   type LayoutChangeEvent,
 } from 'react-native'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import type {TThemeTone} from '../../../theme/theme'
@@ -105,6 +106,8 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
   backgroundColor,
 }) => {
   const reduceMotion = useReduceMotion()
+  // Above the default text size a title wider than its segment shrinks instead of ending in "...".
+  const {shrinkToFit} = useLargeText()
   const colors = getSegmentColors({appearance, tone, backgroundColor})
   const scrolling = titles.length > SEGMENTED_SCROLL_THRESHOLD
   const [frames, setFrames] = useState<(Frame | undefined)[]>([])
@@ -226,6 +229,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
               fontWeight={isSelected ? 700 : 400}
               numberOfLines={1}
               ellipsizeMode='tail'
+              {...shrinkToFit}
               flex={0}
               color={isSelected ? colors.selectedText : colors.unselectedText}>
               {title}

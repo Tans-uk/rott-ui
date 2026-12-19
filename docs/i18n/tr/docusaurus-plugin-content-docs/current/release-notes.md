@@ -531,6 +531,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
   font scale'inde (2) koşan bir snapshot testi başlıkta ve alt başlıkta `adjustsFontSizeToFit` ve
   `minimumFontScale` görür.
+- **`TabWidget`, sistem yazı boyutu büyütüldüğünde uzun bir sekme başlığını kısaltmak yerine
+  küçültüyor.** Her bar genişliğini sekmeler arasında eşit paylaştırıyor ve her başlığı tek satıra
+  tutuyor; bu yüzden büyütülmüş sistem yazı boyutunda sekmesinden geniş bir başlık "..." ile
+  bitiyordu (en büyük iOS boyutlarında "Inco...", üç sekmeli bir segmented bar'da varsayılanın 1,5
+  katından itibaren "Pending (3)"). Varsayılan boyutun üstünde, pager'lı ya da pager'sız
+  `underline` bar'ın ve `segmented` bar'ın başlıkları artık sığana kadar küçülüyor. Varsayılan yazı
+  boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir
+  sekme başlığı kısa bir başlıktan daha küçük çizilir; dörtten fazla başlığı olan bir `segmented`
+  bar eskisi gibi scroll edilir. React Native'in Jest mock'unun font scale'inde (2) koşan bir
+  snapshot testi her sekme başlığında `adjustsFontSizeToFit` ve `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

@@ -3,6 +3,7 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {type LayoutChangeEvent} from 'react-native'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -34,6 +35,8 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
   backgroundColor = themeConfig.colors['grey-800'],
 }) => {
   const reduceMotion = useReduceMotion()
+  // Above the default text size a title wider than its tab shrinks instead of ending in "...".
+  const {shrinkToFit} = useLargeText()
   const [barWidth, setBarWidth] = useState(0)
   // Derived, so a changed tab count re-sizes the indicator without a new layout pass.
   const tabWidth = titles.length > 0 ? barWidth / titles.length : 0
@@ -93,6 +96,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
                 fontWeight={700}
                 fontFamily='bold'
                 numberOfLines={1}
+                {...shrinkToFit}
                 color={
                   selected ? themeConfig.colors.white : themeConfig.colors['neutral-blue-alpha']
                 }>
