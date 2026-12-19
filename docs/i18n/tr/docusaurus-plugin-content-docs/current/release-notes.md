@@ -148,6 +148,29 @@ migration adımıyla birlikte listelenir.
     autosave tetiklenebilir. Migration: değeri değişmiş saymadan önce anı değil günü karşılaştırın
     ya da yalnızca gün önemliyse `minimumDate`'i gece yarısında verin (`startOfDay(new Date())`).
   - `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
+- **`Badge`, `Chip`, `Button`, `Header`, `TabWidget`, `BottomMenu` ya da `CommonItem` çizen testler
+  bunların büyük yazı düzenini görüyor.** Bu component'ler artık sistem yazı boyutunu izliyor (bkz.
+  Düzeltmeler altındaki maddeleri) ve React Native'in Jest mock'u varsayılanın iki katı bir yazı
+  boyutu bildiriyor (`react-native/jest/mocks/NativeModules.js` içinde `fontScale: 2`). Jest setup'ı
+  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir:
+  snapshot'lar değişir (bir `Badge`'de, bir `Chip`'te ve label'ı olan bir `Button`'da `height`
+  yerine `minHeight`; bir `Chip`'in pill'inde `height` yerine `bottom`, gövdesinde dikey bir
+  padding; küçülebilen her label'ın yanında `allowFontScaling={false}` ve `opacity: 0` ile gizli bir
+  kopya), bir `Button` üzerindeki `toHaveStyle({height: 56})` gibi assertion'lar başarısız olur ve
+  `includeHiddenElements: true` ile metne göre yapılan bir sorgu label'ı iki kez bulur. Migration:
+  testleri Rott UI'ın kendi Jest setup'ı ve örnek uygulamasınınki gibi normal yazı boyutunda
+  başlatın; uygulamanın Jest setup dosyasına şu satırları ekleyin:
+
+  ```ts
+  import {Dimensions} from 'react-native'
+
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+  ```
+
+  Ya da farkların yalnızca bunlar olduğunu kontrol edip snapshot'ları güncelleyin (`jest -u`).
 
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
@@ -502,78 +525,81 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **`Badge`, sistem yazı boyutu büyütüldüğünde etiketiyle birlikte büyüyor.** Badge'in sabit bir
   yüksekliği vardı (`sm` için 20, `md` için 24); bu yüzden büyütülmüş sistem yazı boyutunda etiketi
   alttan taşıyordu: Android'de varsayılanın yaklaşık 1,5 katından, iOS'ta ilk erişilebilirlik
-  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum; üst öğenin daralttığı
-  bir etiket (örneğin `badgePosition='right'` olan bir `CommonItem`'da) "..." ile bitmek yerine
-  sığana kadar küçülüyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
+  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum. Üst öğenin daralttığı
+  bir etiket (örneğin `badgePosition='right'` olan bir `CommonItem`'da) sığana kadar küçülüyor, ama
+  varsayılan yazı boyutundakinden hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi
+  gibi "..." ile bitiyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
   büyütülmüş sistem yazı boyutunda bir badge 20 ya da 24 point'ten uzundur ve boyutunun köşe
-  yarıçapını korur. React Native'in Jest mock'unun font scale'inde (varsayılan 1 değil, 2) koşan bir
-  snapshot testi badge'de `height` yerine `minHeight`, etiketinde de `adjustsFontSizeToFit` ve
-  `minimumFontScale` görür.
+  yarıçapını korur. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı
+  maddesi.
 - **`Chip`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Touch row'un (44 point)
   ve içine çizilen pill'in (`sm` için 32, `md` için 40) sabit yükseklikleri vardı; bu yüzden iOS'un
   erişilebilirlik boyutlarından itibaren (varsayılanın yaklaşık 2,6 katı) label pill'den, yaklaşık
   3,1 katından itibaren de row'dan taşıyordu. Varsayılan boyutun üstünde bu yükseklikler artık birer
-  minimum: row label ile birlikte büyüyor, pill de bir yükseklik yerine row'un kenarlarına olan
-  uzaklığını koruyor. Row'un daralttığı bir label "..." ile bitmek yerine sığana kadar küçülüyor.
+  minimum: gövde, pill'in row kenarlarına olan uzaklığı kadar padding alıyor; böylece row label artı
+  her iki yanda bu uzaklık kadar büyüyor, pill de bir yükseklik yerine bu uzaklığı koruyup label'ı
+  sarıyor. Row'un daralttığı bir label sığana kadar küçülüyor, ama varsayılan yazı boyutundakinden
+  hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi gibi "..." ile bitiyor.
   Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: en büyük iOS yazı
-  boyutlarında bir chip 44 point'ten uzundur ve wrap modundaki bir `ChipGroup` satırlarını daha uzun
-  chip'lere göre aralar. React Native'in Jest mock'unun font scale'inde (2) koşan bir snapshot testi
-  chip'te `height` yerine `minHeight`, pill'inde `height` yerine `bottom`, label'ında da
-  `adjustsFontSizeToFit` ve `minimumFontScale` görür.
+  boyutlarında bir chip 44 point'ten uzundur, pill'i label'ın tamamını (alt uzantılar dahil) sarar
+  ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre aralar. Testler: bkz.
+  [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
 - **`Button`, sistem yazı boyutu büyütüldüğünde label'ını bütün tutuyor.** Label, genişliği ve
   yüksekliği sabit, taşanı gizlenen bir butonda tek satıra tutuluyor. Varsayılan yazı boyutunun
-  yaklaşık 2 katından itibaren butondan geniş bir label "..." ile bitiyordu (yarım satırda
-  "Send mo..."); iOS'un erişilebilirlik boyutlarından itibaren de (yaklaşık 2,6 katı) `xs` ve `sm`
-  boyutları label'ı üstten ve alttan kesiyordu. Varsayılan boyutun üstünde label artık genişliğe
-  sığana kadar küçülüyor, label'ı olan bir buton da onunla birlikte büyüyor: yüksekliği bir minimum.
-  `circle` bir buton, label'ı olmayan bir buton ve `style` ile verilen bir yükseklik kendi
-  yüksekliğini koruyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
-  büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini kaydırır;
-  `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da öyle. React Native'in Jest mock'unun font
-  scale'inde (2) koşan bir snapshot testi label'ı olan bir butonda `height` yerine `minHeight`,
-  label'da da `adjustsFontSizeToFit` ve `minimumFontScale` görür.
-- **`Header`, sistem yazı boyutu büyütüldüğünde uzun bir başlığı kısaltmak yerine küçültüyor.**
-  Başlık ve alt başlık, bar'ın ortasında iki 56 point'lik kenar arasında tek satıra tutuluyor; bu
-  yüzden varsayılan yazı boyutunun yaklaşık 2 katından itibaren "Account details" gibi bir başlık
-  "..." ile bitiyordu. Varsayılan boyutun üstünde başlık ve alt başlık artık sığana kadar küçülüyor.
-  Bir `title` ya da `subTitle` nesnesindeki metin prop'ları (`numberOfLines`,
-  `adjustsFontSizeToFit`) yine kazanıyor. Varsayılan yazı boyutunda ve altında hiçbir şey
-  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir başlık kısa bir başlıktan daha
-  küçük çizilir; alt başlığı olan bir başlık yine de bar'dan uzun olabilir (bkz.
-  [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
-  font scale'inde (2) koşan bir snapshot testi başlıkta ve alt başlıkta `adjustsFontSizeToFit` ve
-  `minimumFontScale` görür.
-- **`TabWidget`, sistem yazı boyutu büyütüldüğünde uzun bir sekme başlığını kısaltmak yerine
+  yaklaşık 2 katından itibaren butondan geniş bir label "..." ile bitiyordu (yarım satırda "Send
+  mo..."); iOS'un erişilebilirlik boyutlarından itibaren de (yaklaşık 2,6 katı) `xs` ve `sm`
+  boyutları label'ı üstten ve alttan kesiyordu. Varsayılan boyutun üstünde label'ı olan bir buton
+  artık onunla birlikte büyüyor: yüksekliği bir minimum. `circle` bir buton, label'ı olmayan bir
+  buton ve `style`'ı `height`, `minHeight` ya da `maxHeight` veren bir buton kendi yüksekliğini
+  koruyor. Butondan geniş bir label sığana kadar küçülüyor, ama varsayılan yazı boyutundakinden
+  hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi gibi "..." ile bitiyor.
+  Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı
+  boyutunda bir buton boyutundan uzun olabilir ve altındakini kaydırır; `ButtonGroup`,
+  `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da öyle. Testler: bkz.
+  [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **`Header`, sistem yazı boyutu büyütüldüğünde bir başlığı kısaltmak yerine küçültüyor.** Başlık ve
+  alt başlık, bar'ın ortasında iki 56 point'lik kenar arasında tek satıra tutuluyor; bu yüzden
+  varsayılan yazı boyutunun yaklaşık 2 katından itibaren "Account details" gibi bir başlık "..." ile
+  bitiyordu. Varsayılan boyutun üstünde başlık ve alt başlık artık sığana kadar küçülüyor, ama
+  varsayılan yazı boyutundakinden hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi
+  gibi "..." ile bitiyor. Bir `title` ya da `subTitle` nesnesindeki metin prop'ları
+  (`numberOfLines`, `adjustsFontSizeToFit`) yine kazanıyor. Varsayılan yazı boyutunda ve altında
+  hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir başlık kısa bir
+  başlıktan daha küçük çizilir; bir başlık yine de bar'dan uzun olabilir (bkz. [Cihazda kontrol
+  edilmesi gerekenler](#needs-a-device-check)). Testler: bkz. [Breaking
+  change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **`TabWidget`, sistem yazı boyutu büyütüldüğünde bir sekme başlığını kısaltmak yerine
   küçültüyor.** Her bar genişliğini sekmeler arasında eşit paylaştırıyor ve her başlığı tek satıra
   tutuyor; bu yüzden büyütülmüş sistem yazı boyutunda sekmesinden geniş bir başlık "..." ile
-  bitiyordu (en büyük iOS boyutlarında "Inco...", üç sekmeli bir segmented bar'da varsayılanın 1,5
-  katından itibaren "Pending (3)"). Varsayılan boyutun üstünde, pager'lı ya da pager'sız
-  `underline` bar'ın ve `segmented` bar'ın başlıkları artık sığana kadar küçülüyor. Varsayılan yazı
-  boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir
-  sekme başlığı kısa bir başlıktan daha küçük çizilir; dörtten fazla başlığı olan bir `segmented`
-  bar eskisi gibi scroll edilir. React Native'in Jest mock'unun font scale'inde (2) koşan bir
-  snapshot testi her sekme başlığında `adjustsFontSizeToFit` ve `minimumFontScale` görür.
-- **`BottomMenu`, sistem yazı boyutu büyütüldüğünde uzun bir öğe başlığını kısaltmak yerine
-  küçültüyor.** Öğeler bar'ın genişliğini eşit paylaşıyor ve her başlık tek satıra tutuluyor; bu
-  yüzden büyütülmüş sistem yazı boyutunda öğesinden geniş bir başlık "..." ile bitiyordu (beş öğe ve
-  en büyük iOS boyutlarıyla "Wal...", dört öğeyle varsayılanın 2 katında "Payme..."). Varsayılan
-  boyutun üstünde başlıklar artık sığana kadar küçülüyor. Varsayılan yazı boyutunda ve altında hiçbir
-  şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir öğe başlığı kısa bir
-  başlıktan daha küçük çizilir; en büyük üç iOS boyutunda kısa bir başlık bile öğenin ikonu ile
-  başlığını 56 point'lik öğeden uzun yapar (bkz.
-  [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
-  font scale'inde (2) koşan bir snapshot testi her öğe başlığında `adjustsFontSizeToFit` ve
-  `minimumFontScale` görür.
-- **`CommonItem`, sistem yazı boyutu büyütüldüğünde uzun trailing text'i kısaltmak yerine
-  küçültüyor.** Trailing text, satırın en fazla yarısında tek satıra tutuluyor; bu yüzden varsayılan
-  yazı boyutunun yaklaşık 2 katından itibaren "Due tomorrow" gibi bir değer "..." ile bitiyordu.
-  Varsayılan boyutun üstünde artık sığana kadar küçülüyor; bir `trailingText` nesnesindeki metin
-  prop'ları (`numberOfLines`, `adjustsFontSizeToFit`) yine kazanıyor. Başlık, alt başlık ve
-  açıklama zaten alt satıra geçiyor ve değişmedi; satırın badge'leri yukarıdaki `Badge` maddesine
-  uyuyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem
-  yazı boyutunda uzun trailing text başlıktan daha küçük çizilir. React Native'in Jest mock'unun
-  font scale'inde (2) koşan bir snapshot testi trailing text'te `adjustsFontSizeToFit` ve
-  `minimumFontScale` görür.
+  bitiyordu (en büyük iOS boyutlarında "Inco...", üç sekmeli bir segmented bar'da varsayılanın
+  yaklaşık 1,5 katından itibaren "Pending (3)"). Varsayılan boyutun üstünde, pager'lı ya da
+  pager'sız `underline` bar'ın ve `segmented` bar'ın başlıkları artık sığana kadar küçülüyor, ama
+  varsayılan yazı boyutundakinden hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi
+  gibi "..." ile bitiyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
+  büyütülmüş sistem yazı boyutunda uzun bir sekme başlığı kısa bir başlıktan daha küçük çizilir;
+  dörtten fazla başlığı olan bir `segmented` bar eskisi gibi scroll edilir. Testler: bkz. [Breaking
+  change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **`BottomMenu`, sistem yazı boyutu büyütüldüğünde bir öğe başlığını kısaltmak yerine küçültüyor.**
+  Öğeler bar'ın genişliğini eşit paylaşıyor ve her başlık tek satıra tutuluyor; bu yüzden büyütülmüş
+  sistem yazı boyutunda öğesinden geniş bir başlık "..." ile bitiyordu (beş öğe ve en büyük iOS
+  boyutlarıyla "Wal...", dört öğeyle varsayılanın 2 katında "Payme..."). Varsayılan boyutun üstünde
+  başlıklar artık sığana kadar küçülüyor, ama varsayılan yazı boyutundakinden hiçbir zaman küçük
+  olmuyor: orada bile sığmayan bir label eskisi gibi "..." ile bitiyor. Varsayılan yazı boyutunda ve
+  altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir öğe başlığı
+  kısa bir başlıktan daha küçük çizilir; en büyük üç iOS boyutunda kısa bir başlık bile öğenin ikonu
+  ile başlığını 56 point'lik öğeden uzun yapar (bkz. [Cihazda kontrol edilmesi
+  gerekenler](#needs-a-device-check)). Testler: bkz. [Breaking change'ler](#breaking-changes)
+  altındaki büyük yazı maddesi.
+- **`CommonItem`, sistem yazı boyutu büyütüldüğünde trailing text'i kısaltmak yerine küçültüyor.**
+  Trailing text, satırın en fazla yarısında tek satıra tutuluyor; bu yüzden varsayılan yazı
+  boyutunun yaklaşık 2 katından itibaren "Due tomorrow" gibi bir değer "..." ile bitiyordu.
+  Varsayılan boyutun üstünde artık sığana kadar küçülüyor, ama varsayılan yazı boyutundakinden
+  hiçbir zaman küçük olmuyor: orada bile sığmayan bir label eskisi gibi "..." ile bitiyor. Bir
+  `trailingText` nesnesindeki metin prop'ları (`numberOfLines`, `adjustsFontSizeToFit`) yine
+  kazanıyor. Başlık, alt başlık ve açıklama zaten alt satıra geçiyor ve değişmedi; satırın
+  badge'leri yukarıdaki `Badge` maddesine uyuyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun trailing text başlıktan daha küçük
+  çizilir. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
 
 ### Eklenenler {#added-0180}
 
@@ -612,14 +638,16 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   erişilebilirlik boyutuna kadar, Android'de font boyutu en büyüğünde): `Badge`, `Chip` ve
   `Button`'ın label'larıyla birlikte büyüdüğü; `TabWidget` sekme başlıklarının, `BottomMenu` öğe
   başlıklarının, `Header` başlığı ile alt başlığının, `CommonItem` trailing text'inin ve daralan
-  `Badge`, `Chip` ve `Button` label'larının "..." ile bitmek yerine küçüldüğü. React Native'in new
-  architecture'ında `minimumFontScale`'in etkisi yok: sığmayan bir label 4 point'e kadar küçülür;
-  label'ların okunur kaldığını kontrol edin. Bu sürümde değişmeyen bilinen sınırlar: alt başlığı
-  olan bir `Header`, varsayılan yazı boyutunun yaklaşık 1,5 katından itibaren 56 point'lik bar'ından
-  uzundur; iOS'un AX3 erişilebilirlik boyutundan itibaren (yaklaşık 2,6 katı) bir `BottomMenu`
-  öğesinin ikonu ile başlığı 56 point'lik öğeden uzundur; en büyük iOS boyutlarında bir `Tab`
-  başlığı, sekmeden geniş bir kelimenin içinden bölünür; bir `Button` `loadingText`'i alt satıra
-  geçer ve butondan uzun olabilir.
+  `Badge`, `Chip` ve `Button` label'larının varsayılan boyutta sığıyorlarsa "..." ile bitmek yerine
+  küçüldüğü ve oradakinden hiçbir zaman küçük çizilmediği; varsayılan boyutta bile sığmayan bir
+  label'ın "..." ile bittiği; bir ekranın titremediği: böyle bir label ilk karede eskisi gibi
+  çizilir (kesiliyorsa "..." ile), bir sonraki karede küçülür. Bu sürümde değişmeyen bilinen
+  sınırlar: bir `Header`, alt başlıkla varsayılan yazı boyutunun yaklaşık 1,5 katından, yalnızca
+  başlıkla iOS'un AX4 erişilebilirlik boyutundan itibaren (yaklaşık 3,1 katı, yaklaşık 59 point) 56
+  point'lik bar'ından uzundur; AX3'ten itibaren (yaklaşık 2,6 katı) bir `BottomMenu` öğesinin ikonu
+  ile başlığı 56 point'lik öğeden uzundur; en büyük iOS boyutlarında bir `Tab` başlığı, sekmeden
+  geniş bir kelimenin içinden bölünür; bir `Button` `loadingText`'i alt satıra geçer ve butondan
+  uzun olabilir.
 - Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
   state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
   `info` yüzeylerde okunaklı renkler.
