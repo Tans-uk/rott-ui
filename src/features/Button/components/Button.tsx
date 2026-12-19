@@ -8,6 +8,7 @@ import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {Image} from '../../Image'
 import {Label} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
@@ -84,19 +85,23 @@ export const Button: FC<ButtonProps> = ({
     justifyContentSpaceBetween,
     ...props,
   }).defaultButtonStyle
-  // Above the default text size a label wider than the button shrinks instead of ending in "...",
-  // and a button with a label grows with it. A circle, a button without a label and a height the
-  // app sets in `style` keep their height. At the default size nothing changes.
-  const {large, shrinkToFit, boxHeight} = useLargeText()
+  // Above the default text size a label wider than the button shrinks to fit, never below the
+  // normal size, and a button with a label grows with it. A circle, a button without a label and
+  // an app `style` that sets `height`, `minHeight` or `maxHeight` keep their height. At the
+  // default size nothing changes.
+  const {large, boxHeight} = useLargeText()
   const label = children ?? text
+  const appStyle = StyleSheet.flatten(style)
   const grows =
     large &&
     !circle &&
     label !== undefined &&
     label !== null &&
     label !== '' &&
-    typeof buttonStyle.height === 'number' &&
-    StyleSheet.flatten(style)?.height === undefined
+    Number.isFinite(buttonStyle.height) &&
+    appStyle?.height === undefined &&
+    appStyle?.minHeight === undefined &&
+    appStyle?.maxHeight === undefined
 
   return (
     <TouchableOpacity
@@ -162,7 +167,7 @@ export const Button: FC<ButtonProps> = ({
       )}
 
       {!isLoading && (
-        <Label
+        <FittingLabel
           numberOfLines={1}
           textCenter
           fontFamily={fontFamily ?? (fontWeight ? undefined : 'bold')}
@@ -174,10 +179,9 @@ export const Button: FC<ButtonProps> = ({
           fontWeight={fontWeight}
           style={
             ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
-          }
-          {...shrinkToFit}>
+          }>
           {label}
-        </Label>
+        </FittingLabel>
       )}
 
       {isLoading && (

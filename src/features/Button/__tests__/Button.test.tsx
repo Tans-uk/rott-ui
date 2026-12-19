@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {contrast} from '../../../__tests__/utils/contrast'
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
 import {Button} from '../components'
@@ -613,6 +613,8 @@ describe('Button -> accessibility', () => {
 })
 
 const FIXED_HEIGHT = {height: 40}
+const MIN_HEIGHT = {minHeight: 30}
+const MAX_HEIGHT = {maxHeight: 60}
 
 describe('Button -> larger system text size', () => {
   const {buttonTestId} = testId
@@ -647,14 +649,49 @@ describe('Button -> larger system text size', () => {
     expect(styleOf(getByTestId('xs')).height).toBeUndefined()
   })
 
-  it('shrinks a label wider than the button instead of ending it in "..."', async () => {
+  it('shrinks a label wider than the button that fits it at the normal text size', async () => {
     await setFontScale(2)
-    const {getByText} = await render(<Button size='xs' text='Pay now' />)
-    const label = getByText('Pay now')
+    const view = await render(<Button size='xs' text='Pay now' />)
+    const label = fitLabel(view, 'Pay now', {natural: 48, drawn: 80})
 
     expect(label.props.numberOfLines).toBe(1)
     expect(label.props.adjustsFontSizeToFit).toBe(true)
     expect(label.props.minimumFontScale).toBe(0.5)
+  })
+
+  it('keeps the "..." of a label too wide for the button even at the normal text size', async () => {
+    await setFontScale(2)
+    const view = await render(<Button size='xs' text='Pay now' />)
+    const label = fitLabel(view, 'Pay now', {natural: 90, drawn: 80})
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBeUndefined()
+  })
+
+  it('leaves the height to an app style that sets minHeight or maxHeight', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='min' text='Send' style={MIN_HEIGHT} />
+        <Button testID='max' text='Send' style={MAX_HEIGHT} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('min'))).toMatchObject({height: display.px(56), minHeight: 30})
+    expect(styleOf(getByTestId('max'))).toMatchObject({height: display.px(56), maxHeight: 60})
+    expect(styleOf(getByTestId('max')).minHeight).toBeUndefined()
+  })
+
+  it('does not grow from a height that is not a number', async () => {
+    await setFontScale(2)
+    // A numeric `height` (outside the types) beside the default `size` gives the button a height
+    // of NaN and a maxHeight of 40 today.
+    const untyped = {height: 40} as any
+    const {getByTestId} = await render(<Button testID='nan' text='Send' {...untyped} />)
+
+    expect(styleOf(getByTestId('nan')).height).toBeNaN()
+    expect(styleOf(getByTestId('nan')).maxHeight).toBe(display.normalize(40))
+    expect(styleOf(getByTestId('nan')).minHeight).toBeUndefined()
   })
 
   it('keeps the height of a button without a label, of a circle and of an app style', async () => {
