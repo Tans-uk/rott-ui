@@ -436,10 +436,19 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;
   `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: grup bir `Container`, bir
   `ModalContainer` ya da `keyboardShouldPersistTaps='handled'` verilmiş bir scroll view içindeyse,
-  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır. React Native'in
-  varsayılanını koruyan bir scroll view içinde (örneğin `scrollEnabled` verilmiş bir `Content`)
-  ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki scroll view alır. Satırda
-  chip'lerin arasına dokunmak klavyeyi yine kapatır.
+  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır; kaydırılabilir bir
+  `Content` de artık dokunuşları iletiyor (bir sonraki maddeye bakın). React Native'in varsayılanını
+  koruyan bir scroll view içinde ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki
+  scroll view alır. Satırda chip'lerin arasına dokunmak klavyeyi yine kapatır.
+- **Kaydırılabilir bir `Content` içindeki dokunuş, klavye açıkken hedefine ulaşıyor.**
+  `scrollEnabled` ya da `keyboardAvoidingView` verildiğinde `Content`'in scroll view'ı React
+  Native'in varsayılanını koruyordu; bu yüzden bir alan odaktayken bir button, satır ya da chip'e
+  ilk dokunuş yalnızca klavyeyi kapatıyordu. Artık `Container` ve `ModalContainer` gibi
+  `keyboardShouldPersistTaps='handled'` veriyor; `scrollViewProps` içindeki bir değer yine kazanır.
+  Kontrol edin: klavye açıkken kaydırılabilir bir `Content` içindeki bir button'a tek dokunuş artık
+  çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. Eski davranışı korumak için
+  `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` verin. Kaydırılabilir bir `Content`'in
+  snapshot testi, scroll view'ında `keyboardShouldPersistTaps="handled"` kazanır.
 - **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
   durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
   başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca

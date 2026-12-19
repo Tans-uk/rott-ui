@@ -473,10 +473,18 @@ the fonts (see the font migration above).
   first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
   `Container` and `ModalContainer` already do. Check: where the group sits in a `Container`, a
   `ModalContainer` or a scroll view with `keyboardShouldPersistTaps='handled'`, one tap on a chip
-  now selects it with the keyboard up, and the keyboard stays open. Inside a scroll view that keeps
-  React Native's default (a `Content` with `scrollEnabled`, for one) the first tap still only
-  closes the keyboard, because the outer scroll view takes it. A tap on the row between chips
-  still closes the keyboard.
+  now selects it with the keyboard up, and the keyboard stays open; a scrolling `Content` now passes
+  taps on as well (see the next entry). Inside a scroll view that keeps React Native's default the
+  first tap still only closes the keyboard, because the outer scroll view takes it. A tap on the
+  row between chips still closes the keyboard.
+- **A tap inside a scrolling `Content` reaches its target while the keyboard is up.** With
+  `scrollEnabled` or `keyboardAvoidingView`, `Content`'s scroll view kept React Native's default,
+  so with a field focused the first tap on a button, row or chip only closed the keyboard. It now
+  sets `keyboardShouldPersistTaps='handled'`, as `Container` and `ModalContainer` do; a value in
+  `scrollViewProps` still wins. Check: with the keyboard up, one tap on a button inside a scrolling
+  `Content` now acts, and a tap on empty space still closes the keyboard. To keep the old
+  behaviour, pass `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}`. A snapshot test of a
+  scrolling `Content` gains `keyboardShouldPersistTaps="handled"` on its scroll view.
 - **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
   stopped the timer and coming back started it, whatever it was doing before, so a timer that was
   never started or was paused began to count by itself. Now only a timer that was counting when

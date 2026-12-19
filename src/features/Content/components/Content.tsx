@@ -93,6 +93,9 @@ export const Content: FC<ContentProps> = ({
           contentInsetAdjustmentBehavior='always' // ios only
           overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
           bounces={scrollEnabled} // ios only
+          // A tap on a button, row or chip acts while the keyboard is up; a tap on empty space still
+          // closes it. Like Container and ModalContainer; an app can pass 'never' to go back.
+          keyboardShouldPersistTaps='handled'
           // Consumer props override the defaults above but never the keys below
           {...scrollViewProps}
           contentContainerStyle={StyleSheet.flatten([

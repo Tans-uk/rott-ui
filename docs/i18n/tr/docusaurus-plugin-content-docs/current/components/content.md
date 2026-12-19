@@ -87,11 +87,15 @@ function MyScreen() {
 </Content>
 ```
 
+## Klavye açıkken dokunuşlar {#taps-while-the-keyboard-is-up}
+
+`Content` kaydırılabilir olduğunda scroll view'ına `keyboardShouldPersistTaps='handled'` verir: klavye açıkken bir button, satır ya da chip'e tek dokunuş hemen çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. İlk dokunuşun yalnızca klavyeyi kapattığı eski davranışa dönmek için `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` verin.
+
 ## Scroll event'leri ve ref {#scroll-events-and-ref}
 
 `scrollViewProps`, içteki scroll view'a prop geçirir; `onScroll`, `ref` gibi prop'lar buradan verilir. `scrollEnabled` ya da `keyboardAvoidingView` verilmediyse yok sayılır.
 
-Content'in varsayılanları (indicator'lar, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`) override edilebilir. Şu key'ler `scrollViewProps` ile verilemez: `children`, `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace`. Bunlar için `Content` üzerindeki `contentContainerStyle`, `refreshControl` ve `keyboardVerticalOffset` kullanılır.
+Content'in varsayılanları (indicator'lar, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`, `keyboardShouldPersistTaps`) override edilebilir. Şu key'ler `scrollViewProps` ile verilemez: `children`, `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace`. Bunlar için `Content` üzerindeki `contentContainerStyle`, `refreshControl` ve `keyboardVerticalOffset` kullanılır.
 
 Infinite scroll, listenin sonuna yaklaşınca daha fazla item yükleme:
 
