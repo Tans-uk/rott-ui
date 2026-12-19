@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text} from 'react-native'
 
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
@@ -547,14 +547,24 @@ describe('Common -> Common Item with a larger system text size', () => {
     expect(text.props.minimumFontScale).toBeUndefined()
   })
 
-  it('shrinks trailing text wider than its half of the row instead of ending it in "..."', async () => {
+  it('shrinks trailing text that fits its half of the row at the normal text size', async () => {
     await setFontScale(2)
-    const {getByTestId} = await render(<CommonItem title='Rent' trailingText='Due tomorrow' />)
-    const text = getByTestId('trailing-text-test-id')
+    const view = await render(<CommonItem title='Rent' trailingText='Due tomorrow' />)
+    const text = fitLabel(view, 'Due tomorrow', {natural: 94, drawn: 155})
 
+    expect(text.props.testID).toBe('trailing-text-test-id')
     expect(text.props.numberOfLines).toBe(1)
     expect(text.props.adjustsFontSizeToFit).toBe(true)
     expect(text.props.minimumFontScale).toBe(0.5)
+  })
+
+  it('keeps the "..." of trailing text too wide even at the normal text size', async () => {
+    await setFontScale(2)
+    const view = await render(<CommonItem title='Rent' trailingText='Due tomorrow' />)
+    const text = fitLabel(view, 'Due tomorrow', {natural: 160, drawn: 155})
+
+    expect(text.props.numberOfLines).toBe(1)
+    expect(text.props.adjustsFontSizeToFit).toBeUndefined()
   })
 
   it('lets the text props of a trailingText object win', async () => {

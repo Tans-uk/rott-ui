@@ -1,7 +1,6 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {isValidElement, memo, useContext, type FC} from 'react'
 
-import {useLargeText} from '../../../hooks/useLargeText'
 import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
@@ -10,6 +9,7 @@ import {Icon, type IconProps} from '../../Icon'
 import {CheckBoxInput} from '../../Input'
 import {Item} from '../../Item'
 import {Label, type LabelProps} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import {CommonItemGroupContext} from '../contexts'
 import type {CommonItemProps} from '../models'
@@ -75,9 +75,6 @@ export const CommonItem: FC<CommonItemProps> = memo(
     // Re-renders on a config change (e.g. the reference device); memo would otherwise keep old sizes.
     useRottContext()
     const inGroup = useContext(CommonItemGroupContext)
-    // Above the default text size trailing text wider than its half of the row shrinks instead of
-    // ending in "..."; a trailingText object's own text props still win.
-    const {shrinkToFit} = useLargeText()
     const badges = (badge === undefined ? [] : Array.isArray(badge) ? badge : [badge]).map(
       (item, index) => ({key: `${index}-${item.label}`, props: item})
     )
@@ -342,18 +339,18 @@ export const CommonItem: FC<CommonItemProps> = memo(
                     </Item>
                   )}
                   {hasTrailingText && (
-                    <Label
+                    // With larger text, shrinks if it fits here at the normal size (FittingLabel).
+                    <FittingLabel
                       testID='trailing-text-test-id'
                       variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}
                       fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
                       fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
                       numberOfLines={1}
-                      {...shrinkToFit}
                       flexShrink={1}
                       marginLeft={showRightBadges ? 8 : undefined}
                       {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
                       {trailingContent}
-                    </Label>
+                    </FittingLabel>
                   )}
                 </Item>
               )}
