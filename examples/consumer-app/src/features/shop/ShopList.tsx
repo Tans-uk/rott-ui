@@ -26,7 +26,6 @@ import type { ProductId } from '../../navigation/types';
 import { FIELD_BORDER } from '../../ui/fieldLabel';
 import { matches } from '../../ui/search';
 import { productName, productPrice, tileColor } from './catalog';
-import { tapsThroughKeyboard } from '../../ui/tapsThroughKeyboard';
 import { DISPLAY_TEXT_LIMIT, useSmallButtonWidth } from '../../ui/useLargeText';
 
 export interface ShopFilters {
@@ -206,14 +205,7 @@ export function ShopList({ filters, onFilters, onOpen }: ShopListProps) {
     // The side space is on the parts inside the scroll view, not on the scroll view: the lead and
     // the chips reach the screen's edges, as on the canvas.
     // The search is above the products: a tap on one goes through while the search has the keyboard.
-    <Content
-      flex={1}
-      scrollEnabled
-      noPadding
-      gap={16}
-      backgroundColor="white"
-      scrollViewProps={tapsThroughKeyboard}
-    >
+    <Content flex={1} scrollEnabled noPadding gap={16} backgroundColor="white">
       <Item flex={0} paddingHorizontal={16} paddingTop={4}>
         <Input
           name="search"

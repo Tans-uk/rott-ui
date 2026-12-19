@@ -20,7 +20,6 @@ import { ResultView } from '../../../ui/ResultView';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
-import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { CartStep } from './CartStep';
 import { CheckoutProblem } from './CheckoutProblem';
@@ -171,8 +170,6 @@ export function CheckoutScreen() {
             paddingBottom={24}
             gap={16}
             backgroundColor="grey-100"
-            // The delivery and payment fields sit above choices and buttons to tap.
-            scrollViewProps={tapsThroughKeyboard}
           >
             {broken !== null && (
               <CheckoutProblem broken={broken} onFix={goTo} />

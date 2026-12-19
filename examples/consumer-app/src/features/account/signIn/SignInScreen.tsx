@@ -17,7 +17,6 @@ import { Halves } from '../../../ui/Halves';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
-import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { today } from '../../../data/person';
 import { CodeStep } from './CodeStep';
@@ -145,13 +144,7 @@ export function SignInScreen() {
     <Container noPadding backgroundColor="grey-800">
       <StepHeader title={texts.screens.SignIn} steps={steps} />
       {/* Each step's field sits above the buttons of the step. */}
-      <Content
-        flex={1}
-        scrollEnabled
-        noPadding
-        backgroundColor="white"
-        scrollViewProps={tapsThroughKeyboard}
-      >
+      <Content flex={1} scrollEnabled noPadding backgroundColor="white">
         <Halves
           first={<SignInDog step={shown} />}
           second={

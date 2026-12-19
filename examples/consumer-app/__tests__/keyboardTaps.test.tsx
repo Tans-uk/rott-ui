@@ -1,6 +1,7 @@
 /**
  * A tap while the keyboard is up reaches what it lands on: every scrolling screen with a text field
- * above things to tap lets taps through its scroll view (`keyboardShouldPersistTaps="handled"`).
+ * above things to tap lets taps through its scroll view (`keyboardShouldPersistTaps="handled"`,
+ * the library `Content`'s default).
  * A row of chips is a scroll view of its own inside that one, so it is checked too.
  * Jest shows no keyboard, so these pin the setting; the behaviour itself is seen on a device.
  *

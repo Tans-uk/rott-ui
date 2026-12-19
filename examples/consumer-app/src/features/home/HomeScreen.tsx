@@ -14,7 +14,6 @@ import { version } from '@tansuk/rott-ui/package.json';
 import type { TabParamList } from '../../navigation/types';
 import { Halves } from '../../ui/Halves';
 import { ScreenStatusBar } from '../../ui/ScreenStatusBar';
-import { tapsThroughKeyboard } from '../../ui/tapsThroughKeyboard';
 import { Gallery, type GalleryFilters } from './Gallery';
 import { LiveDog } from './LiveDog';
 
@@ -110,8 +109,7 @@ export function HomeScreen() {
         noPadding
         backgroundColor="white"
         contentContainerStyle={styles.fill}
-        // The search is at the top: a tap on a tile or a chip goes through while it has the keyboard.
-        scrollViewProps={{ ...tapsThroughKeyboard, testID: 'home-scroll' }}
+        scrollViewProps={{ testID: 'home-scroll' }}
       >
         <Halves
           first={filters.query.trim() === '' ? <DogHalf /> : null}
