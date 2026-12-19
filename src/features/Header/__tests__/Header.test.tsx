@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render, renderAsync, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {RottProvider, themeConfig} from '../../../providers'
 import {Icon, type IconKeys} from '../../Icon'
@@ -477,15 +477,26 @@ describe('Header -> larger system text size', () => {
     }
   })
 
-  it('shrinks a title and a subtitle wider than the middle instead of ending them in "..."', async () => {
+  it('shrinks a title and a subtitle that fit the middle at the normal text size', async () => {
     await setFontScale(2)
-    const {getByTestId} = await render(<Header title='Account details' subTitle='Step 2 of 3' />)
+    const view = await render(<Header title='Account details' subTitle='Step 2 of 3' />)
 
-    for (const id of ['header-title-test-id', 'header-subtitle-test-id']) {
-      expect(getByTestId(id).props.numberOfLines).toBe(1)
-      expect(getByTestId(id).props.adjustsFontSizeToFit).toBe(true)
-      expect(getByTestId(id).props.minimumFontScale).toBe(0.5)
+    for (const text of ['Account details', 'Step 2 of 3']) {
+      const label = fitLabel(view, text, {natural: 120, drawn: 230})
+      expect(label.props.numberOfLines).toBe(1)
+      expect(label.props.adjustsFontSizeToFit).toBe(true)
+      expect(label.props.minimumFontScale).toBe(0.5)
     }
+    expect(view.getByTestId('header-title-test-id').props.adjustsFontSizeToFit).toBe(true)
+  })
+
+  it('keeps the "..." of a title too wide for the middle even at the normal text size', async () => {
+    await setFontScale(2)
+    const view = await render(<Header title='Transaction history and statements' />)
+    const label = fitLabel(view, 'Transaction history and statements', {natural: 260, drawn: 230})
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBeUndefined()
   })
 
   it('lets the text props of a title object win', async () => {

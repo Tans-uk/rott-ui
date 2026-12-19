@@ -1,7 +1,6 @@
 import React, {isValidElement, useContext, type FC} from 'react'
 
 import {RottUiContext} from '../../../contexts'
-import {useLargeText} from '../../../hooks/useLargeText'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
@@ -10,7 +9,7 @@ import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
 import {Item} from '../../Item'
-import {Label} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import {useHeader} from '../hooks'
 import type {HeaderProps} from '../models'
@@ -84,10 +83,6 @@ export const Header: FC<HeaderProps> = ({
     goBackFunction,
   })
 
-  // Above the default text size a title or subtitle wider than the middle shrinks instead of
-  // ending in "..."; a title object's own text props still win. At the default size nothing changes.
-  const {shrinkToFit} = useLargeText()
-
   /**
    * @TODO: allow the left and right icons to be given either singly or as an array.
    */
@@ -151,7 +146,8 @@ export const Header: FC<HeaderProps> = ({
         </Item>
         {/* Left Side */}
 
-        {/* Middle */}
+        {/* Middle: with larger text a title or subtitle that fits here at the normal size
+            shrinks instead of ending in "..." (FittingLabel); a title object's props still win. */}
         <Item
           relative
           flex={1}
@@ -163,7 +159,7 @@ export const Header: FC<HeaderProps> = ({
           {logo && <Image testID='header-logo-test-id' width={127} height={24} name={logo} />}
 
           {!logo && title && (
-            <Label
+            <FittingLabel
               testID='header-title-test-id'
               accessibilityRole='header'
               textCenter
@@ -172,13 +168,12 @@ export const Header: FC<HeaderProps> = ({
               justifyContentCenter
               variant={onColor}
               numberOfLines={1}
-              {...shrinkToFit}
               {...(typeof title === 'object' ? {...title} : null)}>
               {typeof title === 'string' ? title : title.text}
-            </Label>
+            </FittingLabel>
           )}
           {!logo && subTitle && (
-            <Label
+            <FittingLabel
               testID='header-subtitle-test-id'
               textCenter
               fontSize='md'
@@ -186,10 +181,9 @@ export const Header: FC<HeaderProps> = ({
               fontFamily='bold'
               variant={onColor}
               numberOfLines={1}
-              {...shrinkToFit}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
               {typeof subTitle === 'string' ? subTitle : subTitle.text}
-            </Label>
+            </FittingLabel>
           )}
         </Item>
         {/* Middle */}
