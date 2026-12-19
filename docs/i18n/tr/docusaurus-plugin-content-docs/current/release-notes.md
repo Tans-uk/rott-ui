@@ -508,6 +508,18 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   chip'lere göre aralar. React Native'in Jest mock'unun font scale'inde (2) koşan bir snapshot testi
   chip'te `height` yerine `minHeight`, pill'inde `height` yerine `bottom`, label'ında da
   `adjustsFontSizeToFit` ve `minimumFontScale` görür.
+- **`Button`, sistem yazı boyutu büyütüldüğünde label'ını bütün tutuyor.** Label, genişliği ve
+  yüksekliği sabit, taşanı gizlenen bir butonda tek satıra tutuluyor. Varsayılan yazı boyutunun
+  yaklaşık 2 katından itibaren butondan geniş bir label "..." ile bitiyordu (yarım satırda
+  "Send mo..."); iOS'un erişilebilirlik boyutlarından itibaren de (yaklaşık 2,6 katı) `xs` ve `sm`
+  boyutları label'ı üstten ve alttan kesiyordu. Varsayılan boyutun üstünde label artık genişliğe
+  sığana kadar küçülüyor, label'ı olan bir buton da onunla birlikte büyüyor: yüksekliği bir minimum.
+  `circle` bir buton, label'ı olmayan bir buton ve `style` ile verilen bir yükseklik kendi
+  yüksekliğini koruyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
+  büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini kaydırır;
+  `ButtonGroup`, `Footer` ve `AlertDialog` butonları da öyle. React Native'in Jest mock'unun font
+  scale'inde (2) koşan bir snapshot testi label'ı olan bir butonda `height` yerine `minHeight`,
+  label'da da `adjustsFontSizeToFit` ve `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

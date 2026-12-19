@@ -4,6 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {contrast} from '../../../__tests__/utils/contrast'
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
 import {Button} from '../components'
@@ -608,5 +609,69 @@ describe('Button -> accessibility', () => {
     )
 
     expect(getByRole('button', {name: 'Remove'})).toBeOnTheScreen()
+  })
+})
+
+const FIXED_HEIGHT = {height: 40}
+
+describe('Button -> larger system text size', () => {
+  const {buttonTestId} = testId
+  const styleOf = (element: any) => StyleSheet.flatten(element.props.style)
+
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('keeps the fixed height and the plain one-line label at the default size', async () => {
+    const {getByTestId, getByText} = await render(<Button testID={buttonTestId}>Send money</Button>)
+
+    expect(styleOf(getByTestId(buttonTestId)).height).toBe(display.px(56))
+    expect(styleOf(getByTestId(buttonTestId)).minHeight).toBeUndefined()
+    expect(getByText('Send money').props.numberOfLines).toBe(1)
+    expect(getByText('Send money').props.adjustsFontSizeToFit).toBeUndefined()
+    expect(getByText('Send money').props.minimumFontScale).toBeUndefined()
+  })
+
+  it('grows with its label: the height becomes a minimum', async () => {
+    await setFontScale(1.5)
+    const {getByTestId} = await render(
+      <>
+        <Button testID={buttonTestId}>Send money</Button>
+        <Button testID='xs' size='xs' text='Pay now' />
+      </>
+    )
+
+    expect(styleOf(getByTestId(buttonTestId)).minHeight).toBe(display.px(56))
+    expect(styleOf(getByTestId(buttonTestId)).height).toBeUndefined()
+    expect(styleOf(getByTestId('xs')).minHeight).toBe(display.px(36))
+    expect(styleOf(getByTestId('xs')).height).toBeUndefined()
+  })
+
+  it('shrinks a label wider than the button instead of ending it in "..."', async () => {
+    await setFontScale(2)
+    const {getByText} = await render(<Button size='xs' text='Pay now' />)
+    const label = getByText('Pay now')
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBe(true)
+    expect(label.props.minimumFontScale).toBe(0.5)
+  })
+
+  it('keeps the height of a button without a label, of a circle and of an app style', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='icon' leftIcon={{name: 'remove-circle'}} accessibilityLabel='Remove' />
+        <Button testID='circle' circle size={{width: 48, height: 48}} text='+' />
+        <Button testID='styled' text='Send' style={FIXED_HEIGHT} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('icon')).height).toBe(display.px(56))
+    expect(styleOf(getByTestId('icon')).minHeight).toBeUndefined()
+    expect(styleOf(getByTestId('circle')).height).toBe(display.px(48))
+    expect(styleOf(getByTestId('circle')).minHeight).toBeUndefined()
+    expect(styleOf(getByTestId('styled')).height).toBe(40)
+    expect(styleOf(getByTestId('styled')).minHeight).toBeUndefined()
   })
 })

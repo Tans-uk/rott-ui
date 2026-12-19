@@ -540,6 +540,17 @@ the fonts (see the font migration above).
   font scale of React Native's Jest mock (2) sees `minHeight` in place of `height` on the chip,
   `bottom` in place of `height` on its pill, and `adjustsFontSizeToFit` and `minimumFontScale` on
   its label.
+- **`Button` keeps its label whole when the system text is larger.** The label is held to one line
+  in a button of fixed width and height, with the overflow hidden. From about 2 times the default
+  text size a label wider than the button ended in "..." ("Send mo..." in half a row), and from the
+  iOS accessibility sizes (about 2.6 times) the `xs` and `sm` sizes cut the label at the top and
+  bottom. Above the default size the label now gets smaller until it fits the width, and a button
+  with a label grows with it: its height is a minimum. A `circle` button, a button without a label
+  and a height set in `style` keep their height. At the default text size and below nothing
+  changes. Check: with a larger system text size a button can be taller than its size, which moves
+  what is below it; `ButtonGroup`, `Footer` and `AlertDialog` buttons do the same. A snapshot test
+  that runs at the font scale of React Native's Jest mock (2) sees `minHeight` in place of `height`
+  on a button with a label, and `adjustsFontSizeToFit` and `minimumFontScale` on the label.
 
 ### Added {#added-0180}
 

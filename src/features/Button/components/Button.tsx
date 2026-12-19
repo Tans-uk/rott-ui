@@ -2,6 +2,7 @@ import React, {type FC} from 'react'
 
 import {ActivityIndicator, StyleSheet, TouchableOpacity} from 'react-native'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
@@ -63,32 +64,47 @@ export const Button: FC<ButtonProps> = ({
     backgroundColor: props.backgroundColor,
   })
   const isDisabled = !!(props.disabled || isLoading)
+  const buttonStyle = ButtonStyles({
+    variant,
+    color,
+    size,
+    flex,
+    flexGrow,
+    borderWidth,
+    borderRadius,
+    borderColor,
+    circle,
+    width,
+    height,
+    includeJustifyContent: true,
+    justifyContentCenter,
+    justifyContentFlexEnd,
+    justifyContentFlexStart,
+    justifyContentSpaceAround,
+    justifyContentSpaceBetween,
+    ...props,
+  }).defaultButtonStyle
+  // Above the default text size a label wider than the button shrinks instead of ending in "...",
+  // and a button with a label grows with it. A circle, a button without a label and a height the
+  // app sets in `style` keep their height. At the default size nothing changes.
+  const {large, shrinkToFit, boxHeight} = useLargeText()
+  const label = children ?? text
+  const grows =
+    large &&
+    !circle &&
+    label !== undefined &&
+    label !== null &&
+    label !== '' &&
+    typeof buttonStyle.height === 'number' &&
+    StyleSheet.flatten(style)?.height === undefined
 
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       onPressIn={handleRipplePressIn}
       style={StyleSheet.flatten([
-        ButtonStyles({
-          variant,
-          color,
-          size,
-          flex,
-          flexGrow,
-          borderWidth,
-          borderRadius,
-          borderColor,
-          circle,
-          width,
-          height,
-          includeJustifyContent: true,
-          justifyContentCenter,
-          justifyContentFlexEnd,
-          justifyContentFlexStart,
-          justifyContentSpaceAround,
-          justifyContentSpaceBetween,
-          ...props,
-        }).defaultButtonStyle,
+        buttonStyle,
+        grows && boxHeight(buttonStyle.height as number),
         rippleContainerStyles,
         style,
       ])}
@@ -158,8 +174,9 @@ export const Button: FC<ButtonProps> = ({
           fontWeight={fontWeight}
           style={
             ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
-          }>
-          {children ?? text}
+          }
+          {...shrinkToFit}>
+          {label}
         </Label>
       )}
 

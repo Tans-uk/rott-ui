@@ -99,6 +99,11 @@ gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`
 
 `size` verilmediğinde buton default olarak `{ height: 'lg' }` kullanır: tam genişlik, 56 yükseklik.
 
+Sistem yazı boyutu büyütüldüğünde label'ı olan bir butonun yüksekliği bir minimumdur: buton label'ı
+ile birlikte büyür; butondan geniş bir label "..." ile bitmek yerine sığana kadar küçülür. `circle`
+bir buton, label'ı olmayan bir buton ve `style` ile verilen bir yükseklik kendi yüksekliğini korur.
+Varsayılan yazı boyutunda her buton tam olarak tablodaki gibidir.
+
 ## İkonlarla {#with-icons}
 
 ```tsx
