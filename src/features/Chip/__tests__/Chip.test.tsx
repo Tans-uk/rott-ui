@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet, Text, View} from 'react-native'
 
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant} from '../../../utils'
 import {Chip} from '../components'
@@ -304,14 +304,40 @@ describe('Chip with a larger system text size', () => {
     expect(flat(getByTestId('sm-pill', hidden)).height).toBeUndefined()
   })
 
-  it('shrinks a label that does not fit its width instead of ending it in "..."', async () => {
+  it('shrinks a squeezed label that fits its width at the normal text size', async () => {
     await setFontScale(2)
-    const {getByText} = await render(<Chip label='A long filter name' count={3} />)
-    const label = getByText('A long filter name')
+    const view = await render(<Chip label='A long filter name' count={3} />)
+    const label = fitLabel(view, 'A long filter name', {natural: 110, drawn: 150})
 
     expect(label.props.numberOfLines).toBe(1)
     expect(label.props.adjustsFontSizeToFit).toBe(true)
     expect(label.props.minimumFontScale).toBe(0.5)
     expect(label).toHaveStyle({fontSize: 14})
+  })
+
+  it('keeps the "..." of a label too wide even at the normal text size', async () => {
+    await setFontScale(2)
+    const view = await render(<Chip label='A long filter name' count={3} />)
+    const label = fitLabel(view, 'A long filter name', {natural: 160, drawn: 150})
+
+    expect(label.props.numberOfLines).toBe(1)
+    expect(label.props.adjustsFontSizeToFit).toBeUndefined()
+  })
+
+  it('pads the body by the pill inset, so the pill wraps a label taller than 44', async () => {
+    const view = await render(
+      <>
+        <Chip testID='md' label='Medium' />
+        <Chip testID='sm' label='Small' size='sm' onRemove={jest.fn()} />
+      </>
+    )
+    expect(flat(view.getByTestId('md-body')).paddingVertical).toBeUndefined()
+    expect(flat(view.getByTestId('sm-body')).paddingVertical).toBeUndefined()
+
+    await setFontScale(1.5)
+
+    expect(flat(view.getByTestId('md-body')).paddingVertical).toBe(2)
+    expect(flat(view.getByTestId('sm-body')).paddingVertical).toBe(6)
+    expect(flat(view.getByTestId('md-body'))).toMatchObject({minHeight: 44, paddingLeft: 12})
   })
 })
