@@ -194,13 +194,24 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
   get their large-text layout.** These components now follow the system text size (see their entries
   under Fixed), and React Native's Jest mock reports a text size twice the default (`fontScale: 2`,
   in `react-native/jest/mocks/NativeModules.js`). In an app whose Jest setup keeps that value, they
-  render in tests as with large text: snapshots change (`minHeight` in place of `height` on a
-  `Badge`, a `Chip` and a `Button` with a label; `bottom` in place of `height` on a `Chip`'s pill
-  and a vertical padding on its body; next to each label that can shrink, a hidden copy with
-  `allowFontScaling={false}` and `opacity: 0`), assertions such as `toHaveStyle({height: 56})` on a
-  `Button` fail, and a query by text with `includeHiddenElements: true` finds the label twice.
-  Migration: start the tests at the normal text size, as Rott UI's own Jest setup and its example
-  app's do, with these lines in the app's Jest setup file:
+  render in tests as with large text. Snapshots change:
+  - `minHeight` in place of `height` on a `Badge`, a `Chip` and a `Button` with a label;
+  - a `Chip`'s pill has `bottom` in place of `height`, and its body a `paddingVertical` (2 for `md`,
+    6 for `sm`);
+  - each label that can shrink (the `Badge`, `Chip` and `Button` labels, the `Header` title and
+    subtitle, `TabWidget` and `BottomMenu` titles, `CommonItem` trailing text) gains
+    `onLayout={[Function]}`, and right after it comes a hidden copy: a `View` with
+    `pointerEvents="none"`, `collapsable={false}`, `accessible={false}`,
+    `importantForAccessibility="no-hide-descendants"`, `accessibilityElementsHidden` and the style
+    `position: 'absolute'`, `top: 0`, `left: 0`, `width: 1500`, `alignItems: 'flex-start'`,
+    `opacity: 0`, holding a `Text` with the same text and font, `position: 'relative'`,
+    `allowFontScaling={false}`, `accessible={false}` and `onLayout={[Function]}`.
+
+  Assertions such as `toHaveStyle({height: 56})` on a `Button` fail. The label's text is present
+  twice, so a text query that includes hidden elements (`includeHiddenElements: true`, and the
+  default in React Native Testing Library before version 12) finds two matches. The remedy is to
+  start the tests at the normal text size, as Rott UI's own Jest setup and its example app's do,
+  with these lines in the app's Jest setup file:
 
   ```ts
   import {Dimensions} from 'react-native'

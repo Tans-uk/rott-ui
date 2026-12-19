@@ -152,14 +152,26 @@ migration adımıyla birlikte listelenir.
   bunların büyük yazı düzenini görüyor.** Bu component'ler artık sistem yazı boyutunu izliyor (bkz.
   Düzeltmeler altındaki maddeleri) ve React Native'in Jest mock'u varsayılanın iki katı bir yazı
   boyutu bildiriyor (`react-native/jest/mocks/NativeModules.js` içinde `fontScale: 2`). Jest setup'ı
-  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir:
-  snapshot'lar değişir (bir `Badge`'de, bir `Chip`'te ve label'ı olan bir `Button`'da `height`
-  yerine `minHeight`; bir `Chip`'in pill'inde `height` yerine `bottom`, gövdesinde dikey bir
-  padding; küçülebilen her label'ın yanında `allowFontScaling={false}` ve `opacity: 0` ile gizli bir
-  kopya), bir `Button` üzerindeki `toHaveStyle({height: 56})` gibi assertion'lar başarısız olur ve
-  `includeHiddenElements: true` ile metne göre yapılan bir sorgu label'ı iki kez bulur. Migration:
-  testleri Rott UI'ın kendi Jest setup'ı ve örnek uygulamasınınki gibi normal yazı boyutunda
-  başlatın; uygulamanın Jest setup dosyasına şu satırları ekleyin:
+  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir.
+  Snapshot'lar değişir:
+  - bir `Badge`'de, bir `Chip`'te ve label'ı olan bir `Button`'da `height` yerine `minHeight`;
+  - bir `Chip`'in pill'inde `height` yerine `bottom`, gövdesinde bir `paddingVertical` (`md` için 2,
+    `sm` için 6);
+  - küçülebilen her label (`Badge`, `Chip` ve `Button` label'ları, `Header` başlığı ve alt başlığı,
+    `TabWidget` ve `BottomMenu` başlıkları, `CommonItem` trailing text'i) `onLayout={[Function]}`
+    kazanır ve hemen ardından gizli bir kopya gelir: `pointerEvents="none"`, `collapsable={false}`,
+    `accessible={false}`, `importantForAccessibility="no-hide-descendants"`,
+    `accessibilityElementsHidden` ve `position: 'absolute'`, `top: 0`, `left: 0`, `width: 1500`,
+    `alignItems: 'flex-start'`, `opacity: 0` style'ı olan bir `View`; içinde aynı metin ve font ile
+    `position: 'relative'`, `allowFontScaling={false}`, `accessible={false}` ve
+    `onLayout={[Function]}` olan bir `Text`.
+
+  Bir `Button` üzerindeki `toHaveStyle({height: 56})` gibi assertion'lar başarısız olur. Label'ın
+  metni iki kez bulunur; bu yüzden gizli öğeleri de kapsayan bir metin sorgusu
+  (`includeHiddenElements: true`; React Native Testing Library'nin 12'den önceki sürümlerinde
+  varsayılan) iki eşleşme bulur. Çözüm, testleri Rott UI'ın kendi Jest setup'ı ve örnek
+  uygulamasınınki gibi normal yazı boyutunda başlatmaktır; uygulamanın Jest setup dosyasına şu
+  satırları ekleyin:
 
   ```ts
   import {Dimensions} from 'react-native'
