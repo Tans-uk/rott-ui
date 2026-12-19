@@ -520,6 +520,17 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `ButtonGroup`, `Footer` ve `AlertDialog` butonları da öyle. React Native'in Jest mock'unun font
   scale'inde (2) koşan bir snapshot testi label'ı olan bir butonda `height` yerine `minHeight`,
   label'da da `adjustsFontSizeToFit` ve `minimumFontScale` görür.
+- **`Header`, sistem yazı boyutu büyütüldüğünde uzun bir başlığı kısaltmak yerine küçültüyor.**
+  Başlık ve alt başlık, bar'ın ortasında iki 56 point'lik kenar arasında tek satıra tutuluyor; bu
+  yüzden varsayılan yazı boyutunun yaklaşık 2 katından itibaren "Account details" gibi bir başlık
+  "..." ile bitiyordu. Varsayılan boyutun üstünde başlık ve alt başlık artık sığana kadar küçülüyor.
+  Bir `title` ya da `subTitle` nesnesindeki metin prop'ları (`numberOfLines`,
+  `adjustsFontSizeToFit`) yine kazanıyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda uzun bir başlık kısa bir başlıktan daha
+  küçük çizilir; alt başlığı olan bir başlık yine de bar'dan uzun olabilir (bkz.
+  [Cihazda kontrol edilmesi gerekenler](#needs-a-device-check)). React Native'in Jest mock'unun
+  font scale'inde (2) koşan bir snapshot testi başlıkta ve alt başlıkta `adjustsFontSizeToFit` ve
+  `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

@@ -1,6 +1,7 @@
 import React, {isValidElement, useContext, type FC} from 'react'
 
 import {RottUiContext} from '../../../contexts'
+import {useLargeText} from '../../../hooks/useLargeText'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
@@ -82,6 +83,10 @@ export const Header: FC<HeaderProps> = ({
     preventGoBack,
     goBackFunction,
   })
+
+  // Above the default text size a title or subtitle wider than the middle shrinks instead of
+  // ending in "..."; a title object's own text props still win. At the default size nothing changes.
+  const {shrinkToFit} = useLargeText()
 
   /**
    * @TODO: allow the left and right icons to be given either singly or as an array.
@@ -167,6 +172,7 @@ export const Header: FC<HeaderProps> = ({
               justifyContentCenter
               variant={onColor}
               numberOfLines={1}
+              {...shrinkToFit}
               {...(typeof title === 'object' ? {...title} : null)}>
               {typeof title === 'string' ? title : title.text}
             </Label>
@@ -180,6 +186,7 @@ export const Header: FC<HeaderProps> = ({
               fontFamily='bold'
               variant={onColor}
               numberOfLines={1}
+              {...shrinkToFit}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
               {typeof subTitle === 'string' ? subTitle : subTitle.text}
             </Label>

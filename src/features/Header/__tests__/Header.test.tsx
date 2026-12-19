@@ -1,5 +1,6 @@
 import React from 'react'
 
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render, renderAsync, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {RottProvider, themeConfig} from '../../../providers'
 import {Icon, type IconKeys} from '../../Icon'
@@ -458,5 +459,42 @@ describe('Header -> accessibility', () => {
     const {getByRole} = await render(<Header title='Wallet' />)
 
     expect(getByRole('header', {name: 'Wallet'}).props.testID).toBe('header-title-test-id')
+  })
+})
+
+describe('Header -> larger system text size', () => {
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('keeps the plain one-line title and subtitle at the default size', async () => {
+    const {getByTestId} = await render(<Header title='Account details' subTitle='Step 2 of 3' />)
+
+    for (const id of ['header-title-test-id', 'header-subtitle-test-id']) {
+      expect(getByTestId(id).props.numberOfLines).toBe(1)
+      expect(getByTestId(id).props.adjustsFontSizeToFit).toBeUndefined()
+      expect(getByTestId(id).props.minimumFontScale).toBeUndefined()
+    }
+  })
+
+  it('shrinks a title and a subtitle wider than the middle instead of ending them in "..."', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(<Header title='Account details' subTitle='Step 2 of 3' />)
+
+    for (const id of ['header-title-test-id', 'header-subtitle-test-id']) {
+      expect(getByTestId(id).props.numberOfLines).toBe(1)
+      expect(getByTestId(id).props.adjustsFontSizeToFit).toBe(true)
+      expect(getByTestId(id).props.minimumFontScale).toBe(0.5)
+    }
+  })
+
+  it('lets the text props of a title object win', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <Header title={{text: 'Account details', numberOfLines: 2, adjustsFontSizeToFit: false}} />
+    )
+
+    expect(getByTestId('header-title-test-id').props.numberOfLines).toBe(2)
+    expect(getByTestId('header-title-test-id').props.adjustsFontSizeToFit).toBe(false)
   })
 })

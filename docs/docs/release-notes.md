@@ -551,6 +551,16 @@ the fonts (see the font migration above).
   what is below it; `ButtonGroup`, `Footer` and `AlertDialog` buttons do the same. A snapshot test
   that runs at the font scale of React Native's Jest mock (2) sees `minHeight` in place of `height`
   on a button with a label, and `adjustsFontSizeToFit` and `minimumFontScale` on the label.
+- **`Header` shrinks a long title instead of shortening it when the system text is larger.** The
+  title and the subtitle are held to one line in the middle of the bar, between two 56-point
+  sides, so from about 2 times the default text size a title such as "Account details" ended in
+  "...". Above the default size the title and the subtitle now get smaller until they fit. Text
+  props in a `title` or `subTitle` object (`numberOfLines`, `adjustsFontSizeToFit`) still win. At
+  the default text size and below nothing changes. Check: with a larger system text size a long
+  title is drawn smaller than a short one; a title with a subtitle can still be taller than the
+  bar (see [Needs a device check](#needs-a-device-check)). A snapshot test that runs at the font
+  scale of React Native's Jest mock (2) sees `adjustsFontSizeToFit` and `minimumFontScale` on the
+  title and the subtitle.
 
 ### Added {#added-0180}
 
