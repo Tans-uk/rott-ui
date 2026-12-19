@@ -3,12 +3,11 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {type LayoutChangeEvent} from 'react-native'
 
-import {useLargeText} from '../../../hooks/useLargeText'
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
-import {Label} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import {animateTo, getIndicatorAnchor, resolveIndicatorDuration} from '../utils'
 
@@ -35,8 +34,6 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
   backgroundColor = themeConfig.colors['grey-800'],
 }) => {
   const reduceMotion = useReduceMotion()
-  // Above the default text size a title wider than its tab shrinks instead of ending in "...".
-  const {shrinkToFit} = useLargeText()
   const [barWidth, setBarWidth] = useState(0)
   // Derived, so a changed tab count re-sizes the indicator without a new layout pass.
   const tabWidth = titles.length > 0 ? barWidth / titles.length : 0
@@ -91,17 +88,16 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
               if (!disabled && !selected) onSelect(i)
             }}>
             <Item flex={1} justifyContentCenter alignItemsCenter>
-              <Label
+              <FittingLabel
                 fontSize='sm'
                 fontWeight={700}
                 fontFamily='bold'
                 numberOfLines={1}
-                {...shrinkToFit}
                 color={
                   selected ? themeConfig.colors.white : themeConfig.colors['neutral-blue-alpha']
                 }>
                 {title}
-              </Label>
+              </FittingLabel>
             </Item>
           </Pressable>
         )

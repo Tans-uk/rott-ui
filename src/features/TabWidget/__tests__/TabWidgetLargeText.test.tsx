@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {SegmentedBar} from '../components/SegmentedBar'
 import {TabWidgetItem} from '../components/TabWidgetItem'
@@ -65,17 +65,30 @@ describe('TabWidget -> larger system text size', () => {
   })
 
   it.each(bars)(
-    'shrinks a tab title wider than its tab instead of ending it in "..." on %s',
+    'shrinks a tab title that fits its tab at the normal text size on %s',
     async (_, bar) => {
       await setFontScale(2)
-      const {getByText} = await render(bar())
+      const view = await render(bar())
 
       for (const title of TITLES) {
-        expect(getByText(title).props.numberOfLines).toBe(1)
-        expect(getByText(title).props.adjustsFontSizeToFit).toBe(true)
-        expect(getByText(title).props.minimumFontScale).toBe(0.5)
-        expect(getByText(title)).toHaveStyle({fontSize: 12})
+        const label = fitLabel(view, title, {natural: 60, drawn: 100})
+        expect(label.props.numberOfLines).toBe(1)
+        expect(label.props.adjustsFontSizeToFit).toBe(true)
+        expect(label.props.minimumFontScale).toBe(0.5)
+        expect(label).toHaveStyle({fontSize: 12})
       }
+    }
+  )
+
+  it.each(bars)(
+    'keeps the "..." of a tab title too wide even at the normal text size on %s',
+    async (_, bar) => {
+      await setFontScale(2)
+      const view = await render(bar())
+      const label = fitLabel(view, 'Pending (3)', {natural: 110, drawn: 100})
+
+      expect(label.props.numberOfLines).toBe(1)
+      expect(label.props.adjustsFontSizeToFit).toBeUndefined()
     }
   )
 })
