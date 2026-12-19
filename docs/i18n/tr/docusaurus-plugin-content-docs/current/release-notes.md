@@ -487,6 +487,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `emptyState`'inde `imageProps` ya da style prop'ları veren bir liste artık bunları gösterir; bu,
   görseli ya da metni kaydırabilir veya yeniden boyutlandırabilir; ikisini de vermeyen bir liste
   eskisi gibi görünür.
+- **`Badge`, sistem yazı boyutu büyütüldüğünde etiketiyle birlikte büyüyor.** Badge'in sabit bir
+  yüksekliği vardı (`sm` için 20, `md` için 24); bu yüzden büyütülmüş sistem yazı boyutunda etiketi
+  alttan taşıyordu: Android'de varsayılanın yaklaşık 1,5 katından, iOS'ta ilk erişilebilirlik
+  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum; üst öğenin daralttığı
+  bir etiket (örneğin `badgePosition='right'` olan bir `CommonItem`'da) "..." ile bitmek yerine
+  sığana kadar küçülüyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin:
+  büyütülmüş sistem yazı boyutunda bir badge 20 ya da 24 point'ten uzundur ve boyutunun köşe
+  yarıçapını korur. React Native'in Jest mock'unun font scale'inde (varsayılan 1 değil, 2) koşan bir
+  snapshot testi badge'de `height` yerine `minHeight`, etiketinde de `adjustsFontSizeToFit` ve
+  `minimumFontScale` görür.
 
 ### Eklenenler {#added-0180}
 

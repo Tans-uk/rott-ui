@@ -52,6 +52,10 @@ Built-in her varsayılan çift WCAG AA kontrastını (en az 4.5:1) sağlar. `rot
 
 `shape="rounded"` köşe yarıçapı olarak 4 kullanır. `shape="pill"` yüksekliğin yarısı kadar yarıçap kullanır.
 
+Sistem yazı boyutu büyütüldüğünde yükseklik bir minimumdur: badge etiketiyle birlikte büyür; üst
+öğenin daralttığı bir etiket "..." ile bitmek yerine sığana kadar küçülür. Köşe yarıçapı tablodaki
+gibi kalır. Varsayılan yazı boyutunda badge tam olarak tablodaki gibidir.
+
 ```tsx
 <Badge label="Small" size="sm" />
 <Badge label="Medium" size="md" />

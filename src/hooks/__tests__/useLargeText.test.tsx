@@ -13,7 +13,7 @@ describe('useLargeText', () => {
 
     expect(result.current.large).toBe(false)
     expect(result.current.shrinkToFit).toBeUndefined()
-    expect(result.current.boxHeight(20)).toEqual({height: 20})
+    expect(result.current.boxHeight(20)).toStrictEqual({height: 20})
   })
 
   it('changes nothing with a smaller text size', async () => {
@@ -22,7 +22,7 @@ describe('useLargeText', () => {
 
     expect(result.current.large).toBe(false)
     expect(result.current.shrinkToFit).toBeUndefined()
-    expect(result.current.boxHeight(20)).toEqual({height: 20})
+    expect(result.current.boxHeight(20)).toStrictEqual({height: 20})
   })
 
   it('shrinks one-line text back to at most the default size and lets a box grow', async () => {
@@ -31,7 +31,7 @@ describe('useLargeText', () => {
 
     expect(result.current.large).toBe(true)
     expect(result.current.shrinkToFit).toEqual({adjustsFontSizeToFit: true, minimumFontScale: 0.5})
-    expect(result.current.boxHeight(20)).toEqual({minHeight: 20})
+    expect(result.current.boxHeight(20)).toStrictEqual({height: undefined, minHeight: 20})
   })
 
   it('follows a change of the text size while mounted', async () => {

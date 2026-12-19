@@ -520,6 +520,15 @@ the fonts (see the font migration above).
   `EmptyState`, and its `backgroundColor` still paints the frame around it. Check: a list whose
   `emptyState` passes `imageProps` or style props now shows them, which can move or resize the
   picture or the text; a list that passes neither looks as before.
+- **`Badge` grows with its label when the system text is larger.** The badge had a fixed height
+  (20 for `sm`, 24 for `md`), so with a larger system text size its label stuck out of the bottom:
+  from about 1.5 times the default on Android and from the first accessibility size on iOS. Above
+  the default size the height is now a minimum, and a label its parent squeezes (in a `CommonItem`
+  with `badgePosition='right'`, for example) gets smaller until it fits instead of ending in "...".
+  At the default text size and below nothing changes. Check: with a larger system text size a badge
+  is taller than 20 or 24 points and keeps the corner radius of its size. A snapshot test that runs
+  at the font scale of React Native's Jest mock (2, not the default 1) sees `minHeight` in place of
+  `height` on the badge, and `adjustsFontSizeToFit` and `minimumFontScale` on its label.
 
 ### Added {#added-0180}
 

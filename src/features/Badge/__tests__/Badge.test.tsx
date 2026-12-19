@@ -1,5 +1,8 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Badge} from '../components'
@@ -116,5 +119,74 @@ describe('Badge', () => {
       </>
     )
     expect(tree).toMatchSnapshot()
+  })
+
+  describe('with a larger system text size', () => {
+    const styleOf = (element: any) => StyleSheet.flatten(element.props.style)
+
+    afterEach(async () => {
+      await setFontScale(1)
+    })
+
+    it('keeps the fixed height and the one-line label at the default size', async () => {
+      const {getByTestId, getByText} = await render(
+        <>
+          <Badge testID='sm' label='small' />
+          <Badge testID='md' label='medium' size='md' shape='pill' />
+        </>
+      )
+
+      expect(styleOf(getByTestId('sm'))).toEqual({
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        backgroundColor: resolveTone('neutral').background,
+        borderRadius: 4,
+        flex: undefined,
+        flexDirection: 'row',
+        height: 20,
+        justifyContent: 'center',
+        paddingHorizontal: 6,
+      })
+      expect(styleOf(getByTestId('md'))).toEqual({
+        alignItems: 'center',
+        alignSelf: 'flex-start',
+        backgroundColor: resolveTone('neutral').background,
+        borderRadius: 12,
+        flex: undefined,
+        flexDirection: 'row',
+        height: 24,
+        justifyContent: 'center',
+        paddingHorizontal: 8,
+      })
+      expect(styleOf(getByTestId('sm')).minHeight).toBeUndefined()
+      expect(getByText('small').props.adjustsFontSizeToFit).toBeUndefined()
+      expect(getByText('small').props.minimumFontScale).toBeUndefined()
+    })
+
+    it('grows with its label: the height becomes a minimum', async () => {
+      await setFontScale(1.5)
+      const {getByTestId} = await render(
+        <>
+          <Badge testID='sm' label='small' />
+          <Badge testID='md' label='medium' size='md' shape='pill' />
+        </>
+      )
+
+      expect(styleOf(getByTestId('sm'))).toMatchObject({minHeight: 20, paddingHorizontal: 6})
+      expect(styleOf(getByTestId('sm')).height).toBeUndefined()
+      expect(styleOf(getByTestId('md'))).toMatchObject({minHeight: 24, borderRadius: 12})
+      expect(styleOf(getByTestId('md')).height).toBeUndefined()
+    })
+
+    it('shrinks a label that does not fit its width instead of ending it in "..."', async () => {
+      await setFontScale(2)
+      const {getByText} = await render(<Badge label='Overdue 3 days' />)
+      const label = getByText('Overdue 3 days')
+
+      expect(label.props.numberOfLines).toBe(1)
+      expect(label.props.adjustsFontSizeToFit).toBe(true)
+      expect(label.props.minimumFontScale).toBe(0.5)
+      expect(label).toHaveStyle({fontSize: 11})
+    })
   })
 })

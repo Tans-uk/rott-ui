@@ -1,5 +1,6 @@
 import React, {type FC} from 'react'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -31,7 +32,10 @@ export const Badge: FC<BadgeProps> = ({
   ...props
 }) => {
   const {background, foreground} = resolveTone(tone, appearance)
-  const {fontSize, iconSize} = badgeMetrics[size]
+  const {fontSize, iconSize, height} = badgeMetrics[size]
+  // Above the default text size the badge grows with its label, and a label squeezed by its
+  // parent shrinks instead of ending in "..."; at the default size both stay as they were.
+  const {large, shrinkToFit, boxHeight} = useLargeText()
 
   return (
     <Item
@@ -40,7 +44,11 @@ export const Badge: FC<BadgeProps> = ({
       accessible
       accessibilityRole='text'
       accessibilityLabel={accessibilityLabel ?? label}
-      style={[badgeContainerStyle(size, shape), {backgroundColor: background}]}>
+      style={[
+        badgeContainerStyle(size, shape),
+        large && boxHeight(height),
+        {backgroundColor: background},
+      ]}>
       {icon && (
         <Icon
           name={icon}
@@ -59,7 +67,8 @@ export const Badge: FC<BadgeProps> = ({
         fontWeight={700}
         color={foreground}
         numberOfLines={1}
-        ellipsizeMode='tail'>
+        ellipsizeMode='tail'
+        {...shrinkToFit}>
         {label}
       </Label>
     </Item>

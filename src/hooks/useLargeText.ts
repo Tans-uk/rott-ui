@@ -13,7 +13,8 @@ import {useWindowDimensions} from 'react-native'
  *   honours `minimumFontScale` only on the old architecture on iOS; on the new architecture, on
  *   both platforms, the floor is 4 points, and the text still stops at the first size that fits.
  * - `boxHeight`: for a box that can grow with its text (a badge, a chip, a button), the fixed
- *   height becomes a minimum.
+ *   height becomes a minimum. The large-text value also clears `height`, so it can go after a
+ *   style that sets one.
  */
 export const useLargeText = () => {
   const {fontScale} = useWindowDimensions()
@@ -22,6 +23,6 @@ export const useLargeText = () => {
   return {
     large,
     shrinkToFit: large ? {adjustsFontSizeToFit: true, minimumFontScale: 1 / fontScale} : undefined,
-    boxHeight: (height: number) => (large ? {minHeight: height} : {height}),
+    boxHeight: (height: number) => (large ? {height: undefined, minHeight: height} : {height}),
   }
 }
