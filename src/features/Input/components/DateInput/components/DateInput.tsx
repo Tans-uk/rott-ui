@@ -144,8 +144,12 @@ export const DateInput: FC<DateInputProps> = ({
     else if (maximumDate && compared(chosen) > compared(maximumDate)) validDate = maximumDate
     else validDate = chosen
 
-    // Date mode reports midnight of the day, on the JavaScript clock, as it always has.
+    // Date mode reports midnight of the day, on the JavaScript clock, as it always has; on the day
+    // of a minimum that has a time of day, midnight is earlier than allowed, so the minimum itself.
     validDate = isDateMode ? startOfDay(validDate) : validDate
+    if (minimumDate && validDate.getTime() < minimumDate.getTime()) {
+      validDate = new Date(minimumDate.getTime())
+    }
 
     onDateChange?.(validDate)
     selectedItem.current = isDataModel ? {...date, value: validDate} : {label: '', value: validDate}

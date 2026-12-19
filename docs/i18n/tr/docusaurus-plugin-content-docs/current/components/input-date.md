@@ -41,7 +41,7 @@ const [date, setDate] = useState<Date>()
 - Alan, `value`'yu verdiğiniz gibi gösterir; bu yüzden okunmasını istediğiniz biçimde formatlayın.
 - Picker aynı string'i `new Date(value)` ile okur; JavaScript'in parse edebildiği bir tarih olmalıdır. `yyyy-MM-dd` değeri cihazın saat diliminde yorumlanır.
 - `value` ile mount olan bir input, `onDateChange`'i o tarihle bir kez çağırır.
-- `date` modunda bir tarih bir takvim günüdür. `onDateChange`, seçilen günün uygulama saatine göre gece yarısını verir. Picker her tarihi (değeri, açılış gününü, `minimumDate`'i, `maximumDate`'i) gününün öğle saatinde alır; bu yüzden telefon ile JavaScript motoru geçmiş bir tarihin saat dilimi farkında bir iki saat ayrıştığında gösterdiği gün kaymaz. `time` ve `datetime` modları saatleri değiştirmeden iletir.
+- `date` modunda bir tarih bir takvim günüdür. `onDateChange`, seçilen günün uygulama saatine göre gece yarısını verir; o gece yarısı daha erken kalacaksa (saati olan bir minimumun kendi gününde) `minimumDate`'in kendisini verir. Picker her tarihi (değeri, açılış gününü, `minimumDate`'i, `maximumDate`'i) gününün öğle saatinde alır; bu yüzden telefon ile JavaScript motoru geçmiş bir tarihin saat dilimi farkında bir iki saat ayrıştığında gösterdiği gün kaymaz. `time` ve `datetime` modları saatleri değiştirmeden iletir.
 
 ## Tarih Modları {#date-modes}
 
@@ -102,8 +102,8 @@ ikonu o zaman buton değildir.
 | `value` | `string` | Mevcut değer, verildiği gibi gösterilir |
 | `data` | `DataModel[]` | `modal-*` modları için hızlı seçenekler (`{ label, value }`) |
 | `onDateChange` | `(date: Date) => void` | Tarih değişikliği handler'ı |
-| `minimumDate` | `Date` | Seçilebilecek en erken tarih |
-| `maximumDate` | `Date` | Seçilebilecek en geç tarih |
+| `minimumDate` | `Date` | Seçilebilecek en erken tarih. `onDateChange` hiçbir zaman daha erken bir an vermez |
+| `maximumDate` | `Date` | Seçilebilecek en geç tarih. `onDateChange` hiçbir zaman daha geç bir an vermez |
 | `date` | `Date` | Alan boşken picker'ın açıldığı gün. Kişi onaylayana kadar hiçbir şey doldurmaz; `value` ondan önce gelir, `minimumDate`/`maximumDate` dışındaki bir gün en yakın izinli güne çekilir. Verilmezse boş alan şimdiki zamanda açılır |
 | `label` | `string \| InputLabelProps` | Input label'ı |
 | `placeholder` | `string` | Değer yokken gösterilir. Default olarak aktif dilde "Lütfen bir tarih seçiniz" (İngilizcede "Select a date") |

@@ -483,6 +483,15 @@ the fonts (see the font migration above).
   the app left goes on, less the time away, as before. Check: a timer that waits for `start()`, or
   one paused with `stop()`, stays where it was after the app comes back, and a timer never started
   no longer reports `finished: true` once the app has been left.
+- **`DateInput` in `date` mode never reports a moment before `minimumDate`.** A day before the
+  minimum was replaced by `minimumDate` and then moved to midnight of its day, and the day of the
+  minimum gave that midnight too, so a `minimumDate` with a time of day (for example today at
+  15:00) was undercut and an app's check `date >= minimumDate` failed. When midnight of the chosen
+  day is earlier than `minimumDate`, `onDateChange` now gives `minimumDate` itself; every other day
+  still gives its midnight, on iOS and Android and for the days of a `modal-date` list too.
+  `maximumDate` was never passed, and `time` and `datetime` modes are unchanged. Check: with a
+  `minimumDate` that is not at midnight, choosing its day or an earlier one now gives that moment
+  instead of midnight; a test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
 
 ### Deprecated
 

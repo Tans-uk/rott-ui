@@ -447,6 +447,15 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   Kontrol edin: `start()`'ı bekleyen ya da `stop()` ile duraklatılmış bir timer uygulama geri
   geldiğinde olduğu yerde kalır; hiç başlatılmamış bir timer da uygulamadan çıkıldıktan sonra artık
   `finished: true` bildirmez.
+- **`DateInput` `date` modunda `minimumDate`'ten önceki bir anı hiç bildirmiyor.** Minimumdan önceki
+  bir gün `minimumDate` ile değiştiriliyor, sonra gününün gece yarısına çekiliyordu; minimumun kendi
+  günü de bu gece yarısını veriyordu. Bu yüzden saati olan bir `minimumDate` (örneğin bugün 15:00)
+  aşılıyor ve uygulamanın `date >= minimumDate` kontrolü başarısız oluyordu. Seçilen günün gece
+  yarısı `minimumDate`'ten önceyse `onDateChange` artık `minimumDate`'in kendisini veriyor; diğer her
+  gün iOS'ta ve Android'de, `modal-date` listesinin günleri için de, yine gece yarısını veriyor.
+  `maximumDate` hiç aşılmıyordu; `time` ve `datetime` modları değişmedi. Kontrol edin: gece yarısında
+  olmayan bir `minimumDate` ile onun gününü ya da daha önceki bir günü seçmek artık gece yarısı yerine
+  o anı verir; `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
 
 ### Deprecated {#deprecated}
 
