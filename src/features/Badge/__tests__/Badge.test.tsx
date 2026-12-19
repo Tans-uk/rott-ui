@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet} from 'react-native'
 
-import {setFontScale} from '../../../__tests__/utils/fontScale'
+import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Badge} from '../components'
@@ -178,15 +178,25 @@ describe('Badge', () => {
       expect(styleOf(getByTestId('md')).height).toBeUndefined()
     })
 
-    it('shrinks a label that does not fit its width instead of ending it in "..."', async () => {
+    it('shrinks a squeezed label that fits its width at the normal text size', async () => {
       await setFontScale(2)
-      const {getByText} = await render(<Badge label='Overdue 3 days' />)
-      const label = getByText('Overdue 3 days')
+      const view = await render(<Badge label='Overdue 3 days' />)
+      const label = fitLabel(view, 'Overdue 3 days', {natural: 80, drawn: 120})
 
       expect(label.props.numberOfLines).toBe(1)
       expect(label.props.adjustsFontSizeToFit).toBe(true)
       expect(label.props.minimumFontScale).toBe(0.5)
       expect(label).toHaveStyle({fontSize: 11})
+    })
+
+    it('keeps the "..." of a label too wide even at the normal text size', async () => {
+      await setFontScale(2)
+      const view = await render(<Badge label='Overdue 3 days' />)
+      const label = fitLabel(view, 'Overdue 3 days', {natural: 130, drawn: 120})
+
+      expect(label.props.numberOfLines).toBe(1)
+      expect(label.props.ellipsizeMode).toBe('tail')
+      expect(label.props.adjustsFontSizeToFit).toBeUndefined()
     })
   })
 })

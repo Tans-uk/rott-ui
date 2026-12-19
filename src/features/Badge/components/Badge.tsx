@@ -4,7 +4,7 @@ import {useLargeText} from '../../../hooks/useLargeText'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
-import {Label} from '../../Label'
+import {FittingLabel} from '../../Label/components/FittingLabel'
 import type {BadgeProps} from '../models'
 import {badgeContainerStyle, badgeMetrics, badgeStyles} from '../styles'
 
@@ -34,8 +34,8 @@ export const Badge: FC<BadgeProps> = ({
   const {background, foreground} = resolveTone(tone, appearance)
   const {fontSize, iconSize, height} = badgeMetrics[size]
   // Above the default text size the badge grows with its label, and a label squeezed by its
-  // parent shrinks instead of ending in "..."; at the default size both stay as they were.
-  const {large, shrinkToFit, boxHeight} = useLargeText()
+  // parent shrinks to fit, never below the normal size; at the default size nothing changes.
+  const {large, boxHeight} = useLargeText()
 
   return (
     <Item
@@ -61,16 +61,15 @@ export const Badge: FC<BadgeProps> = ({
           accessibilityElementsHidden
         />
       )}
-      <Label
+      <FittingLabel
         flex={0}
         fontSize={fontSize}
         fontWeight={700}
         color={foreground}
         numberOfLines={1}
-        ellipsizeMode='tail'
-        {...shrinkToFit}>
+        ellipsizeMode='tail'>
         {label}
-      </Label>
+      </FittingLabel>
     </Item>
   )
 }
