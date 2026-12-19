@@ -57,6 +57,10 @@ function TabExample() {
 }
 ```
 
+## Title colours
+
+By default an unselected title is `grey-100` and the selected one `grey-900`, with nothing drawn behind them, so on a single ground one of the two cannot be read. Pass `titleVariant` and `selectedTitleVariant` to pick colours that read on the ground behind your tabs; both take a theme colour name. The example under [With Content](#with-content) sets them for a white bar.
+
 ## Props
 
 | Prop | Type | Description |
@@ -65,6 +69,8 @@ function TabExample() {
 | `isSelected` | `boolean` | Selection state |
 | `onPress` | `() => void` | Press handler |
 | `onLayout` | `(event) => void` | Layout callback |
+| `titleVariant` | `Variant` | Colour of an unselected title. Default `grey-100` |
+| `selectedTitleVariant` | `Variant` | Colour of the selected title. Default `grey-900` |
 | `width` | `number \| string` | Width: a number is scaled to the screen like other sizes, a percentage is used as it is. Without `width` or `size` a tab is 159.5 wide at the reference device |
 | `size` | `Size` | Width as a share of the parent, from `xs` (10%) to `full` (100%); `width` wins over it |
 | `borderRadius`, `borderTopStartRadius`, `borderTopEndRadius`, `borderBottomStartRadius`, `borderBottomEndRadius` | `number \| string` | Corner radii, drawn as on `Item` |
@@ -115,9 +121,17 @@ function TabScreen() {
   return (
     <>
       <Item row backgroundColor="white" paddingHorizontal={16}>
-        <Tab title="Overview" isSelected={tab === 'overview'} onPress={() => setTab('overview')} />
-        <Tab title="Details" isSelected={tab === 'details'} onPress={() => setTab('details')} />
-        <Tab title="Reviews" isSelected={tab === 'reviews'} onPress={() => setTab('reviews')} />
+        {(['overview', 'details', 'reviews'] as const).map((name) => (
+          <Tab
+            key={name}
+            title={name[0].toUpperCase() + name.slice(1)}
+            width="33%"
+            titleVariant="grey-800"
+            selectedTitleVariant="primary"
+            isSelected={tab === name}
+            onPress={() => setTab(name)}
+          />
+        ))}
       </Item>
 
       <Content flex={1}>

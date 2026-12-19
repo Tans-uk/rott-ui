@@ -57,6 +57,10 @@ function TabExample() {
 }
 ```
 
+## Başlık renkleri {#title-colours}
+
+Default olarak seçili olmayan başlık `grey-100`, seçili olan `grey-900` renktedir ve arkalarına hiçbir şey çizilmez; bu yüzden tek bir zemin üzerinde ikisinden biri okunamaz. Tab'larınızın arkasındaki zeminde okunan renkleri seçmek için `titleVariant` ve `selectedTitleVariant` verin; ikisi de bir theme renk adı alır. [İçerik ile](#with-content) altındaki örnek bunları beyaz bir bar için verir.
+
 ## Props {#props}
 
 | Prop | Tip | Açıklama |
@@ -65,6 +69,8 @@ function TabExample() {
 | `isSelected` | `boolean` | Seçim state'i |
 | `onPress` | `() => void` | Basma handler'ı |
 | `onLayout` | `(event) => void` | Layout callback'i |
+| `titleVariant` | `Variant` | Seçili olmayan başlığın rengi. Default `grey-100` |
+| `selectedTitleVariant` | `Variant` | Seçili başlığın rengi. Default `grey-900` |
 | `width` | `number \| string` | Genişlik: bir sayı diğer boyutlar gibi ekrana göre ölçeklenir, bir yüzde olduğu gibi kullanılır. `width` ya da `size` verilmezse bir tab referans cihazda 159.5 genişliğindedir |
 | `size` | `Size` | Parent'ın payı olarak genişlik, `xs` (%10) ile `full` (%100) arası; `width` onun üstünde kazanır |
 | `borderRadius`, `borderTopStartRadius`, `borderTopEndRadius`, `borderBottomStartRadius`, `borderBottomEndRadius` | `number \| string` | Köşe yarıçapları, `Item`'daki gibi çizilir |
@@ -115,9 +121,17 @@ function TabScreen() {
   return (
     <>
       <Item row backgroundColor="white" paddingHorizontal={16}>
-        <Tab title="Overview" isSelected={tab === 'overview'} onPress={() => setTab('overview')} />
-        <Tab title="Details" isSelected={tab === 'details'} onPress={() => setTab('details')} />
-        <Tab title="Reviews" isSelected={tab === 'reviews'} onPress={() => setTab('reviews')} />
+        {(['overview', 'details', 'reviews'] as const).map((name) => (
+          <Tab
+            key={name}
+            title={name[0].toUpperCase() + name.slice(1)}
+            width="33%"
+            titleVariant="grey-800"
+            selectedTitleVariant="primary"
+            isSelected={tab === name}
+            onPress={() => setTab(name)}
+          />
+        ))}
       </Item>
 
       <Content flex={1}>

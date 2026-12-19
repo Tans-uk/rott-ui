@@ -509,6 +509,13 @@ the fonts (see the font migration above).
   with its title; a snapshot test of such a list gains `flexShrink: 1` on the empty state and on
   its image, and the empty state's height becomes the list's.
 
+### Added {#added-0180}
+
+- **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
+  and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
+  stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
+  tabs on a light ground can be read; see [Tab](./components/tab.md#title-colours).
+
 ### Deprecated
 
 These options never had an effect. They will be removed in a future release, so remove them from

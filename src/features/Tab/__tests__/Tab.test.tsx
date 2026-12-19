@@ -2,6 +2,7 @@ import React from 'react'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Label} from '../../Label'
 import {Tab} from '../Tab'
@@ -109,6 +110,44 @@ describe('Tab -> Custom Component', () => {
     )
 
     expect(getByTestId('tab')).toHaveStyle({borderRadius: 8})
+  })
+})
+
+describe('Tab -> title colours', () => {
+  it('keeps the colours of today without the two props', async () => {
+    const {getByText} = await render(
+      <>
+        <Tab title='Selected' isSelected />
+        <Tab title='Unselected' isSelected={false} />
+      </>
+    )
+
+    expect(getByText('Selected')).toHaveStyle({color: themeConfig.colors['grey-900']})
+    expect(getByText('Unselected')).toHaveStyle({color: themeConfig.colors['grey-100']})
+  })
+
+  it('draws an unselected title in titleVariant', async () => {
+    const {getByText} = await render(
+      <>
+        <Tab title='Selected' isSelected titleVariant='primary' />
+        <Tab title='Unselected' titleVariant='primary' />
+      </>
+    )
+
+    expect(getByText('Unselected')).toHaveStyle({color: themeConfig.colors.primary})
+    expect(getByText('Selected')).toHaveStyle({color: themeConfig.colors['grey-900']})
+  })
+
+  it('draws the selected title in selectedTitleVariant', async () => {
+    const {getByText} = await render(
+      <>
+        <Tab title='Selected' isSelected selectedTitleVariant='white' />
+        <Tab title='Unselected' selectedTitleVariant='white' />
+      </>
+    )
+
+    expect(getByText('Selected')).toHaveStyle({color: themeConfig.colors.white})
+    expect(getByText('Unselected')).toHaveStyle({color: themeConfig.colors['grey-100']})
   })
 })
 

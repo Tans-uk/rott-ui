@@ -474,6 +474,14 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
   empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
 
+### Eklenenler {#added-0180}
+
+- **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
+  `selectedTitleVariant` seçili olanın rengini belirler; ikisi de bir theme renk adı alır. Default'lar
+  `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
+  Bunlarla açık renkli bir zemindeki tab'ların başlıkları okunabilir; bkz.
+  [Tab](./components/tab.md#title-colours).
+
 ### Deprecated {#deprecated}
 
 Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırılacaklar; kodunuzdan çıkarın:
