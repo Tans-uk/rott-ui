@@ -242,14 +242,14 @@ export const listPage: ComponentPage<ListState> = {
   examples: [
     { title: 'Swipe to favourite', render: () => <SwipeToFavourite /> },
     {
-      title: 'In a real screen',
+      title: 'In the example apps',
       render: () => (
         <Label flex={0} variant="grey-900" fontSize={15}>
-          Inbox shows the same three states: messages, loading rows and an empty
-          state.
+          None of them uses a List. A List scrolls on its own and draws only the
+          rows in sight; the Inbox scrolls its messages together with the filter
+          above them in one scroll view, so it draws its rows itself.
         </Label>
       ),
-      open: { label: 'Open Inbox', screen: 'Inbox' },
     },
   ],
 };

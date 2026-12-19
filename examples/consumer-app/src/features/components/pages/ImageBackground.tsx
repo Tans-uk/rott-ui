@@ -143,8 +143,8 @@ export const imageBackgroundPage: ComponentPage<ImageBackgroundState> = {
     },
     {
       title: 'As a payment card',
+      // Cards draws its card with the dog's markings, not on a picture: no screen to open.
       render: () => <PaymentCard />,
-      open: { label: 'Open Cards', screen: 'Cards' },
     },
   ],
 };

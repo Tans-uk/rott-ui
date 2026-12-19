@@ -183,8 +183,8 @@ function SendMoneyFlow() {
         ['Choose who', 'CommonItem and Input'],
         ['Set the amount', 'Input, Chip and Alert'],
         ['Check the details', 'CommonItemGroup'],
-        ['Type the code', 'Input and Timer'],
-        ['Payment sent', 'Result'],
+        ['Type the code', 'Input and useTimer'],
+        ['Payment sent', 'EmptyState and Footer'],
       ]}
     />
   );
@@ -198,10 +198,10 @@ function CheckoutAndSignIn() {
         route="Checkout"
         colours={{ ground: 'grey-900', ink: 'white', rope: 'secondary' }}
         steps={[
-          ['Review the cart', 'List and Footer'],
-          ['Add an address', 'FormContainer and Modal'],
+          ['Review the cart', 'Icon, Alert and Footer'],
+          ['Add an address', 'Input, Modal and ToggleRow'],
           ['Pay', 'CommonItem and Input'],
-          ['Order placed', 'Result'],
+          ['Order placed', 'EmptyState and Footer'],
         ]}
       />
       <Flow
@@ -210,7 +210,7 @@ function CheckoutAndSignIn() {
         colours={{ ground: 'primary', ink: 'white', rope: 'secondary' }}
         steps={[
           ['Enter a number', 'Input and Button'],
-          ['Type the code', 'Input and Timer'],
+          ['Type the code', 'Input and useTimer'],
           ['Say who you are', 'Avatar and ToggleRow'],
         ]}
       />

@@ -291,6 +291,17 @@ describe('the colour pairs of the template', () => {
   });
 });
 
+describe('pages of components no example app uses', () => {
+  it.each(['List', 'FormContainer', 'ImageBackground'])(
+    '%s opens no screen as if one did',
+    name => {
+      const page = pages.find(p => p.name === name)!;
+
+      expect(page.examples?.filter(example => example.open)).toEqual([]);
+    },
+  );
+});
+
 describe('an example that opens a real screen', () => {
   const sample: ComponentPage<{ size: 'small' | 'large' }> = {
     name: 'Sample',
