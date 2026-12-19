@@ -486,6 +486,7 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   point genişliğindeki bir telefonda yaklaşık 312, 375 point'lik birinde 272). Kontrol edin: böyle boş
   bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
   empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
+  Kendi yüksekliği olan her listede empty state listeden hiç uzun olmaz.
 - **`SelectInput`, `emptyState`'inin açıklamasını gösteriyor.** Seçenek listesinin empty state'i
   uygulamanın `title`'ını iki kez gösteriyordu; ikincisi `description`'ın yerindeydi ve
   `description` düşüyordu. Kontrol edin: `title` ve `description` verilmiş bir `emptyState` artık

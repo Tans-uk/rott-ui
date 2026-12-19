@@ -174,7 +174,13 @@ export const List: FC<ListProps<any>> = forwardRef(
     // draws, so the empty state's height is scaled too before the two are compared.
     const fitsShortList =
       shortHeight !== undefined && shortHeight < display.normalize(minContainerHeight)
-    const emptyStateHeight = fitsShortList ? shortHeight : containerHeight
+    // A list with a height of its own clips at that height, so the frame is never taller than it
+    // (on a phone narrower than the reference, a list a little under 283 points is not "short").
+    const emptyStateHeight = fitsShortList
+      ? shortHeight
+      : shortHeight !== undefined
+        ? Math.min(containerHeight, shortHeight)
+        : containerHeight
 
     // An emptyState given as an object: its backgroundColor paints the frame around the built-in
     // empty state; every other prop (imageProps, the style props, ...) goes on to the EmptyState.

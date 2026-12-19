@@ -520,7 +520,8 @@ the fonts (see the font migration above).
   reference device, scaled to the screen like the empty state itself (about 312 on a 430-point-wide
   phone, 272 on a 375-point one). Check: such an empty list shows a smaller picture with its title;
   a snapshot test of such a list gains `flexShrink: 1` on the empty state and on its image, and the
-  empty state's height becomes the list's.
+  empty state's height becomes the list's. In any list with a height of its own the empty state is
+  never taller than the list.
 - **`SelectInput` shows the description of its `emptyState`.** The empty state of the option list
   showed the app's `title` twice, the second time in place of the `description`, which was dropped.
   Check: an `emptyState` with a `title` and a `description` now shows each once; one with only a
