@@ -7,7 +7,7 @@ import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
-import {FittingLabel} from '../../Label/components/FittingLabel'
+import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {animateTo, getIndicatorAnchor, resolveIndicatorDuration} from '../utils'
 
@@ -88,7 +88,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
               if (!disabled && !selected) onSelect(i)
             }}>
             <Item flex={1} justifyContentCenter alignItemsCenter>
-              <FittingLabel
+              <Label
                 fontSize='sm'
                 fontWeight={700}
                 fontFamily='bold'
@@ -97,7 +97,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
                   selected ? themeConfig.colors.white : themeConfig.colors['neutral-blue-alpha']
                 }>
                 {title}
-              </FittingLabel>
+              </Label>
             </Item>
           </Pressable>
         )

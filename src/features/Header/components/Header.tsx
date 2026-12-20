@@ -9,7 +9,7 @@ import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
 import {Item} from '../../Item'
-import {FittingLabel} from '../../Label/components/FittingLabel'
+import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {useHeader} from '../hooks'
 import type {HeaderProps} from '../models'
@@ -146,8 +146,7 @@ export const Header: FC<HeaderProps> = ({
         </Item>
         {/* Left Side */}
 
-        {/* Middle: with larger text a title or subtitle that fits here at the normal size
-            shrinks instead of ending in "..." (FittingLabel); a title object's props still win. */}
+        {/* Middle */}
         <Item
           relative
           flex={1}
@@ -159,7 +158,7 @@ export const Header: FC<HeaderProps> = ({
           {logo && <Image testID='header-logo-test-id' width={127} height={24} name={logo} />}
 
           {!logo && title && (
-            <FittingLabel
+            <Label
               testID='header-title-test-id'
               accessibilityRole='header'
               textCenter
@@ -170,10 +169,10 @@ export const Header: FC<HeaderProps> = ({
               numberOfLines={1}
               {...(typeof title === 'object' ? {...title} : null)}>
               {typeof title === 'string' ? title : title.text}
-            </FittingLabel>
+            </Label>
           )}
           {!logo && subTitle && (
-            <FittingLabel
+            <Label
               testID='header-subtitle-test-id'
               textCenter
               fontSize='md'
@@ -183,7 +182,7 @@ export const Header: FC<HeaderProps> = ({
               numberOfLines={1}
               {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
               {typeof subTitle === 'string' ? subTitle : subTitle.text}
-            </FittingLabel>
+            </Label>
           )}
         </Item>
         {/* Middle */}

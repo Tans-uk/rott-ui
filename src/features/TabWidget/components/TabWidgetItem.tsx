@@ -4,7 +4,7 @@ import React, {type FC} from 'react'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
-import {FittingLabel} from '../../Label/components/FittingLabel'
+import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {loadTabView} from '../utils'
 
@@ -66,14 +66,14 @@ export const TabWidgetItem: FC<
             height={56}
             justifyContentCenter
             alignItemsCenter>
-            <FittingLabel
+            <Label
               fontSize='sm'
               fontWeight={700}
               fontFamily='bold'
               numberOfLines={1}
               color={themeConfig.colors.white}>
               {route.title}
-            </FittingLabel>
+            </Label>
           </Item>
         </Pressable>
       )}

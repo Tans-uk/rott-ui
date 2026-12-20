@@ -12,7 +12,7 @@ import {
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import type {TThemeTone} from '../../../theme/theme'
-import {FittingLabel} from '../../Label/components/FittingLabel'
+import {Label} from '../../Label'
 import type {TabWidgetAppearance, TabWidgetFit} from '../models'
 import {
   SEGMENT_MIN_HEIGHT,
@@ -221,7 +221,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
               emittedRef.current = i
               onSelect(i)
             }}>
-            <FittingLabel
+            <Label
               fontSize='sm'
               fontWeight={isSelected ? 700 : 400}
               numberOfLines={1}
@@ -229,7 +229,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
               flex={0}
               color={isSelected ? colors.selectedText : colors.unselectedText}>
               {title}
-            </FittingLabel>
+            </Label>
           </Pressable>
         )
       })}

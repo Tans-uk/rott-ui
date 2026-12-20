@@ -9,7 +9,6 @@ import {Icon, type IconProps} from '../../Icon'
 import {CheckBoxInput} from '../../Input'
 import {Item} from '../../Item'
 import {Label, type LabelProps} from '../../Label'
-import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import {CommonItemGroupContext} from '../contexts'
 import type {CommonItemProps} from '../models'
@@ -339,8 +338,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                     </Item>
                   )}
                   {hasTrailingText && (
-                    // With larger text, shrinks if it fits here at the normal size (FittingLabel).
-                    <FittingLabel
+                    <Label
                       testID='trailing-text-test-id'
                       variant={(trailingText as LabelProps)?.variant ?? 'grey-900'}
                       fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
@@ -350,7 +348,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                       marginLeft={showRightBadges ? 8 : undefined}
                       {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
                       {trailingContent}
-                    </FittingLabel>
+                    </Label>
                   )}
                 </Item>
               )}

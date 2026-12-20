@@ -5,7 +5,7 @@ import {Linking} from 'react-native'
 import {themeConfig} from '../../../providers'
 import {Icon} from '../../Icon'
 import {Image} from '../../Image'
-import {FittingLabel} from '../../Label/components/FittingLabel'
+import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import type {BottomMenuItemModel} from '../models'
 import {BottomMenuStyles} from '../styles'
@@ -66,14 +66,14 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
       )}
 
       {title && (
-        <FittingLabel
+        <Label
           style={BottomMenuStyles().textStyle}
           variant='grey-900'
           fontSize='xs'
           fontWeight='bold'
           numberOfLines={1}>
           {title}
-        </FittingLabel>
+        </Label>
       )}
     </Pressable>
   )
