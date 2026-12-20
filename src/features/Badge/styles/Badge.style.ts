@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native'
 
+import {PILL_RADIUS} from '../../../hooks/useLargeText'
 import type {BadgeShape, BadgeSize} from '../models'
 
 export const badgeMetrics = {
@@ -31,6 +32,8 @@ export const badgeStyles = StyleSheet.create({
   mdRounded: container('md', 'rounded'),
   mdPill: container('md', 'pill'),
   icon: {marginRight: BADGE_ICON_GAP},
+  // Above the default text size a pill badge can grow taller than the radius above allows for.
+  pillGrown: {borderRadius: PILL_RADIUS},
 })
 
 export const badgeContainerStyle = (size: BadgeSize, shape: BadgeShape) =>

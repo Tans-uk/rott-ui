@@ -85,14 +85,15 @@ export const Button: FC<ButtonProps> = ({
     ...props,
   }).defaultButtonStyle
   // Above the default text size a button with a label grows with it: the fixed height becomes a
-  // minimum. A circle, a button without a label and an app `style` that sets `height`,
-  // `minHeight` or `maxHeight` keep their height. The label is the same at every text size (one
+  // minimum, never below a `minHeight` prop. A circle, a button without a label, a `maxHeight` or
+  // percentage `minHeight` prop and an app `style` that sets `height`, `minHeight` or `maxHeight`
+  // keep their height. The label is the same at every text size (one
   // line, "..." when it does not fit). At the default size nothing changes.
-  const {large, boxHeight} = useLargeText()
+  const {canGrow, boxHeight} = useLargeText()
   const label = children ?? text
   const appStyle = StyleSheet.flatten(style)
   const grows =
-    large &&
+    canGrow(buttonStyle) &&
     !circle &&
     label !== undefined &&
     label !== null &&
@@ -108,7 +109,7 @@ export const Button: FC<ButtonProps> = ({
       onPressIn={handleRipplePressIn}
       style={StyleSheet.flatten([
         buttonStyle,
-        grows && boxHeight(buttonStyle.height as number),
+        grows && boxHeight(buttonStyle.height as number, buttonStyle.minHeight),
         rippleContainerStyles,
         style,
       ])}

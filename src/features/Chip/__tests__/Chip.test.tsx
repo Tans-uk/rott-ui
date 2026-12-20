@@ -4,7 +4,8 @@ import {StyleSheet, Text, View} from 'react-native'
 
 import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
-import {colorFromVariant} from '../../../utils'
+import {PILL_RADIUS} from '../../../hooks/useLargeText'
+import {colorFromVariant, display} from '../../../utils'
 import {Chip} from '../components'
 import {getChipColors} from '../utils'
 
@@ -290,18 +291,58 @@ describe('Chip with a larger system text size', () => {
     expect(flat(getByTestId('md'))).toMatchObject({minHeight: 44})
     expect(flat(getByTestId('md')).height).toBeUndefined()
     // The pill keeps its inset from the touch row instead of a height, so it grows with it.
+    // ...and a radius of at least half its height, so it stays a pill.
     expect(flat(getByTestId('md-pill', hidden))).toMatchObject({
       top: 2,
       bottom: 2,
-      borderRadius: 20,
+      borderRadius: PILL_RADIUS,
     })
     expect(flat(getByTestId('md-pill', hidden)).height).toBeUndefined()
     expect(flat(getByTestId('sm-pill', hidden))).toMatchObject({
       top: 6,
       bottom: 6,
-      borderRadius: 16,
+      borderRadius: PILL_RADIUS,
     })
     expect(flat(getByTestId('sm-pill', hidden)).height).toBeUndefined()
+  })
+
+  it('never gets shorter than a minHeight the app gave: the larger of the two wins', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Chip testID='tall' label='Tall' minHeight={60} />
+        <Chip testID='short' label='Short' minHeight={20} />
+      </>
+    )
+
+    expect(flat(getByTestId('tall')).minHeight).toBe(display.normalize(60))
+    expect(flat(getByTestId('tall')).height).toBeUndefined()
+    expect(flat(getByTestId('short')).minHeight).toBe(44)
+    expect(flat(getByTestId('short')).height).toBeUndefined()
+  })
+
+  it('keeps the box of the default size with an app height, maxHeight or % minHeight', async () => {
+    const ids = ['height', 'max', 'percent']
+    const parts = (view: any) =>
+      ids.flatMap((id) => [
+        flat(view.getByTestId(id)),
+        flat(view.getByTestId(`${id}-pill`, hidden)),
+        flat(view.getByTestId(`${id}-body`)),
+      ])
+    const chips = (
+      <>
+        <Chip testID='height' label='A' height={50} />
+        <Chip testID='max' label='B' maxHeight={44} />
+        <Chip testID='percent' label='C' minHeight='50%' />
+      </>
+    )
+    const atDefault = await render(chips)
+    const before = parts(atDefault)
+    await atDefault.unmountAsync()
+    await setFontScale(2)
+    const atLarge = await render(chips)
+
+    expect(parts(atLarge)).toEqual(before)
   })
 
   it('draws the same label as at the default size: nothing shrinks', async () => {

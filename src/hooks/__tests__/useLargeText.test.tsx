@@ -40,4 +40,19 @@ describe('useLargeText', () => {
     expect(result.current.large).toBe(true)
     expect(result.current.boxHeight(20)).toStrictEqual({height: undefined, minHeight: 20})
   })
+
+  it('keeps an app minHeight as the floor and lets only some app boxes grow', async () => {
+    const {result} = await renderHookAsync(() => useLargeText())
+    expect(result.current.canGrow({})).toBe(false)
+    expect(result.current.boxHeight(20, 40)).toStrictEqual({height: 20})
+
+    await setFontScale(2)
+
+    expect(result.current.boxHeight(20, 40)).toStrictEqual({height: undefined, minHeight: 40})
+    expect(result.current.boxHeight(20, 10)).toStrictEqual({height: undefined, minHeight: 20})
+    expect(result.current.canGrow(undefined)).toBe(true)
+    expect(result.current.canGrow({minHeight: 30})).toBe(true)
+    expect(result.current.canGrow({maxHeight: 30})).toBe(false)
+    expect(result.current.canGrow({minHeight: '50%'})).toBe(false)
+  })
 })

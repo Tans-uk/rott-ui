@@ -4,6 +4,8 @@ import {StyleSheet} from 'react-native'
 
 import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
+import {PILL_RADIUS} from '../../../hooks/useLargeText'
+import {display} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Badge} from '../components'
 
@@ -174,8 +176,45 @@ describe('Badge', () => {
 
       expect(styleOf(getByTestId('sm'))).toMatchObject({minHeight: 20, paddingHorizontal: 6})
       expect(styleOf(getByTestId('sm')).height).toBeUndefined()
-      expect(styleOf(getByTestId('md'))).toMatchObject({minHeight: 24, borderRadius: 12})
+      expect(styleOf(getByTestId('md'))).toMatchObject({minHeight: 24, borderRadius: PILL_RADIUS})
+      // A rounded badge keeps its 4-point corners.
+      expect(styleOf(getByTestId('sm')).borderRadius).toBe(4)
       expect(styleOf(getByTestId('md')).height).toBeUndefined()
+    })
+
+    it('never gets shorter than a minHeight the app gave: the larger of the two wins', async () => {
+      await setFontScale(2)
+      const {getByTestId} = await render(
+        <>
+          <Badge testID='tall' label='tall' minHeight={40} />
+          <Badge testID='short' label='short' minHeight={10} />
+        </>
+      )
+
+      expect(styleOf(getByTestId('tall')).minHeight).toBe(display.normalize(40))
+      expect(styleOf(getByTestId('tall')).height).toBeUndefined()
+      expect(styleOf(getByTestId('short')).minHeight).toBe(20)
+      expect(styleOf(getByTestId('short')).height).toBeUndefined()
+    })
+
+    it('keeps the box of the default size with an app height, maxHeight or % minHeight', async () => {
+      const boxes = (
+        <>
+          <Badge testID='height' label='a' shape='pill' height={30} />
+          <Badge testID='max' label='b' shape='pill' maxHeight={18} />
+          <Badge testID='percent' label='c' shape='pill' minHeight='50%' />
+        </>
+      )
+      const atDefault = await render(boxes)
+      const before = ['height', 'max', 'percent'].map((id) => styleOf(atDefault.getByTestId(id)))
+      await atDefault.unmountAsync()
+      await setFontScale(2)
+      const atLarge = await render(boxes)
+
+      ;['height', 'max', 'percent'].forEach((id, i) => {
+        expect(styleOf(atLarge.getByTestId(id))).toEqual(before[i])
+      })
+      expect(before[0]).toMatchObject({height: 20, borderRadius: 10})
     })
 
     it('draws the same label as at the default size: nothing shrinks', async () => {

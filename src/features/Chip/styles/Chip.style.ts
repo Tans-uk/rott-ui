@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native'
 
+import {PILL_RADIUS} from '../../../hooks/useLargeText'
 import type {ChipSize} from '../models'
 
 export const chipMetrics = {
@@ -41,11 +42,16 @@ const pill = (size: ChipSize) => {
 }
 
 // Above the default text size the pill keeps its inset from the touch row instead of a height,
-// so it grows with the row; at the default size the two give the same pill.
+// so it grows with the row, and a radius that keeps its ends round at any height; at the default
+// size the two give the same pill.
 const grownPill = (size: ChipSize) => {
   const {height} = chipMetrics[size]
 
-  return {height: undefined, bottom: (Math.max(CHIP_MIN_TARGET, height) - height) / 2} as const
+  return {
+    height: undefined,
+    bottom: (Math.max(CHIP_MIN_TARGET, height) - height) / 2,
+    borderRadius: PILL_RADIUS,
+  } as const
 }
 
 // Above the default text size the body is padded by the pill's inset, so a label taller than the

@@ -70,9 +70,13 @@ export const Chip: FC<ChipProps> = ({
   const id = testID ?? 'chip'
   const {fontSize, iconSize} = chipMetrics[size]
   // Above the default text size the chip grows with its label: the touch row's height becomes a
-  // minimum and the pill wraps a tall label. The label is the same at every text size (one line,
-  // "..." when it does not fit); at the default size nothing changes.
-  const {large, boxHeight} = useLargeText()
+  // minimum, never below the app's own `minHeight`, and the pill wraps a tall label with round
+  // ends. An app `height` or `maxHeight` keeps the chip as at the default size. The label is the
+  // same at every text size (one line, "..." when it does not fit); at the default size nothing
+  // changes.
+  const {canGrow, boxHeight} = useLargeText()
+  const appBox = commonUiStyleProperties(props)
+  const grows = canGrow(appBox)
   const colors = getChipColors({appearance, tone, selected})
   // These three describe the pill, not the transparent touch row; the consumer's value wins.
   const pillOverrides = commonUiStyleProperties({backgroundColor, borderColor, borderWidth})
@@ -146,7 +150,7 @@ export const Chip: FC<ChipProps> = ({
       testID={id}
       style={[
         chipRootStyle(size),
-        large && boxHeight(CHIP_MIN_TARGET),
+        grows && boxHeight(CHIP_MIN_TARGET, appBox.minHeight),
         disabled && {opacity: CHIP_DISABLED_OPACITY},
       ]}>
       <Item
@@ -155,7 +159,7 @@ export const Chip: FC<ChipProps> = ({
         {...hiddenFromA11y}
         style={[
           chipPillStyle(size),
-          large && chipGrownPillStyle(size),
+          grows && chipGrownPillStyle(size),
           {backgroundColor: colors.background, borderColor: colors.border},
           pillOverrides,
         ]}
@@ -179,7 +183,7 @@ export const Chip: FC<ChipProps> = ({
         style={[
           chipStyles.body,
           chipBodyPaddingStyle(size, showRemove),
-          large && chipGrownBodyStyle(size),
+          grows && chipGrownBodyStyle(size),
           !disabled && pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
         ]}>
         {renderLeading()}

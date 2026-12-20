@@ -1,6 +1,7 @@
 import React, {type FC} from 'react'
 
 import {useLargeText} from '../../../hooks/useLargeText'
+import {commonUiStyleProperties} from '../../../utils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -34,9 +35,12 @@ export const Badge: FC<BadgeProps> = ({
   const {background, foreground} = resolveTone(tone, appearance)
   const {fontSize, iconSize, height} = badgeMetrics[size]
   // Above the default text size the badge grows with its label: the fixed height becomes a
-  // minimum. The label is the same at every text size (one line, "..." when it does not fit); at
-  // the default size nothing changes.
-  const {large, boxHeight} = useLargeText()
+  // minimum, never below the app's own `minHeight`, and a pill keeps round ends. An app `height`
+  // or `maxHeight` keeps the badge as at the default size. The label is the same at every text
+  // size (one line, "..." when it does not fit); at the default size nothing changes.
+  const {canGrow, boxHeight} = useLargeText()
+  const appBox = commonUiStyleProperties(props)
+  const grows = canGrow(appBox)
 
   return (
     <Item
@@ -47,7 +51,8 @@ export const Badge: FC<BadgeProps> = ({
       accessibilityLabel={accessibilityLabel ?? label}
       style={[
         badgeContainerStyle(size, shape),
-        large && boxHeight(height),
+        grows && boxHeight(height, appBox.minHeight),
+        grows && shape === 'pill' && badgeStyles.pillGrown,
         {backgroundColor: background},
       ]}>
       {icon && (

@@ -649,6 +649,39 @@ describe('Button -> larger system text size', () => {
     expect(styleOf(getByTestId('xs')).height).toBeUndefined()
   })
 
+  it('never gets shorter than a minHeight the app gave: the larger of the two wins', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='tall' text='Pay' minHeight={70} />
+        <Button testID='short' text='Pay' minHeight={30} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('tall')).minHeight).toBe(display.normalize(70))
+    expect(styleOf(getByTestId('tall')).height).toBeUndefined()
+    expect(styleOf(getByTestId('short')).minHeight).toBe(display.px(56))
+    expect(styleOf(getByTestId('short')).height).toBeUndefined()
+  })
+
+  it('keeps the box of the default size with an app maxHeight or % minHeight prop', async () => {
+    const ids = ['max', 'percent']
+    const buttons = (
+      <>
+        <Button testID='max' text='Pay' maxHeight={80} />
+        <Button testID='percent' text='Pay' minHeight='50%' />
+      </>
+    )
+    const atDefault = await render(buttons)
+    const before = ids.map((id) => styleOf(atDefault.getByTestId(id)))
+    await atDefault.unmountAsync()
+    await setFontScale(2)
+    const atLarge = await render(buttons)
+
+    expect(ids.map((id) => styleOf(atLarge.getByTestId(id)))).toEqual(before)
+    expect(before[0]).toMatchObject({height: display.px(56), maxHeight: display.normalize(80)})
+  })
+
   it('draws the same label as at the default size: nothing shrinks', async () => {
     const labelProps = async () => {
       const view = await render(
