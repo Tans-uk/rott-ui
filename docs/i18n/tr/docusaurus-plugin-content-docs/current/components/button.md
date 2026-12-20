@@ -101,9 +101,9 @@ gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`
 
 Sistem yazı boyutu büyütüldüğünde label'ı olan bir butonun yüksekliği bir minimumdur: buton label'ı
 ile birlikte büyür. `circle` bir buton, label'ı olmayan bir buton ve `style`'ı `height`, `minHeight`
-ya da `maxHeight` veren bir buton kendi yüksekliğini korur. Butondan geniş bir label sığana kadar
-küçülür, ama varsayılan yazı boyutundakinden hiçbir zaman küçük olmaz: orada bile sığmayan bir label
-"..." ile biter. Varsayılan yazı boyutunda her buton tam olarak tablodaki gibidir.
+ya da `maxHeight` veren bir buton kendi yüksekliğini korur. Label değişmez: tek satırda kalır ve
+butondan geniş bir label "..." ile biter. Varsayılan yazı boyutunda her buton tam olarak tablodaki
+gibidir.
 
 ## İkonlarla {#with-icons}
 

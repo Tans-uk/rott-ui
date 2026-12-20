@@ -103,9 +103,9 @@ When no `size` is given the button defaults to `{ height: 'lg' }` — full width
 
 With a larger system text size the height is a minimum for a button with a label: the button grows
 with its label. A `circle` button, a button without a label and a button whose `style` sets
-`height`, `minHeight` or `maxHeight` keep their height. A label wider than the button gets smaller
-until it fits, but never smaller than at the default text size: one that does not fit even there
-keeps its "...". At the default text size every button is exactly as the table says.
+`height`, `minHeight` or `maxHeight` keep their height. The label is unchanged: it stays on one
+line, and a label wider than the button ends in "...". At the default text size every button is
+exactly as the table says.
 
 ## With Icons
 

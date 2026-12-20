@@ -52,10 +52,9 @@ Every built-in default pair meets WCAG AA contrast (at least 4.5:1). Custom tone
 
 `shape="rounded"` uses a corner radius of 4. `shape="pill"` uses a radius of half the height.
 
-With a larger system text size the height is a minimum: the badge grows with its label. A label its
-parent squeezes gets smaller until it fits, but never smaller than at the default text size: one
-that does not fit even there keeps its "...". The corner radius stays as in the table. At the
-default text size the badge is exactly as the table says.
+With a larger system text size the height is a minimum: the badge grows with its label. The label is
+unchanged: it stays on one line and ends in "..." when its parent is too narrow for it. The corner
+radius stays as in the table. At the default text size the badge is exactly as the table says.
 
 ```tsx
 <Badge label="Small" size="sm" />

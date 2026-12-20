@@ -81,7 +81,7 @@ Seçili olmayan chip her appearance'ta aynı görünür: beyaz arka plan, 1px `n
 
 Köşe yarıçapı yüksekliğin yarısıdır (pill). Chip 44pt yüksekliğinde bir touch area kaplar: görünen pill (32 ya da 40) bu alanın içinde ortalanarak çizilir; böylece gövde gerçekten 44pt yüksekliğinde bir hedeftir, × ise gövdenin bittiği yerden başlayan 44×44'lük bir hedeftir ve label'ın üzerine taşmaz. `ChipGroup` wrap modunda satırlar bu yüzden 44pt artı `gap` kadar aralıklıdır. Basılı tutulan chip gövdesi ya da × opacity 0.7'ye düşer.
 
-Sistem yazı boyutu büyütüldüğünde bu yükseklikler birer minimumdur: touch area, pill'in kenarlarına olan uzaklığı kadar padding alarak label ile birlikte büyür; pill bu uzaklığı ve köşe yarıçapını korur, böylece label'ın tamamını sarar. Satırın daralttığı bir label sığana kadar küçülür, ama varsayılan yazı boyutundakinden hiçbir zaman küçük olmaz: orada bile sığmayan bir label "..." ile biter. Varsayılan yazı boyutunda chip tam olarak yukarıda anlatıldığı gibidir.
+Sistem yazı boyutu büyütüldüğünde bu yükseklikler birer minimumdur: touch area, pill'in kenarlarına olan uzaklığı kadar padding alarak label ile birlikte büyür; pill bu uzaklığı ve köşe yarıçapını korur, böylece label'ın tamamını sarar. Label değişmez: tek satırda kalır ve satır ona dar geldiğinde "..." ile biter. Varsayılan yazı boyutunda chip tam olarak yukarıda anlatıldığı gibidir.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />
