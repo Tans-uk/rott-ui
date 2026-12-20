@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet} from 'react-native'
 
-import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {render} from '../../../__tests__/utils/testUtils'
 import {resolveTone} from '../../../utils/resolveTone'
 import {Badge} from '../components'
@@ -178,25 +178,26 @@ describe('Badge', () => {
       expect(styleOf(getByTestId('md')).height).toBeUndefined()
     })
 
-    it('shrinks a squeezed label that fits its width at the normal text size', async () => {
+    it('draws the same label as at the default size: nothing shrinks', async () => {
+      const labelProps = async () => {
+        const view = await render(<Badge label='Overdue 3 days' icon='arrow-left' />)
+        const labels = view.getAllByText('Overdue 3 days', hidden)
+        expect(labels).toHaveLength(1)
+        const props = labels[0].props
+        await view.unmountAsync()
+
+        return props
+      }
+      const atDefault = await labelProps()
       await setFontScale(2)
-      const view = await render(<Badge label='Overdue 3 days' />)
-      const label = fitLabel(view, 'Overdue 3 days', {natural: 80, drawn: 120})
+      const atLarge = await labelProps()
 
-      expect(label.props.numberOfLines).toBe(1)
-      expect(label.props.adjustsFontSizeToFit).toBe(true)
-      expect(label.props.minimumFontScale).toBe(0.5)
-      expect(label).toHaveStyle({fontSize: 11})
-    })
-
-    it('keeps the "..." of a label too wide even at the normal text size', async () => {
-      await setFontScale(2)
-      const view = await render(<Badge label='Overdue 3 days' />)
-      const label = fitLabel(view, 'Overdue 3 days', {natural: 130, drawn: 120})
-
-      expect(label.props.numberOfLines).toBe(1)
-      expect(label.props.ellipsizeMode).toBe('tail')
-      expect(label.props.adjustsFontSizeToFit).toBeUndefined()
+      expect(atLarge).toEqual(atDefault)
+      expect(atLarge.numberOfLines).toBe(1)
+      expect(atLarge.ellipsizeMode).toBe('tail')
+      expect(atLarge.adjustsFontSizeToFit).toBeUndefined()
+      expect(atLarge.minimumFontScale).toBeUndefined()
+      expect(atLarge.onLayout).toBeUndefined()
     })
   })
 })
