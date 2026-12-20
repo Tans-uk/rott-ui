@@ -8,7 +8,6 @@ import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {Image} from '../../Image'
 import {Label} from '../../Label'
-import {FittingLabel} from '../../Label/components/FittingLabel'
 import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
@@ -85,10 +84,10 @@ export const Button: FC<ButtonProps> = ({
     justifyContentSpaceBetween,
     ...props,
   }).defaultButtonStyle
-  // Above the default text size a label wider than the button shrinks to fit, never below the
-  // normal size, and a button with a label grows with it. A circle, a button without a label and
-  // an app `style` that sets `height`, `minHeight` or `maxHeight` keep their height. At the
-  // default size nothing changes.
+  // Above the default text size a button with a label grows with it: the fixed height becomes a
+  // minimum. A circle, a button without a label and an app `style` that sets `height`,
+  // `minHeight` or `maxHeight` keep their height. The label is the same at every text size (one
+  // line, "..." when it does not fit). At the default size nothing changes.
   const {large, boxHeight} = useLargeText()
   const label = children ?? text
   const appStyle = StyleSheet.flatten(style)
@@ -167,7 +166,7 @@ export const Button: FC<ButtonProps> = ({
       )}
 
       {!isLoading && (
-        <FittingLabel
+        <Label
           numberOfLines={1}
           textCenter
           fontFamily={fontFamily ?? (fontWeight ? undefined : 'bold')}
@@ -180,8 +179,8 @@ export const Button: FC<ButtonProps> = ({
           style={
             ButtonStyles({color, variant, backgroundColor: props.backgroundColor}).buttonTextStyle
           }>
-          {label}
-        </FittingLabel>
+          {children ?? text}
+        </Label>
       )}
 
       {isLoading && (

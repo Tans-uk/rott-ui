@@ -4,7 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {contrast} from '../../../__tests__/utils/contrast'
-import {fitLabel, setFontScale} from '../../../__tests__/utils/fontScale'
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
 import {Button} from '../components'
@@ -649,23 +649,27 @@ describe('Button -> larger system text size', () => {
     expect(styleOf(getByTestId('xs')).height).toBeUndefined()
   })
 
-  it('shrinks a label wider than the button that fits it at the normal text size', async () => {
+  it('draws the same label as at the default size: nothing shrinks', async () => {
+    const labelProps = async () => {
+      const view = await render(
+        <Button size='xs' text='Pay now' leftIcon={{name: 'remove-circle'}} />
+      )
+      const labels = view.getAllByText('Pay now', {includeHiddenElements: true})
+      expect(labels).toHaveLength(1)
+      const props = labels[0].props
+      await view.unmountAsync()
+
+      return props
+    }
+    const atDefault = await labelProps()
     await setFontScale(2)
-    const view = await render(<Button size='xs' text='Pay now' />)
-    const label = fitLabel(view, 'Pay now', {natural: 48, drawn: 80})
+    const atLarge = await labelProps()
 
-    expect(label.props.numberOfLines).toBe(1)
-    expect(label.props.adjustsFontSizeToFit).toBe(true)
-    expect(label.props.minimumFontScale).toBe(0.5)
-  })
-
-  it('keeps the "..." of a label too wide for the button even at the normal text size', async () => {
-    await setFontScale(2)
-    const view = await render(<Button size='xs' text='Pay now' />)
-    const label = fitLabel(view, 'Pay now', {natural: 90, drawn: 80})
-
-    expect(label.props.numberOfLines).toBe(1)
-    expect(label.props.adjustsFontSizeToFit).toBeUndefined()
+    expect(atLarge).toEqual(atDefault)
+    expect(atLarge.numberOfLines).toBe(1)
+    expect(atLarge.adjustsFontSizeToFit).toBeUndefined()
+    expect(atLarge.minimumFontScale).toBeUndefined()
+    expect(atLarge.onLayout).toBeUndefined()
   })
 
   it('leaves the height to an app style that sets minHeight or maxHeight', async () => {
