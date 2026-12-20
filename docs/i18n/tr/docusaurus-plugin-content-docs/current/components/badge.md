@@ -52,9 +52,12 @@ Built-in her varsayılan çift WCAG AA kontrastını (en az 4.5:1) sağlar. `rot
 
 `shape="rounded"` köşe yarıçapı olarak 4 kullanır. `shape="pill"` yüksekliğin yarısı kadar yarıçap kullanır.
 
-Sistem yazı boyutu büyütüldüğünde yükseklik bir minimumdur: badge etiketiyle birlikte büyür. Etiket
-değişmez: tek satırda kalır ve üst öğesi ona dar geldiğinde "..." ile biter. Köşe yarıçapı tablodaki
-gibi kalır. Varsayılan yazı boyutunda badge tam olarak tablodaki gibidir.
+Sistem yazı boyutu büyütüldüğünde yükseklik bir minimumdur: badge label'ıyla birlikte büyür, hiçbir
+zaman bir `minHeight` prop'unun altına inmez ve `pill` bir badge her yükseklikte uçlarını tamamen
+yuvarlak tutar. Sayısal bir `height` ya da bir `maxHeight` prop'u, ya da yüzde bir `minHeight`
+verilen bir badge varsayılan boyuttaki kutusunu korur. Label değişmez: tek satırda kalır ve üst
+öğesi ona dar geldiğinde "..." ile biter. `rounded` bir badge 4 point'lik köşelerini korur.
+Varsayılan yazı boyutunda badge tam olarak tablodaki gibidir.
 
 ```tsx
 <Badge label="Small" size="sm" />

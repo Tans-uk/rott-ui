@@ -81,7 +81,7 @@ An unselected chip looks the same in every appearance: white background, 1px `ne
 
 The corner radius is half the height (pill). The chip occupies a 44pt-tall touch area: the visible pill (32 or 40) is drawn centred inside it, so the body is a real 44pt-tall target and the × is a 44×44 target that starts where the body ends and never overlaps the label. In `ChipGroup` wrap mode, rows are therefore 44pt apart plus `gap`. A pressed chip body or × dims to opacity 0.7.
 
-With a larger system text size these heights are minimums: the touch area grows with the label, padded by the pill's distance from its edges, and the pill keeps that distance and its corner radius, so it wraps the whole label. The label is unchanged: it stays on one line and ends in "..." when the row is too narrow for it. At the default text size the chip is exactly as described above.
+With a larger system text size these heights are minimums: the touch area grows with the label, padded by the pill's distance from its edges, and never below a `minHeight` prop; the pill keeps that distance and fully round ends, so it wraps the whole label. A chip given a numeric `height` or a `maxHeight` prop, or a percentage `minHeight`, keeps the box it has at the default size. The label is unchanged: it stays on one line and ends in "..." when the row is too narrow for it. At the default text size the chip is exactly as described above.
 
 ```tsx
 <ChipGroup size="sm" items={items} value="cat" onChange={setValue} />

@@ -102,10 +102,12 @@ of points, scaled like the fixed sizes: `size={{ width: 'xl', height: 48 }}`.
 When no `size` is given the button defaults to `{ height: 'lg' }` — full width, 56 tall.
 
 With a larger system text size the height is a minimum for a button with a label: the button grows
-with its label. A `circle` button, a button without a label and a button whose `style` sets
+with its label, never below a `minHeight` prop. A `circle` button, a button without a label, a
+button given a `maxHeight` prop or a percentage `minHeight`, and a button whose `style` sets
 `height`, `minHeight` or `maxHeight` keep their height. The label is unchanged: it stays on one
-line, and a label wider than the button ends in "...". At the default text size every button is
-exactly as the table says.
+line, and a label wider than the button ends in "...". A `loadingText` is not held to one line: it
+wraps, and a button that grows grows with it, while in a button that keeps its height the lines that
+do not fit are cut. At the default text size every button is exactly as the table says.
 
 ## With Icons
 
