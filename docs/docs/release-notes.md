@@ -194,16 +194,23 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
   now grow with their labels when the system text size is larger (see their entries under Fixed),
   and React Native's Jest mock reports a text size twice the default (`fontScale: 2`, in
   `react-native/jest/mocks/NativeModules.js`). In an app whose Jest setup keeps that value, they
-  render in tests as with large text. Snapshots change in style keys only:
+  render in tests as with large text, directly or inside `ButtonGroup`, `AlertDialog`,
+  `ActionMenu`, `EmptyState`, `ResultScreen`, `ChipGroup`, `CommonItem`, `ToggleRow` and a
+  `DateInput` with `viewType='button'`. Snapshots change in style keys only:
   - a `Badge`, a `Chip`'s touch row and a `Button` with a label have `height: undefined` and a
-    `minHeight` of the same value in place of `height`;
+    `minHeight` in place of `height`: the same value, or the component's own `minHeight` prop when
+    that is larger. A `circle` button, a button whose `style` sets `height`, `minHeight` or
+    `maxHeight`, a `Badge`, `Chip` or `Button` given a `maxHeight` prop or a percentage
+    `minHeight`, and one given a numeric `height` prop (it caps a `Badge` or `Chip`; beside a
+    `Button`'s `size` it gives a height that is not a number) do not change;
+  - a `Badge` with `shape='pill'` and a `Chip`'s pill have `borderRadius: 9999`;
   - a `Chip`'s pill has `height: undefined` and `bottom` (2 for `md`, 6 for `sm`) in place of
     `height`, and its body a `paddingVertical` of the same value.
 
-  The labels themselves are the same as at the normal text size. Assertions such as
-  `toHaveStyle({height: 56})` on a `Button` fail. The remedy is to start the tests at the normal
-  text size, as Rott UI's own Jest setup and its example app's do, with these lines in the app's
-  Jest setup file:
+  The labels themselves are the same as at the normal text size. Assertions on a `Button`'s
+  height fail, such as `toHaveStyle({height: 108})` for a default button (its 56 points scaled to
+  the mock's window). The remedy is to start the tests at the normal text size, as Rott UI's own
+  Jest setup and its example app's do, with these lines in the app's Jest setup file:
 
   ```ts
   import {Dimensions} from 'react-native'
@@ -560,33 +567,40 @@ the fonts (see the font migration above).
 - **`Badge` grows with its label when the system text is larger.** The badge had a fixed height (20
   for `sm`, 24 for `md`), so with a larger system text size its label stuck out of the bottom: from
   about 1.5 times the default on Android and from the first accessibility size on iOS. Above the
-  default size the height is now a minimum, so the badge grows with its label. The label is
-  unchanged: it stays on one line and ends in "..." when its parent is too narrow for it, as before.
-  Nothing shrinks. At the default text size and below nothing changes. Check: with a larger system
-  text size a badge is taller than 20 or 24 points, holds its whole label and keeps the corner
-  radius of its size. Tests: see the large-text entry under [Breaking changes](#breaking-changes).
+  default size the height is now a minimum, so the badge grows with its label, and a `pill` badge
+  keeps round ends however tall it grows. A `minHeight` prop larger than the badge's height stays
+  its minimum; a badge given a numeric `height` or a `maxHeight` prop, or a percentage
+  `minHeight`, keeps the box it has at the default size. The label is unchanged: it stays on one
+  line and ends in "..." when its parent is too narrow for it, as before. Nothing shrinks. At the default text size and
+  below nothing changes. Check: with a larger system text size a badge is taller than 20 or 24
+  points and holds its whole label; a `rounded` badge keeps its 4-point corners and a `pill` badge
+  has fully round ends. Tests: see the large-text entry under [Breaking changes](#breaking-changes).
 - **`Chip` grows with its label when the system text is larger.** The touch row (44 points) and the
-  pill drawn in it (32 for `sm`, 40 for `md`) had fixed heights, so from the iOS accessibility sizes
-  on (about 2.6 times the default) the label stuck out of the pill, and from about 3.1 times out of
-  the row. Above the default size those heights are now minimums: the body is padded by the pill's
-  distance from the row's edges, so the row grows to the label plus that distance on each side, and
-  the pill keeps the distance instead of a height and wraps the label. The label is unchanged: it
-  stays on one line and ends in "..." when the row is too narrow for it, as before. Nothing shrinks.
-  At the default text size and below nothing changes. Check: with the largest iOS text sizes a chip
-  is taller than 44 points, its pill wraps the whole label, descenders included, and a `ChipGroup`
-  in wrap mode spaces its rows by the taller chips. Tests: see the large-text entry under [Breaking
-  changes](#breaking-changes).
+  pill drawn in it (32 for `sm`, 40 for `md`) had fixed heights, so from the iOS accessibility size
+  AX3 (about 2.6 times the default) the label stuck out of the pill, and from AX4 (about 3.1 times)
+  out of the row. Above the default size those heights are now minimums: the body is padded by the
+  pill's distance from the row's edges, so the row grows to the label plus that distance on each
+  side, and the pill keeps the distance instead of a height, wraps the label and keeps round ends.
+  A `minHeight` prop larger than 44 stays the row's minimum; a chip given a numeric `height` or a
+  `maxHeight` prop, or a percentage `minHeight`, keeps the box it has at the default size. The label is
+  unchanged: it stays on one line and ends in "..." when the row is too narrow for it, as before.
+  Nothing shrinks. At the default text size and below nothing changes. Check: with the largest iOS
+  text sizes a chip is taller than 44 points, its pill wraps the whole label, descenders included,
+  with fully round ends, and a `ChipGroup` in wrap mode spaces its rows by the taller chips. Tests:
+  see the large-text entry under [Breaking changes](#breaking-changes).
 - **`Button` grows with its label when the system text is larger.** The label is held to one line
-  in a button of fixed height, with the overflow hidden, so from the iOS accessibility sizes (about
-  2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above the
-  default size a button with a label grows with it: its height is a minimum. A `circle` button, a
-  button without a label and a button whose `style` sets `height`, `minHeight` or `maxHeight` keep
-  their height. The label is unchanged: it stays on one line and a label wider than the button ends
-  in "..." ("Send mo..." in half a row from about 2 times the default), as before. Nothing shrinks.
-  At the default text size and below nothing changes. Check: with a larger system text size a button
-  can be taller than its size, which moves what is below it; the buttons of `ButtonGroup`,
-  `AlertDialog`, `ActionMenu`, `EmptyState` and `ResultScreen` do the same. Tests: see the
-  large-text entry under [Breaking changes](#breaking-changes).
+  in a button of fixed height, with the overflow hidden, so from the iOS accessibility size AX3
+  (about 2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above
+  the default size a button with a label grows with it: its height is a minimum, and a `minHeight`
+  prop larger than the size stays the minimum. A `circle` button, a button without a label, a
+  button given a `maxHeight` prop or a percentage `minHeight`, and a button whose `style` sets
+  `height`, `minHeight` or `maxHeight` keep their height. The label is unchanged: it stays on one
+  line and a label wider than the button ends in "..." ("Send mo..." in half a row from about 2
+  times the default), as before. Nothing shrinks. At the default text size and below nothing
+  changes. Check: with a larger system text size a button can be taller than its size, which moves
+  what is below it; the buttons of `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` and
+  `ResultScreen` do the same. Tests: see the large-text entry under [Breaking
+  changes](#breaking-changes).
 
 ### Added {#added-0180}
 
@@ -623,16 +637,15 @@ your code:
   Grotesque files load (including `ş ğ ı İ`), that a palette passed to `RottProvider` recolours the
   whole app, the place of toasts, the `outline` `TabWidget`, and picking a date with `DateInput`.
 - Still to check, with a larger system text size (iOS Larger Text up to the largest accessibility
-  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels
-  and that their labels are drawn as at the default size otherwise (one line, "..." when they do not
-  fit). Known limits, not changed in this release: the labels of `Header`, `TabWidget` and
-  `BottomMenu` and a `CommonItem`'s trailing text still end in "..." when they do not fit, as in
-  earlier versions, and those bars do not grow; a `Header` is taller than its 56-point bar with a
-  subtitle from about 1.5 times the default text size, and with a title alone from the iOS
-  accessibility size AX4 (about 3.1 times, about 59 points); from AX3 (about 2.6 times) a
-  `BottomMenu` item's icon and title are taller than the 56-point item; with the largest iOS sizes a
-  `Tab` title breaks inside a word that is wider than the tab; a `Button` `loadingText` wraps and
-  can be taller than the button.
+  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels,
+  that a grown `pill` badge and every grown chip pill have fully round ends, and that their labels
+  are drawn as at the default size otherwise (one line, "..." when they do not fit). Also that a
+  `Button` `loadingText`, which is not held to one line, wraps and the button grows with it; in a
+  button that keeps its height (a `circle`, a button without `text` or children, or one whose
+  `style` or props fix its height as listed above) the lines that do not fit are cut, as the button
+  hides its overflow. Known limits, not changed in this release: the labels of `Header`,
+  `TabWidget` and `BottomMenu` and a `CommonItem`'s trailing text still end in "..." when they do
+  not fit, as in earlier versions, and those bars do not grow.
 - Still to check: everything on real devices; on Android, the bundled images, the default empty
   states and the readable colours on `secondary` and `warning` surfaces; on iOS, the readable
   colours on `info` surfaces beyond the legacy `Alert`.

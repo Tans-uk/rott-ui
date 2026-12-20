@@ -152,17 +152,25 @@ migration adımıyla birlikte listelenir.
   component'ler artık sistem yazı boyutu büyütüldüğünde label'larıyla birlikte büyüyor (bkz.
   Düzeltmeler altındaki maddeleri) ve React Native'in Jest mock'u varsayılanın iki katı bir yazı
   boyutu bildiriyor (`react-native/jest/mocks/NativeModules.js` içinde `fontScale: 2`). Jest setup'ı
-  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir.
-  Snapshot'larda yalnızca style anahtarları değişir:
+  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir; doğrudan
+  ya da `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState`, `ResultScreen`, `ChipGroup`,
+  `CommonItem`, `ToggleRow` ve `viewType='button'` olan bir `DateInput` içinde. Snapshot'larda
+  yalnızca style anahtarları değişir:
   - bir `Badge`'de, bir `Chip`'in touch row'unda ve label'ı olan bir `Button`'da `height` yerine
-    `height: undefined` ve aynı değerde bir `minHeight`;
+    `height: undefined` ve bir `minHeight`: aynı değer, ya da component'in kendi `minHeight`
+    prop'u daha büyükse o. `circle` bir buton, `style`'ı `height`, `minHeight` ya da `maxHeight`
+    veren bir buton, `maxHeight` prop'u ya da yüzde bir `minHeight` verilen bir `Badge`, `Chip` ya
+    da `Button` ve sayısal bir `height` prop'u verilen biri (bir `Badge` ya da `Chip`'i sınırlar;
+    bir `Button`'da `size`'ın yanında sayı olmayan bir yükseklik verir) değişmez;
+  - `shape='pill'` olan bir `Badge`'de ve bir `Chip`'in pill'inde `borderRadius: 9999`;
   - bir `Chip`'in pill'inde `height` yerine `height: undefined` ve `bottom` (`md` için 2, `sm` için
     6), gövdesinde de aynı değerde bir `paddingVertical`.
 
-  Label'ların kendisi normal yazı boyutundakiyle aynıdır. Bir `Button` üzerindeki
-  `toHaveStyle({height: 56})` gibi assertion'lar başarısız olur. Çözüm, testleri Rott UI'ın kendi
-  Jest setup'ı ve örnek uygulamasınınki gibi normal yazı boyutunda başlatmaktır; uygulamanın Jest
-  setup dosyasına şu satırları ekleyin:
+  Label'ların kendisi normal yazı boyutundakiyle aynıdır. Bir `Button`'ın yüksekliği üzerindeki
+  assertion'lar başarısız olur; örneğin varsayılan bir buton için `toHaveStyle({height: 108})`
+  (56 point'i mock'un penceresine göre ölçeklenmiş hâli). Çözüm, testleri Rott UI'ın kendi Jest
+  setup'ı ve örnek uygulamasınınki gibi normal yazı boyutunda başlatmaktır; uygulamanın Jest setup
+  dosyasına şu satırları ekleyin:
 
   ```ts
   import {Dimensions} from 'react-native'
@@ -525,38 +533,46 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `emptyState`'inde `imageProps` ya da style prop'ları veren bir liste artık bunları gösterir; bu,
   görseli ya da metni kaydırabilir veya yeniden boyutlandırabilir; ikisini de vermeyen bir liste
   eskisi gibi görünür.
-- **`Badge`, sistem yazı boyutu büyütüldüğünde etiketiyle birlikte büyüyor.** Badge'in sabit bir
-  yüksekliği vardı (`sm` için 20, `md` için 24); bu yüzden büyütülmüş sistem yazı boyutunda etiketi
+- **`Badge`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Badge'in sabit bir
+  yüksekliği vardı (`sm` için 20, `md` için 24); bu yüzden büyütülmüş sistem yazı boyutunda label'ı
   alttan taşıyordu: Android'de varsayılanın yaklaşık 1,5 katından, iOS'ta ilk erişilebilirlik
-  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum, yani badge etiketiyle
-  birlikte büyüyor. Etiket değişmedi: tek satırda kalıyor ve üst öğesi ona dar geldiğinde eskisi
-  gibi "..." ile bitiyor. Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey
-  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda bir badge 20 ya da 24 point'ten uzundur,
-  etiketinin tamamını içine alır ve boyutunun köşe yarıçapını korur. Testler: bkz. [Breaking
-  change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum, yani badge label'ıyla
+  birlikte büyüyor; `pill` bir badge ne kadar uzarsa uzasın uçlarını yuvarlak tutuyor. Badge'in
+  yüksekliğinden büyük bir `minHeight` prop'u minimumu olarak kalıyor; sayısal bir `height` ya da
+  bir `maxHeight` prop'u, ya da yüzde bir `minHeight` verilen bir badge varsayılan boyuttaki
+  kutusunu koruyor. Label değişmedi: tek satırda kalıyor ve üst öğesi ona dar geldiğinde eskisi gibi
+  "..." ile bitiyor. Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda bir badge 20 ya da 24 point'ten uzundur
+  ve label'ının tamamını içine alır; `rounded` bir badge 4 point'lik köşelerini korur, `pill` bir
+  badge'in uçları tamamen yuvarlaktır. Testler: bkz. [Breaking change'ler](#breaking-changes)
+  altındaki büyük yazı maddesi.
 - **`Chip`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Touch row'un (44 point)
   ve içine çizilen pill'in (`sm` için 32, `md` için 40) sabit yükseklikleri vardı; bu yüzden iOS'un
-  erişilebilirlik boyutlarından itibaren (varsayılanın yaklaşık 2,6 katı) label pill'den, yaklaşık
-  3,1 katından itibaren de row'dan taşıyordu. Varsayılan boyutun üstünde bu yükseklikler artık birer
-  minimum: gövde, pill'in row kenarlarına olan uzaklığı kadar padding alıyor; böylece row label artı
-  her iki yanda bu uzaklık kadar büyüyor, pill de bir yükseklik yerine bu uzaklığı koruyup label'ı
-  sarıyor. Label değişmedi: tek satırda kalıyor ve row ona dar geldiğinde eskisi gibi "..." ile
-  bitiyor. Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol
-  edin: en büyük iOS yazı boyutlarında bir chip 44 point'ten uzundur, pill'i label'ın tamamını (alt
-  uzantılar dahil) sarar ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre
-  aralar. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+  AX3 erişilebilirlik boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) label pill'den, AX4'ten
+  itibaren (yaklaşık 3,1 katı) de row'dan taşıyordu. Varsayılan boyutun üstünde bu yükseklikler
+  artık birer minimum: gövde, pill'in row kenarlarına olan uzaklığı kadar padding alıyor; böylece
+  row label artı her iki yanda bu uzaklık kadar büyüyor, pill de bir yükseklik yerine bu uzaklığı
+  koruyup label'ı sarıyor ve uçlarını yuvarlak tutuyor. 44'ten büyük bir `minHeight` prop'u row'un
+  minimumu olarak kalıyor; sayısal bir `height` ya da bir `maxHeight` prop'u, ya da yüzde bir
+  `minHeight` verilen bir chip varsayılan boyuttaki kutusunu koruyor. Label değişmedi: tek satırda
+  kalıyor ve row ona dar geldiğinde eskisi gibi "..." ile bitiyor. Hiçbir şey küçülmüyor. Varsayılan
+  yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: en büyük iOS yazı boyutlarında bir
+  chip 44 point'ten uzundur, pill'i label'ın tamamını (alt uzantılar dahil) uçları tamamen yuvarlak
+  olarak sarar ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre aralar.
+  Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
 - **`Button`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Label, yüksekliği
-  sabit, taşanı gizlenen bir butonda tek satıra tutuluyor; bu yüzden iOS'un erişilebilirlik
-  boyutlarından itibaren (varsayılanın yaklaşık 2,6 katı) `xs` ve `sm` boyutları label'ı üstten ve
+  sabit, taşanı gizlenen bir butonda tek satıra tutuluyor; bu yüzden iOS'un AX3 erişilebilirlik
+  boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) `xs` ve `sm` boyutları label'ı üstten ve
   alttan kesiyordu. Varsayılan boyutun üstünde label'ı olan bir buton artık onunla birlikte
-  büyüyor: yüksekliği bir minimum. `circle` bir buton, label'ı olmayan bir buton ve `style`'ı
-  `height`, `minHeight` ya da `maxHeight` veren bir buton kendi yüksekliğini koruyor. Label
-  değişmedi: tek satırda kalıyor ve butondan geniş bir label eskisi gibi "..." ile bitiyor
-  (varsayılanın yaklaşık 2 katından itibaren yarım satırda "Send mo..."). Hiçbir şey küçülmüyor.
-  Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: büyütülmüş sistem yazı
-  boyutunda bir buton boyutundan uzun olabilir ve altındakini kaydırır; `ButtonGroup`,
-  `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da öyle. Testler: bkz.
-  [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+  büyüyor: yüksekliği bir minimum ve boyutundan büyük bir `minHeight` prop'u minimum olarak
+  kalıyor. `circle` bir buton, label'ı olmayan bir buton, `maxHeight` prop'u ya da yüzde bir
+  `minHeight` verilen bir buton ve `style`'ı `height`, `minHeight` ya da `maxHeight` veren bir
+  buton kendi yüksekliğini koruyor. Label değişmedi: tek satırda kalıyor ve butondan geniş bir label
+  eskisi gibi "..." ile bitiyor (varsayılanın yaklaşık 2 katından itibaren yarım satırda "Send
+  mo..."). Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi.
+  Kontrol edin: büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini
+  kaydırır; `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da
+  öyle. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
 
 ### Eklenenler {#added-0180}
 
@@ -593,16 +609,15 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   renklendirdiği, toast'ların yeri, `outline` `TabWidget` ve `DateInput` ile tarih seçimi.
 - Henüz kontrol edilmedi, büyütülmüş sistem yazı boyutuyla (iOS'ta Larger Text en büyük
   erişilebilirlik boyutuna kadar, Android'de font boyutu en büyüğünde): `Badge`, `Chip` ve
-  `Button`'ın label'larıyla birlikte büyüdüğü ve label'larının bunun dışında varsayılan boyuttaki
-  gibi çizildiği (tek satır, sığmadığında "..."). Bu sürümde değişmeyen bilinen sınırlar:
-  `Header`, `TabWidget` ve `BottomMenu` label'ları ile bir `CommonItem`'ın trailing text'i
-  sığmadığında önceki sürümlerdeki gibi hâlâ "..." ile biter ve bu bar'lar büyümez; bir `Header`,
-  alt başlıkla varsayılan yazı boyutunun yaklaşık 1,5 katından, yalnızca başlıkla iOS'un AX4
-  erişilebilirlik boyutundan itibaren (yaklaşık 3,1 katı, yaklaşık 59 point) 56 point'lik bar'ından
-  uzundur; AX3'ten itibaren (yaklaşık 2,6 katı) bir `BottomMenu` öğesinin ikonu ile başlığı 56
-  point'lik öğeden uzundur; en büyük iOS boyutlarında bir `Tab` başlığı, sekmeden geniş bir
-  kelimenin içinden bölünür; bir `Button` `loadingText`'i alt satıra geçer ve butondan uzun
-  olabilir.
+  `Button`'ın label'larıyla birlikte büyüdüğü, büyüyen `pill` bir badge'in ve her büyüyen chip
+  pill'inin uçlarının tamamen yuvarlak olduğu ve label'larının bunun dışında varsayılan boyuttaki
+  gibi çizildiği (tek satır, sığmadığında "..."). Ayrıca tek satıra tutulmayan bir `Button`
+  `loadingText`'inin alt satıra geçtiği ve butonun onunla birlikte büyüdüğü; yüksekliğini koruyan
+  bir butonda (`circle`, `text`'i ya da children'ı olmayan bir buton, ya da `style`'ı veya prop'ları
+  yüksekliğini yukarıda sayıldığı gibi sabitleyen bir buton) sığmayan satırların kesildiği, çünkü
+  buton taşanı gizliyor. Bu sürümde değişmeyen bilinen sınırlar: `Header`, `TabWidget` ve
+  `BottomMenu` label'ları ile bir `CommonItem`'ın trailing text'i sığmadığında önceki sürümlerdeki
+  gibi hâlâ "..." ile biter ve bu bar'lar büyümez.
 - Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
   state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
   `info` yüzeylerde okunaklı renkler.
