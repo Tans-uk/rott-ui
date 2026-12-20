@@ -12,7 +12,6 @@ describe('useLargeText', () => {
     const {result} = await renderHookAsync(() => useLargeText())
 
     expect(result.current.large).toBe(false)
-    expect(result.current.shrinkToFit).toBeUndefined()
     expect(result.current.boxHeight(20)).toStrictEqual({height: 20})
   })
 
@@ -21,16 +20,14 @@ describe('useLargeText', () => {
     const {result} = await renderHookAsync(() => useLargeText())
 
     expect(result.current.large).toBe(false)
-    expect(result.current.shrinkToFit).toBeUndefined()
     expect(result.current.boxHeight(20)).toStrictEqual({height: 20})
   })
 
-  it('shrinks one-line text back to at most the default size and lets a box grow', async () => {
+  it('lets a box grow with its text', async () => {
     await setFontScale(2)
     const {result} = await renderHookAsync(() => useLargeText())
 
     expect(result.current.large).toBe(true)
-    expect(result.current.shrinkToFit).toEqual({adjustsFontSizeToFit: true, minimumFontScale: 0.5})
     expect(result.current.boxHeight(20)).toStrictEqual({height: undefined, minHeight: 20})
   })
 
@@ -41,6 +38,6 @@ describe('useLargeText', () => {
     await setFontScale(1.5)
 
     expect(result.current.large).toBe(true)
-    expect(result.current.shrinkToFit?.minimumFontScale).toBeCloseTo(1 / 1.5)
+    expect(result.current.boxHeight(20)).toStrictEqual({height: undefined, minHeight: 20})
   })
 })
