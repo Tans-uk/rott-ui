@@ -5,7 +5,6 @@ import {commonUiStyleProperties} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
-import {FittingLabel} from '../../Label/components/FittingLabel'
 import {Pressable} from '../../Pressable'
 import type {ChipProps} from '../models'
 import {
@@ -70,8 +69,9 @@ export const Chip: FC<ChipProps> = ({
   const [pressed, setPressed] = useState<'body' | 'remove' | null>(null)
   const id = testID ?? 'chip'
   const {fontSize, iconSize} = chipMetrics[size]
-  // Above the default text size the chip grows with its label, and a label its row squeezes
-  // shrinks to fit, never below the normal size; at the default size nothing changes.
+  // Above the default text size the chip grows with its label: the touch row's height becomes a
+  // minimum and the pill wraps a tall label. The label is the same at every text size (one line,
+  // "..." when it does not fit); at the default size nothing changes.
   const {large, boxHeight} = useLargeText()
   const colors = getChipColors({appearance, tone, selected})
   // These three describe the pill, not the transparent touch row; the consumer's value wins.
@@ -183,7 +183,7 @@ export const Chip: FC<ChipProps> = ({
           !disabled && pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
         ]}>
         {renderLeading()}
-        <FittingLabel
+        <Label
           flex={0}
           fontSize={fontSize}
           fontWeight={selected ? 700 : 400}
@@ -191,7 +191,7 @@ export const Chip: FC<ChipProps> = ({
           numberOfLines={1}
           ellipsizeMode='tail'>
           {label}
-        </FittingLabel>
+        </Label>
         {countText !== null && (
           <Label
             testID={`${id}-count`}
