@@ -190,28 +190,20 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     Migration: compare the day rather than the moment before treating the value as changed, or
     give `minimumDate` at midnight (`startOfDay(new Date())`) when a day is all that matters.
   - A test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
-- **Tests that render `Badge`, `Chip`, `Button`, `Header`, `TabWidget`, `BottomMenu` or `CommonItem`
-  get their large-text layout.** These components now follow the system text size (see their entries
-  under Fixed), and React Native's Jest mock reports a text size twice the default (`fontScale: 2`,
-  in `react-native/jest/mocks/NativeModules.js`). In an app whose Jest setup keeps that value, they
-  render in tests as with large text. Snapshots change:
-  - `minHeight` in place of `height` on a `Badge`, a `Chip` and a `Button` with a label;
-  - a `Chip`'s pill has `bottom` in place of `height`, and its body a `paddingVertical` (2 for `md`,
-    6 for `sm`);
-  - each label that can shrink (the `Badge`, `Chip` and `Button` labels, the `Header` title and
-    subtitle, `TabWidget` and `BottomMenu` titles, `CommonItem` trailing text) gains
-    `onLayout={[Function]}`, and right after it comes a hidden copy: a `View` with
-    `pointerEvents="none"`, `collapsable={false}`, `accessible={false}`,
-    `importantForAccessibility="no-hide-descendants"`, `accessibilityElementsHidden` and the style
-    `position: 'absolute'`, `top: 0`, `left: 0`, `width: 1500`, `alignItems: 'flex-start'`,
-    `opacity: 0`, holding a `Text` with the same text and font, `position: 'relative'`,
-    `allowFontScaling={false}`, `accessible={false}` and `onLayout={[Function]}`.
+- **Tests that render `Badge`, `Chip` or `Button` get their large-text layout.** These components
+  now grow with their labels when the system text size is larger (see their entries under Fixed),
+  and React Native's Jest mock reports a text size twice the default (`fontScale: 2`, in
+  `react-native/jest/mocks/NativeModules.js`). In an app whose Jest setup keeps that value, they
+  render in tests as with large text. Snapshots change in style keys only:
+  - a `Badge`, a `Chip`'s touch row and a `Button` with a label have `height: undefined` and a
+    `minHeight` of the same value in place of `height`;
+  - a `Chip`'s pill has `height: undefined` and `bottom` (2 for `md`, 6 for `sm`) in place of
+    `height`, and its body a `paddingVertical` of the same value.
 
-  Assertions such as `toHaveStyle({height: 56})` on a `Button` fail. The label's text is present
-  twice, so a text query that includes hidden elements (`includeHiddenElements: true`, and the
-  default in React Native Testing Library before version 12) finds two matches. The remedy is to
-  start the tests at the normal text size, as Rott UI's own Jest setup and its example app's do,
-  with these lines in the app's Jest setup file:
+  The labels themselves are the same as at the normal text size. Assertions such as
+  `toHaveStyle({height: 56})` on a `Button` fail. The remedy is to start the tests at the normal
+  text size, as Rott UI's own Jest setup and its example app's do, with these lines in the app's
+  Jest setup file:
 
   ```ts
   import {Dimensions} from 'react-native'
@@ -568,74 +560,33 @@ the fonts (see the font migration above).
 - **`Badge` grows with its label when the system text is larger.** The badge had a fixed height (20
   for `sm`, 24 for `md`), so with a larger system text size its label stuck out of the bottom: from
   about 1.5 times the default on Android and from the first accessibility size on iOS. Above the
-  default size the height is now a minimum. A label its parent squeezes (in a `CommonItem` with
-  `badgePosition='right'`, for example) gets smaller until it fits, but never smaller than at the
-  default text size: one that does not fit even there keeps its "..." as before. At the default text
-  size and below nothing changes. Check: with a larger system text size a badge is taller than 20 or
-  24 points and keeps the corner radius of its size. Tests: see the large-text entry under [Breaking
-  changes](#breaking-changes).
+  default size the height is now a minimum, so the badge grows with its label. The label is
+  unchanged: it stays on one line and ends in "..." when its parent is too narrow for it, as before.
+  Nothing shrinks. At the default text size and below nothing changes. Check: with a larger system
+  text size a badge is taller than 20 or 24 points, holds its whole label and keeps the corner
+  radius of its size. Tests: see the large-text entry under [Breaking changes](#breaking-changes).
 - **`Chip` grows with its label when the system text is larger.** The touch row (44 points) and the
   pill drawn in it (32 for `sm`, 40 for `md`) had fixed heights, so from the iOS accessibility sizes
   on (about 2.6 times the default) the label stuck out of the pill, and from about 3.1 times out of
   the row. Above the default size those heights are now minimums: the body is padded by the pill's
   distance from the row's edges, so the row grows to the label plus that distance on each side, and
-  the pill keeps the distance instead of a height and wraps the label. A label its row squeezes gets
-  smaller until it fits, but never smaller than at the default text size: one that does not fit even
-  there keeps its "..." as before. At the default text size and below nothing changes. Check: with
-  the largest iOS text sizes a chip is taller than 44 points, its pill wraps the whole label,
-  descenders included, and a `ChipGroup` in wrap mode spaces its rows by the taller chips. Tests:
-  see the large-text entry under [Breaking changes](#breaking-changes).
-- **`Button` keeps its label whole when the system text is larger.** The label is held to one line
-  in a button of fixed width and height, with the overflow hidden. From about 2 times the default
-  text size a label wider than the button ended in "..." ("Send mo..." in half a row), and from the
-  iOS accessibility sizes (about 2.6 times) the `xs` and `sm` sizes cut the label at the top and
-  bottom. Above the default size a button with a label grows with it: its height is a minimum. A
-  `circle` button, a button without a label and a button whose `style` sets `height`, `minHeight` or
-  `maxHeight` keep their height. A label wider than the button gets smaller until it fits, but never
-  smaller than at the default text size: one that does not fit even there keeps its "..." as before.
+  the pill keeps the distance instead of a height and wraps the label. The label is unchanged: it
+  stays on one line and ends in "..." when the row is too narrow for it, as before. Nothing shrinks.
+  At the default text size and below nothing changes. Check: with the largest iOS text sizes a chip
+  is taller than 44 points, its pill wraps the whole label, descenders included, and a `ChipGroup`
+  in wrap mode spaces its rows by the taller chips. Tests: see the large-text entry under [Breaking
+  changes](#breaking-changes).
+- **`Button` grows with its label when the system text is larger.** The label is held to one line
+  in a button of fixed height, with the overflow hidden, so from the iOS accessibility sizes (about
+  2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above the
+  default size a button with a label grows with it: its height is a minimum. A `circle` button, a
+  button without a label and a button whose `style` sets `height`, `minHeight` or `maxHeight` keep
+  their height. The label is unchanged: it stays on one line and a label wider than the button ends
+  in "..." ("Send mo..." in half a row from about 2 times the default), as before. Nothing shrinks.
   At the default text size and below nothing changes. Check: with a larger system text size a button
   can be taller than its size, which moves what is below it; the buttons of `ButtonGroup`,
   `AlertDialog`, `ActionMenu`, `EmptyState` and `ResultScreen` do the same. Tests: see the
   large-text entry under [Breaking changes](#breaking-changes).
-- **`Header` shrinks a title instead of shortening it when the system text is larger.** The title
-  and the subtitle are held to one line in the middle of the bar, between two 56-point sides, so
-  from about 2 times the default text size a title such as "Account details" ended in "...". Above
-  the default size the title and the subtitle now get smaller until they fit, but never smaller than
-  at the default text size: one that does not fit even there keeps its "..." as before. Text props
-  in a `title` or `subTitle` object (`numberOfLines`, `adjustsFontSizeToFit`) still win. At the
-  default text size and below nothing changes. Check: with a larger system text size a long title is
-  drawn smaller than a short one; a title can still be taller than the bar (see [Needs a device
-  check](#needs-a-device-check)). Tests: see the large-text entry under [Breaking
-  changes](#breaking-changes).
-- **`TabWidget` shrinks a tab title instead of shortening it when the system text is larger.** Every
-  bar shares its width equally between the tabs and holds each title to one line, so with a larger
-  system text size a title wider than its tab ended in "..." ("Inco..." with the largest iOS sizes,
-  "Pending (3)" from about 1.5 times the default in a segmented bar of three). Above the default
-  size the titles of the `underline` bar, with or without the pager, and of the `segmented` bar now
-  get smaller until they fit, but never smaller than at the default text size: one that does not fit
-  even there keeps its "..." as before. At the default text size and below nothing changes. Check:
-  with a larger system text size a long tab title is drawn smaller than a short one; a `segmented`
-  bar with more than four titles scrolls as before. Tests: see the large-text entry under [Breaking
-  changes](#breaking-changes).
-- **`BottomMenu` shrinks an item title instead of shortening it when the system text is larger.**
-  The items share the bar's width equally and each title is held to one line, so with a larger
-  system text size a title wider than its item ended in "..." ("Wal..." with five items and the
-  largest iOS sizes, "Payme..." with four items at 2 times the default). Above the default size the
-  titles now get smaller until they fit, but never smaller than at the default text size: one that
-  does not fit even there keeps its "..." as before. At the default text size and below nothing
-  changes. Check: with a larger system text size a long item title is drawn smaller than a short
-  one; with the three largest iOS sizes a short title still makes the item's icon and title taller
-  than the 56-point item (see [Needs a device check](#needs-a-device-check)). Tests: see the
-  large-text entry under [Breaking changes](#breaking-changes).
-- **`CommonItem` shrinks trailing text instead of shortening it when the system text is larger.**
-  The trailing text is held to one line in at most half of the row, so from about 2 times the
-  default text size a value such as "Due tomorrow" ended in "...". Above the default size it now
-  gets smaller until it fits, but never smaller than at the default text size: one that does not fit
-  even there keeps its "..." as before. Text props in a `trailingText` object (`numberOfLines`,
-  `adjustsFontSizeToFit`) still win. The title, subtitle and description already wrap and are
-  unchanged, and the row's badges follow the `Badge` entry above. At the default text size and below
-  nothing changes. Check: with a larger system text size long trailing text is drawn smaller than
-  the title. Tests: see the large-text entry under [Breaking changes](#breaking-changes).
 
 ### Added {#added-0180}
 
@@ -672,14 +623,12 @@ your code:
   Grotesque files load (including `ş ğ ı İ`), that a palette passed to `RottProvider` recolours the
   whole app, the place of toasts, the `outline` `TabWidget`, and picking a date with `DateInput`.
 - Still to check, with a larger system text size (iOS Larger Text up to the largest accessibility
-  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels;
-  that tab titles of `TabWidget`, item titles of `BottomMenu`, the `Header` title and subtitle,
-  `CommonItem` trailing text, and squeezed `Badge`, `Chip` and `Button` labels get smaller instead
-  of ending in "..." when they fit at the default size, and are never drawn smaller than there; that
-  a label too wide even at the default size keeps its "..."; and that a screen does not flash: in
-  the first frame such a label is drawn as before (with its "..." if it is cut), and it shrinks in
-  the next. Known limits, not changed in this release: a `Header` is taller than its 56-point bar
-  with a subtitle from about 1.5 times the default text size, and with a title alone from the iOS
+  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels
+  and that their labels are drawn as at the default size otherwise (one line, "..." when they do not
+  fit). Known limits, not changed in this release: the labels of `Header`, `TabWidget` and
+  `BottomMenu` and a `CommonItem`'s trailing text still end in "..." when they do not fit, as in
+  earlier versions, and those bars do not grow; a `Header` is taller than its 56-point bar with a
+  subtitle from about 1.5 times the default text size, and with a title alone from the iOS
   accessibility size AX4 (about 3.1 times, about 59 points); from AX3 (about 2.6 times) a
   `BottomMenu` item's icon and title are taller than the 56-point item; with the largest iOS sizes a
   `Tab` title breaks inside a word that is wider than the tab; a `Button` `loadingText` wraps and
