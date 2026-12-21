@@ -61,7 +61,15 @@ const createScreen = () => {
   return {results, Screen}
 }
 
-const fullFrame = (name: PostureName) => ({x: 0, y: 0, ...postures[name].window})
+/**
+ * A provider that starts 100 points down the window. Its frame never equals the screen's size, not
+ * even when closed, so the screen-based correction would change the insets in every posture.
+ */
+const frameOf = (name: PostureName) => {
+  const {width, height} = postures[name].window
+
+  return {x: 0, y: 100, width, height: height - 100}
+}
 
 afterEach(async () => {
   await act(async () => resetPosture())
@@ -71,7 +79,7 @@ describe('useSafeArea on a Duo', () => {
   it.each(names)('returns the live insets in %s', async (name) => {
     setPosture(name)
     const {results, Screen} = createScreen()
-    await renderAsync(<Screen insets={postures[name].insets} frame={fullFrame(name)} />)
+    await renderAsync(<Screen insets={postures[name].insets} frame={frameOf(name)} />)
 
     expect(results.at(-1)).toEqual({
       required: postures[name].insets,
@@ -82,7 +90,7 @@ describe('useSafeArea on a Duo', () => {
   it('returns all four edges when closed', async () => {
     setPosture('closed')
     const {results, Screen} = createScreen()
-    await renderAsync(<Screen insets={postures.closed.insets} frame={fullFrame('closed')} />)
+    await renderAsync(<Screen insets={postures.closed.insets} frame={frameOf('closed')} />)
 
     expect(results.at(-1)?.required).toEqual({top: 0, right: 84, bottom: 34, left: 0})
   })
@@ -91,11 +99,11 @@ describe('useSafeArea on a Duo', () => {
     setPosture('closed')
     const {results, Screen} = createScreen()
     const {rerenderAsync} = await renderAsync(
-      <Screen insets={postures.closed.insets} frame={fullFrame('closed')} />
+      <Screen insets={postures.closed.insets} frame={frameOf('closed')} />
     )
 
     await act(async () => setPosture('upright'))
-    await rerenderAsync(<Screen insets={postures.upright.insets} frame={fullFrame('upright')} />)
+    await rerenderAsync(<Screen insets={postures.upright.insets} frame={frameOf('upright')} />)
 
     expect(results.at(-1)).toEqual({
       required: postures.upright.insets,
