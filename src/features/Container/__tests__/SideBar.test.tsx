@@ -25,6 +25,7 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context'
 
 // Header, Container and this file must share the live themeConfig, not the setup's static copies.
 jest.unmock('../../../providers')
+jest.mock('rott.config', () => ({config: {}}), {virtual: true})
 
 type TestNode = {
   type: unknown
@@ -301,8 +302,9 @@ describe('side bar, closed', () => {
 
       return null
     }
+    let renderer: ReturnType<typeof create> | undefined
     try {
-      const renderer = create(
+      renderer = create(
         <Screen>
           <Content testID='content' hasBottomMenu />
           <Probe />
@@ -316,9 +318,9 @@ describe('side bar, closed', () => {
         .map((node) => node.props.testID)
       expect(ids).toEqual([LEFT, 'menu-0', 'menu-1', 'menu-2'])
       expect(JSON.stringify(renderer.toJSON())).not.toContain('"paddingBottom":88')
-      renderer.unmount()
     } finally {
       environment.IS_REACT_ACT_ENVIRONMENT = before
+      await act(async () => renderer?.unmount())
     }
   })
 })

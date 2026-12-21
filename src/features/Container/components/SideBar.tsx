@@ -4,6 +4,7 @@ import {StyleSheet, View, type LayoutChangeEvent} from 'react-native'
 
 import type {ScreenLayout} from '../../../layout/screenLayout'
 import type {SideStrip} from '../../../layout/sideStrip'
+import type {Variant} from '../../../models'
 import {colorFromVariant} from '../../../utils'
 import {useActionMenu} from '../../ActionMenu/hooks'
 import {SideBarMenuItem} from '../../BottomMenu/components/SideBarMenuItem'
@@ -70,7 +71,7 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout}) => {
       style={[
         styles.bar,
         {width, paddingTop, paddingBottom, [logicalEdge(edge)]: -width},
-        background !== undefined && {backgroundColor: colorFromVariant(background)},
+        background !== undefined && {backgroundColor: colorFromVariant(background as Variant)},
       ]}>
       <View style={[styles.group, {gap: buttonGap()}]}>
         {buttons.map(({key, element}) => (
