@@ -162,7 +162,7 @@ describe('native module', () => {
   type Handler = (state: unknown) => void
 
   /** Loads a fresh store against a stand-in for the native module. */
-  const loadStore = (initial: unknown) => {
+  const loadStore = (initial: unknown, overrides: object = {}) => {
     let emit: Handler = () => {}
     let store!: typeof import('../screenStore')
     const module = {
@@ -172,6 +172,7 @@ describe('native module', () => {
 
         return {remove() {}}
       }),
+      ...overrides,
     }
 
     jest.isolateModules(() => {
@@ -202,6 +203,29 @@ describe('native module', () => {
     expect(store.getScreenLayout()).toMatchObject({
       isDuo: true,
       fold: {axis: 'vertical', active: true},
+    })
+  })
+
+  // An app whose JavaScript is newer than its native build.
+  it.each([
+    [
+      'throws from getState',
+      {
+        getState: () => {
+          throw new Error('getState failed')
+        },
+      },
+    ],
+    ['has no getState', {getState: undefined}],
+    ['has no change event', {onScreenChange: undefined}],
+  ])('loads without a native state when the module %s', (_, overrides) => {
+    const {store} = loadStore(postures.closed.native, overrides)
+
+    expect(store.getScreenLayout()).toMatchObject({
+      isDuo: false,
+      sideBarEdge: null,
+      statusReserve: 0,
+      fold: null,
     })
   })
 

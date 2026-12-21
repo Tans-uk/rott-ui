@@ -87,7 +87,12 @@ export const subscribe = (listener: () => void): (() => void) => {
 }
 
 if (NativeRottScreen) {
-  // Subscribed before the first read, so no change falls between the two.
-  NativeRottScreen.onScreenChange((state) => setNativeState(fromModule(state)))
-  nativeState = fromModule(NativeRottScreen.getState())
+  try {
+    // Subscribed before the first read, so no change falls between the two.
+    NativeRottScreen.onScreenChange((state) => setNativeState(fromModule(state)))
+    nativeState = fromModule(NativeRottScreen.getState())
+  } catch {
+    // An older native build may lack a method. The library then behaves as without the module,
+    // instead of failing to load.
+  }
 }
