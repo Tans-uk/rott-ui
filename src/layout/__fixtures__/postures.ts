@@ -1,0 +1,100 @@
+import {toScreenLayout, type NativeScreenState, type Size} from '../screenLayout'
+import {setNativeState, setWindowMetrics} from '../screenStore'
+
+import {type EdgeInsets} from 'react-native-safe-area-context'
+
+export type Posture = {native: NativeScreenState | null; window: Size; insets: EdgeInsets}
+
+export type PostureName =
+  | 'closed'
+  | 'closedLandscapeLeft'
+  | 'openLeft'
+  | 'openRight'
+  | 'upright'
+  | 'halfOpen'
+  | 'splitLeft'
+  | 'splitRight'
+
+const insetsOf = (top: number, right: number, bottom: number, left: number): EdgeInsets => ({
+  top,
+  right,
+  bottom,
+  left,
+})
+
+const openSideways = (active: boolean): Posture => ({
+  native: {
+    isDuo: true,
+    sideBarEdge: 'right',
+    statusReserve: 124,
+    fold: {x: 455.5, y: 0, width: 40, height: 669, active},
+  },
+  window: {width: 951, height: 669},
+  insets: insetsOf(0, 84, 34, 0),
+})
+
+/** What a foldable iPhone reports in each posture, in points, as measured on the simulator. */
+export const postures: Record<PostureName, Posture> = {
+  closed: {
+    native: {isDuo: true, sideBarEdge: 'right', statusReserve: 174, fold: null},
+    window: {width: 466, height: 678},
+    insets: insetsOf(0, 84, 34, 0),
+  },
+  closedLandscapeLeft: {
+    native: {isDuo: true, sideBarEdge: 'left', statusReserve: 82, fold: null},
+    window: {width: 678, height: 466},
+    insets: insetsOf(0, 0, 34, 84),
+  },
+  openLeft: openSideways(false),
+  openRight: openSideways(false),
+  upright: {
+    native: {
+      isDuo: true,
+      sideBarEdge: null,
+      statusReserve: 0,
+      fold: {x: 0, y: 455.5, width: 669, height: 40, active: false},
+    },
+    window: {width: 669, height: 951},
+    insets: insetsOf(82, 0, 34, 0),
+  },
+  halfOpen: openSideways(true),
+  splitLeft: {
+    native: {
+      isDuo: true,
+      sideBarEdge: 'left',
+      statusReserve: 0,
+      fold: {x: 455.5, y: 0, width: 13.5, height: 669, active: false},
+    },
+    window: {width: 469, height: 669},
+    insets: insetsOf(0, 0, 34, 0),
+  },
+  splitRight: {
+    native: {
+      isDuo: true,
+      sideBarEdge: 'right',
+      statusReserve: 124,
+      fold: {x: 0, y: 0, width: 13.5, height: 669, active: false},
+    },
+    window: {width: 469, height: 669},
+    insets: insetsOf(0, 84, 34, 0),
+  },
+}
+
+/** An ordinary phone: no native state. */
+export const plainPhone: Posture = {
+  native: null,
+  window: {width: 390, height: 844},
+  insets: insetsOf(47, 0, 34, 0),
+}
+
+export const layoutOf = (name: PostureName) => {
+  const {native, window, insets} = postures[name]
+
+  return toScreenLayout(native, window, insets)
+}
+
+/** Puts the store back to how it starts in Jest. Call it after each test that changes the store. */
+export const resetScreenStore = () => {
+  setNativeState(null)
+  setWindowMetrics(null)
+}
