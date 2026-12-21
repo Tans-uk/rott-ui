@@ -69,6 +69,9 @@ export const EDGE_TOLERANCE = 1
  */
 export const TWO_PANE_MIN_SIDE = 600
 
+/** With that, the least width of a window for two panes side by side on any other device. */
+export const TWO_PANE_MIN_WIDTH = 700
+
 /**
  * True when the window spans the fold. In Split View the fold touches the window's edge, so
  * neither app is open.
@@ -79,6 +82,16 @@ export const isOpen = ({fold, window}: ScreenLayout): boolean => {
   const size = fold.axis === 'vertical' ? window.width : window.height
 
   return fold.start >= EDGE_TOLERANCE && fold.end <= size - EDGE_TOLERANCE
+}
+
+/** The reported fold when it crosses the middle of the window; elsewhere it is an old one. */
+export const foldAtMiddle = (layout: ScreenLayout): ScreenLayout['fold'] => {
+  const {fold, window} = layout
+  if (!fold || !isOpen(layout)) return null
+
+  const middle = (fold.axis === 'vertical' ? window.width : window.height) / 2
+
+  return fold.start <= middle && middle <= fold.end ? fold : null
 }
 
 const isSameFold = (a: ScreenLayout['fold'], b: ScreenLayout['fold']) =>

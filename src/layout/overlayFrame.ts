@@ -1,6 +1,6 @@
 import {sideBarMetrics} from '../features/Container/utils/sideBarMetrics'
 import {themeConfig} from '../providers'
-import {EDGE_TOLERANCE, isOpen, TWO_PANE_MIN_SIDE, type ScreenLayout} from './screenLayout'
+import {EDGE_TOLERANCE, foldAtMiddle, TWO_PANE_MIN_SIDE, type ScreenLayout} from './screenLayout'
 import {getLastStripWidth} from './screenStore'
 import {barEdgeOf, stripOf, type SideStrip} from './sideStrip'
 
@@ -17,16 +17,6 @@ const reservedSide = (layout: ScreenLayout): SideStrip | null => {
   const edge = themeConfig.layout?.sideBar === 'off' ? null : barEdgeOf(layout)
 
   return edge && {edge, width: getLastStripWidth() ?? sideBarMetrics.defaultWidth()}
-}
-
-/** The reported fold when it crosses the middle of the window; elsewhere it is an old one. */
-const foldAtMiddle = (layout: ScreenLayout) => {
-  const {fold, window} = layout
-  if (!fold || !isOpen(layout)) return null
-
-  const middle = (fold.axis === 'vertical' ? window.width : window.height) / 2
-
-  return fold.start <= middle && middle <= fold.end ? fold : null
 }
 
 /** Functions that cut the area across an axis and keep what is before or after a point on it. */

@@ -5,6 +5,7 @@ import {StyleSheet, View} from 'react-native'
 import {useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
 import {ENCLOSED, SideBarContext} from '../../Container/contexts'
+import {isGround, readableOn} from '../../Container/utils'
 import {type ContentProps} from '../models'
 import {ContentStyles} from '../styles'
 
@@ -36,9 +37,14 @@ export const Content: FC<ContentProps> = ({
   ...props
 }) => {
   const {bottom} = useSafeArea()
-  const {menuInBar} = useContext(SideBarContext)
+  const {menuInBar, onScreen, iconVariant: iconVariantAround} = useContext(SideBarContext)
+  const background = defaultBackgroundColor ? themeConfig.colors['grey-900'] : backgroundColor
+  const iconVariant = isGround(background) ? readableOn(background) : iconVariantAround
   // What scrolls with the content is content: bars in here stay where they are.
-  const sideBar = useMemo(() => ({...ENCLOSED, menuInBar}), [menuInBar])
+  const sideBar = useMemo(
+    () => ({...ENCLOSED, menuInBar, onScreen, iconVariant}),
+    [menuInBar, onScreen, iconVariant]
+  )
 
   let unusablePaddingBottom = 0
   // Custom Bottom Menu Absolute Kullanildigi Durumlar
@@ -63,7 +69,7 @@ export const Content: FC<ContentProps> = ({
     includeAlignItems: true,
     includeJustifyContent: true,
     paddingHorizontal,
-    backgroundColor: defaultBackgroundColor ? themeConfig.colors['grey-900'] : backgroundColor,
+    backgroundColor: background,
     includeBorderRadius: true,
     paddingBottom: unusablePaddingBottom,
     keyboardAvoidingViewContainerPaddingBottom,

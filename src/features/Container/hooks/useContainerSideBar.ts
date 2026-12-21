@@ -8,6 +8,7 @@ import {barEdgeOf, stripOf, type SideStrip} from '../../../layout/sideStrip'
 import {useScreenLayout} from '../../../layout/useScreenLayout'
 import {themeConfig} from '../../../providers'
 import {
+  createHeaderBack,
   ENCLOSED,
   SideBarContext,
   type SideBarContextValue,
@@ -32,11 +33,12 @@ let anonymousOwners = 0
  */
 export const useContainerSideBar = (background: string | undefined) => {
   const layout = useScreenLayout()
-  const {scope} = useContext(SideBarContext)
+  const {scope, onScreen} = useContext(SideBarContext)
   // Re-renders when RottProvider does, so a changed `layout` config applies at once.
   useContext(RottUiContext)
 
   const [entries, setEntries] = useState<SideBarEntry[]>([])
+  const [headerBack] = useState(createHeaderBack)
 
   const register = useCallback<SideBarHost['register']>(
     (slot, items, background, owner = `anonymous-${(anonymousOwners += 1)}`) => {
@@ -69,8 +71,8 @@ export const useContainerSideBar = (background: string | undefined) => {
   const iconVariant = readableOn(ground)
 
   const context = useMemo<SideBarContextValue>(
-    () => (host ? {host, menuInBar, iconVariant, scope: 'enclosed'} : ENCLOSED),
-    [host, menuInBar, iconVariant]
+    () => ({...ENCLOSED, host, menuInBar, iconVariant, onScreen, headerBack}),
+    [host, menuInBar, iconVariant, onScreen, headerBack]
   )
 
   const bar: SideStrip | null =

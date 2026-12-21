@@ -50,7 +50,7 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout, ground}
     entries
       .filter((entry) => entry.slot === slot)
       .flatMap(({owner, items}) => items.map((item) => ({...item, key: `${owner}-${item.key}`})))
-  const buttons = [...itemsOf('headerLeft'), ...itemsOf('headerRight')]
+  const buttons = [...itemsOf('back'), ...itemsOf('headerLeft'), ...itemsOf('headerRight')]
   const menu = itemsOf('menu')
 
   const buttonsHeight = columnHeight(buttons.length, buttonSize(), buttonGap())

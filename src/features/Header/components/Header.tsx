@@ -6,7 +6,7 @@ import {RottUiContext} from '../../../contexts'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
-import {SideBarContext, useSideBarItems} from '../../Container/contexts'
+import {SideBarContext, useRequestedBack, useSideBarItems} from '../../Container/contexts'
 import {isGround, readableOn, sideBarMetrics} from '../../Container/utils'
 import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
@@ -16,6 +16,9 @@ import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {useHeader} from '../hooks'
 import type {HeaderProps} from '../models'
+
+/** A Header can be lower than a finger needs; the Back button it was asked for is not. */
+const LEAST_TARGET: ViewStyle = {minWidth: 44, minHeight: 44, maxHeight: undefined}
 
 /** In the side bar a button is a square of its own size, whatever the header's height. */
 const sideBarStyle = (icon: HeaderProps['leftIcon']): ViewStyle => {
@@ -95,6 +98,9 @@ export const Header: FC<HeaderProps> = ({
 
   const {host, iconVariant} = useContext(SideBarContext)
   const inSideBar = host !== null
+  // Something on the screen, a TwoPane, may ask for a Back button on a free left side.
+  const requestedBack = useRequestedBack(!inSideBar && !back && !leftIcon && !leftElement)
+  const showsBack = !!back || requestedBack !== null
   const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
 
   // In the side bar a button leaves the header's ground for the bar's, unless it brings its own.
@@ -106,8 +112,10 @@ export const Header: FC<HeaderProps> = ({
     <Pressable
       {...(typeof leftIcon === 'object' ? {...leftIcon} : null)}
       testID='header-left-pressable-test-id'
-      accessibilityRole={leftIcon?.accessibilityRole ?? (isLeftPressable ? 'button' : undefined)}
-      accessibilityLabel={leftIconLabel ?? (back ? formatMessage('COMMON.BACK') : undefined)}
+      accessibilityRole={
+        leftIcon?.accessibilityRole ?? (isLeftPressable || showsBack ? 'button' : undefined)
+      }
+      accessibilityLabel={leftIconLabel ?? (showsBack ? formatMessage('COMMON.BACK') : undefined)}
       width={height}
       height={height}
       minWidth={height}
@@ -118,6 +126,8 @@ export const Header: FC<HeaderProps> = ({
       justifyContentCenter
       {...(style ? {style: StyleSheet.flatten([leftIcon?.style, style])} : null)}
       onPress={(event) => {
+        if (requestedBack) return requestedBack()
+
         !!leftIcon?.onPress && leftIcon?.onPress(event)
         !preventGoBack && back && (goBackFunction ?? themeConfig.goBack)()
       }}>
@@ -125,12 +135,12 @@ export const Header: FC<HeaderProps> = ({
         testID='header-left-icon-test-id'
         width={24}
         height={24}
-        strokeWidth={back ? 2 : leftIcon?.strokeWidth}
+        strokeWidth={showsBack ? 2 : leftIcon?.strokeWidth}
         variant={(leftIcon as IconProps)?.variant ?? iconColor(leftIcon)}
         mode={(leftIcon as IconProps)?.mode}
         noStroke={(leftIcon as IconProps)?.noStroke}
         {...(typeof leftIcon === 'object' ? (leftIconRest as IconProps) : {})}
-        name={back ? 'chevron-left' : ((leftIcon as IconProps)?.name ?? leftIcon)}
+        name={showsBack ? 'chevron-left' : ((leftIcon as IconProps)?.name ?? leftIcon)}
       />
     </Pressable>
   )
@@ -218,6 +228,7 @@ export const Header: FC<HeaderProps> = ({
             justifyContentCenter
             {...leftContainer}>
             {hasLeftIcon && !inSideBar && leftButton()}
+            {requestedBack && leftButton(LEAST_TARGET)}
 
             {leftElement && isLeftElement && leftElement}
           </Item>

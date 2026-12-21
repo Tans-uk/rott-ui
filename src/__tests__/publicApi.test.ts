@@ -23,4 +23,13 @@ describe('package root exports', () => {
     expect(root).not.toHaveProperty('useOptionalSafeArea')
     expect(typeof root.useSafeArea).toBe('function')
   })
+
+  it('exposes TwoPane but not how it lays its panes out', () => {
+    const root = require('../index')
+
+    expect(typeof root.TwoPane).toBe('function')
+    expect(root).not.toHaveProperty('paneArrangement')
+    expect(root).not.toHaveProperty('paneSplit')
+    expect(root).not.toHaveProperty('SideBarContext')
+  })
 })

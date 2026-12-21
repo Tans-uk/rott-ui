@@ -2,8 +2,10 @@ import {createContext, useContext, useId, useLayoutEffect, useRef, type ReactEle
 
 import type {SideEdge} from '../../../layout/sideStrip'
 import type {Variant} from '../../../models'
+import type {HeaderBack} from './headerBack'
 
-export type SideBarSlot = 'headerLeft' | 'headerRight' | 'menu'
+/** From top to bottom. `back` is for a Back button that belongs to a part of the screen. */
+export type SideBarSlot = 'back' | 'headerLeft' | 'headerRight' | 'menu'
 
 export interface SideBarItem {
   /** Unique among the items registered together. */
@@ -38,7 +40,10 @@ export interface SideBarContextValue {
   host: SideBarHost | null
   /** A BottomMenu of this Container is in the bar, so nothing covers the bottom of the content. */
   menuInBar: boolean
-  /** With a host: the icon colour that is readable on the bar. */
+  /**
+   * The icon colour that is readable on the bar, or without one on what the Container or Content
+   * around paints. Undefined where that is not known.
+   */
   iconVariant?: Variant
   /**
    * What a Container here may do. `window`: keep the side strip free and host the bar. `overlay`
@@ -46,12 +51,20 @@ export interface SideBarContextValue {
    * in a Content or in a sheet): neither, its area does not reach the strip or scrolls.
    */
   scope: 'window' | 'overlay' | 'enclosed'
+  /**
+   * This is laid out on the screen itself. Missing inside the library's overlays, whatever they
+   * contain, and inside a pane of a TwoPane.
+   */
+  onScreen?: boolean
+  /** The way to the Header of the Container directly around. */
+  headerBack?: HeaderBack
 }
 
 export const SideBarContext = createContext<SideBarContextValue>({
   host: null,
   menuInBar: false,
   scope: 'window',
+  onScreen: true,
 })
 
 /** For what is laid out inside an area that does not reach the side strip. */
