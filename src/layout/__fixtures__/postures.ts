@@ -1,5 +1,5 @@
 import {toScreenLayout, type NativeScreenState, type Size} from '../screenLayout'
-import {setNativeState, setWindowMetrics} from '../screenStore'
+import {setInsets, setNativeState} from '../screenStore'
 
 import {type EdgeInsets} from 'react-native-safe-area-context'
 
@@ -93,8 +93,12 @@ export const layoutOf = (name: PostureName) => {
   return toScreenLayout(native, window, insets)
 }
 
-/** Puts the store back to how it starts in Jest. Call it after each test that changes the store. */
+/**
+ * Puts the store back to how it starts in Jest: no native state, the launch insets. The window is
+ * always the live one, so a test that sets Dimensions puts those back itself. The store listens to
+ * Dimensions only while it has subscribers, so unmounting (or unsubscribing) removes that listener.
+ */
 export const resetScreenStore = () => {
   setNativeState(null)
-  setWindowMetrics(null)
+  setInsets(null)
 }

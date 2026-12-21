@@ -7,7 +7,7 @@ import {
   ModalProvider,
   NotificationProvider,
 } from '../features'
-import {ScreenMetricsFeed} from '../layout/ScreenMetricsFeed'
+import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
 import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
@@ -96,7 +96,7 @@ export const RottProvider: FC<RottProviderProps> = ({
   return (
     <SafeAreaProvider>
       {/* First, so the layout store is current before the effects of anything below run. */}
-      <ScreenMetricsFeed />
+      <ScreenInsetsFeed />
       <RottUiContext.Provider
         value={{
           ...initialState,

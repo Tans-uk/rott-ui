@@ -4,9 +4,9 @@ import {Dimensions, TurboModuleRegistry} from 'react-native'
 
 import {layoutOf, plainPhone, postures, resetScreenStore} from '../__fixtures__/postures'
 import {RottProvider} from '../../providers/RottProvider'
+import {ScreenInsetsFeed} from '../ScreenInsetsFeed'
 import {type NativeScreenState, type ScreenLayout} from '../screenLayout'
-import {ScreenMetricsFeed} from '../ScreenMetricsFeed'
-import {getScreenLayout, setNativeState, setWindowMetrics, subscribe} from '../screenStore'
+import {getScreenLayout, setInsets, setNativeState, subscribe} from '../screenStore'
 import {useScreenLayout} from '../useScreenLayout'
 
 import {act, renderAsync} from '@testing-library/react-native'
@@ -60,11 +60,12 @@ describe('screen store', () => {
     ])
   })
 
-  it('reads the live window until window metrics are set', () => {
+  it('reads the live window on every call', () => {
     setWindow({width: 500, height: 600})
     expect(getScreenLayout().window).toEqual({width: 500, height: 600})
 
-    setWindowMetrics({window: plainPhone.window, insets: plainPhone.insets})
+    setInsets(plainPhone.insets)
+    setWindow(plainPhone.window)
     expect(getScreenLayout().window).toEqual(plainPhone.window)
     expect(getScreenLayout().insets).toEqual(plainPhone.insets)
   })
@@ -88,13 +89,15 @@ describe('screen store', () => {
     const listener = jest.fn()
     const unsubscribe = subscribe(listener)
     const {native, window, insets} = postures.openLeft
+    setWindow(window)
+    listener.mockClear()
 
     setNativeState(native)
     setNativeState({...native!, fold: {...native!.fold!}})
     expect(listener).toHaveBeenCalledTimes(1)
 
-    setWindowMetrics({window, insets})
-    setWindowMetrics({window: {...window}, insets: {...insets}})
+    setInsets(insets)
+    setInsets({...insets})
     expect(listener).toHaveBeenCalledTimes(2)
     expect(getScreenLayout()).toEqual(layoutOf('openLeft'))
 
@@ -104,6 +107,54 @@ describe('screen store', () => {
     unsubscribe()
     setNativeState(null)
     expect(listener).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('window changes', () => {
+  it('notify once, and only when the width or the height changed', () => {
+    const listener = jest.fn()
+    const unsubscribe = subscribe(listener)
+
+    setWindow(postures.openLeft.window)
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    Dimensions.set({
+      window: {...Dimensions.get('window'), fontScale: 3},
+      screen: {...initialScreen, fontScale: 3},
+    })
+    expect(listener).toHaveBeenCalledTimes(1)
+    unsubscribe()
+  })
+
+  it('notify even when another Dimensions listener read the layout first', () => {
+    const early = Dimensions.addEventListener('change', () => getScreenLayout())
+    const listener = jest.fn()
+    const unsubscribe = subscribe(listener)
+
+    setWindow(postures.openLeft.window)
+    expect(listener).toHaveBeenCalledTimes(1)
+
+    unsubscribe()
+    early.remove()
+  })
+
+  it('are listened to only while there are subscribers', () => {
+    const remove = jest.fn()
+    const addEventListener = jest
+      .spyOn(Dimensions, 'addEventListener')
+      .mockReturnValue({remove} as never)
+
+    const first = subscribe(() => {})
+    const second = subscribe(() => {})
+    expect(addEventListener).toHaveBeenCalledTimes(1)
+
+    first()
+    expect(remove).not.toHaveBeenCalled()
+    second()
+    second()
+    expect(remove).toHaveBeenCalledTimes(1)
+
+    addEventListener.mockRestore()
   })
 })
 
@@ -176,6 +227,25 @@ describe('useScreenLayout', () => {
   })
 })
 
+describe('useScreenLayout on a window change', () => {
+  it('re-renders exactly once, and not for a new text size', async () => {
+    const {layouts, Probe} = createProbe()
+    await renderAsync(<Probe />)
+
+    await act(async () => setWindow(postures.openLeft.window))
+    expect(layouts).toHaveLength(2)
+    expect(layouts[1]!.window).toEqual(postures.openLeft.window)
+
+    await act(async () =>
+      Dimensions.set({
+        window: {...Dimensions.get('window'), fontScale: 3},
+        screen: {...initialScreen, fontScale: 3},
+      })
+    )
+    expect(layouts).toHaveLength(2)
+  })
+})
+
 describe('RottProvider', () => {
   const mockedInsets = jest.mocked(useSafeAreaInsets)
 
@@ -183,7 +253,7 @@ describe('RottProvider', () => {
     mockedInsets.mockImplementation(() => zero)
   })
 
-  it('feeds the window and the insets, and follows them', async () => {
+  it('feeds the insets, and follows them', async () => {
     mockedInsets.mockImplementation(() => postures.closed.insets)
     setWindow(postures.closed.window)
     setNativeState(postures.closed.native)
@@ -195,13 +265,18 @@ describe('RottProvider', () => {
       </RottProvider>
     )
 
-    // The first render has the native state and the window; the insets arrive with the first feed.
+    // The mock has no launch metrics, so the insets arrive with the first feed.
     expect(layouts[0]).toEqual({...layoutOf('closed'), insets: zero})
     expect(layouts.at(-1)).toEqual(layoutOf('closed'))
     expect(layouts).toHaveLength(2)
 
-    await act(async () => setWindow({width: 678, height: 466}))
-    expect(getScreenLayout().window).toEqual({width: 678, height: 466})
+    await act(async () => {
+      setWindow({width: 678, height: 466})
+      // Before any effect ran.
+      expect(getScreenLayout().window).toEqual({width: 678, height: 466})
+    })
+    expect(layouts).toHaveLength(3)
+    expect(layouts[2]!.window).toEqual({width: 678, height: 466})
 
     mockedInsets.mockImplementation(() => postures.closedLandscapeLeft.insets)
     await rerenderAsync(
@@ -212,8 +287,30 @@ describe('RottProvider', () => {
     expect(getScreenLayout().insets).toEqual(postures.closedLandscapeLeft.insets)
   })
 
+  it('keeps the insets while it unmounts and mounts again', async () => {
+    mockedInsets.mockImplementation(() => postures.closed.insets)
+    const {layouts, Probe} = createProbe()
+    const app = (key: string) => (
+      <RottProvider key={key}>
+        <Probe />
+      </RottProvider>
+    )
+    const {rerenderAsync, unmountAsync} = await renderAsync(app('light'))
+
+    const listener = jest.fn()
+    const unsubscribe = subscribe(listener)
+    layouts.length = 0
+    await rerenderAsync(app('dark'))
+    expect(layouts.map(({insets}) => insets)).toEqual([postures.closed.insets])
+
+    await unmountAsync()
+    expect(getScreenLayout().insets).toEqual(postures.closed.insets)
+    expect(listener).not.toHaveBeenCalled()
+    unsubscribe()
+  })
+
   it('adds nothing to the rendered tree', async () => {
-    const {toJSON} = await renderAsync(<ScreenMetricsFeed />)
+    const {toJSON} = await renderAsync(<ScreenInsetsFeed />)
 
     expect(toJSON()).toBeNull()
   })

@@ -6,14 +6,17 @@ import {
   toScreenLayout,
   type NativeScreenState,
   type ScreenLayout,
-  type Size,
 } from './screenLayout'
 
-import {type EdgeInsets} from 'react-native-safe-area-context'
+import {initialWindowMetrics, type EdgeInsets} from 'react-native-safe-area-context'
 
-type WindowMetrics = {window: Size; insets: EdgeInsets}
-
-const NO_INSETS: EdgeInsets = {top: 0, right: 0, bottom: 0, left: 0}
+/** Zero when there are no launch metrics; a hand-written mock of the package may not export them. */
+const LAUNCH_INSETS: EdgeInsets = initialWindowMetrics?.insets ?? {
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+}
 
 /** Codegen cannot express the two sides, so the module's type says string. */
 const fromModule = (state: NativeState | null): NativeScreenState | null =>
@@ -24,48 +27,62 @@ const fromModule = (state: NativeState | null): NativeScreenState | null =>
   }
 
 let nativeState: NativeScreenState | null = null
-/** Null until RottProvider mounts; the live window without insets stands in. */
-let windowMetrics: WindowMetrics | null = null
+let insets = LAUNCH_INSETS
 let layout: ScreenLayout | null = null
+/** The layout the subscribers were last told about. */
+let notifiedLayout: ScreenLayout | null = null
+let windowSubscription: {remove: () => void} | null = null
 const listeners = new Set<() => void>()
 
-/** The current layout: the same object for as long as its values are the same. */
+/**
+ * The current layout, with the live window: right after a window change it already has the new
+ * size. The same object for as long as its values are the same.
+ */
 export const getScreenLayout = (): ScreenLayout => {
-  const next = toScreenLayout(
-    nativeState,
-    windowMetrics?.window ?? Dimensions.get('window'),
-    windowMetrics?.insets ?? NO_INSETS
-  )
+  const next = toScreenLayout(nativeState, Dimensions.get('window'), insets)
 
   if (!layout || !isSameLayout(layout, next)) layout = next
 
   return layout
 }
 
-const update = (change: () => void) => {
-  const before = getScreenLayout()
-  change()
+// Compared with what subscribers were told, not with the last read: someone else may have read the
+// new window before this runs.
+const notify = () => {
+  const current = getScreenLayout()
 
-  if (getScreenLayout() !== before) listeners.forEach((listener) => listener())
+  if (current === notifiedLayout) return
+
+  notifiedLayout = current
+  listeners.forEach((listener) => listener())
 }
 
 /** Takes what the native module reports; null when there is no native module. */
-export const setNativeState = (state: NativeScreenState | null): void =>
-  update(() => {
-    nativeState = state
-  })
+export const setNativeState = (state: NativeScreenState | null): void => {
+  nativeState = state
+  notify()
+}
 
-/** Takes the window and the insets RottProvider sees; null goes back to the live window. */
-export const setWindowMetrics = (metrics: WindowMetrics | null): void =>
-  update(() => {
-    windowMetrics = metrics
-  })
+/** Takes the insets RottProvider sees; null goes back to the launch insets. */
+export const setInsets = (next: EdgeInsets | null): void => {
+  insets = next ?? LAUNCH_INSETS
+  notify()
+}
 
+/** Listens to the window only while there are subscribers; getScreenLayout reads it live anyway. */
 export const subscribe = (listener: () => void): (() => void) => {
+  if (listeners.size === 0) {
+    notifiedLayout = getScreenLayout()
+    windowSubscription = Dimensions.addEventListener('change', notify)
+  }
+
   listeners.add(listener)
 
   return () => {
-    listeners.delete(listener)
+    if (!listeners.delete(listener) || listeners.size > 0) return
+
+    windowSubscription?.remove()
+    windowSubscription = null
   }
 }
 
