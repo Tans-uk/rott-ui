@@ -32,6 +32,16 @@ target 'UIExample' do
       # :ccache_enabled => true
     )
 
+    # Xcode 27 refuses to build a target whose deployment target is below iOS 15. Some pods and
+    # their resource bundles still declare 9.0 or 12.4: raise those to React Native's minimum.
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < min_ios_version_supported.to_f
+          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+        end
+      end
+    end
+
     # Workaround for Xcode 26+ (newer Apple Clang): fmt 11.0.2 (bundled via
     # RCT-Folly on RN 0.80) uses consteval format-string checks that the stricter
     # Clang rejects as "not a constant expression". Compiling only the fmt pod as
