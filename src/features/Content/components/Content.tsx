@@ -1,9 +1,10 @@
-import React, {type FC} from 'react'
+import React, {useContext, type FC} from 'react'
 
 import {StyleSheet, View} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
+import {SideBarContext} from '../../Container/contexts'
 import {type ContentProps} from '../models'
 import {ContentStyles} from '../styles'
 
@@ -35,10 +36,12 @@ export const Content: FC<ContentProps> = ({
   ...props
 }) => {
   const {bottom} = useSafeArea()
+  const {menuInBar} = useContext(SideBarContext)
 
   let unusablePaddingBottom = 0
   // Custom Bottom Menu Absolute Kullanildigi Durumlar
-  if (hasBottomMenu) unusablePaddingBottom += 88
+  // The menu covers nothing while its items are in the Container's side bar.
+  if (hasBottomMenu && !menuInBar) unusablePaddingBottom += 88
 
   // Navigation Bar Kullanan Cihazlar ile Cakisan Contentler Icin
   if (useBottomInset) unusablePaddingBottom += bottom

@@ -7,6 +7,7 @@ import {
   type NativeScreenState,
   type ScreenLayout,
 } from './screenLayout'
+import {stripOf} from './sideStrip'
 
 import {initialWindowMetrics, type EdgeInsets} from 'react-native-safe-area-context'
 
@@ -31,6 +32,8 @@ let insets = LAUNCH_INSETS
 let layout: ScreenLayout | null = null
 /** The layout the subscribers were last told about. */
 let notifiedLayout: ScreenLayout | null = null
+/** The width of the side strip when there last was one in this run. */
+let lastStripWidth: number | null = null
 let windowSubscription: {remove: () => void} | null = null
 const listeners = new Set<() => void>()
 
@@ -44,9 +47,19 @@ export const isDuo = (): boolean => nativeState?.isDuo ?? false
 export const getScreenLayout = (): ScreenLayout => {
   const next = toScreenLayout(nativeState, Dimensions.get('window'), insets)
 
-  if (!layout || !isSameLayout(layout, next)) layout = next
+  if (!layout || !isSameLayout(layout, next)) {
+    layout = next
+    lastStripWidth = stripOf(next)?.width ?? lastStripWidth
+  }
 
   return layout
+}
+
+/** The width of the side strip when it was last seen in this run of the app; null: not yet. */
+export const getLastStripWidth = (): number | null => {
+  getScreenLayout()
+
+  return lastStripWidth
 }
 
 // Compared with what subscribers were told, not with the last read: someone else may have read the
@@ -63,6 +76,7 @@ const notify = () => {
 /** Takes what the native module reports; null when there is no native module. */
 export const setNativeState = (state: NativeScreenState | null): void => {
   nativeState = state
+  if (!state) lastStripWidth = null
   notify()
 }
 

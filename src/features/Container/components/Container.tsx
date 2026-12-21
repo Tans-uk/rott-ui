@@ -7,7 +7,11 @@ import {type CommonUiProps, type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {Pressable} from '../../Pressable'
+import {SideBarContext} from '../contexts'
+import {reservedStyle, useContainerSideBar} from '../hooks'
 import {ContainerStyles} from '../styles'
+import {logicalEdge} from '../utils'
+import {SideBar} from './SideBar'
 
 import {SystemBars} from 'react-native-edge-to-edge'
 
@@ -51,7 +55,9 @@ function statusBarStyle(backgroundColor: string | null | undefined): 'light' | '
 
 /**
  * Container Component: the root of a screen. It paints the background, keeps the space for the
- * top safe area and sets the status bar. It adds no padding of its own.
+ * top safe area and sets the status bar. It adds no padding of its own. Where the system reserves
+ * a strip at the side of the window, it keeps that free too, and draws the buttons of its Header
+ * and the items of its BottomMenu there.
  * @param {boolean} disableSafeAreaView - Leaves out the space for the top safe area (default `false`)
  * @param {boolean} center - Centres the children both ways (default `false`)
  * @param {boolean} noPadding - Sets `paddingHorizontal` to 0, also over one you pass (default `false`)
@@ -70,6 +76,7 @@ export const Container: FC<ContainerProps> = ({
   ...props
 }) => {
   const {top} = useSafeArea()
+  const {context, entries, layout, bar, reserved} = useContainerSideBar()
 
   return (
     <ScrollView
@@ -90,6 +97,7 @@ export const Container: FC<ContainerProps> = ({
           ...props,
         }).defaultContainerStyle,
         style,
+        reserved && reservedStyle(reserved),
       ])}
       {...props}>
       <SystemBars
@@ -101,12 +109,20 @@ export const Container: FC<ContainerProps> = ({
       {closeOnClick && (
         <Pressable
           backgroundColor={themeConfig.colors['neutral-alpha-900']}
-          style={[StyleSheet.absoluteFill]}
+          style={[
+            StyleSheet.absoluteFill,
+            // Also over the strip at the side, which is outside the area the fill covers.
+            ...(reserved ? [{[logicalEdge(reserved.edge)]: -reserved.width}] : []),
+          ]}
           onPress={themeConfig.goBack}
         />
       )}
 
-      {children}
+      {/* Before the children, as the header is, and in a slot of its own: they must not remount
+          when the phone folds. */}
+      {bar && <SideBar {...bar} entries={entries} layout={layout} />}
+
+      <SideBarContext.Provider value={context}>{children}</SideBarContext.Provider>
     </ScrollView>
   )
 }

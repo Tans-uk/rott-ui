@@ -1,10 +1,14 @@
 import React, {isValidElement, useContext, type FC} from 'react'
 
+import {StyleSheet, type StyleProp, type ViewStyle} from 'react-native'
+
 import {RottUiContext} from '../../../contexts'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant} from '../../../utils'
+import {SideBarContext, useSideBarItems} from '../../Container/contexts'
+import {sideBarMetrics} from '../../Container/utils'
 import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
@@ -13,6 +17,21 @@ import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 import {useHeader} from '../hooks'
 import type {HeaderProps} from '../models'
+
+/** In the side bar a button is a square of its own size, whatever the header's height. */
+const sideBarStyle = (icon: HeaderProps['leftIcon']): ViewStyle => {
+  const size = sideBarMetrics.buttonSize()
+
+  return {
+    flex: 0,
+    width: size,
+    minWidth: size,
+    height: size,
+    maxHeight: size,
+    alignItems: 'center',
+    ...(icon?.rounded ? {borderRadius: size} : null),
+  }
+}
 
 /**
  *
@@ -83,156 +102,193 @@ export const Header: FC<HeaderProps> = ({
     goBackFunction,
   })
 
+  const {host, menuInBar} = useContext(SideBarContext)
+  const inSideBar = host !== null
+  const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
+
+  // A button in the side bar sits on the menu's background when a BottomMenu is there as well.
+  const iconColor: Variant =
+    inSideBar && menuInBar ? (textcolorFromVariant('secondary') as Variant) : onColor
+
+  /** The same button in the row and, with `style`, in the side bar. */
+  const leftButton = (style?: StyleProp<ViewStyle>) => (
+    <Pressable
+      {...(typeof leftIcon === 'object' ? {...leftIcon} : null)}
+      testID='header-left-pressable-test-id'
+      accessibilityRole={leftIcon?.accessibilityRole ?? (isLeftPressable ? 'button' : undefined)}
+      accessibilityLabel={leftIconLabel ?? (back ? formatMessage('COMMON.BACK') : undefined)}
+      width={height}
+      height={height}
+      minWidth={height}
+      alignItemsFlexStart={!leftIcon?.alignItemsCenter}
+      alignItemsCenter={!!leftIcon?.alignItemsCenter}
+      backgroundColor={leftIcon?.backgroundColor}
+      borderRadius={leftIcon?.rounded ? height : leftIcon?.borderRadius}
+      justifyContentCenter
+      {...(style ? {style: StyleSheet.flatten([leftIcon?.style, style])} : null)}
+      onPress={(event) => {
+        !!leftIcon?.onPress && leftIcon?.onPress(event)
+        !preventGoBack && back && (goBackFunction ?? themeConfig.goBack)()
+      }}>
+      <Icon
+        testID='header-left-icon-test-id'
+        width={24}
+        height={24}
+        strokeWidth={back ? 2 : leftIcon?.strokeWidth}
+        variant={(leftIcon as IconProps)?.variant ?? iconColor}
+        mode={(leftIcon as IconProps)?.mode}
+        noStroke={(leftIcon as IconProps)?.noStroke}
+        {...(typeof leftIcon === 'object' ? (leftIconRest as IconProps) : {})}
+        name={back ? 'chevron-left' : ((leftIcon as IconProps)?.name ?? leftIcon)}
+      />
+    </Pressable>
+  )
+
+  const rightButton = (style?: StyleProp<ViewStyle>) => (
+    <Pressable
+      {...(typeof rightIcon === 'object' ? {...rightIcon} : null)}
+      testID='header-right-pressable-test-id'
+      accessibilityRole={rightIcon?.accessibilityRole ?? (isRightPressable ? 'button' : undefined)}
+      accessibilityLabel={rightIconLabel}
+      height={height}
+      minWidth={height}
+      alignItemsFlexStart={!rightIcon?.alignItemsCenter}
+      alignItemsCenter={!!rightIcon?.alignItemsCenter}
+      backgroundColor={rightIcon?.backgroundColor}
+      borderRadius={rightIcon?.rounded ? height : rightIcon?.borderRadius}
+      justifyContentCenter
+      alignItemsFlexEnd
+      {...(style ? {style: StyleSheet.flatten([rightIcon?.style, style])} : null)}
+      onPress={(event) => !!rightIcon?.onPress && rightIcon?.onPress(event)}>
+      {!rightElement && !isRightElement && (
+        <Icon
+          testID='header-right-icon-test-id'
+          width={24}
+          height={24}
+          strokeWidth={back ? 2 : rightIcon?.strokeWidth}
+          variant={(rightIcon as IconProps)?.variant ?? iconColor}
+          mode={(rightIcon as IconProps)?.mode}
+          noStroke={(rightIcon as IconProps)?.noStroke}
+          {...(typeof rightIcon === 'object' ? (rightIconRest as IconProps) : {})}
+          name={(rightIcon as IconProps)?.name ?? rightIcon}
+        />
+      )}
+    </Pressable>
+  )
+
+  const hasLeftIcon = !leftElement && !isLeftElement && (!!leftIcon || !!back)
+  // With a rightElement the rightIcon draws no picture, so there is no button to move.
+  const rightInSideBar = inSideBar && !!rightIcon && !rightElement
+
+  useSideBarItems(
+    'headerLeft',
+    inSideBar && hasLeftIcon ? [{key: 'left', element: leftButton(sideBarStyle(leftIcon))}] : [],
+    background
+  )
+  useSideBarItems(
+    'headerRight',
+    rightInSideBar ? [{key: 'right', element: rightButton(sideBarStyle(rightIcon))}] : [],
+    background
+  )
+
+  const hasRow =
+    !inSideBar ||
+    !!logo ||
+    !!title ||
+    !!subTitle ||
+    isLeftElement ||
+    isRightElement ||
+    (!!rightIcon && !rightInSideBar)
+
+  if (!hasRow && !children) return null
+
   /**
    * @TODO: allow the left and right icons to be given either singly or as an array.
    */
   return (
     <Content
       testID='header-test-id'
-      minHeight={height}
+      minHeight={hasRow ? height : undefined}
       noPadding
       paddingHorizontal={paddingHorizontal ?? 24}
       paddingVertical={paddingVertical ?? 0}
-      backgroundColor={defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor}
+      backgroundColor={background}
       justifyContentCenter
       alignItemsCenter
       {...props}>
-      <Item row height={height}>
-        {/* Left Side */}
-        <Item
-          relative
-          flexShrink={1}
-          height={height}
-          minWidth={height}
-          justifyContentCenter
-          {...leftContainer}>
-          {!leftElement && !isLeftElement && (leftIcon || back) && (
-            <Pressable
-              {...(typeof leftIcon === 'object' ? {...leftIcon} : null)}
-              testID='header-left-pressable-test-id'
-              accessibilityRole={
-                leftIcon?.accessibilityRole ?? (isLeftPressable ? 'button' : undefined)
-              }
-              accessibilityLabel={
-                leftIconLabel ?? (back ? formatMessage('COMMON.BACK') : undefined)
-              }
-              width={height}
-              height={height}
-              minWidth={height}
-              alignItemsFlexStart={!leftIcon?.alignItemsCenter}
-              alignItemsCenter={!!leftIcon?.alignItemsCenter}
-              backgroundColor={leftIcon?.backgroundColor}
-              borderRadius={leftIcon?.rounded ? height : leftIcon?.borderRadius}
-              justifyContentCenter
-              onPress={(event) => {
-                !!leftIcon?.onPress && leftIcon?.onPress(event)
-                !preventGoBack && back && (goBackFunction ?? themeConfig.goBack)()
-              }}>
-              <Icon
-                testID='header-left-icon-test-id'
-                width={24}
-                height={24}
-                strokeWidth={back ? 2 : leftIcon?.strokeWidth}
-                variant={(leftIcon as IconProps)?.variant ?? onColor}
-                mode={(leftIcon as IconProps)?.mode}
-                noStroke={(leftIcon as IconProps)?.noStroke}
-                {...(typeof leftIcon === 'object' ? (leftIconRest as IconProps) : {})}
-                name={back ? 'chevron-left' : ((leftIcon as IconProps)?.name ?? leftIcon)}
-              />
-            </Pressable>
-          )}
+      {hasRow && (
+        <Item row height={height}>
+          {/* Left Side */}
+          <Item
+            relative
+            flexShrink={1}
+            height={height}
+            minWidth={height}
+            justifyContentCenter
+            {...leftContainer}>
+            {hasLeftIcon && !inSideBar && leftButton()}
 
-          {leftElement && isLeftElement && leftElement}
+            {leftElement && isLeftElement && leftElement}
+          </Item>
+          {/* Left Side */}
+
+          {/* Middle */}
+          <Item
+            relative
+            flex={1}
+            height={height}
+            minWidth={height}
+            justifyContentCenter
+            alignItemsCenter
+            {...middleContainer}>
+            {logo && <Image testID='header-logo-test-id' width={127} height={24} name={logo} />}
+
+            {!logo && title && (
+              <Label
+                testID='header-title-test-id'
+                accessibilityRole='header'
+                textCenter
+                fontSize='lg'
+                fontFamily='bold'
+                justifyContentCenter
+                variant={onColor}
+                numberOfLines={1}
+                {...(typeof title === 'object' ? {...title} : null)}>
+                {typeof title === 'string' ? title : title.text}
+              </Label>
+            )}
+            {!logo && subTitle && (
+              <Label
+                testID='header-subtitle-test-id'
+                textCenter
+                fontSize='md'
+                justifyContentCenter
+                fontFamily='bold'
+                variant={onColor}
+                numberOfLines={1}
+                {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
+                {typeof subTitle === 'string' ? subTitle : subTitle.text}
+              </Label>
+            )}
+          </Item>
+          {/* Middle */}
+
+          {/* Right Side */}
+          <Item
+            relative
+            flexShrink={1}
+            height={height}
+            minWidth={height}
+            justifyContentCenter
+            alignItemsFlexEnd
+            {...rightContainer}>
+            {rightIcon && !rightInSideBar && rightButton()}
+
+            {rightElement && isRightElement && rightElement}
+          </Item>
+          {/* Right Side */}
         </Item>
-        {/* Left Side */}
-
-        {/* Middle */}
-        <Item
-          relative
-          flex={1}
-          height={height}
-          minWidth={height}
-          justifyContentCenter
-          alignItemsCenter
-          {...middleContainer}>
-          {logo && <Image testID='header-logo-test-id' width={127} height={24} name={logo} />}
-
-          {!logo && title && (
-            <Label
-              testID='header-title-test-id'
-              accessibilityRole='header'
-              textCenter
-              fontSize='lg'
-              fontFamily='bold'
-              justifyContentCenter
-              variant={onColor}
-              numberOfLines={1}
-              {...(typeof title === 'object' ? {...title} : null)}>
-              {typeof title === 'string' ? title : title.text}
-            </Label>
-          )}
-          {!logo && subTitle && (
-            <Label
-              testID='header-subtitle-test-id'
-              textCenter
-              fontSize='md'
-              justifyContentCenter
-              fontFamily='bold'
-              variant={onColor}
-              numberOfLines={1}
-              {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
-              {typeof subTitle === 'string' ? subTitle : subTitle.text}
-            </Label>
-          )}
-        </Item>
-        {/* Middle */}
-
-        {/* Right Side */}
-        <Item
-          relative
-          flexShrink={1}
-          height={height}
-          minWidth={height}
-          justifyContentCenter
-          alignItemsFlexEnd
-          {...rightContainer}>
-          {rightIcon && (
-            <Pressable
-              {...(typeof rightIcon === 'object' ? {...rightIcon} : null)}
-              testID='header-right-pressable-test-id'
-              accessibilityRole={
-                rightIcon?.accessibilityRole ?? (isRightPressable ? 'button' : undefined)
-              }
-              accessibilityLabel={rightIconLabel}
-              height={height}
-              minWidth={height}
-              alignItemsFlexStart={!rightIcon?.alignItemsCenter}
-              alignItemsCenter={!!rightIcon?.alignItemsCenter}
-              backgroundColor={rightIcon?.backgroundColor}
-              borderRadius={rightIcon?.rounded ? height : rightIcon?.borderRadius}
-              justifyContentCenter
-              alignItemsFlexEnd
-              onPress={(event) => !!rightIcon?.onPress && rightIcon?.onPress(event)}>
-              {!rightElement && !isRightElement && (
-                <Icon
-                  testID='header-right-icon-test-id'
-                  width={24}
-                  height={24}
-                  strokeWidth={back ? 2 : rightIcon?.strokeWidth}
-                  variant={(rightIcon as IconProps)?.variant ?? onColor}
-                  mode={(rightIcon as IconProps)?.mode}
-                  noStroke={(rightIcon as IconProps)?.noStroke}
-                  {...(typeof rightIcon === 'object' ? (rightIconRest as IconProps) : {})}
-                  name={(rightIcon as IconProps)?.name ?? rightIcon}
-                />
-              )}
-            </Pressable>
-          )}
-
-          {rightElement && isRightElement && rightElement}
-        </Item>
-        {/* Right Side */}
-      </Item>
+      )}
 
       {children}
     </Content>

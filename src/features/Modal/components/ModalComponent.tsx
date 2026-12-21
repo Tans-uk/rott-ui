@@ -22,6 +22,7 @@ import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
+import {ENCLOSED, FULL_SCREEN_OVERLAY, SideBarContext} from '../../Container/contexts'
 import {Content} from '../../Content'
 import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
@@ -425,28 +426,31 @@ export const ModalComponent: FC<ModalProps> = ({
   )
 
   return (
-    <RNModal
-      statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-      navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-      transparent={!fullScreen}
-      animationType={sheetMotion ? 'none' : animationType}
-      style={{height: modalHeightByPercentage}}
-      visible={visible}
-      onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
-      {...props}>
-      {sheetMotion ? (
-        <SheetMotion
-          key={id}
-          modal={sheetModal}
-          closing={sheetClosing}
-          sheetHeight={sheetHeight}
-          dragY={translateY}
-          onExited={completeHide ?? (() => Modal.hideModal(id))}>
-          {renderBody}
-        </SheetMotion>
-      ) : (
-        renderBody(animatedStyles)
-      )}
-    </RNModal>
+    // Bars inside a modal stay horizontal and never go to a Container behind it.
+    <SideBarContext.Provider value={fullScreen ? FULL_SCREEN_OVERLAY : ENCLOSED}>
+      <RNModal
+        statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+        navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+        transparent={!fullScreen}
+        animationType={sheetMotion ? 'none' : animationType}
+        style={{height: modalHeightByPercentage}}
+        visible={visible}
+        onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
+        {...props}>
+        {sheetMotion ? (
+          <SheetMotion
+            key={id}
+            modal={sheetModal}
+            closing={sheetClosing}
+            sheetHeight={sheetHeight}
+            dragY={translateY}
+            onExited={completeHide ?? (() => Modal.hideModal(id))}>
+            {renderBody}
+          </SheetMotion>
+        ) : (
+          renderBody(animatedStyles)
+        )}
+      </RNModal>
+    </SideBarContext.Provider>
   )
 }

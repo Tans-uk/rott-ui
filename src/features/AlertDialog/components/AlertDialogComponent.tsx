@@ -16,6 +16,7 @@ import {formatMessage, type TranslationLanguageTypes} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Button} from '../../Button'
+import {ENCLOSED, SideBarContext} from '../../Container/contexts'
 import {EmptyState} from '../../EmptyState'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -187,228 +188,236 @@ export const AlertDialogComponent: FC<AlertDialogComponentProps> = ({
   }, [autoClose, dialogSession])
 
   const card = (
-    <Item
-      testID='alert-dialog-test-id'
-      alignItemsCenter
-      justifyContentCenter
-      {...(isSheet
-        ? {
-            size: 'full',
-            borderTopStartRadius: SHEET_RADIUS,
-            borderTopEndRadius: SHEET_RADIUS,
-            borderBottomStartRadius: 0,
-            borderBottomEndRadius: 0,
-          }
-        : {width: display.setWidth(80), borderRadius: 16})}
-      backgroundColor={themeConfig.colors['grey-100']}
-      // A screen reader's escape gesture closes a dismissible dialog like an outside tap does.
-      {...(dismissible ? {onAccessibilityEscape: () => AlertDialog.hide(id)} : undefined)}
-      onLayout={isSheet ? (event) => setSheetHeight(event.nativeEvent.layout.height) : undefined}>
-      {isSheet && dismissible && (
-        <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
-          <Icon
-            testID='alert-dialog-sheet-handle-test-id'
-            variant='neutral-alpha-400'
-            width={40}
-            height={40}
-            name='line'
-          />
-        </Item>
-      )}
-
-      {showActivityIndicator && (
-        <Item marginTop={24}>
-          <ActivityIndicator size='large' color={themeConfig.colors.primary} />
-        </Item>
-      )}
-
-      {title && (
-        <>
-          <Item justifyContentCenter alignItemsCenter height={55}>
-            <Label variant='grey-900' fontFamily='bold' textCenter fontSize='xl' fontWeight={700}>
-              {title}
-            </Label>
-          </Item>
-
-          <Separator orientation='horizontal' variant='neutral-alpha-200' size='full' />
-        </>
-      )}
-
+    <SideBarContext.Provider value={ENCLOSED}>
       <Item
-        size='full'
-        paddingHorizontal={16}
-        paddingTop={emptyState ? 0 : icon ? 24 : 16}
-        paddingBottom={emptyState || icon ? 24 : 16}
+        testID='alert-dialog-test-id'
+        alignItemsCenter
         justifyContentCenter
-        alignItemsCenter>
-        {emptyState && (
-          <EmptyState
-            name={emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious')}
-            icon={emptyState?.icon}
-            tone={emptyState?.tone}
-            iconSize={emptyState?.iconSize}
-            action={emptyState?.action}
-            secondaryAction={emptyState?.secondaryAction}
-            size={emptyState?.size}
-            width={emptyState?.width ?? 152}
-            height={emptyState?.height ?? emptyState?.width ?? 152}
-          />
+        {...(isSheet
+          ? {
+              size: 'full',
+              borderTopStartRadius: SHEET_RADIUS,
+              borderTopEndRadius: SHEET_RADIUS,
+              borderBottomStartRadius: 0,
+              borderBottomEndRadius: 0,
+            }
+          : {width: display.setWidth(80), borderRadius: 16})}
+        backgroundColor={themeConfig.colors['grey-100']}
+        // A screen reader's escape gesture closes a dismissible dialog like an outside tap does.
+        {...(dismissible ? {onAccessibilityEscape: () => AlertDialog.hide(id)} : undefined)}
+        onLayout={isSheet ? (event) => setSheetHeight(event.nativeEvent.layout.height) : undefined}>
+        {isSheet && dismissible && (
+          <Item size='full' alignItemsCenter justifyContentCenter {...panResponder.panHandlers}>
+            <Icon
+              testID='alert-dialog-sheet-handle-test-id'
+              variant='neutral-alpha-400'
+              width={40}
+              height={40}
+              name='line'
+            />
+          </Item>
         )}
 
-        {icon && (
-          <Icon
-            name={icon?.name ?? 'WARNING'}
-            width={icon?.width ?? 64}
-            height={icon?.height ?? 64}
-            variant={icon.variant}
-          />
+        {showActivityIndicator && (
+          <Item marginTop={24}>
+            <ActivityIndicator size='large' color={themeConfig.colors.primary} />
+          </Item>
+        )}
+
+        {title && (
+          <>
+            <Item justifyContentCenter alignItemsCenter height={55}>
+              <Label variant='grey-900' fontFamily='bold' textCenter fontSize='xl' fontWeight={700}>
+                {title}
+              </Label>
+            </Item>
+
+            <Separator orientation='horizontal' variant='neutral-alpha-200' size='full' />
+          </>
         )}
 
         <Item
-          size='full'
-          justifyContentCenter
-          alignItemsCenter
-          marginTop={icon ? 8 : 0}
-          marginHorizontal={16}>
-          <Label variant='grey-900' fontFamily='medium' textCenter fontSize='lg' fontWeight={500}>
-            {text}
-          </Label>
-        </Item>
-      </Item>
-
-      {hasContent && (
-        <Item
-          testID='alert-dialog-content-test-id'
           size='full'
           paddingHorizontal={16}
-          paddingBottom={16}>
-          {contentElements}
+          paddingTop={emptyState ? 0 : icon ? 24 : 16}
+          paddingBottom={emptyState || icon ? 24 : 16}
+          justifyContentCenter
+          alignItemsCenter>
+          {emptyState && (
+            <EmptyState
+              name={
+                emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious')
+              }
+              icon={emptyState?.icon}
+              tone={emptyState?.tone}
+              iconSize={emptyState?.iconSize}
+              action={emptyState?.action}
+              secondaryAction={emptyState?.secondaryAction}
+              size={emptyState?.size}
+              width={emptyState?.width ?? 152}
+              height={emptyState?.height ?? emptyState?.width ?? 152}
+            />
+          )}
+
+          {icon && (
+            <Icon
+              name={icon?.name ?? 'WARNING'}
+              width={icon?.width ?? 64}
+              height={icon?.height ?? 64}
+              variant={icon.variant}
+            />
+          )}
+
+          <Item
+            size='full'
+            justifyContentCenter
+            alignItemsCenter
+            marginTop={icon ? 8 : 0}
+            marginHorizontal={16}>
+            <Label variant='grey-900' fontFamily='medium' textCenter fontSize='lg' fontWeight={500}>
+              {text}
+            </Label>
+          </Item>
         </Item>
-      )}
 
-      <Separator orientation='horizontal' variant='neutral-alpha-200' size='full' />
+        {hasContent && (
+          <Item
+            testID='alert-dialog-content-test-id'
+            size='full'
+            paddingHorizontal={16}
+            paddingBottom={16}>
+            {contentElements}
+          </Item>
+        )}
 
-      {buttons && isVertical && (
-        <Item size='full' paddingHorizontal={16} paddingVertical={16} gap={8} alignItemsCenter>
-          {buttons?.confirmButton && (
-            <Button
-              testID={buttons.confirmButton.testID || 'alert-dialog-confirm-button-test-id'}
-              variant={buttons.confirmButton.variant || 'danger'}
-              flex={0}
-              fontSize='lg'
-              fontWeight={500}
-              onPress={() => {
-                onResult?.(true)
-                !!buttons.confirmButton?.onPress && buttons.confirmButton.onPress()
+        <Separator orientation='horizontal' variant='neutral-alpha-200' size='full' />
 
-                if (buttons.confirmButton?.closeOnPress) AlertDialog.hide(id)
-              }}>
-              {label(buttons.confirmButton.text)}
-            </Button>
-          )}
+        {buttons && isVertical && (
+          <Item size='full' paddingHorizontal={16} paddingVertical={16} gap={8} alignItemsCenter>
+            {buttons?.confirmButton && (
+              <Button
+                testID={buttons.confirmButton.testID || 'alert-dialog-confirm-button-test-id'}
+                variant={buttons.confirmButton.variant || 'danger'}
+                flex={0}
+                fontSize='lg'
+                fontWeight={500}
+                onPress={() => {
+                  onResult?.(true)
+                  !!buttons.confirmButton?.onPress && buttons.confirmButton.onPress()
 
-          {buttons?.cancelButton && (
-            <Button
-              testID={buttons.cancelButton.testID || 'alert-dialog-cancel-button-test-id'}
-              variant='transparent'
-              color={buttons.cancelButton.variant || 'danger'}
-              flex={0}
-              fontSize='lg'
-              fontWeight={500}
-              onPress={() => {
-                onResult?.(false)
-                !!buttons.cancelButton?.onPress && buttons.cancelButton.onPress()
+                  if (buttons.confirmButton?.closeOnPress) AlertDialog.hide(id)
+                }}>
+                {label(buttons.confirmButton.text)}
+              </Button>
+            )}
 
-                AlertDialog.hide(id)
-              }}>
-              {label(buttons.cancelButton.text)}
-            </Button>
-          )}
-        </Item>
-      )}
+            {buttons?.cancelButton && (
+              <Button
+                testID={buttons.cancelButton.testID || 'alert-dialog-cancel-button-test-id'}
+                variant='transparent'
+                color={buttons.cancelButton.variant || 'danger'}
+                flex={0}
+                fontSize='lg'
+                fontWeight={500}
+                onPress={() => {
+                  onResult?.(false)
+                  !!buttons.cancelButton?.onPress && buttons.cancelButton.onPress()
 
-      {buttons && !isVertical && (
-        <Item row={!hasMoreThanTwoButtons} size='full' justifyContentCenter alignItemsCenter>
-          {!hasMoreThanTwoButtons && buttons?.cancelButton && (
-            <Button
-              testID={buttons?.cancelButton?.testID || 'alert-dialog-cancel-button-test-id'}
-              variant='transparent'
-              color={buttons?.cancelButton?.variant || 'danger'}
-              fontSize='lg'
-              fontWeight={500}
-              onPress={() => {
-                onResult?.(false)
-                !!buttons?.cancelButton?.onPress && buttons.cancelButton.onPress()
+                  AlertDialog.hide(id)
+                }}>
+                {label(buttons.cancelButton.text)}
+              </Button>
+            )}
+          </Item>
+        )}
 
-                AlertDialog.hide(id)
-              }}>
-              {label(buttons.cancelButton.text)}
-            </Button>
-          )}
+        {buttons && !isVertical && (
+          <Item row={!hasMoreThanTwoButtons} size='full' justifyContentCenter alignItemsCenter>
+            {!hasMoreThanTwoButtons && buttons?.cancelButton && (
+              <Button
+                testID={buttons?.cancelButton?.testID || 'alert-dialog-cancel-button-test-id'}
+                variant='transparent'
+                color={buttons?.cancelButton?.variant || 'danger'}
+                fontSize='lg'
+                fontWeight={500}
+                onPress={() => {
+                  onResult?.(false)
+                  !!buttons?.cancelButton?.onPress && buttons.cancelButton.onPress()
 
-          {!hasMoreThanTwoButtons && buttons?.confirmButton && (
-            <Separator width={1} orientation='vertical' height={55} variant='neutral-alpha-200' />
-          )}
+                  AlertDialog.hide(id)
+                }}>
+                {label(buttons.cancelButton.text)}
+              </Button>
+            )}
 
-          {!hasMoreThanTwoButtons && buttons?.confirmButton && (
-            <Button
-              testID={buttons?.confirmButton?.testID || 'alert-dialog-confirm-button-test-id'}
-              variant='transparent'
-              color={buttons?.confirmButton?.variant || 'danger'}
-              fontSize='lg'
-              fontWeight={500}
-              onPress={() => {
-                onResult?.(true)
-                !!buttons?.confirmButton?.onPress && buttons.confirmButton.onPress()
+            {!hasMoreThanTwoButtons && buttons?.confirmButton && (
+              <Separator width={1} orientation='vertical' height={55} variant='neutral-alpha-200' />
+            )}
 
-                if (buttons?.confirmButton?.closeOnPress) AlertDialog.hide(id)
-              }}>
-              {label(buttons.confirmButton.text)}
-            </Button>
-          )}
+            {!hasMoreThanTwoButtons && buttons?.confirmButton && (
+              <Button
+                testID={buttons?.confirmButton?.testID || 'alert-dialog-confirm-button-test-id'}
+                variant='transparent'
+                color={buttons?.confirmButton?.variant || 'danger'}
+                fontSize='lg'
+                fontWeight={500}
+                onPress={() => {
+                  onResult?.(true)
+                  !!buttons?.confirmButton?.onPress && buttons.confirmButton.onPress()
 
-          {hasMoreThanTwoButtons &&
-            buttons &&
-            buttons
-              // Keep each button's index in the array the caller passed (null slots count).
-              .map((button, originalIndex) => ({button, originalIndex}))
-              .filter(({button}) => !!button)
-              .map(({button, originalIndex}, index) => {
-                const {text: buttonText, variant: buttonVariant, onPress: buttonOnPress} = button!
+                  if (buttons?.confirmButton?.closeOnPress) AlertDialog.hide(id)
+                }}>
+                {label(buttons.confirmButton.text)}
+              </Button>
+            )}
 
-                return (
-                  // The button list is fixed for the lifetime of a dialog and never
-                  // reorders, and button labels may repeat, so the index is the only
-                  // key guaranteed to stay unique.
-                  // eslint-disable-next-line react/no-array-index-key
-                  <Item key={`button-${text?.toSeoFriendly()}-${index}`} size='full'>
-                    <Item row size='full' height={56}>
-                      <Button
-                        variant='transparent'
-                        color={buttonVariant || 'danger'}
-                        fontSize='lg'
-                        fontWeight={500}
-                        onPress={() => {
-                          onResult?.(originalIndex)
-                          !!buttonOnPress && buttonOnPress()
+            {hasMoreThanTwoButtons &&
+              buttons &&
+              buttons
+                // Keep each button's index in the array the caller passed (null slots count).
+                .map((button, originalIndex) => ({button, originalIndex}))
+                .filter(({button}) => !!button)
+                .map(({button, originalIndex}, index) => {
+                  const {text: buttonText, variant: buttonVariant, onPress: buttonOnPress} = button!
 
-                          AlertDialog.hide(id)
-                        }}>
-                        {label(buttonText)}
-                      </Button>
+                  return (
+                    // The button list is fixed for the lifetime of a dialog and never
+                    // reorders, and button labels may repeat, so the index is the only
+                    // key guaranteed to stay unique.
+                    // eslint-disable-next-line react/no-array-index-key
+                    <Item key={`button-${text?.toSeoFriendly()}-${index}`} size='full'>
+                      <Item row size='full' height={56}>
+                        <Button
+                          variant='transparent'
+                          color={buttonVariant || 'danger'}
+                          fontSize='lg'
+                          fontWeight={500}
+                          onPress={() => {
+                            onResult?.(originalIndex)
+                            !!buttonOnPress && buttonOnPress()
+
+                            AlertDialog.hide(id)
+                          }}>
+                          {label(buttonText)}
+                        </Button>
+                      </Item>
+
+                      {visibleButtonCount - 1 !== index && (
+                        <Separator
+                          orientation='horizontal'
+                          size='full'
+                          variant='neutral-alpha-200'
+                        />
+                      )}
                     </Item>
+                  )
+                })}
+          </Item>
+        )}
 
-                    {visibleButtonCount - 1 !== index && (
-                      <Separator orientation='horizontal' size='full' variant='neutral-alpha-200' />
-                    )}
-                  </Item>
-                )
-              })}
-        </Item>
-      )}
-
-      {isSheet && <SheetBottomInset inset={bottomInset} />}
-    </Item>
+        {isSheet && <SheetBottomInset inset={bottomInset} />}
+      </Item>
+    </SideBarContext.Provider>
   )
 
   // A plain dialog has no input of its own; only lift it when the caller supplied content.
