@@ -53,6 +53,12 @@ const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
 
+const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
+  'portrait',
+  'portrait-upside-down',
+  'landscape',
+]
+
 const handleStyles = StyleSheet.create({
   pillBand: {height: PILL_BAND_HEIGHT},
   stripBand: {height: STRIP_HEIGHT},
@@ -480,6 +486,9 @@ export const ModalComponent: FC<ModalProps> = ({
       style={{height: modalHeightByPercentage}}
       visible={visible}
       onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
+      // React Native allows portrait only when told nothing, and would turn an app held in landscape.
+      // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
+      {...(overlayFrame ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
       {...props}>
       {sheetMotion ? (
         <SheetMotion

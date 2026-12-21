@@ -1,6 +1,13 @@
 import React, {useEffect, useState} from 'react'
 
-import {AccessibilityInfo, I18nManager, StyleSheet, Text, TextInput} from 'react-native'
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Modal as RNModal,
+  StyleSheet,
+  Text,
+  TextInput,
+} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {
@@ -9,6 +16,7 @@ import {
   flat,
   followPostureInsets,
   setStalePosture,
+  settleLists,
 } from '../../../layout/__fixtures__/overlays'
 import {
   postures,
@@ -17,6 +25,9 @@ import {
   type PostureName,
 } from '../../../layout/__fixtures__/postures'
 import {RottProvider, themeConfig} from '../../../providers'
+import {ActionMenu} from '../../ActionMenu'
+import {AlertDialog} from '../../AlertDialog'
+import {SelectInput} from '../../Input'
 import {Modal, type ModalProps} from '../index'
 import {PanResponderAnimation} from '../utils'
 
@@ -353,5 +364,93 @@ describe('a sheet and the keyboard on a Duo', () => {
     // At most up to the top safe area.
     await setKeyboard(420)
     expect(cardBox(view).height).toBe(869)
+  })
+})
+
+describe("the orientations of React Native's Modal", () => {
+  const all = ['portrait', 'portrait-upside-down', 'landscape']
+  const dialog = () => void AlertDialog.show({text: 'Text'})
+  const menu = () => ActionMenu.showActionMenu({title: 'Title', data: []})
+  const sheet = (extra?: Partial<ModalProps>) => () =>
+    Modal.showModal({height: 50, children: <Text>content</Text>, ...extra})
+  const overlays: [string, () => void][] = [
+    ['a sheet', sheet()],
+    ['a fullScreen modal', sheet({fullScreen: true})],
+    ['a dialog', dialog],
+    ['an action menu', menu],
+  ]
+
+  // Without them React Native allows portrait only and turns the whole app.
+  it.each(overlays)('on a Duo %s allows all of them', async (_, open) => {
+    setPosture('closedLandscapeLeft')
+    const view = await render(<></>)
+    await settleLists(open)
+
+    expect(view.UNSAFE_getByType(RNModal).props.supportedOrientations).toEqual(all)
+  })
+
+  it('on a Duo an app can still choose its own', async () => {
+    setPosture('closedLandscapeLeft')
+    const view = await render(<></>)
+    await show({supportedOrientations: ['landscape']})
+
+    expect(view.UNSAFE_getByType(RNModal).props.supportedOrientations).toEqual(['landscape'])
+  })
+
+  it.each(overlays)('on any other device %s passes none', async (_, open) => {
+    setPosture('plainPhone')
+    const view = await render(<></>)
+    await settleLists(open)
+
+    expect(view.UNSAFE_getByType(RNModal).props).not.toHaveProperty('supportedOrientations')
+  })
+})
+
+describe('an overlay over a sheet on a Duo', () => {
+  /** Each open overlay's area, from the bottom of the stack to its top. */
+  const areas = (view: Awaited<ReturnType<typeof render>>) =>
+    view.getAllByTestId(FRAME).map((frame) => {
+      const {start, width} = flat(frame)
+
+      return [start, width]
+    })
+  const isInside = (view: Awaited<ReturnType<typeof render>>) => {
+    const [below, above] = view.UNSAFE_getAllByType(RNModal)
+
+    return below!.findAll((node: any) => node === above).length === 1
+  }
+
+  it('a select sheet opened inside a sheet takes the same area, above it', async () => {
+    setPosture('halfOpen')
+    const view = await render(<></>)
+    const list = ['a', 'b'].map((value) => ({value, label: value}))
+    await show({id: 1, children: <SelectInput name='s' label='Label' list={list} />})
+    await settleLists(() => fireEvent.press(view.getByTestId('select-input-selection-test-id')))
+
+    const area = [495.5, 371.5]
+    expect(areas(view)).toEqual([area, area])
+    expect(isInside(view)).toBe(true)
+
+    await act(async () => setPosture('closed'))
+    expect(areas(view)).toEqual([
+      [0, 382],
+      [0, 382],
+    ])
+  })
+
+  it('a dialog over a sheet takes the same area, and leaves the sheet when it closes', async () => {
+    setPosture('halfOpen')
+    const view = await render(<></>)
+    await show({id: 1})
+    await act(async () => void AlertDialog.show({text: 'Sure?'}))
+
+    const area = [495.5, 371.5]
+    expect(areas(view)).toEqual([area, area])
+    expect(isInside(view)).toBe(true)
+    expect(cardBox(view).height).toBe(669)
+
+    await act(async () => AlertDialog.hide())
+    expect(view.queryByText('Sure?')).toBeNull()
+    expect(cardBox(view).height).toBe(334.5)
   })
 })
