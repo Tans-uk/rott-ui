@@ -1,7 +1,9 @@
 import {Dimensions, PixelRatio, Platform} from 'react-native'
 
+import {getScreenLayout} from '../layout/screenStore'
 import {themeConfig} from '../providers/RottProvider'
 
+// Read once: on every device but a Duo, sizes keep the window the app started with.
 const {height, width} = Dimensions.get('window')
 
 const DEFAULT_REFERENCE_DEVICE = {
@@ -28,8 +30,21 @@ const getReferenceDevice = () => {
   }
 }
 
-const getWidthBaseScale = () => width / getReferenceDevice().width
-const getHeightBaseScale = () => height / getReferenceDevice().height
+/** The window that percentages refer to: live on a Duo, the one read at start elsewhere. */
+const getWindow = () => {
+  const {isDuo, window} = getScreenLayout()
+
+  return isDuo ? window : {width, height}
+}
+
+/**
+ * The size the scale factors compare with the reference device. On a Duo that is an ordinary
+ * iPhone in every posture, so controls keep their size and styles stay right when it folds.
+ */
+const getScaleBase = () => (getScreenLayout().isDuo ? DEFAULT_REFERENCE_DEVICE : {width, height})
+
+const getWidthBaseScale = () => getScaleBase().width / getReferenceDevice().width
+const getHeightBaseScale = () => getScaleBase().height / getReferenceDevice().height
 
 /**
  * referans cihazin yuzde yukseklik donusumu
@@ -51,14 +66,14 @@ const setWidth = (widthPercentage: number) => (getReferenceDevice().width / 100)
  * @param heightPercentage yukseklik yuzdesi
  * @returns yuzde girilen ifadeyi **kullanilan cihazin gercek bilgilerine gore** doner
  */
-const setHeightDevice = (heightPercentage: number) => (height / 100) * heightPercentage
+const setHeightDevice = (heightPercentage: number) => (getWindow().height / 100) * heightPercentage
 
 /**
  * kullanilan cihazin yuzde genislik donusumu
  * @param widthPercentage genislik yuzdesi
  * @returns yuzde girilen ifadeyi **kullanilan cihazin gercek bilgilerine gore** doner
  */
-const setWidthDevice = (widthPercentage: number) => (width / 100) * widthPercentage
+const setWidthDevice = (widthPercentage: number) => (getWindow().width / 100) * widthPercentage
 
 export const normalize = (size: number, based: 'width' | 'height' = 'width') => {
   const newSize = based === 'height' ? size * getHeightBaseScale() : size * getWidthBaseScale()
@@ -98,26 +113,26 @@ const pixelSizeHorizontal = (size: number) => {
 }
 
 const setMarginHorizontal = (marginPercentage: number) => {
-  const marginSize = width * (marginPercentage / 100) * getWidthBaseScale()
+  const marginSize = getWindow().width * (marginPercentage / 100) * getWidthBaseScale()
 
   return PixelRatio.roundToNearestPixel(marginSize)
 }
 
 const setMarginVertical = (marginPercentage: number) => {
-  const marginSize = width * (marginPercentage / 100) * getWidthBaseScale()
+  const marginSize = getWindow().width * (marginPercentage / 100) * getWidthBaseScale()
   const verticalMarginSize = marginSize * 2
 
   return PixelRatio.roundToNearestPixel(verticalMarginSize)
 }
 
 const setPaddingHorizontal = (paddingPercentage: number) => {
-  const paddingSize = width * (paddingPercentage / 100) * getWidthBaseScale()
+  const paddingSize = getWindow().width * (paddingPercentage / 100) * getWidthBaseScale()
 
   return PixelRatio.roundToNearestPixel(paddingSize)
 }
 
 const setPaddingVertical = (paddingPercentage: number) => {
-  const paddingSize = width * (paddingPercentage / 100) * getWidthBaseScale()
+  const paddingSize = getWindow().width * (paddingPercentage / 100) * getWidthBaseScale()
   const verticalPaddingSize = paddingSize * 2
 
   return PixelRatio.roundToNearestPixel(verticalPaddingSize)

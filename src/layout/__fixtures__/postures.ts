@@ -1,3 +1,5 @@
+import {Dimensions} from 'react-native'
+
 import {toScreenLayout, type NativeScreenState, type Size} from '../screenLayout'
 import {setInsets, setNativeState} from '../screenStore'
 
@@ -130,4 +132,31 @@ export const layoutOf = (name: PostureName) => {
 export const resetScreenStore = () => {
   setNativeState(null)
   setInsets(null)
+}
+
+const initialWindow = Dimensions.get('window')
+const initialScreen = Dimensions.get('screen')
+
+/** What `Dimensions.get('screen')` says on a Duo: the outer screen, also after opening. */
+const DUO_SCREEN: Size = {width: 466, height: 678}
+
+/**
+ * Puts the store and Dimensions into a posture. Wrap it in act() while a component is mounted, and
+ * call resetPosture() after each test.
+ */
+export const setPosture = (name: PostureName | 'plainPhone') => {
+  const {native, window, insets} = name === 'plainPhone' ? plainPhone : postures[name]
+
+  setNativeState(native)
+  Dimensions.set({
+    window: {...initialWindow, ...window},
+    screen: {...initialScreen, ...(native ? DUO_SCREEN : window)},
+  })
+  setInsets(insets)
+}
+
+/** Undoes setPosture: the store and Dimensions are as they were when this file was loaded. */
+export const resetPosture = () => {
+  Dimensions.set({window: initialWindow, screen: initialScreen})
+  resetScreenStore()
 }

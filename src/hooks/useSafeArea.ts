@@ -2,6 +2,8 @@ import {createContext, useContext, type Context} from 'react'
 
 import {Dimensions, Platform} from 'react-native'
 
+import {getScreenLayout} from '../layout/screenStore'
+
 import {
   SafeAreaFrameContext,
   SafeAreaInsetsContext,
@@ -21,6 +23,10 @@ const InsetsContext: Context<EdgeInsets | null> =
 
 /** The insets for a frame, with the first-render correction described at useSafeArea. */
 const correctedInsets = (frame: Rect, insets: EdgeInsets): EdgeInsets => {
+  // On a Duo the screen's size stays that of the outer screen after opening, so nothing can be
+  // worked out from it.
+  if (getScreenLayout().isDuo) return insets
+
   const {height: frameHeight, y: frameOffsetY, width: frameWidth, x: frameOffsetX} = frame
 
   const {height, width} = Dimensions.get('screen')
@@ -45,7 +51,7 @@ const correctedInsets = (frame: Rect, insets: EdgeInsets): EdgeInsets => {
  * For example, `const insets = useSafeAreaContext()` returns {top: 0, bottom: 0, left: 0,
  * right: 0} on the first render even when the real insets are non-zero. So the first
  * render's insets are computed from useSafeAreaFrame and the device dimensions, and
- * every render after that uses what useSafeAreaInsets returns.
+ * every render after that uses what useSafeAreaInsets returns. On a Duo every render does.
  */
 export const useSafeArea = (): EdgeInsets =>
   correctedInsets(useSafeAreaFrame(), useSafeAreaInsets())
