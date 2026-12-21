@@ -130,13 +130,14 @@ expect(layoutOf('splitRight').sideBarEdge).toBe('right')
 ### Task 3: Native iOS module
 
 **Files:**
-- Create: `RottUI.podspec`, `ios/RottScreen.h`, `ios/RottScreen.mm`, `ios/RottScreenObserver.swift`
-- Modify: `package.json` (`codegenConfig`; check that `files` already covers `ios` and the podspec), `examples/consumer-app/ios/Podfile.lock`
+- Create: `RottUI.podspec`, `ios/RottScreen.h`, `ios/RottScreen.mm`, and `ios/RottScreenObserver.swift` only if Swift is used (Objective-C++ alone is fine; the builder chooses)
+- Modify: `package.json` (`codegenConfig`; check that `files` already covers `ios` and the podspec), `src/layout/screenStore.ts` (a module that throws or lacks a method leaves the native state null), and in the example app, which must first start when built with Xcode 27 and must link the library's pod: `examples/consumer-app/ios/UIExample/AppDelegate.swift`, `Info.plist`, `ios/Podfile`, `ios/Podfile.lock`, and whatever autolinking and codegen need to find a library that is a workspace next to the app, not a package in `node_modules`
 
 **Interfaces:**
 - Consumes: `src/specs/NativeRottScreen.ts` from Task 2, and from the spike report: `UIView.reservedRegions(kind: .occlusion / .division, options: [.includeInactive])`, `UITraitCollection.verticalBarEdge` with `registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge)`, the size classes, and the guard (`#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100` around the code, `if #available(iOS 27.1, *)` inside). No hinge interaction, no model identifier, no private API
 - Produces: `getState(): NativeScreenState` (synchronous) and the event `onScreenChange` with the same shape
 
+- [ ] **Step 0: Make the example app start when built with Xcode 27**: the UIScene life cycle and the pod deployment targets, as in the spike's patch but without its probe code. Commit on its own: `fix(example): adopt the scene life cycle and raise pod deployment targets for Xcode 27`.
 - [ ] **Step 1: Implement** the module.
   - `isDuo`: idiom phone and (`verticalBarEdge` is not unspecified, or horizontal and vertical size class are both regular), read from the key window scene's traits; once true it stays true. It must be right the first time JavaScript asks, which is before the first layout pass with regions in a Release build (measured), so `getState()` reads the traits itself on the main thread when it has no value yet (the way React Native's own device-info module reads on the main queue), and never waits for regions or a callback.
   - `sideBarEdge`: `leading`/`trailing` turned into left/right with the layout direction.
@@ -145,7 +146,7 @@ expect(layoutOf('splitRight').sideBarEdge).toBe('right')
   - Without the 27.1 SDK or below iOS 27.1 it returns `isDuo: false` and adds no view.
 - [ ] **Step 2: On an ordinary iPhone simulator with iOS 27.3** (the "iPhone 18 Pro (27.3)" simulator), portrait and landscape. Expected: `getState().isDuo` is `false`, `sideBarEdge` null, `fold` null, and no event is sent. (The Xcode 26 build is not checked for now; keep the guard.)
 - [ ] **Step 3: On the Duo simulator** (Xcode 27.3), as a Release build as well as Debug. Expected: values match the spec's table in closed (portrait and both landscape directions), openLeft, openRight, upright, halfOpen and both sides of Split View, and `isDuo` is already true at the first `getState()` after a cold start in each of closed, open sideways, open upright and half open.
-- [ ] **Step 4: Check the package.** `npm pack --dry-run` lists the podspec and `ios/` sources. Installing the tarball in a new app, then `pod install`, succeeds.
+- [ ] **Step 4: Check the package.** `npm pack --dry-run` lists the podspec and `ios/` sources. (Installing the tarball in a new app is part of the release check, not of this task.) The example app still builds for Android (`assembleDebug`), where the module is simply absent.
 - [ ] **Step 5: Commit** `feat(ios): report fold and side-bar edge from a native module`
 
 ### Task 4: Sizes
@@ -304,10 +305,9 @@ interface TwoPaneProps {
 
 **Files:**
 - Create: `docs/docs/components/two-pane.md`, `docs/docs/guides/iphone-duo.md`, `examples/consumer-app/src/features/duo-scenarios/`
-- Modify for real (the spike only tried them): `examples/consumer-app/ios/UIExample/AppDelegate.swift` and `Info.plist` (UIScene life cycle), `examples/consumer-app/ios/Podfile` (raise pod deployment targets below the app's minimum)
 - Modify: the scenario menu, `docs/docs/components/{container,header,bottom-menu,modal,overview}.md`, `docs/docs/getting-started/installation.md`, `docs/docs/theming/rott-config.md`, `docs/docs/release-notes.md`, the Turkish mirrors, `README.md`
 
-- [ ] **Step 1: Make the example app start when built with Xcode 27** (scene delegate, pod deployment targets; the spike's patch shows both), then add one example screen with `TwoPane`, `Header`, `BottomMenu`, an `Input`, and buttons for a sheet, a dialog, an `ActionMenu` and a toast, reachable from the "Library checks" list.
+- [ ] **Step 1: Add one example screen** (the app already starts with Xcode 27 since Task 3) with `TwoPane`, `Header`, `BottomMenu`, an `Input`, and buttons for a sheet, a dialog, an `ActionMenu` and a toast, reachable from the "Library checks" list.
 - [ ] **Step 2: Write the docs.** The guide covers the required Xcode, the two things an app must do itself to run when built with Xcode 27 (UIScene life cycle, pod deployment targets), what changes by itself, the off switch, why a `BottomMenu` in a navigator's tab bar stays at the bottom, and when to use `TwoPane`.
 - [ ] **Step 3: Release notes.** First item: reinstall pods and rebuild. Say that Duo was checked in the simulator, that a real device is still to be checked, and that building with Xcode 26 was not checked.
 - [ ] **Step 4: Run every gate:** `yarn lint`, `yarn typecheck`, `yarn typecheck:examples`, `yarn jest`, `yarn test:flashlist-v1`, docs build.
