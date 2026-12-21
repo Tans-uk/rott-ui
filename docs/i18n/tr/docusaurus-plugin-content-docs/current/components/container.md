@@ -68,6 +68,21 @@ dıştakine göre kazanır.
 </Container>
 ```
 
+## iPhone Duo {#iphone-duo}
+
+iPhone Duo kapalıyken ya da açık ve yatay tutulurken sistem, pencerenin bir yanında kendi kontrolleri
+için bir şerit ayırır. Container bu şeridi boş bırakır ve içine dikey bir bar çizer: üstte
+[Header](./header.md#iphone-duo)'ının butonları, altta [BottomMenu](./bottom-menu.md#iphone-duo)'sünün
+öğeleri bulunur. İkisi de yoksa bar da yoktur. Dik tutulurken ve diğer bütün cihazlarda hiçbir şey
+değişmez.
+
+- Bar, `Header`'ı ya da `BottomMenu`'yü saran Container'a aittir. Container dışında, başka bir
+  Container'ın içindeki `Container`'da ya da bir modal'da olanlar yatay kalır.
+- Split View'da soldaki uygulama için sistem şerit ayırmaz. Orada yeri Container kendisi açar, yalnız
+  bar'da gösterilecek bir şey varsa.
+- Bar'ları yatay tutmak için [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'`
+  yapın.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

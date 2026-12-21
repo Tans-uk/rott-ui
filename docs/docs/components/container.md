@@ -67,6 +67,20 @@ shows, so a Container inside another, or on a screen opened later, wins over the
 </Container>
 ```
 
+## iPhone Duo
+
+When an iPhone Duo is closed, or open and held sideways, the system reserves a strip at one side of
+the window for its own controls. The Container keeps that strip free and draws a vertical bar in it,
+with the buttons of its [Header](./header.md#iphone-duo) at the top and the items of its
+[BottomMenu](./bottom-menu.md#iphone-duo) at the bottom. Without either there is no bar. Held
+upright, and on every other device, nothing changes.
+
+- The bar belongs to the Container around the `Header` or `BottomMenu`. One outside a Container, in
+  a `Container` inside another one, or in a modal stays horizontal.
+- In the left app in Split View the system reserves no strip. There the Container makes room for
+  the bar itself, and only when it has something to show.
+- To keep bars horizontal, set [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
+
 ## Props
 
 | Prop | Type | Default | Description |

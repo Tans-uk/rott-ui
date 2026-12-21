@@ -101,6 +101,18 @@ Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş
 />
 ```
 
+## iPhone Duo {#iphone-duo}
+
+Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIcon` ve `rightIcon`, saran
+[Container](./container.md#iphone-duo)'ın yanındaki bar'a taşınır. Handler'larını, etiketlerini ve
+`testID`'lerini korurlar.
+
+- Başlık, alt başlık, logo, `children`, `leftElement` ve `rightElement` içeriğin üstündeki satırda
+  kalır. Orada hiçbir şey kalmadığında satır çizilmez.
+- Bar, Header'ın arka planını alır; bir `BottomMenu` varsa onunkini. Kendi `variant`'ı olmayan
+  ikonlar bu arka planda okunan bir renk alır.
+- Modal içindeki bir Header yatay kalır.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

@@ -306,6 +306,24 @@ You can set one field and leave the other: a missing field keeps its default. `s
 
 Precedence per field: library default, then `config.modal` passed to `RottProvider`, then `modal` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the built-in default (`24` for `sheetRadius`, `'strip'` for `handleVariant`) is ignored, so a `RottProvider` `config.modal` value wins over it, the same as with tones. This keeps a config that spreads the defaults from blocking the values given to `RottProvider`.
 
+### Layout
+
+The `layout` section says where bars go on a device that reserves a strip at the side of the window for its own controls, as iPhone Duo does when it is closed, or open and held sideways.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: a [Container](/docs/components/container#iphone-duo) moves the buttons of its `Header` and the items of its `BottomMenu` into the strip. `'off'`: bars stay horizontal, and the Container still keeps the strip free. |
+
+It changes nothing on other devices. Precedence is the same as for `modal`: library default, then `config.layout` passed to `RottProvider`, then `layout` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the default (`'auto'`) is ignored, so it does not block a `RottProvider` value.
+
 ## Asset Auto-Discovery
 
 Asset Auto-Discovery lets you use images and icons **without manually defining them** in `rott.config.ts`. Add files to the correct folders and they are automatically registered.

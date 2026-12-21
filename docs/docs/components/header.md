@@ -103,6 +103,18 @@ when it has an `onPress`. An icon without `onPress` gets no role.
 />
 ```
 
+## iPhone Duo
+
+On an iPhone Duo that is closed, or open and held sideways, the back control, `leftIcon` and
+`rightIcon` move into the bar at the side of the enclosing [Container](./container.md#iphone-duo).
+They keep their handlers, labels and `testID`.
+
+- The title, subtitle, logo, `children`, `leftElement` and `rightElement` stay in the row above the
+  content. When nothing is left there, the row is not drawn.
+- The bar has the Header's background, or the `BottomMenu`'s when there is one. Icons without a
+  `variant` of their own take a colour that is readable on it.
+- A Header in a modal stays horizontal.
+
 ## Props
 
 | Prop | Type | Default | Description |

@@ -111,6 +111,18 @@ const menuItems: BottomMenuItemModel[] = [
 ];
 ```
 
+## iPhone Duo {#iphone-duo}
+
+Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da öğeler, saran
+[Container](./container.md#iphone-duo)'ın yanındaki bar'ın altına, alt alta taşınır. Menü o zaman
+ekranın altında yer kaplamaz ve `Content`, `hasBottomMenu`'nün ek boşluğunu yok sayar.
+
+- `containerStyle` ile yükseltilmiş bir öğe (`top: -24`) diğerleriyle aynı hizada durur.
+- Sığmayan öğeler, en sondaki "Diğer" öğesine taşınır. Bu öğe, başlıklarını, başlığı olmayanların
+  `accessibilityLabel`'ını gösteren bir [ActionMenu](./action-menu.md) açar. Oradan `onPress` event
+  almadan çalışır.
+- `Container` dışındaki bir BottomMenu, örneğin bir navigator'ın tab bar'ında, yatay kalır.
+
 ## Örnekler {#examples}
 
 ### Tab Navigation {#tab-navigation}

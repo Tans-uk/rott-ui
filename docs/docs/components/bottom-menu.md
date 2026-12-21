@@ -111,6 +111,19 @@ const menuItems: BottomMenuItemModel[] = [
 ];
 ```
 
+## iPhone Duo
+
+On an iPhone Duo that is closed, or open and held sideways, the items move into the bar at the side
+of the enclosing [Container](./container.md#iphone-duo), at the bottom and one below the other. The
+menu then takes no space at the bottom of the screen, and `Content` ignores the extra space of
+`hasBottomMenu`.
+
+- An item raised with `containerStyle` (`top: -24`) sits in line with the others.
+- Items that do not fit move into a last item, "More", which opens an
+  [ActionMenu](./action-menu.md) with their titles, or their `accessibilityLabel` when they have
+  none. From there `onPress` runs without an event.
+- A BottomMenu outside a `Container`, for example in a navigator's tab bar, stays horizontal.
+
 ## Examples
 
 ### Tab Navigation

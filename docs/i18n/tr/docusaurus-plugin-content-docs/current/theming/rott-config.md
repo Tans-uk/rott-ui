@@ -306,6 +306,24 @@ Bir alanı verip diğerini boş bırakabilirsiniz: verilmeyen alan varsayılanı
 
 Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `config.modal`, sonra `rott.config` içindeki `modal` (`rott.config` kazanır). Built-in varsayılana eşit bir `rott.config` değeri (`sheetRadius` için `24`, `handleVariant` için `'strip'`) yok sayılır; bu yüzden `RottProvider` `config.modal` değeri onun önüne geçer, tone'larda olduğu gibi. Böylece varsayılanları spread eden bir config, `RottProvider`'a verilen değerleri engellemez.
 
+### Layout {#layout}
+
+`layout` bölümü, pencerenin yanında kendi kontrolleri için bir şerit ayıran cihazlarda bar'ların nereye gideceğini belirler; iPhone Duo kapalıyken ya da açık ve yatay tutulurken böyle bir şerit ayırır.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+| Alan | Tip | Default | Açıklama |
+|------|-----|---------|----------|
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: [Container](/docs/components/container#iphone-duo), `Header`'ının butonlarını ve `BottomMenu`'sünün öğelerini şeride taşır. `'off'`: bar'lar yatay kalır, Container şeridi yine boş bırakır. |
+
+Diğer cihazlarda hiçbir şeyi değiştirmez. Öncelik `modal` ile aynıdır: library varsayılanı, sonra `RottProvider`'a verilen `config.layout`, sonra `rott.config` içindeki `layout` (`rott.config` kazanır). Varsayılana eşit bir `rott.config` değeri (`'auto'`) yok sayılır; bu yüzden `RottProvider` değerini engellemez.
+
 ## Asset Auto-Discovery {#asset-auto-discovery}
 
 Asset Auto-Discovery, görselleri ve ikonları `rott.config.ts` içinde **elle tanımlamadan** kullanmanızı sağlar. Dosyaları doğru klasörlere ekleyin; otomatik olarak kaydedilirler.
