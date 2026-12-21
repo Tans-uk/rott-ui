@@ -59,6 +59,9 @@ export const toScreenLayout = (
   fold: toFold(native?.fold ?? null),
 })
 
+/** A fold closer to the window's edge than this, in points, is at the edge: values get rounded. */
+export const EDGE_TOLERANCE = 1
+
 /**
  * True when the window spans the fold. In Split View the fold touches the window's edge, so
  * neither app is open.
@@ -66,7 +69,9 @@ export const toScreenLayout = (
 export const isOpen = ({fold, window}: ScreenLayout): boolean => {
   if (!fold) return false
 
-  return fold.start > 0 && fold.end < (fold.axis === 'vertical' ? window.width : window.height)
+  const size = fold.axis === 'vertical' ? window.width : window.height
+
+  return fold.start >= EDGE_TOLERANCE && fold.end <= size - EDGE_TOLERANCE
 }
 
 const isSameFold = (a: ScreenLayout['fold'], b: ScreenLayout['fold']) =>

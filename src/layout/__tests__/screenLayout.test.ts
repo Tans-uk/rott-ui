@@ -118,4 +118,12 @@ describe('isOpen', () => {
     expect(isOpen(layoutOf('splitLeft'))).toBe(false)
     expect(isOpen(layoutOf('splitRight'))).toBe(false)
   })
+
+  it('counts a fold that ends a fraction of a point from the edge as at the edge', () => {
+    const left = layoutOf('splitLeft')
+    const right = layoutOf('splitRight')
+
+    expect(isOpen({...left, fold: {...left.fold!, end: 468.67}})).toBe(false)
+    expect(isOpen({...right, fold: {...right.fold!, start: 0.33}})).toBe(false)
+  })
 })
