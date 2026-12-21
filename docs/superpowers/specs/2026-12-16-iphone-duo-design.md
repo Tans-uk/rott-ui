@@ -30,7 +30,7 @@ Measured on the iPhone Duo simulator with the iOS 27.3 SDK on 2026-12-21 (the sp
 | Posture | Window | Insets (top, right, bottom, left) | Reserved |
 |---|---|---|---|
 | Closed, portrait | 466 × 678 | 0, 84, 34, 0 | camera 37 × 37 at (399.67, 29.33); status column 84 × 174 at top right |
-| Closed, landscape | 678 × 466 | the strip is on the right in one direction (0, 84, 34, 0) and on the left in the other (0, 0, 34, 84) | status area 84 × 82 at the top of the strip |
+| Closed, landscape | 678 × 466 | the strip is on the right in one direction (0, 84, 34, 0) and on the left in the other (0, 0, 34, 84) | status area 84 × 82 in the strip: at its top when the strip is on the left, at its bottom when it is on the right |
 | Open, sideways (both directions) | 951 × 669 | 0, 84, 34, 0 | status column 84 × 124 at top right |
 | Open, upright (both directions) | 669 × 951 | 82, 0, 34, 0 | status area 144 × 82 at top right |
 | Half open | as open | as open | the fold: a line at 475.5 on the long axis with a margin of 20 on each side (455.5 to 495.5) |
@@ -65,6 +65,7 @@ type ScreenLayout = {
   insets: EdgeInsets                                 // all four edges
   sideBarEdge: 'left' | 'right' | null               // null: bars are horizontal
   statusReserve: number                              // height kept free at the top of the side bar
+  statusReserveBottom: number                        // the same at its bottom (closed, landscape, strip on the right)
   fold: {axis: 'vertical' | 'horizontal'; start: number; end: number; active: boolean} | null
                                                      // null: no fold in this window (closed). active: half open
 }
@@ -75,7 +76,7 @@ type ScreenLayout = {
 - `isDuo`: the system has no "this is a Duo" value, so the module decides from the window scene's traits: the idiom is phone, and either the system names a vertical bar edge or the window is regular in width and height. Closed, the first holds in every orientation; open, the second holds in every orientation (measured). Once true it stays true until the app ends, so it describes the device, not the posture, and the brief mixed readings during a fold cannot turn it off.
 - `isDuo` is available synchronously before the first render, so nothing is drawn at one size and then another. The traits are known when the scene connects, before the JavaScript bundle runs. Reserved regions and the hinge are not: in a Release build they arrived after the bundle had run, which is why they do not decide `isDuo`.
 - `sideBarEdge` is the physical side, worked out from `verticalBarEdge` and the layout direction.
-- `statusReserve` is the height of the active occlusion region at the top of the strip. `fold` is the division region, with `active` while the phone is half open. A window spans the fold when the region lies inside it and not at its edge: open, yes; in Split View, no.
+- `statusReserve` is the height of the active occlusion region at the top of the strip, `statusReserveBottom` that of one at its bottom. `fold` is the division region, with `active` while the phone is half open. A window spans the fold when the region lies inside it and not at its edge: open, yes; in Split View, no.
 - Components subscribe through the hook. `useSafeArea` stays as it is for other devices; on a Duo it returns the live insets.
 - The module reads the regions in `layoutSubviews`, where UIKit calls again when they change. While the window moves between the screens, a few passes report a mix of old and new values (about 35 ms); the module sends one settled value per change, not every reading.
 - JavaScript's `Dimensions.get('screen')` keeps the outer screen's size after opening. The library reads only the window on a Duo.
@@ -95,7 +96,7 @@ On every other device all of `display` stays as it is today, read once at start,
 
 - It keeps the strip free for its content and draws the bar there, full height, as wide as the inset.
 - The left app in Split View is the one case where the system names an edge but reserves no strip (measured). There the bar takes the width the strip had when it was last seen in this run, or 84 scaled like other sizes when none was seen yet, and has no status reserve. This width is the only number in the code that is not read live.
-- From top to bottom: the status reserve, the `Header` left or back button, the `Header` right button, flexible space, the `BottomMenu` items.
+- From top to bottom: the status reserve, the `Header` left or back button, the `Header` right button, flexible space, the `BottomMenu` items, and the bottom reserve where the system keeps one.
 - `Header` keeps its title, subtitle, logo, `children` and any `leftElement` or `rightElement` in a row above the content. This is intended: a custom element may not fit the strip. If nothing is left, the row takes no height.
 - `BottomMenu` takes no height. `Content hasBottomMenu` then ignores its extra bottom space.
 - The bar uses the `BottomMenu` background when there is one, otherwise the `Header` background.

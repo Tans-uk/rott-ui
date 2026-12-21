@@ -74,6 +74,7 @@ type NativeScreenState = {
   isDuo: boolean                         // sticky: never goes back to false in one run
   sideBarEdge: 'left' | 'right' | null   // the physical side, worked out natively
   statusReserve: number
+  statusReserveBottom: number
   fold: {x: number; y: number; width: number; height: number; active: boolean} | null  // the division region; active while half open
 }
 toScreenLayout(native: NativeScreenState | null, window: Size, insets: EdgeInsets): ScreenLayout  // type in the spec
@@ -81,15 +82,18 @@ getScreenLayout(): ScreenLayout          // synchronous, for non-hook code such 
 setNativeState(state: NativeScreenState | null): void   // used by the module bridge and by tests
 useScreenLayout(): ScreenLayout          // useSyncExternalStore
 isOpen(layout: ScreenLayout): boolean    // the window spans the fold: fold is not null and lies inside the window, not at its edge
-postures: Record<'closed' | 'closedLandscapeLeft' | 'openLeft' | 'openRight' | 'upright' | 'halfOpen' | 'splitLeft' | 'splitRight', {native; window; insets}>  // values from the spec's table
+postures: Record<'closed' | 'closedLandscapeLeft' | 'closedLandscapeRight' | 'openLeft' | 'openRight' | 'upright' | 'halfOpen' | 'splitLeft' | 'splitRight', {native; window; insets}>  // values from the spec's table
 ```
 
 Fixture values for `postures` (points; insets as top, right, bottom, left; fold as x, y, width, height). `native.isDuo` is true in all of them.
+
+`statusReserveBottom` is 0 except where the table says otherwise.
 
 | Posture | window | insets | sideBarEdge | statusReserve | fold |
 |---|---|---|---|---|---|
 | `closed` | 466 × 678 | 0, 84, 34, 0 | right | 174 | null |
 | `closedLandscapeLeft` | 678 × 466 | 0, 0, 34, 84 | left | 82 | null |
+| `closedLandscapeRight` | 678 × 466 | 0, 84, 34, 0 | right | 0, and `statusReserveBottom` 82 | null |
 | `openLeft`, `openRight` | 951 × 669 | 0, 84, 34, 0 | right | 124 | 455.5, 0, 40, 669, not active |
 | `halfOpen` | 951 × 669 | 0, 84, 34, 0 | right | 124 | 455.5, 0, 40, 669, active |
 | `upright` | 669 × 951 | 82, 0, 34, 0 | null | 0 | 0, 455.5, 669, 40, not active |
@@ -141,8 +145,8 @@ expect(layoutOf('splitRight').sideBarEdge).toBe('right')
 - [ ] **Step 1: Implement** the module.
   - `isDuo`: idiom phone and (`verticalBarEdge` is not unspecified, or horizontal and vertical size class are both regular), read from the key window scene's traits; once true it stays true. It must be right the first time JavaScript asks, which is before the first layout pass with regions in a Release build (measured), so `getState()` reads the traits itself on the main thread when it has no value yet (the way React Native's own device-info module reads on the main queue), and never waits for regions or a callback.
   - `sideBarEdge`: `leading`/`trailing` turned into left/right with the layout direction.
-  - `statusReserve` and `fold`: an invisible observer view in the app's main window reads the regions in `layoutSubviews` (UIKit calls it again when they change). `statusReserve` is the height of the active occlusion region that touches the top of the strip; `fold` is the division region while `isActive`.
-  - Emit one settled value per change: while the window moves between the screens, several passes within about 35 ms report mixed old and new values. Emit only when a value changed.
+  - `statusReserve` and `fold`: an invisible observer view in the app's main window reads the regions in `layoutSubviews` (UIKit calls it again when they change). `statusReserve` is the height of the active occlusion region that touches the top of the strip, `statusReserveBottom` that of one touching its bottom (measured: closed, landscape, strip on the right); `fold` is the division region, with `active` = `isActive`.
+  - Emit one settled value per change: while the window moves between the screens, turns, or enters Split View, several passes report mixed old and new values (measured up to about 60 ms apart; a 50 ms wait let mixed values through). Emit only when a value changed.
   - Without the 27.1 SDK or below iOS 27.1 it returns `isDuo: false` and adds no view.
 - [ ] **Step 2: On an ordinary iPhone simulator with iOS 27.3** (the "iPhone 18 Pro (27.3)" simulator), portrait and landscape. Expected: `getState().isDuo` is `false`, `sideBarEdge` null, `fold` null, and no event is sent. (The Xcode 26 build is not checked for now; keep the guard.)
 - [ ] **Step 3: On the Duo simulator** (Xcode 27.3), as a Release build as well as Debug. Expected: values match the spec's table in closed (portrait and both landscape directions), openLeft, openRight, upright, halfOpen and both sides of Split View, and `isDuo` is already true at the first `getState()` after a cold start in each of closed, open sideways, open upright and half open.
@@ -198,6 +202,7 @@ usePosture('openLeft'); expect(display.setWidthDevice(100)).toBe(951)
 // Container > Header back title + BottomMenu with 3 items
 // - order of buttons by testID: header-left, menu 0, menu 1, menu 2; title is rendered outside the side bar
 // - side bar width 84, first button below 174
+// - posture 'closedLandscapeRight': the last menu item ends 82 above the bottom of the bar
 // - every button has a measured or styled height and width >= 44
 // - pressing the back button calls goBackFunction once; pressing a menu item calls its onPress
 // posture 'upright' and 'not a Duo': no element with testID 'side-bar'; toJSON() equals the tree without this change
