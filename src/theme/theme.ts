@@ -3,11 +3,13 @@ import type {ThemeConfig} from '../models/themeConfig.interface'
 import {defaultThemeConfig} from '../providers/defaultThemeConfig'
 import {consumerAssets} from '../utils/consumerAssets'
 import {mergeFontFamilies} from './mergeFontFamilies'
+import {mergeLayout} from './mergeLayout'
 import {mergeModal} from './mergeModal'
 import {mergeReferenceDevice} from './mergeReferenceDevice'
 import {mergeTones} from './mergeTones'
 import {userConfig, userConfigResolved} from './userConfig'
 import {userFontFamilies} from './userFontFamilies'
+import {userLayout} from './userLayout'
 import {userModal} from './userModal'
 import {userReferenceDevice} from './userReferenceDevice'
 import {userTones} from './userTones'
@@ -84,6 +86,7 @@ export const theme = {
   ...baseConfig,
   tones: mergeTones(defaultThemeConfig.tones, userTones),
   modal: mergeModal(defaultThemeConfig.modal, userModal),
+  layout: mergeLayout(defaultThemeConfig.layout, userLayout),
   referenceDevice: mergeReferenceDevice(defaultThemeConfig.referenceDevice, userReferenceDevice),
   fontFamilies: mergeFontFamilies(defaultThemeConfig.fontFamilies, userFontFamilies),
   images: mergeAssets(imagesBase, consumerAssets.images),

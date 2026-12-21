@@ -13,11 +13,13 @@ import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
 import {theme} from '../theme'
 import {mergeFontFamilies} from '../theme/mergeFontFamilies'
+import {mergeLayout} from '../theme/mergeLayout'
 import {mergeModal} from '../theme/mergeModal'
 import {mergeReferenceDevice} from '../theme/mergeReferenceDevice'
 import {mergeTones} from '../theme/mergeTones'
 import {definedColors, userColors} from '../theme/userColors'
 import {userFontFamilies} from '../theme/userFontFamilies'
+import {userLayout} from '../theme/userLayout'
 import {userModal} from '../theme/userModal'
 import {userReferenceDevice} from '../theme/userReferenceDevice'
 import {userTones} from '../theme/userTones'
@@ -72,6 +74,8 @@ export const RottProvider: FC<RottProviderProps> = ({
         tones: mergeTones(mergeTones(defaultThemeConfig.tones, config.tones), userTones),
         // Same layering as tones, per field.
         modal: mergeModal(mergeModal(defaultThemeConfig.modal, config.modal), userModal),
+        // Same layering, per field.
+        layout: mergeLayout(mergeLayout(defaultThemeConfig.layout, config.layout), userLayout),
         // Same layering, per field.
         referenceDevice: mergeReferenceDevice(
           mergeReferenceDevice(defaultThemeConfig.referenceDevice, config.referenceDevice),

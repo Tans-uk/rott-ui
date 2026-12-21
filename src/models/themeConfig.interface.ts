@@ -32,6 +32,15 @@ export interface ThemeConfig {
     sheetRadius?: number
     handleVariant?: ModalHandleVariant
   }
+  /** Where bars go. Per field, rott.config wins over RottProvider `config`. */
+  layout?: {
+    /**
+     * `'auto'` (the default): where the system reserves a strip at the side of the window, as on
+     * iPhone Duo, a Container moves the Header's buttons and the BottomMenu's items into it.
+     * `'off'`: bars stay horizontal; the Container still keeps the strip free.
+     */
+    sideBar?: 'auto' | 'off'
+  }
   images: Record<string, ImageSourcePropType>
   icons: Record<string, ImageSourcePropType>
   fontSizes: Record<string, number>

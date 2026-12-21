@@ -82,6 +82,7 @@ export const defaultThemeConfig = {
     transparent: 'rgba(0, 0, 0, 0)',
   },
   modal: {sheetRadius: 24, handleVariant: 'strip'},
+  layout: {sideBar: 'auto'},
   tones: {
     neutral: {
       background: 'grey-100',
