@@ -30,13 +30,17 @@ const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },
 });
 
-/** The part that was pressed last, which the line below the dog names. */
+/** A part of the dog that can be pressed. */
 export type DogPart = 'nose' | 'eye' | 'brow';
 
 export interface DogState {
+  /** The part he holds out: the nose, or a part last pressed while he is not at rest. */
   part: DogPart | null;
-  /** He went back to rest by himself, after a while without a press; the line is not announced. */
-  released: boolean;
+  /**
+   * The part pressed last, which the line below him names and links to. He keeps it when he goes
+   * back to rest; only a press on another part replaces it. None before the first press.
+   */
+  named: DogPart | null;
   /** Each eye, closed by the person. */
   left: boolean;
   right: boolean;
@@ -55,7 +59,7 @@ type DogAction =
 
 const rest: DogState = {
   part: null,
-  released: false,
+  named: null,
   left: false,
   right: false,
   up: false,
@@ -65,26 +69,34 @@ const rest: DogState = {
 /**
  * What a press does, as on the canvas. Every press is worked out from the state it finds, so two
  * parts pressed at once, or one pressed again in the middle of its movement, end in one state.
- * The nose is a switch: out, and back to rest, opening both eyes on the way out. After a while
- * without a press he lets go of everything by himself.
+ * The nose is a switch: out, and back to rest, opening both eyes on the way out. Every press names
+ * its part. After a while without a press he lets go of everything by himself, but keeps the part
+ * he names.
  */
 function dogReducer(dog: DogState, action: DogAction): DogState {
-  const pressed = { ...dog, released: false, blinking: false };
+  const pressed = { ...dog, blinking: false };
   switch (action.type) {
     case 'nose':
       return dog.part === 'nose'
-        ? { ...pressed, part: null }
-        : { ...pressed, part: 'nose', left: false, right: false };
+        ? { ...pressed, part: null, named: 'nose' }
+        : {
+            ...pressed,
+            part: 'nose',
+            named: 'nose',
+            left: false,
+            right: false,
+          };
     case 'eye':
       return {
         ...pressed,
         part: 'eye',
+        named: 'eye',
         [action.side]: !dog[action.side],
       };
     case 'brows':
-      return { ...pressed, part: 'brow', up: !dog.up };
+      return { ...pressed, part: 'brow', named: 'brow', up: !dog.up };
     case 'release':
-      return { ...rest, released: true };
+      return { ...rest, named: dog.named };
     case 'blink':
       if (action.shut === dog.blinking || (action.shut && dog.part)) {
         return dog;
@@ -94,7 +106,7 @@ function dogReducer(dog: DogState, action: DogAction): DogState {
   }
 }
 
-/** What the line below the dog says. */
+/** What the line below the dog says: `rest` only before the first press. */
 export const dogLines: Record<DogPart | 'rest', string> = {
   rest: 'Go on, press the nose',
   nose: 'The nose is a Button',
@@ -121,7 +133,7 @@ export const blinkPause = {
 
 /**
  * How long he keeps a pressed part, or a part left changed, once nobody presses or touches him:
- * then he lets go, the line invites again, and he blinks again.
+ * then he lets go and blinks again. The line and its link stay.
  */
 export const RELEASE_MS = 5000;
 
@@ -311,8 +323,9 @@ const openIt = (
 );
 
 /**
- * "Open it": opens the page of the part the line names, once even when tapped twice. A finger on
- * it holds the dog, as a finger on one of his parts does, so the link does not go from under it.
+ * "Open it": opens the page of the part the line names, once even when tapped twice. It stays
+ * until another part is pressed. A finger on it holds the dog, as a finger on one of his parts
+ * does, so he does not move while it is pressed.
  */
 function PageLink({
   page,
@@ -340,9 +353,9 @@ function PageLink({
 }
 
 /**
- * The room of the link, kept while there is none: the link's own box, unseen, untouchable and
- * hidden from screen readers. With large text the link stands below the line, and without it
- * the gallery below would move each time a part is pressed or let go.
+ * The room of the link, kept before the first press, when there is none yet: the link's own box,
+ * unseen, untouchable and hidden from screen readers. With large text the link stands below the
+ * line, and without it the gallery below would move at the first press.
  */
 function LinkRoom() {
   return (
@@ -371,9 +384,9 @@ interface LiveDogProps {
  * The dog of the home screen, every part a real library component: the nose a `Button` (ears
  * up, tongue out), each eye a `Pressable` (closes), the brows two `Badge`s on one `Pressable`
  * (rise). The drawing is `DogFace`, in layers, so the parts that move can move on their own.
- * Below him a line names the part pressed last and links to its page; at rest it invites to press
- * the nose and has no link. After a few seconds without a press or a finger on him he lets go of
- * every part, and the line invites again.
+ * Below him a line names the part pressed last and links to its page; before the first press it
+ * invites to press the nose and has no link. After a few seconds without a press or a finger on
+ * him he lets go of every part; the line and its link stay until another part is pressed.
  *
  * He is placed in points, not with the library's size props: those scale to the screen (a 402
  * point wide phone makes 340 into 350), while the drawing does not, which put him 5 points left of
@@ -403,8 +416,9 @@ export function LiveDog({ width: guess }: LiveDogProps) {
   const tongueMs = reduce ? 0 : TONGUE_MS;
   const nose = dog.part === 'nose';
 
-  // Anything left changed, a part named or not, goes back by itself after a rest; not while a
-  // screen reader is on, which may be on the link: React Native does not say where its focus is.
+  // Anything left changed goes back by itself after a rest; not while a screen reader is on. Each
+  // part is named by what a press on it does ("Put the tongue back"), and a release would change
+  // that name under the screen reader's focus, which React Native does not report.
   const changed = dog.part !== null || dog.left || dog.right || dog.up;
   const waiting = changed && held === 0 && focused && !screenReader;
   useEffect(() => {
@@ -442,20 +456,17 @@ export function LiveDog({ width: guess }: LiveDogProps) {
     };
   }, [resting, blinks]);
 
-  // The line changes with the part; a screen reader hears it then, not when the screen opens, and
-  // not when he lets go by himself, which would talk over whatever the person is on.
-  const line = dogLines[dog.part ?? 'rest'];
+  // The line changes only with a press on another part; a screen reader hears it then, not when
+  // the screen opens, and not when he lets go by himself, which leaves the line as it is.
+  const line = dogLines[dog.named ?? 'rest'];
   const shown = useRef(line);
-  const { released } = dog;
   useEffect(() => {
     if (shown.current === line) {
       return;
     }
     shown.current = line;
-    if (!released) {
-      AccessibilityInfo.announceForAccessibility(line);
-    }
-  }, [line, released]);
+    AccessibilityInfo.announceForAccessibility(line);
+  }, [line]);
 
   const hold = (on: boolean) => setHeld(n => Math.max(0, n + (on ? 1 : -1)));
 
@@ -596,8 +607,8 @@ export function LiveDog({ width: guess }: LiveDogProps) {
         >
           {line}
         </Label>
-        {dog.part ? (
-          <PageLink page={dogPages[dog.part]} onHold={hold} />
+        {dog.named ? (
+          <PageLink page={dogPages[dog.named]} onHold={hold} />
         ) : (
           large && <LinkRoom />
         )}

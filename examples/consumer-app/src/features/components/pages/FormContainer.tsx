@@ -130,18 +130,14 @@ export const formContainerPage: ComponentPage<FormContainerState> = {
       ),
     },
     {
-      title: 'In a real screen',
+      title: 'In the example apps',
       render: () => (
         <Label flex={0} variant="grey-900" fontSize={15}>
-          The delivery step of Checkout is one form: a name, an address and a
-          note.
+          None of them uses a FormContainer. The delivery step of Checkout is a
+          form, but its fields lie on the grey of the step; a FormContainer
+          would put them on a white card.
         </Label>
       ),
-      open: {
-        label: 'Open delivery in Checkout',
-        screen: 'Checkout',
-        params: { step: 2 },
-      },
     },
   ],
 };

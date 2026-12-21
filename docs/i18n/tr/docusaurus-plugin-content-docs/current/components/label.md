@@ -92,6 +92,7 @@ fallback olarak kullanılır).
 | `fontWeight` | `FontWeight` | - | `100`-`900`, `'normal'` ya da `'bold'` |
 | `textCenter` | `boolean` | `false` | Ortaya hizalar |
 | `numberOfLines` | `number` | - | Maksimum satır sayısı |
+| `flex` | `number` | - | Deprecated: etkisi yok. Bunun yerine `style` içinde verin, örneğin `style={{ flex: 1 }}` |
 
 ## Örnekler {#examples}
 

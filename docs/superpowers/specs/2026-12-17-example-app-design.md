@@ -203,10 +203,10 @@ Anything unusual goes into `preview`, which may be a component of its own. Previ
 | Result | state: rott-happy, rott-sad, rott-curious | Register the screen once |
 | Timer | useTimer from: 30, 90, 180 | Resend a code |
 | **Data & utility** | | |
-| List | state: data, loading, empty; renderSeparator | Swipe to favourite; In a real screen |
+| List | state: data, loading, empty; renderSeparator | Swipe to favourite; In the example apps |
 | CommonItem | leftIcon: icon, avatar, none; right side: chevron, text, radio, check; badge | CommonItemGroup |
 | Separator | orientation; thickness: 1, 2, 4; variant: neutral-alpha-200, grey-200, primary | Between rows |
-| FormContainer | theme: light, dark | Dark theme; In a real screen |
+| FormContainer | theme: light, dark | Dark theme; In the example apps |
 | ImageBackground | dark overlay | Centred content; As a payment card |
 | **Layout** | | |
 | Container | backgroundColor: grey-800, white, primary; padding; center | Header, content and footer |
@@ -215,7 +215,7 @@ Anything unusual goes into `preview`, which may be a component of its own. Previ
 | Footer | buttons: one, two; gap: 8, 16, 24 | With a total |
 | Item | direction; justifyContent: FlexStart, Center, SpaceBetween; gap: 0, 8, 16 | Icon and label |
 
-"In a real screen" links to the place in Wallet, Shop or Account that uses the component.
+"In a real screen" links to the place in Wallet, Shop or Account that uses the component. "In the example apps" is for a component that none of those apps uses: it opens no screen, and says why the apps do without the component.
 
 ## When the library gets in the way
 

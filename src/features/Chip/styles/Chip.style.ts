@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native'
 
+import {PILL_RADIUS} from '../../../hooks/useLargeText'
 import type {ChipSize} from '../models'
 
 export const chipMetrics = {
@@ -40,12 +41,37 @@ const pill = (size: ChipSize) => {
   } as const
 }
 
+// Above the default text size the pill keeps its inset from the touch row instead of a height,
+// so it grows with the row, and a radius that keeps its ends round at any height; at the default
+// size the two give the same pill.
+const grownPill = (size: ChipSize) => {
+  const {height} = chipMetrics[size]
+
+  return {
+    height: undefined,
+    bottom: (Math.max(CHIP_MIN_TARGET, height) - height) / 2,
+    borderRadius: PILL_RADIUS,
+  } as const
+}
+
+// Above the default text size the body is padded by the pill's inset, so a label taller than the
+// touch row makes the row its height plus twice the inset and the inset pill still wraps it.
+const grownBody = (size: ChipSize) => {
+  const {height} = chipMetrics[size]
+
+  return {paddingVertical: (Math.max(CHIP_MIN_TARGET, height) - height) / 2} as const
+}
+
 // Created once; only the colours and the disabled opacity vary per render and are passed inline.
 export const chipStyles = StyleSheet.create({
   smRoot: root('sm'),
   mdRoot: root('md'),
   smPill: pill('sm'),
   mdPill: pill('md'),
+  smPillGrown: grownPill('sm'),
+  mdPillGrown: grownPill('md'),
+  smBodyGrown: grownBody('sm'),
+  mdBodyGrown: grownBody('md'),
   smBodyPadding: {
     paddingLeft: chipMetrics.sm.paddingHorizontal,
     paddingRight: chipMetrics.sm.paddingHorizontal,
@@ -81,3 +107,7 @@ export const chipBodyPaddingStyle = (size: ChipSize, removable: boolean) =>
 export const chipRootStyle = (size: ChipSize) => chipStyles[`${size}Root`]
 
 export const chipPillStyle = (size: ChipSize) => chipStyles[`${size}Pill`]
+
+export const chipGrownPillStyle = (size: ChipSize) => chipStyles[`${size}PillGrown`]
+
+export const chipGrownBodyStyle = (size: ChipSize) => chipStyles[`${size}BodyGrown`]

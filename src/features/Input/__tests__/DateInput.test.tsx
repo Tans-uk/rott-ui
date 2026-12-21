@@ -148,7 +148,8 @@ describe('Date Input -> Custom Input', () => {
     const confirmButton = getByTestId(dateInputConfirmButtonTestId)
     fireEvent.press(confirmButton)
 
-    expect(onDateChangeMock).toHaveBeenCalledWith(startOfDay(currentDate))
+    // The minimum has a time of day: midnight of its day would be earlier, so the minimum itself.
+    expect(onDateChangeMock).toHaveBeenCalledWith(currentDate)
   })
 
   it('clamps to the maximum date when a later day is selected.', async () => {

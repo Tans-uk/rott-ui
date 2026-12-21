@@ -1,7 +1,7 @@
 import {StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
-import {commonUiStyleProperties, display} from '../../../utils'
+import {colorFromVariant, commonUiStyleProperties, display} from '../../../utils'
 
 export const TabStyle = (props?: any) =>
   StyleSheet.create({
@@ -18,6 +18,13 @@ export const TabStyle = (props?: any) =>
       // TODO: Add Font Family
       // fontFamily: '',
       fontSize: 14,
-      color: props?.isSelected ? themeConfig.colors['grey-900'] : themeConfig.colors['grey-100'],
+      // Without a variant the colour is looked up as it always was, so the default output is unchanged.
+      color: props?.isSelected
+        ? props?.selectedTitleVariant
+          ? colorFromVariant(props.selectedTitleVariant)
+          : themeConfig.colors['grey-900']
+        : props?.titleVariant
+          ? colorFromVariant(props.titleVariant)
+          : themeConfig.colors['grey-100'],
     },
   })

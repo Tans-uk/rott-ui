@@ -17,7 +17,6 @@ import { FrozenCardAlert } from '../../../ui/FrozenCardAlert';
 import { ScreenStatusBar } from '../../../ui/ScreenStatusBar';
 import { StepFooter } from '../../../ui/StepFooter';
 import { StepHeader } from '../../../ui/StepHeader';
-import { tapsThroughKeyboard } from '../../../ui/tapsThroughKeyboard';
 import { useSteps } from '../../../ui/useSteps';
 import { AmountStep } from './AmountStep';
 import { CodeStep } from './CodeStep';
@@ -62,10 +61,11 @@ export function SendMoneyScreen() {
   const latest = useRef(draft);
   latest.current = draft;
 
-  // A workflow opened at a later step keeps its filled-in values when the person goes back.
+  // A workflow opened at a later step keeps its filled-in values when the person goes back. The
+  // newest draft, as a step may have changed it already: the code step's effects run first.
   useEffect(() => {
     if (!kept && first.current !== emptyDraft) {
-      navigation.setParams({ draft: first.current });
+      navigation.setParams({ draft: latest.current });
     }
   }, [kept, navigation]);
 
@@ -103,6 +103,12 @@ export function SendMoneyScreen() {
     next();
   };
 
+  /** A new code: its wait starts when the code step shows it. */
+  const sendCode = () => {
+    update({ codeSentAt: null });
+    next();
+  };
+
   const again = () => {
     latest.current = emptyDraft;
     navigation.setParams({ draft: emptyDraft });
@@ -128,7 +134,7 @@ export function SendMoneyScreen() {
   const action = [
     { text: t.continue, onPress: next },
     { text: t.continue, onPress: next },
-    { text: t.send, onPress: next },
+    { text: t.send, onPress: sendCode },
     { text: t.confirm, onPress: confirm },
   ][step - 1];
 
@@ -143,13 +149,7 @@ export function SendMoneyScreen() {
           {/* The side space is inside the scroll view, so rows such as the quick amounts can
               reach the screen's edges. */}
           {/* The steps' fields sit above contacts, quick amounts and buttons to tap. */}
-          <Content
-            flex={1}
-            scrollEnabled
-            noPadding
-            backgroundColor="grey-100"
-            scrollViewProps={tapsThroughKeyboard}
-          >
+          <Content flex={1} scrollEnabled noPadding backgroundColor="grey-100">
             <Item
               flex={0}
               paddingHorizontal={16}

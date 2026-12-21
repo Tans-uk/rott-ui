@@ -151,6 +151,54 @@ export const List: FC<ListProps<any>> = forwardRef(
       estimatedItemSize: calculatedEstimatedItemSize,
     }
 
+    const containerStyle = StyleSheet.flatten([
+      ListStyles({
+        width,
+        height: itemsToShow
+          ? itemsToShow * calculatedEstimatedItemSize + (renderSeparator ? itemsToShow * 1 : 0)
+          : height,
+        includeBorderRadius: true,
+        ...props,
+      }).defaultListContainerStyle,
+      style,
+    ])
+
+    // A list held to a height in points (its height, `itemsToShow` or a maxHeight) that is shorter
+    // than the built-in empty state cuts it off: the empty state then takes the list's height,
+    // and its picture gives up what the text needs. Any other list keeps the empty state as it was.
+    const heldTo = [containerStyle?.height, containerStyle?.maxHeight].filter(
+      (value): value is number => typeof value === 'number'
+    )
+    const shortHeight = heldTo.length ? Math.min(...heldTo) : undefined
+    // The list's height is scaled from the reference device, and so is everything the empty state
+    // draws, so the empty state's height is scaled too before the two are compared.
+    const fitsShortList =
+      shortHeight !== undefined && shortHeight < display.normalize(minContainerHeight)
+    // A list with a height of its own clips at that height, so the frame is never taller than it
+    // (on a phone narrower than the reference, a list a little under 283 points is not "short").
+    const emptyStateHeight = fitsShortList
+      ? shortHeight
+      : shortHeight !== undefined
+        ? Math.min(containerHeight, shortHeight)
+        : containerHeight
+
+    // An emptyState given as an object: its backgroundColor paints the frame around the built-in
+    // empty state; every other prop (imageProps, the style props, ...) goes on to the EmptyState.
+    const emptyStateObject =
+      typeof emptyState === 'object' &&
+      emptyState !== null &&
+      !isValidElement(emptyState) &&
+      !Array.isArray(emptyState)
+        ? (emptyState as EmptyStateProps)
+        : undefined
+    const {
+      backgroundColor: emptyStateBackgroundColor,
+      // Never read by EmptyState; kept off its view.
+      background: _background,
+      imageProps: emptyStateImageProps,
+      ...emptyStateRest
+    } = emptyStateObject ?? {}
+
     return (
       <Item
         flex={flex}
@@ -159,17 +207,7 @@ export const List: FC<ListProps<any>> = forwardRef(
           containerHeight === 0 &&
           setContainerHeight(Math.max(minContainerHeight, e.nativeEvent.layout.height))
         }
-        style={StyleSheet.flatten([
-          ListStyles({
-            width,
-            height: itemsToShow
-              ? itemsToShow * calculatedEstimatedItemSize + (renderSeparator ? itemsToShow * 1 : 0)
-              : height,
-            includeBorderRadius: true,
-            ...props,
-          }).defaultListContainerStyle,
-          style,
-        ])}>
+        style={containerStyle}>
         <FlashList
           data={dataType}
           ref={ref}
@@ -185,36 +223,32 @@ export const List: FC<ListProps<any>> = forwardRef(
                   borderTopStartRadius={8}
                   borderBottomStartRadius={8}
                   borderBottomEndRadius={8}
-                  backgroundColor={
-                    (emptyState as EmptyStateProps)?.backgroundColor ?? 'transparent'
-                  }
+                  backgroundColor={emptyStateBackgroundColor ?? 'transparent'}
                   alignItemsCenter
                   justifyContentCenter
-                  style={ListStyles({containerHeight}).emptyStateContainer} // containerHeight is read via onLayout, so this is styled directly rather than through the display utils
+                  style={ListStyles({containerHeight: emptyStateHeight}).emptyStateContainer} // containerHeight is read via onLayout, so this is styled directly rather than through the display utils
                   /** TODO: use display: 'none' instead of opacity until containerHeight is known.
                    * Left as is for now because it broke the tests.
                    */
                   opacity={containerHeight ? 1 : 0}
                   {...emptyStateContainerProps}>
                   <EmptyState
-                    width={(emptyState as EmptyStateProps)?.width ?? 182}
-                    height={(emptyState as EmptyStateProps)?.height ?? 182}
+                    {...emptyStateRest}
+                    {...(fitsShortList && {flexShrink: 1})}
+                    imageProps={
+                      fitsShortList
+                        ? {...emptyStateImageProps, flexShrink: 1}
+                        : emptyStateImageProps
+                    }
+                    width={emptyStateRest.width ?? 182}
+                    height={emptyStateRest.height ?? 182}
                     name={
-                      (emptyState as EmptyStateProps)?.icon !== undefined
+                      emptyStateRest.icon !== undefined
                         ? undefined
-                        : ((emptyState as EmptyStateProps)?.name ?? 'rott-asleep')
+                        : (emptyStateRest.name ?? 'rott-asleep')
                     }
-                    icon={(emptyState as EmptyStateProps)?.icon}
-                    tone={(emptyState as EmptyStateProps)?.tone}
-                    iconSize={(emptyState as EmptyStateProps)?.iconSize}
-                    action={(emptyState as EmptyStateProps)?.action}
-                    secondaryAction={(emptyState as EmptyStateProps)?.secondaryAction}
-                    size={(emptyState as EmptyStateProps)?.size}
-                    testID={(emptyState as EmptyStateProps)?.testID ?? 'list-empty-test-id'}
-                    title={
-                      (emptyState as EmptyStateProps)?.title ?? formatMessage('LIST.EMPTY.WARN')
-                    }
-                    description={(emptyState as EmptyStateProps)?.description}
+                    testID={emptyStateRest.testID ?? 'list-empty-test-id'}
+                    title={emptyStateRest.title ?? formatMessage('LIST.EMPTY.WARN')}
                   />
                 </Item>
               )}

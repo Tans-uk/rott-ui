@@ -501,6 +501,57 @@ describe('opened at a step from outside', () => {
 });
 
 describe('a coat or language change in the middle', () => {
+  it('goes on with the wait for a new code, and keeps a wait that ran out', async () => {
+    jest.useFakeTimers();
+    await openSignIn();
+    type('Phone number', '5550102030');
+    agree();
+    await press('Send the code');
+    act(() => jest.advanceTimersByTime(30_000));
+    expect(screen.getByText('1:00', seen)).toBeTruthy();
+
+    act(() => language?.setLanguage('tr'));
+    await settle();
+    expect(screen.getByText('1:00', seen)).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(20_000));
+    act(() => coat?.setCoat('Husky'));
+    await settle();
+    expect(screen.getByText('0:40', seen)).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(45_000));
+    expect(button('Yenisini gönder')).toBeTruthy();
+    act(() => language?.setLanguage('en'));
+    await settle();
+    expect(button('Send a new one')).toBeTruthy();
+    expect(screen.queryByText('New code in')).toBeNull();
+  });
+
+  it('goes on with the wait when opened at the code step from outside', async () => {
+    jest.useFakeTimers();
+    await openSignIn({ step: 2 });
+    act(() => jest.advanceTimersByTime(30_000));
+
+    act(() => coat?.setCoat('Husky'));
+    await settle();
+
+    expect(screen.getByText('1:00', seen)).toBeTruthy();
+  });
+
+  it('starts the wait again when the code is sent again from the first step', async () => {
+    jest.useFakeTimers();
+    await openSignIn();
+    type('Phone number', '5550102030');
+    agree();
+    await press('Send the code');
+    act(() => jest.advanceTimersByTime(30_000));
+
+    await press('Previous step');
+    await press('Send the code');
+
+    expect(screen.getByText('1:30', seen)).toBeTruthy();
+  });
+
   it('keeps the step and the values', async () => {
     await openSignIn();
     type('Phone number', '5550102030');

@@ -1,5 +1,6 @@
 import React, {useEffect, useState, type FC} from 'react'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {commonUiStyleProperties} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
@@ -8,8 +9,11 @@ import {Pressable} from '../../Pressable'
 import type {ChipProps} from '../models'
 import {
   CHIP_DISABLED_OPACITY,
+  CHIP_MIN_TARGET,
   CHIP_PRESSED_OPACITY,
   chipBodyPaddingStyle,
+  chipGrownBodyStyle,
+  chipGrownPillStyle,
   chipMetrics,
   chipPillStyle,
   chipRootStyle,
@@ -65,6 +69,14 @@ export const Chip: FC<ChipProps> = ({
   const [pressed, setPressed] = useState<'body' | 'remove' | null>(null)
   const id = testID ?? 'chip'
   const {fontSize, iconSize} = chipMetrics[size]
+  // Above the default text size the chip grows with its label: the touch row's height becomes a
+  // minimum, never below the app's own `minHeight`, and the pill wraps a tall label with round
+  // ends. An app `height` or `maxHeight` keeps the chip as at the default size. The label is the
+  // same at every text size (one line, "..." when it does not fit); at the default size nothing
+  // changes.
+  const {canGrow, boxHeight} = useLargeText()
+  const appBox = commonUiStyleProperties(props)
+  const grows = canGrow(appBox)
   const colors = getChipColors({appearance, tone, selected})
   // These three describe the pill, not the transparent touch row; the consumer's value wins.
   const pillOverrides = commonUiStyleProperties({backgroundColor, borderColor, borderWidth})
@@ -136,13 +148,18 @@ export const Chip: FC<ChipProps> = ({
     <Item
       {...props}
       testID={id}
-      style={[chipRootStyle(size), disabled && {opacity: CHIP_DISABLED_OPACITY}]}>
+      style={[
+        chipRootStyle(size),
+        grows && boxHeight(CHIP_MIN_TARGET, appBox.minHeight),
+        disabled && {opacity: CHIP_DISABLED_OPACITY},
+      ]}>
       <Item
         testID={`${id}-pill`}
         pointerEvents='none'
         {...hiddenFromA11y}
         style={[
           chipPillStyle(size),
+          grows && chipGrownPillStyle(size),
           {backgroundColor: colors.background, borderColor: colors.border},
           pillOverrides,
         ]}
@@ -166,6 +183,7 @@ export const Chip: FC<ChipProps> = ({
         style={[
           chipStyles.body,
           chipBodyPaddingStyle(size, showRemove),
+          grows && chipGrownBodyStyle(size),
           !disabled && pressed === 'body' && {opacity: CHIP_PRESSED_OPACITY},
         ]}>
         {renderLeading()}

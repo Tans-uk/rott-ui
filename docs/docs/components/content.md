@@ -87,11 +87,15 @@ When `scrollEnabled` or `keyboardAvoidingView` is set, `gap`, `alignItems*`, `ju
 </Content>
 ```
 
+## Taps while the keyboard is up {#taps-while-the-keyboard-is-up}
+
+When `Content` scrolls, it sets `keyboardShouldPersistTaps='handled'` on its scroll view: with the keyboard up, one tap on a button, row or chip acts at once, and a tap on empty space still closes the keyboard. A tap that a button handles does not close the keyboard, so a Submit or Next button acts with the keyboard still up, and a sheet, modal or alert it opens appears over the raised keyboard: call `Keyboard.dismiss()` in the handlers that open a sheet or move on. To get the old behaviour back, where the first tap only closes the keyboard, pass `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}`.
+
 ## Scroll events and ref {#scroll-events-and-ref}
 
 `scrollViewProps` passes props to the inner scroll view, which is where `onScroll`, `ref` and similar props belong. It is ignored when neither `scrollEnabled` nor `keyboardAvoidingView` is set.
 
-Content's defaults (indicators, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`) can be overridden. These keys cannot be set through `scrollViewProps`: `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. Use `contentContainerStyle`, `refreshControl` and `keyboardVerticalOffset` on `Content` instead.
+Content's defaults (indicators, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`, `keyboardShouldPersistTaps`) can be overridden. These keys cannot be set through `scrollViewProps`: `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. Use `contentContainerStyle`, `refreshControl` and `keyboardVerticalOffset` on `Content` instead.
 
 Infinite scroll, loading more items near the bottom:
 

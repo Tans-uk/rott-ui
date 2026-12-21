@@ -40,8 +40,8 @@ const [date, setDate] = useState<Date>()
 
 - The field shows `value` exactly as you pass it, so format it the way it should read.
 - The picker reads the same string with `new Date(value)`, so it must be a date JavaScript can parse. A `yyyy-MM-dd` value is taken in the device's time zone.
-- An input that mounts with a `value` calls `onDateChange` once with that date.
-- In `date` mode a date is a calendar day. `onDateChange` gives midnight of the chosen day on the app's clock. The picker gets every date (the value, the opening day, `minimumDate`, `maximumDate`) at noon of its day, so the day it shows does not move when the phone and the JavaScript engine disagree about the time zone offset of a past date by an hour or two. The `time` and `datetime` modes pass times through unchanged.
+- An input that mounts with a `value` calls `onDateChange` once, with that date moved into `minimumDate` and `maximumDate` first and, in `date` mode, reported as the next point describes. So the date it reports can differ from `value`: on the day of a `minimumDate` that has a time of day, it is `minimumDate` itself.
+- In `date` mode a date is a calendar day. `onDateChange` gives midnight of the chosen day on the app's clock, or `minimumDate` itself when that midnight would be earlier (a minimum with a time of day, on its own day). The picker gets every date (the value, the opening day, `minimumDate`, `maximumDate`) at noon of its day, so the day it shows does not move when the phone and the JavaScript engine disagree about the time zone offset of a past date by an hour or two. The `time` and `datetime` modes pass times through unchanged.
 
 ## Date Modes
 
@@ -102,8 +102,8 @@ then not a button.
 | `value` | `string` | Current value, shown as given |
 | `data` | `DataModel[]` | Quick choices (`{ label, value }`) for the `modal-*` modes |
 | `onDateChange` | `(date: Date) => void` | Date change handler |
-| `minimumDate` | `Date` | Minimum selectable date |
-| `maximumDate` | `Date` | Maximum selectable date |
+| `minimumDate` | `Date` | Minimum selectable date. `onDateChange` never gives an earlier moment |
+| `maximumDate` | `Date` | Maximum selectable date. `onDateChange` never gives a later moment |
 | `date` | `Date` | The day the picker opens at while the field is empty. It fills nothing until the person confirms; `value` wins over it, and a day outside `minimumDate`/`maximumDate` becomes the nearest allowed one. Without it an empty field opens at now |
 | `label` | `string \| InputLabelProps` | Input label |
 | `placeholder` | `string` | Shown while there is no value. Defaults to "Select a date" in the active language |

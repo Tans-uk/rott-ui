@@ -120,6 +120,68 @@ migration adımıyla birlikte listelenir.
   - Başka değerler içeren kendi `.svgrrc`'si olan bir uygulama: bu değerler artık Rott UI'ın
     ikonlarına değil, yalnız uygulamanın kendi ikonlarına uygulanır. Rott UI'ın ikonlarını `variant`
     ve `color` ile renklendirin.
+- **Kaydırılabilir bir `Content` içindeki dokunuş, klavye açıkken hedefine ulaşıyor ve klavye açık
+  kalıyor.** `scrollEnabled` ya da `keyboardAvoidingView` verildiğinde `Content`'in scroll view'ı
+  React Native'in varsayılanını koruyordu; bu yüzden bir alan odaktayken bir button, satır ya da
+  chip'e ilk dokunuş yalnızca klavyeyi kapatıyordu. Artık `Container` ve `ModalContainer` gibi
+  `keyboardShouldPersistTaps='handled'` veriyor; `scrollViewProps` içindeki bir değer yine kazanır.
+  Kontrol edin: klavye açıkken kaydırılabilir bir `Content` içindeki bir button'a tek dokunuş artık
+  çalışır, boş bir alana dokunmak ise klavyeyi yine kapatır. Bir button ya da satırın karşıladığı
+  dokunuş artık klavyeyi kapatmaz: bir Gönder ya da İleri button'u klavye açıkken çalışır, açtığı
+  bir sheet, modal ya da alert de klavye açıkken görünür. Migration: sheet açan ya da bir sonraki
+  adıma geçen handler'larda `Keyboard.dismiss()` çağırın ya da eski davranışı
+  `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}` ile koruyun. Kaydırılabilir bir
+  `Content`'in snapshot testi, scroll view'ında `keyboardShouldPersistTaps="handled"` kazanır.
+- **`DateInput` `date` modunda `minimumDate`'ten önceki bir anı hiç bildirmiyor.** Minimumdan önceki
+  bir gün `minimumDate` ile değiştiriliyor, sonra gününün gece yarısına çekiliyordu; minimumun kendi
+  günü de bu gece yarısını veriyordu. Bu yüzden saati olan bir `minimumDate` (örneğin bugün 15:00)
+  aşılıyor ve uygulamanın `date >= minimumDate` kontrolü başarısız oluyordu. Seçilen günün gece
+  yarısı `minimumDate`'ten önceyse `onDateChange` artık `minimumDate`'in kendisini veriyor; diğer her
+  gün iOS'ta ve Android'de, `modal-date` listesinin günleri için de, yine gece yarısını veriyor.
+  `maximumDate` hiç aşılmıyordu; `time` ve `datetime` modları değişmedi. Kontrol edin:
+  - Alışılmış "şu andan önce değil" kurulumunda, `minimumDate={new Date()}`, bugünü seçmek artık gece
+    yarısını değil, bugünü o `minimumDate`'in saatiyle verir.
+  - Minimumun gününde bir `value` ile mount olan bir alan (örneğin yerel gece yarısı olarak okunan
+    `'2026-12-19'`) mount'ta eskisi gibi `onDateChange`'i çağırır, ama artık aynı gece yarısıyla
+    değil `minimumDate` ile. `Date`'i ya da bir ISO string'i saklayan bir uygulama, ekran açılınca
+    değerinin değiştiğini görür: form "dirty" olur, "kaydedilmemiş değişiklikler" uyarıları ya da
+    autosave tetiklenebilir. Migration: değeri değişmiş saymadan önce anı değil günü karşılaştırın
+    ya da yalnızca gün önemliyse `minimumDate`'i gece yarısında verin (`startOfDay(new Date())`).
+  - `startOfDay(minimumDate)` bekleyen bir test artık `minimumDate`'i görür.
+- **`Badge`, `Chip` ya da `Button` çizen testler bunların büyük yazı düzenini görüyor.** Bu
+  component'ler artık sistem yazı boyutu büyütüldüğünde label'larıyla birlikte büyüyor (bkz.
+  Düzeltmeler altındaki maddeleri) ve React Native'in Jest mock'u varsayılanın iki katı bir yazı
+  boyutu bildiriyor (`react-native/jest/mocks/NativeModules.js` içinde `fontScale: 2`). Jest setup'ı
+  bu değeri koruyan bir uygulamada bu component'ler testlerde büyük yazıdaki gibi çizilir; doğrudan
+  ya da `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState`, `ResultScreen`, `ChipGroup`,
+  `CommonItem`, `ToggleRow` ve `viewType='button'` olan bir `DateInput` içinde. Snapshot'larda
+  yalnızca style anahtarları değişir:
+  - bir `Badge`'de, bir `Chip`'in touch row'unda ve label'ı olan bir `Button`'da `height` yerine
+    `height: undefined` ve bir `minHeight`: aynı değer, ya da component'in kendi `minHeight`
+    prop'u daha büyükse o. `circle` bir buton, `style`'ı `height`, `minHeight` ya da `maxHeight`
+    veren bir buton, `maxHeight` prop'u ya da yüzde bir `minHeight` verilen bir `Badge`, `Chip` ya
+    da `Button` ve sayısal bir `height` prop'u verilen biri (bir `Badge` ya da `Chip`'i sınırlar;
+    bir `Button`'da `size`'ın yanında sayı olmayan bir yükseklik verir) değişmez;
+  - `shape='pill'` olan bir `Badge`'de ve bir `Chip`'in pill'inde `borderRadius: 9999`;
+  - bir `Chip`'in pill'inde `height` yerine `height: undefined` ve `bottom` (`md` için 2, `sm` için
+    6), gövdesinde de aynı değerde bir `paddingVertical`.
+
+  Label'ların kendisi normal yazı boyutundakiyle aynıdır. Bir `Button`'ın yüksekliği üzerindeki
+  assertion'lar başarısız olur; örneğin varsayılan bir buton için `toHaveStyle({height: 108})`
+  (56 point'i mock'un penceresine göre ölçeklenmiş hâli). Çözüm, testleri Rott UI'ın kendi Jest
+  setup'ı ve örnek uygulamasınınki gibi normal yazı boyutunda başlatmaktır; uygulamanın Jest setup
+  dosyasına şu satırları ekleyin:
+
+  ```ts
+  import {Dimensions} from 'react-native'
+
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+  ```
+
+  Ya da farkların yalnızca bunlar olduğunu kontrol edip snapshot'ları güncelleyin (`jest -u`).
 
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
@@ -436,10 +498,11 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   ilk dokunuş yalnızca klavyeyi kapatıyordu. Scroll view artık dokunuşları chip'lere iletiyor;
   `Container` ve `ModalContainer` bunu zaten yapıyordu. Kontrol edin: grup bir `Container`, bir
   `ModalContainer` ya da `keyboardShouldPersistTaps='handled'` verilmiş bir scroll view içindeyse,
-  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır. React Native'in
-  varsayılanını koruyan bir scroll view içinde (örneğin `scrollEnabled` verilmiş bir `Content`)
-  ilk dokunuş yine yalnızca klavyeyi kapatır, çünkü dokunuşu dıştaki scroll view alır. Satırda
-  chip'lerin arasına dokunmak klavyeyi yine kapatır.
+  klavye açıkken bir chip'e tek dokunuş artık onu seçer ve klavye açık kalır; kaydırılabilir bir
+  `Content` de artık dokunuşları iletiyor (Breaking change'ler altındaki maddesine bakın). React
+  Native'in varsayılanını koruyan bir scroll view içinde ilk dokunuş yine yalnızca klavyeyi kapatır,
+  çünkü dokunuşu dıştaki scroll view alır. Satırda chip'lerin arasına dokunmak klavyeyi yine
+  kapatır.
 - **`useTimer` ön plana dönüşte yalnızca sayıyorsa devam ediyor.** Uygulamadan çıkmak timer'ı
   durduruyor, geri dönmek ise önceden ne yaptığına bakmadan başlatıyordu; bu yüzden hiç
   başlatılmamış ya da duraklatılmış bir timer kendiliğinden saymaya başlıyordu. Artık yalnızca
@@ -447,6 +510,77 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   Kontrol edin: `start()`'ı bekleyen ya da `stop()` ile duraklatılmış bir timer uygulama geri
   geldiğinde olduğu yerde kalır; hiç başlatılmamış bir timer da uygulamadan çıkıldıktan sonra artık
   `finished: true` bildirmez.
+- **`List`'in yerleşik empty state'i kısa bir listeye sığıyor.** Empty state en az 283 point
+  yüksekliğindeydi ve bu yüksekliğe ortalanıyordu; bu yüzden daha kısa bir yüksekliğe tutulan bir
+  listede (`height`, `itemsToShow` ya da sayısal bir `maxHeight` ile) başlık dahil alt kısmı
+  kesiliyor ve oraya scroll edilemiyordu. Böyle bir listede empty state artık listenin yüksekliğini
+  alıyor ve metin bütün kalsın diye görseli küçülüyor. Daha uzun listeler, kendi yüksekliği olmayan
+  listeler ve element olarak verilen bir `emptyState` değişmedi. Bir liste, referans cihazda 283
+  point'ten kısaysa kısa sayılır; bu değer empty state'in kendisi gibi ekrana göre ölçeklenir (430
+  point genişliğindeki bir telefonda yaklaşık 312, 375 point'lik birinde 272). Kontrol edin: böyle boş
+  bir liste başlığıyla birlikte daha küçük bir görsel gösterir; böyle bir listenin snapshot testi
+  empty state'te ve görselinde `flexShrink: 1` kazanır, empty state'in yüksekliği de listeninki olur.
+  Kendi yüksekliği olan her listede empty state listeden hiç uzun olmaz.
+- **`SelectInput`, `emptyState`'inin açıklamasını gösteriyor.** Seçenek listesinin empty state'i
+  uygulamanın `title`'ını iki kez gösteriyordu; ikincisi `description`'ın yerindeydi ve
+  `description` düşüyordu. Kontrol edin: `title` ve `description` verilmiş bir `emptyState` artık
+  her birini bir kez gösterir; yalnızca `title` verilmiş olan onu altında tekrarlamaz. İçindeki bir
+  `backgroundColor` empty state'i eskisi gibi boyar.
+- **`List`, bir `emptyState` nesnesinin her prop'unu empty state'e iletiyor.** Ona yalnızca sabit
+  bir küme (`name`, `icon`, `title`, `description`, action'lar ve birkaç tane daha) ulaşıyordu; bu
+  yüzden `imageProps` ve `marginTop` ya da `paddingHorizontal` gibi style prop'ları düşüyordu. Artık
+  `EmptyState`'e gidiyorlar; `backgroundColor` ise yine etrafındaki çerçeveyi boyar. Kontrol edin:
+  `emptyState`'inde `imageProps` ya da style prop'ları veren bir liste artık bunları gösterir; bu,
+  görseli ya da metni kaydırabilir veya yeniden boyutlandırabilir; ikisini de vermeyen bir liste
+  eskisi gibi görünür.
+- **`Badge`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Badge'in sabit bir
+  yüksekliği vardı (`sm` için 20, `md` için 24); bu yüzden büyütülmüş sistem yazı boyutunda label'ı
+  alttan taşıyordu: Android'de varsayılanın yaklaşık 1,5 katından, iOS'ta ilk erişilebilirlik
+  boyutundan itibaren. Varsayılan boyutun üstünde yükseklik artık bir minimum, yani badge label'ıyla
+  birlikte büyüyor; `pill` bir badge ne kadar uzarsa uzasın uçlarını yuvarlak tutuyor. Badge'in
+  yüksekliğinden büyük bir `minHeight` prop'u minimumu olarak kalıyor; sayısal bir `height` ya da
+  bir `maxHeight` prop'u, ya da yüzde bir `minHeight` verilen bir badge varsayılan boyuttaki
+  kutusunu koruyor. Label değişmedi: tek satırda kalıyor ve üst öğesi ona dar geldiğinde eskisi gibi
+  "..." ile bitiyor. Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyütülmüş sistem yazı boyutunda bir badge 20 ya da 24 point'ten uzundur
+  ve label'ının tamamını içine alır; `rounded` bir badge 4 point'lik köşelerini korur, `pill` bir
+  badge'in uçları tamamen yuvarlaktır. Testler: bkz. [Breaking change'ler](#breaking-changes)
+  altındaki büyük yazı maddesi.
+- **`Chip`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Touch row'un (44 point)
+  ve içine çizilen pill'in (`sm` için 32, `md` için 40) sabit yükseklikleri vardı; bu yüzden iOS'un
+  AX3 erişilebilirlik boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) label pill'den, AX4'ten
+  itibaren (yaklaşık 3,1 katı) de row'dan taşıyordu. Varsayılan boyutun üstünde bu yükseklikler
+  artık birer minimum: gövde, pill'in row kenarlarına olan uzaklığı kadar padding alıyor; böylece
+  row label artı her iki yanda bu uzaklık kadar büyüyor, pill de bir yükseklik yerine bu uzaklığı
+  koruyup label'ı sarıyor ve uçlarını yuvarlak tutuyor. 44'ten büyük bir `minHeight` prop'u row'un
+  minimumu olarak kalıyor; sayısal bir `height` ya da bir `maxHeight` prop'u, ya da yüzde bir
+  `minHeight` verilen bir chip varsayılan boyuttaki kutusunu koruyor. Label değişmedi: tek satırda
+  kalıyor ve row ona dar geldiğinde eskisi gibi "..." ile bitiyor. Hiçbir şey küçülmüyor. Varsayılan
+  yazı boyutunda ve altında hiçbir şey değişmedi. Kontrol edin: en büyük iOS yazı boyutlarında bir
+  chip 44 point'ten uzundur, pill'i label'ın tamamını (alt uzantılar dahil) uçları tamamen yuvarlak
+  olarak sarar ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre aralar.
+  Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **`Button`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Label, yüksekliği
+  sabit, taşanı gizlenen bir butonda tek satıra tutuluyor; bu yüzden iOS'un AX3 erişilebilirlik
+  boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) `xs` ve `sm` boyutları label'ı üstten ve
+  alttan kesiyordu. Varsayılan boyutun üstünde label'ı olan bir buton artık onunla birlikte
+  büyüyor: yüksekliği bir minimum ve boyutundan büyük bir `minHeight` prop'u minimum olarak
+  kalıyor. `circle` bir buton, label'ı olmayan bir buton, `maxHeight` prop'u ya da yüzde bir
+  `minHeight` verilen bir buton ve `style`'ı `height`, `minHeight` ya da `maxHeight` veren bir
+  buton kendi yüksekliğini koruyor. Label değişmedi: tek satırda kalıyor ve butondan geniş bir label
+  eskisi gibi "..." ile bitiyor (varsayılanın yaklaşık 2 katından itibaren yarım satırda "Send
+  mo..."). Hiçbir şey küçülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey değişmedi.
+  Kontrol edin: büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini
+  kaydırır; `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da
+  öyle. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+
+### Eklenenler {#added-0180}
+
+- **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
+  `selectedTitleVariant` seçili olanın rengini belirler; ikisi de bir theme renk adı alır. Default'lar
+  `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
+  Bunlarla açık renkli bir zemindeki tab'ların başlıkları okunabilir; bkz.
+  [Tab](./components/tab.md#title-colours).
 
 ### Deprecated {#deprecated}
 
@@ -460,6 +594,9 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - `Container` üzerinde `isModalScreen`.
 - `ImageBackground` üzerinde `disableSafeAreaView`.
 - `ActionMenu` üzerinde `visible` ve `maxVisibleItemCount`. Görünen öğeleri sınırlamak için `maxItem` kullanın.
+- `Label` üzerinde `flex`. Ortak prop'lar üzerinden tiplenmiş, ama bir `Label` onu hiç uygulamadı.
+  Bunun yerine `style` içinde verin. Kontrol edin: `flex` veren bir `Label` eskisi gibi görünür;
+  değeri `style`'a taşımak onu etkili hale getirir ve layout'u değiştirebilir.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
@@ -470,9 +607,26 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - Android emulator'da kontrol edildi (API 35, Release): bağlanan Public Sans ve Bricolage Grotesque
   dosyalarının yüklendiği (`ş ğ ı İ` dahil), `RottProvider`'a verilen paletin tüm uygulamayı yeniden
   renklendirdiği, toast'ların yeri, `outline` `TabWidget` ve `DateInput` ile tarih seçimi.
+- Henüz kontrol edilmedi, büyütülmüş sistem yazı boyutuyla (iOS'ta Larger Text en büyük
+  erişilebilirlik boyutuna kadar, Android'de font boyutu en büyüğünde): `Badge`, `Chip` ve
+  `Button`'ın label'larıyla birlikte büyüdüğü, büyüyen `pill` bir badge'in ve her büyüyen chip
+  pill'inin uçlarının tamamen yuvarlak olduğu ve label'larının bunun dışında varsayılan boyuttaki
+  gibi çizildiği (tek satır, sığmadığında "..."). Ayrıca tek satıra tutulmayan bir `Button`
+  `loadingText`'inin alt satıra geçtiği ve butonun onunla birlikte büyüdüğü; yüksekliğini koruyan
+  bir butonda (`circle`, `text`'i ya da children'ı olmayan bir buton, ya da `style`'ı veya prop'ları
+  yüksekliğini yukarıda sayıldığı gibi sabitleyen bir buton) sığmayan satırların kesildiği, çünkü
+  buton taşanı gizliyor. Bu sürümde değişmeyen bilinen sınırlar: `Header`, `TabWidget` ve
+  `BottomMenu` label'ları ile bir `CommonItem`'ın trailing text'i sığmadığında önceki sürümlerdeki
+  gibi hâlâ "..." ile biter ve bu bar'lar büyümez.
 - Henüz kontrol edilmedi: gerçek cihazlarda her şey; Android'de paketlenmiş görseller, default empty
   state'ler ve `secondary` ile `warning` yüzeylerdeki okunaklı renkler; iOS'ta eski `Alert` dışındaki
   `info` yüzeylerde okunaklı renkler.
+- Henüz kontrol edilmedi, iOS'ta ve Android'de, çünkü Jest layout çizmez ve klavye göstermez:
+  yüksekliğinden kısa tutulan bir listede (`height`, `itemsToShow` ya da bir `maxHeight` ile) yerleşik
+  `List` empty state'inin görselini küçültüp başlığını bütün gösterdiği, 390 point'ten geniş ve dar
+  birer telefonda; klavye açıkken kaydırılabilir bir `Content` içindeki bir button ya da chip'e tek
+  dokunuşun çalıştığı, boş bir alana dokunuşun klavyeyi kapattığı ve böyle bir button'dan açılan bir
+  sheet'in, uygulama klavyeyi kapatmadıkça klavye açıkken göründüğü.
 
 ## 0.17.0 {#0170}
 

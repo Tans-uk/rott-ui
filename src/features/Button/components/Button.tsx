@@ -2,6 +2,7 @@ import React, {type FC} from 'react'
 
 import {ActivityIndicator, StyleSheet, TouchableOpacity} from 'react-native'
 
+import {useLargeText} from '../../../hooks/useLargeText'
 import {Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
@@ -63,32 +64,52 @@ export const Button: FC<ButtonProps> = ({
     backgroundColor: props.backgroundColor,
   })
   const isDisabled = !!(props.disabled || isLoading)
+  const buttonStyle = ButtonStyles({
+    variant,
+    color,
+    size,
+    flex,
+    flexGrow,
+    borderWidth,
+    borderRadius,
+    borderColor,
+    circle,
+    width,
+    height,
+    includeJustifyContent: true,
+    justifyContentCenter,
+    justifyContentFlexEnd,
+    justifyContentFlexStart,
+    justifyContentSpaceAround,
+    justifyContentSpaceBetween,
+    ...props,
+  }).defaultButtonStyle
+  // Above the default text size a button with a label grows with it: the fixed height becomes a
+  // minimum, never below a `minHeight` prop. A circle, a button without a label, a `maxHeight` or
+  // percentage `minHeight` prop and an app `style` that sets `height`, `minHeight` or `maxHeight`
+  // keep their height. The label is the same at every text size (one
+  // line, "..." when it does not fit). At the default size nothing changes.
+  const {canGrow, boxHeight} = useLargeText()
+  const label = children ?? text
+  const appStyle = StyleSheet.flatten(style)
+  const grows =
+    canGrow(buttonStyle) &&
+    !circle &&
+    label !== undefined &&
+    label !== null &&
+    label !== '' &&
+    Number.isFinite(buttonStyle.height) &&
+    appStyle?.height === undefined &&
+    appStyle?.minHeight === undefined &&
+    appStyle?.maxHeight === undefined
 
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       onPressIn={handleRipplePressIn}
       style={StyleSheet.flatten([
-        ButtonStyles({
-          variant,
-          color,
-          size,
-          flex,
-          flexGrow,
-          borderWidth,
-          borderRadius,
-          borderColor,
-          circle,
-          width,
-          height,
-          includeJustifyContent: true,
-          justifyContentCenter,
-          justifyContentFlexEnd,
-          justifyContentFlexStart,
-          justifyContentSpaceAround,
-          justifyContentSpaceBetween,
-          ...props,
-        }).defaultButtonStyle,
+        buttonStyle,
+        grows && boxHeight(buttonStyle.height as number, buttonStyle.minHeight),
         rippleContainerStyles,
         style,
       ])}

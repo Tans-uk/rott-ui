@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 
 import {
   Avatar,
-  EmptyState,
   FavoriteSwipeComponent,
   Icon,
   Item,
@@ -64,16 +63,13 @@ const LOADING_ROW_CODE = [
 ];
 
 /**
- * No contacts. The list's own empty state is at least 283 points tall, more than this list of
- * three rows, so the page passes an `EmptyState` of its own, which the list draws as it is.
+ * No contacts: the list's own empty state, the sleeping dog. In this list of three rows, shorter
+ * than the empty state, the list gives it the list's height and draws the dog smaller. The title
+ * is dark, as the list is white.
  */
-const noContacts = (
-  <EmptyState
-    icon="user"
-    iconSize={56}
-    title={{ text: 'No contacts yet', variant: 'grey-900' }}
-  />
-);
+const noContacts = {
+  title: { text: 'No contacts yet', variant: 'grey-900' as const },
+};
 
 const codeOf = ({ state, separator }: ListState) =>
   [
@@ -90,13 +86,7 @@ const codeOf = ({ state, separator }: ListState) =>
       : []),
     ...(state === 'empty'
       ? [
-          '  emptyState={',
-          '    <EmptyState',
-          '      icon="user"',
-          '      iconSize={56}',
-          "      title={{text: 'No contacts yet', variant: 'grey-900'}}",
-          '    />',
-          '  }',
+          "  emptyState={{title: {text: 'No contacts yet', variant: 'grey-900'}}}",
         ]
       : []),
     '/>',
@@ -252,14 +242,14 @@ export const listPage: ComponentPage<ListState> = {
   examples: [
     { title: 'Swipe to favourite', render: () => <SwipeToFavourite /> },
     {
-      title: 'In a real screen',
+      title: 'In the example apps',
       render: () => (
         <Label flex={0} variant="grey-900" fontSize={15}>
-          Inbox shows the same three states: messages, loading rows and an empty
-          state.
+          None of them uses a List. A List scrolls on its own and draws only the
+          rows in sight; the Inbox scrolls its messages together with the filter
+          above them in one scroll view, so it draws its rows itself.
         </Label>
       ),
-      open: { label: 'Open Inbox', screen: 'Inbox' },
     },
   ],
 };

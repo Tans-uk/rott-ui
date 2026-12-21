@@ -291,6 +291,17 @@ describe('the colour pairs of the template', () => {
   });
 });
 
+describe('pages of components no example app uses', () => {
+  it.each(['List', 'FormContainer', 'ImageBackground'])(
+    '%s opens no screen as if one did',
+    name => {
+      const page = pages.find(p => p.name === name)!;
+
+      expect(page.examples?.filter(example => example.open)).toEqual([]);
+    },
+  );
+});
+
 describe('an example that opens a real screen', () => {
   const sample: ComponentPage<{ size: 'small' | 'large' }> = {
     name: 'Sample',
@@ -823,8 +834,21 @@ describe('the List page', () => {
       themeConfig.colors['grey-900'],
     );
     expect(shownCode()).toContain(
-      "title={{text: 'No contacts yet', variant: 'grey-900'}}",
+      "emptyState={{title: {text: 'No contacts yet', variant: 'grey-900'}}}",
     );
+  });
+
+  it("shows the list's own empty state, the sleeping dog, and says so in the code", async () => {
+    await openPage('List', { state: 'empty' });
+    await layOut();
+
+    expect(stage().getByTestId('list-empty-test-id')).toBeTruthy();
+    expect(
+      JSON.stringify(
+        stage().getByTestId('empty-state-image-test-id').props.source,
+      ),
+    ).toContain('rott-asleep');
+    expect(shownCode()).not.toContain('<EmptyState');
   });
 
   it('swipes a row open to the favourite action, which a screen reader reaches as an action', async () => {

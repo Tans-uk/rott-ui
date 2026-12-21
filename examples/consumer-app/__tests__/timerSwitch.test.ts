@@ -7,8 +7,22 @@
  * immediate gone. The count drops below zero and no setImmediate callback runs any more, so
  * React's act and the cleanup after each test wait until they time out, or for good.
  *
+ * Once that happened, the rest of the run would hang, Jest's own steps included, so these tests
+ * must fail without letting it happen: the handle answers the real clearImmediate's first
+ * question, whether it was cleared already, with yes, which stops it before it counts anything,
+ * and tells the test that the handle got that far.
+ *
  * @format
  */
+
+/** What the test reports when a fake-clock handle reaches the real clearImmediate. */
+const REACHED =
+  'a fake-clock handle reached the real clearImmediate, which on Node 20 stops every later ' +
+  'setImmediate callback: the clearImmediate wrapper in jest.setup.js no longer guards it';
+
+/** What the test reports when no immediate runs within a second. */
+const STUCK =
+  'no setImmediate callback ran within a second of clearing a fake-clock handle';
 
 afterEach(() => {
   jest.useRealTimers();
@@ -19,16 +33,28 @@ it('still runs real immediates after a fake-clock handle is cleared on the real 
   const kept = setImmediate(() => {});
   jest.useRealTimers();
 
+  let reached = false;
+  Object.defineProperty(kept, '_destroyed', {
+    get: () => {
+      reached = true;
+
+      return true;
+    },
+  });
+
   clearImmediate(kept);
 
-  const ran = jest.fn();
-  await new Promise<void>(done =>
+  expect(reached ? REACHED : 'guarded').toBe('guarded');
+
+  // Raced against the clock: awaiting an immediate alone would wait for good if none ran.
+  const outcome = await new Promise<string>(done => {
+    const timeout = setTimeout(() => done(STUCK), 1000);
     setImmediate(() => {
-      ran();
-      done();
-    }),
-  );
-  expect(ran).toHaveBeenCalledTimes(1);
+      clearTimeout(timeout);
+      done('ran');
+    });
+  });
+  expect(outcome).toBe('ran');
 });
 
 it('still clears a real immediate before it runs', async () => {

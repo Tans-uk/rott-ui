@@ -162,6 +162,66 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
     without its own `.svgrrc`.
   - An app with its own `.svgrrc` with other values: they no longer apply to Rott UI's icons, only
     to the app's own. Colour Rott UI's icons with `variant` and `color`.
+- **A tap inside a scrolling `Content` reaches its target while the keyboard is up, and the
+  keyboard stays up.** With `scrollEnabled` or `keyboardAvoidingView`, `Content`'s scroll view kept
+  React Native's default, so with a field focused the first tap on a button, row or chip only
+  closed the keyboard. It now sets `keyboardShouldPersistTaps='handled'`, as `Container` and
+  `ModalContainer` do; a value in `scrollViewProps` still wins. Check: with the keyboard up, one tap
+  on a button inside a scrolling `Content` now acts, and a tap on empty space still closes the
+  keyboard. A tap that a button or row handles no longer closes the keyboard: a Submit or Next
+  button acts with the keyboard still up, and a sheet, modal or alert it opens appears with the
+  keyboard raised. Migration: call `Keyboard.dismiss()` in the handlers that open a sheet or move
+  on, or keep the old behaviour with `scrollViewProps={{keyboardShouldPersistTaps: 'never'}}`. A
+  snapshot test of a scrolling `Content` gains `keyboardShouldPersistTaps="handled"` on its scroll
+  view.
+- **`DateInput` in `date` mode never reports a moment before `minimumDate`.** A day before the
+  minimum was replaced by `minimumDate` and then moved to midnight of its day, and the day of the
+  minimum gave that midnight too, so a `minimumDate` with a time of day (for example today at
+  15:00) was undercut and an app's check `date >= minimumDate` failed. When midnight of the chosen
+  day is earlier than `minimumDate`, `onDateChange` now gives `minimumDate` itself; every other day
+  still gives its midnight, on iOS and Android and for the days of a `modal-date` list too.
+  `maximumDate` was never passed, and `time` and `datetime` modes are unchanged. Check:
+  - With the usual "not before now" setup, `minimumDate={new Date()}`, choosing today now gives
+    today at the time of day of that `minimumDate`, not midnight.
+  - A field that mounts with a `value` on the minimum's day (for example `'2026-12-19'`, read as
+    local midnight) calls `onDateChange` on mount, as before, but now with `minimumDate` instead of
+    that same midnight. An app that stores the `Date` or an ISO string sees its value change when
+    the screen opens: a form becomes "dirty", and "unsaved changes" prompts or autosave can fire.
+    Migration: compare the day rather than the moment before treating the value as changed, or
+    give `minimumDate` at midnight (`startOfDay(new Date())`) when a day is all that matters.
+  - A test that expected `startOfDay(minimumDate)` now sees `minimumDate`.
+- **Tests that render `Badge`, `Chip` or `Button` get their large-text layout.** These components
+  now grow with their labels when the system text size is larger (see their entries under Fixed),
+  and React Native's Jest mock reports a text size twice the default (`fontScale: 2`, in
+  `react-native/jest/mocks/NativeModules.js`). In an app whose Jest setup keeps that value, they
+  render in tests as with large text, directly or inside `ButtonGroup`, `AlertDialog`,
+  `ActionMenu`, `EmptyState`, `ResultScreen`, `ChipGroup`, `CommonItem`, `ToggleRow` and a
+  `DateInput` with `viewType='button'`. Snapshots change in style keys only:
+  - a `Badge`, a `Chip`'s touch row and a `Button` with a label have `height: undefined` and a
+    `minHeight` in place of `height`: the same value, or the component's own `minHeight` prop when
+    that is larger. A `circle` button, a button whose `style` sets `height`, `minHeight` or
+    `maxHeight`, a `Badge`, `Chip` or `Button` given a `maxHeight` prop or a percentage
+    `minHeight`, and one given a numeric `height` prop (it caps a `Badge` or `Chip`; beside a
+    `Button`'s `size` it gives a height that is not a number) do not change;
+  - a `Badge` with `shape='pill'` and a `Chip`'s pill have `borderRadius: 9999`;
+  - a `Chip`'s pill has `height: undefined` and `bottom` (2 for `md`, 6 for `sm`) in place of
+    `height`, and its body a `paddingVertical` of the same value.
+
+  The labels themselves are the same as at the normal text size. Assertions on a `Button`'s
+  height fail, such as `toHaveStyle({height: 108})` for a default button (its 56 points scaled to
+  the mock's window). The remedy is to start the tests at the normal text size, as Rott UI's own
+  Jest setup and its example app's do, with these lines in the app's Jest setup file:
+
+  ```ts
+  import {Dimensions} from 'react-native'
+
+  Dimensions.set({
+    window: {...Dimensions.get('window'), fontScale: 1},
+    screen: {...Dimensions.get('screen'), fontScale: 1},
+  })
+  ```
+
+  Or check that the differences are only these and update the snapshots (`jest -u`).
 
 ### Keep the previous colours
 
@@ -473,16 +533,81 @@ the fonts (see the font migration above).
   first tap on a chip only closed the keyboard. The scroll view now passes taps on to the chips, as
   `Container` and `ModalContainer` already do. Check: where the group sits in a `Container`, a
   `ModalContainer` or a scroll view with `keyboardShouldPersistTaps='handled'`, one tap on a chip
-  now selects it with the keyboard up, and the keyboard stays open. Inside a scroll view that keeps
-  React Native's default (a `Content` with `scrollEnabled`, for one) the first tap still only
-  closes the keyboard, because the outer scroll view takes it. A tap on the row between chips
-  still closes the keyboard.
+  now selects it with the keyboard up, and the keyboard stays open; a scrolling `Content` now passes
+  taps on as well (see its entry under Breaking changes). Inside a scroll view that keeps React
+  Native's default the first tap still only closes the keyboard, because the outer scroll view
+  takes it. A tap on the row between chips still closes the keyboard.
 - **`useTimer` starts on return to the foreground only if it was counting.** Leaving the app
   stopped the timer and coming back started it, whatever it was doing before, so a timer that was
   never started or was paused began to count by itself. Now only a timer that was counting when
   the app left goes on, less the time away, as before. Check: a timer that waits for `start()`, or
   one paused with `stop()`, stays where it was after the app comes back, and a timer never started
   no longer reports `finished: true` once the app has been left.
+- **`List`'s built-in empty state fits a short list.** The empty state was at least 283 points
+  tall and centred in that height, so in a list held to less (by `height`, `itemsToShow` or a
+  numeric `maxHeight`) its bottom, the title included, was cut off and could not be scrolled to.
+  In such a list the empty state now takes the list's height, and its picture shrinks so that the
+  text stays whole. Taller lists, lists without a height of their own and an `emptyState` given as
+  an element are unchanged. A list counts as short when it is less than 283 points tall on the
+  reference device, scaled to the screen like the empty state itself (about 312 on a 430-point-wide
+  phone, 272 on a 375-point one). Check: such an empty list shows a smaller picture with its title;
+  a snapshot test of such a list gains `flexShrink: 1` on the empty state and on its image, and the
+  empty state's height becomes the list's. In any list with a height of its own the empty state is
+  never taller than the list.
+- **`SelectInput` shows the description of its `emptyState`.** The empty state of the option list
+  showed the app's `title` twice, the second time in place of the `description`, which was dropped.
+  Check: an `emptyState` with a `title` and a `description` now shows each once; one with only a
+  `title` no longer repeats it below. A `backgroundColor` in it paints the empty state as before.
+- **`List` hands every prop of an `emptyState` object to the empty state.** Only a fixed set
+  (`name`, `icon`, `title`, `description`, the actions and a few more) reached it, so `imageProps`
+  and the style props, such as `marginTop` or `paddingHorizontal`, were dropped. They now go to the
+  `EmptyState`, and its `backgroundColor` still paints the frame around it. Check: a list whose
+  `emptyState` passes `imageProps` or style props now shows them, which can move or resize the
+  picture or the text; a list that passes neither looks as before.
+- **`Badge` grows with its label when the system text is larger.** The badge had a fixed height (20
+  for `sm`, 24 for `md`), so with a larger system text size its label stuck out of the bottom: from
+  about 1.5 times the default on Android and from the first accessibility size on iOS. Above the
+  default size the height is now a minimum, so the badge grows with its label, and a `pill` badge
+  keeps round ends however tall it grows. A `minHeight` prop larger than the badge's height stays
+  its minimum; a badge given a numeric `height` or a `maxHeight` prop, or a percentage
+  `minHeight`, keeps the box it has at the default size. The label is unchanged: it stays on one
+  line and ends in "..." when its parent is too narrow for it, as before. Nothing shrinks. At the default text size and
+  below nothing changes. Check: with a larger system text size a badge is taller than 20 or 24
+  points and holds its whole label; a `rounded` badge keeps its 4-point corners and a `pill` badge
+  has fully round ends. Tests: see the large-text entry under [Breaking changes](#breaking-changes).
+- **`Chip` grows with its label when the system text is larger.** The touch row (44 points) and the
+  pill drawn in it (32 for `sm`, 40 for `md`) had fixed heights, so from the iOS accessibility size
+  AX3 (about 2.6 times the default) the label stuck out of the pill, and from AX4 (about 3.1 times)
+  out of the row. Above the default size those heights are now minimums: the body is padded by the
+  pill's distance from the row's edges, so the row grows to the label plus that distance on each
+  side, and the pill keeps the distance instead of a height, wraps the label and keeps round ends.
+  A `minHeight` prop larger than 44 stays the row's minimum; a chip given a numeric `height` or a
+  `maxHeight` prop, or a percentage `minHeight`, keeps the box it has at the default size. The label is
+  unchanged: it stays on one line and ends in "..." when the row is too narrow for it, as before.
+  Nothing shrinks. At the default text size and below nothing changes. Check: with the largest iOS
+  text sizes a chip is taller than 44 points, its pill wraps the whole label, descenders included,
+  with fully round ends, and a `ChipGroup` in wrap mode spaces its rows by the taller chips. Tests:
+  see the large-text entry under [Breaking changes](#breaking-changes).
+- **`Button` grows with its label when the system text is larger.** The label is held to one line
+  in a button of fixed height, with the overflow hidden, so from the iOS accessibility size AX3
+  (about 2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above
+  the default size a button with a label grows with it: its height is a minimum, and a `minHeight`
+  prop larger than the size stays the minimum. A `circle` button, a button without a label, a
+  button given a `maxHeight` prop or a percentage `minHeight`, and a button whose `style` sets
+  `height`, `minHeight` or `maxHeight` keep their height. The label is unchanged: it stays on one
+  line and a label wider than the button ends in "..." ("Send mo..." in half a row from about 2
+  times the default), as before. Nothing shrinks. At the default text size and below nothing
+  changes. Check: with a larger system text size a button can be taller than its size, which moves
+  what is below it; the buttons of `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` and
+  `ResultScreen` do the same. Tests: see the large-text entry under [Breaking
+  changes](#breaking-changes).
+
+### Added {#added-0180}
+
+- **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
+  and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
+  stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
+  tabs on a light ground can be read; see [Tab](./components/tab.md#title-colours).
 
 ### Deprecated
 
@@ -497,6 +622,9 @@ your code:
 - `isModalScreen` on `Container`.
 - `disableSafeAreaView` on `ImageBackground`.
 - `visible` and `maxVisibleItemCount` on `ActionMenu`. Use `maxItem` to limit the visible items.
+- `flex` on `Label`. It is typed through the shared props, but a `Label` never applied it. Pass it
+  in `style` instead. Check: a `Label` that passes `flex` looks as before; moving the value into
+  `style` makes it take effect and can change the layout.
 
 ### Needs a device check
 
@@ -508,9 +636,25 @@ your code:
 - Checked on the Android emulator (API 35, Release): that the linked Public Sans and Bricolage
   Grotesque files load (including `ş ğ ı İ`), that a palette passed to `RottProvider` recolours the
   whole app, the place of toasts, the `outline` `TabWidget`, and picking a date with `DateInput`.
+- Still to check, with a larger system text size (iOS Larger Text up to the largest accessibility
+  size, Android font size at its largest): that `Badge`, `Chip` and `Button` grow with their labels,
+  that a grown `pill` badge and every grown chip pill have fully round ends, and that their labels
+  are drawn as at the default size otherwise (one line, "..." when they do not fit). Also that a
+  `Button` `loadingText`, which is not held to one line, wraps and the button grows with it; in a
+  button that keeps its height (a `circle`, a button without `text` or children, or one whose
+  `style` or props fix its height as listed above) the lines that do not fit are cut, as the button
+  hides its overflow. Known limits, not changed in this release: the labels of `Header`,
+  `TabWidget` and `BottomMenu` and a `CommonItem`'s trailing text still end in "..." when they do
+  not fit, as in earlier versions, and those bars do not grow.
 - Still to check: everything on real devices; on Android, the bundled images, the default empty
   states and the readable colours on `secondary` and `warning` surfaces; on iOS, the readable
   colours on `info` surfaces beyond the legacy `Alert`.
+- Still to check, on iOS and Android, because Jest draws no layout and shows no keyboard: that the
+  built-in `List` empty state in a list held to less than its height (by `height`, `itemsToShow` or
+  a `maxHeight`) shrinks its picture and shows its whole title, on a phone wider and one narrower
+  than 390 points; and that with the keyboard up one tap on a button or chip inside a scrolling
+  `Content` acts, a tap on empty space closes the keyboard, and a sheet opened from such a button
+  appears with the keyboard still up unless the app dismisses it.
 
 ## 0.17.0
 

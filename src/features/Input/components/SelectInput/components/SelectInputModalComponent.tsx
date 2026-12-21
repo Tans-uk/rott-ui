@@ -169,9 +169,7 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
           emptyState={{
             ...emptyState,
             name: emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious'),
-            background: emptyState?.background ?? themeConfig.colors.transparent,
-            title: emptyState?.title,
-            description: emptyState?.title,
+            backgroundColor: emptyState?.backgroundColor ?? themeConfig.colors.transparent,
           }}
         />
       </Item>

@@ -57,6 +57,16 @@ import { Pressable } from '@tansuk/rott-ui';
 </Pressable>
 ```
 
+## Disabled
+
+A disabled `Pressable` does not answer a press, but it looks the same as an enabled one: it draws no disabled look of its own. Give it the look yourself, for example with `opacity`:
+
+```tsx
+<Pressable disabled={!canSave} opacity={canSave ? 1 : 0.4} onPress={save}>
+  <Label text="Save" />
+</Pressable>
+```
+
 ## Props
 
 | Prop | Type | Default | Description |

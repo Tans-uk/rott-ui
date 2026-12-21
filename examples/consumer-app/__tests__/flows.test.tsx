@@ -202,6 +202,35 @@ describe('every step', () => {
   );
 });
 
+/**
+ * What each step says it shows: only components its code draws (checked by hand against the
+ * steps on 2026-12-19). Change a step, and check its line here.
+ */
+const uses: [button: string, hint: string][] = [
+  ['Send money, step 1: Choose who', 'Shows CommonItem and Input'],
+  ['Send money, step 2: Set the amount', 'Shows Input, Chip and Alert'],
+  ['Send money, step 3: Check the details', 'Shows CommonItemGroup'],
+  ['Send money, step 4: Type the code', 'Shows Input and useTimer'],
+  ['Send money, step 5: Payment sent', 'Shows EmptyState and Footer'],
+  ['Checkout, step 1: Review the cart', 'Shows Icon, Alert and Footer'],
+  ['Checkout, step 2: Add an address', 'Shows Input, Modal and ToggleRow'],
+  ['Checkout, step 3: Pay', 'Shows CommonItem and Input'],
+  ['Checkout, step 4: Order placed', 'Shows EmptyState and Footer'],
+  ['Sign in, step 1: Enter a number', 'Shows Input and Button'],
+  ['Sign in, step 2: Type the code', 'Shows Input and useTimer'],
+  ['Sign in, step 3: Say who you are', 'Shows Avatar and ToggleRow'],
+];
+
+describe('the components a step names', () => {
+  it.each(uses)('%s: %s', async (name, hint) => {
+    await openFlows();
+
+    expect(screen.getByRole('button', { name }).props.accessibilityHint).toBe(
+      hint,
+    );
+  });
+});
+
 describe('Start', () => {
   it.each([
     ['Start Send money', 'SendMoney', 'Step 1 of 4', 'Continue'],

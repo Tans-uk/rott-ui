@@ -239,3 +239,25 @@ describe('Content -> scrollViewProps (#53)', () => {
     expect(getByTestId('content').props).not.toHaveProperty('scrollViewProps')
   })
 })
+
+describe('Content -> keyboardShouldPersistTaps', () => {
+  it.each([
+    ['scrollEnabled', {scrollEnabled: true}, 'scroll-view-test-id'],
+    ['keyboardAvoidingView', {keyboardAvoidingView: true}, 'keyboard-avoiding-view-test-id'],
+  ])(
+    "lets taps through the keyboard by default ('handled') with %s",
+    async (_name, modeProps, scrollId) => {
+      const {getByTestId} = await render(<Content {...modeProps} />)
+
+      expect(getByTestId(scrollId).props.keyboardShouldPersistTaps).toBe('handled')
+    }
+  )
+
+  it('lets a value in scrollViewProps win over the default', async () => {
+    const {getByTestId} = await render(
+      <Content scrollEnabled scrollViewProps={{keyboardShouldPersistTaps: 'never'}} />
+    )
+
+    expect(getByTestId('scroll-view-test-id').props.keyboardShouldPersistTaps).toBe('never')
+  })
+})

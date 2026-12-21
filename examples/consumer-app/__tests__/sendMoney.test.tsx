@@ -277,7 +277,13 @@ describe('favourites', () => {
       .map(r => (r.props.accessibilityLabel as string).split(',')[0]);
   const sendTo = (to: string, favourite: boolean) =>
     act(() =>
-      demo!.dispatch({ type: 'sendMoney', to, amount: 100, note: '', favourite }),
+      demo!.dispatch({
+        type: 'sendMoney',
+        to,
+        amount: 100,
+        note: '',
+        favourite,
+      }),
     );
 
   it('come first, with a star that screen readers name', async () => {
@@ -567,7 +573,9 @@ describe('the result', () => {
     await settle();
 
     expect(screen.getByText('Para gönderildi')).toBeTruthy();
-    expect(said.mock.calls.filter(([line]) => /gönderildi|sent/.test(line))).toHaveLength(1);
+    expect(
+      said.mock.calls.filter(([line]) => /gönderildi|sent/.test(line)),
+    ).toHaveLength(1);
 
     // Another payment is another result.
     act(() => language?.setLanguage('en'));
@@ -585,7 +593,9 @@ describe('the result', () => {
     expect(said).toHaveBeenLastCalledWith(
       'Payment sent. Selin Ilgaz received $5.00.',
     );
-    expect(said.mock.calls.filter(([line]) => /sent/.test(line))).toHaveLength(2);
+    expect(said.mock.calls.filter(([line]) => /sent/.test(line))).toHaveLength(
+      2,
+    );
   });
 
   it('starts again from the first step with "Send another"', async () => {
@@ -655,6 +665,29 @@ describe('a coat or language change in the middle', () => {
     await settle();
 
     expect(field('Confirmation code').props.value).toBe('123');
+  });
+
+  it('goes on with the wait for a new code, and keeps a wait that ran out', async () => {
+    jest.useFakeTimers();
+    await openApp({ step: 4 });
+    act(() => jest.advanceTimersByTime(30_000));
+    expect(screen.getByText('1:00', seen)).toBeTruthy();
+
+    act(() => coat?.setCoat('Husky'));
+    await settle();
+    expect(screen.getByText('1:00', seen)).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(20_000));
+    act(() => language?.setLanguage('tr'));
+    await settle();
+    expect(screen.getByText('0:40', seen)).toBeTruthy();
+
+    act(() => jest.advanceTimersByTime(45_000));
+    expect(button('Yenisini gönder')).toBeTruthy();
+    act(() => coat?.setCoat('Golden'));
+    await settle();
+    expect(button('Yenisini gönder')).toBeTruthy();
+    expect(screen.queryByText('Yeni kod için kalan süre')).toBeNull();
   });
 
   it('does not send again after the result, and stays on it', async () => {
@@ -862,9 +895,7 @@ describe('a frozen Everyday card', () => {
 
     expect(screen.getByText('Adım 3/4')).toBeTruthy();
     expect(screen.getByText('Günlük kartın donduruldu')).toBeTruthy();
-    expect(
-      screen.getByRole('button', { name: "Kartlar'a git" }),
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: "Kartlar'a git" })).toBeTruthy();
   });
 });
 

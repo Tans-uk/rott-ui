@@ -4,6 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {commonUiTestExtension} from '../../../__tests__/utils/commonUiTestExtension'
 import {contrast} from '../../../__tests__/utils/contrast'
+import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
 import {Button} from '../components'
@@ -608,5 +609,143 @@ describe('Button -> accessibility', () => {
     )
 
     expect(getByRole('button', {name: 'Remove'})).toBeOnTheScreen()
+  })
+})
+
+const FIXED_HEIGHT = {height: 40}
+const MIN_HEIGHT = {minHeight: 30}
+const MAX_HEIGHT = {maxHeight: 60}
+
+describe('Button -> larger system text size', () => {
+  const {buttonTestId} = testId
+  const styleOf = (element: any) => StyleSheet.flatten(element.props.style)
+
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('keeps the fixed height and the plain one-line label at the default size', async () => {
+    const {getByTestId, getByText} = await render(<Button testID={buttonTestId}>Send money</Button>)
+
+    expect(styleOf(getByTestId(buttonTestId)).height).toBe(display.px(56))
+    expect(styleOf(getByTestId(buttonTestId)).minHeight).toBeUndefined()
+    expect(getByText('Send money').props.numberOfLines).toBe(1)
+    expect(getByText('Send money').props.adjustsFontSizeToFit).toBeUndefined()
+    expect(getByText('Send money').props.minimumFontScale).toBeUndefined()
+  })
+
+  it('grows with its label: the height becomes a minimum', async () => {
+    await setFontScale(1.5)
+    const {getByTestId} = await render(
+      <>
+        <Button testID={buttonTestId}>Send money</Button>
+        <Button testID='xs' size='xs' text='Pay now' />
+      </>
+    )
+
+    expect(styleOf(getByTestId(buttonTestId)).minHeight).toBe(display.px(56))
+    expect(styleOf(getByTestId(buttonTestId)).height).toBeUndefined()
+    expect(styleOf(getByTestId('xs')).minHeight).toBe(display.px(36))
+    expect(styleOf(getByTestId('xs')).height).toBeUndefined()
+  })
+
+  it('never gets shorter than a minHeight the app gave: the larger of the two wins', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='tall' text='Pay' minHeight={70} />
+        <Button testID='short' text='Pay' minHeight={30} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('tall')).minHeight).toBe(display.normalize(70))
+    expect(styleOf(getByTestId('tall')).height).toBeUndefined()
+    expect(styleOf(getByTestId('short')).minHeight).toBe(display.px(56))
+    expect(styleOf(getByTestId('short')).height).toBeUndefined()
+  })
+
+  it('keeps the box of the default size with an app maxHeight or % minHeight prop', async () => {
+    const ids = ['max', 'percent']
+    const buttons = (
+      <>
+        <Button testID='max' text='Pay' maxHeight={80} />
+        <Button testID='percent' text='Pay' minHeight='50%' />
+      </>
+    )
+    const atDefault = await render(buttons)
+    const before = ids.map((id) => styleOf(atDefault.getByTestId(id)))
+    await atDefault.unmountAsync()
+    await setFontScale(2)
+    const atLarge = await render(buttons)
+
+    expect(ids.map((id) => styleOf(atLarge.getByTestId(id)))).toEqual(before)
+    expect(before[0]).toMatchObject({height: display.px(56), maxHeight: display.normalize(80)})
+  })
+
+  it('draws the same label as at the default size: nothing shrinks', async () => {
+    const labelProps = async () => {
+      const view = await render(
+        <Button size='xs' text='Pay now' leftIcon={{name: 'remove-circle'}} />
+      )
+      const labels = view.getAllByText('Pay now', {includeHiddenElements: true})
+      expect(labels).toHaveLength(1)
+      const props = labels[0].props
+      await view.unmountAsync()
+
+      return props
+    }
+    const atDefault = await labelProps()
+    await setFontScale(2)
+    const atLarge = await labelProps()
+
+    expect(atLarge).toEqual(atDefault)
+    expect(atLarge.numberOfLines).toBe(1)
+    expect(atLarge.adjustsFontSizeToFit).toBeUndefined()
+    expect(atLarge.minimumFontScale).toBeUndefined()
+    expect(atLarge.onLayout).toBeUndefined()
+  })
+
+  it('leaves the height to an app style that sets minHeight or maxHeight', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='min' text='Send' style={MIN_HEIGHT} />
+        <Button testID='max' text='Send' style={MAX_HEIGHT} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('min'))).toMatchObject({height: display.px(56), minHeight: 30})
+    expect(styleOf(getByTestId('max'))).toMatchObject({height: display.px(56), maxHeight: 60})
+    expect(styleOf(getByTestId('max')).minHeight).toBeUndefined()
+  })
+
+  it('does not grow from a height that is not a number', async () => {
+    await setFontScale(2)
+    // A numeric `height` (outside the types) beside the default `size` gives the button a height
+    // of NaN and a maxHeight of 40 today.
+    const untyped = {height: 40} as any
+    const {getByTestId} = await render(<Button testID='nan' text='Send' {...untyped} />)
+
+    expect(styleOf(getByTestId('nan')).height).toBeNaN()
+    expect(styleOf(getByTestId('nan')).maxHeight).toBe(display.normalize(40))
+    expect(styleOf(getByTestId('nan')).minHeight).toBeUndefined()
+  })
+
+  it('keeps the height of a button without a label, of a circle and of an app style', async () => {
+    await setFontScale(2)
+    const {getByTestId} = await render(
+      <>
+        <Button testID='icon' leftIcon={{name: 'remove-circle'}} accessibilityLabel='Remove' />
+        <Button testID='circle' circle size={{width: 48, height: 48}} text='+' />
+        <Button testID='styled' text='Send' style={FIXED_HEIGHT} />
+      </>
+    )
+
+    expect(styleOf(getByTestId('icon')).height).toBe(display.px(56))
+    expect(styleOf(getByTestId('icon')).minHeight).toBeUndefined()
+    expect(styleOf(getByTestId('circle')).height).toBe(display.px(48))
+    expect(styleOf(getByTestId('circle')).minHeight).toBeUndefined()
+    expect(styleOf(getByTestId('styled')).height).toBe(40)
+    expect(styleOf(getByTestId('styled')).minHeight).toBeUndefined()
   })
 })

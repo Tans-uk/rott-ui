@@ -18,6 +18,8 @@ export interface SignInDraft {
   phone: string;
   terms: boolean;
   code: string;
+  /** When the code was sent (`Date.now()`), or `null` before one is; the wait counts from it. */
+  codeSentAt: number | null;
   /** As typed; trimmed when it is kept. */
   name: string;
   born: Day | null;
@@ -30,6 +32,7 @@ export const emptyDraft: SignInDraft = {
   phone: '',
   terms: false,
   code: '',
+  codeSentAt: null,
   name: '',
   born: null,
   news: false,
