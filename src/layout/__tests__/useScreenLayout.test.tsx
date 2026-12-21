@@ -170,7 +170,11 @@ describe('native module', () => {
       onScreenChange: jest.fn((handler: Handler) => {
         emit = handler
 
-        return {remove() {}}
+        return {
+          remove() {
+            emit = () => {}
+          },
+        }
       }),
       ...overrides,
     }
@@ -219,14 +223,18 @@ describe('native module', () => {
     ['has no getState', {getState: undefined}],
     ['has no change event', {onScreenChange: undefined}],
   ])('loads without a native state when the module %s', (_, overrides) => {
-    const {store} = loadStore(postures.closed.native, overrides)
-
-    expect(store.getScreenLayout()).toMatchObject({
+    const {store, emit} = loadStore(postures.closed.native, overrides)
+    const plain = {
       isDuo: false,
       sideBarEdge: null,
       statusReserve: 0,
       fold: null,
-    })
+    }
+    expect(store.getScreenLayout()).toMatchObject(plain)
+
+    // And stays so: the app must not become a Duo in the middle of a run.
+    emit(postures.closed.native!)
+    expect(store.getScreenLayout()).toMatchObject(plain)
   })
 
   it('treats an unknown side as no side bar', () => {

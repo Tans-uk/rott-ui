@@ -87,12 +87,15 @@ export const subscribe = (listener: () => void): (() => void) => {
 }
 
 if (NativeRottScreen) {
+  let subscription: {remove: () => void} | null = null
+
   try {
     // Subscribed before the first read, so no change falls between the two.
-    NativeRottScreen.onScreenChange((state) => setNativeState(fromModule(state)))
+    subscription = NativeRottScreen.onScreenChange((state) => setNativeState(fromModule(state)))
     nativeState = fromModule(NativeRottScreen.getState())
   } catch {
     // An older native build may lack a method. The library then behaves as without the module,
-    // instead of failing to load.
+    // instead of failing to load, and stays so: a later event must not turn it into a Duo.
+    subscription?.remove()
   }
 }
