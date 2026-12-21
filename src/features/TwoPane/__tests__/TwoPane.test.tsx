@@ -488,6 +488,49 @@ describe('Back of a Header that has its own', () => {
     expect(onBack).toHaveBeenCalledTimes(1)
   })
 
+  it.each(['closed', 'plainPhone'] as const)(
+    'is enabled and calls onBack alone, whatever the leftIcon beside back says: %s',
+    async (name) => {
+      setPosture(name)
+      const onBack = jest.fn()
+      const own = {
+        onPress: jest.fn(),
+        onLongPress: jest.fn(),
+        onPressIn: jest.fn(),
+        onPressOut: jest.fn(),
+      }
+      const header: HeaderProps = {
+        back: true,
+        leftIcon: {name: 'user', disabled: true, accessibilityState: {disabled: true}, ...own},
+      }
+      const pressEveryWay = (view: Rendered) => {
+        for (const event of ['pressIn', 'longPress', 'pressOut', 'press']) {
+          fireEvent(view.getByTestId(HEADER_LEFT), event)
+        }
+      }
+      const view = await render(<Screen header={header} showSecond onBack={onBack} />)
+
+      expect(view.getByTestId(HEADER_LEFT)).toBeEnabled()
+      pressEveryWay(view)
+      expect(onBack).toHaveBeenCalledTimes(1)
+      for (const handler of Object.values(own)) expect(handler).not.toHaveBeenCalled()
+
+      // Its own again, with everything the app gave it.
+      await view.rerenderAsync(<Screen header={header} onBack={onBack} />)
+      expect(view.getByTestId(HEADER_LEFT)).toBeDisabled()
+
+      const enabled: HeaderProps = {
+        ...header,
+        goBackFunction: jest.fn(),
+        leftIcon: {name: 'user', ...own},
+      }
+      await view.rerenderAsync(<Screen header={enabled} onBack={onBack} />)
+      pressEveryWay(view)
+      for (const handler of Object.values(own)) expect(handler).toHaveBeenCalledTimes(1)
+      expect(onBack).toHaveBeenCalledTimes(1)
+    }
+  )
+
   it('is used before the free side of an earlier Header', async () => {
     setPosture('plainPhone')
     const view = await render(

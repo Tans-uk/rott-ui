@@ -120,11 +120,16 @@ export const Header: FC<HeaderProps> = ({
         leftIcon?.accessibilityRole ?? (isLeftPressable || showsBack ? 'button' : undefined)
       }
       accessibilityLabel={leftIconLabel ?? (showsBack ? formatMessage('COMMON.BACK') : undefined)}
-      // What the app says of its own button does not hold for the one it lends.
+      // What the app says of its own button, and does with it, does not hold for the one it lends.
       {...(requestedBack && {
         accessibilityRole: 'button',
         accessibilityLabel: formatMessage('COMMON.BACK'),
         accessibilityHint: undefined,
+        accessibilityState: undefined,
+        disabled: undefined,
+        onLongPress: undefined,
+        onPressIn: undefined,
+        onPressOut: undefined,
       })}
       width={height}
       height={height}
