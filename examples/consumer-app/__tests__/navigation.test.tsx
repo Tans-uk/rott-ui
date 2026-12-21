@@ -30,6 +30,8 @@ const rootState = () => {
 };
 const rootRoutes = () => rootState().routes.map(r => r.name);
 
+// The checks with the floating button. The iPhone Duo one goes back with its own Header, which its own
+// test covers.
 const scenarioKeys = [
   'entry',
   'button-contract',
@@ -261,7 +263,7 @@ describe('useOpen with Tabs', () => {
 });
 
 describe('library checks', () => {
-  it('opens each of the 12 screens and comes back to the menu', () => {
+  it('opens each of the 12 screens and comes back to the menu with the floating button', () => {
     render(<App />);
     openChecks();
 
