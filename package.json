@@ -205,6 +205,11 @@
       }
     }
   },
+  "codegenConfig": {
+    "name": "RottScreenSpec",
+    "type": "modules",
+    "jsSrcsDir": "src/specs"
+  },
   "react-native-builder-bob": {
     "source": "src",
     "output": "lib",
