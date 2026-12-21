@@ -1,6 +1,15 @@
 import React, {createRef, useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
 
-import {BackHandler, Dimensions, I18nManager, StyleSheet, Text, TextInput, View} from 'react-native'
+import {
+  BackHandler,
+  Dimensions,
+  I18nManager,
+  Keyboard,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native'
 
 import {act, fireEvent, render, renderAsync, within} from '../../../__tests__/utils/testUtils'
 import {settleLists} from '../../../layout/__fixtures__/overlays'
@@ -540,6 +549,49 @@ describe('two on one screen', () => {
 
     await view.rerenderAsync(<App a={false} b={false} {...calls} />)
     expect(backs(view)).toHaveLength(0)
+  })
+})
+
+describe('the keyboard', () => {
+  const dismissed = () => jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
+
+  it('closes when the other pane takes over', async () => {
+    const dismiss = dismissed()
+    setPosture('closed')
+    const view = await render(<Screen />)
+    expect(dismiss).not.toHaveBeenCalled()
+
+    await view.rerenderAsync(<Screen showSecond />)
+    expect(dismiss).toHaveBeenCalledTimes(1)
+    await view.rerenderAsync(<Screen showSecond onBack={jest.fn()} />)
+    expect(dismiss).toHaveBeenCalledTimes(1)
+    await view.rerenderAsync(<Screen />)
+    expect(dismiss).toHaveBeenCalledTimes(2)
+  })
+
+  it('stays while the phone folds and turns', async () => {
+    const dismiss = dismissed()
+    setPosture('closed')
+    const view = await render(<Screen showSecond />)
+    for (const name of ['openLeft', 'halfOpen', 'upright', 'splitLeft', 'closed'] as const) {
+      await act(async () => setPosture(name))
+    }
+
+    expect(view.getByText('Detail')).toBeOnTheScreen()
+    expect(dismiss).not.toHaveBeenCalled()
+  })
+
+  it('stays while both panes show, and without a second', async () => {
+    const dismiss = dismissed()
+    setPosture('openLeft')
+    const view = await render(<Screen />)
+    await view.rerenderAsync(<Screen showSecond />)
+    await act(async () => setPosture('closed'))
+    await view.rerenderAsync(<Screen showSecond second={undefined} />)
+    dismiss.mockClear()
+    await view.rerenderAsync(<Screen second={undefined} />)
+
+    expect(dismiss).not.toHaveBeenCalled()
   })
 })
 

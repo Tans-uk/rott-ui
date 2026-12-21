@@ -6,7 +6,7 @@ import {RottUiContext} from '../../../contexts'
 import {useScreenLayout} from '../../../layout/useScreenLayout'
 import {display} from '../../../utils'
 import {ENCLOSED, SideBarContext, type SideBarContextValue} from '../../Container/contexts'
-import {usePaneBack, useWindowBox} from '../hooks'
+import {useKeyboardDismissal, usePaneBack, useWindowBox} from '../hooks'
 import type {TwoPaneProps} from '../models'
 import {paneArrangement, paneSplit} from '../utils'
 import {PaneBackButton} from './PaneBackButton'
@@ -58,6 +58,7 @@ export const TwoPane: FC<TwoPaneProps> = ({
   const columns = arrangement === 'columns'
   const isSecondAlone = !split && hasSecond && showSecond
 
+  useKeyboardDismissal(!split, isSecondAlone)
   const pressInRow = usePaneBack(isSecondAlone ? onBack : undefined)
 
   // Bars inside a pane belong to the pane: they stay in it, and a hidden one shows no buttons in
