@@ -8,6 +8,7 @@ import {
   cardBox,
   flat,
   followPostureInsets,
+  settleLists,
 } from '../../../layout/__fixtures__/overlays'
 import {resetPosture, setPosture, type PostureName} from '../../../layout/__fixtures__/postures'
 import {RottProvider} from '../../../providers'
@@ -34,7 +35,7 @@ const openSelect = async (count: number, searchable = false, referenceDevice?: R
     <SelectInput name='s' label='Label' list={options(count)} searchable={searchable} />,
     referenceDevice
   )
-  await act(async () => fireEvent.press(view.getByTestId('select-input-selection-test-id')))
+  await settleLists(() => fireEvent.press(view.getByTestId('select-input-selection-test-id')))
 
   return view
 }

@@ -68,3 +68,20 @@ export const captureKeyboard = () => {
       )
     )
 }
+
+/**
+ * Opens what holds a FlashList and lets the list finish the updates it schedules with timers. The
+ * first act() is synchronous, so it renders the list and no timer can fire before the next one.
+ */
+export const settleLists = async (open?: () => void) => {
+  if (open) {
+    act(() => {
+      open()
+    })
+  }
+  for (let round = 0; round < 4; round += 1) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+  }
+}

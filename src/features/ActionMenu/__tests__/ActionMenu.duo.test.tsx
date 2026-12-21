@@ -1,7 +1,12 @@
 import React from 'react'
 
 import {act, render} from '../../../__tests__/utils/testUtils'
-import {cardBox, flat, followPostureInsets} from '../../../layout/__fixtures__/overlays'
+import {
+  cardBox,
+  flat,
+  followPostureInsets,
+  settleLists,
+} from '../../../layout/__fixtures__/overlays'
 import {resetPosture, setPosture} from '../../../layout/__fixtures__/postures'
 import {RottProvider} from '../../../providers'
 import {display} from '../../../utils'
@@ -28,7 +33,7 @@ const mount = (referenceDevice?: typeof narrow) =>
   })
 
 const show = (extra: Partial<ActionMenuProps> = {}) =>
-  act(async () => ActionMenu.showActionMenu({title: 'Title', data: actions(4), ...extra}))
+  settleLists(() => ActionMenu.showActionMenu({title: 'Title', data: actions(4), ...extra}))
 
 const list = (view: Awaited<ReturnType<typeof mount>>) => {
   let node = view.getByTestId('action-menu-test-id')

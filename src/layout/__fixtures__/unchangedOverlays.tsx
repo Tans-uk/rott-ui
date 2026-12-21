@@ -8,6 +8,7 @@ import {AlertDialog} from '../../features/AlertDialog'
 import {SelectInput, ToggleInput} from '../../features/Input'
 import {Modal, type ModalProps} from '../../features/Modal'
 import {NotificationComponent} from '../../features/Notification/components'
+import {settleLists} from './overlays'
 import {setPosture} from './postures'
 
 /** Where overlays use the whole window: no native module (`none`), and an ordinary phone. */
@@ -61,14 +62,18 @@ export const renderUnchangedOverlay = async (
   const {page = nothing, open} = overlays[name]!
   if (posture !== 'none') setPosture(posture)
   const view = await render(page)
-  await act(async () => open?.())
+  // Synchronous: a list that opens must not run its timers before the test settles it.
+  act(() => open?.())
   if (name === 'selectSheet') {
-    await act(async () => fireEvent.press(view.getByTestId('select-input-selection-test-id')))
+    fireEvent.press(view.getByTestId('select-input-selection-test-id'))
   }
 
-  return JSON.parse(
+  const output = JSON.parse(
     JSON.stringify(view.toJSON(), (_, value) =>
       typeof value === 'function' ? '[Function]' : value === undefined ? '[undefined]' : value
     )
   )
+  await settleLists()
+
+  return output
 }
