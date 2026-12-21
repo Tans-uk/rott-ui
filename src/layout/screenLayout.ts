@@ -63,6 +63,13 @@ export const toScreenLayout = (
 export const EDGE_TOLERANCE = 1
 
 /**
+ * The least shorter side, in points, of a window with room for two panes. On a Duo it tells the
+ * unfolded full window (669) from the closed phone (466) and from an app in Split View (469), at
+ * once: the window's size is right while the fold is still the previous posture's.
+ */
+export const TWO_PANE_MIN_SIDE = 600
+
+/**
  * True when the window spans the fold. In Split View the fold touches the window's edge, so
  * neither app is open.
  */

@@ -122,21 +122,44 @@ describe('overlayFrame while the native values are those of the previous posture
     expect(top + height).toBe(window.height)
   })
 
-  // The window beside the strip, never the wrong half.
+  // Unfolded, the window alone says where its middle is, so the first step is already the half.
+  // Folded or in Split View it is the window beside the strip.
   it.each([
-    ['closed', 'openLeft', {left: 0, top: 0, width: 867, height: 669}],
+    ['closed', 'openLeft', {left: 475.5, top: 0, width: 391.5, height: 669}],
+    ['closed', 'upright', {left: 0, top: 475.5, width: 669, height: 475.5}],
     ['halfOpen', 'closed', {left: 0, top: 0, width: 382, height: 678}],
     ['halfOpen', 'closedLandscapeLeft', {left: 84, top: 0, width: 594, height: 466}],
-    ['halfOpen', 'upright', {left: 0, top: 0, width: 669, height: 951}],
-    ['upright', 'openLeft', {left: 0, top: 0, width: 867, height: 669}],
+    ['halfOpen', 'upright', {left: 0, top: 475.5, width: 669, height: 475.5}],
+    ['upright', 'openLeft', {left: 475.5, top: 0, width: 391.5, height: 669}],
     ['openLeft', 'splitLeft', {left: 0, top: 0, width: 469, height: 669}],
     ['openLeft', 'splitRight', {left: 0, top: 0, width: 385, height: 669}],
-    ['splitLeft', 'openLeft', {left: 0, top: 0, width: 867, height: 669}],
-    ['splitLeft', 'upright', {left: 0, top: 0, width: 669, height: 951}],
+    ['splitLeft', 'openLeft', {left: 475.5, top: 0, width: 391.5, height: 669}],
+    ['splitLeft', 'upright', {left: 0, top: 475.5, width: 669, height: 475.5}],
     ['splitLeft', 'closed', {left: 0, top: 0, width: 382, height: 678}],
   ] as const)('%s to %s', (from, to, frame) => {
     expect(overlayFrame(stale(from, to))).toEqual(frame)
   })
+
+  it('unfolded with the strip on the left, takes the left half before the fold is known', () => {
+    expect(overlayFrame(mirrored(stale('closed', 'openLeft')))).toMatchObject({
+      left: 84,
+      width: 391.5,
+    })
+  })
+
+  it.each(['closed', 'closedLandscapeLeft', 'splitLeft', 'splitRight'] as const)(
+    '%s: is not cut when no fold is known',
+    (name) => {
+      const {left, width, height} = overlayFrame({...layoutOf(name), fold: null})!
+      const {window, insets} = postures[name]
+
+      expect({left, width, height}).toEqual({
+        left: insets.left,
+        width: window.width - insets.left - insets.right,
+        height: window.height,
+      })
+    }
+  )
 
   it('ignores rounding: half open, a fold that ends a fraction of a point from the edge', () => {
     const layout = withActiveFold('splitLeft')
