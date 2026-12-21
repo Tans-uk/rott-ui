@@ -6,17 +6,25 @@
 
 static NSDictionary<NSString *, id> *RottNotDuoState(void)
 {
-  return @{@"isDuo" : @NO, @"statusReserve" : @0};
+  return @{@"isDuo" : @NO, @"statusReserve" : @0, @"statusReserveBottom" : @0};
 }
 
 // The number, because SDKs before 27.1 have no __IPHONE_27_1.
 #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
 
 /**
- * While the window moves between the two screens, UIKit reports a mix of old and new values for
- * about 35 ms. A change counts as settled when nothing was reported for this long.
+ * While the window moves, turns or enters Split View, UIKit reports a mix of old and new values. A
+ * change counts as settled when nothing was reported for this long. On the simulator the mixes that
+ * RottReadingFits cannot recognise were followed by the next report within 20 ms, and passing
+ * states of up to 60 ms were seen: this leaves room for a busy main thread.
  */
-static const NSTimeInterval RottSettleTime = 0.05;
+static const NSTimeInterval RottSettleTime = 0.1;
+
+/**
+ * How often a reading that does not fit together is put off by another RottSettleTime before it is
+ * sent all the same. The longest such state measured without a new report took 132 ms.
+ */
+static const NSUInteger RottMaxRechecks = 5;
 
 /** Tolerance for "touches the edge", in points. */
 static const CGFloat RottEdgeTolerance = 0.5;
@@ -128,27 +136,96 @@ static NSString *_Nullable RottSideBarEdge(UITraitCollection *traits)
   return isLeading != isRightToLeft ? @"left" : @"right";
 }
 
-/** The height of the active occlusion region in the top corner on the side of the bar. */
 API_AVAILABLE(ios(27.1))
-static CGFloat RottStatusReserve(RottRegionView *view, NSString *_Nullable edge)
+static BOOL RottTouchesTop(CGRect frame)
+{
+  return CGRectGetMinY(frame) <= RottEdgeTolerance;
+}
+
+API_AVAILABLE(ios(27.1))
+static BOOL RottTouchesBottom(CGRect frame, CGRect bounds)
+{
+  return CGRectGetMaxY(frame) >= CGRectGetHeight(bounds) - RottEdgeTolerance;
+}
+
+API_AVAILABLE(ios(27.1))
+static BOOL RottTouchesSide(CGRect frame, CGRect bounds, BOOL isLeft)
+{
+  return isLeft ? CGRectGetMinX(frame) <= RottEdgeTolerance
+                : CGRectGetMaxX(frame) >= CGRectGetWidth(bounds) - RottEdgeTolerance;
+}
+
+/**
+ * The height of the status area at one end of the strip. It is an active occlusion region in the
+ * corner; the cameras are occlusion regions too, but touch no edge.
+ */
+API_AVAILABLE(ios(27.1))
+static CGFloat RottStatusReserve(RottRegionView *view, NSString *_Nullable edge, BOOL atBottom)
 {
   if (!edge) {
     return 0;
   }
 
+  CGRect bounds = view.bounds;
+  BOOL isLeft = [edge isEqualToString:@"left"];
   CGFloat reserve = 0;
   for (UIViewReservedRegion *region in view.occlusionRegions) {
     CGRect frame = region.frame;
-    BOOL touchesTop = CGRectGetMinY(frame) <= RottEdgeTolerance;
-    BOOL touchesSide = [edge isEqualToString:@"left"]
-        ? CGRectGetMinX(frame) <= RottEdgeTolerance
-        : CGRectGetMaxX(frame) >= CGRectGetWidth(view.bounds) - RottEdgeTolerance;
-
-    if (region.isActive && touchesTop && touchesSide) {
+    if (!region.isActive || !RottTouchesSide(frame, bounds, isLeft)) {
+      continue;
+    }
+    if (atBottom && RottTouchesBottom(frame, bounds)) {
+      reserve = MAX(reserve, CGRectGetHeight(bounds) - CGRectGetMinY(frame));
+    } else if (!atBottom && RottTouchesTop(frame)) {
       reserve = MAX(reserve, CGRectGetMaxY(frame));
     }
   }
   return reserve;
+}
+
+/**
+ * False for a mix of old and new values that no resting posture reports: a view that does not fill
+ * its window, a fold that does not run across the window from edge to edge, or a status area that
+ * is on the other side than the bar or not as wide as the strip.
+ */
+API_AVAILABLE(ios(27.1))
+static BOOL RottReadingFits(RottRegionView *view, NSString *_Nullable edge)
+{
+  CGRect bounds = view.bounds;
+  if (!CGSizeEqualToSize(bounds.size, view.window.bounds.size)) {
+    return NO;
+  }
+
+  CGRect allowed = CGRectInset(bounds, -RottEdgeTolerance, -RottEdgeTolerance);
+  for (UIViewReservedRegion *region in view.divisionRegions) {
+    CGRect fold = region.frame;
+    BOOL isAcross = RottTouchesSide(fold, bounds, YES) && RottTouchesSide(fold, bounds, NO);
+    BOOL isDown = RottTouchesTop(fold) && RottTouchesBottom(fold, bounds);
+    if (!CGRectContainsRect(allowed, fold) || !(isAcross || isDown)) {
+      return NO;
+    }
+  }
+
+  if (!edge) {
+    return YES;
+  }
+
+  BOOL isLeft = [edge isEqualToString:@"left"];
+  UIEdgeInsets insets = view.window.safeAreaInsets;
+  CGFloat stripWidth = isLeft ? insets.left : insets.right;
+  for (UIViewReservedRegion *region in view.occlusionRegions) {
+    CGRect frame = region.frame;
+    BOOL isInCorner = (RottTouchesTop(frame) || RottTouchesBottom(frame, bounds)) &&
+        (RottTouchesSide(frame, bounds, YES) || RottTouchesSide(frame, bounds, NO));
+    if (!region.isActive || !isInCorner) {
+      continue;
+    }
+    if (!RottTouchesSide(frame, bounds, isLeft) ||
+        fabs(CGRectGetWidth(frame) - stripWidth) > RottEdgeTolerance) {
+      return NO;
+    }
+  }
+  return YES;
 }
 
 API_AVAILABLE(ios(27.1))
@@ -177,6 +254,7 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
 
 - (void)start API_AVAILABLE(ios(27.1));
 - (void)scheduleUpdate API_AVAILABLE(ios(27.1));
+- (void)updateAfterDelay:(NSTimeInterval)delay API_AVAILABLE(ios(27.1));
 - (void)update API_AVAILABLE(ios(27.1));
 - (nullable UIWindowScene *)appScene API_AVAILABLE(ios(27.1));
 - (nullable UIWindow *)appWindowInScene:(UIWindowScene *)scene API_AVAILABLE(ios(27.1));
@@ -199,6 +277,8 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   BOOL _isStarted;
   // Never goes back to NO: it describes the device, not how it is held.
   BOOL _isDuo;
+  // Readings put off since the last signal, because they did not fit together.
+  NSUInteger _rechecks;
 #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
   RottRegionView *_view API_AVAILABLE(ios(27.1));
   __weak UIWindowScene *_watchedScene;
@@ -292,8 +372,12 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
 {
   // Before the first regions there is no earlier screen whose values could be mixed in, and
   // waiting would only delay the first complete state.
-  NSTimeInterval delay = _view.hasSeenRegions ? RottSettleTime : 0;
+  _rechecks = 0;
+  [self updateAfterDelay:_view.hasSeenRegions ? RottSettleTime : 0];
+}
 
+- (void)updateAfterDelay:(NSTimeInterval)delay
+{
   [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(update) object:nil];
   [self performSelector:@selector(update) withObject:nil afterDelay:delay inModes:@[ NSRunLoopCommonModes ]];
 }
@@ -317,18 +401,28 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   UIWindow *window = [self appWindowInScene:scene];
   [self attachToWindow:window];
 
-  NSMutableDictionary<NSString *, id> *state = [NSMutableDictionary new];
   NSString *edge = RottSideBarEdge(window ? window.traitCollection : scene.traitCollection);
+  BOOL hasRegions = _view.window && _view.hasSeenRegions;
+
+  if (hasRegions && _rechecks < RottMaxRechecks && !RottReadingFits(_view, edge)) {
+    _rechecks += 1;
+    [self updateAfterDelay:RottSettleTime];
+    return;
+  }
+
+  NSMutableDictionary<NSString *, id> *state = [NSMutableDictionary new];
   state[@"isDuo"] = @YES;
   state[@"sideBarEdge"] = edge;
 
-  if (_view.window && _view.hasSeenRegions) {
-    state[@"statusReserve"] = @(RottStatusReserve(_view, edge));
+  if (hasRegions) {
+    state[@"statusReserve"] = @(RottStatusReserve(_view, edge, NO));
+    state[@"statusReserveBottom"] = @(RottStatusReserve(_view, edge, YES));
     state[@"fold"] = RottFold(_view);
   } else {
     // Not known yet for this window: keep what was known, instead of reporting zero in between.
     os_unfair_lock_lock(&_lock);
     state[@"statusReserve"] = _state[@"statusReserve"] ?: @0;
+    state[@"statusReserveBottom"] = _state[@"statusReserveBottom"] ?: @0;
     state[@"fold"] = _state[@"fold"];
     os_unfair_lock_unlock(&_lock);
   }

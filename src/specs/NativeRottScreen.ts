@@ -19,6 +19,7 @@ export type NativeState = {
   /** 'left', 'right' or null. */
   sideBarEdge: string | null
   statusReserve: number
+  statusReserveBottom: number
   fold: NativeFold | null
 }
 

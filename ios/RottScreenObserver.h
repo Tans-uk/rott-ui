@@ -11,7 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /**
  * Knows what the system reports about a foldable iPhone: whether this is one, the side of its
- * vertical bar, the height reserved at the top of that bar, and the fold. One for the whole
+ * vertical bar, the height reserved at either end of that bar, and the fold. One for the whole
  * process, so that a reload of JavaScript finds the state at hand.
  *
  * All of this needs iOS 27.1, both as the SDK the app is built with and as the running system.

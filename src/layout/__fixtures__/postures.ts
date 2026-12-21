@@ -8,6 +8,7 @@ export type Posture = {native: NativeScreenState | null; window: Size; insets: E
 export type PostureName =
   | 'closed'
   | 'closedLandscapeLeft'
+  | 'closedLandscapeRight'
   | 'openLeft'
   | 'openRight'
   | 'upright'
@@ -27,6 +28,7 @@ const openSideways = (active: boolean): Posture => ({
     isDuo: true,
     sideBarEdge: 'right',
     statusReserve: 124,
+    statusReserveBottom: 0,
     fold: {x: 455.5, y: 0, width: 40, height: 669, active},
   },
   window: {width: 951, height: 669},
@@ -36,14 +38,38 @@ const openSideways = (active: boolean): Posture => ({
 /** What a foldable iPhone reports in each posture, in points, as measured on the simulator. */
 export const postures: Record<PostureName, Posture> = {
   closed: {
-    native: {isDuo: true, sideBarEdge: 'right', statusReserve: 174, fold: null},
+    native: {
+      isDuo: true,
+      sideBarEdge: 'right',
+      statusReserve: 174,
+      statusReserveBottom: 0,
+      fold: null,
+    },
     window: {width: 466, height: 678},
     insets: insetsOf(0, 84, 34, 0),
   },
   closedLandscapeLeft: {
-    native: {isDuo: true, sideBarEdge: 'left', statusReserve: 82, fold: null},
+    native: {
+      isDuo: true,
+      sideBarEdge: 'left',
+      statusReserve: 82,
+      statusReserveBottom: 0,
+      fold: null,
+    },
     window: {width: 678, height: 466},
     insets: insetsOf(0, 0, 34, 84),
+  },
+  // The one posture where the status area is at the bottom of the strip.
+  closedLandscapeRight: {
+    native: {
+      isDuo: true,
+      sideBarEdge: 'right',
+      statusReserve: 0,
+      statusReserveBottom: 82,
+      fold: null,
+    },
+    window: {width: 678, height: 466},
+    insets: insetsOf(0, 84, 34, 0),
   },
   openLeft: openSideways(false),
   openRight: openSideways(false),
@@ -52,6 +78,7 @@ export const postures: Record<PostureName, Posture> = {
       isDuo: true,
       sideBarEdge: null,
       statusReserve: 0,
+      statusReserveBottom: 0,
       fold: {x: 0, y: 455.5, width: 669, height: 40, active: false},
     },
     window: {width: 669, height: 951},
@@ -63,6 +90,7 @@ export const postures: Record<PostureName, Posture> = {
       isDuo: true,
       sideBarEdge: 'left',
       statusReserve: 0,
+      statusReserveBottom: 0,
       fold: {x: 455.5, y: 0, width: 13.5, height: 669, active: false},
     },
     window: {width: 469, height: 669},
@@ -73,6 +101,7 @@ export const postures: Record<PostureName, Posture> = {
       isDuo: true,
       sideBarEdge: 'right',
       statusReserve: 124,
+      statusReserveBottom: 0,
       fold: {x: 0, y: 0, width: 13.5, height: 669, active: false},
     },
     window: {width: 469, height: 669},

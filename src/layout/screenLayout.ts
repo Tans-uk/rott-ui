@@ -8,7 +8,10 @@ export type NativeScreenState = {
   isDuo: boolean
   /** The physical side, whatever the writing direction. */
   sideBarEdge: 'left' | 'right' | null
+  /** The height of the status area at the top of the strip; 0 when it is not there. */
   statusReserve: number
+  /** The same at its bottom: closed, in landscape, with the strip on the right. */
+  statusReserveBottom: number
   /** The fold's rectangle in the window; active while the phone is half open. */
   fold: {x: number; y: number; width: number; height: number; active: boolean} | null
 }
@@ -21,6 +24,8 @@ export type ScreenLayout = {
   sideBarEdge: 'left' | 'right' | null
   /** The height kept free at the top of the side bar. */
   statusReserve: number
+  /** The height kept free at its bottom. */
+  statusReserveBottom: number
   /**
    * Null: no fold in this window. A vertical fold runs top to bottom and start/end are its left
    * and right x; a horizontal one runs side to side and they are its top and bottom y.
@@ -49,6 +54,8 @@ export const toScreenLayout = (
   insets: {top: insets.top, right: insets.right, bottom: insets.bottom, left: insets.left},
   sideBarEdge: native?.sideBarEdge ?? null,
   statusReserve: native?.statusReserve ?? 0,
+  // Missing in a native build from before this value existed.
+  statusReserveBottom: native?.statusReserveBottom ?? 0,
   fold: toFold(native?.fold ?? null),
 })
 
@@ -81,4 +88,5 @@ export const isSameLayout = (a: ScreenLayout, b: ScreenLayout): boolean =>
   a.insets.left === b.insets.left &&
   a.sideBarEdge === b.sideBarEdge &&
   a.statusReserve === b.statusReserve &&
+  a.statusReserveBottom === b.statusReserveBottom &&
   isSameFold(a.fold, b.fold)

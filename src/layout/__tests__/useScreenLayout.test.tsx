@@ -55,6 +55,7 @@ describe('screen store', () => {
         insets: zero,
         sideBarEdge: null,
         statusReserve: 0,
+        statusReserveBottom: 0,
         fold: null,
       },
     ])
@@ -228,6 +229,7 @@ describe('native module', () => {
       isDuo: false,
       sideBarEdge: null,
       statusReserve: 0,
+      statusReserveBottom: 0,
       fold: null,
     }
     expect(store.getScreenLayout()).toMatchObject(plain)
