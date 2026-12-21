@@ -477,6 +477,48 @@ describe('Back of a Header that has its own', () => {
     expect(own).toHaveBeenCalledTimes(3)
   })
 
+  it.each(['closed', 'plainPhone'] as const)(
+    'is its own again when the component unmounts while it has it: %s',
+    async (name) => {
+      setPosture(name)
+      const [own, onBack] = [jest.fn(), jest.fn()]
+      const App = ({there}: {there: boolean}) => (
+        <Container>
+          <Header back goBackFunction={own} />
+          {there && (
+            <TwoPane first={null} second={<Text>Detail</Text>} showSecond onBack={onBack} />
+          )}
+        </Container>
+      )
+      const view = await render(<App there />)
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+      expect(onBack).toHaveBeenCalledTimes(1)
+      expect(own).not.toHaveBeenCalled()
+
+      await view.rerenderAsync(<App there={false} />)
+      expect(backIds(view)).toEqual([HEADER_LEFT])
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+      expect(own).toHaveBeenCalledTimes(1)
+      expect(onBack).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it.each<[string, PostureName | 'plainPhone', Partial<TwoPaneProps>]>([
+    ['the first shows, closed', 'closed', {onBack: jest.fn()}],
+    ['the first shows, on a phone', 'plainPhone', {onBack: jest.fn()}],
+    ['there is no onBack, closed', 'closed', {showSecond: true}],
+    ['there is no onBack, on a phone', 'plainPhone', {showSecond: true}],
+  ])('is its own when nothing ever asks for it: %s', async (_, name, props) => {
+    setPosture(name)
+    const own = jest.fn()
+    const view = await render(<Screen header={{back: true, goBackFunction: own}} {...props} />)
+
+    expect(backIds(view)).toEqual([HEADER_LEFT])
+    fireEvent.press(view.getByTestId(HEADER_LEFT))
+    expect(own).toHaveBeenCalledTimes(1)
+    if (props.onBack) expect(props.onBack).not.toHaveBeenCalled()
+  })
+
   it('works with preventGoBack', async () => {
     setPosture('plainPhone')
     const onBack = jest.fn()
@@ -624,16 +666,29 @@ describe('the keyboard', () => {
     expect(dismiss).not.toHaveBeenCalled()
   })
 
-  it('stays while both panes show, and without a second', async () => {
+  it('stays while both panes show', async () => {
     const dismiss = dismissed()
     setPosture('openLeft')
     const view = await render(<Screen />)
     await view.rerenderAsync(<Screen showSecond />)
+    await view.rerenderAsync(<Screen />)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    expect(dismiss).not.toHaveBeenCalled()
+
+    // The same change with one pane does close it.
     await act(async () => setPosture('closed'))
-    await view.rerenderAsync(<Screen showSecond second={undefined} />)
-    dismiss.mockClear()
+    await view.rerenderAsync(<Screen showSecond />)
+    expect(dismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it('stays when there is no second to take over', async () => {
+    const dismiss = dismissed()
+    setPosture('closed')
+    const view = await render(<Screen second={undefined} />)
+    await view.rerenderAsync(<Screen second={undefined} showSecond />)
     await view.rerenderAsync(<Screen second={undefined} />)
 
+    expect(shown(view)).toEqual([FIRST])
     expect(dismiss).not.toHaveBeenCalled()
   })
 })
