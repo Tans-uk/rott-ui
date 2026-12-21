@@ -63,6 +63,7 @@ const shown = (view: Rendered) =>
     return !isHidden
   })
 const backs = (view: Rendered) => view.queryAllByRole('button', {name: 'Back'})
+const backIds = (view: Rendered) => backs(view).map(({props}) => props.testID)
 const barButtons = (view: Rendered) =>
   within(view.getByTestId('side-bar'))
     .getAllByRole('button')
@@ -258,6 +259,37 @@ describe('where the component is', () => {
     restore()
   })
 
+  // The window is the new one, the native layout still the old one. A box that does not fit the
+  // new window is left out; one that does can put the split off until the layout event arrives.
+  // Both panes have room all the same.
+  it.each([
+    ['closed', 'openLeft', {x: 0, y: 56, width: 382, height: 622}, 475.5, 475.5],
+    ['splitRight', 'openLeft', {x: 0, y: 56, width: 385, height: 613}, 192.5, 475.5],
+    ['closed', 'upright', {x: 0, y: 56, width: 382, height: 622}, 419.5, 337.5],
+    ['openLeft', 'upright', {x: 0, y: 56, width: 867, height: 613}, 393.5, 337.5],
+  ] as const)('can be the old one for a moment: %s to %s', async (from, to, old, late, settled) => {
+    const restore = await mockMeasure(old)
+    setPosture(from)
+    const view = await render(<Screen />)
+    await layout(view, old)
+    const size = () => paneStyle(view, FIRST)[to === 'upright' ? 'height' : 'width']
+
+    await act(async () => setPosture(to))
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    expect(size()).toBe(late)
+    // The second pane gets the rest of the component, which is there too.
+    expect(size()).toBeLessThan(to === 'upright' ? 813 : 867)
+
+    restore()
+    await layout(
+      view,
+      to === 'upright'
+        ? {x: 0, y: 138, width: 669, height: 813}
+        : {x: 0, y: 56, width: 867, height: 613}
+    )
+    expect(size()).toBe(settled)
+  })
+
   it('splits the component evenly when the middle of the window is not in it', async () => {
     setPosture('halfOpen')
     const view = await render(<Screen />)
@@ -292,7 +324,10 @@ describe('Back in the side bar', () => {
 
   it("comes before the Header's own buttons and leaves when it is not offered", async () => {
     setPosture('closed')
-    const header: HeaderProps = {back: true, rightIcon: {name: 'search', onPress: () => {}}}
+    const header: HeaderProps = {
+      leftIcon: {name: 'user', onPress: () => {}},
+      rightIcon: {name: 'search', onPress: () => {}},
+    }
     const view = await render(<Screen header={header} showSecond onBack={jest.fn()} />)
     const own = [HEADER_LEFT, 'header-right-pressable-test-id']
     expect(barButtons(view)).toEqual([BAR_BACK, ...own])
@@ -304,6 +339,12 @@ describe('Back in the side bar', () => {
     expect(barButtons(view)).toEqual([BAR_BACK, ...own])
 
     await act(async () => setPosture('openLeft'))
+    expect(barButtons(view)).toEqual(own)
+
+    await act(async () => setPosture('closed'))
+    expect(barButtons(view)).toEqual([BAR_BACK, ...own])
+
+    await view.rerenderAsync(<Screen header={header} showSecond />)
     expect(barButtons(view)).toEqual(own)
   })
 
@@ -363,6 +404,145 @@ describe('Back in the side bar', () => {
   })
 })
 
+describe('Back of a Header that has its own', () => {
+  it.each(['closed', 'plainPhone'] as const)(
+    'is the Back of the pane while the second shows alone: %s',
+    async (name) => {
+      setPosture(name)
+      const [own, icon, onBack] = [jest.fn(), jest.fn(), jest.fn()]
+      const header: HeaderProps = {back: true, title: 'Title', goBackFunction: own}
+      const view = await render(<Screen header={header} showSecond onBack={onBack} />)
+
+      expect(backIds(view)).toEqual([HEADER_LEFT])
+      if (name === 'closed') expect(barButtons(view)).toEqual([HEADER_LEFT])
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+      expect(onBack).toHaveBeenCalledTimes(1)
+      expect(own).not.toHaveBeenCalled()
+
+      await view.rerenderAsync(<Screen header={header} onBack={onBack} />)
+      expect(backIds(view)).toEqual([HEADER_LEFT])
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+      expect(own).toHaveBeenCalledTimes(1)
+      expect(onBack).toHaveBeenCalledTimes(1)
+
+      // The icon given with back only changes how the chevron looks and what else it does.
+      const named: HeaderProps = {
+        ...header,
+        leftIcon: {
+          name: 'user',
+          onPress: icon,
+          accessibilityLabel: 'Close the form',
+          accessibilityHint: 'Loses the form',
+        },
+      }
+      await view.rerenderAsync(<Screen header={named} showSecond onBack={onBack} />)
+      expect(backIds(view)).toEqual([HEADER_LEFT])
+      expect(view.getByTestId(HEADER_LEFT).props.accessibilityHint).toBeUndefined()
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+      expect(icon).not.toHaveBeenCalled()
+      expect(onBack).toHaveBeenCalledTimes(2)
+    }
+  )
+
+  it('is its own again while both panes show, and without onBack', async () => {
+    setPosture('closed')
+    const own = jest.fn()
+    const header: HeaderProps = {back: true, goBackFunction: own}
+    const onBack = jest.fn()
+    const view = await render(<Screen header={header} showSecond onBack={onBack} />)
+
+    for (const name of ['openLeft', 'upright'] as const) {
+      await act(async () => setPosture(name))
+      expect(backIds(view)).toEqual([HEADER_LEFT])
+      fireEvent.press(view.getByTestId(HEADER_LEFT))
+    }
+    expect(own).toHaveBeenCalledTimes(2)
+
+    await act(async () => setPosture('closed'))
+    expect(backIds(view)).toEqual([HEADER_LEFT])
+    fireEvent.press(view.getByTestId(HEADER_LEFT))
+    expect(onBack).toHaveBeenCalledTimes(1)
+
+    await view.rerenderAsync(<Screen header={header} showSecond />)
+    fireEvent.press(view.getByTestId(HEADER_LEFT))
+    expect(own).toHaveBeenCalledTimes(3)
+  })
+
+  it('works with preventGoBack', async () => {
+    setPosture('plainPhone')
+    const onBack = jest.fn()
+    const view = await render(
+      <Screen header={{back: true, preventGoBack: true}} showSecond onBack={onBack} />
+    )
+    fireEvent.press(view.getByTestId(HEADER_LEFT))
+
+    expect(onBack).toHaveBeenCalledTimes(1)
+  })
+
+  it('is used before the free side of an earlier Header', async () => {
+    setPosture('plainPhone')
+    const view = await render(
+      <Screen showSecond onBack={jest.fn()}>
+        <Header back />
+      </Screen>
+    )
+
+    expect(backIds(view)).toEqual([HEADER_LEFT])
+  })
+
+  it('stays with its own screen', async () => {
+    setPosture('plainPhone')
+    const [below, above] = [jest.fn(), jest.fn()]
+    const view = await render(
+      <>
+        <Screen header={{back: true, goBackFunction: below}} />
+        <Screen showSecond onBack={above} />
+      </>
+    )
+    const [first, second] = view.getAllByTestId(HEADER_LEFT)
+    fireEvent.press(first!)
+    expect(below).toHaveBeenCalledTimes(1)
+    expect(above).not.toHaveBeenCalled()
+
+    fireEvent.press(second!)
+    expect(above).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('two on one screen', () => {
+  const App = ({a, b, ...calls}: {a: boolean; b: boolean; onA: () => void; onB: () => void}) => (
+    <Container>
+      <TwoPane first={null} second={<Text>A</Text>} showSecond={a} onBack={calls.onA} />
+      <TwoPane first={null} second={<Text>B</Text>} showSecond={b} onBack={calls.onB} />
+    </Container>
+  )
+
+  // As Android's back button: the last one added is asked first.
+  it.each([
+    ['closed', BAR_BACK],
+    ['plainPhone', ROW_BACK],
+  ] as const)('offer one Back, of the one opened last: %s', async (name, testID) => {
+    setPosture(name)
+    const calls = {onA: jest.fn(), onB: jest.fn()}
+    const view = await render(<App a={false} b {...calls} />)
+    expect(backIds(view)).toEqual([testID])
+
+    await view.rerenderAsync(<App a b {...calls} />)
+    expect(backIds(view)).toEqual([testID])
+    fireEvent.press(view.getByTestId(testID))
+    expect(calls.onA).toHaveBeenCalledTimes(1)
+
+    await view.rerenderAsync(<App a={false} b {...calls} />)
+    expect(backIds(view)).toEqual([testID])
+    fireEvent.press(view.getByTestId(testID))
+    expect(calls.onB).toHaveBeenCalledTimes(1)
+    expect(calls.onA).toHaveBeenCalledTimes(1)
+
+    await view.rerenderAsync(<App a={false} b={false} {...calls} />)
+    expect(backs(view)).toHaveLength(0)
+  })
+})
+
 describe('Back with horizontal bars', () => {
   beforeEach(() => setPosture('plainPhone'))
 
@@ -419,7 +599,7 @@ describe('Back with horizontal bars', () => {
 
   it.each<[string, HeaderProps | null]>([
     ['there is no Header', null],
-    ['it has a back button', {back: true}],
+    ['it has a left element beside back', {back: true, leftElement: <Text>Left</Text>}],
     ['it has a left button', {leftIcon: {name: 'user', onPress: () => {}}}],
     ['it has a left element', {leftElement: <Text>Left</Text>}],
   ])('is in a row above the pane when %s', async (_, header) => {
@@ -439,7 +619,7 @@ describe('Back with horizontal bars', () => {
 
   it('is in the first Header that has room, once', async () => {
     const view = await render(
-      <Screen header={{back: true}} showSecond onBack={jest.fn()}>
+      <Screen header={{leftIcon: {name: 'user'}}} showSecond onBack={jest.fn()}>
         <Header title='Free' />
         <Header title='Free too' />
       </Screen>

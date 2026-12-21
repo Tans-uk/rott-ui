@@ -5,35 +5,47 @@ import {SideBarContext} from './sideBarContext'
 type Press = () => void
 
 /**
- * Lets something in a Container ask the Container's Header for a Back button. Headers with a free
- * left side say so, and the first of them answers the first request. It is not React state of the
- * Container's: a screen where nobody asks is not rendered again for it.
+ * Who shows the Back button that was asked for. `header`: a Header does. `asker`: no Header can, the
+ * asker has to. `nobody`: something opened later has the one Back of the screen for now.
+ */
+export type BackPlace = 'header' | 'asker' | 'nobody'
+
+/**
+ * Lets a part of a screen, a TwoPane, take over the Back button of the Container it is in. There is
+ * one at a time, for what asked last; Android's back button asks its listeners in that order too. A
+ * Header with a back button of its own lends it, else the first with a free left side shows one. It
+ * is not React state of the Container's: a screen where nobody asks is not rendered again for it.
  */
 export interface HeaderBack {
-  /** A Header has room for the button. Returns the function that takes this back. */
-  offer: (header: string) => () => void
+  /**
+   * A Header can show the button, in the place of its `own` or on its free left side. Returns the
+   * function that takes this back.
+   */
+  offer: (header: string, own: boolean) => () => void
   /** Asks for the button. Returns the function that takes this back. */
   request: (asker: string, press: Press) => () => void
-  /** What the button of this Header does; null: it shows none. */
+  /** What the button of this Header does; null: it was not asked. */
   pressFor: (header: string) => Press | null
-  /** Whether a Header shows the button this one asked for. */
-  isShown: (asker: string) => boolean
+  placeFor: (asker: string) => BackPlace
   subscribe: (listener: () => void) => () => void
 }
 
 export const createHeaderBack = (): HeaderBack => {
-  let headers: string[] = []
+  let headers: {header: string; own: boolean}[] = []
   let requests: {asker: string; press: Press}[] = []
   const listeners = new Set<() => void>()
   const notify = () => listeners.forEach((listener) => listener())
+  const chosen = () => headers.find(({own}) => own) ?? headers[0]
+  const current = () => requests[requests.length - 1]
 
   return {
-    offer: (header) => {
-      headers = [...headers, header]
+    offer: (header, own) => {
+      const offered = {header, own}
+      headers = [...headers, offered]
       notify()
 
       return () => {
-        headers = headers.filter((other) => other !== header)
+        headers = headers.filter((other) => other !== offered)
         notify()
       }
     },
@@ -47,8 +59,12 @@ export const createHeaderBack = (): HeaderBack => {
         notify()
       }
     },
-    pressFor: (header) => (headers[0] === header ? (requests[0]?.press ?? null) : null),
-    isShown: (asker) => headers.length > 0 && requests[0]?.asker === asker,
+    pressFor: (header) => (chosen()?.header === header ? (current()?.press ?? null) : null),
+    placeFor: (asker) => {
+      if (current()?.asker !== asker) return 'nobody'
+
+      return chosen() ? 'header' : 'asker'
+    },
     subscribe: (listener) => {
       listeners.add(listener)
 
@@ -61,42 +77,42 @@ export const createHeaderBack = (): HeaderBack => {
 
 /**
  * For a Header: what its Back button does when something on the screen asked for one, else null.
- * `hasRoom`: it is a horizontal bar with nothing of its own on the left.
+ * `room`: `own`, its own back button; `free`, nothing on its left side; null, neither.
  */
-export const useRequestedBack = (hasRoom: boolean): Press | null => {
+export const useRequestedBack = (room: 'own' | 'free' | null): Press | null => {
   const {headerBack} = useContext(SideBarContext)
   const header = useId()
   const [press, setPress] = useState<Press | null>(null)
 
   // Layout effects here and below, so that the button is in its place in the first frame.
   useLayoutEffect(() => {
-    if (!headerBack || !hasRoom) return
+    if (!headerBack || !room) return
 
     const unsubscribe = headerBack.subscribe(() => setPress(() => headerBack.pressFor(header)))
-    const withdraw = headerBack.offer(header)
+    const withdraw = headerBack.offer(header, room === 'own')
 
     return () => {
       unsubscribe()
       withdraw()
     }
-  }, [headerBack, hasRoom, header])
+  }, [headerBack, room, header])
 
-  return hasRoom && headerBack ? press : null
+  return room && headerBack ? press : null
 }
 
 /**
- * Asks the Header of the enclosing Container for a Back button while `isWanted`. Returns whether
- * one shows it; false: the caller has to.
+ * Asks for the Back button of the enclosing Container while `isWanted`. Without a Container the
+ * caller has to show it.
  */
-export const useBackInHeader = (isWanted: boolean, press: Press): boolean => {
+export const useBackPlace = (isWanted: boolean, press: Press): BackPlace => {
   const {headerBack} = useContext(SideBarContext)
   const asker = useId()
-  const [isShown, setIsShown] = useState(false)
+  const [place, setPlace] = useState<BackPlace>('nobody')
 
   useLayoutEffect(() => {
     if (!headerBack || !isWanted) return
 
-    const unsubscribe = headerBack.subscribe(() => setIsShown(headerBack.isShown(asker)))
+    const unsubscribe = headerBack.subscribe(() => setPlace(headerBack.placeFor(asker)))
     const withdraw = headerBack.request(asker, press)
 
     return () => {
@@ -105,5 +121,7 @@ export const useBackInHeader = (isWanted: boolean, press: Press): boolean => {
     }
   }, [headerBack, isWanted, asker, press])
 
-  return isWanted && !!headerBack && isShown
+  if (!isWanted) return 'nobody'
+
+  return headerBack ? place : 'asker'
 }

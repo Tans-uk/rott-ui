@@ -17,7 +17,7 @@ import {Pressable} from '../../Pressable'
 import {useHeader} from '../hooks'
 import type {HeaderProps} from '../models'
 
-/** A Header can be lower than a finger needs; the Back button it was asked for is not. */
+/** A Header can be lower than a finger needs; the Back button of a TwoPane is not. */
 const LEAST_TARGET: ViewStyle = {minWidth: 44, minHeight: 44, maxHeight: undefined}
 
 /** In the side bar a button is a square of its own size, whatever the header's height. */
@@ -98,8 +98,12 @@ export const Header: FC<HeaderProps> = ({
 
   const {host, iconVariant} = useContext(SideBarContext)
   const inSideBar = host !== null
-  // Something on the screen, a TwoPane, may ask for a Back button on a free left side.
-  const requestedBack = useRequestedBack(!inSideBar && !back && !leftIcon && !leftElement)
+  // A TwoPane on the screen may ask for Back: with this Header's own back button, or on a free left
+  // side while bars are horizontal.
+  const hasFreeSide = !inSideBar && !leftIcon
+  const requestedBack = useRequestedBack(
+    leftElement ? null : back ? 'own' : hasFreeSide ? 'free' : null
+  )
   const showsBack = !!back || requestedBack !== null
   const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
 
@@ -116,6 +120,12 @@ export const Header: FC<HeaderProps> = ({
         leftIcon?.accessibilityRole ?? (isLeftPressable || showsBack ? 'button' : undefined)
       }
       accessibilityLabel={leftIconLabel ?? (showsBack ? formatMessage('COMMON.BACK') : undefined)}
+      // What the app says of its own button does not hold for the one it lends.
+      {...(requestedBack && {
+        accessibilityRole: 'button',
+        accessibilityLabel: formatMessage('COMMON.BACK'),
+        accessibilityHint: undefined,
+      })}
       width={height}
       height={height}
       minWidth={height}
@@ -227,8 +237,8 @@ export const Header: FC<HeaderProps> = ({
             minWidth={height}
             justifyContentCenter
             {...leftContainer}>
-            {hasLeftIcon && !inSideBar && leftButton()}
-            {requestedBack && leftButton(LEAST_TARGET)}
+            {hasLeftIcon && !inSideBar && leftButton(requestedBack ? LEAST_TARGET : undefined)}
+            {requestedBack && !hasLeftIcon && leftButton(LEAST_TARGET)}
 
             {leftElement && isLeftElement && leftElement}
           </Item>

@@ -2,13 +2,13 @@ import React, {useCallback, useContext, useEffect, useLayoutEffect, useRef} from
 
 import {BackHandler} from 'react-native'
 
-import {SideBarContext, useBackInHeader, useSideBarItems} from '../../Container/contexts'
+import {SideBarContext, useBackPlace, useSideBarItems} from '../../Container/contexts'
 import {PaneBackButton} from '../components/PaneBackButton'
 
 /**
- * Offers Back while `onBack` is given: in the side bar of the Container, else in its Header, and
- * with Android's back button. Returns what the row above the pane has to do when neither of the
- * two bars shows it, else null.
+ * Offers Back while `onBack` is given: in the Header of the Container when that has a back button or
+ * room for one, else in the side bar, and with Android's back button. Returns what the row above the
+ * pane has to do when neither of the two shows it, else null.
  */
 export const usePaneBack = (onBack: (() => void) | undefined): (() => void) | null => {
   const {host, iconVariant} = useContext(SideBarContext)
@@ -21,9 +21,11 @@ export const usePaneBack = (onBack: (() => void) | undefined): (() => void) | nu
   })
   const press = useCallback(() => latest.current?.(), [])
 
+  const isOurs = useBackPlace(isOffered, press) === 'asker'
+
   useSideBarItems(
     'back',
-    isOffered && host
+    isOurs && host
       ? [
           {
             key: 'back',
@@ -38,7 +40,6 @@ export const usePaneBack = (onBack: (() => void) | undefined): (() => void) | nu
         ]
       : []
   )
-  const isInHeader = useBackInHeader(isOffered && !host, press)
 
   useEffect(() => {
     if (!isOffered) return
@@ -52,5 +53,5 @@ export const usePaneBack = (onBack: (() => void) | undefined): (() => void) | nu
     return () => subscription.remove()
   }, [isOffered, press])
 
-  return isOffered && !host && !isInHeader ? press : null
+  return isOurs && !host ? press : null
 }
