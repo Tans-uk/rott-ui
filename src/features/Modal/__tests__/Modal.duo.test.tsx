@@ -200,6 +200,8 @@ describe('a sheet that is open while the phone folds', () => {
       // First the new window with the old native values, then the settled ones.
       await act(async () => setStalePosture(from, to))
       const between = cardBox(view)
+      // Only the margin of a half open fold arrives late.
+      expect(between.width).toBe(to === 'halfOpen' ? 391.5 : width)
       expect(between.left).toBeGreaterThanOrEqual(0)
       expect(between.right).toBeLessThanOrEqual(postures[to].window.width)
       expect(between.height).toBeLessThanOrEqual(postures[to].window.height)
@@ -214,16 +216,96 @@ describe('a sheet that is open while the phone folds', () => {
 })
 
 describe('a sheet and the keyboard on a Duo', () => {
-  it('sticks to the keyboard under the same rule as elsewhere', async () => {
-    setPosture('openLeft')
-    const view = await render(<></>)
-    const enabled = () => view.getByTestId(FRAME).props.enabled
+  const sticks = (view: Awaited<ReturnType<typeof render>>) => view.getByTestId(FRAME).props.enabled
 
-    await show({height: 40, sticksToKeyboard: true})
-    expect(enabled()).toBe(true)
-    await act(async () => Modal.hideModal())
+  // The keyboard's top is at 951 - 336 = 615: a sheet of 50% starts at 713, behind it.
+  it('upright: a sheet of 50% sticks to the keyboard and keeps its height', async () => {
+    const setKeyboard = captureKeyboard()
+    setPosture('upright')
+    const view = await render(<></>)
     await show({height: 50, sticksToKeyboard: true})
-    expect(enabled()).toBe(false)
+    await setKeyboard(336)
+
+    expect(sticks(view)).toBe(true)
+    expect(cardBox(view).height).toBe(237.75)
+  })
+
+  it.each([
+    ['closed', 678, 342],
+    ['closedLandscapeRight', 466, 130],
+    ['upright', 475.5, 475.5],
+  ] as const)(
+    '%s: a sheet of 100%% sticks too, and stays inside the window',
+    async (name, height, lifted) => {
+      const setKeyboard = captureKeyboard()
+      setPosture(name)
+      const view = await render(<></>)
+      await show({height: 100, sticksToKeyboard: true})
+      expect(cardBox(view).height).toBe(height)
+
+      await setKeyboard(336)
+      expect(sticks(view)).toBe(true)
+      expect(cardBox(view).height).toBe(lifted)
+    }
+  )
+
+  it('does not stick when the sheet does not ask for it, or moves its own card', async () => {
+    setPosture('upright')
+    const view = await render(<></>)
+    await show({height: 40})
+    expect(sticks(view)).toBe(false)
+
+    await act(async () => Modal.hideModal())
+    await show({height: 100, transparent: true, sticksToKeyboard: true})
+    expect(sticks(view)).toBe(false)
+  })
+
+  it.each([
+    [49, true],
+    [50, false],
+  ])('on any other device a sheet of %d%% sticks: %s', async (height, enabled) => {
+    setPosture('plainPhone')
+    const view = await render(<></>)
+    await show({height, sticksToKeyboard: true})
+
+    // The first host view with the prop is the KeyboardProvider around the app.
+    const sticky = view.UNSAFE_root.findAll(
+      (node: any) => typeof node.type === 'string' && 'enabled' in node.props
+    ).at(-1)
+    expect(sticky!.props.enabled).toBe(enabled)
+  })
+
+  it('goes through a turn and a fold with the keyboard up', async () => {
+    const setKeyboard = captureKeyboard()
+    setPosture('upright')
+    const view = await render(<></>)
+    await show({height: 90, sticksToKeyboard: true, children: <TextInput testID='field' />})
+    const field = view.getByTestId('field')
+    const step = () => {
+      const {left, width, height} = cardBox(view)
+      expect(sticks(view)).toBe(true)
+
+      return [left, width, height]
+    }
+
+    await setKeyboard(336)
+    expect(step()).toEqual([0, 669, 427.95])
+
+    // The window first, then the keyboard's new height, then the native values.
+    await act(async () => setStalePosture('upright', 'openLeft'))
+    expect(step()).toEqual([475.5, 391.5, 669 - 336])
+    await setKeyboard(250)
+    expect(step()).toEqual([475.5, 391.5, 669 - 250])
+    await act(async () => setPosture('openLeft'))
+    expect(step()).toEqual([475.5, 391.5, 669 - 250])
+
+    await act(async () => setStalePosture('openLeft', 'closed'))
+    expect(step()).toEqual([0, 382, 678 - 250])
+    await setKeyboard(300)
+    await act(async () => setPosture('closed'))
+    expect(step()).toEqual([0, 382, 678 - 300])
+
+    expect(view.getByTestId('field')).toBe(field)
   })
 
   it.each([

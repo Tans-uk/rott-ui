@@ -1,5 +1,7 @@
 import React from 'react'
 
+import {I18nManager} from 'react-native'
+
 import {act, render} from '../../../__tests__/utils/testUtils'
 import {flat, followPostureInsets, setStalePosture} from '../../../layout/__fixtures__/overlays'
 import {resetPosture, setPosture} from '../../../layout/__fixtures__/postures'
@@ -62,6 +64,7 @@ beforeEach(followPostureInsets)
 
 afterEach(async () => {
   await act(async () => resetPosture())
+  I18nManager.isRTL = false
   jest.restoreAllMocks()
 })
 
@@ -80,6 +83,17 @@ describe('toasts on a Duo', () => {
     expect(area.props.pointerEvents).toBe('box-none')
     expect(view.getByTestId('toasts').props.offsetTop).toBe(30)
     expect(cardWidth(view)).toBe(342)
+  })
+
+  it('stay on the physical side of the strip in a right-to-left language', async () => {
+    I18nManager.isRTL = true
+    setPosture('halfOpen')
+    const view = await mount()
+    await show()
+
+    const area = flat(view.getByTestId(FRAME))
+    expect(area).toMatchObject({end: 495.5, width: 371.5})
+    expect(area.start).toBeUndefined()
   })
 
   it('leaves the screen as it is while there is no toast', async () => {

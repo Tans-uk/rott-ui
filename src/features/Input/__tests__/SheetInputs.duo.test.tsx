@@ -103,6 +103,18 @@ describe('SelectInput sheet on a Duo', () => {
     expect(cardBox(view).height).toBe(266)
   })
 
+  // 93% of an ordinary iPhone: there the keyboard may cover the end of the list. Upright only 139.5
+  // points of the sheet would be above a keyboard of 336.
+  it('upright: a searchable sheet of eight options rises above the keyboard as a whole', async () => {
+    const setKeyboard = captureKeyboard()
+    setPosture('upright')
+    const view = await openSelect(8, true)
+    await setKeyboard(336)
+
+    expect(view.getByTestId('modal-frame-test-id').props.enabled).toBe(true)
+    expect(cardBox(view).height).toBe(475.5)
+  })
+
   it('does not scroll a short list on any other device', async () => {
     setPosture('plainPhone')
 

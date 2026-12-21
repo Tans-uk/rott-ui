@@ -125,11 +125,14 @@ export const ModalComponent: FC<ModalProps> = ({
 
   const autoHeight = height === 'auto' && !fullScreen
   const numericHeight = height === 'auto' ? 0 : height
-  const canStickToKeyboard = !fullScreen && (autoHeight || numericHeight < 50)
-  // On a Duo a sheet with a numeric height gives way as well: its window can be 466 high.
-  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && sticksToKeyboard
   // An AlertDialog fills its modal and moves its own card above the keyboard.
   const cardMovesItself = !!frame && !!transparent && height === 100
+  // From 50 percent on, enough of a sheet stays above the keyboard on an ordinary phone. On a Duo
+  // the percentage is of a smaller area, which the keyboard can cover, so there any sheet sticks.
+  const canStickToKeyboard =
+    !fullScreen && (autoHeight || numericHeight < 50 || (!!frame && !cardMovesItself))
+  // On a Duo a sheet with a numeric height gives way as well: its window can be 466 high.
+  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && sticksToKeyboard
   const followsKeyboard = fitsKeyboard || cardMovesItself
 
   // Only an 'auto' sheet that sticks to the keyboard follows it (on a Duo also the two above): the
@@ -188,7 +191,7 @@ export const ModalComponent: FC<ModalProps> = ({
   const modalHeightByPercentage = cardMovesItself
     ? windowHeight - raisedTop
     : fullScreen || height === 100
-      ? maxHeight
+      ? Math.min(maxHeight, maxHeightAboveKeyboard)
       : autoHeight
         ? autoMaxHeight
         : frame && !heightFromContent
