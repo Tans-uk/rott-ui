@@ -34,6 +34,9 @@ let notifiedLayout: ScreenLayout | null = null
 let windowSubscription: {remove: () => void} | null = null
 const listeners = new Set<() => void>()
 
+/** Whether this is a Duo, from the native state alone: cheap enough for every size calculation. */
+export const isDuo = (): boolean => nativeState?.isDuo ?? false
+
 /**
  * The current layout, with the live window: right after a window change it already has the new
  * size. The same object for as long as its values are the same.

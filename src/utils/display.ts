@@ -1,6 +1,6 @@
 import {Dimensions, PixelRatio, Platform} from 'react-native'
 
-import {getScreenLayout} from '../layout/screenStore'
+import {getScreenLayout, isDuo} from '../layout/screenStore'
 import {themeConfig} from '../providers/RottProvider'
 
 // Read once: on every device but a Duo, sizes keep the window the app started with.
@@ -31,17 +31,13 @@ const getReferenceDevice = () => {
 }
 
 /** The window that percentages refer to: live on a Duo, the one read at start elsewhere. */
-const getWindow = () => {
-  const {isDuo, window} = getScreenLayout()
-
-  return isDuo ? window : {width, height}
-}
+const getWindow = () => (isDuo() ? getScreenLayout().window : {width, height})
 
 /**
  * The size the scale factors compare with the reference device. On a Duo that is an ordinary
  * iPhone in every posture, so controls keep their size and styles stay right when it folds.
  */
-const getScaleBase = () => (getScreenLayout().isDuo ? DEFAULT_REFERENCE_DEVICE : {width, height})
+const getScaleBase = () => (isDuo() ? DEFAULT_REFERENCE_DEVICE : {width, height})
 
 const getWidthBaseScale = () => getScaleBase().width / getReferenceDevice().width
 const getHeightBaseScale = () => getScaleBase().height / getReferenceDevice().height

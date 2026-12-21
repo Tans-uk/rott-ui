@@ -2,7 +2,7 @@ import {createContext, useContext, type Context} from 'react'
 
 import {Dimensions, Platform} from 'react-native'
 
-import {getScreenLayout} from '../layout/screenStore'
+import {isDuo} from '../layout/screenStore'
 
 import {
   SafeAreaFrameContext,
@@ -25,7 +25,7 @@ const InsetsContext: Context<EdgeInsets | null> =
 const correctedInsets = (frame: Rect, insets: EdgeInsets): EdgeInsets => {
   // On a Duo the screen's size stays that of the outer screen after opening, so nothing can be
   // worked out from it.
-  if (getScreenLayout().isDuo) return insets
+  if (isDuo()) return insets
 
   const {height: frameHeight, y: frameOffsetY, width: frameWidth, x: frameOffsetX} = frame
 

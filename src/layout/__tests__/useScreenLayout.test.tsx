@@ -6,7 +6,7 @@ import {layoutOf, plainPhone, postures, resetScreenStore} from '../__fixtures__/
 import {RottProvider} from '../../providers/RottProvider'
 import {ScreenInsetsFeed} from '../ScreenInsetsFeed'
 import {type NativeScreenState, type ScreenLayout} from '../screenLayout'
-import {getScreenLayout, setInsets, setNativeState, subscribe} from '../screenStore'
+import {getScreenLayout, isDuo, setInsets, setNativeState, subscribe} from '../screenStore'
 import {useScreenLayout} from '../useScreenLayout'
 
 import {act, renderAsync} from '@testing-library/react-native'
@@ -69,6 +69,29 @@ describe('screen store', () => {
     setWindow(plainPhone.window)
     expect(getScreenLayout().window).toEqual(plainPhone.window)
     expect(getScreenLayout().insets).toEqual(plainPhone.insets)
+  })
+
+  it('tells a Duo from the native state alone, without reading Dimensions', () => {
+    const get = jest.spyOn(Dimensions, 'get')
+
+    try {
+      expect(isDuo()).toBe(false)
+
+      setNativeState(postures.closed.native)
+      get.mockClear()
+      expect(isDuo()).toBe(true)
+      expect(get).not.toHaveBeenCalled()
+
+      setNativeState({...postures.closed.native!, isDuo: false})
+      expect(isDuo()).toBe(false)
+
+      setNativeState(null)
+      get.mockClear()
+      expect(isDuo()).toBe(false)
+      expect(get).not.toHaveBeenCalled()
+    } finally {
+      get.mockRestore()
+    }
   })
 
   it('returns the same object while nothing changed', () => {

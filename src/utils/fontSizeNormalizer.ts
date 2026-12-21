@@ -1,6 +1,6 @@
 import {Dimensions} from 'react-native'
 
-import {getScreenLayout} from '../layout/screenStore'
+import {isDuo} from '../layout/screenStore'
 import {themeConfig} from '../providers/RottProvider'
 import {theme} from '../theme'
 
@@ -10,7 +10,7 @@ export const fontSizeNormalizer = (fontSize: string | number): number | string =
   if (typeof fontSize === 'number') return fontSize
 
   // A Duo counts as a normal-width phone in every posture.
-  const isSmallScreen = !getScreenLayout().isDuo && Dimensions.get('window').width < 380
+  const isSmallScreen = !isDuo() && Dimensions.get('window').width < 380
 
   // rott.config primary, RottProvider config fallback
   const configured = theme?.fontSizes?.[fontSize] ?? themeConfig?.fontSizes?.[fontSize]
