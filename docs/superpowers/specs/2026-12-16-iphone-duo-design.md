@@ -92,7 +92,7 @@ On every other device all of `display` stays as it is today, read once at start,
 
 ### Side bar
 
-`Header` and `BottomMenu` look for the nearest enclosing `Container`. When `sideBarEdge` is set, that `Container` becomes the host. When it is null, `Container`, `Header`, `BottomMenu` and `Content` render exactly the same tree as today.
+`Header` and `BottomMenu` look for the `Container` of their screen: the outermost one around them, because only its edge is the window's edge where the strip is. When `sideBarEdge` is set, that `Container` becomes the host. A `Container` inside another one neither hosts nor keeps the strip free, and bars inside it stay horizontal. When it is null, `Container`, `Header`, `BottomMenu` and `Content` render exactly the same tree as today.
 
 - It keeps the strip free for its content and draws the bar there, full height, as wide as the inset.
 - The left app in Split View is the one case where the system names an edge but reserves no strip (measured). There the bar takes the width the strip had when it was last seen in this run, or 84 scaled like other sizes when none was seen yet, and has no status reserve. This width is the only number in the code that is not read live.
@@ -107,7 +107,9 @@ On every other device all of `display` stays as it is today, read once at start,
 
 Upright, `sideBarEdge` is null and bars stay horizontal. The header keeps clear of the status area.
 
-A `Header` or `BottomMenu` outside a `Container`, for example in a navigator's tab bar, stays horizontal. A `header` inside a `Modal` always stays horizontal.
+A `Header` or `BottomMenu` outside a `Container`, for example in a navigator's tab bar, stays horizontal. So does one inside a `Content`: what scrolls with the content is content, not the screen's bars (an app that lets its header scroll away, or a page that shows bars as examples). A `header` inside a `Modal` always stays horizontal.
+
+The side, the reserves and the fold reach JavaScript 100 to 600 ms after the window's size (the native module waits for a settled reading). In that time no bar is drawn where nothing is reserved; bars that are about to move to the side stay horizontal a moment longer, and the first button can sit at the previous posture's distance from the top until the new value arrives.
 
 Off switch in `rott.config` and `RottProvider`: `layout: {sideBar: 'auto' | 'off'}`, default `'auto'`, merged like the other config keys. With `'off'`, bars stay horizontal and the strip is still kept free.
 
