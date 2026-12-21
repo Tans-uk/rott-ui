@@ -122,7 +122,9 @@ menu then takes no space at the bottom of the screen, and `Content` ignores the 
 - Items that do not fit move into a last item, "More", which opens an
   [ActionMenu](./action-menu.md) with their titles, or their `accessibilityLabel` when they have
   none. From there `onPress` runs without an event.
-- A BottomMenu outside a `Container`, for example in a navigator's tab bar, stays horizontal.
+- Only the outermost Container of the screen has the bar. A BottomMenu in a Container inside it,
+  inside a [Content](./content.md) or outside a Container, for example in a navigator's tab bar,
+  stays horizontal.
 
 ## Examples
 

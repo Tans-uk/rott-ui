@@ -111,9 +111,14 @@ They keep their handlers, labels and `testID`.
 
 - The title, subtitle, logo, `children`, `leftElement` and `rightElement` stay in the row above the
   content. When nothing is left there, the row is not drawn.
-- The bar has the Header's background, or the `BottomMenu`'s when there is one. Icons without a
-  `variant` of their own take a colour that is readable on it.
-- A Header in a modal stays horizontal.
+- The bar has the `BottomMenu`'s background when there is one, otherwise the Header's, or the
+  Container's when the Header's is missing or transparent. Icons without a `variant` of their own
+  take a colour that is readable on it; on a literal colour such as `"#123456"` they are white.
+- Only the outermost Container of the screen has the bar. A Header in a Container inside it, inside a
+  [Content](./content.md) or in a [Modal](./modal.md) stays horizontal.
+- In React Native's own `Modal` inside a Container, the buttons go to the bar behind the modal, where
+  they cannot be reached. Use the library's `Modal`, or give the modal's content a Container of its
+  own.
 
 ## Props
 

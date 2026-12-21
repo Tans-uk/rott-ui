@@ -109,9 +109,14 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
 
 - Başlık, alt başlık, logo, `children`, `leftElement` ve `rightElement` içeriğin üstündeki satırda
   kalır. Orada hiçbir şey kalmadığında satır çizilmez.
-- Bar, Header'ın arka planını alır; bir `BottomMenu` varsa onunkini. Kendi `variant`'ı olmayan
-  ikonlar bu arka planda okunan bir renk alır.
-- Modal içindeki bir Header yatay kalır.
+- Bir `BottomMenu` varsa bar onun arka planını alır, yoksa Header'ınkini; Header'ınki verilmemişse ya
+  da saydamsa Container'ınkini. Kendi `variant`'ı olmayan ikonlar bu arka planda okunan bir renk alır;
+  `"#123456"` gibi düz bir renk değerinde beyazdırlar.
+- Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
+  [Content](./content.md) içinde ya da bir [Modal](./modal.md)'da olan Header yatay kalır.
+- Container içindeki, React Native'in kendi `Modal`'ında butonlar modal'ın arkasındaki bar'a gider ve
+  onlara ulaşılamaz. Library'nin `Modal`'ını kullanın ya da modal'ın içeriğine kendi Container'ını
+  verin.
 
 ## Props {#props}
 

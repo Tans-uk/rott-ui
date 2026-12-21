@@ -121,7 +121,9 @@ ekranın altında yer kaplamaz ve `Content`, `hasBottomMenu`'nün ek boşluğunu
 - Sığmayan öğeler, en sondaki "Diğer" öğesine taşınır. Bu öğe, başlıklarını, başlığı olmayanların
   `accessibilityLabel`'ını gösteren bir [ActionMenu](./action-menu.md) açar. Oradan `onPress` event
   almadan çalışır.
-- `Container` dışındaki bir BottomMenu, örneğin bir navigator'ın tab bar'ında, yatay kalır.
+- Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
+  [Content](./content.md) içinde ya da Container dışında, örneğin bir navigator'ın tab bar'ında olan
+  BottomMenu yatay kalır.
 
 ## Örnekler {#examples}
 

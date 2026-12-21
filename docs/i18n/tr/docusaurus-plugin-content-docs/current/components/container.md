@@ -76,8 +76,15 @@ için bir şerit ayırır. Container bu şeridi boş bırakır ve içine dikey b
 öğeleri bulunur. İkisi de yoksa bar da yoktur. Dik tutulurken ve diğer bütün cihazlarda hiçbir şey
 değişmez.
 
-- Bar, `Header`'ı ya da `BottomMenu`'yü saran Container'a aittir. Container dışında, başka bir
-  Container'ın içindeki `Container`'da ya da bir modal'da olanlar yatay kalır.
+- Bar yalnız ekranın en dıştaki Container'ındadır; şeridi de o boş bırakır. Onun içindeki bir
+  Container'daki bar'lar yatay kalır; Container dışındakiler ve `Modal` içindekiler de öyle.
+- [Content](./content.md) içindeki bar'lar içeriktir: oldukları yerde kalırlar. Content içindeki bir
+  Container'ın bar'ı yoktur ve şeridi boş bırakmaz.
+- Container içindeki, React Native'in kendi `Modal`'ı yine o Container'a aittir; içindeki bir `Header`
+  butonlarını modal'ın arkasındaki bar'a gönderir. Library'nin [Modal](./modal.md)'ını kullanın ya da
+  modal'ın içeriğine kendi Container'ını verin; oradaki bar'lar yatay kalır.
+- Bar, `BottomMenu`'nün ya da `Header`'ın arka planını alır. İkisinde de yoksa ya da Header'ınki
+  saydamsa Container'ınkini alır.
 - Split View'da soldaki uygulama için sistem şerit ayırmaz. Orada yeri Container kendisi açar, yalnız
   bar'da gösterilecek bir şey varsa.
 - Bar'ları yatay tutmak için [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'`

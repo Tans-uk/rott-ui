@@ -75,8 +75,15 @@ with the buttons of its [Header](./header.md#iphone-duo) at the top and the item
 [BottomMenu](./bottom-menu.md#iphone-duo) at the bottom. Without either there is no bar. Held
 upright, and on every other device, nothing changes.
 
-- The bar belongs to the Container around the `Header` or `BottomMenu`. One outside a Container, in
-  a `Container` inside another one, or in a modal stays horizontal.
+- Only the outermost Container of the screen has the bar and keeps the strip free. Bars in a
+  Container inside it stay horizontal, and so do bars outside a Container or in a `Modal`.
+- Bars inside a [Content](./content.md) are content: they stay where they are. A Container inside a
+  Content has no bar and keeps no strip free.
+- React Native's own `Modal` inside a Container still belongs to that Container, so a `Header` in it
+  sends its buttons to the bar behind the modal. Use the library's [Modal](./modal.md), or give the
+  modal's content a Container of its own; bars in that one stay horizontal.
+- The bar has the background of the `BottomMenu`, or of the `Header`. When neither has one, or the
+  Header's is transparent, it has the Container's.
 - In the left app in Split View the system reserves no strip. There the Container makes room for
   the bar itself, and only when it has something to show.
 - To keep bars horizontal, set [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
