@@ -33,7 +33,12 @@ export const BottomMenu: FC<BottomMenuProps> = ({menuItems}) => {
   const {bottom} = useSafeArea()
   const inSideBar = useSideBarHost() !== null
 
-  useSideBarItems('menu', inSideBar ? sideBarItems(menuItems) : [], themeConfig.colors.secondary)
+  useSideBarItems(
+    'menu',
+    inSideBar ? sideBarItems(menuItems) : [],
+    // By name, so that the bar can tell what is readable on it.
+    themeConfig.colors.secondary ? 'secondary' : undefined
+  )
 
   if (inSideBar) return null
 

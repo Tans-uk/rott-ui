@@ -344,113 +344,115 @@ export const ModalComponent: FC<ModalProps> = ({
           noPadding
           backgroundColor={sheetMotion ? 'transparent' : themeConfig.colors['neutral-alpha-700']}
           row>
-          <Animated.View
-            {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
-            {...(inert ? {pointerEvents: 'none' as const} : undefined)}
-            style={[ModalStyles().animatedViewStyles, bodyStyle]}>
-            <ModalContentContainer
-              height={autoHeight ? undefined : modalHeightByPercentage}
-              {...(autoHeight
-                ? {
-                    maxHeight: autoMaxHeight,
-                    onLayout: (event: LayoutChangeEvent) =>
-                      setMeasuredHeight(event.nativeEvent.layout.height),
-                  }
-                : undefined)}
-              radius={radius}
-              backgroundColor={transparent ? 'transparent' : backgroundColor}
-              justifyContentCenter={justifyContentCenter}
-              alignItemsCenter={alignItemsCenter}
-              modalContainerMarginBottom={modalContainerMarginBottom}>
-              {header && (
-                <Item
-                  size='full'
-                  paddingTop={hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8}
-                  backgroundColor={
-                    headerBackgroundColor
-                      ? colorFromVariant(headerBackgroundColor)
-                      : fullScreen
-                        ? themeConfig.colors['grey-800']
-                        : themeConfig.colors['grey-900']
-                  }
-                  borderTopStartRadius={radius}
-                  borderTopEndRadius={radius}
-                  justifyContentCenter={!isValidElement(header)}
-                  alignItemsCenter={!isValidElement(header)}
+          {/* Bars inside a modal stay horizontal and never go to a Container behind it. Inside the
+              Content, which says the same of a page but would keep a Container in a fullScreen modal
+              from keeping the strip free. */}
+          <SideBarContext.Provider value={fullScreen ? FULL_SCREEN_OVERLAY : ENCLOSED}>
+            <Animated.View
+              {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
+              {...(inert ? {pointerEvents: 'none' as const} : undefined)}
+              style={[ModalStyles().animatedViewStyles, bodyStyle]}>
+              <ModalContentContainer
+                height={autoHeight ? undefined : modalHeightByPercentage}
+                {...(autoHeight
+                  ? {
+                      maxHeight: autoMaxHeight,
+                      onLayout: (event: LayoutChangeEvent) =>
+                        setMeasuredHeight(event.nativeEvent.layout.height),
+                    }
+                  : undefined)}
+                radius={radius}
+                backgroundColor={transparent ? 'transparent' : backgroundColor}
+                justifyContentCenter={justifyContentCenter}
+                alignItemsCenter={alignItemsCenter}
+                modalContainerMarginBottom={modalContainerMarginBottom}>
+                {header && (
+                  <Item
+                    size='full'
+                    paddingTop={hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8}
+                    backgroundColor={
+                      headerBackgroundColor
+                        ? colorFromVariant(headerBackgroundColor)
+                        : fullScreen
+                          ? themeConfig.colors['grey-800']
+                          : themeConfig.colors['grey-900']
+                    }
+                    borderTopStartRadius={radius}
+                    borderTopEndRadius={radius}
+                    justifyContentCenter={!isValidElement(header)}
+                    alignItemsCenter={!isValidElement(header)}
 
-                  // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
-                  // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
-                >
-                  {renderHandle(true)}
+                    // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
+                    // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
+                  >
+                    {renderHandle(true)}
 
-                  {isValidElement(header) && header}
-                  {!isValidElement(header) && (
-                    <Header
-                      testID={headerTestId}
-                      title={(header as HeaderProps)?.title}
-                      subTitle={(header as HeaderProps)?.subTitle}
-                      logo={(header as HeaderProps)?.logo}
-                      paddingHorizontal={
-                        (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
-                      }
-                      rightIcon={
-                        closeButton
-                          ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
-                          : (header as HeaderProps)?.rightIcon
-                            ? (header as HeaderProps)?.rightIcon
-                            : undefined
-                      }
-                      leftIcon={(header as HeaderProps)?.leftIcon}
-                      {...(header as HeaderProps)}
-                    />
-                  )}
-                </Item>
-              )}
+                    {isValidElement(header) && header}
+                    {!isValidElement(header) && (
+                      <Header
+                        testID={headerTestId}
+                        title={(header as HeaderProps)?.title}
+                        subTitle={(header as HeaderProps)?.subTitle}
+                        logo={(header as HeaderProps)?.logo}
+                        paddingHorizontal={
+                          (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
+                        }
+                        rightIcon={
+                          closeButton
+                            ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
+                            : (header as HeaderProps)?.rightIcon
+                              ? (header as HeaderProps)?.rightIcon
+                              : undefined
+                        }
+                        leftIcon={(header as HeaderProps)?.leftIcon}
+                        {...(header as HeaderProps)}
+                      />
+                    )}
+                  </Item>
+                )}
 
-              {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
-              {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
+                {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
+                {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
 
-              {children}
+                {children}
 
-              {hasChildModal && (
-                <ModalComponent
-                  {...modals?.filter((modal) => modal.id !== id)[0]}
-                  modals={modals?.filter((modal) => modal.id !== id)}
-                />
-              )}
-            </ModalContentContainer>
-          </Animated.View>
+                {hasChildModal && (
+                  <ModalComponent
+                    {...modals?.filter((modal) => modal.id !== id)[0]}
+                    modals={modals?.filter((modal) => modal.id !== id)}
+                  />
+                )}
+              </ModalContentContainer>
+            </Animated.View>
+          </SideBarContext.Provider>
         </Content>
       </KeyboardStickyView>
     </>
   )
 
   return (
-    // Bars inside a modal stay horizontal and never go to a Container behind it.
-    <SideBarContext.Provider value={fullScreen ? FULL_SCREEN_OVERLAY : ENCLOSED}>
-      <RNModal
-        statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-        navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
-        transparent={!fullScreen}
-        animationType={sheetMotion ? 'none' : animationType}
-        style={{height: modalHeightByPercentage}}
-        visible={visible}
-        onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
-        {...props}>
-        {sheetMotion ? (
-          <SheetMotion
-            key={id}
-            modal={sheetModal}
-            closing={sheetClosing}
-            sheetHeight={sheetHeight}
-            dragY={translateY}
-            onExited={completeHide ?? (() => Modal.hideModal(id))}>
-            {renderBody}
-          </SheetMotion>
-        ) : (
-          renderBody(animatedStyles)
-        )}
-      </RNModal>
-    </SideBarContext.Provider>
+    <RNModal
+      statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+      navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
+      transparent={!fullScreen}
+      animationType={sheetMotion ? 'none' : animationType}
+      style={{height: modalHeightByPercentage}}
+      visible={visible}
+      onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
+      {...props}>
+      {sheetMotion ? (
+        <SheetMotion
+          key={id}
+          modal={sheetModal}
+          closing={sheetClosing}
+          sheetHeight={sheetHeight}
+          dragY={translateY}
+          onExited={completeHide ?? (() => Modal.hideModal(id))}>
+          {renderBody}
+        </SheetMotion>
+      ) : (
+        renderBody(animatedStyles)
+      )}
+    </RNModal>
   )
 }

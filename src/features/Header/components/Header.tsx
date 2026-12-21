@@ -6,9 +6,8 @@ import {RottUiContext} from '../../../contexts'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
-import {textcolorFromVariant} from '../../../utils'
 import {SideBarContext, useSideBarItems} from '../../Container/contexts'
-import {sideBarMetrics} from '../../Container/utils'
+import {isGround, readableOn, sideBarMetrics} from '../../Container/utils'
 import {Content} from '../../Content'
 import {Icon, type IconProps} from '../../Icon'
 import {Image} from '../../Image'
@@ -75,15 +74,7 @@ export const Header: FC<HeaderProps> = ({
   // Titles and icons follow a built-in background so they stay readable. Over a dark picture
   // (transparent, or an outline colour, which is transparent too) and on the default dark bar
   // they keep white, and so do literal colours, which are unknown.
-  const hasVariantBackground =
-    !defaultBackgroundColor &&
-    !!backgroundColor &&
-    backgroundColor !== 'transparent' &&
-    !backgroundColor.endsWith('-outline') &&
-    Object.prototype.hasOwnProperty.call(themeConfig.colors, backgroundColor)
-  const onColor: Variant = hasVariantBackground
-    ? (textcolorFromVariant(backgroundColor as Variant) as Variant)
-    : 'white'
+  const onColor = defaultBackgroundColor ? 'white' : readableOn(backgroundColor)
   const isLeftElement = isValidElement(leftElement)
   const isRightElement = isValidElement(rightElement)
 
@@ -102,13 +93,13 @@ export const Header: FC<HeaderProps> = ({
     goBackFunction,
   })
 
-  const {host, menuInBar} = useContext(SideBarContext)
+  const {host, iconVariant} = useContext(SideBarContext)
   const inSideBar = host !== null
   const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
 
-  // A button in the side bar sits on the menu's background when a BottomMenu is there as well.
-  const iconColor: Variant =
-    inSideBar && menuInBar ? (textcolorFromVariant('secondary') as Variant) : onColor
+  // In the side bar a button leaves the header's ground for the bar's, unless it brings its own.
+  const iconColor = (icon: HeaderProps['leftIcon']): Variant =>
+    inSideBar && !isGround(icon?.backgroundColor) ? (iconVariant ?? onColor) : onColor
 
   /** The same button in the row and, with `style`, in the side bar. */
   const leftButton = (style?: StyleProp<ViewStyle>) => (
@@ -135,7 +126,7 @@ export const Header: FC<HeaderProps> = ({
         width={24}
         height={24}
         strokeWidth={back ? 2 : leftIcon?.strokeWidth}
-        variant={(leftIcon as IconProps)?.variant ?? iconColor}
+        variant={(leftIcon as IconProps)?.variant ?? iconColor(leftIcon)}
         mode={(leftIcon as IconProps)?.mode}
         noStroke={(leftIcon as IconProps)?.noStroke}
         {...(typeof leftIcon === 'object' ? (leftIconRest as IconProps) : {})}
@@ -166,7 +157,7 @@ export const Header: FC<HeaderProps> = ({
           width={24}
           height={24}
           strokeWidth={back ? 2 : rightIcon?.strokeWidth}
-          variant={(rightIcon as IconProps)?.variant ?? iconColor}
+          variant={(rightIcon as IconProps)?.variant ?? iconColor(rightIcon)}
           mode={(rightIcon as IconProps)?.mode}
           noStroke={(rightIcon as IconProps)?.noStroke}
           {...(typeof rightIcon === 'object' ? (rightIconRest as IconProps) : {})}

@@ -1,6 +1,6 @@
 import React, {useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
 
-import {I18nManager, StyleSheet, Text, View} from 'react-native'
+import {I18nManager, Modal, StyleSheet, Text, View} from 'react-native'
 
 import {act, fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import {
@@ -11,7 +11,6 @@ import {
 } from '../../../layout/__fixtures__/postures'
 import {getScreenLayout, setInsets, setNativeState} from '../../../layout/screenStore'
 import {RottProvider, themeConfig} from '../../../providers'
-import {display} from '../../../utils'
 import {ActionMenuComponent} from '../../ActionMenu'
 import {AlertDialogComponent} from '../../AlertDialog'
 import {BottomMenu, type BottomMenuItemModel} from '../../BottomMenu'
@@ -36,6 +35,8 @@ type TestNode = {
 const {create} = require('react-test-renderer') as {
   create: (element: ReactNode) => {root: TestNode; toJSON: () => unknown; unmount: () => void}
 }
+
+const {white: whiteStyle} = StyleSheet.create({white: {backgroundColor: 'white'}})
 
 const LEFT = 'header-left-pressable-test-id'
 const RIGHT = 'header-right-pressable-test-id'
@@ -437,50 +438,197 @@ describe('while the native values are still those of the previous posture', () =
   })
 })
 
-describe('without a side bar', () => {
-  type Node = {type: string; props: Record<string, unknown>; children: (Node | string)[] | null}
-  const outline = (node: Node | string): unknown =>
-    typeof node === 'string'
-      ? node
-      : [
-          (node.props.testID as string | undefined) ?? node.type,
-          ...(node.children ?? []).map(outline),
-        ]
+describe('the ground of the bar', () => {
+  beforeEach(() => setPosture('closed'))
 
-  it.each(['upright', 'plainPhone'] as const)(
-    '%s: the tree a Container always had',
-    async (name) => {
-      setPosture(name)
+  const chevron = (view: Rendered) => within(bar(view)).getByTestId('mock-icon').props.fill
+  const ground = (view: Rendered) => flat(bar(view).props.style).backgroundColor
+
+  it.each(['transparent', 'primary-outline', undefined])(
+    "is the Container's when the Header has none of its own (%s)",
+    async (backgroundColor) => {
       const view = await render(
-        <Container testID='container'>
-          <Header title='Title' />
-          <Content testID='content' hasBottomMenu />
+        <Container backgroundColor='white'>
+          <Header back backgroundColor={backgroundColor} />
         </Container>
       )
-      const container = (view.toJSON() as unknown as {children: Node[]}).children[0]!.children![0]!
 
-      expect(outline(container)).toEqual([
-        'container',
-        [
-          'View',
-          // The status bar, and the space for the top safe area.
-          ['View'],
-          ['View'],
-          [
-            'header-test-id',
-            ['View', ['View'], ['View', ['header-title-test-id', 'Title']], ['View']],
-          ],
-          ['content'],
-        ],
-      ])
-      expect(containerStyle(view)).toEqual({
-        backgroundColor: themeConfig.colors['grey-800'],
-        flex: 1,
-        paddingHorizontal: undefined,
-      })
-      expect(flat(view.getByTestId('content').props.style).paddingBottom).toBe(display.px(88))
+      expect(ground(view)).toBe(themeConfig.colors.white)
+      expect(chevron(view)).toBe(themeConfig.colors['grey-900'])
     }
   )
+
+  it('is the default Container colour, with light icons, when nothing sets one', async () => {
+    const view = await render(
+      <Container>
+        <Header back />
+      </Container>
+    )
+
+    expect(ground(view)).toBe(themeConfig.colors['grey-800'])
+    expect(chevron(view)).toBe(themeConfig.colors.white)
+  })
+
+  it('is what the style of the Container paints', async () => {
+    const view = await render(
+      <Container backgroundColor='grey-900' style={whiteStyle}>
+        <Header back />
+      </Container>
+    )
+
+    expect(chevron(view)).toBe(themeConfig.colors['grey-900'])
+  })
+
+  it("keeps an app's own icon colour", async () => {
+    const view = await render(
+      <Container backgroundColor='white'>
+        <Header back leftIcon={{name: 'user', variant: 'danger'}} />
+      </Container>
+    )
+
+    expect(chevron(view)).toBe(themeConfig.colors.danger)
+  })
+
+  it('leaves the icon of a button that brings its own background', async () => {
+    const view = await render(
+      <Container backgroundColor='white'>
+        <Header leftIcon={{name: 'user', rounded: true, backgroundColor: 'neutral-alpha-700'}} />
+      </Container>
+    )
+
+    expect(chevron(view)).toBe(themeConfig.colors.white)
+  })
+
+  it('leaves the title for its own ground', async () => {
+    const view = await render(
+      <Container backgroundColor='white'>
+        <Header back title='Title' backgroundColor='transparent' />
+      </Container>
+    )
+
+    expect(flat(view.getByText('Title').props.style).color).toBe(themeConfig.colors.white)
+  })
+
+  it('takes the first Header that has one, for the buttons of every Header', async () => {
+    const view = await render(
+      <Container backgroundColor='grey-900'>
+        <Header back />
+        <Header rightIcon={{name: 'search', onPress: () => {}}} backgroundColor='white' />
+      </Container>
+    )
+
+    expect(ground(view)).toBe(themeConfig.colors.white)
+    expect(
+      within(bar(view))
+        .getAllByTestId('mock-icon')
+        .map(({props}) => props.fill)
+    ).toEqual([themeConfig.colors['grey-900'], themeConfig.colors['grey-900']])
+  })
+})
+
+describe('the closeOnClick scrim', () => {
+  // In a right-to-left layout React Native moves left and right onto start and end, over them.
+  it.each([
+    [false, 'end'],
+    [true, 'start'],
+  ] as const)('covers the strip too, right-to-left %s', async (isRTL, side) => {
+    I18nManager.isRTL = isRTL
+    setPosture('closed')
+    const view = await render(<Container closeOnClick />)
+    const style = flat(view.getByTestId('pressable-test-id').props.style)
+
+    expect(style).toMatchObject({
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      start: 0,
+      end: 0,
+      [side]: -84,
+    })
+    expect(style).not.toHaveProperty('left')
+    expect(style).not.toHaveProperty('right')
+  })
+})
+
+describe('a mounted screen going through late native values', () => {
+  const steps = async (from: PostureName, to: PostureName) => {
+    const mounted = jest.fn()
+    const Body = () => {
+      useEffect(() => mounted(), [])
+
+      return null
+    }
+    setPosture(from)
+    const view = await render(
+      <Screen>
+        <Body />
+      </Screen>
+    )
+    const drawn = () => {
+      const side = view.queryByTestId('side-bar')
+      const {borderStartWidth, borderEndWidth} = containerStyle(view)
+      const {start, end, paddingTop, paddingBottom} = flat(side?.props.style) ?? {}
+
+      return {
+        bar: side && {side: start === undefined ? 'right' : 'left', offset: start ?? end},
+        space: side && [paddingTop, paddingBottom],
+        horizontal: view.queryByTestId('bottom-menu-container') !== null,
+        strip: [borderStartWidth ?? 0, borderEndWidth ?? 0],
+      }
+    }
+    const rest = drawn()
+    await act(async () => setStale(from, to))
+    const late = drawn()
+    await act(async () => setPosture(to))
+    const settled = drawn()
+    expect(mounted).toHaveBeenCalledTimes(1)
+
+    return {rest, late, settled}
+  }
+  const none = {bar: null, space: null, horizontal: true, strip: [0, 0]}
+  const right = (top: number, bottom = 34) => ({
+    bar: {side: 'right', offset: -84},
+    space: [top, bottom],
+    horizontal: false,
+    strip: [0, 84],
+  })
+
+  it('closed to open sideways: the bar stays, the first button moves when the reserve arrives', async () => {
+    expect(await steps('closed', 'openLeft')).toEqual({
+      rest: right(180),
+      late: right(180),
+      settled: right(130),
+    })
+  })
+
+  it('open sideways to upright: horizontal at once', async () => {
+    expect(await steps('openLeft', 'upright')).toEqual({
+      rest: right(130),
+      late: none,
+      settled: none,
+    })
+  })
+
+  it('upright to sideways: the strip is free at once, the bars move when the edge arrives', async () => {
+    expect(await steps('upright', 'openLeft')).toEqual({
+      rest: none,
+      late: {...none, strip: [0, 84]},
+      settled: right(130),
+    })
+  })
+
+  it('open sideways to the left Split View app: no bar on either side until the edge arrives', async () => {
+    expect(await steps('openLeft', 'splitLeft')).toEqual({
+      rest: right(130),
+      late: none,
+      settled: {
+        bar: {side: 'left', offset: -84},
+        space: [6, 34],
+        horizontal: false,
+        strip: [84, 0],
+      },
+    })
+  })
 })
 
 describe('More', () => {
@@ -554,6 +702,35 @@ describe('More', () => {
     await act(async () => setPosture('openLeft'))
     expect(view.queryByTestId(MORE)).toBeNull()
   })
+
+  // Two buttons and their gaps take 44 + 4 + 44 + 4 = 96; a column of n items 58n - 2.
+  // Strip on the left: 466 - (82 + 6) - 34 - 96 = 248, room for 4. On the right:
+  // 466 - 6 - 82 - 96 = 282, also 4 (5 need 288). Five items do not fit: three and More.
+  it.each(['closedLandscapeLeft', 'closedLandscapeRight'] as const)(
+    '%s, 466 high: five items and two header buttons give three items and More',
+    async (name) => {
+      setPosture(name)
+      const view = await render(
+        <Container>
+          <Header back rightIcon={{name: 'search', onPress: () => {}}} />
+          <BottomMenu menuItems={menu(5)} />
+        </Container>
+      )
+
+      expect(buttonIds(bar(view))).toEqual([LEFT, RIGHT, 'menu-0', 'menu-1', 'menu-2', MORE])
+    }
+  )
+
+  it.each(['closedLandscapeLeft', 'closedLandscapeRight'] as const)(
+    '%s, 466 high: five items fit beside one header button',
+    async (name) => {
+      setPosture(name)
+      const view = await render(<Screen items={5} />)
+
+      expect(buttonIds(bar(view))).toHaveLength(6)
+      expect(view.queryByTestId(MORE)).toBeNull()
+    }
+  )
 
   it('keeps every header button when there is hardly any room', async () => {
     setPosture('closedLandscapeLeft')
@@ -659,6 +836,82 @@ describe('registration', () => {
     expect(within(view.getByTestId('header-test-id')).getByTestId(LEFT)).toBeOnTheScreen()
   })
 
+  it('hosts the bars of the outermost Container only', async () => {
+    const view = await render(
+      <Container>
+        <Header back title='Outer' />
+        <View testID='inner'>
+          <Container>
+            <Header back title='Inner' />
+            <BottomMenu menuItems={menu(1, 'inner')} />
+          </Container>
+        </View>
+        <BottomMenu menuItems={menu(1, 'outer')} />
+      </Container>
+    )
+
+    expect(view.getAllByTestId('side-bar')).toHaveLength(1)
+    expect(buttonIds(bar(view))).toEqual([LEFT, 'outer-0'])
+    expect(buttonIds(view.getByTestId('inner'))).toEqual([LEFT, 'inner-0'])
+  })
+
+  it('leaves bars inside a Content where they are', async () => {
+    const view = await render(
+      <Container>
+        <Header back title='Page' />
+        <Content testID='content' scrollEnabled>
+          <Header back title='Example' />
+          <BottomMenu menuItems={menu(1, 'example')} />
+        </Content>
+        <BottomMenu menuItems={menu(1, 'page')} />
+      </Container>
+    )
+
+    expect(buttonIds(bar(view))).toEqual([LEFT, 'page-0'])
+    expect(buttonIds(view.getByTestId('content'))).toEqual([LEFT, 'example-0'])
+    expect(view.getAllByTestId('bottom-menu-container')).toHaveLength(1)
+  })
+
+  it('draws no bar for a page whose only bars are inside its Content', async () => {
+    const view = await render(
+      <Container testID='container'>
+        <Content>
+          <Header back />
+          <BottomMenu menuItems={menu(1)} />
+        </Content>
+      </Container>
+    )
+
+    expect(view.queryByTestId('side-bar')).toBeNull()
+    expect(containerStyle(view).borderEndWidth).toBe(84)
+  })
+
+  it('takes nothing in a Container inside a Content', async () => {
+    const view = await render(
+      <Content>
+        <Container testID='container'>
+          <Header back />
+        </Container>
+      </Content>
+    )
+
+    expect(view.queryByTestId('side-bar')).toBeNull()
+    expect(containerStyle(view).borderEndWidth).toBeUndefined()
+  })
+
+  it('tells a Content inside a Content that the menu is in the bar', async () => {
+    const view = await render(
+      <Container>
+        <Content>
+          <Content testID='content' hasBottomMenu />
+        </Content>
+        <BottomMenu menuItems={menu(1)} />
+      </Container>
+    )
+
+    expect(flat(view.getByTestId('content').props.style).paddingBottom).toBe(0)
+  })
+
   it('lets another component add a button through useSideBarHost', async () => {
     const Adder = () => {
       const host = useSideBarHost()
@@ -744,6 +997,24 @@ describe('bars that stay horizontal', () => {
     expect(value).toEqual({host: null, menuInBar: false, scope})
     expect(within(view.getByTestId('modal-header-test-id')).getByTestId(LEFT)).toBeOnTheScreen()
     expect(buttonIds(bar(view))).toEqual(['menu-0'])
+  })
+
+  it("a Header in an app's own modal, in a Container of the modal", async () => {
+    const view = await render(
+      <Container>
+        <Header back />
+        <Modal visible>
+          <View testID='own-modal'>
+            <Container>
+              <Header back />
+            </Container>
+          </View>
+        </Modal>
+      </Container>
+    )
+
+    expect(buttonIds(bar(view))).toEqual([LEFT])
+    expect(buttonIds(view.getByTestId('own-modal'))).toEqual([LEFT])
   })
 
   it('a Container in a fullScreen modal keeps the strip free but hosts no bar', async () => {

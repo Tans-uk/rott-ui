@@ -1,6 +1,7 @@
 import {createContext, useContext, useId, useLayoutEffect, useRef, type ReactElement} from 'react'
 
 import type {SideEdge} from '../../../layout/sideStrip'
+import type {Variant} from '../../../models'
 
 export type SideBarSlot = 'headerLeft' | 'headerRight' | 'menu'
 
@@ -37,10 +38,12 @@ export interface SideBarContextValue {
   host: SideBarHost | null
   /** A BottomMenu of this Container is in the bar, so nothing covers the bottom of the content. */
   menuInBar: boolean
+  /** With a host: the icon colour that is readable on the bar. */
+  iconVariant?: Variant
   /**
    * What a Container here may do. `window`: keep the side strip free and host the bar. `overlay`
-   * (a modal that fills the window): keep the strip free only. `enclosed` (in another Container or
-   * in a sheet): neither, the strip is not inside its area.
+   * (a modal that fills the window): keep the strip free only. `enclosed` (in another Container,
+   * in a Content or in a sheet): neither, its area does not reach the strip or scrolls.
    */
   scope: 'window' | 'overlay' | 'enclosed'
 }

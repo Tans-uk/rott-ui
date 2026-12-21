@@ -15,7 +15,7 @@ import {
   type SideBarItem,
   type SideBarSlot,
 } from '../contexts'
-import {logicalEdge, sideBarMetrics} from '../utils'
+import {isGround, logicalEdge, readableOn, sideBarMetrics} from '../utils'
 
 export interface SideBarEntry {
   owner: string
@@ -26,8 +26,11 @@ export interface SideBarEntry {
 
 let anonymousOwners = 0
 
-/** The Container's side of the side bar: the strip it keeps free, and what is registered with it. */
-export const useContainerSideBar = () => {
+/**
+ * The Container's side of the side bar: the strip it keeps free, and what is registered with it.
+ * `background` is what the Container paints; undefined when that is not a plain colour.
+ */
+export const useContainerSideBar = (background: string | undefined) => {
   const layout = useScreenLayout()
   const {scope} = useContext(SideBarContext)
   // Re-renders when RottProvider does, so a changed `layout` config applies at once.
@@ -57,9 +60,17 @@ export const useContainerSideBar = () => {
   const menuInBar = edge !== null && entries.some(({slot}) => slot === 'menu')
 
   const host = useMemo<SideBarHost | null>(() => edge && {edge, register}, [edge, register])
+  // What the buttons sit on: the BottomMenu's background, else a Header's, else the Container's,
+  // which would show through anyway.
+  const ground =
+    entries.find((entry) => entry.slot === 'menu' && isGround(entry.background))?.background ??
+    entries.find((entry) => isGround(entry.background))?.background ??
+    background
+  const iconVariant = readableOn(ground)
+
   const context = useMemo<SideBarContextValue>(
-    () => (host ? {host, menuInBar, scope: 'enclosed'} : ENCLOSED),
-    [host, menuInBar]
+    () => (host ? {host, menuInBar, iconVariant, scope: 'enclosed'} : ENCLOSED),
+    [host, menuInBar, iconVariant]
   )
 
   const bar: SideStrip | null =
@@ -69,7 +80,7 @@ export const useContainerSideBar = () => {
 
   const reserved = strip ?? bar
 
-  return {context, entries, layout, bar, reserved}
+  return {context, entries, layout, ground, bar, reserved}
 }
 
 /**
@@ -80,3 +91,16 @@ export const reservedStyle = ({edge, width}: SideStrip): ViewStyle =>
   logicalEdge(edge) === 'start'
     ? {borderStartWidth: width, borderStartColor: 'transparent'}
     : {borderEndWidth: width, borderEndColor: 'transparent'}
+
+/**
+ * Fills the Container and the strip beside it. Not absoluteFill with another edge: in a
+ * right-to-left layout React Native moves its `left` and `right` onto `start` and `end`.
+ */
+export const fillWithStrip = ({edge, width}: SideStrip): ViewStyle => ({
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  start: 0,
+  end: 0,
+  [logicalEdge(edge)]: -width,
+})

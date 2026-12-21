@@ -4,17 +4,20 @@ import {StyleSheet, View, type LayoutChangeEvent} from 'react-native'
 
 import type {ScreenLayout} from '../../../layout/screenLayout'
 import type {SideStrip} from '../../../layout/sideStrip'
-import type {Variant} from '../../../models'
-import {colorFromVariant} from '../../../utils'
+import {formatMessage} from '../../../libs'
+import {defaultThemeConfig} from '../../../providers'
+import {themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {useActionMenu} from '../../ActionMenu/hooks'
 import {SideBarMenuItem} from '../../BottomMenu/components/SideBarMenuItem'
 import type {SideBarSlot} from '../contexts'
 import type {SideBarEntry} from '../hooks'
-import {logicalEdge, moreLabel, sideBarMetrics} from '../utils'
+import {logicalEdge, sideBarMetrics} from '../utils'
 
 interface SideBarProps extends SideStrip {
   entries: SideBarEntry[]
   layout: ScreenLayout
+  /** A theme colour name or a colour; undefined: the Container shows through. */
+  ground: string | undefined
 }
 
 const styles = StyleSheet.create({
@@ -31,7 +34,7 @@ const columnHeight = (count: number, size: number, gap: number) =>
  * BottomMenu's items at the bottom. It sits in the space the Container keeps free as its border,
  * hence the negative offset. It moves without an animation, along with the window.
  */
-export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout}) => {
+export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout, ground}) => {
   const {showActionMenu, hideActionMenu} = useActionMenu()
   // The window's height until the bar is measured, and again when the window changes: the bar is
   // shorter only where something of the app is above or below the Container.
@@ -58,9 +61,11 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout}) => {
   const shown = menu.slice(0, shownCount)
   const hidden = menu.slice(shownCount).flatMap(({overflow}) => overflow ?? [])
 
-  const background =
-    entries.find(({slot}) => slot === 'menu')?.background ??
-    entries.find((entry) => entry.background !== undefined)?.background
+  // A palette of the app's may lack the name, as the Container's own default colour allows for.
+  const backgroundColor =
+    ground === undefined
+      ? undefined
+      : (themeColorOrDefault(ground as keyof typeof defaultThemeConfig.colors) ?? ground)
 
   return (
     <View
@@ -71,7 +76,7 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout}) => {
       style={[
         styles.bar,
         {width, paddingTop, paddingBottom, [logicalEdge(edge)]: -width},
-        background !== undefined && {backgroundColor: colorFromVariant(background as Variant)},
+        backgroundColor !== undefined && {backgroundColor},
       ]}>
       <View style={[styles.group, {gap: buttonGap()}]}>
         {buttons.map(({key, element}) => (
@@ -87,7 +92,7 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout}) => {
         {hidden.length > 0 && (
           <SideBarMenuItem
             testID='side-bar-more-test-id'
-            title={moreLabel()}
+            title={formatMessage('COMMON.MORE')}
             icon={{name: 'menu-dot'}}
             accessibilityState={{selected: hidden.some(({selected}) => selected)}}
             onPress={() =>

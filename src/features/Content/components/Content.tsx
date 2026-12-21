@@ -1,10 +1,10 @@
-import React, {useContext, type FC} from 'react'
+import React, {useContext, useMemo, type FC} from 'react'
 
 import {StyleSheet, View} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
-import {SideBarContext} from '../../Container/contexts'
+import {ENCLOSED, SideBarContext} from '../../Container/contexts'
 import {type ContentProps} from '../models'
 import {ContentStyles} from '../styles'
 
@@ -37,6 +37,8 @@ export const Content: FC<ContentProps> = ({
 }) => {
   const {bottom} = useSafeArea()
   const {menuInBar} = useContext(SideBarContext)
+  // What scrolls with the content is content: bars in here stay where they are.
+  const sideBar = useMemo(() => ({...ENCLOSED, menuInBar}), [menuInBar])
 
   let unusablePaddingBottom = 0
   // Custom Bottom Menu Absolute Kullanildigi Durumlar
@@ -88,32 +90,34 @@ export const Content: FC<ContentProps> = ({
 
   return (
     <View style={outerStyle} {...props}>
-      {isScroll ? (
-        <KeyboardAwareScrollView
-          testID={`${keyboardAvoidingView ? 'keyboard-avoiding-view' : 'scroll-view'}-test-id`}
-          showsVerticalScrollIndicator={false}
-          showsHorizontalScrollIndicator={false}
-          contentInsetAdjustmentBehavior='always' // ios only
-          overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
-          bounces={scrollEnabled} // ios only
-          // A tap on a button, row or chip acts while the keyboard is up; a tap on empty space still
-          // closes it. Like Container and ModalContainer; an app can pass 'never' to go back.
-          keyboardShouldPersistTaps='handled'
-          // Consumer props override the defaults above but never the keys below
-          {...scrollViewProps}
-          contentContainerStyle={StyleSheet.flatten([
-            contentStyles.scrollViewStyle,
-            contentStyles.layoutStyle,
-            contentContainerStyle,
-          ])}
-          enabled={keyboardAvoidingView}
-          refreshControl={refreshControl}
-          extraKeyboardSpace={keyboardVerticalOffset}>
-          {children}
-        </KeyboardAwareScrollView>
-      ) : (
-        children
-      )}
+      <SideBarContext.Provider value={sideBar}>
+        {isScroll ? (
+          <KeyboardAwareScrollView
+            testID={`${keyboardAvoidingView ? 'keyboard-avoiding-view' : 'scroll-view'}-test-id`}
+            showsVerticalScrollIndicator={false}
+            showsHorizontalScrollIndicator={false}
+            contentInsetAdjustmentBehavior='always' // ios only
+            overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
+            bounces={scrollEnabled} // ios only
+            // A tap on a button, row or chip acts while the keyboard is up; a tap on empty space still
+            // closes it. Like Container and ModalContainer; an app can pass 'never' to go back.
+            keyboardShouldPersistTaps='handled'
+            // Consumer props override the defaults above but never the keys below
+            {...scrollViewProps}
+            contentContainerStyle={StyleSheet.flatten([
+              contentStyles.scrollViewStyle,
+              contentStyles.layoutStyle,
+              contentContainerStyle,
+            ])}
+            enabled={keyboardAvoidingView}
+            refreshControl={refreshControl}
+            extraKeyboardSpace={keyboardVerticalOffset}>
+            {children}
+          </KeyboardAwareScrollView>
+        ) : (
+          children
+        )}
+      </SideBarContext.Provider>
     </View>
   )
 }

@@ -1,6 +1,13 @@
 import React, {type FC, type PropsWithChildren} from 'react'
 
-import {ScrollView, StyleSheet, View, type ViewProps} from 'react-native'
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
 import {type CommonUiProps, type Variant} from '../../../models'
@@ -8,9 +15,8 @@ import {themeConfig} from '../../../providers'
 import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {Pressable} from '../../Pressable'
 import {SideBarContext} from '../contexts'
-import {reservedStyle, useContainerSideBar} from '../hooks'
+import {fillWithStrip, reservedStyle, useContainerSideBar} from '../hooks'
 import {ContainerStyles} from '../styles'
-import {logicalEdge} from '../utils'
 import {SideBar} from './SideBar'
 
 import {SystemBars} from 'react-native-edge-to-edge'
@@ -53,6 +59,16 @@ function statusBarStyle(backgroundColor: string | null | undefined): 'light' | '
     : 'dark'
 }
 
+/** The colour a Container ends up with; undefined when its style gives one that is not a string. */
+function paintedBackground(
+  backgroundColor: string | null | undefined,
+  style: StyleProp<ViewStyle>
+): string | undefined {
+  const painted = StyleSheet.flatten(style)?.backgroundColor ?? backgroundColor ?? 'grey-800'
+
+  return typeof painted === 'string' ? painted : undefined
+}
+
 /**
  * Container Component: the root of a screen. It paints the background, keeps the space for the
  * top safe area and sets the status bar. It adds no padding of its own. Where the system reserves
@@ -76,7 +92,9 @@ export const Container: FC<ContainerProps> = ({
   ...props
 }) => {
   const {top} = useSafeArea()
-  const {context, entries, layout, bar, reserved} = useContainerSideBar()
+  const {context, entries, layout, ground, bar, reserved} = useContainerSideBar(
+    paintedBackground(props.backgroundColor, style)
+  )
 
   return (
     <ScrollView
@@ -109,18 +127,14 @@ export const Container: FC<ContainerProps> = ({
       {closeOnClick && (
         <Pressable
           backgroundColor={themeConfig.colors['neutral-alpha-900']}
-          style={[
-            StyleSheet.absoluteFill,
-            // Also over the strip at the side, which is outside the area the fill covers.
-            ...(reserved ? [{[logicalEdge(reserved.edge)]: -reserved.width}] : []),
-          ]}
+          style={[reserved ? fillWithStrip(reserved) : StyleSheet.absoluteFill]}
           onPress={themeConfig.goBack}
         />
       )}
 
       {/* Before the children, as the header is, and in a slot of its own: they must not remount
           when the phone folds. */}
-      {bar && <SideBar {...bar} entries={entries} layout={layout} />}
+      {bar && <SideBar {...bar} entries={entries} layout={layout} ground={ground} />}
 
       <SideBarContext.Provider value={context}>{children}</SideBarContext.Provider>
     </ScrollView>
