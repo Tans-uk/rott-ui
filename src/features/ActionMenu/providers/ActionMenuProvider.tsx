@@ -29,6 +29,7 @@ export const ActionMenuProvider: FC<PropsWithChildren> = ({children}) => {
       testID: 'action-menu-modal-test-id',
       visible: true,
       height: modalHeightPercentage,
+      heightFromContent: true,
       statusBarTranslucent: true,
       onClose: () => Modal.hideModal(),
       headerBackgroundColor: 'transparent',

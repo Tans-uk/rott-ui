@@ -6,9 +6,11 @@ import React, {
   type Ref,
 } from 'react'
 
-import {Platform} from 'react-native'
+import {Platform, StyleSheet, View} from 'react-native'
 
 import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
+import {type Frame} from '../../../layout/overlayFrame'
+import {frameColumn, useOverlayFrame} from '../../../layout/useOverlayFrame'
 import {themeColorOrDefault} from '../../../utils'
 import {Icon, IconKeys} from '../../Icon'
 import {NotificationComponent} from '../components'
@@ -21,12 +23,25 @@ interface ToastCountProps {
   onToastCountChange?: (count: number) => void
 }
 
+interface ToastFrameProps {
+  /** The area toasts appear in on a Duo; null: the whole window. */
+  frame: Frame | null
+}
+
 type ToastContainerProps = ComponentProps<typeof ToastContainer>
+
+const styles = StyleSheet.create({
+  // Above the app's own views, as the toast library places its containers, which are inside it.
+  frame: {zIndex: 999999, elevation: 999999},
+})
 
 /**
  * The toast library's container, reporting how many toasts it renders, open or closing.
  * Touch blocking follows this count, so it matches the screen even when the library drops
  * a toast or closes one twice.
+ *
+ * It also keeps the toasts inside a frame. Done here, around what the library draws, and not around
+ * the container, so the container and its toasts stay whatever happens to the frame.
  */
 class CountingToastContainer extends ToastContainer {
   componentDidUpdate() {
@@ -34,11 +49,26 @@ class CountingToastContainer extends ToastContainer {
 
     onToastCountChange?.(this.state.toasts.length)
   }
+
+  render() {
+    const {frame} = this.props as Readonly<ToastContainerProps & ToastFrameProps>
+    const toasts = super.render()
+    if (!frame || this.state.toasts.length === 0) return toasts
+
+    return (
+      <View
+        testID='notification-frame-test-id'
+        pointerEvents='box-none'
+        style={[styles.frame, frameColumn(frame), {top: frame.top, height: frame.height}]}>
+        {toasts}
+      </View>
+    )
+  }
 }
 
-// The library's prop types do not list onToastCountChange, which only the subclass reads.
+// The library's prop types do not list the props that only the subclass reads.
 const CountingToast = CountingToastContainer as unknown as ComponentType<
-  ToastContainerProps & ToastCountProps & {ref?: Ref<ToastContainer>}
+  ToastContainerProps & ToastCountProps & ToastFrameProps & {ref?: Ref<ToastContainer>}
 >
 
 /** The least distance from the top of the window to a toast. */
@@ -66,6 +96,8 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
   const offsetTop =
     Platform.OS === 'android' ? Math.max(TOAST_MIN_TOP, top + TOAST_GAP_BELOW_INSET) : TOAST_MIN_TOP
 
+  const frame = useOverlayFrame()
+
   // An app palette may lack the notification colours, so the icon gets the resolved colour.
   const notificationIcon = (name: IconKeys, kind: NotificationKind) => {
     return (
@@ -85,6 +117,7 @@ export const ToasterNotificationProvider: FC<ToasterNotificationProviderProps> =
       <CountingToast
         ref={toastRef}
         onToastCountChange={onToastCountChange}
+        frame={frame}
         placement='top'
         duration={3000}
         animationType='slide-in'

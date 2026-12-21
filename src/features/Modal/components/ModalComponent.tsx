@@ -20,6 +20,7 @@ import {
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
+import {frameColumn, useOverlayFrame} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
 import {ENCLOSED, FULL_SCREEN_OVERLAY, SideBarContext} from '../../Container/contexts'
@@ -70,6 +71,7 @@ export const ModalComponent: FC<ModalProps> = ({
   disableOutsideClick,
 
   height = fullScreen ? 100 : 0,
+  heightFromContent,
   backgroundColor = fullScreen
     ? themeConfig.colors['grey-900']
     : themeConfig.colors['neutral-alpha-100'],
@@ -114,17 +116,27 @@ export const ModalComponent: FC<ModalProps> = ({
 
   const {top, bottom} = useSafeArea()
 
-  const maxHeight = display.setHeightDevice(100)
+  // On a Duo the sheet is laid out in this area, which stands on the bottom of the window. Null:
+  // the whole window. The hook also re-renders a fullScreen modal, which fills the live window.
+  const overlayFrame = useOverlayFrame()
+  const frame = fullScreen ? null : overlayFrame
+
+  const maxHeight = frame ? frame.height : display.setHeightDevice(100)
 
   const autoHeight = height === 'auto' && !fullScreen
   const numericHeight = height === 'auto' ? 0 : height
-  const fitsKeyboard = autoHeight && sticksToKeyboard
+  const canStickToKeyboard = !fullScreen && (autoHeight || numericHeight < 50)
+  // On a Duo a sheet with a numeric height gives way as well: its window can be 466 high.
+  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && sticksToKeyboard
+  // An AlertDialog fills its modal and moves its own card above the keyboard.
+  const cardMovesItself = !!frame && !!transparent && height === 100
+  const followsKeyboard = fitsKeyboard || cardMovesItself
 
-  // Only an 'auto' sheet that sticks to the keyboard follows it: the lifted sheet must stay below
-  // the top safe area, so its maximum height gives way to the keyboard.
+  // Only an 'auto' sheet that sticks to the keyboard follows it (on a Duo also the two above): the
+  // lifted sheet must stay below the top safe area, so its maximum height gives way to the keyboard.
   const [keyboardHeight, setKeyboardHeight] = useState(0)
   useEffect(() => {
-    if (!fitsKeyboard) return
+    if (!followsKeyboard) return
     setKeyboardHeight(Keyboard.isVisible?.() ? (Keyboard.metrics?.()?.height ?? 0) : 0)
     // iOS announces the keyboard before it moves; Android only once it is there.
     const [showEvent, hideEvent] =
@@ -140,14 +152,24 @@ export const ModalComponent: FC<ModalProps> = ({
 
     // React Native's jest setup mocks addListener without a subscription.
     return () => subscriptions.forEach((subscription) => subscription?.remove())
-  }, [fitsKeyboard])
+  }, [followsKeyboard])
+
+  // The keyboard takes the bottom of the window. The lower half of an upright Duo would be left
+  // with almost nothing, so there the area rises with the keyboard, up to the top safe area.
+  const windowHeight = frame ? frame.top + frame.height : maxHeight
+  const raisedTop = frame ? Math.min(frame.top, Math.max(top, frame.top - keyboardHeight)) : 0
+  const maxHeightAboveKeyboard =
+    fitsKeyboard && keyboardHeight > 0
+      ? Math.max(0, windowHeight - keyboardHeight - Math.max(top, raisedTop))
+      : Number.POSITIVE_INFINITY
 
   const autoMaxHeight = Math.min(
     maxHeight,
-    display.setHeightDevice(AUTO_HEIGHT_MAX_PERCENTAGE) + (Platform.OS === 'android' ? bottom : 0),
-    fitsKeyboard && keyboardHeight > 0
-      ? Math.max(0, maxHeight - keyboardHeight - top)
-      : Number.POSITIVE_INFINITY
+    frame
+      ? (maxHeight * AUTO_HEIGHT_MAX_PERCENTAGE) / 100
+      : display.setHeightDevice(AUTO_HEIGHT_MAX_PERCENTAGE) +
+          (Platform.OS === 'android' ? bottom : 0),
+    maxHeightAboveKeyboard
   )
 
   // The content decides an 'auto' sheet's height; until it is measured the cap stands in for it.
@@ -160,26 +182,28 @@ export const ModalComponent: FC<ModalProps> = ({
    * is 422 reference units, scaled by the window width over the reference width.
    * If the result exceeds the actual device height, it is capped at 100%.
    * On Android the bottom inset is added on top.
+   * On a Duo a height is a percentage of the sheet's area, except one worked out from the content.
    */
-  const modalHeightByPercentage =
-    fullScreen || height === 100
+  const percentage = numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight
+  const modalHeightByPercentage = cardMovesItself
+    ? windowHeight - raisedTop
+    : fullScreen || height === 100
       ? maxHeight
       : autoHeight
         ? autoMaxHeight
-        : Math.min(
-            maxHeight,
-            display.normalize(
-              display.setHeight(numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight),
-              'width'
-            ) + (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
-          )
+        : frame && !heightFromContent
+          ? Math.min((maxHeight * percentage) / 100, maxHeightAboveKeyboard)
+          : Math.min(
+              maxHeight,
+              maxHeightAboveKeyboard,
+              display.normalize(display.setHeight(percentage), 'width') +
+                (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
+            )
 
   /** The distance the card travels to leave the screen: the slide-fade exit and slide-to-close. */
   const sheetHeight = autoHeight
     ? Math.min(measuredHeight ?? autoMaxHeight, autoMaxHeight)
     : modalHeightByPercentage
-
-  const canStickToKeyboard = !fullScreen && (autoHeight || numericHeight < 50)
 
   const translateY = useSharedValue(0)
 
@@ -333,16 +357,30 @@ export const ModalComponent: FC<ModalProps> = ({
             if (!fullScreen && !!onClose && !disableOutsideClick) closeModalAnimation()
           }}
           style={
-            sheetMotion
-              ? [ModalStyles().fadedBackgroundStyles, {backgroundColor: 'transparent'}]
-              : ModalStyles().fadedBackgroundStyles
+            frame
+              ? [
+                  ModalStyles().fadedBackgroundStyles,
+                  StyleSheet.absoluteFill,
+                  sheetMotion && {backgroundColor: 'transparent'},
+                ]
+              : sheetMotion
+                ? [ModalStyles().fadedBackgroundStyles, {backgroundColor: 'transparent'}]
+                : ModalStyles().fadedBackgroundStyles
           }
         />
       )}
-      <KeyboardStickyView enabled={canStickToKeyboard && sticksToKeyboard}>
+      {/* Elsewhere the scrim is the space above the card and the ground of the card's row. Beside a
+          card in a frame there is more to cover, so it fills the window and the card lies on it. */}
+      <KeyboardStickyView
+        enabled={canStickToKeyboard && sticksToKeyboard}
+        {...(frame
+          ? {testID: 'modal-frame-test-id', style: [frameColumn(frame), {bottom: 0}]}
+          : undefined)}>
         <Content
           noPadding
-          backgroundColor={sheetMotion ? 'transparent' : themeConfig.colors['neutral-alpha-700']}
+          backgroundColor={
+            sheetMotion || frame ? 'transparent' : themeConfig.colors['neutral-alpha-700']
+          }
           row>
           {/* Bars inside a modal stay horizontal and never go to a Container behind it. Inside the
               Content, which says the same of a page but would keep a Container in a fullScreen modal

@@ -2,6 +2,7 @@
 import React, {type FC} from 'react'
 
 import {ActionMenu} from '..'
+import {useOverlayFrame, widthInFrame} from '../../../layout/useOverlayFrame'
 import {useTranslator} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
@@ -13,6 +14,7 @@ import {List} from '../../List'
 import {Pressable} from '../../Pressable'
 import type {ActionMenuProps, ActionModel} from '../models'
 import {ActionMenuStyles} from '../styles'
+import {heightWithoutRows} from '../utils/heightWithoutRows'
 
 /* @param title Heading text
  * @param subTitle Subheading text
@@ -32,6 +34,15 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
   const {translator} = useTranslator()
 
   const itemCount = (data?.length ?? 0) > maxItem! ? maxItem! : (data?.length ?? 0)
+
+  const listHeight = itemHeight! * itemCount + separatorTotalHeight!
+  // On a Duo the menu is no taller than its area. What does not fit is taken from the rows, which
+  // then scroll, so the cancel button stays in reach.
+  const frame = useOverlayFrame()
+  const roomForRows = frame
+    ? Math.max(0, frame.height - display.px(heightWithoutRows(!!(title || subTitle))))
+    : Number.POSITIVE_INFINITY
+  const rowsAreCut = display.px(listHeight) > roomForRows
 
   // Listede renderlanacak Item
   const renderItem = ({
@@ -58,6 +69,7 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
       <Item size='full' style={ActionMenuStyles().actionMenuContainer} alignItemsCenter>
         <Item
           width={342}
+          style={widthInFrame(342, frame)}
           backgroundColor={themeConfig.colors['grey-100']}
           borderTopStartRadius={!(title || subTitle) ? 12 : 0}
           borderTopEndRadius={!(title || subTitle) ? 12 : 0}
@@ -66,9 +78,13 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
           marginBottom={16}>
           <List
             testID='action-menu-test-id'
-            style={{minHeight: 2}}
+            style={{
+              minHeight: 2,
+              ...widthInFrame(342, frame),
+              ...(rowsAreCut ? {height: roomForRows, maxHeight: roomForRows} : undefined),
+            }}
             width={342}
-            height={itemHeight! * itemCount + separatorTotalHeight!}
+            height={listHeight}
             data={data}
             renderItem={({item}) => renderItem(item)}
             horizontal={false}
@@ -78,7 +94,7 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
             footerSeparator
             estimatedItemSize={display.normalize(itemHeight!, 'height')}
             showsVerticalScrollIndicator={false}
-            scrollEnabled={(data?.length ?? 0) > maxItem!}
+            scrollEnabled={rowsAreCut || (data?.length ?? 0) > maxItem!}
           />
         </Item>
 

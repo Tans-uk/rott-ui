@@ -158,6 +158,7 @@ export const SelectInput: FC<SelectInputProps> = ({
         list?.length === 0
           ? 55
           : modalHeightPercentageNormalizer(list?.length ?? 50, searchable, showDescription, 72),
+      heightFromContent: true,
       closeButton: false,
       headerBackgroundColor: 'grey-900',
       panResponderBackgroundColor: 'grey-900',

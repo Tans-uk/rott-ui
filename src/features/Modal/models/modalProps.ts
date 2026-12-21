@@ -34,6 +34,12 @@ export interface ModalProps
    * most 90% of the device height; the content scrolls when it reaches that.
    */
   height?: number | 'auto'
+  /**
+   * @internal The numeric `height` was worked out from the content, as a percentage of an ordinary
+   * phone's height. On a foldable iPhone, where a height is a percentage of the area the sheet is
+   * in, such a sheet keeps its height in points instead.
+   */
+  heightFromContent?: boolean
   backgroundColor?: string
   panResponderBackgroundColor?: Variant
   headerBackgroundColor?: Variant

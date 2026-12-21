@@ -1,4 +1,5 @@
 import {display} from '../../../utils'
+import {heightWithoutRows} from './heightWithoutRows'
 
 /**
  * The modal height as a percentage of the reference device's height. Every size here is a
@@ -14,17 +15,10 @@ export const modalHeightNormalizer = (
   itemHeight: number
 ) => {
   const showItemCount = dataLength > maxItem ? maxItem : dataLength
-  const headerHeight = 56
-  const cancelButtonHeight = 56
-  const cancelButtonMarginTop = 16
-  const listBottomPosition = 24
 
   return (
     ((showItemCount * itemHeight +
-      (titleExist || subTitleExist ? headerHeight : 0) +
-      cancelButtonHeight +
-      cancelButtonMarginTop +
-      listBottomPosition +
+      heightWithoutRows(titleExist || subTitleExist) +
       separatorTotalHeight) *
       100) /
     display.setHeight(100)

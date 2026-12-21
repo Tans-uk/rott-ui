@@ -1,5 +1,6 @@
 import React, {isValidElement, type FC} from 'react'
 
+import {isDuo} from '../../../layout/screenStore'
 import {Item} from '../../Item'
 import {Separator} from '../../Separator'
 import {ToggleRow, type ToggleRowProps} from '../../Toggle'
@@ -59,7 +60,14 @@ export const ToggleInput: FC<ToggleInputProps> = ({
       : undefined)
 
   return (
-    <Item size='full' testID={testID} width={342} justifyContentCenter {...props}>
+    <Item
+      size='full'
+      testID={testID}
+      width={342}
+      // Half the screen of a Duo can be narrower than that.
+      {...(isDuo() ? {maxWidth: '100%'} : undefined)}
+      justifyContentCenter
+      {...props}>
       {topSeparator && (
         <Separator
           testID={`${name}-top-separator-test-id`}

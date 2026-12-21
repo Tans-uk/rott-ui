@@ -1,5 +1,6 @@
 import React, {type FC} from 'react'
 
+import {useOverlayFrame, widthInFrame} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -10,9 +11,11 @@ interface ActionMenuHeaderProps {
 }
 
 export const ActionMenuHeaderComponent: FC<ActionMenuHeaderProps> = ({title, subTitle}) => {
+  const frame = useOverlayFrame()
+
   return (
     <Item size='full' alignItemsCenter>
-      <Item testID='action-menu-header-test-id' width={342}>
+      <Item testID='action-menu-header-test-id' width={342} style={widthInFrame(342, frame)}>
         {(title || subTitle) && (
           <Item
             justifyContentCenter

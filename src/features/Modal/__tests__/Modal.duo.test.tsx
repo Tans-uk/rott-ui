@@ -1,0 +1,275 @@
+import React, {useEffect, useState} from 'react'
+
+import {AccessibilityInfo, I18nManager, StyleSheet, Text, TextInput} from 'react-native'
+
+import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {
+  captureKeyboard,
+  cardBox,
+  flat,
+  followPostureInsets,
+  setStalePosture,
+} from '../../../layout/__fixtures__/overlays'
+import {
+  postures,
+  resetPosture,
+  setPosture,
+  type PostureName,
+} from '../../../layout/__fixtures__/postures'
+import {RottProvider, themeConfig} from '../../../providers'
+import {Modal, type ModalProps} from '../index'
+import {PanResponderAnimation} from '../utils'
+
+// The components and this file must share the live themeConfig, not the setup's static copies.
+jest.unmock('../../../providers')
+jest.mock('rott.config', () => ({config: {}}), {virtual: true})
+jest.mock('../utils', () => {
+  const actual = jest.requireActual('../utils')
+
+  return {...actual, PanResponderAnimation: jest.fn(actual.PanResponderAnimation)}
+})
+
+const OUTSIDE = 'outside-tap-area-test-id'
+const FRAME = 'modal-frame-test-id'
+
+const show = (extra: Partial<ModalProps> = {}) =>
+  act(async () => Modal.showModal({height: 50, children: <Text>content</Text>, ...extra}))
+
+beforeEach(() => {
+  followPostureInsets()
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false)
+})
+
+afterEach(async () => {
+  await act(async () => resetPosture())
+  I18nManager.isRTL = false
+  jest.restoreAllMocks()
+})
+
+describe('a sheet on a Duo', () => {
+  it('half open: stays between the fold and the strip, under a scrim over the whole window', async () => {
+    setPosture('halfOpen')
+    const view = await render(<></>)
+    await show()
+
+    const {position, left, right, bottom} = cardBox(view)
+    expect(position).toBe('absolute')
+    expect(left).toBeGreaterThanOrEqual(495.5)
+    expect(right).toBeLessThanOrEqual(867)
+    expect(bottom).toBe(0)
+
+    const scrim = flat(view.getByTestId(OUTSIDE))
+    expect(scrim).toMatchObject(StyleSheet.absoluteFillObject)
+    expect(scrim.backgroundColor).toBe(themeConfig.colors['neutral-alpha-700'])
+  })
+
+  it('paints the scrim once: the area behind the corners of the card is transparent', async () => {
+    setPosture('openLeft')
+    const view = await render(<></>)
+    await show()
+
+    const painted = view
+      .getByTestId(FRAME)
+      .findAll((node: any) => typeof node.type === 'string')
+      .filter((node: any) => flat(node).backgroundColor === themeConfig.colors['neutral-alpha-700'])
+    expect(painted).toHaveLength(0)
+  })
+
+  it.each([
+    ['closed', 339, 382],
+    ['closedLandscapeLeft', 233, 594],
+    ['openLeft', 334.5, 391.5],
+    ['halfOpen', 334.5, 371.5],
+    ['upright', 237.75, 669],
+    ['splitLeft', 334.5, 385],
+  ] as const)('%s: height 50 is half of its area', async (name, height, width) => {
+    setPosture(name)
+    const view = await render(<></>)
+    await show()
+
+    expect(cardBox(view)).toMatchObject({height, width})
+  })
+
+  it.each(['closed', 'closedLandscapeRight', 'openLeft', 'upright'] as const)(
+    '%s: height 100 fills its area and is never taller',
+    async (name) => {
+      setPosture(name)
+      const view = await render(<></>)
+      await show({height: 100})
+
+      expect(cardBox(view).height).toBe(name === 'upright' ? 475.5 : postures[name].window.height)
+    }
+  )
+
+  it("caps an 'auto' sheet at 90% of its area", async () => {
+    setPosture('upright')
+    const view = await render(<></>)
+    await show({height: 'auto'})
+
+    expect(cardBox(view).maxHeight).toBeCloseTo(427.95)
+  })
+
+  it('leaves a fullScreen modal over the whole window', async () => {
+    setPosture('halfOpen')
+    const view = await render(<></>)
+    await show({fullScreen: true, height: undefined, testID: 'modal'})
+
+    expect(view.queryByTestId(FRAME)).toBeNull()
+    expect(flat(view.getByTestId('modal')).height).toBe(669)
+
+    await act(async () => setPosture('upright'))
+    expect(flat(view.getByTestId('modal')).height).toBe(951)
+  })
+
+  it('a tap beside the card closes it', async () => {
+    setPosture('openLeft')
+    const onClose = jest.fn()
+    const view = await render(<></>)
+    await show({onClose, animationType: 'none'})
+
+    await act(async () => fireEvent.press(view.getByTestId(OUTSIDE)))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(view.queryByText('content')).toBeNull()
+  })
+
+  it('drags and slides by the height of the card', async () => {
+    setPosture('upright')
+    const view = await render(<></>)
+    await show({slideToClose: true, header: {title: 'Title'}, sheetAnimation: 'slide-fade'})
+
+    expect(jest.mocked(PanResponderAnimation).mock.calls.at(-1)![0]).toBe(237.75)
+    expect(flat(view.getByTestId('modal-sheet-scrim-test-id'))).toMatchObject(
+      StyleSheet.absoluteFillObject
+    )
+    // The sheet draws one scrim of its own; the tap area over it stays clear.
+    expect(flat(view.getByTestId(OUTSIDE)).backgroundColor).toBe('transparent')
+
+    await act(async () => setPosture('closed'))
+    expect(jest.mocked(PanResponderAnimation).mock.calls.at(-1)![0]).toBe(339)
+  })
+
+  it('stays on the physical side of the strip in a right-to-left language', async () => {
+    I18nManager.isRTL = true
+    setPosture('openLeft')
+    const view = await render(<></>)
+    await show()
+
+    const frame = flat(view.getByTestId(FRAME))
+    expect(frame).toMatchObject({end: 475.5, width: 391.5})
+    expect(frame.start).toBeUndefined()
+  })
+
+  it("the left app in Split View has no room for a bar left out when bars are 'off'", async () => {
+    setPosture('splitLeft')
+    const view = await render(<></>, {
+      wrapper: ({children}: {children: React.ReactNode}) => (
+        <RottProvider config={{layout: {sideBar: 'off'}}}>{children}</RottProvider>
+      ),
+    })
+    await show()
+
+    expect(cardBox(view)).toMatchObject({left: 0, width: 469})
+  })
+})
+
+describe('a sheet that is open while the phone folds', () => {
+  const mounts = jest.fn()
+
+  const Field = () => {
+    const [text, setText] = useState('')
+    useEffect(() => mounts(), [])
+
+    return <TextInput testID='field' value={text} onChangeText={setText} />
+  }
+
+  beforeEach(() => mounts.mockClear())
+
+  it.each([
+    ['openLeft', 'closed', 382],
+    ['closed', 'openLeft', 391.5],
+    ['openLeft', 'upright', 669],
+    ['upright', 'halfOpen', 371.5],
+  ] as [PostureName, PostureName, number][])(
+    '%s to %s: moves, and keeps the text',
+    async (from, to, width) => {
+      setPosture(from)
+      const view = await render(<></>)
+      await show({children: <Field />})
+      await act(async () => fireEvent.changeText(view.getByTestId('field'), 'typed'))
+
+      // First the new window with the old native values, then the settled ones.
+      await act(async () => setStalePosture(from, to))
+      const between = cardBox(view)
+      expect(between.left).toBeGreaterThanOrEqual(0)
+      expect(between.right).toBeLessThanOrEqual(postures[to].window.width)
+      expect(between.height).toBeLessThanOrEqual(postures[to].window.height)
+      expect(view.getByTestId('field').props.value).toBe('typed')
+
+      await act(async () => setPosture(to))
+      expect(cardBox(view).width).toBe(width)
+      expect(view.getByTestId('field').props.value).toBe('typed')
+      expect(mounts).toHaveBeenCalledTimes(1)
+    }
+  )
+})
+
+describe('a sheet and the keyboard on a Duo', () => {
+  it('sticks to the keyboard under the same rule as elsewhere', async () => {
+    setPosture('openLeft')
+    const view = await render(<></>)
+    const enabled = () => view.getByTestId(FRAME).props.enabled
+
+    await show({height: 40, sticksToKeyboard: true})
+    expect(enabled()).toBe(true)
+    await act(async () => Modal.hideModal())
+    await show({height: 50, sticksToKeyboard: true})
+    expect(enabled()).toBe(false)
+  })
+
+  it.each([
+    // 678 - 300
+    ['closed', 300, 378],
+    // Below the top safe area it would be 951 - 300 - 82, but the area is no taller than its half.
+    ['upright', 300, 427.95],
+    ['closedLandscapeRight', 200, 266],
+  ] as const)("%s: an 'auto' sheet fits above the keyboard", async (name, keyboard, maxHeight) => {
+    const setKeyboard = captureKeyboard()
+    setPosture(name)
+    const view = await render(<></>)
+    await show({height: 'auto', sticksToKeyboard: true})
+    await setKeyboard(keyboard)
+
+    expect(cardBox(view).maxHeight).toBeCloseTo(maxHeight)
+  })
+
+  it('keeps a numeric sheet that sticks to the keyboard inside the window', async () => {
+    const setKeyboard = captureKeyboard()
+    setPosture('closedLandscapeRight')
+    const view = await render(<></>)
+    await show({height: 49, sticksToKeyboard: true})
+    expect(cardBox(view).height).toBeCloseTo(228.34)
+
+    await setKeyboard(300)
+    expect(cardBox(view).height).toBe(166)
+
+    await setKeyboard(0)
+    expect(cardBox(view).height).toBeCloseTo(228.34)
+  })
+
+  // Such a modal (an AlertDialog) moves its own card above the keyboard; the card would be cut off
+  // at the top of the lower half.
+  it('upright: the area of a transparent modal rises with the keyboard', async () => {
+    const setKeyboard = captureKeyboard()
+    setPosture('upright')
+    const view = await render(<></>)
+    await show({height: 100, transparent: true})
+    expect(cardBox(view).height).toBe(475.5)
+
+    await setKeyboard(300)
+    expect(cardBox(view).height).toBe(775.5)
+
+    // At most up to the top safe area.
+    await setKeyboard(420)
+    expect(cardBox(view).height).toBe(869)
+  })
+})

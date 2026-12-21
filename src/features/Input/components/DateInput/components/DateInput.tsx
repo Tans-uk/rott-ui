@@ -4,6 +4,7 @@ import React, {useEffect, useRef, type FC} from 'react'
 import {Platform, StyleSheet} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
+import {isDuo} from '../../../../../layout/screenStore'
 import {formatMessage} from '../../../../../libs'
 import {ModalIdEnum, type Size} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
@@ -381,6 +382,7 @@ export const DateInput: FC<DateInputProps> = ({
       testID: 'date-input-modal',
       visible: true,
       height: modalHeightCalculator(),
+      heightFromContent: true,
       onClose: () => hideModal(nativePickerId),
       disableOutsideClick: false,
       backgroundColor: themeConfig.colors.white,
@@ -440,6 +442,7 @@ export const DateInput: FC<DateInputProps> = ({
       testID: 'date-input-modal-picker-test-id',
       visible: true,
       height: modalHeightCalculator(data?.length),
+      heightFromContent: true,
       slideToClose: true,
       closeButton: false,
       onClose: () => hideModal(listPickerId),
@@ -471,6 +474,8 @@ export const DateInput: FC<DateInputProps> = ({
             backgroundColor={themeConfig.colors['neutral-grey-alpha-200']}
           />
           <List
+            // On a Duo the sheet can be lower than its list, which then takes the room there is.
+            {...(isDuo() ? {flex: 1} : undefined)}
             height={display.setHeight(modalHeightCalculator(data?.length))}
             data={
               data
