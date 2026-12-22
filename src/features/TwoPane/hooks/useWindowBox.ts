@@ -5,7 +5,7 @@ import type {View} from 'react-native'
 import {EDGE_TOLERANCE, type ScreenLayout} from '../../../layout/screenLayout'
 import {restingBox, type Box} from '../utils'
 
-/** How long a measurement outside the window is repeated, in milliseconds: well past a transition. */
+/** How long a measurement outside the window is repeated, in ms: well past a transition. */
 const RETRY_FOR = 2000
 
 const isSameBox = (a: Box, b: Box) =>

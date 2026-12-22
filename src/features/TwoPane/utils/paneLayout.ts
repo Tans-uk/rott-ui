@@ -12,6 +12,9 @@ export type PaneArrangement = 'single' | 'columns' | 'rows'
 /** The component in the window, in points; x is from the left in every writing direction. */
 export type Box = {x: number; y: number; width: number; height: number}
 
+/** With less than this of the lower pane above the keyboard, in points, a form has no room. */
+export const MIN_ABOVE_KEYBOARD = 200
+
 export type PaneSplit = {
   /** The width of the first pane in columns, its height in rows. The second takes the rest. */
   firstSize: number
@@ -77,3 +80,7 @@ export const paneSplit = (
 
   return {firstSize: first.size, firstPadding: first.padding, secondPadding: second.padding}
 }
+
+/** Whether the keyboard, by its top in the window, takes the lower of two stacked panes. */
+export const takesLowerPane = (keyboardTop: number, box: Box, {firstSize}: PaneSplit): boolean =>
+  keyboardTop - (box.y + firstSize) < MIN_ABOVE_KEYBOARD

@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 
 import {act, fireEvent, render, renderAsync, within} from '../../../__tests__/utils/testUtils'
-import {captureKeyboard, settleLists} from '../../../layout/__fixtures__/overlays'
+import {settleLists} from '../../../layout/__fixtures__/overlays'
 import {
   postures,
   resetPosture,
@@ -807,8 +807,29 @@ describe('the keyboard', () => {
 })
 
 describe('the keyboard while the panes are stacked', () => {
+  // Half open its top is at 505, 29.5 below where the panes meet.
   const HEIGHT = 446
   const mounted = jest.fn()
+  type Coordinates = {height: number; screenY?: number}
+  /** Replaces the keyboard's events; returns what shows it, moves it, or hides it (height 0). */
+  const captureKeyboard = () => {
+    const listeners: Record<string, Set<(event: unknown) => void>> = {}
+    jest.spyOn(Keyboard, 'addListener').mockImplementation(((
+      event: string,
+      listener: (event: unknown) => void
+    ) => {
+      const set = (listeners[event] ??= new Set())
+      set.add(listener)
+
+      return {remove: () => set.delete(listener)}
+    }) as never)
+
+    return (
+      height: number,
+      event = height ? 'keyboardWillShow' : 'keyboardWillHide',
+      endCoordinates: Coordinates = {height, screenY: Dimensions.get('window').height - height}
+    ) => act(async () => listeners[event]?.forEach((listener) => listener({endCoordinates})))
+  }
   const Field = ({name}: {name: string}) => {
     useEffect(() => mounted(name), [])
 
@@ -832,6 +853,10 @@ describe('the keyboard while the panes are stacked', () => {
           ? onSuccess(0, 0, 100, 44)
           : onFail(),
     } as never)
+  const tick = () =>
+    act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 5))
+    })
   const upright = async (props?: React.ComponentProps<typeof App>) => {
     const view = await render(<App {...props} />)
     await layout(view, {x: 0, y: 138, width: 669, height: 813})
@@ -860,7 +885,8 @@ describe('the keyboard while the panes are stacked', () => {
     focusIn(focused)
     await keyboard(HEIGHT)
     expect(shown(view)).toEqual([focused])
-    expect(paneStyle(view, focused)).toEqual({flex: 1})
+    // It ends where the keyboard begins: 951 - 505.
+    expect(paneStyle(view, focused)).toEqual({flex: 1, paddingBottom: 446})
     expect(paneStyle(view, other)).toEqual({display: 'none'})
     expect(backs(view)).toHaveLength(0)
 
@@ -925,10 +951,117 @@ describe('the keyboard while the panes are stacked', () => {
     expect(mounted).toHaveBeenCalledTimes(2)
   })
 
+  it('gives the other pane back when the focus leaves both and it stays up', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    focusIn(SECOND)
+    await keyboard(HEIGHT)
+    expect(shown(view)).toEqual([SECOND])
+
+    // To the next field of the same pane: nothing is focused for a moment.
+    const focused = jest.mocked(TextInput.State.currentlyFocusedInput)
+    const before = focused()
+    await act(async () => {
+      focused.mockReturnValue(null as never)
+      fireEvent(view.getByTestId('b'), 'blur')
+      focused.mockReturnValue(before)
+    })
+    await tick()
+    expect(shown(view)).toEqual([SECOND])
+
+    // To a field outside, such as one in the Header. Its focus does not pass through here.
+    await act(async () => {
+      fireEvent(view.getByTestId('b'), 'blur')
+      focusIn(null)
+    })
+    await tick()
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    expect(paneStyle(view, SECOND).paddingBottom).toBeUndefined()
+    expect(mounted).toHaveBeenCalledTimes(2)
+  })
+
+  it('forgets a lost focus when the component goes', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    focusIn(SECOND)
+    await keyboard(HEIGHT)
+    fireEvent(view.getByTestId('b'), 'blur')
+    await view.unmountAsync()
+    jest.mocked(TextInput.State.currentlyFocusedInput).mockClear()
+    await tick()
+
+    expect(TextInput.State.currentlyFocusedInput).not.toHaveBeenCalled()
+  })
+
+  // The panes meet at 475.5, so at 675.5 there are 200 points of the lower one left.
+  it.each([
+    ['half open', 505, [SECOND]],
+    ['flat', 601, [SECOND]],
+    ['just too high', 675, [SECOND]],
+    ['just low enough', 675.5, [FIRST, SECOND]],
+    ['only the bar above a hardware keyboard', 882, [FIRST, SECOND]],
+  ])('counts only when it takes the lower pane: %s', async (_, screenY, panes) => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    const before = paneStyle(view, SECOND)
+    focusIn(SECOND)
+    await keyboard(951 - screenY)
+
+    expect(shown(view)).toEqual(panes)
+    expect(paneStyle(view, SECOND)).toEqual(
+      panes.length === 2 ? before : {flex: 1, paddingBottom: 951 - screenY}
+    )
+  })
+
+  it('is followed when its height changes', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    focusIn(SECOND)
+    // Announced before it shows as well, which says nothing yet.
+    await keyboard(HEIGHT, 'keyboardWillChangeFrame')
+    expect(shown(view)).toEqual([FIRST, SECOND])
+
+    await keyboard(HEIGHT)
+    await keyboard(500, 'keyboardWillChangeFrame')
+    expect(paneStyle(view, SECOND)).toEqual({flex: 1, paddingBottom: 500})
+    await keyboard(480)
+    expect(paneStyle(view, SECOND)).toEqual({flex: 1, paddingBottom: 480})
+    await keyboard(69, 'keyboardWillChangeFrame')
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    // All zero is what iOS sends for a keyboard that fades out.
+    await keyboard(HEIGHT)
+    await keyboard(0, 'keyboardWillChangeFrame', {height: 0, screenY: 0})
+    expect(shown(view)).toEqual([FIRST, SECOND])
+  })
+
+  it('is placed by its height when it does not tell its top', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    focusIn(FIRST)
+    await keyboard(HEIGHT, 'keyboardWillShow', {height: HEIGHT})
+
+    expect(paneStyle(view, FIRST)).toEqual({flex: 1, paddingBottom: 446})
+  })
+
+  it('takes nothing from a component that ends above it', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    // An app that avoids the keyboard itself.
+    await layout(view, {x: 0, y: 138, width: 669, height: 360})
+    focusIn(SECOND)
+    await keyboard(HEIGHT)
+
+    expect(shown(view)).toEqual([SECOND])
+    expect(paneStyle(view, SECOND)).toEqual({flex: 1, paddingBottom: 0})
+  })
+
   it('is seen when it is already up as the panes become stacked', async () => {
     const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
     const keyboard = captureKeyboard()
     jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    jest
+      .spyOn(Keyboard, 'metrics')
+      .mockReturnValue({screenX: 0, screenY: 505, width: 669, height: HEIGHT})
     focusIn(SECOND)
     setPosture('openLeft')
     const view = await render(<App />)
@@ -996,11 +1129,11 @@ describe('the keyboard while the panes are stacked', () => {
     const view = await render(<></>)
     jest.mocked(Keyboard.addListener).mockClear()
     await view.rerenderAsync(<App />)
-    expect(Keyboard.addListener).toHaveBeenCalledTimes(2)
+    expect(Keyboard.addListener).toHaveBeenCalledTimes(3)
     remove.mockClear()
     await view.rerenderAsync(<></>)
 
-    expect(remove).toHaveBeenCalledTimes(2)
+    expect(remove).toHaveBeenCalledTimes(3)
   })
 })
 
