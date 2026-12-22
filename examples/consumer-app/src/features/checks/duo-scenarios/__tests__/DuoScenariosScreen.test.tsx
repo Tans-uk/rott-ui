@@ -159,9 +159,15 @@ describe('what the order opens', () => {
     await press('duo-row-1');
   });
 
-  it('a sheet with a field', async () => {
+  it('a sheet with a field, which stays above the keyboard', async () => {
     expect(screen.queryByPlaceholderText('Address')).toBeNull();
+    const showModal = jest.spyOn(Modal, 'showModal');
     await press('duo-open-sheet');
+
+    // Only a Duo does this without being asked.
+    expect(showModal).toHaveBeenCalledWith(
+      expect.objectContaining({ height: 'auto', sticksToKeyboard: true }),
+    );
 
     expect(screen.getByText('Change the address')).toBeTruthy();
     fireEvent.changeText(screen.getByPlaceholderText('Address'), 'Elm Street');

@@ -86,6 +86,7 @@ const openSheet = () =>
   Modal.showModal({
     id: SHEET_ID,
     height: 'auto',
+    sticksToKeyboard: true,
     backgroundColor: 'white',
     sheetAnimation: 'slide-fade',
     slideToClose: true,
