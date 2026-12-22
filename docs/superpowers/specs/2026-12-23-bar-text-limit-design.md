@@ -15,7 +15,7 @@ should stay whole.
 - The labels of `Header`, `TabWidget`, `BottomMenu` and the trailing text of a `CommonItem` grow
   with the system text up to 1.3 times their size, and no further.
 - An app can change that limit in one place, or remove it.
-- The example app follows the same rule in its own bars and tiles.
+- The example app's library bars follow the setting; its own labels keep what they do today.
 
 ## Non-goals
 
@@ -61,13 +61,15 @@ because that section is already "where bars go".
 
 ### Where it applies
 
-Each of these labels gets `maxFontSizeMultiplier` from the setting, placed before the app's own
-label props are spread, so a value the app gives for one label wins:
+Each of these labels gets `maxFontSizeMultiplier` from the setting. Where the app can pass label
+props for a label (`Header` and `CommonItem`), the setting is placed before they are spread, so a
+value the app gives for that one label wins. `TabWidget` and `BottomMenu` have no such props and
+take only the setting.
 
 - `Header`: the title and the subtitle (`title` and `subTitle` as an object already take label
   props).
 - `TabWidget`: the tab titles of all three bars (`TabWidgetItem`, `UnderlineBar`, `SegmentedBar`).
-- `BottomMenu`: an item's title (`titleProps` already takes label props).
+- `BottomMenu`: an item's title.
 - `CommonItem`: the trailing text (`trailingText` as an object already takes label props).
 - The side bar's menu items on iPhone Duo (`SideBarMenuItem`), which are the `BottomMenu`'s items in
   another place. They have a limit of 2 of their own today, because beyond that a title runs into
@@ -77,12 +79,12 @@ One helper reads the setting, so the default lives in one place.
 
 ### Example app
 
-- `src/navigation/TabBar.tsx` and the tiles of `src/features/home/Gallery.tsx` (and the other four
-  places that use `adjustsFontSizeToFit`: `PageHeader`, `ThemeScreen`, `WalletScreen`,
-  `ReviewStep`) stop shrinking their labels. They already have a limit (1.3 or 1.35). Where a
-  one-word name does not fit at that limit on a 375 point wide phone, its limit is lowered until it
-  does; nothing is shrunk at run time. My call.
-- The title that is cut at font scale 2.0 is found on the device first, then given room or a limit.
+Decided by the maintainer on 2026-12-23, after a measurement, in place of the first plan to remove
+the app's own shrinking: the six places that use React Native's `adjustsFontSizeToFit` keep it. A
+fixed limit cannot do their job. A one-word name in a half-row tile ("FormContainer") has room to
+grow only about 1.05 times on a 375 point wide phone, and a balance or an amount has no fixed
+length at all. The loop on Android came from the library's own former mechanism, not from this
+prop. Only a title that is cut at large text is fixed, once it is found on a device.
 
 ## Checks
 
