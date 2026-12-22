@@ -101,7 +101,7 @@ On every other device all of `display` stays as it is today, read once at start,
 - `BottomMenu` takes no height. `Content hasBottomMenu` then ignores its extra bottom space.
 - The bar uses the `BottomMenu` background when there is one, otherwise the `Header` background.
 - A raised item (`containerStyle.top`) sits in line. Titles stay under icons. Every target is at least 44 × 44.
-- When items do not fit, the last menu items move into a "More" item that opens an `ActionMenu`. Header buttons never move there.
+- When items do not fit, the last menu items move into a "More" item that opens an `ActionMenu`. Header buttons never move there. Items with neither a title nor an `accessibilityLabel` go there last, because the menu shows text only. An item chosen there is pressed with the press event of its row.
 - The side is always the system's value. It does not change in a right-to-left language (measured: the strip stays where it is; only the trait's name for the edge changes).
 - The bar appears complete in the first frame of a screen, without items popping in.
 
@@ -111,7 +111,9 @@ A `Header` or `BottomMenu` outside a `Container`, for example in a navigator's t
 
 The side, the reserves and the fold reach JavaScript 100 to 600 ms after the window's size (the native module waits for a settled reading). In that time no bar is drawn where nothing is reserved; bars that are about to move to the side stay horizontal a moment longer, and the first button can sit at the previous posture's distance from the top until the new value arrives.
 
-Off switch in `rott.config` and `RottProvider`: `layout: {sideBar: 'auto' | 'off'}`, default `'auto'`, merged like the other config keys. With `'off'`, bars stay horizontal and the strip is still kept free.
+Off switch in `rott.config` and `RottProvider`: `layout: {sideBar: 'auto' | 'off'}`, default `'auto'`, merged like the other config keys. With `'off'`, bars stay horizontal and the library also turns the system's vertical bar off (UIKit's `preferredVerticalBarBehavior`, through the native module), so the status items go to the top and there is no strip: the app needs no native code. The choice is remembered and applied when the process starts; only the first launch after a change shows the status area move. In an app whose native code was not rebuilt, the strip stays and is kept free. Decided by the owner on 2026-12-22, after a probe showed it works for the library's overlays too.
+
+One `Header` or `BottomMenu` stays out of the side bar with its own prop `sideBar='off'`: for a bar inside React Native's own `Modal`, or a portal, which pass the `Container`'s context on. Such a `Header` lends its back button to no `TwoPane`.
 
 ### Sheets, dialogs, menus, toasts
 
@@ -120,6 +122,8 @@ On an open Duo, half open or not, they use one half: the half next to the side b
 Fixed widths of 342 in `ActionMenu`, `Notification` and `ToggleInput` shrink to the available width on a Duo only. On other devices they stay 342.
 
 A sheet that is open while the phone folds stays open and moves.
+
+On a Duo a sheet follows the keyboard unless the app passes `sticksToKeyboard: false`: the keyboard takes the half the sheet is in (measured: upright, a sheet without it is completely covered). On other devices the prop stays off by default.
 
 ### TwoPane
 
@@ -135,6 +139,7 @@ A sheet that is open while the phone folds stays open and moves.
 - Open sideways: side by side. Open upright: stacked. Both meet at the middle of the window.
 - Half open: each pane keeps its size and adds padding so its content clears the fold. Nothing else moves.
 - Closed, and in Split View (the window is 469 wide): one pane. `showSecond` chooses which, and the side bar shows Back, which calls `onBack`. While both are visible, `showSecond` is ignored and Back is not shown for it. With horizontal bars, Back appears as the left button of the enclosing `Container`'s `Header`, or in a small row above the pane if there is none. On Android the system back button calls `onBack` too.
+- Stacked, while the keyboard is up and leaves less than 200 points of the lower pane: one pane, the one that holds the focused field, ending at the keyboard's top; no Back, and the keyboard stays. Both return when the keyboard hides. Measured: upright, the keyboard covers the lower pane (its frame starts at the fold while half open).
 - Both panes stay mounted, so hiding one does not lose its state.
 - Each pane scrolls by itself and can contain its own `Content`.
 - It is for whole screens, not for the body of a sheet.
