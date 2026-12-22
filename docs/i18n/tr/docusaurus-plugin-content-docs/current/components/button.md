@@ -85,7 +85,7 @@ Label, ikonlar ve yükleme spinner'ı tek bir rengi paylaşır; böylece her var
 | `full` | Parent'ın %100'ü | 56 |
 
 `xs`'ten `lg`'ye kadar olan boyutlar sabit genişliklerdir; 390pt'lik bir referans cihaza göre tanımlanır ve
-gerçek ekran genişliğine göre ölçeklenir. `xl`, `xxl` ve `full` ise **parent container'a görelidir**; bu yüzden
+gerçek ekran genişliğine göre ölçeklenir (iPhone Duo'da, açıkken de, 390pt genişliğinde bir iPhone'daki gibi). `xl`, `xxl` ve `full` ise **parent container'a görelidir**; bu yüzden
 padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak yerine kartın content box'ını doldurur.
 
 `size`, genişlik ve yüksekliği birbirinden bağımsız seçebilmeniz için bir object de kabul eder:

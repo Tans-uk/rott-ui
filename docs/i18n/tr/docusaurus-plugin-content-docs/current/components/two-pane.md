@@ -9,7 +9,8 @@ description: Bir liste ve detayı gibi, bir ekranın ilişkili iki parçası
 TwoPane, bir liste ve detayı gibi bir ekranın ilişkili iki parçasını tutar. Geniş bir pencere ikisini
 de gösterir. Dar bir pencere birini gösterir ve Back sunar. Açık bir
 [iPhone Duo](../guides/iphone-duo.md)'da ikisi ekranın katlandığı yerde birleşir. Gerçek cihazda
-değil, iOS simulator'ında kontrol edildi.
+değil, yalnız simulator'da kontrol edildi; bkz.
+[neler kontrol edildi](../guides/iphone-duo.md#what-was-checked).
 
 ## Temel Kullanım {#basic-usage}
 
@@ -66,8 +67,8 @@ export const OrdersScreen = () => {
 ## Nereye konur {#where-it-goes}
 
 - Doğrudan ekranın [Container](./container.md)'ına, [Header](./header.md)'ın yanına koyun. Etrafında
-  bir `Container` yoksa ya da parçalardan birinin içinde bir `Container` varsa, içerik iPhone Duo'nun
-  yanındaki şeridin altına girer.
+  bir `Container` yoksa içerik iPhone Duo'nun yanındaki şeridin altına girer. Parçalardan birinin
+  içindeki bir `Container` şeridi boş bırakmaz; yani bunu telafi etmez.
 - Bir [Content](./content.md) içine koymayın. O zaman Back, `Header`'ın bir geri butonu olsa da her
   zaman parçanın üstündeki bir satırdadır; yani ekranda iki chevron görünebilir.
 - Aldığı alanı doldurur ve kaydırılmaz. Her parçaya bir `Content flex={1} scrollEnabled` ya da bir
@@ -101,8 +102,8 @@ vardır, her seferinde bir adım. Üç yerden birindedir:
 
 1. **`Header`'ın geri butonu.** `back` verilmiş bir `Header`, `leftIcon`'u olsa da butonunu ödünç
    verir. Buton o zaman yalnız `onBack`'i çağırır; `goBackFunction`'ı, theme'in `goBack`'ini ya da
-   `leftIcon`'un `onPress`'ini çağırmaz, `preventGoBack` de fark etmez. Ekran okuyucular ona "Back"
-   adını verir. `first` ya da iki parça birden göründüğünde buton yeniden `Header`'ın kendisinindir.
+   `leftIcon`'un `onPress`'ini çağırmaz, `preventGoBack` de fark etmez. Ekran okuyucular onu library'nin
+   o dildeki "Back" metniyle okur (Türkçede "Geri"). `first` ya da iki parça birden göründüğünde buton yeniden `Header`'ın kendisinindir.
 2. iPhone Duo'nun **side bar**'ı: hiçbir `Header` butonunu ödünç veremiyorsa, yani hiçbirinde `back`
    yoksa ya da `back` olanın bir de `leftElement`'i varsa.
 3. **Bar'lar yatayken,** hiçbir `Header` butonunu ödünç veremiyorsa: `Header`'ın sol tarafı boşsa

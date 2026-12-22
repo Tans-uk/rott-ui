@@ -10,7 +10,7 @@ iPhone Duo has a small outer screen for when it is closed and a large inner scre
 open. The system reserves a strip at one side of the window for its own controls. A fold runs across
 the middle of the inner screen.
 
-Everything on this page was checked on the iPhone Duo simulator, not on a real device. See
+iPhone Duo support was checked on the simulator only, not on a real device, and not every case. See
 [What was checked](#what-was-checked).
 
 ## What your app must do {#what-your-app-must-do}
@@ -84,8 +84,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 ```
 
-If your app needs the link it was cold-started with, pass it on from `connectionOptions` yourself.
-The code above does not.
+Links change too. With scenes, UIKit delivers links opened while the app runs to the scene delegate
+(`scene(_:openURLContexts:)` and `scene(_:continue:)`), not to the app delegate's
+`application(_:open:options:)` and `application(_:continue:restorationHandler:)`. An app that
+forwards links to React Native's `RCTLinkingManager` from the app delegate must forward them from the
+scene delegate too. The link the app was cold-started with arrives in the scene's `connectionOptions`;
+the code above does not pass it on. None of this was tried in this work, and the example app has no
+links.
 
 ### Raise old pod deployment targets {#raise-old-pod-deployment-targets}
 
@@ -103,12 +108,23 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-The example app's `Podfile` (`examples/consumer-app/ios/Podfile`) also has a workaround for the
-`fmt` pod on Xcode 26 and later with React Native 0.80.
+With React Native 0.80 you also need a workaround to build with Xcode 26 or later, Xcode 27 included,
+and the example app needed it: the `fmt` pod that comes with it (11.0.2) does not compile with the
+newer compiler. Build that one pod as C++17, in the same `post_install` block:
+
+```ruby
+installer.pods_project.targets.each do |target|
+  if target.name == 'fmt'
+    target.build_configurations.each do |config|
+      config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+    end
+  end
+end
+```
 
 ## What changes by itself {#what-changes-by-itself}
 
-These need no code changes. Other iPhones, iPads and Android look as before.
+These need no code changes. Nothing is meant to change on other iPhones, on iPads or on Android.
 
 - **Sizes.** Controls keep the size they have on an ordinary iPhone, closed and open. The sizes you
   give components stay right when the phone folds.
@@ -121,13 +137,13 @@ These need no code changes. Other iPhones, iPads and Android look as before.
   screen: the half next to the side bar when held sideways, the lower half when upright. Closed, they
   use the width beside the strip. In Split View they use the app's window beside the side bar, and
   keep clear of the fold while the phone is half open. They do not sit under the strip. The scrim
-  covers the whole screen, and a `fullScreen` modal still fills it.
+  covers the whole screen.
 - **Folding.** An open sheet stays open and keeps the text typed in it.
 - **Orientation.** On a Duo, a library overlay opened while the app is held in landscape no longer turns it to
   portrait. Your `Info.plist` still limits the orientations.
 
-A `fullScreen` modal is not moved away from the strip. A `Container` in its content keeps the strip
-free for what is inside that `Container`.
+A [`fullScreen` modal](../components/modal.md#full-screen-on-iphone-duo) fills the window with its
+background, and keeps its header and its content clear of the status area and of the strip.
 
 Your own layout code is yours to check. A value read once with `Dimensions.get` keeps the size of the
 window the app started with; use `useWindowDimensions`. After the phone opens,
@@ -140,6 +156,9 @@ window the app started with; use `useWindowDimensions`. After the phone opens,
   root `Container` around its navigator keeps horizontal bars.
 - A `Header` or `BottomMenu` outside a `Container`, for example a navigator's own tab bar, stays where
   it is.
+- Such a bar, a `BottomMenu` or a tab bar of your own, spans the whole window, the strip included.
+  When the phone is closed and held sideways, the camera can be at the bottom of the strip, at the end
+  of that bar: keep the last item clear of it, or put the screen's bars in a `Container`.
 - Bars inside a [Content](../components/content.md) stay where they are. This includes bars in the
   `children` of a `Header`, in a `Footer` and in a `ButtonGroup`.
 - Bars inside the library's [Modal](../components/modal.md) stay horizontal.
@@ -179,6 +198,7 @@ Modal.showModal({
   height: 'auto',
   sticksToKeyboard: true,
   header: { title: 'Change the address' },
+  closeButton: true,
   children: (
     <Content paddingHorizontal={24}>
       <Input name="address" type="default" placeholder="Address" />
@@ -209,13 +229,27 @@ the first button of the side bar can sit at the distance from the top that the p
 
 ## What was checked {#what-was-checked}
 
-Checked on the iPhone Duo simulator (iOS 27.3, Xcode 27.3) in every posture, including both sides of
-Split View.
+On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with the example app's "iPhone Duo" check screen
+and its other screens:
+
+- Postures: closed upright, and closed sideways in both directions; open sideways; open upright; half
+  open (sideways); Split View with the app on the left (side bar, one pane, sheet, dialog), and on
+  both sides for the side bar alone.
+- The side bar with "More", and `layout: { sideBar: 'off' }`.
+- `TwoPane` with its Back in the bar and in the `Header`, and its state kept across folds.
+- A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways; a sheet and a
+  dialog while half open and in Split View.
+- A sheet staying open with its text across a fold and a turn.
+- A full-screen modal while closed, open sideways and open upright.
+
+On other devices, an iPhone 18 Pro simulator (iOS 27.3) and an Android emulator (API 35) run the
+same screens as ordinary screens.
 
 Not checked:
 
-- a real device;
+- a real iPhone Duo;
 - a build with Xcode 26;
-- an iPhone-only app running on an iPad;
+- an iPad, and an iPhone-only app running on an iPad;
 - the keyboard while the phone is half open and upright;
+- Split View with the app on the right, for anything but the side bar;
 - VoiceOver.

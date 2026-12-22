@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Components Overview
-description: Explore all 29 Rott UI components
+description: Explore all 33 Rott UI components
 ---
 
 # Components Overview
 
-Rott UI provides 29 production-ready components organized into logical categories.
+Rott UI provides 33 production-ready components organized into logical categories.
 
 ## All Components (Alphabetical)
 
@@ -60,6 +60,7 @@ Components for displaying content.
 
 - **[Label](/docs/components/label)** - Text display with theming
 - **[Badge](/docs/components/badge)** - Small status label with themed tones
+- **[Chip](/docs/components/chip)** - Selectable pills for filters and choices
 - **[Avatar](/docs/components/avatar)** - Round photo, initials or icon placeholder for a person
 - **[Icon](/docs/components/icon)** - SVG icons (100+ built-in)
 - **[Image](/docs/components/image)** - Image display component

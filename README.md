@@ -1,6 +1,6 @@
 # @tansuk/rott-ui
 
-A property-based React Native UI kit: 30 components, type-safe theming from a single
+A property-based React Native UI kit: 33 components, type-safe theming from a single
 config file, and 102 built-in SVG icons.
 
 On iPhone Duo (checked on the simulator only), controls keep their size, bars move to the side and
@@ -242,7 +242,8 @@ largest sizes are relative to the parent container, not fixed pixels.
 | `full` | 100% of parent | 56 |
 
 Fixed widths are expressed against a 390pt reference device and scale to the actual
-screen width. With no `size` prop the default is `{height: 'lg'}` — full width, 56 tall.
+screen width (on iPhone Duo, as on a 390pt wide iPhone, also when it is open). With no `size` prop
+the default is `{height: 'lg'}` — full width, 56 tall.
 
 > Percentage widths need a parent with a resolved width. Inside a parent that sizes to
 > its own content, the percentage resolves against that shrunken box.
@@ -261,13 +262,13 @@ the `*-outline` border is the fallback when neither is passed.
 
 ## Components
 
-30 components. Full props for each are in the [documentation](https://docs-rottui.tansuk.dev/docs/components/overview).
+33 components. Full props for each are in the [documentation](https://docs-rottui.tansuk.dev/docs/components/overview).
 
 | Group | Components |
 |---|---|
-| Layout | `Container`, `Content`, `Header`, `Item`, `Separator`, `FormContainer`, `TwoPane` |
-| Actions | `Button`, `ButtonGroup`, `Pressable`, `Tab`, `TabWidget`, `BottomMenu` |
-| Display | `Label`, `Icon`, `Image`, `ImageBackground`, `List`, `EmptyState`, `Skeleton` |
+| Layout | `Container`, `Content`, `Header`, `Item`, `Separator`, `FormContainer`, `Footer`, `TwoPane` |
+| Actions | `Button` (`ButtonGroup`), `Pressable`, `Tab`, `TabWidget`, `BottomMenu` |
+| Display | `Label`, `Icon`, `Image`, `ImageBackground`, `List`, `EmptyState`, `Skeleton`, `Badge`, `Chip`, `Avatar` |
 | Input | `Input` (text, email, password, number, date, phone, search, textarea), `Toggle` |
 | Feedback | `Modal`, `Alert`, `AlertDialog`, `ActionMenu`, `Notification`, `Result`, `Timer` |
 | Utility | `Common` (`CommonItem`, `CommonItemContainer`) |

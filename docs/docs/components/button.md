@@ -86,7 +86,7 @@ The label, the icons and the loading spinner share one colour, so they stay read
 | `full` | 100% of parent | 56 |
 
 `xs` through `lg` are fixed widths, expressed against a 390pt reference device and
-scaled to the actual screen width. `xl`, `xxl` and `full` are **relative to the parent
+scaled to the actual screen width (on iPhone Duo, as on a 390pt wide iPhone, also when it is open). `xl`, `xxl` and `full` are **relative to the parent
 container**, so a `size="full"` button inside a padded card fills the card's content
 box rather than overflowing it.
 

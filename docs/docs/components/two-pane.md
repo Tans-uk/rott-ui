@@ -8,7 +8,8 @@ description: Two related parts of a screen, such as a list and its detail
 
 TwoPane holds two related parts of a screen, such as a list and its detail. A wide window shows both.
 A narrow one shows one of them and offers Back. On an open [iPhone Duo](../guides/iphone-duo.md) the
-two meet where the screen folds. It was checked on the iOS simulator, not on a real device.
+two meet where the screen folds. It was checked on simulators only, not on a real device; see
+[what was checked](../guides/iphone-duo.md#what-was-checked).
 
 ## Basic Usage
 
@@ -65,8 +66,8 @@ export const OrdersScreen = () => {
 ## Where it goes {#where-it-goes}
 
 - Put it directly in the screen's [Container](./container.md), beside the [Header](./header.md).
-  Without a `Container` around it, or with a `Container` inside one of the parts, content runs under
-  the strip at the side of an iPhone Duo.
+  Without a `Container` around it, content runs under the strip at the side of an iPhone Duo. A
+  `Container` inside one of the parts does not keep the strip free, so it does not make up for that.
 - Do not put it in a [Content](./content.md). Back is then always in a row above the part, also when
   the `Header` has a back button, so the screen can show two chevrons.
 - It fills the space it gets and does not scroll. Give each part a `Content flex={1} scrollEnabled`
@@ -100,7 +101,7 @@ at a time. It is in one of three places:
 
 1. **The `Header`'s back button.** A `Header` with `back` lends its button, also when it has a
    `leftIcon`. The button then calls `onBack` only, not `goBackFunction`, the theme's `goBack` or the
-   `leftIcon`'s `onPress`, and `preventGoBack` does not matter. Screen readers call it "Back". When
+   `leftIcon`'s `onPress`, and `preventGoBack` does not matter. Screen readers call it by the library's "Back" text, in its language ("Geri" in Turkish). When
    `first` or both parts show, the button is the `Header`'s own again.
 2. **The side bar** of an iPhone Duo, when no `Header` can lend its button: none has `back`, or the
    one that has it also has a `leftElement`.

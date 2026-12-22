@@ -81,7 +81,7 @@ function HomepageHero() {
               id='homepage.hero.subtitle'
               values={{ config: <code>rott.config.ts</code> }}>
               {
-                '29 production-ready React Native components with type-safe theming. Declare your brand once in {config} — every component follows.'
+                '33 production-ready React Native components with type-safe theming. Declare your brand once in {config} — every component follows.'
               }
             </Translate>
           </p>
@@ -100,7 +100,7 @@ function HomepageHero() {
               <dt>
                 <Translate id='homepage.stats.components'>Components</Translate>
               </dt>
-              <dd>29</dd>
+              <dd>33</dd>
             </div>
             <div className={styles.heroStat}>
               <dt>
@@ -175,7 +175,7 @@ export default function Home(): ReactNode {
       description={translate({
         id: 'homepage.meta.description',
         message:
-          '29 production-ready React Native components with type-safe theming. Build beautiful mobile apps faster.',
+          '33 production-ready React Native components with type-safe theming. Build beautiful mobile apps faster.',
       })}>
       <HomepageHero />
       <main>

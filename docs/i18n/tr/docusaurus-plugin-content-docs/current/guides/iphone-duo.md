@@ -10,8 +10,8 @@ iPhone Duo'da kapalıyken kullanılan küçük bir dış ekran ve açıkken kull
 vardır. Sistem, pencerenin bir yanında kendi kontrolleri için bir şerit ayırır. İç ekranın ortasından
 bir fold geçer.
 
-Bu sayfadaki her şey gerçek cihazda değil, iPhone Duo simulator'ında kontrol edildi. Bkz.
-[Neler kontrol edildi](#what-was-checked).
+iPhone Duo desteği gerçek cihazda değil, yalnız simulator'da kontrol edildi ve her durum
+denenmedi. Bkz. [Neler kontrol edildi](#what-was-checked).
 
 ## Uygulamanızın yapması gerekenler {#what-your-app-must-do}
 
@@ -84,8 +84,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 }
 ```
 
-Uygulamanızın cold start'ta açıldığı link'e ihtiyacı varsa, onu `connectionOptions`'tan kendiniz
-aktarın. Yukarıdaki kod bunu yapmaz.
+Link'ler de değişir. Scene'lerle UIKit, uygulama çalışırken açılan link'leri app delegate'in
+`application(_:open:options:)` ve `application(_:continue:restorationHandler:)` metotlarına değil,
+scene delegate'e (`scene(_:openURLContexts:)` ve `scene(_:continue:)`) iletir. Link'leri app
+delegate'ten React Native'in `RCTLinkingManager`'ına aktaran bir uygulama, bunları scene delegate'ten
+de aktarmalıdır. Uygulamanın cold start'ta açıldığı link scene'in `connectionOptions`'ında gelir;
+yukarıdaki kod onu aktarmaz. Bunların hiçbiri bu çalışmada denenmedi ve example app'te link yoktur.
 
 ### Eski pod deployment target'larını yükseltin {#raise-old-pod-deployment-targets}
 
@@ -103,12 +107,24 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-Example app'in `Podfile`'ında (`examples/consumer-app/ios/Podfile`), React Native 0.80 ile Xcode 26
-ve üstünde `fmt` pod'u için bir workaround da vardır.
+React Native 0.80 ile Xcode 26 ve üstünde, Xcode 27 dahil, build almak için bir workaround da gerekir;
+example app'in buna ihtiyacı oldu: onunla gelen `fmt` pod'u (11.0.2) yeni compiler ile derlenmez. Yalnız
+bu pod'u, aynı `post_install` bloğunda C++17 olarak build edin:
+
+```ruby
+installer.pods_project.targets.each do |target|
+  if target.name == 'fmt'
+    target.build_configurations.each do |config|
+      config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+    end
+  end
+end
+```
 
 ## Kendiliğinden değişenler {#what-changes-by-itself}
 
-Bunlar için kod değişikliği gerekmez. Diğer iPhone'lar, iPad'ler ve Android eskisi gibi görünür.
+Bunlar için kod değişikliği gerekmez. Diğer iPhone'larda, iPad'lerde ve Android'de hiçbir şeyin
+değişmemesi amaçlanır.
 
 - **Boyutlar.** Kontroller, kapalıyken de açıkken de sıradan bir iPhone'daki boyutlarını korur.
   Component'lere verdiğiniz boyutlar telefon katlandığında doğru kalır.
@@ -121,13 +137,13 @@ Bunlar için kod değişikliği gerekmez. Diğer iPhone'lar, iPad'ler ve Android
   kullanır: yatay tutulurken side bar'ın yanındaki yarıyı, dik tutulurken alt yarıyı. Kapalıyken
   şeridin yanındaki genişliği kullanırlar. Split View'da uygulama penceresinin side bar yanında kalan
   kısmını kullanırlar ve telefon yarı açıkken fold'dan uzak dururlar. Şeridin altında kalmazlar.
-  Scrim bütün ekranı kaplar; `fullScreen` bir modal da ekranı yine doldurur.
+  Scrim bütün ekranı kaplar.
 - **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
 - **Yön.** Duo'da, uygulama landscape tutulurken açılan bir library overlay'i artık uygulamayı
   portrait'e çevirmez. İzin verilen yönleri yine `Info.plist`'iniz belirler.
 
-`fullScreen` bir modal şeritten uzaklaştırılmaz. İçeriğindeki bir `Container`, kendi içindekiler için
-şeridi boş bırakır.
+[`fullScreen` bir modal](../components/modal.md#full-screen-on-iphone-duo) arka planıyla pencereyi
+doldurur; header'ını ve içeriğini status alanından ve şeritten uzak tutar.
 
 Kendi layout kodunuzu siz kontrol etmelisiniz. `Dimensions.get` ile bir kez okunan bir değer,
 uygulamanın açıldığı pencerenin boyutunda kalır; `useWindowDimensions` kullanın. Telefon açıldıktan
@@ -140,6 +156,9 @@ sonra `Dimensions.get('screen')` hâlâ dış ekranı bildirir.
   yüzden navigator'ını kök bir `Container` ile saran bir uygulamada bar'lar yatay kalır.
 - Bir `Container`'ın dışındaki `Header` ya da `BottomMenu`, örneğin bir navigator'ın kendi tab bar'ı,
   olduğu yerde kalır.
+- Böyle bir bar, bir `BottomMenu` ya da kendi tab bar'ınız, şerit dahil bütün pencereyi kaplar.
+  Telefon kapalı ve yatayken kamera şeridin altında, o bar'ın ucunda olabilir: son öğeyi ondan uzak
+  tutun ya da ekranın bar'larını bir `Container` içine koyun.
 - Bir [Content](../components/content.md) içindeki bar'lar oldukları yerde kalır. Bir `Header`'ın
   `children`'ındaki, bir `Footer`'daki ve bir `ButtonGroup`'taki bar'lar da buna dahildir.
 - Library'nin [Modal](../components/modal.md)'ı içindeki bar'lar yatay kalır.
@@ -180,6 +199,7 @@ Modal.showModal({
   height: 'auto',
   sticksToKeyboard: true,
   header: { title: 'Change the address' },
+  closeButton: true,
   children: (
     <Content paddingHorizontal={24}>
       <Input name="address" type="default" placeholder="Address" />
@@ -210,13 +230,27 @@ ile 600 ms sonra gelir. Bu sürede, yer ayrılmamış bir yere bar çizilmez; si
 
 ## Neler kontrol edildi {#what-was-checked}
 
-iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3) her duruşta, Split View'ın iki tarafı dahil,
-kontrol edildi.
+iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3), example app'in "iPhone Duo" kontrol ekranı ve
+diğer ekranlarıyla:
+
+- Duruşlar: kapalı ve dik, iki yönde de kapalı ve yatay; açık ve yatay; açık ve dik; yarı açık
+  (yatay); uygulama soldayken Split View (side bar, tek parça, sheet, dialog) ve yalnız side bar için
+  iki tarafta da.
+- "Diğer" öğesiyle side bar ve `layout: { sideBar: 'off' }`.
+- Back'i bar'da ve `Header`'da olan, state'i katlamalar boyunca korunan `TwoPane`.
+- Açık ve yatayken bir sheet, bir dialog, bir action menu, bir select sheet ve bir toast; yarı açıkken
+  ve Split View'da bir sheet ve bir dialog.
+- Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
+- Kapalıyken, açık ve yatayken ve açık ve dikken bir full-screen modal.
+
+Diğer cihazlarda, bir iPhone 18 Pro simulator'ı (iOS 27.3) ve bir Android emulator'ı (API 35) aynı
+ekranları sıradan ekranlar olarak çalıştırır.
 
 Kontrol edilmeyenler:
 
-- gerçek bir cihaz;
+- gerçek bir iPhone Duo;
 - Xcode 26 ile build;
-- iPad'de çalışan, yalnız iPhone için olan bir uygulama;
+- bir iPad ve iPad'de çalışan, yalnız iPhone için olan bir uygulama;
 - telefon yarı açık ve dikken keyboard;
+- uygulama sağdayken Split View'da side bar dışındaki her şey;
 - VoiceOver.

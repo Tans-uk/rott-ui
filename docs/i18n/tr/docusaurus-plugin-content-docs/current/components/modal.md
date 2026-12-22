@@ -92,6 +92,20 @@ Modal.showModal({
 });
 ```
 
+### iPhone Duo'da {#full-screen-on-iphone-duo}
+
+[iPhone Duo](/docs/guides/iphone-duo)'da `fullScreen` bir modal arka planıyla pencereyi doldurur;
+header'ına ve içeriğine pencerenin inset'leri kadar boşluk verir. Başlık, kapatma butonu ve içerik her
+duruşta, modal açıkken telefon katlandığında ya da döndürüldüğünde de status alanından ve yandaki
+şeritten uzak durur. Diğer cihazlarda bir şey değişmez.
+
+- İçinde `useSafeArea()` üst ve yanlar için 0 döndürür; bu yüzden bir `Container` ya da kendi
+  padding'iniz o boşluğu yeniden eklemez. Alt değer korunur.
+- Boş bırakılan yerde, içerideki `Container`'ın değil modal'ın `backgroundColor`'ı (default
+  `grey-900`) görünür. Modal'a aynı rengi verin.
+- Duo'da full-screen bir modal status alanının altına içerik çizemez. Orada kenardan kenara medya için
+  React Native'in kendi `Modal`'ını kullanın.
+
 ## Modal'ı Kapatmak {#closing-modals}
 
 - `Modal.hideModal(id)` o `id`'ye sahip modal'ı kapatır.
@@ -108,7 +122,7 @@ Modal.showModal({
 | `visible` | `boolean` | `true` | `false`, modal'ı çizmeden stack'te tutar |
 | `children` | `ReactNode` | **Zorunlu** | Modal içeriği |
 | `fullScreen` | `boolean` | `false` | Tam ekran |
-| `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). iPhone Duo'da ikisi de [sheet'in alanının](/docs/guides/iphone-duo#sheet-heights) yüzdesidir. Bkz. [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). iPhone Duo'da sayı da %90 üst sınırı da [sheet'in alanının](/docs/guides/iphone-duo#sheet-heights) yüzdesidir. Bkz. [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `closeButton` | `boolean` | `false` | `HeaderProps` ile verilen header'ın sağında kapatma ikonu gösterir |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
@@ -242,7 +256,7 @@ Modal.showModal({
 
 ## Auto height {#auto-height}
 
-`height: 'auto'` sheet'i içeriğine göre boyutlar; üst sınır cihaz yüksekliğinin %90'ıdır (sayılardaki gibi Android alt inset'i eklenir). İçerik bu sınıra ulaşınca kaydırılır. `fullScreen` modal'larda geçerli değildir.
+`height: 'auto'` sheet'i içeriğine göre boyutlar; üst sınır cihaz yüksekliğinin %90'ıdır (sayılardaki gibi Android alt inset'i eklenir; iPhone Duo'da sheet'in yerleştirildiği alanın %90'ı). İçerik bu sınıra ulaşınca kaydırılır. `fullScreen` modal'larda geçerli değildir.
 
 ```tsx
 Modal.showModal({
@@ -257,7 +271,7 @@ Modal.showModal({
 
 - `sticksToKeyboard` `'auto'` ile çalışır. Keyboard açıkken sheet'in maksimum yüksekliği düşürülür; böylece yukarı kalkan sheet üst safe area'nın altında kalır. Android'de keyboard tam çıkınca küçülür.
 - Slide-fade yolu ve slide-to-close mesafesi ölçülen yüksekliği kullanır; sheet ölçülene kadar üst sınırı kullanır.
-- Sayısal height'lar iPhone Duo dışında eskisi gibi davranır: orada `height`, sheet'in yerleştirildiği alanın (açık ekranın bir yarısı ya da şeridin yanında kalan pencere) yüzdesidir; `'auto'`'nun %90 üst sınırı da öyle. `sticksToKeyboard` verilmiş bir sheet, keyboard çok az yer bıraktığında ayrıca alçalır. Bkz. [iPhone Duo rehberi](/docs/guides/iphone-duo#sheet-heights).
+- Sayısal height'lar iPhone Duo dışında eskisi gibi davranır: orada `height`, sheet'in yerleştirildiği alanın (açık ekranın bir yarısı ya da şeridin yanında kalan pencere) yüzdesidir; `'auto'` için %90 üst sınırı da öyle. `sticksToKeyboard` verilmiş bir sheet, keyboard çok az yer bıraktığında ayrıca alçalır. Bkz. [iPhone Duo rehberi](/docs/guides/iphone-duo#sheet-heights).
 
 ## Kapanış davranışı notları {#closing-notes}
 

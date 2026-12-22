@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Component'lere Genel Bakış
-description: Rott UI'daki 29 component'in tamamını keşfedin
+description: Rott UI'daki 33 component'in tamamını keşfedin
 ---
 
 # Component'lere Genel Bakış
 
-Rott UI, mantıksal kategorilere ayrılmış, production'a hazır 29 component sunar.
+Rott UI, mantıksal kategorilere ayrılmış, production'a hazır 33 component sunar.
 
 ## Tüm Component'ler (Alfabetik) {#all-components-alphabetical}
 
@@ -60,6 +60,7 @@ Validation ve maskeleme destekli form input'ları.
 
 - **[Label](/docs/components/label)** - Theming destekli metin görüntüleme
 - **[Badge](/docs/components/badge)** - Tema tone'ları ile küçük durum etiketi
+- **[Chip](/docs/components/chip)** - Filtreler ve seçimler için seçilebilir pill'ler
 - **[Avatar](/docs/components/avatar)** - Bir kişi için yuvarlak fotoğraf, baş harf ya da ikon placeholder'ı
 - **[Icon](/docs/components/icon)** - SVG ikonlar (100+ built-in)
 - **[Image](/docs/components/image)** - Görsel görüntüleme component'i

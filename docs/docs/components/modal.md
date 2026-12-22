@@ -92,6 +92,20 @@ Modal.showModal({
 });
 ```
 
+### On iPhone Duo {#full-screen-on-iphone-duo}
+
+On an [iPhone Duo](/docs/guides/iphone-duo) a `fullScreen` modal fills the window with its background,
+and pads its header and its content by the window's insets. The title, the close button and the
+content keep clear of the status area and of the strip at the side in every posture, also when the
+phone is folded or turned while the modal is open. Other devices are unchanged.
+
+- Inside it `useSafeArea()` returns 0 for the top and the sides, so a `Container` or your own padding
+  does not add that space again. The bottom keeps its value.
+- The space that is kept clear shows the modal's `backgroundColor` (`grey-900` by default), not that
+  of a `Container` inside. Give the modal the same colour.
+- A full-screen modal cannot draw content under the status area on a Duo. For full-bleed media there,
+  use React Native's own `Modal`.
+
 ## Closing Modals
 
 - `Modal.hideModal(id)` closes the modal with that `id`.
@@ -108,7 +122,7 @@ Modal.showModal({
 | `visible` | `boolean` | `true` | `false` keeps the modal in the stack without drawing it |
 | `children` | `ReactNode` | **Required** | Modal content |
 | `fullScreen` | `boolean` | `false` | Full screen |
-| `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). On iPhone Duo both are percentages of the [sheet's area](/docs/guides/iphone-duo#sheet-heights). See [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). On iPhone Duo the number and the 90% cap are percentages of the [sheet's area](/docs/guides/iphone-duo#sheet-heights). See [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `closeButton` | `boolean` | `false` | Shows a close icon on the right of a `HeaderProps` header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
@@ -242,7 +256,7 @@ Without `sheetAnimation` the default `animationType` is `'fade'`, so the native 
 
 ## Auto height {#auto-height}
 
-`height: 'auto'` sizes the sheet to its content, up to 90% of the device height (plus the Android bottom inset, as for numbers). The content scrolls once it reaches that cap. It does not apply to `fullScreen` modals.
+`height: 'auto'` sizes the sheet to its content, up to 90% of the device height (plus the Android bottom inset, as for numbers; on iPhone Duo, 90% of the area the sheet is laid out in). The content scrolls once it reaches that cap. It does not apply to `fullScreen` modals.
 
 ```tsx
 Modal.showModal({
