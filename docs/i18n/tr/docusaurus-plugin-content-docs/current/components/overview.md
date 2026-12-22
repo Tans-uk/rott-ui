@@ -21,6 +21,7 @@ Ekranlarınızın yapısını kurmak için temel component'ler.
 - **[Header](/docs/components/header)** - Logo ve aksiyonlar içeren navigation header'ı
 - **[Footer](/docs/components/footer)** - Footer container'ı
 - **[Item](/docs/components/item)** - Esnek layout container'ı
+- **[TwoPane](/docs/components/two-pane)** - Bir liste ve detayı gibi, bir ekranın ilişkili iki parçası
 
 ## Navigation Component'leri {#navigation-components}
 

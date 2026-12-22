@@ -65,6 +65,15 @@ Dependency'leri kurduktan sonra iOS pod'larını kurun:
 cd ios && pod install && cd ..
 ```
 
+Rott UI native iOS kodu içerir; kurduktan ya da güncelledikten sonra pod'ları yeniden kurun ve
+uygulamayı rebuild edin; yalnız JavaScript güncellemesi bu kodu getirmez. Yalnız New Architecture
+desteklenir. Android'e native kod eklenmez.
+
+Xcode 27 ile build alınan bir uygulamanın, Rott UI kullansın ya da kullanmasın, iki şeyi kendisi
+yapması gerekir: [UIScene life cycle'ı benimsemek](/docs/guides/iphone-duo#adopt-the-uiscene-life-cycle)
+ve [eski pod deployment target'larını yükseltmek](/docs/guides/iphone-duo#raise-old-pod-deployment-targets).
+[iPhone Duo](/docs/guides/iphone-duo) desteği için Xcode 27.1 ya da üstü gerekir.
+
 ### Android {#android}
 
 `android/build.gradle` dosyanızda aşağıdaki minimum SDK sürümlerinin tanımlı olduğundan emin olun:

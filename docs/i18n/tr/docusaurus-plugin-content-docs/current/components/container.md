@@ -73,13 +73,16 @@ dıştakine göre kazanır.
 iPhone Duo kapalıyken ya da açık ve yatay tutulurken sistem, pencerenin bir yanında kendi kontrolleri
 için bir şerit ayırır. Container bu şeridi boş bırakır ve içine dikey bir bar çizer: üstte
 [Header](./header.md#iphone-duo)'ının butonları, altta [BottomMenu](./bottom-menu.md#iphone-duo)'sünün
-öğeleri bulunur. İkisi de yoksa bar da yoktur. Dik tutulurken ve diğer bütün cihazlarda hiçbir şey
-değişmez.
+öğeleri bulunur. Bir [TwoPane](./two-pane.md) orada bir Back butonuna ihtiyaç duymadıkça, ikisi de
+yoksa bar da yoktur. Açık ve dik tutulurken ve diğer bütün cihazlarda hiçbir şey değişmez. Bunun için
+uygulamanın neye ihtiyacı olduğu [iPhone Duo rehberinde](../guides/iphone-duo.md) yazar.
 
 - Bar yalnız ekranın en dıştaki Container'ındadır; şeridi de o boş bırakır. Onun içindeki bir
-  Container'daki bar'lar yatay kalır; Container dışındakiler ve `Modal` içindekiler de öyle.
+  Container'daki bar'lar yatay kalır; Container dışındakiler ve library'nin [Modal](./modal.md)'ı
+  içindekiler de öyle.
 - [Content](./content.md) içindeki bar'lar içeriktir: oldukları yerde kalırlar. Content içindeki bir
-  Container'ın bar'ı yoktur ve şeridi boş bırakmaz.
+  Container'ın bar'ı yoktur ve şeridi boş bırakmaz. Bir `Header`'ın `children`'ı, bir `Footer` ve bir
+  `ButtonGroup` bir Content içindedir; bu yüzden içlerindeki bar'lar da oldukları yerde kalır.
 - Container içindeki, React Native'in kendi `Modal`'ı yine o Container'a aittir; içindeki bir `Header`
   butonlarını modal'ın arkasındaki bar'a gönderir. Library'nin [Modal](./modal.md)'ını kullanın ya da
   modal'ın içeriğine kendi Container'ını verin; oradaki bar'lar yatay kalır.

@@ -470,7 +470,7 @@ export const config = defineRottConfig({
 
 ### Reference Device
 
-Sizes, margins and paddings are written for a reference device and scaled to the actual screen. The default is 390 × 844. Text sizes do not scale with it, except button text. Set it to the size your designs are drawn at:
+Sizes, margins and paddings are written for a reference device and scaled to the actual screen. The default is 390 × 844. Text sizes do not scale with it, except button text. On [iPhone Duo](/docs/guides/iphone-duo) the screen counts as 390 × 844 in every posture, so sizes do not change when the phone folds. Set it to the size your designs are drawn at:
 
 ```typescript
 export const config = defineRottConfig({

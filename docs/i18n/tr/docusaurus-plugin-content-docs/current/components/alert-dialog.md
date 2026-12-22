@@ -206,7 +206,7 @@ if (ok) {
 
 ## Sheet {#sheet}
 
-`presentation: 'sheet'` kartı alt kenara sabitler: tam genişlik, üst köşeler yuvarlak, yükseklik içeriğe göre ve aşağıdan yukarı kayarak açılır (reduce motion açıksa kayma yok). `content` gibi sheet de keyboard'un üstüne çıkar.
+`presentation: 'sheet'` kartı alt kenara sabitler: tam genişlik, üst köşeler yuvarlak, yükseklik içeriğe göre ve aşağıdan yukarı kayarak açılır (reduce motion açıksa kayma yok). `content` gibi sheet de keyboard'un üstüne çıkar. [iPhone Duo](/docs/guides/iphone-duo)'da tam genişlik, dialog'ların yerleştirildiği alanın, örneğin açık ekranın bir yarısının genişliğidir.
 
 ```tsx
 const ok = await AlertDialog.show({

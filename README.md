@@ -1,7 +1,10 @@
 # @tansuk/rott-ui
 
-A property-based React Native UI kit: 29 components, type-safe theming from a single
+A property-based React Native UI kit: 30 components, type-safe theming from a single
 config file, and 102 built-in SVG icons.
+
+On iPhone Duo (checked on the simulator only), controls keep their size, bars move to the side and
+overlays stay off the fold: see the [guide](https://docs-rottui.tansuk.dev/docs/guides/iphone-duo).
 
 [![npm version](https://badge.fury.io/js/@tansuk%2Frott-ui.svg)](https://www.npmjs.com/package/@tansuk/rott-ui)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -258,11 +261,11 @@ the `*-outline` border is the fallback when neither is passed.
 
 ## Components
 
-29 components. Full props for each are in the [documentation](https://docs-rottui.tansuk.dev/docs/components/overview).
+30 components. Full props for each are in the [documentation](https://docs-rottui.tansuk.dev/docs/components/overview).
 
 | Group | Components |
 |---|---|
-| Layout | `Container`, `Content`, `Header`, `Item`, `Separator`, `FormContainer` |
+| Layout | `Container`, `Content`, `Header`, `Item`, `Separator`, `FormContainer`, `TwoPane` |
 | Actions | `Button`, `ButtonGroup`, `Pressable`, `Tab`, `TabWidget`, `BottomMenu` |
 | Display | `Label`, `Icon`, `Image`, `ImageBackground`, `List`, `EmptyState`, `Skeleton` |
 | Input | `Input` (text, email, password, number, date, phone, search, textarea), `Toggle` |

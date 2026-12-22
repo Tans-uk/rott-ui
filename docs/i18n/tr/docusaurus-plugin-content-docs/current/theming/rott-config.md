@@ -468,7 +468,7 @@ export const config = defineRottConfig({
 
 ### Referans Cihaz {#reference-device}
 
-Boyutlar, margin'ler ve padding'ler bir referans cihaza göre yazılır ve gerçek ekrana ölçeklenir. Varsayılan 390 × 844'tür. Buton metni dışında metin boyutları onunla ölçeklenmez. Tasarımlarınızın çizildiği boyuta ayarlayın:
+Boyutlar, margin'ler ve padding'ler bir referans cihaza göre yazılır ve gerçek ekrana ölçeklenir. Varsayılan 390 × 844'tür. Buton metni dışında metin boyutları onunla ölçeklenmez. [iPhone Duo](/docs/guides/iphone-duo)'da ekran her duruşta 390 × 844 sayılır; bu yüzden telefon katlandığında boyutlar değişmez. Tasarımlarınızın çizildiği boyuta ayarlayın:
 
 ```typescript
 export const config = defineRottConfig({

@@ -21,6 +21,7 @@ Essential components for structuring your screens.
 - **[Header](/docs/components/header)** - Navigation header with logo and actions
 - **[Footer](/docs/components/footer)** - Footer container
 - **[Item](/docs/components/item)** - Flexible layout container
+- **[TwoPane](/docs/components/two-pane)** - Two related parts of a screen, such as a list and its detail
 
 ## Navigation Components
 

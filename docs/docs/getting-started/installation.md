@@ -65,6 +65,15 @@ After installing dependencies, install iOS pods:
 cd ios && pod install && cd ..
 ```
 
+Rott UI contains native iOS code, so reinstall pods and rebuild the app after you install or update
+it; a JavaScript update alone does not bring the code. It supports the New Architecture only. Android
+gets no native code.
+
+An app built with Xcode 27 has to do two things itself, with or without Rott UI:
+[adopt the UIScene life cycle](/docs/guides/iphone-duo#adopt-the-uiscene-life-cycle) and
+[raise old pod deployment targets](/docs/guides/iphone-duo#raise-old-pod-deployment-targets). Support
+for [iPhone Duo](/docs/guides/iphone-duo) needs Xcode 27.1 or later.
+
 ### Android
 
 Make sure your `android/build.gradle` has the following minimum SDK version:

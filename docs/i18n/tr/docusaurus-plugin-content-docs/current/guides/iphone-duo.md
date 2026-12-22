@@ -1,0 +1,222 @@
+---
+sidebar_position: 7
+title: iPhone Duo
+description: Rott UI'ın iPhone Duo'da ne yaptığı ve uygulamanızın ne yapması gerektiği
+---
+
+# iPhone Duo
+
+iPhone Duo'da kapalıyken kullanılan küçük bir dış ekran ve açıkken kullanılan büyük bir iç ekran
+vardır. Sistem, pencerenin bir yanında kendi kontrolleri için bir şerit ayırır. İç ekranın ortasından
+bir fold geçer.
+
+Bu sayfadaki her şey gerçek cihazda değil, iPhone Duo simulator'ında kontrol edildi. Bkz.
+[Neler kontrol edildi](#what-was-checked).
+
+## Uygulamanızın yapması gerekenler {#what-your-app-must-do}
+
+- Xcode 27.1 ya da üstüyle (iOS 27.1 SDK) build alın. Daha eski bir Xcode ile build alınan bir
+  uygulamanın eski davranışını koruması amaçlanır; Xcode 26 ile build kontrol edilmedi.
+- Pod'ları yeniden kurun ve rebuild alın. Rott UI native iOS kodu içerir; yalnız JavaScript
+  güncellemesi bu kodu getirmez. Yalnız New Architecture desteklenir. Android'e native kod eklenmez.
+
+```bash
+cd ios && pod install
+```
+
+Xcode 27'ye geçen bir uygulamanın, Rott UI kullansın ya da kullanmasın, iki şeyi daha kendisi
+yapması gerekir. İkisi de Xcode 27.3 ve React Native 0.80 ile ölçüldü.
+
+### UIScene life cycle'ı benimseyin {#adopt-the-uiscene-life-cycle}
+
+iOS 27 SDK ile build alınmış ve scene life cycle'ı benimsememiş bir uygulamayı UIKit açılışta
+durdurur. `Info.plist`'e scene manifest'ini ekleyin:
+
+```xml
+<key>UIApplicationSceneManifest</key>
+<dict>
+  <key>UIApplicationSupportsMultipleScenes</key>
+  <false/>
+  <key>UISceneConfigurations</key>
+  <dict>
+    <key>UIWindowSceneSessionRoleApplication</key>
+    <array>
+      <dict>
+        <key>UISceneConfigurationName</key>
+        <string>Default Configuration</string>
+        <key>UISceneDelegateClassName</key>
+        <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+      </dict>
+    </array>
+  </dict>
+</dict>
+```
+
+Sonra pencereyi bir `SceneDelegate` içinde oluşturun. `AppDelegate` React Native factory'sini yine
+oluşturur, ama artık pencereyi oluşturmaz ve React Native'i başlatmaz. Aşağıdaki, example app'in
+`AppDelegate.swift` içindeki kodudur; `YourApp` yerine kendi module adınızı yazın:
+
+```swift
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene,
+      let app = UIApplication.shared.delegate as? AppDelegate,
+      let factory = app.reactNativeFactory
+    else { return }
+
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    // Some libraries still look for the window on the app delegate.
+    app.window = window
+
+    factory.startReactNative(
+      withModuleName: "YourApp",
+      in: window,
+      launchOptions: nil
+    )
+  }
+}
+```
+
+Uygulamanızın cold start'ta açıldığı link'e ihtiyacı varsa, onu `connectionOptions`'tan kendiniz
+aktarın. Yukarıdaki kod bunu yapmaz.
+
+### Eski pod deployment target'larını yükseltin {#raise-old-pod-deployment-targets}
+
+Xcode 27, deployment target'ı iOS 15'in altında olan bir target'ı build etmeyi reddeder; bazı pod'lar
+hâlâ böyle bir değer bildirir. Bunları `Podfile`'ınızdaki `post_install` bloğunda,
+`react_native_post_install`'dan sonra yükseltin:
+
+```ruby
+installer.pods_project.targets.each do |target|
+  target.build_configurations.each do |config|
+    if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < min_ios_version_supported.to_f
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+    end
+  end
+end
+```
+
+Example app'in `Podfile`'ında (`examples/consumer-app/ios/Podfile`), React Native 0.80 ile Xcode 26
+ve üstünde `fmt` pod'u için bir workaround da vardır.
+
+## Kendiliğinden değişenler {#what-changes-by-itself}
+
+Bunlar için kod değişikliği gerekmez. Diğer iPhone'lar, iPad'ler ve Android eskisi gibi görünür.
+
+- **Boyutlar.** Kontroller, kapalıyken de açıkken de sıradan bir iPhone'daki boyutlarını korur.
+  Component'lere verdiğiniz boyutlar telefon katlandığında doğru kalır.
+- **Şerit.** [Container](../components/container.md#iphone-duo) onu boş bırakır.
+- **Side bar.** Telefon kapalıyken ya da açık ve yatay tutulurken bir
+  [Header](../components/header.md#iphone-duo)'ın butonları ve bir
+  [BottomMenu](../components/bottom-menu.md#iphone-duo)'nün öğeleri şeritteki dikey bir bar'a taşınır.
+  Açıkken dik tutulduğunda yeniden yatay olurlar. Split View'da da uygulamanın bar'ı vardır.
+- **Overlay'ler.** Telefon açıkken sheet, dialog, action menu ve toast'lar ekranın bir yarısını
+  kullanır: yatay tutulurken side bar'ın yanındaki yarıyı, dik tutulurken alt yarıyı. Kapalıyken
+  şeridin yanındaki genişliği kullanırlar. Split View'da uygulama penceresinin side bar yanında kalan
+  kısmını kullanırlar ve telefon yarı açıkken fold'dan uzak dururlar. Şeridin altında kalmazlar.
+  Scrim bütün ekranı kaplar; `fullScreen` bir modal da ekranı yine doldurur.
+- **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
+- **Yön.** Duo'da, uygulama landscape tutulurken açılan bir library overlay'i artık uygulamayı
+  portrait'e çevirmez. İzin verilen yönleri yine `Info.plist`'iniz belirler.
+
+`fullScreen` bir modal şeritten uzaklaştırılmaz. İçeriğindeki bir `Container`, kendi içindekiler için
+şeridi boş bırakır.
+
+Kendi layout kodunuzu siz kontrol etmelisiniz. `Dimensions.get` ile bir kez okunan bir değer,
+uygulamanın açıldığı pencerenin boyutunda kalır; `useWindowDimensions` kullanın. Telefon açıldıktan
+sonra `Dimensions.get('screen')` hâlâ dış ekranı bildirir.
+
+## Hangi bar'lar taşınır {#which-bars-move}
+
+- Side bar yalnız ekranın en dıştaki `Container`'ındadır; şeridi de o boş bırakır.
+- Başka bir `Container`'ın içindeki `Container` ikisini de yapmaz ve içindeki bar'lar yatay kalır. Bu
+  yüzden navigator'ını kök bir `Container` ile saran bir uygulamada bar'lar yatay kalır.
+- Bir `Container`'ın dışındaki `Header` ya da `BottomMenu`, örneğin bir navigator'ın kendi tab bar'ı,
+  olduğu yerde kalır.
+- Bir [Content](../components/content.md) içindeki bar'lar oldukları yerde kalır. Bir `Header`'ın
+  `children`'ındaki, bir `Footer`'daki ve bir `ButtonGroup`'taki bar'lar da buna dahildir.
+- Library'nin [Modal](../components/modal.md)'ı içindeki bar'lar yatay kalır.
+- Bir `Container` içindeki, React Native'in kendi `Modal`'ında olan bir `Header` butonlarını modal'ın
+  arkasındaki bar'a gönderir. Library'nin `Modal`'ını kullanın.
+
+## Side bar'ı kapatma {#turn-the-side-bar-off}
+
+`rott.config` içinde ya da `RottProvider`'ın `config`'inde
+[`layout.sideBar`](../theming/rott-config.md#layout) değerini `'off'` yapın. Bar'lar yatay kalır,
+şerit yine boş bırakılır.
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui';
+
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+## Sheet yükseklikleri {#sheet-heights}
+
+Duo'da bir sheet'in sayısal `height` değeri, sheet'in yerleştirildiği alanın yüzdesidir: açık ekranın
+bir yarısının ya da şeridin yanında kalan pencerenin. Tam bir telefon ekranının yüzdesi değildir; bu
+yüzden aynı sayı daha alçak bir sheet verir. Örneğin 466 point yüksekliğindeki kapalı landscape
+pencerede `height: 40` yaklaşık 186 point'tir.
+
+Sayısal height'lı bir sheet kaydırılmaz. `sticksToKeyboard` varsa ve ikisine birden yer yoksa,
+keyboard açıkken ayrıca alçalır. Formlar için `height: 'auto'` kullanın:
+
+```tsx
+import { Content, Input, Modal } from '@tansuk/rott-ui';
+
+Modal.showModal({
+  id: 1,
+  height: 'auto',
+  sticksToKeyboard: true,
+  header: { title: 'Change the address' },
+  children: (
+    <Content paddingHorizontal={24}>
+      <Input name="address" type="default" placeholder="Address" />
+    </Content>
+  ),
+});
+```
+
+Library'nin içeriği kadar yüksek olan kendi sheet'leri (select, tarih ve action menu), sığdıkları
+yerde telefondaki boyutlarını korur. Telefon dik tutulurken keyboard'a yapışan bir sheet fold'un
+üstüne çıkabilir.
+
+## İlişkili iki parça: TwoPane {#twopane}
+
+[TwoPane](../components/two-pane.md) içinde olmayan içerik doğrudan fold'un üzerinden geçer. Bir liste
+ve detayı gibi ilişkili iki parça için ve formlarla ana aksiyonları ait oldukları şeyin yanında tutmak
+için `TwoPane` kullanın.
+
+Example app'te bar'ları, bir `TwoPane`'i ve bütün overlay'leri birlikte gösteren bir ekran vardır:
+"Library checks" listesindeki "iPhone Duo"
+(`examples/consumer-app/src/features/checks/duo-scenarios/components/DuoScenariosScreen.tsx`).
+
+## Biraz geç gelen değerler {#values-that-arrive-late}
+
+Katlama ya da döndürmeden sonra pencerenin boyutu hemen bilinir. Şeridin tarafı ve fold'un yeri 100
+ile 600 ms sonra gelir. Bu sürede, yer ayrılmamış bir yere bar çizilmez; side bar'ın ilk butonu da
+üstten önceki duruşun mesafesinde kalabilir.
+
+## Neler kontrol edildi {#what-was-checked}
+
+iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3) her duruşta, Split View'ın iki tarafı dahil,
+kontrol edildi.
+
+Kontrol edilmeyenler:
+
+- gerçek bir cihaz;
+- Xcode 26 ile build;
+- iPad'de çalışan, yalnız iPhone için olan bir uygulama;
+- telefon yarı açık ve dikken keyboard;
+- VoiceOver.

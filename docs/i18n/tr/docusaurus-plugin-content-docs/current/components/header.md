@@ -110,8 +110,11 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
 - Başlık, alt başlık, logo, `children`, `leftElement` ve `rightElement` içeriğin üstündeki satırda
   kalır. Orada hiçbir şey kalmadığında satır çizilmez.
 - Bir `BottomMenu` varsa bar onun arka planını alır, yoksa Header'ınkini; Header'ınki verilmemişse ya
-  da saydamsa Container'ınkini. Kendi `variant`'ı olmayan ikonlar bu arka planda okunan bir renk alır;
-  `"#123456"` gibi düz bir renk değerinde beyazdırlar.
+  da saydamsa Container'ınkini. Kendi `variant`'ı olmayan bir ikon rengini bu arka plandan alır: arka
+  plan bir theme renk adıysa ona eşlik eden metin rengini (`white`, `grey-100`, `secondary` ve
+  `warning` üzerinde koyu, diğerlerinde beyaz); düz bir renk değeriyse beyaz, `"#FFFFFF"` gibi açık
+  bir değerde de. Rengi belirlemek için arka plana bir theme renk adı verin ya da ikona bir `variant`
+  verin: `rightIcon={{ name: 'search', variant: 'grey-900' }}`.
 - Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
   [Content](./content.md) içinde ya da bir [Modal](./modal.md)'da olan Header yatay kalır.
 - Container içindeki, React Native'in kendi `Modal`'ında butonlar modal'ın arkasındaki bar'a gider ve

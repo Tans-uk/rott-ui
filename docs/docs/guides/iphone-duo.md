@@ -1,0 +1,221 @@
+---
+sidebar_position: 7
+title: iPhone Duo
+description: What Rott UI does on iPhone Duo and what your app has to do
+---
+
+# iPhone Duo
+
+iPhone Duo has a small outer screen for when it is closed and a large inner screen for when it is
+open. The system reserves a strip at one side of the window for its own controls. A fold runs across
+the middle of the inner screen.
+
+Everything on this page was checked on the iPhone Duo simulator, not on a real device. See
+[What was checked](#what-was-checked).
+
+## What your app must do {#what-your-app-must-do}
+
+- Build with Xcode 27.1 or later (the iOS 27.1 SDK). An app built with an older Xcode is meant to
+  keep its earlier behaviour; a build with Xcode 26 has not been checked.
+- Reinstall pods and rebuild. Rott UI contains native iOS code, and a JavaScript update alone does
+  not bring it. It supports the New Architecture only. Android gets no native code.
+
+```bash
+cd ios && pod install
+```
+
+When an app moves to Xcode 27, it has to do two more things itself, with or without Rott UI. Both
+were measured with Xcode 27.3 and React Native 0.80.
+
+### Adopt the UIScene life cycle {#adopt-the-uiscene-life-cycle}
+
+UIKit stops an app at launch when it is built with the iOS 27 SDK and does not adopt the scene life
+cycle. Add the scene manifest to `Info.plist`:
+
+```xml
+<key>UIApplicationSceneManifest</key>
+<dict>
+  <key>UIApplicationSupportsMultipleScenes</key>
+  <false/>
+  <key>UISceneConfigurations</key>
+  <dict>
+    <key>UIWindowSceneSessionRoleApplication</key>
+    <array>
+      <dict>
+        <key>UISceneConfigurationName</key>
+        <string>Default Configuration</string>
+        <key>UISceneDelegateClassName</key>
+        <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+      </dict>
+    </array>
+  </dict>
+</dict>
+```
+
+Then create the window in a `SceneDelegate`. The `AppDelegate` still creates the React Native
+factory, but no longer creates the window or starts React Native. This is the code of the example
+app, in `AppDelegate.swift`; put your own module name in place of `YourApp`:
+
+```swift
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene,
+      let app = UIApplication.shared.delegate as? AppDelegate,
+      let factory = app.reactNativeFactory
+    else { return }
+
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    // Some libraries still look for the window on the app delegate.
+    app.window = window
+
+    factory.startReactNative(
+      withModuleName: "YourApp",
+      in: window,
+      launchOptions: nil
+    )
+  }
+}
+```
+
+If your app needs the link it was cold-started with, pass it on from `connectionOptions` yourself.
+The code above does not.
+
+### Raise old pod deployment targets {#raise-old-pod-deployment-targets}
+
+Xcode 27 refuses to build a target whose deployment target is below iOS 15, and some pods still
+declare one. Raise them in the `post_install` block of your `Podfile`, after
+`react_native_post_install`:
+
+```ruby
+installer.pods_project.targets.each do |target|
+  target.build_configurations.each do |config|
+    if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < min_ios_version_supported.to_f
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
+    end
+  end
+end
+```
+
+The example app's `Podfile` (`examples/consumer-app/ios/Podfile`) also has a workaround for the
+`fmt` pod on Xcode 26 and later with React Native 0.80.
+
+## What changes by itself {#what-changes-by-itself}
+
+These need no code changes. Other iPhones, iPads and Android look as before.
+
+- **Sizes.** Controls keep the size they have on an ordinary iPhone, closed and open. The sizes you
+  give components stay right when the phone folds.
+- **The strip.** The [Container](../components/container.md#iphone-duo) keeps it free.
+- **The side bar.** When the phone is closed, or open and held sideways, the buttons of a
+  [Header](../components/header.md#iphone-duo) and the items of a
+  [BottomMenu](../components/bottom-menu.md#iphone-duo) move into a vertical bar in the strip. Held
+  upright while open, they are horizontal again. In Split View the app has the bar too.
+- **Overlays.** When the phone is open, sheets, dialogs, action menus and toasts use one half of the
+  screen: the half next to the side bar when held sideways, the lower half when upright. Closed, they
+  use the width beside the strip. In Split View they use the app's window beside the side bar, and
+  keep clear of the fold while the phone is half open. They do not sit under the strip. The scrim
+  covers the whole screen, and a `fullScreen` modal still fills it.
+- **Folding.** An open sheet stays open and keeps the text typed in it.
+- **Orientation.** On a Duo, a library overlay opened while the app is held in landscape no longer turns it to
+  portrait. Your `Info.plist` still limits the orientations.
+
+A `fullScreen` modal is not moved away from the strip. A `Container` in its content keeps the strip
+free for what is inside that `Container`.
+
+Your own layout code is yours to check. A value read once with `Dimensions.get` keeps the size of the
+window the app started with; use `useWindowDimensions`. After the phone opens,
+`Dimensions.get('screen')` still reports the outer screen.
+
+## Which bars move {#which-bars-move}
+
+- Only the outermost `Container` of a screen has the side bar and keeps the strip free.
+- A `Container` inside another one does neither, and bars inside it stay horizontal. So an app with a
+  root `Container` around its navigator keeps horizontal bars.
+- A `Header` or `BottomMenu` outside a `Container`, for example a navigator's own tab bar, stays where
+  it is.
+- Bars inside a [Content](../components/content.md) stay where they are. This includes bars in the
+  `children` of a `Header`, in a `Footer` and in a `ButtonGroup`.
+- Bars inside the library's [Modal](../components/modal.md) stay horizontal.
+- A `Header` in React Native's own `Modal` inside a `Container` sends its buttons to the bar behind
+  the modal. Use the library's `Modal`.
+
+## Turn the side bar off {#turn-the-side-bar-off}
+
+Set [`layout.sideBar`](../theming/rott-config.md#layout) to `'off'` in `rott.config`, or in the
+`config` of `RottProvider`. Bars stay horizontal and the strip is still kept free.
+
+```typescript title="rott.config.ts"
+import { defineRottConfig } from '@tansuk/rott-ui';
+
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+## Sheet heights {#sheet-heights}
+
+On a Duo, a numeric `height` of a sheet is a percentage of the area the sheet is laid out in: one
+half of the open screen, or the window beside the strip. It is not a percentage of a full phone
+screen, so the same number gives a lower sheet. For example, `height: 40` in the closed landscape
+window, which is 466 points high, is about 186 points.
+
+A numeric sheet does not scroll. With `sticksToKeyboard` it also gets lower while the keyboard is up,
+when there is not room for both. Use `height: 'auto'` for forms:
+
+```tsx
+import { Content, Input, Modal } from '@tansuk/rott-ui';
+
+Modal.showModal({
+  id: 1,
+  height: 'auto',
+  sticksToKeyboard: true,
+  header: { title: 'Change the address' },
+  children: (
+    <Content paddingHorizontal={24}>
+      <Input name="address" type="default" placeholder="Address" />
+    </Content>
+  ),
+});
+```
+
+The library's own sheets that are as high as their content (select, date and action menu) keep their
+phone sizes where they fit. When the phone is upright, a sheet that sticks to the keyboard may rise
+above the fold.
+
+## Two related parts: TwoPane {#twopane}
+
+Content that is not in a [TwoPane](../components/two-pane.md) simply runs across the fold. Use a
+`TwoPane` for two related parts, such as a list and its detail, and to keep forms and key actions
+next to what they belong to.
+
+The example app has a screen that shows the bars, a `TwoPane` and every overlay together: "iPhone
+Duo" in its "Library checks" list
+(`examples/consumer-app/src/features/checks/duo-scenarios/components/DuoScenariosScreen.tsx`).
+
+## Values that arrive a moment late {#values-that-arrive-late}
+
+After a fold or a turn, the size of the window is known at once. The side of the strip and the place
+of the fold arrive 100 to 600 ms later. In that time no bar is drawn where nothing is reserved, and
+the first button of the side bar can sit at the distance from the top that the previous posture had.
+
+## What was checked {#what-was-checked}
+
+Checked on the iPhone Duo simulator (iOS 27.3, Xcode 27.3) in every posture, including both sides of
+Split View.
+
+Not checked:
+
+- a real device;
+- a build with Xcode 26;
+- an iPhone-only app running on an iPad;
+- the keyboard while the phone is half open and upright;
+- VoiceOver.

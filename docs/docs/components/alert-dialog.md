@@ -206,7 +206,7 @@ if (ok) {
 
 ## Sheet {#sheet}
 
-`presentation: 'sheet'` anchors the card to the bottom edge: full width, rounded top corners, height from its content, and it slides up (no slide when the device uses reduce motion). Like `content`, a sheet moves above the keyboard.
+`presentation: 'sheet'` anchors the card to the bottom edge: full width, rounded top corners, height from its content, and it slides up (no slide when the device uses reduce motion). Like `content`, a sheet moves above the keyboard. On [iPhone Duo](/docs/guides/iphone-duo) the full width is that of the area dialogs are laid out in, one half of the open screen for example.
 
 ```tsx
 const ok = await AlertDialog.show({

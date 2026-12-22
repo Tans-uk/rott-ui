@@ -72,13 +72,16 @@ shows, so a Container inside another, or on a screen opened later, wins over the
 When an iPhone Duo is closed, or open and held sideways, the system reserves a strip at one side of
 the window for its own controls. The Container keeps that strip free and draws a vertical bar in it,
 with the buttons of its [Header](./header.md#iphone-duo) at the top and the items of its
-[BottomMenu](./bottom-menu.md#iphone-duo) at the bottom. Without either there is no bar. Held
-upright, and on every other device, nothing changes.
+[BottomMenu](./bottom-menu.md#iphone-duo) at the bottom. Without either there is no bar, unless a
+[TwoPane](./two-pane.md) needs a Back button there. Open and held upright, and on every other device,
+nothing changes. What an app needs for this is in the [iPhone Duo guide](../guides/iphone-duo.md).
 
 - Only the outermost Container of the screen has the bar and keeps the strip free. Bars in a
-  Container inside it stay horizontal, and so do bars outside a Container or in a `Modal`.
+  Container inside it stay horizontal, and so do bars outside a Container or in the library's
+  [Modal](./modal.md).
 - Bars inside a [Content](./content.md) are content: they stay where they are. A Container inside a
-  Content has no bar and keeps no strip free.
+  Content has no bar and keeps no strip free. The `children` of a `Header`, a `Footer` and a
+  `ButtonGroup` are inside a Content, so bars in them stay where they are too.
 - React Native's own `Modal` inside a Container still belongs to that Container, so a `Header` in it
   sends its buttons to the bar behind the modal. Use the library's [Modal](./modal.md), or give the
   modal's content a Container of its own; bars in that one stay horizontal.
