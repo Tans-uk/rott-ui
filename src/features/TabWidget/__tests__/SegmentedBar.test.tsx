@@ -338,3 +338,21 @@ describe('SegmentedBar', () => {
     expect(toJSON()).toMatchSnapshot()
   })
 })
+
+describe('SegmentedBar, with a large system text size', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('lets its titles grow up to 1.3 times', async () => {
+    const {getByText} = await render(bar())
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(1.3)
+    expect(getByText('Two').props.maxFontSizeMultiplier).toBe(1.3)
+  })
+
+  it('lets them grow without a limit when the setting is 0', async () => {
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', 0)
+    const {getByText} = await render(bar())
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(0)
+  })
+})

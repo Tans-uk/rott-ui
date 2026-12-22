@@ -460,3 +460,35 @@ describe('Header -> accessibility', () => {
     expect(getByRole('header', {name: 'Wallet'}).props.testID).toBe('header-title-test-id')
   })
 })
+
+describe('Header -> how far its labels grow with the system text size', () => {
+  const labels = ['header-title-test-id', 'header-subtitle-test-id']
+  const limits = ({getByTestId}: Awaited<ReturnType<typeof render>>) =>
+    labels.map((label) => getByTestId(label).props.maxFontSizeMultiplier)
+
+  it('up to 1.3 times by default', async () => {
+    expect(limits(await render(<Header title='Title' subTitle='Subtitle' />))).toEqual([1.3, 1.3])
+  })
+
+  it('without a limit when the setting is 0', async () => {
+    const view = await render(
+      <RottProvider config={{layout: {barMaxFontSizeMultiplier: 0}}}>
+        <Header title='Title' subTitle='Subtitle' />
+      </RottProvider>,
+      {wrapper: undefined}
+    )
+
+    expect(limits(view)).toEqual([0, 0])
+  })
+
+  it('up to the limit given to the label itself', async () => {
+    const view = await render(
+      <Header
+        title={{text: 'Title', maxFontSizeMultiplier: 1.8}}
+        subTitle={{text: 'Subtitle', maxFontSizeMultiplier: 1.8}}
+      />
+    )
+
+    expect(limits(view)).toEqual([1.8, 1.8])
+  })
+})

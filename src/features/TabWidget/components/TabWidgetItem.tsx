@@ -3,7 +3,7 @@ import React, {type FC} from 'react'
 
 import {isDuo} from '../../../layout/screenStore'
 import {themeConfig} from '../../../providers'
-import {display} from '../../../utils'
+import {barTextLimit, display} from '../../../utils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
@@ -76,6 +76,7 @@ export const TabWidgetItem: FC<
               fontWeight={700}
               fontFamily='bold'
               numberOfLines={1}
+              maxFontSizeMultiplier={barTextLimit()}
               color={themeConfig.colors.white}>
               {route.title}
             </Label>

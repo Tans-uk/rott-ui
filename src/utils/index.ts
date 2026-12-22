@@ -1,4 +1,5 @@
 export * from './alignItemsConverter'
+export * from './barTextLimit'
 export * from './commonUiStyleProperties'
 export * from './fontSizeNormalizer'
 export * from './justifyContentConverter'

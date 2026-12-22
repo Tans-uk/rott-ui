@@ -6,6 +6,7 @@ import {
 } from '../__fixtures__/unchangedOverlays'
 // The output of the sources from before overlays knew about the fold (commit 50ed18f). It is the
 // same with and without a posture: sizes come from the window the app started with.
+// Only the maxFontSizeMultiplier of the bar labels was added since.
 import recorded from '../__fixtures__/unchangedOverlays.json'
 import {act} from '../../__tests__/utils/testUtils'
 

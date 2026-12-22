@@ -4,6 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import {act, render} from '../../../__tests__/utils/testUtils'
 import {resetPosture, setPosture} from '../../../layout/__fixtures__/postures'
+import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {TabWidgetItem} from '../components/TabWidgetItem'
 
@@ -20,14 +21,19 @@ jest.mock('react-native-tab-view', () => ({
 
 const titles = ['One', 'Two', 'Three']
 
-const tabWidths = async (layoutWidth: number) => {
+const renderTabs = (layoutWidth: number) => {
   const props = {
     navigationState: {index: 0, routes: titles.map((title, key) => ({key: String(key), title}))},
     jumpTo: () => {},
     position: {},
     layout: {width: layoutWidth, height: 600},
   } as any
-  const view = await render(<TabWidgetItem routesLength={3} tabBarOnChange={() => {}} {...props} />)
+
+  return render(<TabWidgetItem routesLength={3} tabBarOnChange={() => {}} {...props} />)
+}
+
+const tabWidths = async (layoutWidth: number) => {
+  const view = await renderTabs(layoutWidth)
 
   return titles.map((title) => {
     let node = view.getByText(title)
@@ -62,5 +68,22 @@ describe('the width of a tab', () => {
 
     expect(share).not.toBe(width / 3)
     expect(await tabWidths(width)).toEqual([share, share, share])
+  })
+})
+
+describe('the title of a tab, with a large system text size', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('grows up to 1.3 times', async () => {
+    const {getByText} = await renderTabs(382)
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(1.3)
+  })
+
+  it('grows without a limit when the setting is 0', async () => {
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', 0)
+    const {getByText} = await renderTabs(382)
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(0)
   })
 })

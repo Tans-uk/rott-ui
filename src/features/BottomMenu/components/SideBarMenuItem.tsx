@@ -2,6 +2,7 @@ import React, {type FC} from 'react'
 
 import {StyleSheet, type ViewStyle} from 'react-native'
 
+import {sideBarTextLimit} from '../../../utils'
 import {sideBarMetrics} from '../../Container/utils'
 import {Pressable} from '../../Pressable'
 import type {BottomMenuItemModel} from '../models'
@@ -23,9 +24,6 @@ const IN_LINE: ViewStyle = {
   marginVertical: undefined,
 }
 
-/** The system's text size may double the title; beyond that it would run into the next item. */
-const TITLE = {fontSize: 11, maxFontSizeMultiplier: 2}
-
 /** A BottomMenu item in the side bar of a Container. */
 export const SideBarMenuItem: FC<BottomMenuItemModel> = ({
   testID,
@@ -38,6 +36,9 @@ export const SideBarMenuItem: FC<BottomMenuItemModel> = ({
   ...press
 }) => {
   const height = sideBarMetrics.itemHeight()
+  // Always limited, also when the app removes the limit: an item's height is fixed, so a title
+  // more than twice its size would run into the next item.
+  const titleProps = {fontSize: 11, maxFontSizeMultiplier: sideBarTextLimit()}
 
   return (
     <Pressable
@@ -62,7 +63,7 @@ export const SideBarMenuItem: FC<BottomMenuItemModel> = ({
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={accessibilityState}
       onPress={(event) => pressMenuItem(press, event)}>
-      <BottomMenuItemContent icon={icon} image={image} title={title} titleProps={TITLE} />
+      <BottomMenuItemContent icon={icon} image={image} title={title} titleProps={titleProps} />
     </Pressable>
   )
 }

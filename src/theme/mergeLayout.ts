@@ -11,6 +11,9 @@ export function mergeLayout(
   if (override?.sideBar !== undefined) {
     result.sideBar = override.sideBar
   }
+  if (override?.barMaxFontSizeMultiplier !== undefined) {
+    result.barMaxFontSizeMultiplier = override.barMaxFontSizeMultiplier
+  }
 
   return result
 }

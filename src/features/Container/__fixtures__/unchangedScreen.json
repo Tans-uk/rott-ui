@@ -241,6 +241,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -257,6 +258,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -743,6 +745,7 @@
                                               "testID": "header-title-test-id",
                                               "accessibilityRole": "header",
                                               "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
                                               "numberOfLines": 1
                                             },
                                             "children": ["Inside"]
@@ -882,6 +885,7 @@
                                             "fontWeight": "bold",
                                             "color": "rgba(31, 25, 21, 1)"
                                           },
+                                          "maxFontSizeMultiplier": 1.3,
                                           "numberOfLines": 1
                                         },
                                         "children": ["Inside"]
@@ -1002,6 +1006,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Home"]
@@ -1137,6 +1142,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Call"]
@@ -1455,6 +1461,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -1471,6 +1478,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -1957,6 +1965,7 @@
                                               "testID": "header-title-test-id",
                                               "accessibilityRole": "header",
                                               "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
                                               "numberOfLines": 1
                                             },
                                             "children": ["Inside"]
@@ -2096,6 +2105,7 @@
                                             "fontWeight": "bold",
                                             "color": "rgba(31, 25, 21, 1)"
                                           },
+                                          "maxFontSizeMultiplier": 1.3,
                                           "numberOfLines": 1
                                         },
                                         "children": ["Inside"]
@@ -2216,6 +2226,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Home"]
@@ -2351,6 +2362,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Call"]
@@ -2669,6 +2681,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -2685,6 +2698,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -3171,6 +3185,7 @@
                                               "testID": "header-title-test-id",
                                               "accessibilityRole": "header",
                                               "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
                                               "numberOfLines": 1
                                             },
                                             "children": ["Inside"]
@@ -3310,6 +3325,7 @@
                                             "fontWeight": "bold",
                                             "color": "rgba(31, 25, 21, 1)"
                                           },
+                                          "maxFontSizeMultiplier": 1.3,
                                           "numberOfLines": 1
                                         },
                                         "children": ["Inside"]
@@ -3430,6 +3446,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Home"]
@@ -3565,6 +3582,7 @@
                                 "fontWeight": "bold",
                                 "color": "rgba(31, 25, 21, 1)"
                               },
+                              "maxFontSizeMultiplier": 1.3,
                               "numberOfLines": 1
                             },
                             "children": ["Call"]

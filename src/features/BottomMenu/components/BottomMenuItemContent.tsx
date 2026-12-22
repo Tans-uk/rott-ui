@@ -1,6 +1,7 @@
 import React, {type FC} from 'react'
 
 import {themeConfig} from '../../../providers'
+import {barTextLimit} from '../../../utils'
 import {Icon} from '../../Icon'
 import {Image} from '../../Image'
 import {Label, type LabelProps} from '../../Label'
@@ -50,6 +51,7 @@ export const BottomMenuItemContent: FC<BottomMenuItemContentProps> = ({
         fontSize='xs'
         fontWeight='bold'
         numberOfLines={1}
+        maxFontSizeMultiplier={barTextLimit()}
         {...titleProps}>
         {title}
       </Label>

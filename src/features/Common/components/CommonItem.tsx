@@ -3,7 +3,7 @@ import React, {isValidElement, memo, useContext, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
-import {colorFromVariant} from '../../../utils'
+import {barTextLimit, colorFromVariant} from '../../../utils'
 import {Badge} from '../../Badge'
 import {Icon, type IconProps} from '../../Icon'
 import {CheckBoxInput} from '../../Input'
@@ -344,6 +344,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                       fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
                       fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
                       numberOfLines={1}
+                      maxFontSizeMultiplier={barTextLimit()}
                       flexShrink={1}
                       marginLeft={showRightBadges ? 8 : undefined}
                       {...(typeof trailingText === 'object' ? {...trailingText} : null)}>

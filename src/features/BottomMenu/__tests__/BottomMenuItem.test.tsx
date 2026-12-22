@@ -2,7 +2,10 @@ import React from 'react'
 
 import {bottomMenuListItemMock} from '../__mocks__'
 import {render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {BottomMenuItem} from '../components'
+import {BottomMenuItemContent} from '../components/BottomMenuItemContent'
+import {SideBarMenuItem} from '../components/SideBarMenuItem'
 
 describe('Component -> BottomMenuItem', () => {
   const testIDs = {
@@ -65,5 +68,51 @@ describe('Component -> BottomMenuItem', () => {
 
       expect(getByRole('button', {name: 'Menu 1', selected: true})).toBeTruthy()
     })
+  })
+})
+
+describe('the title of an item, with a large system text size', () => {
+  const setLimit = (value: number) =>
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', value)
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it('grows up to 1.3 times', async () => {
+    const {getByText} = await render(<BottomMenuItem title='Home' />)
+
+    expect(getByText('Home').props.maxFontSizeMultiplier).toBe(1.3)
+  })
+
+  it('grows without a limit when the setting is 0', async () => {
+    setLimit(0)
+    const {getByText} = await render(<BottomMenuItem title='Home' />)
+
+    expect(getByText('Home').props.maxFontSizeMultiplier).toBe(0)
+  })
+
+  it('grows up to the limit in titleProps', async () => {
+    const {getByText} = await render(
+      <BottomMenuItemContent title='Home' titleProps={{maxFontSizeMultiplier: 1.8}} />
+    )
+
+    expect(getByText('Home').props.maxFontSizeMultiplier).toBe(1.8)
+  })
+
+  it('grows up to 1.3 times in the side bar', async () => {
+    const {getByText} = await render(<SideBarMenuItem title='Home' />)
+
+    expect(getByText('Home').props.maxFontSizeMultiplier).toBe(1.3)
+  })
+
+  it.each([
+    [0, 2],
+    [2.5, 2],
+    [2, 2],
+    [1.5, 1.5],
+  ])('with the setting %s, grows up to %s times in the side bar', async (value, limit) => {
+    setLimit(value)
+    const {getByText} = await render(<SideBarMenuItem title='Home' />)
+
+    expect(getByText('Home').props.maxFontSizeMultiplier).toBe(limit)
   })
 })

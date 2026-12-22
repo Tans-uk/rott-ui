@@ -531,3 +531,27 @@ describe('Common -> Common Item', () => {
     })
   })
 })
+
+describe('Common Item -> trailing text, with a large system text size', () => {
+  const limitOf = async (trailingText: CommonItemProps['trailingText']) => {
+    const {getByTestId} = await render(<CommonItem title='x' trailingText={trailingText} />)
+
+    return getByTestId('trailing-text-test-id').props.maxFontSizeMultiplier
+  }
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it('grows up to 1.3 times', async () => {
+    expect(await limitOf('₺120')).toBe(1.3)
+  })
+
+  it('grows without a limit when the setting is 0', async () => {
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', 0)
+
+    expect(await limitOf('₺120')).toBe(0)
+  })
+
+  it('grows up to the limit given to the label itself', async () => {
+    expect(await limitOf({text: '₺120', maxFontSizeMultiplier: 1.8})).toBe(1.8)
+  })
+})

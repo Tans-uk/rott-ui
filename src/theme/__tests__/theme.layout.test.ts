@@ -7,7 +7,7 @@ describe('theme layout', () => {
       jest.doMock('rott.config', () => ({config: {}}), {virtual: true})
       const {theme} = require('../theme')
 
-      expect(theme.layout).toEqual({sideBar: 'auto'})
+      expect(theme.layout).toEqual({sideBar: 'auto', barMaxFontSizeMultiplier: 1.3})
     })
   })
 
@@ -16,7 +16,7 @@ describe('theme layout', () => {
       jest.doMock('rott.config', () => ({config: {layout: {sideBar: 'off'}}}), {virtual: true})
       const {theme} = require('../theme')
 
-      expect(theme.layout).toEqual({sideBar: 'off'})
+      expect(theme.layout).toEqual({sideBar: 'off', barMaxFontSizeMultiplier: 1.3})
     })
   })
 
@@ -25,7 +25,7 @@ describe('theme layout', () => {
       jest.doMock('rott.config', () => ({config: {layout: {}}}), {virtual: true})
       const {theme} = require('../theme')
 
-      expect(theme.layout).toEqual({sideBar: 'auto'})
+      expect(theme.layout).toEqual({sideBar: 'auto', barMaxFontSizeMultiplier: 1.3})
     })
   })
 })

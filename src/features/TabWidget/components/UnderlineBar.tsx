@@ -5,7 +5,7 @@ import {type LayoutChangeEvent} from 'react-native'
 
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
-import {display} from '../../../utils'
+import {barTextLimit, display} from '../../../utils'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
@@ -93,6 +93,7 @@ export const UnderlineBar: FC<UnderlineBarProps> = ({
                 fontWeight={700}
                 fontFamily='bold'
                 numberOfLines={1}
+                maxFontSizeMultiplier={barTextLimit()}
                 color={
                   selected ? themeConfig.colors.white : themeConfig.colors['neutral-blue-alpha']
                 }>

@@ -6,6 +6,7 @@ import {RottUiContext} from '../../../contexts'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
+import {barTextLimit} from '../../../utils'
 import {SideBarContext, useRequestedBack, useSideBarItems} from '../../Container/contexts'
 import {isGround, readableOn, sideBarMetrics} from '../../Container/utils'
 import {Content} from '../../Content'
@@ -271,6 +272,7 @@ export const Header: FC<HeaderProps> = ({
                 justifyContentCenter
                 variant={onColor}
                 numberOfLines={1}
+                maxFontSizeMultiplier={barTextLimit()}
                 {...(typeof title === 'object' ? {...title} : null)}>
                 {typeof title === 'string' ? title : title.text}
               </Label>
@@ -284,6 +286,7 @@ export const Header: FC<HeaderProps> = ({
                 fontFamily='bold'
                 variant={onColor}
                 numberOfLines={1}
+                maxFontSizeMultiplier={barTextLimit()}
                 {...(typeof subTitle === 'object' ? {...subTitle} : null)}>
                 {typeof subTitle === 'string' ? subTitle : subTitle.text}
               </Label>

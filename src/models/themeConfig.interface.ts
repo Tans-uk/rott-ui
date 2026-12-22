@@ -32,7 +32,7 @@ export interface ThemeConfig {
     sheetRadius?: number
     handleVariant?: ModalHandleVariant
   }
-  /** Where bars go. Per field, rott.config wins over RottProvider `config`. */
+  /** Where bars go and how far their labels grow. Per field, rott.config wins over RottProvider `config`. */
   layout?: {
     /**
      * `'auto'` (the default): where the system reserves a strip at the side of the window, as on
@@ -42,6 +42,15 @@ export interface ThemeConfig {
      * otherwise the strip stays, and the Container keeps it free.
      */
     sideBar?: 'auto' | 'off'
+    /**
+     * How far the system's text size may enlarge the labels of the bars, whose heights are fixed:
+     * the Header's title and subtitle, TabWidget's tab titles, BottomMenu's item titles and a
+     * CommonItem's `trailingText`. Defaults to `1.3`. Works as React Native's
+     * `maxFontSizeMultiplier`: 1 or more is the limit, `0` removes it. A `maxFontSizeMultiplier`
+     * given to one label wins. In the side bar of a Container the limit is never above 2, because
+     * a larger title would run into the next item.
+     */
+    barMaxFontSizeMultiplier?: number
   }
   images: Record<string, ImageSourcePropType>
   icons: Record<string, ImageSourcePropType>

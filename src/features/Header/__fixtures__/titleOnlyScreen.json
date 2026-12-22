@@ -140,6 +140,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -259,6 +260,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -275,6 +277,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -619,6 +622,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -738,6 +742,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -754,6 +759,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -1098,6 +1104,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -1217,6 +1224,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -1233,6 +1241,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
@@ -1713,6 +1722,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -1832,6 +1842,7 @@
                                   "testID": "header-title-test-id",
                                   "accessibilityRole": "header",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Title"]
@@ -1848,6 +1859,7 @@
                                   },
                                   "testID": "header-subtitle-test-id",
                                   "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
                                   "numberOfLines": 1
                                 },
                                 "children": ["Subtitle"]
