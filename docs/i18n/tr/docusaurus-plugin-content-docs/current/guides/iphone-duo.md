@@ -236,13 +236,16 @@ ile 600 ms sonra gelir. Bu sürede, yer ayrılmamış bir yere bar çizilmez; si
 ## Sayfayı kaplayan ekranlar {#screens-that-cover-the-page}
 
 Library, pencerenin inset'lerini sayfanın safe-area provider'ından öğrenir. Sayfayı library'nin kendi
-`Modal`'ı dışında bir şey tamamen kaplarken bu provider bildirim yapmaz:
+`Modal`'ı dışında bir şey tamamen kaplarken sayfa pencerenin dışındadır ve bu provider bir katlamadan ya
+da döndürmeden haberdar olmaz:
 
 - `fullScreenModal` olarak sunulan bir native-stack route'u;
 - React Native'in `transparent` verilmemiş kendi `Modal`'ı.
 
-Bu sırada telefon katlanır ya da döndürülürse, böyle bir ekrandaki `Container` ya da overlay, ekran
-kapanana kadar önceki inset'leri kullanır. Library'nin kendi `fullScreen` modal'ında bu sınır yoktur.
+Provider, keyboard açıldığında, kapandığında ya da frame'i değiştiğinde inset'lerini yine okur ve
+library bildirilen değeri kullanır; oysa pencerenin dışındaki bir sayfanın anlamlı inset'leri yoktur. Bu
+yüzden böyle bir ekrandaki `Container` ya da overlay, ekran kapanana kadar eski ya da yanlış inset'lere
+sahip olabilir. Library'nin kendi `fullScreen` modal'ında bu sınır yoktur.
 
 Bu, koddan ve UIKit'in full-screen modal'ları nasıl sunduğundan çıkarıldı; simulator'da görülmedi.
 

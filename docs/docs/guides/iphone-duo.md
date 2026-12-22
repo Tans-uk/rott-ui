@@ -234,14 +234,17 @@ the first button of the side bar can sit at the distance from the top that the p
 
 ## Screens that cover the page {#screens-that-cover-the-page}
 
-The library learns the window's insets from the safe-area provider of the page. That provider does not
-report while something other than the library's own `Modal` covers the page completely:
+The library learns the window's insets from the safe-area provider of the page. While something other
+than the library's own `Modal` covers the page completely, the page is out of the window, and that
+provider is not told of a fold or a turn:
 
 - a native-stack route presented as `fullScreenModal`;
 - React Native's own `Modal` without `transparent`.
 
-If the phone folds or turns meanwhile, a `Container` or an overlay on such a screen keeps the insets
-from before, until the screen closes. The library's own `fullScreen` modal does not have this limit.
+The provider still reads its insets again when the keyboard shows, hides or changes its frame, and the
+library takes what it reports, although a page outside the window has no meaningful insets. So a
+`Container` or an overlay on such a screen may have old or wrong insets until the screen closes. The
+library's own `fullScreen` modal does not have this limit.
 
 This is read from the code and from how UIKit presents full-screen modals; it was not seen on the
 simulator.

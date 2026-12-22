@@ -107,8 +107,11 @@ görüldü. Diğer cihazlarda bir şey değişmez.
   boşlukta `headerBackgroundColor` (default `grey-800`) görünür; yoksa üstteki boşlukta da
   `backgroundColor` görünür. `backgroundColor`'a içeriğinizin, `headerBackgroundColor`'a header'ınızın
   rengini verin.
-- `presentationStyle` `'pageSheet'` ya da `'formSheet'` iken modal, pencereyi doldurmayan bir karttır.
-  Bu boşlukların hiçbirini almaz ve içindeki `useSafeArea()` sayfadakiyle aynıdır.
+- `presentationStyle` `'pageSheet'` ya da `'formSheet'` iken modal bir karttır. Telefon kapalıyken kart
+  şeride kadar uzanır; library header'ı ve içeriği şeritten uzak tutar. Açık ve yatayken kart ortalanır,
+  şeritten uzaktır ve yanlarda boşluk almaz. Kart status alanının altından başladığı için üst inset hiç
+  eklenmez. Kartın yeri simulator'da görüldü; Split View'da görülmedi, orada kapalı telefon gibi ele
+  alınır.
 - Duo'da full-screen bir modal status alanının altına içerik çizemez. Orada kenardan kenara medya için
   React Native'in kendi `Modal`'ını kullanın.
 

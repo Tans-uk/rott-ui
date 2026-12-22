@@ -107,8 +107,11 @@ open sideways and open upright. Other devices are unchanged.
   beside the header shows `headerBackgroundColor` (`grey-800` by default); without one, the space at
   the top shows `backgroundColor` too. Give `backgroundColor` the colour of your content, and
   `headerBackgroundColor` that of your header.
-- With `presentationStyle` `'pageSheet'` or `'formSheet'` the modal is a card that does not fill the
-  window. It gets none of this space, and `useSafeArea()` in it is the same as on the page.
+- With `presentationStyle` `'pageSheet'` or `'formSheet'` the modal is a card. When the phone is closed,
+  the card reaches the strip, and the library keeps the header and the content clear of it. Open and
+  sideways, the card is centered, clear of the strip, and gets no space at the sides. The top inset is
+  never added, because the card starts below the status area. Where the card lies was seen on the
+  simulator, but not in Split View, which is treated like the closed phone.
 - A full-screen modal cannot draw content under the status area on a Duo. For full-bleed media there,
   use React Native's own `Modal`.
 
