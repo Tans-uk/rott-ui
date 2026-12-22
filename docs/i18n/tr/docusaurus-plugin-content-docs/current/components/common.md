@@ -132,6 +132,18 @@ import { Avatar, CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
+### Büyük sistem yazısında trailing text {#trailing-text-large-system-text}
+
+Title, subtitle ve description sistem yazı boyutuyla birlikte büyür, satır da onlarla büyür.
+`trailingText` bunların yanında tek satırdır; bu yüzden boyutunun en çok 1,3 katına kadar büyür.
+Sınırı uygulamanın tamamı için
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) ile ya da tek bir satır için
+değiştirin:
+
+```tsx
+<CommonItem title="Rent" trailingText={{ text: '$1,200.00', maxFontSizeMultiplier: 1.6 }} />
+```
+
 ## CommonItemGroup {#commonitemgroup}
 
 CommonItem satırlarını separator'larla ve isteğe bağlı bir title ile gruplar. Ayarlar ekranları ve listeler için kullanın. `CommonItemContainer` gruplama için tasarlanmamıştır; aşağıya bakın.

@@ -308,7 +308,7 @@ Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `c
 
 ### Layout {#layout}
 
-`layout` bölümü, pencerenin yanında kendi kontrolleri için bir şerit ayıran cihazlarda bar'ların nereye gideceğini belirler; iPhone Duo kapalıyken ya da açık ve yatay tutulurken böyle bir şerit ayırır.
+`layout` bölümü, pencerenin yanında kendi kontrolleri için bir şerit ayıran cihazlarda bar'ların nereye gideceğini belirler; iPhone Duo kapalıyken ya da açık ve yatay tutulurken böyle bir şerit ayırır. Bar'lardaki label'ların sistem yazı boyutuyla ne kadar büyüyeceğini de belirler.
 
 ```typescript title="rott.config.ts"
 export const config = defineRottConfig({
@@ -321,6 +321,7 @@ export const config = defineRottConfig({
 | Alan | Tip | Default | Açıklama |
 |------|-----|---------|----------|
 | `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: [Container](/docs/components/container#iphone-duo), `Header`'ının butonlarını ve `BottomMenu`'sünün öğelerini şeride taşır. `'off'`: bar'lar yatay kalır ve sistemin kendi dikey bar'ı kapatılır; yanda şerit olmaz. |
+| `barMaxFontSizeMultiplier` | `number` | `1.3` | Büyütülmüş sistem yazı boyutunun (iOS Larger Text, Android Font size) sabit yükseklikli yerlerdeki label'ları ne kadar büyüteceği: bir [Header](/docs/components/header#large-system-text)'ın başlığı ve alt başlığı, bir `TabWidget`'ın tab başlıkları, bir `BottomMenu`'nün öğe başlıkları ve bir `CommonItem`'ın `trailingText`'i. React Native'in `maxFontSizeMultiplier` prop'u gibi çalışır: 1 ve üstü sınırdır, `0` sınırı kaldırır. iPhone Duo'daki side bar'da sınır hiçbir zaman 2'yi geçmez. |
 
 `'off'`, library'yi kullanmayan ekranlar dahil bütün uygulama için geçerlidir ve native kodu rebuild edilmiş bir uygulama gerektirir. Rebuild edilmeden bar'lar yataydır, şerit yine vardır ve Container onu boş bırakır. Bkz. [Side bar'ı kapatma](/docs/guides/iphone-duo#turn-the-side-bar-off).
 

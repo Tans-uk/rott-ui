@@ -112,6 +112,14 @@ const menuItems: BottomMenuItemModel[] = [
 ];
 ```
 
+## Büyük sistem yazısı {#large-system-text}
+
+Sistem yazı boyutu büyütüldüğünde öğe başlıkları boyutlarının en çok 1,3 katına kadar büyür; menü
+yüksekliğini korur. Sınır yalnız
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) ayarından gelir: tek bir öğe
+için prop yoktur. iPhone Duo'daki side bar'da sınır hiçbir zaman 2'yi geçmez, çünkü orada bir
+öğenin yüksekliği sabittir.
+
 ## iPhone Duo {#iphone-duo}
 
 Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da öğeler, saran

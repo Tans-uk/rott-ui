@@ -132,6 +132,17 @@ import { Avatar, CommonItem } from '@tansuk/rott-ui';
 />
 ```
 
+### Trailing text with large system text {#trailing-text-large-system-text}
+
+The title, the subtitle and the description grow with the system text size, and the row grows with
+them. The `trailingText` is one line beside them, so it grows up to 1.3 times its size and no
+further. Change the limit for the whole app with
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout), or for one row:
+
+```tsx
+<CommonItem title="Rent" trailingText={{ text: '$1,200.00', maxFontSizeMultiplier: 1.6 }} />
+```
+
 ## CommonItemGroup
 
 Groups CommonItem rows with separators and an optional title. Use it for settings screens and lists. `CommonItemContainer` is not meant for grouping; see below.

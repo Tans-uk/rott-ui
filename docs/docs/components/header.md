@@ -103,6 +103,21 @@ when it has an `onPress`. An icon without `onPress` gets no role.
 />
 ```
 
+## Large system text {#large-system-text}
+
+With a larger system text size (iOS Larger Text, Android Font size) the title and the subtitle grow
+up to 1.3 times their size and no further, so they stay whole in the header's fixed height. Change
+the limit for the whole app with
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout), or for one label by passing
+`maxFontSizeMultiplier` with it:
+
+```tsx
+<Header title={{ text: 'Orders', maxFontSizeMultiplier: 1.6 }} />
+```
+
+The header of a [Modal](./modal.md) is a `Header`, so the title of a sheet follows the same limit. A
+title that does not fit at the default text size still ends in "...".
+
 ## iPhone Duo
 
 On an iPhone Duo that is closed, or open and held sideways, the back control, `leftIcon` and

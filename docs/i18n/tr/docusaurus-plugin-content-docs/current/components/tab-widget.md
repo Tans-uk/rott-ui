@@ -150,6 +150,13 @@ Controlled `index` ile, parent'ın yok saydığı bir swipe controlled değere g
 
 Pager mode'da underline bar'ın zaten seçili tab'ına dokunmak `onTabChange`'i yine tetikler (değişmedi). Segmented bar ve plain underline bar tekrar dokunmada tetiklemez.
 
+## Büyük sistem yazısı {#large-system-text}
+
+Sistem yazı boyutu büyütüldüğünde tab başlıkları, segmented bar'da ve pager'ın bar'larında,
+boyutlarının en çok 1,3 katına kadar büyür; bar'lar yüksekliğini korur. Sınır yalnız
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) ayarından gelir: tek bir
+`TabWidget` için prop yoktur.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

@@ -101,6 +101,21 @@ Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş
 />
 ```
 
+## Büyük sistem yazısı {#large-system-text}
+
+Sistem yazı boyutu büyütüldüğünde (iOS Larger Text, Android Font size) başlık ve alt başlık
+boyutlarının en çok 1,3 katına kadar büyür; böylece header'ın sabit yüksekliğinde bütün kalırlar.
+Sınırı uygulamanın tamamı için
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) ile, tek bir label için ise
+onunla birlikte `maxFontSizeMultiplier` vererek değiştirin:
+
+```tsx
+<Header title={{ text: 'Orders', maxFontSizeMultiplier: 1.6 }} />
+```
+
+Bir [Modal](./modal.md)'ın header'ı da bir `Header`'dır; bu yüzden bir sheet'in başlığı aynı sınıra
+uyar. Varsayılan yazı boyutunda sığmayan bir başlık yine "..." ile biter.
+
 ## iPhone Duo {#iphone-duo}
 
 Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIcon` ve `rightIcon`, saran

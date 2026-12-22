@@ -308,7 +308,7 @@ Precedence per field: library default, then `config.modal` passed to `RottProvid
 
 ### Layout
 
-The `layout` section says where bars go on a device that reserves a strip at the side of the window for its own controls, as iPhone Duo does when it is closed, or open and held sideways.
+The `layout` section says where bars go on a device that reserves a strip at the side of the window for its own controls, as iPhone Duo does when it is closed, or open and held sideways. It also says how far the labels in bars grow with the system text size.
 
 ```typescript title="rott.config.ts"
 export const config = defineRottConfig({
@@ -321,6 +321,7 @@ export const config = defineRottConfig({
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
 | `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: a [Container](/docs/components/container#iphone-duo) moves the buttons of its `Header` and the items of its `BottomMenu` into the strip. `'off'`: bars stay horizontal, and the system's own vertical bar is turned off, so there is no strip at the side. |
+| `barMaxFontSizeMultiplier` | `number` | `1.3` | How far a larger system text size (iOS Larger Text, Android Font size) enlarges the labels in places of fixed height: the title and subtitle of a [Header](/docs/components/header#large-system-text), the tab titles of a `TabWidget`, the item titles of a `BottomMenu` and the `trailingText` of a `CommonItem`. It works as React Native's `maxFontSizeMultiplier`: 1 or more is the limit, `0` removes it. In the side bar on iPhone Duo the limit is never above 2. |
 
 `'off'` applies to the whole app, also to screens that do not use the library, and needs an app whose native code was rebuilt. Without the rebuild the bars are horizontal and the strip is still there, kept free by the Container. See [Turn the side bar off](/docs/guides/iphone-duo#turn-the-side-bar-off).
 

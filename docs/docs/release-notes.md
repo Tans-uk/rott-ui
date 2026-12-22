@@ -603,6 +603,14 @@ the fonts (see the font migration above).
   text sizes a chip is taller than 44 points, its pill wraps the whole label, descenders included,
   with fully round ends, and a `ChipGroup` in wrap mode spaces its rows by the taller chips. Tests:
   see the large-text entry under [Breaking changes](#breaking-changes).
+- **Bar labels stay whole when the system text is larger.** The title and subtitle of `Header`, the
+  tab titles of `TabWidget`, the item titles of `BottomMenu` and the `trailingText` of `CommonItem`
+  are one line in a place of fixed height, so with a larger system text size they ended in "...".
+  They now grow up to 1.3 times their size and no further, and the bars keep their height. The title
+  of a `Modal`'s header is a `Header` title and follows. Nothing is measured and nothing shrinks. At
+  the default text size and below nothing changes. Check: at large text these labels are smaller
+  than body text; to let them grow freely set `layout.barMaxFontSizeMultiplier` to `0`. Tests: a
+  snapshot of a screen with one of these labels gains `maxFontSizeMultiplier={1.3}`.
 - **`Button` grows with its label when the system text is larger.** The label is held to one line
   in a button of fixed height, with the overflow hidden, so from the iOS accessibility size AX3
   (about 2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above
@@ -635,6 +643,10 @@ the fonts (see the font migration above).
   horizontal and turns the system's vertical bar off for the whole app, so there is no strip at the
   side; your app writes no native code. See
   [Turn the side bar off](./guides/iphone-duo.md#turn-the-side-bar-off).
+- **`layout.barMaxFontSizeMultiplier`** in `rott.config` and `RottProvider` (`1.3` by default): how
+  far the labels in bars grow with the system text size; `0` removes the limit. A
+  `maxFontSizeMultiplier` given with a `Header`'s `title` or `subTitle`, or with a `CommonItem`'s
+  `trailingText`, wins for that label. See [Layout](./theming/rott-config.md#layout).
 - **`sideBar` on `Header` and `BottomMenu`** (`'auto'` by default). `'off'` keeps that one bar
   horizontal on a Duo, for example inside React Native's own `Modal` in a `Container`. A `Header`
   with it lends its back button to no `TwoPane`.
@@ -706,6 +718,9 @@ your code:
   than 390 points; and that with the keyboard up one tap on a button or chip inside a scrolling
   `Content` acts, a tap on empty space closes the keyboard, and a sheet opened from such a button
   appears with the keyboard still up unless the app dismisses it.
+- Bar labels with a larger system text size were seen on an iPhone simulator (iOS 27.3) at the
+  accessibility sizes, on the iPhone Duo simulator closed (the side bar) and on an Android emulator
+  (API 35) at font scale 2.0, where the idle app used no CPU. Still to check: a real phone.
 
 ## 0.17.0
 

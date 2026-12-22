@@ -112,6 +112,14 @@ const menuItems: BottomMenuItemModel[] = [
 ];
 ```
 
+## Large system text {#large-system-text}
+
+With a larger system text size the titles of the items grow up to 1.3 times their size and no
+further; the menu keeps its height. The limit comes from
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) alone: there is no prop for
+one item. In the side bar on iPhone Duo the limit is never above 2, because an item's height is
+fixed there.
+
 ## iPhone Duo
 
 On an iPhone Duo that is closed, or open and held sideways, the items move into the bar at the side

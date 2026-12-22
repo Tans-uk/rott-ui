@@ -575,6 +575,15 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   chip 44 point'ten uzundur, pill'i label'ın tamamını (alt uzantılar dahil) uçları tamamen yuvarlak
   olarak sarar ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre aralar.
   Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **Bar label'ları büyütülmüş sistem yazı boyutunda bütün kalıyor.** `Header`'ın başlığı ve alt
+  başlığı, `TabWidget`'ın tab başlıkları, `BottomMenu`'nün öğe başlıkları ve `CommonItem`'ın
+  `trailingText`'i sabit yükseklikli bir yerde tek satırdır; bu yüzden büyütülmüş sistem yazı
+  boyutunda "..." ile bitiyorlardı. Artık boyutlarının en çok 1,3 katına kadar büyüyorlar ve bar'lar
+  yüksekliğini koruyor. Bir `Modal`'ın header başlığı da bir `Header` başlığıdır ve aynı kurala uyar.
+  Hiçbir şey ölçülmüyor ve hiçbir şey küçültülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyük yazıda bu label'lar gövde metninden küçüktür; serbestçe büyümeleri
+  için `layout.barMaxFontSizeMultiplier` değerini `0` yapın. Testler: bu label'lardan birini içeren
+  bir ekranın snapshot'ına `maxFontSizeMultiplier={1.3}` eklenir.
 - **`Button`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Label, yüksekliği
   sabit, taşanı gizlenen bir butonda tek satıra tutuluyor; bu yüzden iOS'un AX3 erişilebilirlik
   boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) `xs` ve `sm` boyutları label'ı üstten ve
@@ -606,6 +615,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
   yatay tutar ve sistemin dikey bar'ını bütün uygulama için kapatır; yanda şerit olmaz. Uygulamanız
   native kod yazmaz. Bkz. [Side bar'ı kapatma](./guides/iphone-duo.md#turn-the-side-bar-off).
+- `rott.config` ve `RottProvider` içinde **`layout.barMaxFontSizeMultiplier`** (default `1.3`):
+  bar'lardaki label'ların sistem yazı boyutuyla ne kadar büyüyeceği; `0` sınırı kaldırır. Bir
+  `Header`'ın `title` ya da `subTitle`'ı ile, ya da bir `CommonItem`'ın `trailingText`'i ile verilen
+  `maxFontSizeMultiplier` o label için kazanır. Bkz. [Layout](./theming/rott-config.md#layout).
 - **`Header` ve `BottomMenu` üzerinde `sideBar`** (default `'auto'`). `'off'` yalnız o bar'ı Duo'da
   yatay tutar; örneğin bir `Container` içinde React Native'in kendi `Modal`'ında. Bu prop'lu bir
   `Header` geri butonunu hiçbir `TwoPane`'e ödünç vermez.
@@ -676,6 +689,10 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   birer telefonda; klavye açıkken kaydırılabilir bir `Content` içindeki bir button ya da chip'e tek
   dokunuşun çalıştığı, boş bir alana dokunuşun klavyeyi kapattığı ve böyle bir button'dan açılan bir
   sheet'in, uygulama klavyeyi kapatmadıkça klavye açıkken göründüğü.
+- Büyütülmüş sistem yazı boyutunda bar label'ları bir iPhone simulator'ında (iOS 27.3) accessibility
+  boyutlarında, kapalı iPhone Duo simulator'ında (side bar) ve font scale 2.0'da bir Android
+  emulator'ında (API 35) görüldü; orada boşta duran uygulama CPU kullanmadı. Henüz kontrol
+  edilmedi: gerçek bir telefon.
 
 ## 0.17.0 {#0170}
 
