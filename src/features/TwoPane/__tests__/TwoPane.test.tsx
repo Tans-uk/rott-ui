@@ -1,4 +1,4 @@
-import React, {createRef, useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
+import React, {useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
 
 import {
   BackHandler,
@@ -8,7 +8,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  View,
 } from 'react-native'
 
 import {act, fireEvent, render, renderAsync, within} from '../../../__tests__/utils/testUtils'
@@ -55,10 +54,25 @@ const hidden = {includeHiddenElements: true}
 const flat = (style: unknown) => StyleSheet.flatten(style as never) as Record<string, any>
 const paneStyle = (view: Rendered, testID: string) =>
   flat(view.getByTestId(testID, hidden).props.style)
-const layout = async (view: Rendered, box: Box) => {
+
+/** The one measureInWindow all mocked Views share. It answers nothing until a test gives a box. */
+const {measureInWindow} = jest.requireActual('react-native/jest/MockNativeMethods').default as {
+  measureInWindow: jest.Mock
+}
+const measureAs = (box: Box) =>
+  measureInWindow.mockImplementation((callback) => callback(box.x, box.y, box.width, box.height))
+
+/** The layout event alone: it tells the place in the parent. */
+const layoutInParent = async (view: Rendered, box: Box) => {
   await act(async () => {
     fireEvent(view.getByTestId(ROOT), 'layout', {nativeEvent: {layout: box}})
   })
+}
+/** A layout whose place in the parent is also the one in the window, as in a Container. */
+const layout = (view: Rendered, box: Box) => {
+  measureAs(box)
+
+  return layoutInParent(view, box)
 }
 /** Which panes can be seen and are read by a screen reader. */
 const shown = (view: Rendered) =>
@@ -113,6 +127,7 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => resetPosture())
   I18nManager.isRTL = false
+  measureInWindow.mockReset()
   jest.restoreAllMocks()
 })
 
@@ -235,37 +250,24 @@ describe('the panes', () => {
 })
 
 describe('where the component is', () => {
-  /** Every mocked View shares one measureInWindow. */
-  const mockMeasure = async (box: Box) => {
-    const ref = createRef<View>()
-    const probe = await render(<View ref={ref} />)
-    const measure = jest.mocked(ref.current!.measureInWindow)
-    await probe.unmountAsync()
-    measure.mockImplementation((callback) => callback(box.x, box.y, box.width, box.height))
-
-    return () => measure.mockReset()
-  }
-
   it('is taken from the window, before the first layout event', async () => {
-    const restore = await mockMeasure({x: 0, y: 200, width: 669, height: 751})
+    measureAs({x: 0, y: 200, width: 669, height: 751})
     setPosture('upright')
     const view = await render(<Screen />)
     expect(paneStyle(view, FIRST).height).toBe(275.5)
 
     // In a View of the app's: the event only knows the place in that View.
-    await layout(view, {x: 0, y: 0, width: 669, height: 751})
+    await layoutInParent(view, {x: 0, y: 0, width: 669, height: 751})
     expect(paneStyle(view, FIRST).height).toBe(275.5)
-    restore()
   })
 
   it('is not taken while a transition holds the screen outside the window', async () => {
-    const restore = await mockMeasure({x: 951, y: 0, width: 867, height: 669})
+    measureAs({x: 951, y: 0, width: 867, height: 669})
     setPosture('openLeft')
     const view = await render(<Screen />)
-    await layout(view, {x: 0, y: 0, width: 867, height: 669})
+    await layoutInParent(view, {x: 0, y: 0, width: 867, height: 669})
 
     expect(paneStyle(view, FIRST).width).toBe(475.5)
-    restore()
   })
 
   // The window is the new one, the native layout still the old one. A box that does not fit the
@@ -277,7 +279,6 @@ describe('where the component is', () => {
     ['closed', 'upright', {x: 0, y: 56, width: 382, height: 622}, 419.5, 337.5],
     ['openLeft', 'upright', {x: 0, y: 56, width: 867, height: 613}, 393.5, 337.5],
   ] as const)('can be the old one for a moment: %s to %s', async (from, to, old, late, settled) => {
-    const restore = await mockMeasure(old)
     setPosture(from)
     const view = await render(<Screen />)
     await layout(view, old)
@@ -289,7 +290,6 @@ describe('where the component is', () => {
     // The second pane gets the rest of the component, which is there too.
     expect(size()).toBeLessThan(to === 'upright' ? 813 : 867)
 
-    restore()
     await layout(
       view,
       to === 'upright'
@@ -306,6 +306,119 @@ describe('where the component is', () => {
 
     expect(paneStyle(view, FIRST)).toMatchObject({width: 183.5})
     expect(paneStyle(view, FIRST).paddingEnd ?? 0).toBe(0)
+  })
+})
+
+describe('a measurement outside the window', () => {
+  const OUTSIDE = {x: 669, y: 200, width: 669, height: 751}
+  const INSIDE = {x: 0, y: 200, width: 669, height: 751}
+  // Not where it is: the split must never come from this one.
+  const IN_PARENT = {x: 0, y: 0, width: 669, height: 751}
+  // The middle of the window, 475.5, below the top inset of 82.
+  const RESTING = 393.5
+  let frames: Map<number, () => void>
+  let now: number
+
+  const nextFrame = (after = 16) =>
+    act(async () => {
+      now += after
+      const due = [...frames.values()]
+      frames.clear()
+      due.forEach((callback) => callback())
+    })
+  const height = (view: Rendered) => paneStyle(view, FIRST).height
+
+  beforeEach(() => {
+    frames = new Map()
+    now = 1000
+    let last = 0
+    jest.spyOn(Date, 'now').mockImplementation(() => now)
+    jest.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((callback) => {
+      last += 1
+      frames.set(last, () => callback(now))
+
+      return last
+    })
+    jest.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation((id) => {
+      frames.delete(id as number)
+    })
+    setPosture('upright')
+    measureAs(OUTSIDE)
+  })
+
+  it('is repeated each frame until one is inside', async () => {
+    const view = await render(<TwoPane first={null} second={<Text>Detail</Text>} />)
+    await layoutInParent(view, IN_PARENT)
+    expect(height(view)).toBe(RESTING)
+    // The layout event took over from the first measurement instead of adding to it.
+    expect(frames.size).toBe(1)
+
+    measureInWindow.mockClear()
+    await nextFrame()
+    await nextFrame()
+    expect(measureInWindow).toHaveBeenCalledTimes(2)
+    expect(height(view)).toBe(RESTING)
+
+    measureAs(INSIDE)
+    await nextFrame()
+    expect(height(view)).toBe(275.5)
+    expect(frames.size).toBe(0)
+  })
+
+  it('is given up after two seconds, for the place on a resting screen', async () => {
+    const view = await render(<TwoPane first={null} second={<Text>Detail</Text>} />)
+    await layoutInParent(view, IN_PARENT)
+    await nextFrame(1900)
+    expect(frames.size).toBe(1)
+    await nextFrame(200)
+    expect(frames.size).toBe(0)
+    expect(height(view)).toBe(RESTING)
+
+    // The next layout starts again.
+    await layoutInParent(view, IN_PARENT)
+    expect(frames.size).toBe(1)
+    measureAs(INSIDE)
+    await nextFrame()
+    expect(height(view)).toBe(275.5)
+  })
+
+  it('leaves the accepted one in place', async () => {
+    measureAs(INSIDE)
+    const view = await render(<TwoPane first={null} second={<Text>Detail</Text>} />)
+    measureAs(OUTSIDE)
+    await layoutInParent(view, IN_PARENT)
+    await nextFrame()
+
+    expect(height(view)).toBe(275.5)
+  })
+
+  it('is not repeated for a window that is gone, or after the component', async () => {
+    const view = await render(<TwoPane first={null} second={<Text>Detail</Text>} />)
+    expect(frames.size).toBe(1)
+
+    measureAs({x: 0, y: 56, width: 867, height: 613})
+    await act(async () => setPosture('openLeft'))
+    expect(frames.size).toBe(0)
+    expect(paneStyle(view, FIRST).width).toBe(475.5)
+
+    measureAs({x: 951, y: 0, width: 867, height: 613})
+    await layoutInParent(view, IN_PARENT)
+    expect(frames.size).toBe(1)
+    await view.unmountAsync()
+    expect(frames.size).toBe(0)
+  })
+
+  it('does not count when it answers late, after the window changed', async () => {
+    let answer = (..._: number[]) => {}
+    measureInWindow.mockImplementation((callback) => (answer = callback))
+    const view = await render(<TwoPane first={null} second={<Text>Detail</Text>} />)
+    const late = answer
+
+    measureAs({x: 100, y: 56, width: 767, height: 613})
+    await act(async () => setPosture('openLeft'))
+    expect(paneStyle(view, FIRST).width).toBe(375.5)
+    await act(async () => late(0, 200, 669, 751))
+    expect(paneStyle(view, FIRST).width).toBe(375.5)
   })
 })
 
