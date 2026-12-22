@@ -46,9 +46,11 @@ export interface ThemeConfig {
      * How far the system's text size may enlarge the labels of the bars, whose heights are fixed:
      * the Header's title and subtitle, TabWidget's tab titles, BottomMenu's item titles and a
      * CommonItem's `trailingText`. Defaults to `1.3`. Works as React Native's
-     * `maxFontSizeMultiplier`: 1 or more is the limit, `0` removes it. A `maxFontSizeMultiplier`
-     * given to one label wins. In the side bar of a Container the limit is never above 2, because
-     * a larger title would run into the next item.
+     * `maxFontSizeMultiplier`: 1 or more is the limit, `0` removes it. A `maxFontSizeMultiplier` in
+     * the label props of a Header's `title` or `subTitle`, or of a CommonItem's `trailingText`,
+     * wins for that label; TabWidget's tab titles and BottomMenu's item titles take only the
+     * setting. In the side bar of a Container the limit is never above 2, because a larger title
+     * would run into the next item.
      */
     barMaxFontSizeMultiplier?: number
   }
