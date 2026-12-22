@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react'
 import {I18nManager, StyleSheet, Text, TextInput} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {initialState} from '../../../contexts'
 import {useSafeArea} from '../../../hooks/useSafeArea'
 import {captureKeyboard, cardBox} from '../../../layout/__fixtures__/overlays'
 import {
@@ -11,7 +12,9 @@ import {
   setPosture,
   type PostureName,
 } from '../../../layout/__fixtures__/postures'
+import {ordinaryPhones, resetPhone} from '../../../layout/__fixtures__/unchangedFullScreen'
 import {themeConfig} from '../../../providers'
+import {display} from '../../../utils'
 import {Container} from '../../Container'
 import {Header} from '../../Header'
 import {ModalComponent, ModalContentContainer} from '../components'
@@ -183,24 +186,6 @@ describe('a fullScreen modal on a Duo', () => {
     expect(mounts).toHaveBeenCalledTimes(1)
   })
 
-  // UIKit draws these two as a card that reaches neither the strip nor the status area.
-  it.each(['pageSheet', 'formSheet'] as const)(
-    'adds no space for the insets when presented as a %s',
-    async (presentationStyle) => {
-      setPosture('closed')
-      const view = await render(<></>)
-      await show({presentationStyle})
-
-      expect(view.getByText('content')).toBeOnTheScreen()
-      expect(view.queryByTestId(HEADER)).toBeNull()
-      expect(view.queryByTestId(CONTENT)).toBeNull()
-
-      await act(async () => setPosture('upright'))
-      expect(view.queryByTestId(HEADER)).toBeNull()
-      expect(view.queryByTestId(CONTENT)).toBeNull()
-    }
-  )
-
   it.each([undefined, 'fullScreen', 'overFullScreen'] as const)(
     'keeps clear of the insets when presented over the whole window (%s)',
     async (presentationStyle) => {
@@ -290,3 +275,114 @@ describe('what is inside a fullScreen modal on a Duo', () => {
     expect(seen.at(-1)).toEqual({top: 0, right: 0, bottom: postures[name].insets.bottom, left: 0})
   })
 })
+
+/**
+ * UIKit draws these two as a card that starts below the status area. As measured on the simulator it
+ * is as wide as the window, the strip included, except in the open window held sideways, where it is
+ * centred clear of the strip.
+ */
+describe.each(['pageSheet', 'formSheet'] as const)(
+  'a fullScreen modal on a Duo presented as a %s',
+  (presentationStyle) => {
+    const SIDES: Record<PostureName, {left: number; right: number}> = {
+      closed: {left: 0, right: 84},
+      closedLandscapeLeft: {left: 84, right: 0},
+      closedLandscapeRight: {left: 0, right: 84},
+      openLeft: {left: 0, right: 0},
+      openRight: {left: 0, right: 0},
+      halfOpen: {left: 0, right: 0},
+      upright: {left: 0, right: 0},
+      splitLeft: {left: 0, right: 0},
+      splitRight: {left: 0, right: 84},
+    }
+
+    afterEach(resetPhone)
+
+    it.each(names)('%s: keeps clear of the strip where the card reaches it', async (name) => {
+      setPosture(name)
+      const view = await render(<></>)
+      await show({presentationStyle})
+
+      expect(headerSpace(view)).toMatchObject(SIDES[name])
+      expect(contentSpace(view)).toEqual({top: 0, ...SIDES[name]})
+    })
+
+    it.each(names)('%s: without a header the content has no top inset either', async (name) => {
+      setPosture(name)
+      const view = await render(<></>)
+      await show({presentationStyle, header: undefined})
+
+      expect(contentSpace(view)).toEqual({top: 0, ...SIDES[name]})
+    })
+
+    it.each([
+      ['plain', 8],
+      ['notch', 54],
+      ['dynamicIsland', 54],
+    ] as const)("the header has a sheet's usual space at the top (%s)", async (phone, top) => {
+      Object.assign(initialState, ordinaryPhones[phone])
+      setPosture('upright')
+      const view = await render(<></>)
+      await show({presentationStyle})
+
+      expect(headerSpace(view).top).toBe(display.px(top))
+    })
+
+    it.each(names)('%s: what is inside adds neither the strip nor the top again', async (name) => {
+      const seen: EdgeInsets[] = []
+      const Probe = () => {
+        seen.push(useSafeArea())
+
+        return null
+      }
+      setPosture(name)
+      const view = await render(<></>)
+      await show({
+        presentationStyle,
+        children: (
+          <Container testID='container'>
+            <Probe />
+          </Container>
+        ),
+      })
+
+      expect(seen.at(-1)).toEqual({top: 0, right: 0, bottom: postures[name].insets.bottom, left: 0})
+      const {borderStartWidth, borderEndWidth} = StyleSheet.flatten(
+        view.getByTestId('container').props.contentContainerStyle
+      )
+      expect([borderStartWidth, borderEndWidth]).toEqual([undefined, undefined])
+    })
+
+    it('keeps the physical side in a right-to-left language', async () => {
+      I18nManager.isRTL = true
+      setPosture('closed')
+      const view = await render(<></>)
+      await show({presentationStyle})
+
+      expect(spaceOf(flat(view.getByTestId(HEADER)), 'padding', true)).toMatchObject(SIDES.closed)
+      expect(spaceOf(flat(view.getByTestId(CONTENT)), 'margin', true)).toMatchObject(SIDES.closed)
+    })
+
+    it('follows a fold while it is open, and keeps the text', async () => {
+      const mounts = jest.fn()
+      const Field = () => {
+        const [text, setText] = useState('')
+        useEffect(() => mounts(), [])
+
+        return <TextInput testID='field' value={text} onChangeText={setText} />
+      }
+      setPosture('closed')
+      const view = await render(<></>)
+      await show({presentationStyle, children: <Field />})
+      await act(async () => fireEvent.changeText(view.getByTestId('field'), 'typed'))
+
+      for (const name of ['openLeft', 'upright', 'closedLandscapeLeft'] as const) {
+        await act(async () => setPosture(name))
+        expect(headerSpace(view)).toMatchObject(SIDES[name])
+        expect(contentSpace(view)).toEqual({top: 0, ...SIDES[name]})
+      }
+      expect(view.getByTestId('field').props.value).toBe('typed')
+      expect(mounts).toHaveBeenCalledTimes(1)
+    })
+  }
+)

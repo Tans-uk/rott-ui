@@ -11,14 +11,18 @@ import {
   type EdgeInsets,
 } from 'react-native-safe-area-context'
 
-/** The top and the side insets as space; the sides are physical, also right to left. */
+/** The top, if given, and the side insets as space; the sides are physical, also right to left. */
 export const clearSpace = (
   kind: 'padding' | 'margin',
-  {top, left, right}: Omit<EdgeInsets, 'bottom'>
+  {top, left, right}: Pick<EdgeInsets, 'left' | 'right'> & {top?: number}
 ): ViewStyle => {
   const [start, end] = logicalEdge('left') === 'start' ? [left, right] : [right, left]
 
-  return {[`${kind}Top`]: top, [`${kind}Start`]: start, [`${kind}End`]: end}
+  return {
+    ...(top === undefined ? undefined : {[`${kind}Top`]: top}),
+    [`${kind}Start`]: start,
+    [`${kind}End`]: end,
+  }
 }
 
 /** What `useSafeArea` and the package's own hooks give in here. */

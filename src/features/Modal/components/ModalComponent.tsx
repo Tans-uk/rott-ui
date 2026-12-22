@@ -22,6 +22,7 @@ import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
 import {clearSpace, InsetsProvider, KeptClear, ModalInsetsFeed} from '../../../layout/KeptClear'
 import {overlayFrame} from '../../../layout/overlayFrame'
+import {TWO_PANE_MIN_SIDE} from '../../../layout/screenLayout'
 import {frameColumn, useDuoLayout} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
@@ -139,12 +140,19 @@ export const ModalComponent: FC<ModalProps> = ({
   const top = duoLayout?.insets.top ?? safeAreaTop
   const frame = duoLayout && !fullScreen ? overlayFrame(duoLayout) : null
   const presentationStyle = props.presentationStyle ?? 'fullScreen'
-  // A pageSheet or a formSheet is a card of UIKit's own, clear of the status area and the strip.
   const fillsWindow =
     fullScreen && (presentationStyle === 'fullScreen' || presentationStyle === 'overFullScreen')
   // There a fullScreen modal keeps its header and its content clear of the status area and the
-  // strip; its backgrounds still reach the edges of the window.
-  const clearOf = duoLayout && fillsWindow ? duoLayout.insets : null
+  // strip; its backgrounds still reach the edges of the window. A pageSheet or a formSheet is a card
+  // that starts below the status area. Measured on the simulator: closed, it is as wide as the
+  // window and lies under the strip; open and sideways, it is centred, clear of the strip; open and
+  // upright, there is no strip. Not measured in Split View, where it is taken to reach the strip.
+  const clearOf = duoLayout && fullScreen ? {...duoLayout.insets} : null
+  if (duoLayout && clearOf && !fillsWindow) {
+    const {width, height} = duoLayout.window
+    clearOf.top = 0
+    if (width > height && height >= TWO_PANE_MIN_SIDE) clearOf.left = clearOf.right = 0
+  }
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -390,11 +398,12 @@ export const ModalComponent: FC<ModalProps> = ({
       {header && (
         <Item
           size='full'
-          {...(clearOf
-            ? {
-                testID: 'modal-full-screen-header-test-id',
-                style: clearSpace('padding', clearOf),
-              }
+          {...(clearOf && {
+            testID: 'modal-full-screen-header-test-id',
+            style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
+          })}
+          {...(clearOf && fillsWindow
+            ? undefined
             : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
           backgroundColor={
             headerBackgroundColor

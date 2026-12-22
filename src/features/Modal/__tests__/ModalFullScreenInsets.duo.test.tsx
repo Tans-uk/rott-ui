@@ -234,6 +234,21 @@ describe('a posture change while a fullScreen modal covers the page', () => {
   })
 })
 
+it.each(['pageSheet', 'formSheet'] as const)(
+  'a %s leaves the page in the window, and takes the side from what the page reports',
+  async (presentationStyle) => {
+    const view = await openPage('closedLandscapeLeft')
+    await show({presentationStyle})
+    await presented(view)
+    expect(view.queryByTestId(FEED)).toBeNull()
+    expect(spaces(view)).toMatchObject({left: 84, right: 0})
+
+    await act(async () => setPostureWithoutInsets('closedLandscapeRight'))
+    await report(page(view), postures.closedLandscapeRight.insets)
+    expect(spaces(view)).toMatchObject({left: 0, right: 84})
+  }
+)
+
 it('off a Duo a fullScreen modal reports nothing of its own', async () => {
   const view = await openPage('plainPhone')
   await show()
