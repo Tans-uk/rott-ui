@@ -95,14 +95,20 @@ Modal.showModal({
 ### iPhone Duo'da {#full-screen-on-iphone-duo}
 
 [iPhone Duo](/docs/guides/iphone-duo)'da `fullScreen` bir modal arka planıyla pencereyi doldurur;
-header'ına ve içeriğine pencerenin inset'leri kadar boşluk verir. Başlık, kapatma butonu ve içerik her
-duruşta, modal açıkken telefon katlandığında ya da döndürüldüğünde de status alanından ve yandaki
-şeritten uzak durur. Diğer cihazlarda bir şey değişmez.
+header'ına ve içeriğine pencerenin inset'leri kadar boşluk verir. Başlık, kapatma butonu ve içerik,
+modal açıkken telefon katlandığında ya da döndürüldüğünde de status alanından ve yandaki şeritten uzak
+durur. Bu her duruş için amaçlanır; simulator'da kapalıyken, açık ve yatayken ve açık ve dikken
+görüldü. Diğer cihazlarda bir şey değişmez.
 
 - İçinde `useSafeArea()` üst ve yanlar için 0 döndürür; bu yüzden bir `Container` ya da kendi
   padding'iniz o boşluğu yeniden eklemez. Alt değer korunur.
-- Boş bırakılan yerde, içerideki `Container`'ın değil modal'ın `backgroundColor`'ı (default
-  `grey-900`) görünür. Modal'a aynı rengi verin.
+- Boş bırakılan yerde içerideki `Container`'ın rengi görünmez. İçeriğin yanında modal'ın
+  `backgroundColor`'ı (default `grey-900`) görünür. `header` varsa header'ın üstündeki ve yanındaki
+  boşlukta `headerBackgroundColor` (default `grey-800`) görünür; yoksa üstteki boşlukta da
+  `backgroundColor` görünür. `backgroundColor`'a içeriğinizin, `headerBackgroundColor`'a header'ınızın
+  rengini verin.
+- `presentationStyle` `'pageSheet'` ya da `'formSheet'` iken modal, pencereyi doldurmayan bir karttır.
+  Bu boşlukların hiçbirini almaz ve içindeki `useSafeArea()` sayfadakiyle aynıdır.
 - Duo'da full-screen bir modal status alanının altına içerik çizemez. Orada kenardan kenara medya için
   React Native'in kendi `Modal`'ını kullanın.
 
@@ -131,6 +137,7 @@ duruşta, modal açıkken telefon katlandığında ya da döndürüldüğünde d
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet hareketi: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `fullScreen` iken yok sayılır. Verildiğinde `animationType` yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `fullScreen` iken `'grey-900'` | Arka plan |
+| `headerBackgroundColor` | `Variant` | `'grey-800'` | `header`'ın arkasındaki arka plan. `header` yoksa etkisi yoktur |
 | `onClose` | `() => void` | - | Kullanıcı modal'ı kapatırken çağrılır (dışarı dokunma, Android back, swipe). Modal sonrasında gizlenir; `onClose`'un gizlemesi gerekmez. Dışarı dokunma, modal'ı yalnızca `onClose` verildiğinde kapatır. Bkz. [Açık modal'ı güncellemek](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | Dışarı dokunma modal'ı kapatmaz |
 | `sticksToKeyboard` | `boolean` | - | Sheet'i soft keyboard'un üstünde tutar. 50 ve üzeri sayısal `height` için yok sayılır; `'auto'` için her zaman geçerlidir. iPhone Duo'da `fullScreen` olmayan sheet'lerde her `height` için geçerlidir |

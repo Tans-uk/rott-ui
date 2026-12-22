@@ -96,13 +96,19 @@ Modal.showModal({
 
 On an [iPhone Duo](/docs/guides/iphone-duo) a `fullScreen` modal fills the window with its background,
 and pads its header and its content by the window's insets. The title, the close button and the
-content keep clear of the status area and of the strip at the side in every posture, also when the
-phone is folded or turned while the modal is open. Other devices are unchanged.
+content keep clear of the status area and of the strip at the side, also when the phone is folded or
+turned while the modal is open. That is meant for every posture; on the simulator it was seen closed,
+open sideways and open upright. Other devices are unchanged.
 
 - Inside it `useSafeArea()` returns 0 for the top and the sides, so a `Container` or your own padding
   does not add that space again. The bottom keeps its value.
-- The space that is kept clear shows the modal's `backgroundColor` (`grey-900` by default), not that
-  of a `Container` inside. Give the modal the same colour.
+- The space that is kept clear does not show the colour of a `Container` inside. Beside the content it
+  shows the modal's `backgroundColor` (`grey-900` by default). With a `header`, the space above and
+  beside the header shows `headerBackgroundColor` (`grey-800` by default); without one, the space at
+  the top shows `backgroundColor` too. Give `backgroundColor` the colour of your content, and
+  `headerBackgroundColor` that of your header.
+- With `presentationStyle` `'pageSheet'` or `'formSheet'` the modal is a card that does not fill the
+  window. It gets none of this space, and `useSafeArea()` in it is the same as on the page.
 - A full-screen modal cannot draw content under the status area on a Duo. For full-bleed media there,
   use React Native's own `Modal`.
 
@@ -131,6 +137,7 @@ phone is folded or turned while the modal is open. Other devices are unchanged.
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet motion: the card slides up while the scrim fades in, and the reverse on close. Ignored when `fullScreen`. When set, `animationType` is ignored. See [Sheet animation](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `'grey-900'` with `fullScreen` | Background |
+| `headerBackgroundColor` | `Variant` | `'grey-800'` | Background behind the `header`. No effect without a `header` |
 | `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. An outside tap closes the modal only when `onClose` is set. See [Updating an open modal](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | An outside tap does not close the modal |
 | `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Ignored for a numeric `height` of 50 or more; always applies to `'auto'`. On iPhone Duo it applies to every `height`, on sheets that are not `fullScreen` |

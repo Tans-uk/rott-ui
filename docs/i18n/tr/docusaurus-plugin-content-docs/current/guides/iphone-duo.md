@@ -107,9 +107,10 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-React Native 0.80 ile Xcode 26 ve üstünde, Xcode 27 dahil, build almak için bir workaround da gerekir;
-example app'in buna ihtiyacı oldu: onunla gelen `fmt` pod'u (11.0.2) yeni compiler ile derlenmez. Yalnız
-bu pod'u, aynı `post_install` bloğunda C++17 olarak build edin:
+React Native 0.80 ile Xcode 27'de build almak için bir workaround da gerekir; example app'in buna
+ihtiyacı oldu: onunla gelen `fmt` pod'u (11.0.2) yeni compiler ile derlenmez. Aynısı
+[Xcode 26.4 için de bildirildi](https://github.com/facebook/react-native/issues/55601); burada kontrol
+edilmedi. Yalnız bu pod'u, aynı `post_install` bloğunda C++17 olarak build edin:
 
 ```ruby
 installer.pods_project.targets.each do |target|
@@ -149,6 +150,10 @@ Kendi layout kodunuzu siz kontrol etmelisiniz. `Dimensions.get` ile bir kez okun
 uygulamanın açıldığı pencerenin boyutunda kalır; `useWindowDimensions` kullanın. Telefon açıldıktan
 sonra `Dimensions.get('screen')` hâlâ dış ekranı bildirir.
 
+Duo'da bir `Container`'ın içinde `useSafeArea()`, şeridi zaten `Container` boş bıraktığı halde şeridin
+inset'ini döndürmeye devam eder; orada bu değer kadar yeniden padding vermeyin. Library'nin
+`fullScreen` modal'ı içinde üst ve yan değerler 0'dır.
+
 ## Hangi bar'lar taşınır {#which-bars-move}
 
 - Side bar yalnız ekranın en dıştaki `Container`'ındadır; şeridi de o boş bırakır.
@@ -157,7 +162,7 @@ sonra `Dimensions.get('screen')` hâlâ dış ekranı bildirir.
 - Bir `Container`'ın dışındaki `Header` ya da `BottomMenu`, örneğin bir navigator'ın kendi tab bar'ı,
   olduğu yerde kalır.
 - Böyle bir bar, bir `BottomMenu` ya da kendi tab bar'ınız, şerit dahil bütün pencereyi kaplar.
-  Telefon kapalı ve yatayken kamera şeridin altında, o bar'ın ucunda olabilir: son öğeyi ondan uzak
+  Telefon kapalı ve yatayken kamera şeridin alt ucunda, o bar'ın ucunda olabilir: son öğeyi ondan uzak
   tutun ya da ekranın bar'larını bir `Container` içine koyun.
 - Bir [Content](../components/content.md) içindeki bar'lar oldukları yerde kalır. Bir `Header`'ın
   `children`'ındaki, bir `Footer`'daki ve bir `ButtonGroup`'taki bar'lar da buna dahildir.
@@ -227,6 +232,19 @@ Example app'te bar'ları, bir `TwoPane`'i ve bütün overlay'leri birlikte göst
 Katlama ya da döndürmeden sonra pencerenin boyutu hemen bilinir. Şeridin tarafı ve fold'un yeri 100
 ile 600 ms sonra gelir. Bu sürede, yer ayrılmamış bir yere bar çizilmez; side bar'ın ilk butonu da
 üstten önceki duruşun mesafesinde kalabilir.
+
+## Sayfayı kaplayan ekranlar {#screens-that-cover-the-page}
+
+Library, pencerenin inset'lerini sayfanın safe-area provider'ından öğrenir. Sayfayı library'nin kendi
+`Modal`'ı dışında bir şey tamamen kaplarken bu provider bildirim yapmaz:
+
+- `fullScreenModal` olarak sunulan bir native-stack route'u;
+- React Native'in `transparent` verilmemiş kendi `Modal`'ı.
+
+Bu sırada telefon katlanır ya da döndürülürse, böyle bir ekrandaki `Container` ya da overlay, ekran
+kapanana kadar önceki inset'leri kullanır. Library'nin kendi `fullScreen` modal'ında bu sınır yoktur.
+
+Bu, koddan ve UIKit'in full-screen modal'ları nasıl sunduğundan çıkarıldı; simulator'da görülmedi.
 
 ## Neler kontrol edildi {#what-was-checked}
 

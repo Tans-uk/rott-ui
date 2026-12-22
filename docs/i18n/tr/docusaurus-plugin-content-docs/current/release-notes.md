@@ -595,7 +595,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   bir modal arka planıyla pencereyi doldurur; header'ını ve içeriğini, açıkken telefon katlansa ya da
   dönse de, status alanından ve şeritten uzak tutar. Orada status alanının altına içerik çizemez;
   kenardan kenara medya için React Native'in kendi `Modal`'ını kullanın. Kontrol edin: full-screen
-  modal'larınızı Duo simulator'ında açın ve her birine içeriğinin `backgroundColor`'ını verin. Diğer
+  modal'larınızı Duo simulator'ında açın; her birine `backgroundColor` olarak içeriğinin,
+  `headerBackgroundColor` olarak header'ının rengini verin, boş bırakılan yeri bunlar doldurur. Diğer
   cihazlarda bir şey değişmez.
 - `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
   yatay tutar; bkz. [Layout](./theming/rott-config.md#layout).

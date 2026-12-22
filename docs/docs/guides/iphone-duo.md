@@ -108,9 +108,10 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-With React Native 0.80 you also need a workaround to build with Xcode 26 or later, Xcode 27 included,
-and the example app needed it: the `fmt` pod that comes with it (11.0.2) does not compile with the
-newer compiler. Build that one pod as C++17, in the same `post_install` block:
+With React Native 0.80 you also need a workaround to build with Xcode 27, and the example app needed
+it: the `fmt` pod that comes with it (11.0.2) does not compile with the newer compiler. The same is
+[reported for Xcode 26.4](https://github.com/facebook/react-native/issues/55601), which was not checked
+here. Build that one pod as C++17, in the same `post_install` block:
 
 ```ruby
 installer.pods_project.targets.each do |target|
@@ -148,6 +149,10 @@ background, and keeps its header and its content clear of the status area and of
 Your own layout code is yours to check. A value read once with `Dimensions.get` keeps the size of the
 window the app started with; use `useWindowDimensions`. After the phone opens,
 `Dimensions.get('screen')` still reports the outer screen.
+
+Inside a `Container` on a Duo, `useSafeArea()` still returns the strip's inset although the `Container`
+already keeps the strip free, so do not pad by it again there; inside the library's `fullScreen` modal
+the top and side values are 0.
 
 ## Which bars move {#which-bars-move}
 
@@ -226,6 +231,20 @@ Duo" in its "Library checks" list
 After a fold or a turn, the size of the window is known at once. The side of the strip and the place
 of the fold arrive 100 to 600 ms later. In that time no bar is drawn where nothing is reserved, and
 the first button of the side bar can sit at the distance from the top that the previous posture had.
+
+## Screens that cover the page {#screens-that-cover-the-page}
+
+The library learns the window's insets from the safe-area provider of the page. That provider does not
+report while something other than the library's own `Modal` covers the page completely:
+
+- a native-stack route presented as `fullScreenModal`;
+- React Native's own `Modal` without `transparent`.
+
+If the phone folds or turns meanwhile, a `Container` or an overlay on such a screen keeps the insets
+from before, until the screen closes. The library's own `fullScreen` modal does not have this limit.
+
+This is read from the code and from how UIKit presents full-screen modals; it was not seen on the
+simulator.
 
 ## What was checked {#what-was-checked}
 

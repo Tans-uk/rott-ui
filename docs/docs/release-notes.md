@@ -623,8 +623,8 @@ the fonts (see the font migration above).
   fills the window with its background and keeps its header and content clear of the status area and
   the strip, also when the phone folds or turns while it is open; it cannot draw content under the
   status area there, so use React Native's own `Modal` for full-bleed media. Check: open your
-  full-screen modals on the Duo simulator, and give each the `backgroundColor` of its content. Other
-  devices are unchanged.
+  full-screen modals on the Duo simulator, and give each the `backgroundColor` of its content and the
+  `headerBackgroundColor` of its header, which fill the space kept clear. Other devices are unchanged.
 - **`layout.sideBar`** in `rott.config` and `RottProvider` (`'auto'` by default). `'off'` keeps bars
   horizontal; see [Layout](./theming/rott-config.md#layout).
 - **[`TwoPane`](./components/two-pane.md)** shows two related parts of a screen, side by side or one
