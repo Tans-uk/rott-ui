@@ -985,16 +985,16 @@ describe('bars that stay horizontal', () => {
   }
 
   it.each([
-    ['a sheet', false, 'enclosed'],
-    ['a fullScreen modal', true, 'overlay'],
-  ] as const)('the header and the content of %s', async (_, fullScreen, scope) => {
+    ['a sheet', false],
+    ['a fullScreen modal', true],
+  ] as const)('the header and the content of %s', async (_, fullScreen) => {
     const {view, value} = await contextIn((children) => (
       <ModalComponent visible fullScreen={fullScreen} header={{title: 'Sheet', back: true}}>
         {children}
       </ModalComponent>
     ))
 
-    expect(value).toEqual({host: null, menuInBar: false, scope})
+    expect(value).toEqual({host: null, menuInBar: false, scope: 'enclosed'})
     expect(within(view.getByTestId('modal-header-test-id')).getByTestId(LEFT)).toBeOnTheScreen()
     expect(buttonIds(bar(view))).toEqual(['menu-0'])
   })
@@ -1017,7 +1017,7 @@ describe('bars that stay horizontal', () => {
     expect(buttonIds(view.getByTestId('own-modal'))).toEqual([LEFT])
   })
 
-  it('a Container in a fullScreen modal keeps the strip free but hosts no bar', async () => {
+  it('a Container in a fullScreen modal, which keeps the strip free itself', async () => {
     const view = await render(
       <ModalComponent visible fullScreen>
         <Container testID='container'>
@@ -1027,7 +1027,10 @@ describe('bars that stay horizontal', () => {
     )
 
     expect(view.queryByTestId('side-bar')).toBeNull()
-    expect(containerStyle(view).borderEndWidth).toBe(84)
+    expect(containerStyle(view).borderEndWidth).toBeUndefined()
+    expect(flat(view.getByTestId('modal-full-screen-content-test-id').props.style).marginEnd).toBe(
+      84
+    )
   })
 
   it('what an AlertDialog shows, both ways it can render', async () => {

@@ -46,11 +46,11 @@ export interface SideBarContextValue {
    */
   iconVariant?: Variant
   /**
-   * What a Container here may do. `window`: keep the side strip free and host the bar. `overlay`
-   * (a modal that fills the window): keep the strip free only. `enclosed` (in another Container,
-   * in a Content or in a sheet): neither, its area does not reach the strip or scrolls.
+   * What a Container here may do. `window`: keep the side strip free and host the bar. `enclosed`
+   * (in another Container, in a Content or in a modal): neither, its area does not reach the strip
+   * or scrolls.
    */
-  scope: 'window' | 'overlay' | 'enclosed'
+  scope: 'window' | 'enclosed'
   /**
    * This is laid out on the screen itself. Missing inside the library's overlays, whatever they
    * contain, and inside a pane of a TwoPane.
@@ -69,13 +69,6 @@ export const SideBarContext = createContext<SideBarContextValue>({
 
 /** For what is laid out inside an area that does not reach the side strip. */
 export const ENCLOSED: SideBarContextValue = {host: null, menuInBar: false, scope: 'enclosed'}
-
-/** For a modal that fills the window. */
-export const FULL_SCREEN_OVERLAY: SideBarContextValue = {
-  host: null,
-  menuInBar: false,
-  scope: 'overlay',
-}
 
 /** The bar at the side of the enclosing Container; null when bars are horizontal here. */
 export const useSideBarHost = (): SideBarHost | null => useContext(SideBarContext).host

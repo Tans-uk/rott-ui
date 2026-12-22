@@ -20,10 +20,12 @@ import {
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
-import {frameColumn, useOverlayFrame} from '../../../layout/useOverlayFrame'
+import {clearSpace, KeptClear} from '../../../layout/KeptClear'
+import {overlayFrame} from '../../../layout/overlayFrame'
+import {frameColumn, useDuoLayout} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
-import {ENCLOSED, FULL_SCREEN_OVERLAY, SideBarContext} from '../../Container/contexts'
+import {ENCLOSED, SideBarContext} from '../../Container/contexts'
 import {Content} from '../../Content'
 import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
@@ -63,6 +65,13 @@ const handleStyles = StyleSheet.create({
   pillBand: {height: PILL_BAND_HEIGHT},
   stripBand: {height: STRIP_HEIGHT},
   pill: {width: 40, height: 4, borderRadius: 2, marginTop: 8},
+})
+
+/** The content of a fullScreen modal on a Duo, beside the strip and below the header. */
+const contentStyles = StyleSheet.create({
+  beside: {flex: 1, alignSelf: 'stretch'},
+  justifyCenter: {justifyContent: 'center'},
+  alignCenter: {alignItems: 'center'},
 })
 
 export const ModalComponent: FC<ModalProps> = ({
@@ -120,12 +129,17 @@ export const ModalComponent: FC<ModalProps> = ({
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
 
-  const {top, bottom} = useSafeArea()
+  const {top: safeAreaTop, bottom} = useSafeArea()
 
   // On a Duo the sheet is laid out in this area, which stands on the bottom of the window. Null:
   // the whole window. The hook also re-renders a fullScreen modal, which fills the live window.
-  const overlayFrame = useOverlayFrame()
-  const frame = fullScreen ? null : overlayFrame
+  const duoLayout = useDuoLayout()
+  // For a modal rendered inside a fullScreen one on a Duo, where the hook above gives 0.
+  const top = duoLayout?.insets.top ?? safeAreaTop
+  const frame = duoLayout && !fullScreen ? overlayFrame(duoLayout) : null
+  // There a fullScreen modal keeps its header and its content clear of the status area and the
+  // strip; its backgrounds still reach the edges of the window.
+  const clearOf = duoLayout && fullScreen ? duoLayout.insets : null
 
   const maxHeight = frame ? frame.height : display.setHeightDevice(100)
 
@@ -357,6 +371,79 @@ export const ModalComponent: FC<ModalProps> = ({
     if (sheetMotion && visible) translateY.value = 0
   }, [id])
 
+  const contents = (
+    <>
+      {header && (
+        <Item
+          size='full'
+          {...(clearOf
+            ? {
+                testID: 'modal-full-screen-header-test-id',
+                style: clearSpace('padding', clearOf),
+              }
+            : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
+          backgroundColor={
+            headerBackgroundColor
+              ? colorFromVariant(headerBackgroundColor)
+              : fullScreen
+                ? themeConfig.colors['grey-800']
+                : themeConfig.colors['grey-900']
+          }
+          borderTopStartRadius={radius}
+          borderTopEndRadius={radius}
+          justifyContentCenter={!isValidElement(header)}
+          alignItemsCenter={!isValidElement(header)}
+
+          // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
+          // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
+        >
+          {renderHandle(true)}
+
+          {isValidElement(header) && header}
+          {!isValidElement(header) && (
+            <Header
+              testID={headerTestId}
+              title={(header as HeaderProps)?.title}
+              subTitle={(header as HeaderProps)?.subTitle}
+              logo={(header as HeaderProps)?.logo}
+              paddingHorizontal={
+                (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
+              }
+              rightIcon={
+                closeButton
+                  ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
+                  : (header as HeaderProps)?.rightIcon
+                    ? (header as HeaderProps)?.rightIcon
+                    : undefined
+              }
+              leftIcon={(header as HeaderProps)?.leftIcon}
+              {...(header as HeaderProps)}
+            />
+          )}
+        </Item>
+      )}
+
+      {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
+      {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
+
+      {clearOf ? (
+        // Margins, so what an app places absolutely in the modal keeps clear as well.
+        <View
+          testID='modal-full-screen-content-test-id'
+          style={[
+            contentStyles.beside,
+            clearSpace('margin', header ? {...clearOf, top: 0} : clearOf),
+            justifyContentCenter && contentStyles.justifyCenter,
+            alignItemsCenter && contentStyles.alignCenter,
+          ]}>
+          {children}
+        </View>
+      ) : (
+        children
+      )}
+    </>
+  )
+
   const renderBody = (bodyStyle: object, inert = false) => (
     <>
       {!fullScreen && (
@@ -391,10 +478,9 @@ export const ModalComponent: FC<ModalProps> = ({
             sheetMotion || frame ? 'transparent' : themeConfig.colors['neutral-alpha-700']
           }
           row>
-          {/* Bars inside a modal stay horizontal and never go to a Container behind it. Inside the
-              Content, which says the same of a page but would keep a Container in a fullScreen modal
-              from keeping the strip free. */}
-          <SideBarContext.Provider value={fullScreen ? FULL_SCREEN_OVERLAY : ENCLOSED}>
+          {/* Bars inside a modal stay horizontal and never go to a Container behind it. The modal
+              keeps the strip free itself, so a Container in it does not. */}
+          <SideBarContext.Provider value={ENCLOSED}>
             <Animated.View
               {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
               {...(inert ? {pointerEvents: 'none' as const} : undefined)}
@@ -413,55 +499,7 @@ export const ModalComponent: FC<ModalProps> = ({
                 justifyContentCenter={justifyContentCenter}
                 alignItemsCenter={alignItemsCenter}
                 modalContainerMarginBottom={modalContainerMarginBottom}>
-                {header && (
-                  <Item
-                    size='full'
-                    paddingTop={hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8}
-                    backgroundColor={
-                      headerBackgroundColor
-                        ? colorFromVariant(headerBackgroundColor)
-                        : fullScreen
-                          ? themeConfig.colors['grey-800']
-                          : themeConfig.colors['grey-900']
-                    }
-                    borderTopStartRadius={radius}
-                    borderTopEndRadius={radius}
-                    justifyContentCenter={!isValidElement(header)}
-                    alignItemsCenter={!isValidElement(header)}
-
-                    // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
-                    // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
-                  >
-                    {renderHandle(true)}
-
-                    {isValidElement(header) && header}
-                    {!isValidElement(header) && (
-                      <Header
-                        testID={headerTestId}
-                        title={(header as HeaderProps)?.title}
-                        subTitle={(header as HeaderProps)?.subTitle}
-                        logo={(header as HeaderProps)?.logo}
-                        paddingHorizontal={
-                          (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
-                        }
-                        rightIcon={
-                          closeButton
-                            ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
-                            : (header as HeaderProps)?.rightIcon
-                              ? (header as HeaderProps)?.rightIcon
-                              : undefined
-                        }
-                        leftIcon={(header as HeaderProps)?.leftIcon}
-                        {...(header as HeaderProps)}
-                      />
-                    )}
-                  </Item>
-                )}
-
-                {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
-                {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
-
-                {children}
+                {clearOf ? <KeptClear bottom={clearOf.bottom}>{contents}</KeptClear> : contents}
 
                 {hasChildModal && (
                   <ModalComponent
@@ -488,7 +526,7 @@ export const ModalComponent: FC<ModalProps> = ({
       onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
       // React Native allows portrait only when told nothing, and would turn an app held in landscape.
       // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
-      {...(overlayFrame ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
+      {...(duoLayout ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
       {...props}>
       {sheetMotion ? (
         <SheetMotion

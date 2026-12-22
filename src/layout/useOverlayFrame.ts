@@ -5,16 +5,20 @@ import type {ViewStyle} from 'react-native'
 import {logicalEdge} from '../features/Container/utils/logicalEdge'
 import {display} from '../utils'
 import {overlayFrame, type Frame} from './overlayFrame'
+import type {ScreenLayout} from './screenLayout'
 import {getScreenLayout, isDuo, subscribe} from './screenStore'
 
 const getDuoLayout = () => (isDuo() ? getScreenLayout() : null)
+
+/** The current layout on a Duo; null on any other device, where it never re-renders anything. */
+export const useDuoLayout = (): ScreenLayout | null => useSyncExternalStore(subscribe, getDuoLayout)
 
 /**
  * The area for an overlay; null: the whole window. Follows the layout while the overlay is open.
  * Off a Duo it never re-renders the component, so nothing changes there.
  */
 export const useOverlayFrame = (): Frame | null => {
-  const layout = useSyncExternalStore(subscribe, getDuoLayout)
+  const layout = useDuoLayout()
 
   return layout && overlayFrame(layout)
 }
