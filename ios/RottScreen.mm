@@ -39,6 +39,11 @@ RCT_EXPORT_MODULE()
   return RottScreenObserver.sharedObserver.state;
 }
 
+- (void)setVerticalBarDisabled:(BOOL)disabled
+{
+  [RottScreenObserver.sharedObserver setVerticalBarDisabled:disabled];
+}
+
 - (void)screenStateDidChange:(NSDictionary<NSString *, id> *)state
 {
   std::lock_guard<std::mutex> guard(_emitMutex);

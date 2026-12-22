@@ -26,6 +26,11 @@ export type NativeState = {
 export interface Spec extends TurboModule {
   /** The current state, or null where the system reports none. */
   getState(): NativeState | null
+  /**
+   * Turns the system's own vertical bar, and the strip it keeps free, off or back on for the whole
+   * app. Remembered across launches. Does nothing where the system has no such bar.
+   */
+  setVerticalBarDisabled(disabled: boolean): void
   readonly onScreenChange: EventEmitter<NativeState>
 }
 

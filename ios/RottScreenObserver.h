@@ -28,6 +28,13 @@ NS_ASSUME_NONNULL_BEGIN
  */
 @property (atomic, readonly) NSDictionary<NSString *, id> *state;
 
+/**
+ * Turns the system's vertical bar off for the whole app, or back on. The status area is then
+ * horizontal and the window has no strip at its side. Remembered for the next launch, where it
+ * applies from the start. Callable from any thread.
+ */
+- (void)setVerticalBarDisabled:(BOOL)disabled;
+
 /** Listeners are held weakly. Both are callable from any thread. */
 - (void)addListener:(id<RottScreenListener>)listener;
 - (void)removeListener:(id<RottScreenListener>)listener;

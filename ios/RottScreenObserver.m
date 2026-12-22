@@ -2,6 +2,7 @@
 
 #import <React/RCTUtils.h>
 #import <UIKit/UIKit.h>
+#import <objc/runtime.h>
 #import <os/lock.h>
 
 static NSDictionary<NSString *, id> *RottNotDuoState(void)
@@ -28,6 +29,63 @@ static const NSUInteger RottMaxRechecks = 5;
 
 /** Tolerance for "touches the edge", in points. */
 static const CGFloat RottEdgeTolerance = 0.5;
+
+#pragma mark - Vertical bar
+
+/** In NSUserDefaults; there only while the bar is disabled. */
+static NSString *const RottVerticalBarDisabledKey = @"RottUIVerticalBarDisabled";
+
+/** Used on the main thread only, where UIKit asks for the behavior. */
+static BOOL RottIsVerticalBarDisabled = NO;
+
+API_AVAILABLE(ios(27.1))
+static UIVerticalBarBehavior (*RottOriginalBarBehavior)(UIViewController *, SEL) = NULL;
+
+API_AVAILABLE(ios(27.1))
+static UIVerticalBarBehavior RottBarBehavior(UIViewController *self, SEL _cmd)
+{
+  return RottIsVerticalBarDisabled ? UIVerticalBarBehaviorDisabled : RottOriginalBarBehavior(self, _cmd);
+}
+
+/**
+ * Replaces the getter of UIViewController itself. UIKit asks the root view controller and each
+ * presented one, and those belong to the app and to React Native: they inherit this one. A class
+ * with a getter of its own keeps its answer. Never undone, only switched by the flag: someone else
+ * may have replaced the getter on top of this.
+ */
+API_AVAILABLE(ios(27.1))
+static void RottReplaceBarBehavior(void)
+{
+  if (RottOriginalBarBehavior) {
+    return;
+  }
+
+  Method getter = class_getInstanceMethod(UIViewController.class, @selector(preferredVerticalBarBehavior));
+  if (!getter) {
+    return;
+  }
+
+  RottOriginalBarBehavior = (UIVerticalBarBehavior (*)(UIViewController *, SEL))method_getImplementation(getter);
+  method_setImplementation(getter, (IMP)RottBarBehavior);
+}
+
+/** Has UIKit ask again, for the page of every window and for what is presented over it. */
+API_AVAILABLE(ios(27.1))
+static void RottUpdateBarConfigurations(void)
+{
+  for (UIScene *scene in RCTSharedApplication().connectedScenes) {
+    if (![scene isKindOfClass:UIWindowScene.class]) {
+      continue;
+    }
+    for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+      UIViewController *controller = window.rootViewController;
+      while (controller) {
+        [controller setNeedsUpdateOfVerticalBarConfiguration];
+        controller = controller.presentedViewController;
+      }
+    }
+  }
+}
 
 #pragma mark - RottRegionView
 
@@ -252,6 +310,7 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
 #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
 @interface RottScreenObserver ()
 
+- (void)applyVerticalBarDisabled:(BOOL)disabled API_AVAILABLE(ios(27.1));
 - (void)start API_AVAILABLE(ios(27.1));
 - (void)scheduleUpdate API_AVAILABLE(ios(27.1));
 - (void)updateAfterDelay:(NSTimeInterval)delay API_AVAILABLE(ios(27.1));
@@ -284,6 +343,22 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   __weak UIWindowScene *_watchedScene;
 #endif
 }
+
+#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
+/**
+ * Applies a remembered choice before the app has a view controller, so that the status area does
+ * not move while it starts. An app that never turned the bar off is left alone.
+ */
++ (void)load
+{
+  if (@available(iOS 27.1, *)) {
+    if ([NSUserDefaults.standardUserDefaults boolForKey:RottVerticalBarDisabledKey]) {
+      RottIsVerticalBarDisabled = YES;
+      RottReplaceBarBehavior();
+    }
+  }
+}
+#endif
 
 + (RottScreenObserver *)sharedObserver
 {
@@ -348,7 +423,39 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   return RottNotDuoState();
 }
 
+- (void)setVerticalBarDisabled:(BOOL)disabled
+{
 #if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
+  if (@available(iOS 27.1, *)) {
+    RCTExecuteOnMainQueue(^{
+      [self applyVerticalBarDisabled:disabled];
+    });
+  }
+#endif
+}
+
+#if defined(__IPHONE_OS_VERSION_MAX_ALLOWED) && __IPHONE_OS_VERSION_MAX_ALLOWED >= 270100
+
+- (void)applyVerticalBarDisabled:(BOOL)disabled
+{
+  if (disabled == RottIsVerticalBarDisabled) {
+    return;
+  }
+
+  RottIsVerticalBarDisabled = disabled;
+  if (disabled) {
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:RottVerticalBarDisabledKey];
+    RottReplaceBarBehavior();
+  } else {
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:RottVerticalBarDisabledKey];
+  }
+  RottUpdateBarConfigurations();
+
+  // Before the start nobody was given a state, and storing one here would keep -state from starting.
+  if (_isStarted) {
+    [self scheduleUpdate];
+  }
+}
 
 - (void)start
 {
@@ -406,7 +513,11 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   UIWindow *window = [self appWindowInScene:scene];
   [self attachToWindow:window];
 
-  NSString *edge = RottSideBarEdge(window ? window.traitCollection : scene.traitCollection);
+  // The trait names an edge also while the bar is disabled. There is no strip then, and nothing
+  // is reserved in one.
+  BOOL isBarDisabled = RottIsVerticalBarDisabled;
+  NSString *edge =
+      isBarDisabled ? nil : RottSideBarEdge(window ? window.traitCollection : scene.traitCollection);
   BOOL hasRegions = _view.window && _view.hasSeenRegions;
 
   if (hasRegions && _rechecks < RottMaxRechecks && !RottReadingFits(_view, edge)) {
@@ -426,8 +537,8 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
   } else {
     // Not known yet for this window: keep what was known, instead of reporting zero in between.
     os_unfair_lock_lock(&_lock);
-    state[@"statusReserve"] = _state[@"statusReserve"] ?: @0;
-    state[@"statusReserveBottom"] = _state[@"statusReserveBottom"] ?: @0;
+    state[@"statusReserve"] = isBarDisabled ? @0 : (_state[@"statusReserve"] ?: @0);
+    state[@"statusReserveBottom"] = isBarDisabled ? @0 : (_state[@"statusReserveBottom"] ?: @0);
     state[@"fold"] = _state[@"fold"];
     os_unfair_lock_unlock(&_lock);
   }
