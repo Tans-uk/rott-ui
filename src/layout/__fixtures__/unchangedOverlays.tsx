@@ -55,6 +55,14 @@ const overlays: Record<string, {page?: ReactElement; open?: () => void}> = {
 export const overlayNames = Object.keys(overlays)
 
 /** The rendered output, props and styles included, as plain JSON; undefined values are named. */
+export const plainOutput = (view: Awaited<ReturnType<typeof render>>) =>
+  JSON.parse(
+    JSON.stringify(view.toJSON(), (_, value) =>
+      typeof value === 'function' ? '[Function]' : value === undefined ? '[undefined]' : value
+    )
+  )
+
+/** What an overlay renders, as plainOutput. */
 export const renderUnchangedOverlay = async (
   name: string,
   posture: (typeof wholeWindowCases)[number]
@@ -68,11 +76,7 @@ export const renderUnchangedOverlay = async (
     fireEvent.press(view.getByTestId('select-input-selection-test-id'))
   }
 
-  const output = JSON.parse(
-    JSON.stringify(view.toJSON(), (_, value) =>
-      typeof value === 'function' ? '[Function]' : value === undefined ? '[undefined]' : value
-    )
-  )
+  const output = plainOutput(view)
   await settleLists()
 
   return output

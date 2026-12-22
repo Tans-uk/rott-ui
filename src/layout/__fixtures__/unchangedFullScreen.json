@@ -1,0 +1,2680 @@
+{
+  "plain": {
+    "header": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "[undefined]",
+                                      "alignItems": "[undefined]"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "View",
+                                          "props": {
+                                            "paddingTop": 8,
+                                            "backgroundColor": "rgba(51, 41, 31, 1)",
+                                            "borderTopStartRadius": 0,
+                                            "borderTopEndRadius": 0,
+                                            "justifyContentCenter": true,
+                                            "alignItemsCenter": true,
+                                            "style": {
+                                              "width": "100%",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)",
+                                              "paddingTop": 16,
+                                              "borderTopEndRadius": 0,
+                                              "borderTopStartRadius": 0,
+                                              "alignItems": "center",
+                                              "justifyContent": "center",
+                                              "flexDirection": "column",
+                                              "flex": "[undefined]"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {
+                                                "style": {
+                                                  "minHeight": 108,
+                                                  "paddingBottom": 0,
+                                                  "paddingVertical": 0,
+                                                  "paddingHorizontal": 46,
+                                                  "alignItems": "center",
+                                                  "justifyContent": "center",
+                                                  "flexDirection": "column",
+                                                  "flex": "[undefined]"
+                                                },
+                                                "testID": "modal-header-test-id",
+                                                "minHeight": 56,
+                                                "paddingVertical": 0
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "height": 56,
+                                                    "style": {
+                                                      "height": 108,
+                                                      "maxHeight": 108,
+                                                      "flexDirection": "row",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flex": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "alignItems": "center",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": 1
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "Text",
+                                                          "props": {
+                                                            "style": {
+                                                              "textAlign": "center",
+                                                              "fontSize": 16,
+                                                              "fontFamily": "PublicSans-Bold",
+                                                              "fontWeight": "[undefined]",
+                                                              "color": "rgba(255, 255, 255, 1)"
+                                                            },
+                                                            "testID": "header-title-test-id",
+                                                            "accessibilityRole": "header",
+                                                            "justifyContentCenter": true,
+                                                            "numberOfLines": 1
+                                                          },
+                                                          "children": ["Title"]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsFlexEnd": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "alignItems": "flex-end",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "animated": false,
+                                                            "testID": "header-right-pressable-test-id",
+                                                            "name": "remove-big",
+                                                            "accessibilityRole": "button",
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "alignItemsFlexStart": true,
+                                                            "alignItemsCenter": false,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsFlexEnd": true,
+                                                            "accessible": true,
+                                                            "accessibilityState": {
+                                                              "busy": "[undefined]",
+                                                              "checked": "[undefined]",
+                                                              "disabled": "[undefined]",
+                                                              "expanded": "[undefined]",
+                                                              "selected": "[undefined]"
+                                                            },
+                                                            "focusable": true,
+                                                            "accessibilityValue": {
+                                                              "max": "[undefined]",
+                                                              "min": "[undefined]",
+                                                              "now": "[undefined]",
+                                                              "text": "[undefined]"
+                                                            },
+                                                            "onBlur": "[Function]",
+                                                            "onFocus": "[Function]",
+                                                            "onStartShouldSetResponder": "[Function]",
+                                                            "onResponderGrant": "[Function]",
+                                                            "onResponderMove": "[Function]",
+                                                            "onResponderRelease": "[Function]",
+                                                            "onResponderTerminate": "[Function]",
+                                                            "onResponderTerminationRequest": "[Function]",
+                                                            "onClick": "[Function]",
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "alignItems": "flex-end",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": 1
+                                                            },
+                                                            "collapsable": false
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "View",
+                                                              "props": {
+                                                                "testID": "header-right-icon-test-id",
+                                                                "onPress": "[Function]",
+                                                                "style": {
+                                                                  "flexDirection": "column",
+                                                                  "flex": "[undefined]"
+                                                                }
+                                                              },
+                                                              "children": [
+                                                                {
+                                                                  "type": "Text",
+                                                                  "props": {
+                                                                    "testID": "mock-icon",
+                                                                    "fill": "rgba(255, 255, 255, 1)",
+                                                                    "strokeWidth": 0,
+                                                                    "width": 46,
+                                                                    "height": 46
+                                                                  },
+                                                                  "children": ["MockIcon"]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "TextInput",
+                                          "props": {
+                                            "placeholder": "Field"
+                                          },
+                                          "children": null
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "noHeader": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "justifyContentCenter": true,
+                                "alignItemsCenter": true,
+                                "marginBottom": 8,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "marginBottom": 16,
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "alignItems": "center",
+                                  "justifyContent": "center",
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "center",
+                                      "alignItems": "center"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "Text",
+                                          "props": {},
+                                          "children": ["content"]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "container": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "[undefined]",
+                                      "alignItems": "[undefined]"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "View",
+                                          "props": {
+                                            "paddingTop": 8,
+                                            "backgroundColor": "rgba(51, 41, 31, 1)",
+                                            "borderTopStartRadius": 0,
+                                            "borderTopEndRadius": 0,
+                                            "justifyContentCenter": false,
+                                            "alignItemsCenter": false,
+                                            "style": {
+                                              "width": "100%",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)",
+                                              "paddingTop": 16,
+                                              "borderTopEndRadius": 0,
+                                              "borderTopStartRadius": 0,
+                                              "flexDirection": "column",
+                                              "flex": "[undefined]"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {
+                                                "style": {
+                                                  "minHeight": 108,
+                                                  "paddingBottom": 0,
+                                                  "paddingVertical": 0,
+                                                  "paddingHorizontal": 46,
+                                                  "alignItems": "center",
+                                                  "justifyContent": "center",
+                                                  "flexDirection": "column",
+                                                  "flex": "[undefined]"
+                                                },
+                                                "testID": "header-test-id",
+                                                "minHeight": 56,
+                                                "paddingVertical": 0
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "height": 56,
+                                                    "style": {
+                                                      "height": 108,
+                                                      "maxHeight": 108,
+                                                      "flexDirection": "row",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flex": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "alignItems": "center",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": 1
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "Text",
+                                                          "props": {
+                                                            "style": {
+                                                              "textAlign": "center",
+                                                              "fontSize": 16,
+                                                              "fontFamily": "PublicSans-Bold",
+                                                              "fontWeight": "[undefined]",
+                                                              "color": "rgba(255, 255, 255, 1)"
+                                                            },
+                                                            "testID": "header-title-test-id",
+                                                            "accessibilityRole": "header",
+                                                            "justifyContentCenter": true,
+                                                            "numberOfLines": 1
+                                                          },
+                                                          "children": ["Own header"]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsFlexEnd": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "alignItems": "flex-end",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "RCTScrollView",
+                                          "props": {
+                                            "keyboardShouldPersistTaps": "handled",
+                                            "showsVerticalScrollIndicator": false,
+                                            "showsHorizontalScrollIndicator": false,
+                                            "scrollEnabled": false,
+                                            "contentContainerStyle": {
+                                              "flex": 1,
+                                              "paddingHorizontal": "[undefined]",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {},
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": "light",
+                                                    "hidden": {
+                                                      "statusBar": true
+                                                    }
+                                                  },
+                                                  "children": null
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "height": 47
+                                                    }
+                                                  },
+                                                  "children": null
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "minHeight": 108,
+                                                      "paddingBottom": 0,
+                                                      "paddingVertical": 0,
+                                                      "paddingHorizontal": 46,
+                                                      "alignItems": "center",
+                                                      "justifyContent": "center",
+                                                      "flexDirection": "column",
+                                                      "flex": "[undefined]"
+                                                    },
+                                                    "testID": "header-test-id",
+                                                    "minHeight": 56,
+                                                    "paddingVertical": 0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "height": 56,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "flexDirection": "row",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flexShrink": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "flexShrink": 1,
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": "[undefined]"
+                                                            }
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "View",
+                                                              "props": {
+                                                                "animated": false,
+                                                                "testID": "header-left-pressable-test-id",
+                                                                "accessibilityRole": "button",
+                                                                "accessibilityLabel": "Back",
+                                                                "width": 56,
+                                                                "height": 56,
+                                                                "minWidth": 56,
+                                                                "alignItemsFlexStart": true,
+                                                                "alignItemsCenter": false,
+                                                                "justifyContentCenter": true,
+                                                                "accessible": true,
+                                                                "accessibilityState": {
+                                                                  "busy": "[undefined]",
+                                                                  "checked": "[undefined]",
+                                                                  "disabled": "[undefined]",
+                                                                  "expanded": "[undefined]",
+                                                                  "selected": "[undefined]"
+                                                                },
+                                                                "focusable": true,
+                                                                "accessibilityValue": {
+                                                                  "max": "[undefined]",
+                                                                  "min": "[undefined]",
+                                                                  "now": "[undefined]",
+                                                                  "text": "[undefined]"
+                                                                },
+                                                                "onBlur": "[Function]",
+                                                                "onFocus": "[Function]",
+                                                                "onStartShouldSetResponder": "[Function]",
+                                                                "onResponderGrant": "[Function]",
+                                                                "onResponderMove": "[Function]",
+                                                                "onResponderRelease": "[Function]",
+                                                                "onResponderTerminate": "[Function]",
+                                                                "onResponderTerminationRequest": "[Function]",
+                                                                "onClick": "[Function]",
+                                                                "style": {
+                                                                  "width": 108,
+                                                                  "height": 108,
+                                                                  "maxHeight": 108,
+                                                                  "minWidth": 108,
+                                                                  "alignItems": "flex-start",
+                                                                  "justifyContent": "center",
+                                                                  "flexDirection": "column",
+                                                                  "flex": 1
+                                                                },
+                                                                "collapsable": false
+                                                              },
+                                                              "children": [
+                                                                {
+                                                                  "type": "View",
+                                                                  "props": {
+                                                                    "testID": "header-left-icon-test-id",
+                                                                    "style": {
+                                                                      "flexDirection": "column",
+                                                                      "flex": "[undefined]"
+                                                                    }
+                                                                  },
+                                                                  "children": [
+                                                                    {
+                                                                      "type": "Text",
+                                                                      "props": {
+                                                                        "testID": "mock-icon",
+                                                                        "fill": "rgba(255, 255, 255, 1)",
+                                                                        "strokeWidth": 2,
+                                                                        "width": 46,
+                                                                        "height": 46
+                                                                      },
+                                                                      "children": ["MockIcon"]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flex": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsCenter": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "alignItems": "center",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": 1
+                                                            }
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "Text",
+                                                              "props": {
+                                                                "style": {
+                                                                  "textAlign": "center",
+                                                                  "fontSize": 16,
+                                                                  "fontFamily": "PublicSans-Bold",
+                                                                  "fontWeight": "[undefined]",
+                                                                  "color": "rgba(255, 255, 255, 1)"
+                                                                },
+                                                                "testID": "header-title-test-id",
+                                                                "accessibilityRole": "header",
+                                                                "justifyContentCenter": true,
+                                                                "numberOfLines": 1
+                                                              },
+                                                              "children": ["Page"]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flexShrink": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsFlexEnd": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "flexShrink": 1,
+                                                              "alignItems": "flex-end",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": "[undefined]"
+                                                            }
+                                                          },
+                                                          "children": null
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "paddingBottom": 0,
+                                                      "paddingHorizontal": 46,
+                                                      "flexDirection": "column",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "Text",
+                                                      "props": {},
+                                                      "children": ["content"]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "notch": {
+    "header": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "[undefined]",
+                                      "alignItems": "[undefined]"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "View",
+                                          "props": {
+                                            "paddingTop": 54,
+                                            "backgroundColor": "rgba(51, 41, 31, 1)",
+                                            "borderTopStartRadius": 0,
+                                            "borderTopEndRadius": 0,
+                                            "justifyContentCenter": true,
+                                            "alignItemsCenter": true,
+                                            "style": {
+                                              "width": "100%",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)",
+                                              "paddingTop": 104,
+                                              "borderTopEndRadius": 0,
+                                              "borderTopStartRadius": 0,
+                                              "alignItems": "center",
+                                              "justifyContent": "center",
+                                              "flexDirection": "column",
+                                              "flex": "[undefined]"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {
+                                                "style": {
+                                                  "minHeight": 108,
+                                                  "paddingBottom": 0,
+                                                  "paddingVertical": 0,
+                                                  "paddingHorizontal": 46,
+                                                  "alignItems": "center",
+                                                  "justifyContent": "center",
+                                                  "flexDirection": "column",
+                                                  "flex": "[undefined]"
+                                                },
+                                                "testID": "modal-header-test-id",
+                                                "minHeight": 56,
+                                                "paddingVertical": 0
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "height": 56,
+                                                    "style": {
+                                                      "height": 108,
+                                                      "maxHeight": 108,
+                                                      "flexDirection": "row",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flex": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "alignItems": "center",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": 1
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "Text",
+                                                          "props": {
+                                                            "style": {
+                                                              "textAlign": "center",
+                                                              "fontSize": 16,
+                                                              "fontFamily": "PublicSans-Bold",
+                                                              "fontWeight": "[undefined]",
+                                                              "color": "rgba(255, 255, 255, 1)"
+                                                            },
+                                                            "testID": "header-title-test-id",
+                                                            "accessibilityRole": "header",
+                                                            "justifyContentCenter": true,
+                                                            "numberOfLines": 1
+                                                          },
+                                                          "children": ["Title"]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsFlexEnd": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "alignItems": "flex-end",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "animated": false,
+                                                            "testID": "header-right-pressable-test-id",
+                                                            "name": "remove-big",
+                                                            "accessibilityRole": "button",
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "alignItemsFlexStart": true,
+                                                            "alignItemsCenter": false,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsFlexEnd": true,
+                                                            "accessible": true,
+                                                            "accessibilityState": {
+                                                              "busy": "[undefined]",
+                                                              "checked": "[undefined]",
+                                                              "disabled": "[undefined]",
+                                                              "expanded": "[undefined]",
+                                                              "selected": "[undefined]"
+                                                            },
+                                                            "focusable": true,
+                                                            "accessibilityValue": {
+                                                              "max": "[undefined]",
+                                                              "min": "[undefined]",
+                                                              "now": "[undefined]",
+                                                              "text": "[undefined]"
+                                                            },
+                                                            "onBlur": "[Function]",
+                                                            "onFocus": "[Function]",
+                                                            "onStartShouldSetResponder": "[Function]",
+                                                            "onResponderGrant": "[Function]",
+                                                            "onResponderMove": "[Function]",
+                                                            "onResponderRelease": "[Function]",
+                                                            "onResponderTerminate": "[Function]",
+                                                            "onResponderTerminationRequest": "[Function]",
+                                                            "onClick": "[Function]",
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "alignItems": "flex-end",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": 1
+                                                            },
+                                                            "collapsable": false
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "View",
+                                                              "props": {
+                                                                "testID": "header-right-icon-test-id",
+                                                                "onPress": "[Function]",
+                                                                "style": {
+                                                                  "flexDirection": "column",
+                                                                  "flex": "[undefined]"
+                                                                }
+                                                              },
+                                                              "children": [
+                                                                {
+                                                                  "type": "Text",
+                                                                  "props": {
+                                                                    "testID": "mock-icon",
+                                                                    "fill": "rgba(255, 255, 255, 1)",
+                                                                    "strokeWidth": 0,
+                                                                    "width": 46,
+                                                                    "height": 46
+                                                                  },
+                                                                  "children": ["MockIcon"]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "TextInput",
+                                          "props": {
+                                            "placeholder": "Field"
+                                          },
+                                          "children": null
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "noHeader": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "justifyContentCenter": true,
+                                "alignItemsCenter": true,
+                                "marginBottom": 8,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "marginBottom": 16,
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "alignItems": "center",
+                                  "justifyContent": "center",
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "center",
+                                      "alignItems": "center"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "Text",
+                                          "props": {},
+                                          "children": ["content"]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "container": {
+      "type": "KeyboardProvider",
+      "props": {
+        "enabled": true
+      },
+      "children": [
+        {
+          "type": "View",
+          "props": {
+            "flex": 1,
+            "pointerEvents": "box-none",
+            "style": {
+              "flexDirection": "column",
+              "flex": 1
+            }
+          },
+          "children": [
+            {
+              "type": "Modal",
+              "props": {
+                "statusBarTranslucent": true,
+                "navigationBarTranslucent": true,
+                "transparent": false,
+                "animationType": "fade",
+                "style": {
+                  "height": 1334
+                },
+                "visible": true,
+                "onRequestClose": "[Function]"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "enabled": false
+                  },
+                  "children": [
+                    {
+                      "type": "View",
+                      "props": {
+                        "style": {
+                          "backgroundColor": "rgba(31, 25, 21, 0.75)",
+                          "paddingBottom": 0,
+                          "paddingHorizontal": 0,
+                          "flexDirection": "row",
+                          "flex": "[undefined]"
+                        }
+                      },
+                      "children": [
+                        {
+                          "type": "View",
+                          "props": {
+                            "style": [
+                              {
+                                "flexDirection": "row",
+                                "flex": 1,
+                                "elevation": 5,
+                                "shadowColor": "rgba(16, 12, 9, 0.30)",
+                                "shadowOffset": {
+                                  "width": 0,
+                                  "height": -8
+                                },
+                                "shadowOpacity": 1,
+                                "shadowRadius": 35
+                              },
+                              {
+                                "transform": [
+                                  {
+                                    "translateY": 0
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "View",
+                              "props": {
+                                "animated": false,
+                                "testID": "pressable-test-id",
+                                "backgroundColor": "rgba(31, 25, 21, 1)",
+                                "borderTopStartRadius": 0,
+                                "borderTopEndRadius": 0,
+                                "accessible": true,
+                                "accessibilityState": {
+                                  "busy": "[undefined]",
+                                  "checked": "[undefined]",
+                                  "disabled": "[undefined]",
+                                  "expanded": "[undefined]",
+                                  "selected": "[undefined]"
+                                },
+                                "focusable": true,
+                                "accessibilityValue": {
+                                  "max": "[undefined]",
+                                  "min": "[undefined]",
+                                  "now": "[undefined]",
+                                  "text": "[undefined]"
+                                },
+                                "onBlur": "[Function]",
+                                "onFocus": "[Function]",
+                                "onStartShouldSetResponder": "[Function]",
+                                "onResponderGrant": "[Function]",
+                                "onResponderMove": "[Function]",
+                                "onResponderRelease": "[Function]",
+                                "onResponderTerminate": "[Function]",
+                                "onResponderTerminationRequest": "[Function]",
+                                "onClick": "[Function]",
+                                "style": {
+                                  "backgroundColor": "rgba(31, 25, 21, 1)",
+                                  "borderTopEndRadius": 0,
+                                  "borderTopStartRadius": 0,
+                                  "flexDirection": "column",
+                                  "flex": 1,
+                                  "height": 1334,
+                                  "maxHeight": 1334
+                                },
+                                "collapsable": false
+                              },
+                              "children": [
+                                {
+                                  "type": "RCTScrollView",
+                                  "props": {
+                                    "keyboardShouldPersistTaps": "handled",
+                                    "showsVerticalScrollIndicator": false,
+                                    "showsHorizontalScrollIndicator": false,
+                                    "scrollEnabled": false,
+                                    "contentContainerStyle": {
+                                      "flex": 1,
+                                      "paddingBottom": 34,
+                                      "justifyContent": "[undefined]",
+                                      "alignItems": "[undefined]"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "View",
+                                      "props": {},
+                                      "children": [
+                                        {
+                                          "type": "View",
+                                          "props": {
+                                            "paddingTop": 54,
+                                            "backgroundColor": "rgba(51, 41, 31, 1)",
+                                            "borderTopStartRadius": 0,
+                                            "borderTopEndRadius": 0,
+                                            "justifyContentCenter": false,
+                                            "alignItemsCenter": false,
+                                            "style": {
+                                              "width": "100%",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)",
+                                              "paddingTop": 104,
+                                              "borderTopEndRadius": 0,
+                                              "borderTopStartRadius": 0,
+                                              "flexDirection": "column",
+                                              "flex": "[undefined]"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {
+                                                "style": {
+                                                  "minHeight": 108,
+                                                  "paddingBottom": 0,
+                                                  "paddingVertical": 0,
+                                                  "paddingHorizontal": 46,
+                                                  "alignItems": "center",
+                                                  "justifyContent": "center",
+                                                  "flexDirection": "column",
+                                                  "flex": "[undefined]"
+                                                },
+                                                "testID": "header-test-id",
+                                                "minHeight": 56,
+                                                "paddingVertical": 0
+                                              },
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "height": 56,
+                                                    "style": {
+                                                      "height": 108,
+                                                      "maxHeight": 108,
+                                                      "flexDirection": "row",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flex": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsCenter": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "alignItems": "center",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": 1
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "Text",
+                                                          "props": {
+                                                            "style": {
+                                                              "textAlign": "center",
+                                                              "fontSize": 16,
+                                                              "fontFamily": "PublicSans-Bold",
+                                                              "fontWeight": "[undefined]",
+                                                              "color": "rgba(255, 255, 255, 1)"
+                                                            },
+                                                            "testID": "header-title-test-id",
+                                                            "accessibilityRole": "header",
+                                                            "justifyContentCenter": true,
+                                                            "numberOfLines": 1
+                                                          },
+                                                          "children": ["Own header"]
+                                                        }
+                                                      ]
+                                                    },
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "relative": true,
+                                                        "flexShrink": 1,
+                                                        "height": 56,
+                                                        "minWidth": 56,
+                                                        "justifyContentCenter": true,
+                                                        "alignItemsFlexEnd": true,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "minWidth": 108,
+                                                          "position": "relative",
+                                                          "flexShrink": 1,
+                                                          "alignItems": "flex-end",
+                                                          "justifyContent": "center",
+                                                          "flexDirection": "column",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": null
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "RCTScrollView",
+                                          "props": {
+                                            "keyboardShouldPersistTaps": "handled",
+                                            "showsVerticalScrollIndicator": false,
+                                            "showsHorizontalScrollIndicator": false,
+                                            "scrollEnabled": false,
+                                            "contentContainerStyle": {
+                                              "flex": 1,
+                                              "paddingHorizontal": "[undefined]",
+                                              "backgroundColor": "rgba(51, 41, 31, 1)"
+                                            }
+                                          },
+                                          "children": [
+                                            {
+                                              "type": "View",
+                                              "props": {},
+                                              "children": [
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": "light",
+                                                    "hidden": {
+                                                      "statusBar": true
+                                                    }
+                                                  },
+                                                  "children": null
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "height": 47
+                                                    }
+                                                  },
+                                                  "children": null
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "minHeight": 108,
+                                                      "paddingBottom": 0,
+                                                      "paddingVertical": 0,
+                                                      "paddingHorizontal": 46,
+                                                      "alignItems": "center",
+                                                      "justifyContent": "center",
+                                                      "flexDirection": "column",
+                                                      "flex": "[undefined]"
+                                                    },
+                                                    "testID": "header-test-id",
+                                                    "minHeight": 56,
+                                                    "paddingVertical": 0
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "View",
+                                                      "props": {
+                                                        "height": 56,
+                                                        "style": {
+                                                          "height": 108,
+                                                          "maxHeight": 108,
+                                                          "flexDirection": "row",
+                                                          "flex": "[undefined]"
+                                                        }
+                                                      },
+                                                      "children": [
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flexShrink": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "flexShrink": 1,
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": "[undefined]"
+                                                            }
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "View",
+                                                              "props": {
+                                                                "animated": false,
+                                                                "testID": "header-left-pressable-test-id",
+                                                                "accessibilityRole": "button",
+                                                                "accessibilityLabel": "Back",
+                                                                "width": 56,
+                                                                "height": 56,
+                                                                "minWidth": 56,
+                                                                "alignItemsFlexStart": true,
+                                                                "alignItemsCenter": false,
+                                                                "justifyContentCenter": true,
+                                                                "accessible": true,
+                                                                "accessibilityState": {
+                                                                  "busy": "[undefined]",
+                                                                  "checked": "[undefined]",
+                                                                  "disabled": "[undefined]",
+                                                                  "expanded": "[undefined]",
+                                                                  "selected": "[undefined]"
+                                                                },
+                                                                "focusable": true,
+                                                                "accessibilityValue": {
+                                                                  "max": "[undefined]",
+                                                                  "min": "[undefined]",
+                                                                  "now": "[undefined]",
+                                                                  "text": "[undefined]"
+                                                                },
+                                                                "onBlur": "[Function]",
+                                                                "onFocus": "[Function]",
+                                                                "onStartShouldSetResponder": "[Function]",
+                                                                "onResponderGrant": "[Function]",
+                                                                "onResponderMove": "[Function]",
+                                                                "onResponderRelease": "[Function]",
+                                                                "onResponderTerminate": "[Function]",
+                                                                "onResponderTerminationRequest": "[Function]",
+                                                                "onClick": "[Function]",
+                                                                "style": {
+                                                                  "width": 108,
+                                                                  "height": 108,
+                                                                  "maxHeight": 108,
+                                                                  "minWidth": 108,
+                                                                  "alignItems": "flex-start",
+                                                                  "justifyContent": "center",
+                                                                  "flexDirection": "column",
+                                                                  "flex": 1
+                                                                },
+                                                                "collapsable": false
+                                                              },
+                                                              "children": [
+                                                                {
+                                                                  "type": "View",
+                                                                  "props": {
+                                                                    "testID": "header-left-icon-test-id",
+                                                                    "style": {
+                                                                      "flexDirection": "column",
+                                                                      "flex": "[undefined]"
+                                                                    }
+                                                                  },
+                                                                  "children": [
+                                                                    {
+                                                                      "type": "Text",
+                                                                      "props": {
+                                                                        "testID": "mock-icon",
+                                                                        "fill": "rgba(255, 255, 255, 1)",
+                                                                        "strokeWidth": 2,
+                                                                        "width": 46,
+                                                                        "height": 46
+                                                                      },
+                                                                      "children": ["MockIcon"]
+                                                                    }
+                                                                  ]
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flex": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsCenter": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "alignItems": "center",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": 1
+                                                            }
+                                                          },
+                                                          "children": [
+                                                            {
+                                                              "type": "Text",
+                                                              "props": {
+                                                                "style": {
+                                                                  "textAlign": "center",
+                                                                  "fontSize": 16,
+                                                                  "fontFamily": "PublicSans-Bold",
+                                                                  "fontWeight": "[undefined]",
+                                                                  "color": "rgba(255, 255, 255, 1)"
+                                                                },
+                                                                "testID": "header-title-test-id",
+                                                                "accessibilityRole": "header",
+                                                                "justifyContentCenter": true,
+                                                                "numberOfLines": 1
+                                                              },
+                                                              "children": ["Page"]
+                                                            }
+                                                          ]
+                                                        },
+                                                        {
+                                                          "type": "View",
+                                                          "props": {
+                                                            "relative": true,
+                                                            "flexShrink": 1,
+                                                            "height": 56,
+                                                            "minWidth": 56,
+                                                            "justifyContentCenter": true,
+                                                            "alignItemsFlexEnd": true,
+                                                            "style": {
+                                                              "height": 108,
+                                                              "maxHeight": 108,
+                                                              "minWidth": 108,
+                                                              "position": "relative",
+                                                              "flexShrink": 1,
+                                                              "alignItems": "flex-end",
+                                                              "justifyContent": "center",
+                                                              "flexDirection": "column",
+                                                              "flex": "[undefined]"
+                                                            }
+                                                          },
+                                                          "children": null
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "View",
+                                                  "props": {
+                                                    "style": {
+                                                      "paddingBottom": 0,
+                                                      "paddingHorizontal": 46,
+                                                      "flexDirection": "column",
+                                                      "flex": "[undefined]"
+                                                    }
+                                                  },
+                                                  "children": [
+                                                    {
+                                                      "type": "Text",
+                                                      "props": {},
+                                                      "children": ["content"]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "top": 30,
+                    "width": 750,
+                    "justifyContent": "flex-start",
+                    "flexDirection": "column-reverse"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "View",
+              "props": {
+                "style": [
+                  {
+                    "flex": 0,
+                    "position": "absolute",
+                    "maxWidth": "100%",
+                    "zIndex": 999999,
+                    "elevation": 999999,
+                    "alignSelf": "center"
+                  },
+                  {
+                    "bottom": 40,
+                    "width": 750,
+                    "justifyContent": "flex-end",
+                    "flexDirection": "column"
+                  }
+                ],
+                "onLayout": "[Function]",
+                "pointerEvents": "box-none"
+              },
+              "children": [
+                {
+                  "type": "View",
+                  "props": {
+                    "style": {
+                      "bottom": 0
+                    }
+                  },
+                  "children": [
+                    {
+                      "type": "RCTSafeAreaView",
+                      "props": {},
+                      "children": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
