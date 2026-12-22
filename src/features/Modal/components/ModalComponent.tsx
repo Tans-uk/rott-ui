@@ -33,6 +33,7 @@ import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
 import {ModalContext} from '../contexts'
 import {ModalProps} from '../models'
+import type {InternalModalProps} from '../models/internalModalProps'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
@@ -111,7 +112,7 @@ export const ModalComponent: FC<ModalProps> = ({
   sticksToKeyboard = false,
   sheetAnimation,
   ...props
-}) => {
+}: InternalModalProps) => {
   const hasChildModal =
     modals?.length && modals?.length > 1 && id ? modals?.some((modal) => modal.id! > id) : false
 

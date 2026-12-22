@@ -6,6 +6,7 @@ import {themeConfig} from '../../../../../providers'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
 import {Modal, useModal} from '../../../../Modal'
+import type {InternalModalProps} from '../../../../Modal/models/internalModalProps'
 import {Pressable} from '../../../../Pressable'
 import {InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
@@ -146,70 +147,68 @@ export const SelectInput: FC<SelectInputProps> = ({
     showModal()
   }
 
-  const {showModal} = useModal(
-    {
-      id: modalId ?? ModalIdEnum.SelectInput,
-      backgroundColor: themeConfig.colors['grey-900'],
-      testID: 'select-modal-test-id',
-      visible: true,
-      slideToClose: true,
-      sticksToKeyboard: searchable,
-      height:
-        list?.length === 0
-          ? 55
-          : modalHeightPercentageNormalizer(list?.length ?? 50, searchable, showDescription, 72),
-      heightFromContent: true,
-      closeButton: false,
-      headerBackgroundColor: 'grey-900',
-      panResponderBackgroundColor: 'grey-900',
-      header: {
-        height: 40,
-        title: placeholder,
-        marginBottom: searchable ? 0 : 16,
-        leftIcon: {
-          name: 'chevron-left',
-          mode: 'stroke',
-          width: 24,
-          height: 24,
-          strokeWidth: 2,
-          rounded: true,
-          backgroundColor: themeConfig.colors['grey-800'],
-          borderColor: themeConfig.colors.primary,
-          alignItemsCenter: true,
-          onPress: () => {
-            Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
-          },
+  const selectModal: InternalModalProps = {
+    id: modalId ?? ModalIdEnum.SelectInput,
+    backgroundColor: themeConfig.colors['grey-900'],
+    testID: 'select-modal-test-id',
+    visible: true,
+    slideToClose: true,
+    sticksToKeyboard: searchable,
+    height:
+      list?.length === 0
+        ? 55
+        : modalHeightPercentageNormalizer(list?.length ?? 50, searchable, showDescription, 72),
+    heightFromContent: true,
+    closeButton: false,
+    headerBackgroundColor: 'grey-900',
+    panResponderBackgroundColor: 'grey-900',
+    header: {
+      height: 40,
+      title: placeholder,
+      marginBottom: searchable ? 0 : 16,
+      leftIcon: {
+        name: 'chevron-left',
+        mode: 'stroke',
+        width: 24,
+        height: 24,
+        strokeWidth: 2,
+        rounded: true,
+        backgroundColor: themeConfig.colors['grey-800'],
+        borderColor: themeConfig.colors.primary,
+        alignItemsCenter: true,
+        onPress: () => {
+          Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
         },
       },
-      children: (
-        <SelectInputModalComponent
-          name={name}
-          list={list}
-          listRef={listRef}
-          label={label}
-          placeholder={placeholder}
-          searchable={searchable}
-          showDescription={showDescription}
-          showSelected={showSelected}
-          selectedItemValue={
-            multiSelection
-              ? selectItems.map((item) => {
-                  return item.value
-                })
-              : selectItem?.value
-          }
-          handleConfirmPress={handleConfirmPress}
-          emptyState={emptyState}
-          sortByName={sortByName}
-          onViewableItemsChanged={onViewableItemsChanged}
-        />
-      ),
-      onClose: () => {
-        Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
-      },
     },
-    [list, selectItem, selectItems]
-  )
+    children: (
+      <SelectInputModalComponent
+        name={name}
+        list={list}
+        listRef={listRef}
+        label={label}
+        placeholder={placeholder}
+        searchable={searchable}
+        showDescription={showDescription}
+        showSelected={showSelected}
+        selectedItemValue={
+          multiSelection
+            ? selectItems.map((item) => {
+                return item.value
+              })
+            : selectItem?.value
+        }
+        handleConfirmPress={handleConfirmPress}
+        emptyState={emptyState}
+        sortByName={sortByName}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
+    ),
+    onClose: () => {
+      Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
+    },
+  }
+  const {showModal} = useModal(selectModal, [list, selectItem, selectItems])
 
   useEffect(() => {
     if (defaultValue && !multiSelection) handleItem(defaultValue as string)

@@ -14,6 +14,7 @@ import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
 import {List} from '../../../../List'
 import {Modal, useModal} from '../../../../Modal'
+import type {InternalModalProps} from '../../../../Modal/models/internalModalProps'
 import {Pressable} from '../../../../Pressable'
 import {Separator} from '../../../../Separator'
 import {DateInputStyles, InputStyles} from '../../../styles'
@@ -377,7 +378,7 @@ export const DateInput: FC<DateInputProps> = ({
     if (Platform.OS === 'android') return showAndroidDialog()
 
     pickerDate.current = value ? toPickerDate(value) : openingDate()
-    showModal({
+    const modal: InternalModalProps = {
       id: nativePickerId,
       testID: 'date-input-modal',
       visible: true,
@@ -433,11 +434,12 @@ export const DateInput: FC<DateInputProps> = ({
           />
         </Item>
       ),
-    })
+    }
+    showModal(modal)
   }
 
-  const showModalDatePicker = () =>
-    showModal({
+  const showModalDatePicker = () => {
+    const modal: InternalModalProps = {
       id: listPickerId,
       testID: 'date-input-modal-picker-test-id',
       visible: true,
@@ -562,7 +564,9 @@ export const DateInput: FC<DateInputProps> = ({
           />
         </Item>
       ),
-    })
+    }
+    showModal(modal)
+  }
 
   useEffect(() => {
     pickerDate.current = toPickerDate(value)
