@@ -307,8 +307,9 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
 - `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
   while the parts are stacked, half open and flat.
 - A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split
-  View on either side.
-- A sheet with the keyboard while the phone is upright, half open and flat, and in Split View.
+  View with the app on the right; a sheet and a dialog with the app on the left.
+- A sheet with the keyboard while the phone is upright, half open and flat, and in Split View with
+  the app on the right.
 - A sheet staying open with its text across a fold and a turn.
 - A full-screen modal while closed, open sideways, open upright and in Split View on the right.
 - A `TabWidget` with a pager while closed.

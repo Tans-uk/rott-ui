@@ -304,9 +304,9 @@ kontrol ekranında ve diğer ekranlarında:
 - `layout: { sideBar: 'off' }`: ilk ve ikinci açılış, kapalıyken bir sheet ve `'auto'`ya geri dönüş.
 - `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
   altayken keyboard, yarı açık ve düz.
-- Açık ve yatayken ve iki taraftaki Split View'da bir sheet, bir dialog, bir action menu, bir select
-  sheet ve bir toast.
-- Telefon dikken (yarı açık ve düz) ve Split View'da keyboard açık bir sheet.
+- Açık ve yatayken ve uygulama sağdayken Split View'da bir sheet, bir dialog, bir action menu, bir
+  select sheet ve bir toast; uygulama soldayken bir sheet ve bir dialog.
+- Telefon dikken (yarı açık ve düz) ve uygulama sağdayken Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
 - Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
 - Kapalıyken pager'lı bir `TabWidget`.
