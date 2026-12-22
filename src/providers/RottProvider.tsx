@@ -1,4 +1,4 @@
-import React, {type FC, type PropsWithChildren} from 'react'
+import React, {useLayoutEffect, type FC, type PropsWithChildren} from 'react'
 
 import {initialState, RottUiContext} from '../contexts'
 import {
@@ -8,6 +8,7 @@ import {
   NotificationProvider,
 } from '../features'
 import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
+import {setVerticalBarDisabled} from '../layout/screenStore'
 import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
@@ -96,6 +97,10 @@ export const RottProvider: FC<RottProviderProps> = ({
 
   // formatMessage is not a hook, so it reads the language from here instead of context.
   setActiveLanguage(resolvedLanguage.name)
+
+  // Also when it is on: native remembers an 'off' from an earlier run.
+  const isSideBarOff = themeConfig.layout?.sideBar === 'off'
+  useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
 
   return (
     <SafeAreaProvider>

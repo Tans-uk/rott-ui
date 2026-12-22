@@ -1,4 +1,5 @@
 import {
+  barOffPostures,
   layoutOf,
   plainPhone,
   postures,
@@ -83,6 +84,17 @@ describe('overlayFrame in the resting postures', () => {
     setPosture('upright')
 
     expect(overlayFrame(layoutOf('splitLeft'))).toMatchObject({left: 90, width: 379})
+  })
+})
+
+describe("overlayFrame with the system's vertical bar turned off", () => {
+  it.each([
+    ['closed', {left: 0, top: 0, width: 466, height: 678}],
+    ['openSideways', {left: 475.5, top: 0, width: 475.5, height: 669}],
+  ] as const)('%s: reaches both sides, or the fold and the side', (name, frame) => {
+    const {native, window, insets} = barOffPostures[name]
+
+    expect(overlayFrame(toScreenLayout(native, window, insets))).toEqual(frame)
   })
 })
 

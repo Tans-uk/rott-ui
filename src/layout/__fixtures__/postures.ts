@@ -111,6 +111,36 @@ export const postures: Record<PostureName, Posture> = {
   },
 }
 
+/**
+ * With the system's vertical bar turned off (`layout.sideBar: 'off'`), as measured on the
+ * simulator: the status area is at the top, and nothing is reserved at a side. Apart from
+ * `postures`, whose tests go through every posture with a bar.
+ */
+export const barOffPostures: Record<'closed' | 'openSideways', Posture> = {
+  closed: {
+    native: {
+      isDuo: true,
+      sideBarEdge: null,
+      statusReserve: 0,
+      statusReserveBottom: 0,
+      fold: null,
+    },
+    window: {width: 466, height: 678},
+    insets: insetsOf(82, 0, 34, 0),
+  },
+  openSideways: {
+    native: {
+      isDuo: true,
+      sideBarEdge: null,
+      statusReserve: 0,
+      statusReserveBottom: 0,
+      fold: {x: 455.5, y: 0, width: 40, height: 669, active: false},
+    },
+    window: {width: 951, height: 669},
+    insets: insetsOf(82, 0, 34, 0),
+  },
+}
+
 /** An ordinary phone: no native state. */
 export const plainPhone: Posture = {
   native: null,

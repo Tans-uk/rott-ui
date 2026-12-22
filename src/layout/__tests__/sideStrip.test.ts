@@ -1,4 +1,5 @@
 import {
+  barOffPostures,
   layoutOf,
   postures,
   resetPosture,
@@ -30,6 +31,17 @@ describe('stripOf and barEdgeOf in the resting postures', () => {
     expect(stripOf(layoutOf(name))).toEqual(strip)
     expect(barEdgeOf(layoutOf(name))).toBe(edge)
   })
+
+  it.each(['closed', 'openSideways'] as const)(
+    "%s with the system's vertical bar turned off: no strip and no bar",
+    (name) => {
+      const {native, window, insets} = barOffPostures[name]
+      const layout = toScreenLayout(native, window, insets)
+
+      expect(stripOf(layout)).toBeNull()
+      expect(barEdgeOf(layout)).toBeNull()
+    }
+  )
 
   it('ignores side insets on any other device', () => {
     const landscapePhone = toScreenLayout(

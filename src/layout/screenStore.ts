@@ -1,6 +1,7 @@
 import {Dimensions} from 'react-native'
 
 import NativeRottScreen, {type NativeState} from '../specs/NativeRottScreen'
+import {theme} from '../theme'
 import {
   isSameLayout,
   toScreenLayout,
@@ -102,6 +103,26 @@ export const subscribe = (listener: () => void): (() => void) => {
     windowSubscription = null
   }
 }
+
+/** What native was last told in this run; null: nothing yet. */
+let verticalBarDisabled: boolean | null = null
+
+/**
+ * Turns the system's vertical bar off or back on. Native remembers the choice across launches, so
+ * the first call of a run is passed on whatever its value is. An older native build has no such
+ * method; the strip is then kept free as before.
+ */
+export const setVerticalBarDisabled = (disabled: boolean): void => {
+  if (disabled === verticalBarDisabled) return
+
+  verticalBarDisabled = disabled
+  NativeRottScreen?.setVerticalBarDisabled?.(disabled)
+}
+
+// Only 'off' is certain here: rott.config beats RottProvider's config, which is not known yet.
+// Anything else waits for RottProvider. Turning the bar on now would undo a remembered 'off' that
+// the provider is about to ask for again, and move the status area at every launch.
+if (theme.layout?.sideBar === 'off') setVerticalBarDisabled(true)
 
 if (NativeRottScreen) {
   let subscription: {remove: () => void} | null = null

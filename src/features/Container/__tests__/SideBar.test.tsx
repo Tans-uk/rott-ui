@@ -1,9 +1,10 @@
 import React, {useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
 
-import {I18nManager, Modal, StyleSheet, Text, View} from 'react-native'
+import {Dimensions, I18nManager, Modal, StyleSheet, Text, View} from 'react-native'
 
 import {act, fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import {
+  barOffPostures,
   postures,
   resetPosture,
   setPosture,
@@ -1256,4 +1257,24 @@ describe("a bar with sideBar 'off'", () => {
     expect(without).toContain('bottom-menu-container')
     expect(off).toBe(without)
   })
+})
+
+describe("with the system's vertical bar turned off", () => {
+  // The bars follow what the system reports, so the config that turned its bar off is not needed.
+  it.each(['closed', 'openSideways'] as const)(
+    '%s: the bars are horizontal and no strip is reserved',
+    async (name) => {
+      const {native, window, insets} = barOffPostures[name]
+      Dimensions.set({window: {...Dimensions.get('window'), ...window}})
+      setNativeState(native)
+      setInsets(insets)
+
+      const view = await render(<Screen />)
+
+      expect(view.queryByTestId('side-bar')).toBeNull()
+      expect(view.getByTestId('bottom-menu-container')).toBeOnTheScreen()
+      expect(containerStyle(view).borderStartWidth).toBeUndefined()
+      expect(containerStyle(view).borderEndWidth).toBeUndefined()
+    }
+  )
 })
