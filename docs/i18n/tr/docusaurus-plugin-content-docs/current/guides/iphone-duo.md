@@ -173,18 +173,34 @@ inset'ini döndürmeye devam eder; orada bu değer kadar yeniden padding vermeyi
   veya `BottomMenu` yine o `Container`'a aittir: butonları ya da öğeleri modal'ın arkasındaki bar'a
   gider. Ona `sideBar='off'` verin. O zaman olduğu yerde yatay kalır; böyle bir `Header` geri
   butonunu hiçbir [TwoPane](../components/two-pane.md#back)'e ödünç vermez.
+- React Native'in kendi `Modal`'ı şerit dahil bütün pencereyi kaplar ve sistem, status öğelerinin
+  altındaki dokunuşları kendisi alır. Bu yüzden modal'ın içeriğine, modal'ın dışında, ekranda
+  okunan inset'ler kadar padding verin: padding olmadan o `Header`'ın sonundaki buton status
+  öğelerinin altında kalır ve basılamaz.
 
 ```tsx
-import { Modal } from 'react-native';
+import { Modal, View } from 'react-native';
 
-import { Header } from '@tansuk/rott-ui';
+import { Header, useSafeArea } from '@tansuk/rott-ui';
+
+// Ekranda, modal'ın dışında.
+const insets = useSafeArea();
 
 <Modal visible={isOpen} onRequestClose={close}>
-  <Header
-    title="Photo"
-    sideBar="off"
-    rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
-  />
+  <View
+    style={{
+      flex: 1,
+      paddingTop: insets.top,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+    }}
+  >
+    <Header
+      title="Photo"
+      sideBar="off"
+      rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
+    />
+  </View>
 </Modal>
 ```
 
@@ -301,7 +317,10 @@ kontrol ekranında ve diğer ekranlarında:
 - Duruşlar: kapalı ve dik, iki yönde de kapalı ve yatay; açık ve yatay; açık ve dik; yarı açık, yatay
   ve dik; uygulama soldayken ve sağdayken Split View.
 - "Diğer" öğesiyle side bar, oradan bir öğe seçmek dahil.
-- `layout: { sideBar: 'off' }`: ilk ve ikinci açılış, kapalıyken bir sheet ve `'auto'`ya geri dönüş.
+- `RottProvider`'da ve `rott.config`'te verilen `layout: { sideBar: 'off' }`: ilk ve ikinci açılış,
+  kapalıyken bir sheet ve bir full-screen modal, telefon açık ve yatayken, uygulama soldayken Split
+  View ve `'auto'`ya geri dönüş.
+- Kapalıyken, React Native'in kendi `Modal`'ında `sideBar='off'` verilmiş bir `Header`.
 - `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
   altayken keyboard, yarı açık ve düz.
 - Açık ve yatayken ve uygulama sağdayken Split View'da bir sheet, bir dialog, bir action menu, bir
@@ -309,20 +328,20 @@ kontrol ekranında ve diğer ekranlarında:
 - Telefon dikken (yarı açık ve düz) ve uygulama sağdayken Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
 - Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
-- Kapalıyken pager'lı bir `TabWidget`.
+- Kapalıyken pager'lı bir `TabWidget`; kapalıyken ve açık ve yatayken bir `TwoPane` parçasının
+  içinde de.
 
-Diğer cihazlarda, bir iPhone 18 Pro simulator'ı (iOS 27.3) ve bir Android emulator'ı (API 35) aynı
-ekranları sıradan ekranlar olarak çalıştırır.
+Diğer cihazlarda aynı ekranlar sıradan ekranlar olarak çalışır: iOS 27.3, iOS 26.0 ve iOS 18.6
+iPhone simulator'ları, yalnız iPhone için olan example app ile bir iPad simulator'ı (iPadOS 27.3) ve
+bir Android emulator'ı (API 35). Simulator'larda Xcode 27.3 ile alınan build çalıştı.
 
 Kontrol edilmeyenler:
 
 - gerçek bir iPhone Duo;
 - Xcode 26 ile build;
-- bir iPad ve iPad'de çalışan, yalnız iPhone için olan bir uygulama;
+- iPad'i de hedefleyen bir uygulama;
 - VoiceOver: yalnız accessibility tree okundu; orada side bar butonlarının rolleri ve etiketleri var,
   okuma sırası dinlenmedi;
 - iç kamera kullanımdayken;
-- bir `TwoPane` parçasının içindeki `TabWidget`;
-- `Header` ve `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
-- `RottProvider` yerine `rott.config`'te verilen `layout.sideBar: 'off'` (yalnız testlerde);
-- telefon açık ve yatayken, Split View'da ve full-screen modal ile `layout.sideBar: 'off'`.
+- bir `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
+- uygulama sağdayken Split View'da `layout.sideBar: 'off'`.

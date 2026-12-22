@@ -122,7 +122,9 @@ They keep their handlers, labels and `testID`.
   [Content](./content.md) or in a [Modal](./modal.md) stays horizontal.
 - In React Native's own `Modal`, or in a portal, inside a Container, the buttons go to the bar behind
   the modal, where they cannot be reached. Set `sideBar='off'` on that Header: the buttons stay in it,
-  and it lends its back button to no [TwoPane](./two-pane.md#back).
+  and it lends its back button to no [TwoPane](./two-pane.md#back). That modal covers the strip too,
+  so pad its content by the insets; see the
+  [guide](/docs/guides/iphone-duo#which-bars-move) for an example.
 - To keep all bars horizontal and turn the system's vertical bar off, set
   [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
 

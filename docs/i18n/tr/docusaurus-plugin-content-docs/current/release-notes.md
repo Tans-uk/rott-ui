@@ -642,13 +642,13 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 - iPhone Duo, simulator'da (iOS 27.3, Xcode 27.3): kapalı dik ve yatay, açık yatay ve dik, yarı açık
   yatay ve dik, uygulama soldayken ve sağdayken Split View. Bunların her birinde her component
   denenmedi; nelerin görüldüğü [iPhone Duo rehberinde](./guides/iphone-duo.md#what-was-checked)
-  yazar. Henüz kontrol edilmedi: gerçek bir iPhone Duo, Xcode 26 ile build, iPad ve iPad'de yalnız
-  iPhone için olan bir uygulama, VoiceOver (yalnız accessibility tree okundu; okuma sırası
-  dinlenmedi), iç kamera kullanımdayken (sistem safe area'nın içinde 58 x 37 point'lik bir alan ayırır
-  ve library içeriği bu alandan uzaklaştırmaz; simulator'da denenemez), bir `TwoPane` parçasının
-  içindeki `TabWidget`, `Header` ve `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde) ve
-  `layout.sideBar: 'off'`'un `rott.config`'te verilmesi (yalnız testlerde) ya da telefon açık ve
-  yatayken, Split View'da veya full-screen modal ile kullanılması.
+  yazar. Henüz kontrol edilmedi: gerçek bir iPhone Duo, Xcode 26 ile build, iPad'i de hedefleyen
+  bir uygulama, VoiceOver (yalnız accessibility tree okundu; okuma sırası dinlenmedi), iç kamera
+  kullanımdayken (sistem safe area'nın içinde 58 x 37 point'lik bir alan ayırır ve library içeriği bu
+  alandan uzaklaştırmaz; simulator'da denenemez), bir `BottomMenu`'nün `sideBar` prop'u cihazda
+  (yalnız testlerde) ve uygulama sağdayken Split View'da `layout.sideBar: 'off'`. Xcode 27.3 ile
+  alınan build iOS 26.0 ve iOS 18.6 simulator'larında, yalnız iPhone için olan bir uygulama olarak da
+  bir iPad simulator'ında çalıştı.
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği

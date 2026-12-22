@@ -119,7 +119,9 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
   [Content](./content.md) içinde ya da bir [Modal](./modal.md)'da olan Header yatay kalır.
 - Container içindeki, React Native'in kendi `Modal`'ında ya da bir portal'da butonlar modal'ın
   arkasındaki bar'a gider ve onlara ulaşılamaz. O Header'a `sideBar='off'` verin: butonlar Header'da
-  kalır ve Header geri butonunu hiçbir [TwoPane](./two-pane.md#back)'e ödünç vermez.
+  kalır ve Header geri butonunu hiçbir [TwoPane](./two-pane.md#back)'e ödünç vermez. O modal şeridi de
+  kaplar; içeriğine inset'ler kadar padding verin. Örnek için
+  [rehbere](/docs/guides/iphone-duo#which-bars-move) bakın.
 - Bütün bar'ları yatay tutmak ve sistemin dikey bar'ını kapatmak için
   [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'` yapın.
 

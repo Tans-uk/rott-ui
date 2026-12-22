@@ -173,18 +173,34 @@ the top and side values are 0.
   still belongs to that `Container`: its buttons or items go to the bar behind the modal. Set
   `sideBar='off'` on it. It then stays horizontal where it is, and such a `Header` lends its back
   button to no [TwoPane](../components/two-pane.md#back).
+- React Native's own `Modal` covers the whole window, the strip included, and the system takes the
+  touches under its status items. So pad the modal's content by the insets, read in the screen
+  outside the modal: without the padding a button at the end of that `Header` lies under the status
+  items and cannot be pressed.
 
 ```tsx
-import { Modal } from 'react-native';
+import { Modal, View } from 'react-native';
 
-import { Header } from '@tansuk/rott-ui';
+import { Header, useSafeArea } from '@tansuk/rott-ui';
+
+// In the screen, outside the modal.
+const insets = useSafeArea();
 
 <Modal visible={isOpen} onRequestClose={close}>
-  <Header
-    title="Photo"
-    sideBar="off"
-    rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
-  />
+  <View
+    style={{
+      flex: 1,
+      paddingTop: insets.top,
+      paddingLeft: insets.left,
+      paddingRight: insets.right,
+    }}
+  >
+    <Header
+      title="Photo"
+      sideBar="off"
+      rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
+    />
+  </View>
 </Modal>
 ```
 
@@ -302,8 +318,10 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
 - Postures: closed upright, and closed sideways in both directions; open sideways; open upright; half
   open, sideways and upright; Split View with the app on the left and on the right.
 - The side bar with "More", an item chosen there included.
-- `layout: { sideBar: 'off' }`: the first and the second launch, a sheet while it is off, and back to
-  `'auto'`.
+- `layout: { sideBar: 'off' }`, set in `RottProvider` and in `rott.config`: the first and the second
+  launch, a sheet and a full-screen modal while it is off, the phone open and sideways, Split View
+  with the app on the left, and back to `'auto'`.
+- A `Header` with `sideBar='off'` in React Native's own `Modal`, while closed.
 - `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
   while the parts are stacked, half open and flat.
 - A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split
@@ -312,21 +330,20 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
   the app on the right.
 - A sheet staying open with its text across a fold and a turn.
 - A full-screen modal while closed, open sideways, open upright and in Split View on the right.
-- A `TabWidget` with a pager while closed.
+- A `TabWidget` with a pager while closed, and inside a part of a `TwoPane` while closed and while
+  open and sideways.
 
-On other devices, an iPhone 18 Pro simulator (iOS 27.3) and an Android emulator (API 35) run the
-same screens as ordinary screens.
+On other devices the same screens run as ordinary screens: iPhone simulators on iOS 27.3, iOS 26.0
+and iOS 18.6, an iPad simulator (iPadOS 27.3) with the iPhone-only example app, and an Android
+emulator (API 35). The simulators ran the build made with Xcode 27.3.
 
 Not checked:
 
 - a real iPhone Duo;
 - a build with Xcode 26;
-- an iPad, and an iPhone-only app running on an iPad;
+- an app that also targets iPad;
 - VoiceOver: only the accessibility tree was read, where the side bar's buttons have roles and
   labels; the reading order was not heard;
 - the inner camera while it is active;
-- a `TabWidget` inside a part of a `TwoPane`;
-- the `sideBar` prop of `Header` and `BottomMenu` on a device (tests only);
-- `layout.sideBar: 'off'` set in `rott.config` rather than in `RottProvider` (tests only);
-- `layout.sideBar: 'off'` while the phone is open and sideways, in Split View, and with a full-screen
-  modal.
+- the `sideBar` prop of a `BottomMenu` on a device (tests only);
+- `layout.sideBar: 'off'` in Split View with the app on the right.

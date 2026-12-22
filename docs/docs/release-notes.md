@@ -672,13 +672,13 @@ your code:
   and upright, half open sideways and upright, and Split View with the app on the left and on the
   right. Not every component was tried in every one of these; the
   [iPhone Duo guide](./guides/iphone-duo.md#what-was-checked) lists what was seen. Still to check: a
-  real iPhone Duo, a build with Xcode 26, an iPad and an iPhone-only app on an iPad, VoiceOver (only
-  the accessibility tree was read; the reading order was not heard), the inner camera while it is
-  active (the system reserves a 58 x 37 point area inside the safe area that the library does not move
-  content away from; it cannot be tried on the simulator), a `TabWidget` inside a part of a
-  `TwoPane`, the `sideBar` prop of `Header` and `BottomMenu` on a device (tests only), and
-  `layout.sideBar: 'off'` set in `rott.config` (tests only), or while the phone is open and sideways,
-  in Split View or with a full-screen modal.
+  real iPhone Duo, a build with Xcode 26, an app that also targets iPad, VoiceOver (only the
+  accessibility tree was read; the reading order was not heard), the inner camera while it is active
+  (the system reserves a 58 x 37 point area inside the safe area that the library does not move
+  content away from; it cannot be tried on the simulator), the `sideBar` prop of a `BottomMenu` on a
+  device (tests only), and `layout.sideBar: 'off'` in Split View with the app on the right. The
+  build made with Xcode 27.3 also ran on iOS 26.0 and iOS 18.6 simulators and, as an iPhone-only
+  app, on an iPad simulator.
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the
