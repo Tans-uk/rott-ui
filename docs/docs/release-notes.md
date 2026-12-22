@@ -22,6 +22,15 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
 
 ### Breaking changes
 
+- **The package now contains native iOS code.** Reinstall pods and rebuild the app. Only the New
+  Architecture is supported, and Android gets no native code. An app that only updates its JavaScript
+  keeps working with the earlier layout. Check: `pod install` lists `RottUI`.
+- **On iPhone Duo only, a numeric sheet `height` is a percentage of the area the sheet is laid out
+  in** (one half of the open screen, or the window beside the strip), not of a full phone screen.
+  Check: on the Duo simulator, open your sheets with a numeric `height`; such a sheet does not
+  scroll, so use `height: 'auto'` for forms. See [Sheet heights](./guides/iphone-duo.md#sheet-heights).
+- **On iPhone Duo only, library overlays no longer turn an app to portrait** when they open while it
+  is held in landscape. Check: open your modals, dialogs and action menus in landscape.
 - **The default colours changed.** `primary` is rust (`#A33C08`, was cyan) and `secondary` is tan
   (`#EBA75E`, was yellow). The greys, `danger`, `success`, `warning`, `info`, `mint`, the primary,
   warning and danger tones, `success-notification` and the neutral alpha colours changed too; the
@@ -604,6 +613,18 @@ the fonts (see the font migration above).
 
 ### Added {#added-0180}
 
+- **iPhone Duo support.** It needs a build with Xcode 27.1 or later. Without code changes, controls
+  keep the size they have on an ordinary iPhone, the `Container` keeps the side strip free, `Header`
+  buttons and `BottomMenu` items move into a side bar when the phone is closed or held sideways, and
+  sheets, dialogs, menus and toasts stay off the fold. An app that moves to Xcode 27 also has two
+  steps of its own to take; see the [iPhone Duo guide](./guides/iphone-duo.md).
+- **`layout.sideBar`** in `rott.config` and `RottProvider` (`'auto'` by default). `'off'` keeps bars
+  horizontal; see [Layout](./theming/rott-config.md#layout).
+- **[`TwoPane`](./components/two-pane.md)** shows two related parts of a screen, side by side or one
+  above the other where there is room, and one at a time with Back where there is not.
+- **A built-in text, `COMMON.MORE`** ("More" / "Diğer"), for the side bar's last item. The library
+  reads it from its own language files. If your app renders its own `IntlProvider` inside
+  `RottProvider` and reads the library's keys with `useTranslator`, include this one too.
 - **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
   and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
   stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
@@ -628,6 +649,9 @@ your code:
 
 ### Needs a device check
 
+- Checked on the iPhone Duo simulator (iOS 27.3, Xcode 27.3) in every posture, including both sides
+  of Split View. Still to check: a real device, a build with Xcode 26, an iPhone-only app on an iPad,
+  the keyboard while the phone is half open and upright, and VoiceOver.
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the

@@ -19,6 +19,16 @@ migration adımıyla birlikte listelenir.
 
 ### Breaking change'ler {#breaking-changes}
 
+- **Paket artık native iOS kodu içeriyor.** Pod'ları yeniden kurun ve uygulamayı rebuild edin. Yalnız
+  New Architecture desteklenir; Android'e native kod eklenmez. Yalnız JavaScript'ini güncelleyen bir
+  uygulama eski layout ile çalışmaya devam eder. Kontrol edin: `pod install` `RottUI`'ı listeler.
+- **Yalnız iPhone Duo'da, bir sheet'in sayısal `height` değeri sheet'in yerleştirildiği alanın
+  yüzdesidir** (açık ekranın bir yarısı ya da şeridin yanında kalan pencere), tam bir telefon
+  ekranının değil. Kontrol edin: Duo simulator'ında sayısal `height` verdiğiniz sheet'leri açın; böyle
+  bir sheet kaydırılmaz, formlar için `height: 'auto'` kullanın. Bkz.
+  [Sheet yükseklikleri](./guides/iphone-duo.md#sheet-heights).
+- **Yalnız iPhone Duo'da, library overlay'leri uygulama landscape tutulurken açıldığında artık onu
+  portrait'e çevirmiyor.** Kontrol edin: modal, dialog ve action menu'lerinizi landscape'te açın.
 - **Default renkler değişti.** `primary` artık pas rengi (`#A33C08`, eskiden camgöbeği), `secondary` tan (`#EBA75E`, eskiden sarı). Griler, `danger`, `success`, `warning`, `info`, `mint`, primary, warning ve danger tone'ları, `success-notification` ve neutral alpha renkleri de değişti; tam liste [Renkler](./theming/colors.md) sayfasında. Migration: eski görünümü korumak için [Önceki renkleri koruyun](#keep-the-previous-colours) bölümündeki paleti `rott.config.ts` dosyanıza koyun. Renk içeren snapshot testleri değişir. Kontrol edin: yeni `primary` koyudur; bu yüzden `primary-outline` ve primary renkli metin veya ikonlar, default `Container` (`grey-800`) gibi koyu bir yüzeyde zor okunur: yaklaşık 2,2:1 (eski primary'de yaklaşık 2,8:1 idi). Orada solid `primary` ya da `secondary-outline` kullanın; bkz. [Koyu Yüzeyler](./theming/colors.md#dark-surfaces).
 - **Default font'lar değişti ve `fontFamilies` rol bazında.** Önceki default font'un yerini Public Sans aldı; Bricolage Grotesque ExtraBold ise isteğe bağlı `display` rolüdür. Önceki default font'un dosyaları paketten çıkarıldı. Yedi rol: `light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold` ve `display`; bkz. [Tipografi](./theming/typography.md#font-roles). Migration:
   - Yeni font'ları iOS ve Android projelerinize bağlayın; aksi halde metin sistem font'unu gösterir. Adımlar [Font'ları Uygulamanıza Bağlayın](./theming/typography.md#link-the-fonts-to-your-app) bölümünde.
@@ -576,6 +586,18 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 
 ### Eklenenler {#added-0180}
 
+- **iPhone Duo desteği.** Xcode 27.1 ya da üstüyle build gerektirir. Kod değişikliği olmadan
+  kontroller sıradan bir iPhone'daki boyutlarını korur, `Container` yandaki şeridi boş bırakır,
+  telefon kapalıyken ya da yatay tutulurken `Header` butonları ve `BottomMenu` öğeleri bir side bar'a
+  taşınır; sheet, dialog, menu ve toast'lar fold'dan uzak durur. Xcode 27'ye geçen bir uygulamanın
+  kendi atacağı iki adım daha vardır; bkz. [iPhone Duo rehberi](./guides/iphone-duo.md).
+- `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
+  yatay tutar; bkz. [Layout](./theming/rott-config.md#layout).
+- **[`TwoPane`](./components/two-pane.md)**, bir ekranın ilişkili iki parçasını yer olan yerde yan
+  yana ya da alt alta, yer olmayan yerde Back ile teker teker gösterir.
+- Side bar'ın son öğesi için **built-in bir metin, `COMMON.MORE`** ("More" / "Diğer"). Library onu
+  kendi dil dosyalarından okur. Uygulamanız `RottProvider` içinde kendi `IntlProvider`'ını render
+  ediyor ve library key'lerini `useTranslator` ile okuyorsa bunu da ekleyin.
 - **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
   `selectedTitleVariant` seçili olanın rengini belirler; ikisi de bir theme renk adı alır. Default'lar
   `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
@@ -600,6 +622,9 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
+- iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3) her duruşta, Split View'ın iki tarafı dahil,
+  kontrol edildi. Henüz kontrol edilmedi: gerçek cihaz, Xcode 26 ile build, iPad'de yalnız iPhone
+  için olan bir uygulama, telefon yarı açık ve dikken keyboard ve VoiceOver.
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
