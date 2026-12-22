@@ -17,6 +17,7 @@ import {BottomMenu, type BottomMenuItemModel} from '../../BottomMenu'
 import {Content} from '../../Content'
 import {Header} from '../../Header'
 import {ModalComponent} from '../../Modal'
+import {TwoPane} from '../../TwoPane'
 import {Container} from '../components'
 import {SideBarContext, useSideBarHost, type SideBarContextValue} from '../contexts'
 
@@ -1137,5 +1138,67 @@ describe('bars that stay horizontal', () => {
     ))
 
     expect(value).toEqual({host: null, menuInBar: false, scope: 'enclosed'})
+  })
+})
+
+describe("a bar with sideBar 'off'", () => {
+  const search = {name: 'search', onPress: () => {}} as const
+
+  it("keeps the buttons of a Header in its row, also in React Native's own Modal", async () => {
+    setPosture('closed')
+    const view = await render(
+      <Container>
+        <Header sideBar='off' back rightIcon={search} title='Page' />
+        <Modal visible>
+          <View testID='own-modal'>
+            <Header sideBar='off' back rightIcon={search} title='In the modal' />
+          </View>
+        </Modal>
+      </Container>
+    )
+
+    expect(view.queryByTestId('side-bar')).toBeNull()
+    expect(buttonIds(view.getByTestId('own-modal'))).toEqual([LEFT, RIGHT])
+    expect(view.getAllByTestId('header-test-id').map(buttonIds)).toEqual([
+      [LEFT, RIGHT],
+      [LEFT, RIGHT],
+    ])
+  })
+
+  it('leaves the bar, and its background, to the others', async () => {
+    setPosture('closed')
+    const view = await render(
+      <Container>
+        <Header sideBar='off' back backgroundColor='primary' />
+        <Header back backgroundColor='secondary' />
+      </Container>
+    )
+
+    expect(buttonIds(bar(view))).toEqual([LEFT])
+    expect(flat(bar(view).props.style).backgroundColor).toBe(themeConfig.colors.secondary)
+  })
+
+  it.each([
+    ['closed', 'two-pane-side-bar-back'],
+    ['plainPhone', 'two-pane-back'],
+  ] as const)('gives a TwoPane neither its back button nor a free side: %s', async (name, back) => {
+    setPosture(name)
+    const [own, onBack] = [jest.fn(), jest.fn()]
+    const view = await render(
+      <Container>
+        <Header sideBar='off' back goBackFunction={own} title='Own back' />
+        <Header sideBar='off' title='Free side' />
+        <TwoPane first={null} second={<Text>Detail</Text>} showSecond onBack={onBack} />
+      </Container>
+    )
+
+    if (name === 'closed') expect(buttonIds(bar(view))).toEqual([back])
+    expect(view.getAllByTestId(LEFT)).toHaveLength(1)
+    fireEvent.press(view.getByTestId(LEFT))
+    expect(own).toHaveBeenCalledTimes(1)
+    expect(onBack).not.toHaveBeenCalled()
+
+    fireEvent.press(view.getByTestId(back))
+    expect(onBack).toHaveBeenCalledTimes(1)
   })
 })

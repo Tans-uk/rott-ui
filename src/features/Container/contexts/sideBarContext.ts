@@ -82,15 +82,21 @@ export const useSideBarHost = (): SideBarHost | null => useContext(SideBarContex
 
 /**
  * Keeps what a component has in the bar up to date: registered again after each of its renders,
- * taken out when it unmounts or when bars become horizontal.
+ * taken out when it unmounts or when bars become horizontal. Null `items` register nothing, not
+ * even the background; an empty list still counts as a component whose bar is there.
  */
-export const useSideBarItems = (slot: SideBarSlot, items: SideBarItem[], background?: string) => {
-  const host = useSideBarHost()
+export const useSideBarItems = (
+  slot: SideBarSlot,
+  items: SideBarItem[] | null,
+  background?: string
+) => {
+  const hostAround = useSideBarHost()
+  const host = items ? hostAround : null
   const owner = useId()
   const remove = useRef<(() => void) | null>(null)
 
   useLayoutEffect(() => {
-    remove.current = host?.register(slot, items, background, owner) ?? null
+    remove.current = host && items ? host.register(slot, items, background, owner) : null
   })
 
   // Only here, not after every render: taking the items out in between would lose their place.

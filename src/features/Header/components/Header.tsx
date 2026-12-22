@@ -48,6 +48,7 @@ const sideBarStyle = (icon: HeaderProps['leftIcon']): ViewStyle => {
  * @param leftIcon - Any icon from the icon sets, rendered on the left.
  * @param leftIconOnPress - Called when the left icon is pressed.
  * @param casal - Renders the background in the casal colour.
+ * @param sideBar - `'off'` keeps the buttons in the header where a Container would move them into its side bar.
  * @param paddingHorizontal - Yatayda kisisellestirilebilir bosluk
  * @param paddingVertical - Dikeyde kisisellestirilebilir bosluk
  *
@@ -70,6 +71,7 @@ export const Header: FC<HeaderProps> = ({
   paddingVertical,
   goBackFunction,
   preventGoBack,
+  sideBar = 'auto',
   children,
   height = 56,
   ...props
@@ -97,12 +99,13 @@ export const Header: FC<HeaderProps> = ({
   })
 
   const {host, iconVariant} = useContext(SideBarContext)
-  const inSideBar = host !== null
+  const isOff = sideBar === 'off'
+  const inSideBar = host !== null && !isOff
   // A TwoPane on the screen may ask for Back: with this Header's own back button, or on a free left
   // side while bars are horizontal.
   const hasFreeSide = !inSideBar && !leftIcon
   const requestedBack = useRequestedBack(
-    leftElement ? null : back ? 'own' : hasFreeSide ? 'free' : null
+    isOff || leftElement ? null : back ? 'own' : hasFreeSide ? 'free' : null
   )
   const showsBack = !!back || requestedBack !== null
   const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
@@ -196,16 +199,14 @@ export const Header: FC<HeaderProps> = ({
   // With a rightElement the rightIcon draws no picture, so there is no button to move.
   const rightInSideBar = inSideBar && !!rightIcon && !rightElement
 
-  useSideBarItems(
-    'headerLeft',
-    inSideBar && hasLeftIcon ? [{key: 'left', element: leftButton(sideBarStyle(leftIcon))}] : [],
-    background
-  )
-  useSideBarItems(
-    'headerRight',
-    rightInSideBar ? [{key: 'right', element: rightButton(sideBarStyle(rightIcon))}] : [],
-    background
-  )
+  const leftItems =
+    inSideBar && hasLeftIcon ? [{key: 'left', element: leftButton(sideBarStyle(leftIcon))}] : []
+  const rightItems = rightInSideBar
+    ? [{key: 'right', element: rightButton(sideBarStyle(rightIcon))}]
+    : []
+
+  useSideBarItems('headerLeft', inSideBar ? leftItems : null, background)
+  useSideBarItems('headerRight', inSideBar ? rightItems : null, background)
 
   const hasRow =
     !inSideBar ||

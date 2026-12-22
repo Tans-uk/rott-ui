@@ -24,4 +24,10 @@ export interface HeaderProps extends ViewProps, CommonUiProps, PropsWithChildren
   paddingVertical?: number
   goBackFunction?: () => void
   preventGoBack?: boolean
+  /**
+   * `'auto'` (the default): in a Container on iPhone Duo the buttons go into the bar at its side.
+   * `'off'`: they stay in this Header, and a TwoPane never takes over its back button. For a Header
+   * inside React Native's own Modal, or a portal, in a Container: that bar is behind it.
+   */
+  sideBar?: 'auto' | 'off'
 }
