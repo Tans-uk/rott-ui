@@ -322,6 +322,8 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
   launch, a sheet and a full-screen modal while it is off, the phone open and sideways, Split View
   with the app on the left, and back to `'auto'`.
 - A `Header` with `sideBar='off'` in React Native's own `Modal`, while closed.
+- A scrolling `Content` on screens without bars in Split View with the app on the left: at the
+  window's full width.
 - `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
   while the parts are stacked, half open and flat.
 - A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split

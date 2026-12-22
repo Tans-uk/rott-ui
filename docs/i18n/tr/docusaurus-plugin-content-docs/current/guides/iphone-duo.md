@@ -321,6 +321,8 @@ kontrol ekranında ve diğer ekranlarında:
   kapalıyken bir sheet ve bir full-screen modal, telefon açık ve yatayken, uygulama soldayken Split
   View ve `'auto'`ya geri dönüş.
 - Kapalıyken, React Native'in kendi `Modal`'ında `sideBar='off'` verilmiş bir `Header`.
+- Uygulama soldayken Split View'da, bar'ı olmayan ekranlarda scroll eden bir `Content`: pencerenin
+  tam genişliğinde.
 - `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
   altayken keyboard, yarı açık ve düz.
 - Açık ve yatayken ve uygulama sağdayken Split View'da bir sheet, bir dialog, bir action menu, bir

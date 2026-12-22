@@ -97,6 +97,8 @@ When `Content` scrolls, it sets `keyboardShouldPersistTaps='handled'` on its scr
 
 Content's defaults (indicators, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`, `keyboardShouldPersistTaps`) can be overridden. These keys cannot be set through `scrollViewProps`: `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. Use `contentContainerStyle`, `refreshControl` and `keyboardVerticalOffset` on `Content` instead.
 
+`contentInsetAdjustmentBehavior` is `'always'`, with one exception: on an iPhone Duo, in the left app of Split View, it is `'scrollableAxes'`. With `'always'` the system pushes the content 84 points in from the left there, although the window has no inset at that side; `'scrollableAxes'` keeps the insets at the top and the bottom.
+
 Infinite scroll, loading more items near the bottom:
 
 ```tsx
