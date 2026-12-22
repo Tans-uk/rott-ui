@@ -28,6 +28,7 @@ import {
  */
 
 const SHEET_ID = 9201;
+const FULL_SCREEN_ID = 9202;
 
 interface Order {
   id: number;
@@ -99,6 +100,28 @@ const openSheet = () =>
           variant="primary"
           size="full"
           onPress={() => Modal.hideModal(SHEET_ID)}
+        >
+          Close
+        </Button>
+      </Item>
+    ),
+  });
+
+const openFullScreen = () =>
+  Modal.showModal({
+    id: FULL_SCREEN_ID,
+    fullScreen: true,
+    closeButton: true,
+    header: { title: 'Delivery notes' },
+    children: (
+      <Item paddingHorizontal={24} paddingVertical={24}>
+        <Input name="delivery-notes" type="default" placeholder="Notes" />
+        <Item marginTop={16} />
+        <Button
+          testID="duo-close-full-screen"
+          variant="primary"
+          size="full"
+          onPress={() => Modal.hideModal(FULL_SCREEN_ID)}
         >
           Close
         </Button>
@@ -281,6 +304,21 @@ function OrderDetail({ order, onAction }: OrderDetailProps) {
           onPress={showToast}
         >
           Show the toast
+        </Button>
+      </Card>
+
+      <Case
+        title="9. A full-screen modal"
+        expected="Fills the screen. The title, the close button and the field keep clear of the clock and the camera in every posture."
+      />
+      <Card>
+        <Button
+          testID="duo-open-full-screen"
+          variant="primary"
+          size="full"
+          onPress={openFullScreen}
+        >
+          Open the full screen
         </Button>
       </Card>
       <Item marginBottom={24} />

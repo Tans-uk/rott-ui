@@ -210,6 +210,23 @@ describe('what the order opens', () => {
     expect(screen.getByText('Order saved')).toBeTruthy();
     expect(screen.getByText('The kitchen has it now.')).toBeTruthy();
   });
+
+  it.each([
+    ['the close button of its header', 'header-right-pressable-test-id'],
+    ['its Close button', 'duo-close-full-screen'],
+  ])('a full-screen modal, which closes with %s', async (_, closeWith) => {
+    expect(screen.queryByText('Delivery notes')).toBeNull();
+    await press('duo-open-full-screen');
+
+    expect(screen.getByText('Delivery notes')).toBeTruthy();
+    fireEvent.changeText(screen.getByPlaceholderText('Notes'), 'Ring twice');
+    expect(screen.getByDisplayValue('Ring twice')).toBeTruthy();
+
+    // The page behind has a Header with a button of its own; the modal's comes last.
+    fireEvent.press(screen.getAllByTestId(closeWith).at(-1)!);
+    await settle();
+    expect(screen.queryByText('Delivery notes')).toBeNull();
+  });
 });
 
 describe('on an iPhone Duo', () => {
@@ -272,5 +289,23 @@ describe('on an iPhone Duo', () => {
     expect(shownPanes()).toEqual([SECOND]);
     expect(detailTitle()).toBe('Order 4');
     expect(screen.getByDisplayValue('No onions')).toBeTruthy();
+  });
+
+  it('keeps a full-screen modal and its text open, clear of the strip, when it is closed', async () => {
+    await openCheck('upright');
+    await press('duo-row-1');
+    await press('duo-open-full-screen');
+    fireEvent.changeText(screen.getByPlaceholderText('Notes'), 'Ring twice');
+
+    act(() => setPosture('closed'));
+    await settle();
+    expect(screen.getByDisplayValue('Ring twice')).toBeTruthy();
+    expect(screen.getByTestId('modal-full-screen-header-test-id')).toHaveStyle({
+      paddingTop: 0,
+      paddingEnd: 84,
+    });
+    expect(screen.getByTestId('modal-full-screen-content-test-id')).toHaveStyle(
+      { marginEnd: 84 },
+    );
   });
 });
