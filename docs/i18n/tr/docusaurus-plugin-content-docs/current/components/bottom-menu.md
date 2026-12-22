@@ -74,6 +74,7 @@ const menuItems: BottomMenuItemModel[] = [
 | Prop | Tip | Açıklama |
 |------|------|-------------|
 | `menuItems` | `BottomMenuItemModel[]` | Menü öğeleri |
+| `sideBar` | `'auto' \| 'off'` | Default `'auto'`. iPhone Duo'da `'off'` öğeleri bu menüde tutar; bkz. [iPhone Duo](#iphone-duo) |
 
 ### BottomMenuItemModel {#bottommenuitemmodel}
 
@@ -119,11 +120,18 @@ ekranın altında yer kaplamaz ve `Content`, `hasBottomMenu`'nün ek boşluğunu
 
 - `containerStyle` ile yükseltilmiş bir öğe (`top: -24`) diğerleriyle aynı hizada durur.
 - Sığmayan öğeler, en sondaki "Diğer" öğesine taşınır. Bu öğe, başlıklarını, başlığı olmayanların
-  `accessibilityLabel`'ını gösteren bir [ActionMenu](./action-menu.md) açar. Oradan `onPress` event
-  almadan çalışır.
+  `accessibilityLabel`'ını gösteren bir [ActionMenu](./action-menu.md) açar. Orada seçilen bir öğeye,
+  satırının press event'i ile basılır.
+- "Diğer" menüsü yalnız metin gösterir. Bu yüzden `title`'ı da `accessibilityLabel`'ı da olmayan
+  öğeler bar'da kalır ve "Diğer"in arkasına en son geçer.
 - Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
   [Content](./content.md) içinde ya da Container dışında, örneğin bir navigator'ın tab bar'ında olan
   BottomMenu yatay kalır.
+- Bir Container içinde, React Native'in kendi `Modal`'ında ya da bir portal'da olan bir BottomMenu
+  öğelerini modal'ın arkasındaki bar'a koyar. Ona `sideBar='off'` verin: olduğu yerde yatay bir menü
+  olarak kalır.
+- Bütün bar'ları yatay tutmak ve sistemin dikey bar'ını kapatmak için
+  [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'` yapın.
 
 ## Örnekler {#examples}
 

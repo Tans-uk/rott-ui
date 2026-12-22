@@ -61,6 +61,9 @@ Modal.showModal({
 });
 ```
 
+On an [iPhone Duo](/docs/guides/iphone-duo#sheet-heights) a sheet follows the keyboard unless you pass
+`sticksToKeyboard: false`, because the keyboard takes the half of the screen the sheet is in.
+
 ## With Header
 
 ```tsx
@@ -113,7 +116,8 @@ open sideways and open upright. Other devices are unchanged.
   never added, because the card starts below the status area. Where the card lies was seen on the
   simulator, but not in Split View, which is treated like the closed phone.
 - A full-screen modal cannot draw content under the status area on a Duo. For full-bleed media there,
-  use React Native's own `Modal`.
+  use React Native's own `Modal`. Inside a `Container`, give a `Header` or `BottomMenu` in that modal
+  [`sideBar='off'`](./header.md#iphone-duo).
 
 ## Closing Modals
 
@@ -143,7 +147,7 @@ open sideways and open upright. Other devices are unchanged.
 | `headerBackgroundColor` | `Variant` | `'grey-800'` | Background behind the `header`. No effect without a `header` |
 | `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. An outside tap closes the modal only when `onClose` is set. See [Updating an open modal](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | An outside tap does not close the modal |
-| `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Ignored for a numeric `height` of 50 or more; always applies to `'auto'`. On iPhone Duo it applies to every `height`, on sheets that are not `fullScreen` |
+| `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Off unless you pass it, and ignored for a numeric `height` of 50 or more; always applies to `'auto'`. On iPhone Duo every sheet that is not `fullScreen` follows the keyboard, whatever its `height`, unless you pass `false` |
 | `onDismissed` | `() => void` | - | Called once, after the modal has left the stack. See [onDismissed](#on-dismissed) |
 
 ## Sheet radius and handle
@@ -281,7 +285,7 @@ Modal.showModal({
 
 - `sticksToKeyboard` works with `'auto'`. While the keyboard is open, the sheet's maximum height is reduced so the lifted sheet stays below the top safe area. On Android it shrinks once the keyboard is fully up.
 - The slide-fade travel and the slide-to-close distance use the measured height; until the sheet has been measured they use the cap.
-- Numeric heights behave as before, except on iPhone Duo: there `height` is a percentage of the area the sheet is laid out in (one half of the open screen, or the window beside the strip), and so is the 90% cap of `'auto'`. A sheet with `sticksToKeyboard` also gets lower when the keyboard leaves too little room. See the [iPhone Duo guide](/docs/guides/iphone-duo#sheet-heights).
+- Numeric heights behave as before, except on iPhone Duo: there `height` is a percentage of the area the sheet is laid out in (one half of the open screen, or the window beside the strip), and so is the 90% cap of `'auto'`. A sheet that follows the keyboard (on a Duo every sheet without `sticksToKeyboard: false`) also gets lower when the keyboard leaves too little room. See the [iPhone Duo guide](/docs/guides/iphone-duo#sheet-heights).
 
 ## Closing behaviour notes {#closing-notes}
 

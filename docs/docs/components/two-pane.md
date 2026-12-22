@@ -109,6 +109,9 @@ at a time. It is in one of three places:
    side is free. If it has a `leftIcon` or `leftElement`, or there is no `Header`, Back is in a row
    above the part.
 
+A `Header` with [`sideBar='off'`](./header.md#iphone-duo) never lends its button, and Back is not put
+on its left side either. Back is then in the side bar, or without one in the row above the part.
+
 With two `TwoPane`s on a screen, the one opened last has the Back.
 
 ### Android's back button {#android-back-button}
@@ -140,6 +143,19 @@ import { Header } from '@tansuk/rott-ui';
   while `first` shows.
 - Changing from one part to the other closes the keyboard, where one part shows. Folding and turning
   keep it.
+
+### Stacked parts and the keyboard {#stacked-keyboard}
+
+On an open iPhone Duo held upright the parts are stacked, and the keyboard covers the lower one. When
+it leaves less than 200 points of the lower part, TwoPane shows only the part that holds the focused
+field, ending at the top of the keyboard. No Back is offered, and the keyboard stays. Both parts
+return when the keyboard hides.
+
+- When a tap in the first part should show its result in the second, for example a result under a
+  search field, call `Keyboard.dismiss()`.
+- A field in a `Modal` that you write inside the JSX of a part counts as being in that part.
+- If a part avoids the keyboard itself, for example with `keyboardAvoidingView`, its space may be
+  added on top of this.
 
 ## Bars in a part {#bars-in-a-part}
 

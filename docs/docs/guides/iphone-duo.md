@@ -139,6 +139,8 @@ These need no code changes. Nothing is meant to change on other iPhones, on iPad
   use the width beside the strip. In Split View they use the app's window beside the side bar, and
   keep clear of the fold while the phone is half open. They do not sit under the strip. The scrim
   covers the whole screen.
+- **The keyboard.** A sheet follows the keyboard unless you pass `sticksToKeyboard: false`; see
+  [Sheet heights](#sheet-heights).
 - **Folding.** An open sheet stays open and keeps the text typed in it.
 - **Orientation.** On a Duo, a library overlay opened while the app is held in landscape no longer turns it to
   portrait. Your `Info.plist` still limits the orientations.
@@ -167,13 +169,31 @@ the top and side values are 0.
 - Bars inside a [Content](../components/content.md) stay where they are. This includes bars in the
   `children` of a `Header`, in a `Footer` and in a `ButtonGroup`.
 - Bars inside the library's [Modal](../components/modal.md) stay horizontal.
-- A `Header` in React Native's own `Modal` inside a `Container` sends its buttons to the bar behind
-  the modal. Use the library's `Modal`.
+- A `Header` or `BottomMenu` in React Native's own `Modal`, or in a portal, inside a `Container`
+  still belongs to that `Container`: its buttons or items go to the bar behind the modal. Set
+  `sideBar='off'` on it. It then stays horizontal where it is, and such a `Header` lends its back
+  button to no [TwoPane](../components/two-pane.md#back).
+
+```tsx
+import { Modal } from 'react-native';
+
+import { Header } from '@tansuk/rott-ui';
+
+<Modal visible={isOpen} onRequestClose={close}>
+  <Header
+    title="Photo"
+    sideBar="off"
+    rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
+  />
+</Modal>
+```
 
 ## Turn the side bar off {#turn-the-side-bar-off}
 
 Set [`layout.sideBar`](../theming/rott-config.md#layout) to `'off'` in `rott.config`, or in the
-`config` of `RottProvider`. Bars stay horizontal and the strip is still kept free.
+`config` of `RottProvider`. The library's bars stay horizontal, and it also turns the system's own
+vertical bar off: the status items go to the top of the window and no strip is kept at the side. Your
+app writes no native code.
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui';
@@ -185,6 +205,17 @@ export const config = defineRottConfig({
 });
 ```
 
+- It applies to the whole app, also to screens that do not use the library.
+- The choice is remembered on the device and applied when the app starts, so only the first launch
+  after the setting changes shows the status area move.
+- An app whose native code was not rebuilt keeps the earlier behaviour: the bars are horizontal and
+  the strip is kept free.
+- A view controller of your app that overrides `preferredVerticalBarBehavior` itself keeps its own
+  answer.
+- Without a strip, overlays on an open phone held sideways use the right half.
+
+To keep only one `Header` or `BottomMenu` out of the side bar, set its `sideBar` prop to `'off'`.
+
 ## Sheet heights {#sheet-heights}
 
 On a Duo, a numeric `height` of a sheet is a percentage of the area the sheet is laid out in: one
@@ -192,8 +223,12 @@ half of the open screen, or the window beside the strip. It is not a percentage 
 screen, so the same number gives a lower sheet. For example, `height: 40` in the closed landscape
 window, which is 466 points high, is about 186 points.
 
-A numeric sheet does not scroll. With `sticksToKeyboard` it also gets lower while the keyboard is up,
-when there is not room for both. Use `height: 'auto'` for forms:
+On a Duo a sheet that is not `fullScreen` follows the keyboard, also without `sticksToKeyboard`,
+because the keyboard takes the half of the screen the sheet is in. Pass `sticksToKeyboard: false` to
+keep it where it is. On other devices `sticksToKeyboard` stays off unless you pass it.
+
+A numeric sheet does not scroll. When it follows the keyboard, it also gets lower while the keyboard
+is up, if there is not room for both. Use `height: 'auto'` for forms:
 
 ```tsx
 import { Content, Input, Modal } from '@tansuk/rott-ui';
@@ -213,7 +248,7 @@ Modal.showModal({
 ```
 
 The library's own sheets that are as high as their content (select, date and action menu) keep their
-phone sizes where they fit. When the phone is upright, a sheet that sticks to the keyboard may rise
+phone sizes where they fit. When the phone is upright, a sheet that follows the keyboard may rise
 above the fold.
 
 ## Two related parts: TwoPane {#twopane}
@@ -221,6 +256,10 @@ above the fold.
 Content that is not in a [TwoPane](../components/two-pane.md) simply runs across the fold. Use a
 `TwoPane` for two related parts, such as a list and its detail, and to keep forms and key actions
 next to what they belong to.
+
+While the phone is upright the two parts are stacked. When the keyboard leaves too little of the
+lower one, only the part being typed in shows, above the keyboard. See
+[Stacked parts and the keyboard](../components/two-pane.md#stacked-keyboard).
 
 The example app has a screen that shows the bars, a `TwoPane` and every overlay together: "iPhone
 Duo" in its "Library checks" list
@@ -249,20 +288,30 @@ library's own `fullScreen` modal does not have this limit.
 This is read from the code and from how UIKit presents full-screen modals; it was not seen on the
 simulator.
 
+## Known limits {#known-limits}
+
+While an app uses the inner camera of an open Duo, the system reserves a small area inside the safe
+area (58 x 37 points). The library does not move its content away from it. It cannot be tried on the
+simulator.
+
 ## What was checked {#what-was-checked}
 
-On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with the example app's "iPhone Duo" check screen
-and its other screens:
+On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the example app, on its
+"iPhone Duo" check screen and its other screens:
 
 - Postures: closed upright, and closed sideways in both directions; open sideways; open upright; half
-  open (sideways); Split View with the app on the left (side bar, one pane, sheet, dialog), and on
-  both sides for the side bar alone.
-- The side bar with "More", and `layout: { sideBar: 'off' }`.
-- `TwoPane` with its Back in the bar and in the `Header`, and its state kept across folds.
-- A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways; a sheet and a
-  dialog while half open and in Split View.
+  open, sideways and upright; Split View with the app on the left and on the right.
+- The side bar with "More", an item chosen there included.
+- `layout: { sideBar: 'off' }`: the first and the second launch, a sheet while it is off, and back to
+  `'auto'`.
+- `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
+  while the parts are stacked, half open and flat.
+- A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split
+  View on either side.
+- A sheet with the keyboard while the phone is upright, half open and flat, and in Split View.
 - A sheet staying open with its text across a fold and a turn.
-- A full-screen modal while closed, open sideways and open upright.
+- A full-screen modal while closed, open sideways, open upright and in Split View on the right.
+- A `TabWidget` with a pager while closed.
 
 On other devices, an iPhone 18 Pro simulator (iOS 27.3) and an Android emulator (API 35) run the
 same screens as ordinary screens.
@@ -272,6 +321,11 @@ Not checked:
 - a real iPhone Duo;
 - a build with Xcode 26;
 - an iPad, and an iPhone-only app running on an iPad;
-- the keyboard while the phone is half open and upright;
-- Split View with the app on the right, for anything but the side bar;
-- VoiceOver.
+- VoiceOver: only the accessibility tree was read, where the side bar's buttons have roles and
+  labels; the reading order was not heard;
+- the inner camera while it is active;
+- a `TabWidget` inside a part of a `TwoPane`;
+- the `sideBar` prop of `Header` and `BottomMenu` on a device (tests only);
+- `layout.sideBar: 'off'` set in `rott.config` rather than in `RottProvider` (tests only);
+- `layout.sideBar: 'off'` while the phone is open and sideways, in Split View, and with a full-screen
+  modal.

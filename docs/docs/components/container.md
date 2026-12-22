@@ -83,13 +83,16 @@ nothing changes. What an app needs for this is in the [iPhone Duo guide](../guid
   Content has no bar and keeps no strip free. The `children` of a `Header`, a `Footer` and a
   `ButtonGroup` are inside a Content, so bars in them stay where they are too.
 - React Native's own `Modal` inside a Container still belongs to that Container, so a `Header` in it
-  sends its buttons to the bar behind the modal. Use the library's [Modal](./modal.md), or give the
-  modal's content a Container of its own; bars in that one stay horizontal.
+  sends its buttons to the bar behind the modal. Set `sideBar='off'` on that
+  [Header](./header.md#iphone-duo) or [BottomMenu](./bottom-menu.md#iphone-duo), or give the modal's
+  content a Container of its own; bars in that one stay horizontal.
 - The bar has the background of the `BottomMenu`, or of the `Header`. When neither has one, or the
   Header's is transparent, it has the Container's.
 - In the left app in Split View the system reserves no strip. There the Container makes room for
   the bar itself, and only when it has something to show.
-- To keep bars horizontal, set [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
+- To keep all bars horizontal, set [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
+  That also turns the system's vertical bar off, so there is no strip to keep free. To keep one
+  `Header` or `BottomMenu` horizontal, use its `sideBar` prop.
 
 ## Props
 

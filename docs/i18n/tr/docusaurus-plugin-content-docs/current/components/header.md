@@ -117,9 +117,11 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
   verin: `rightIcon={{ name: 'search', variant: 'grey-900' }}`.
 - Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
   [Content](./content.md) içinde ya da bir [Modal](./modal.md)'da olan Header yatay kalır.
-- Container içindeki, React Native'in kendi `Modal`'ında butonlar modal'ın arkasındaki bar'a gider ve
-  onlara ulaşılamaz. Library'nin `Modal`'ını kullanın ya da modal'ın içeriğine kendi Container'ını
-  verin.
+- Container içindeki, React Native'in kendi `Modal`'ında ya da bir portal'da butonlar modal'ın
+  arkasındaki bar'a gider ve onlara ulaşılamaz. O Header'a `sideBar='off'` verin: butonlar Header'da
+  kalır ve Header geri butonunu hiçbir [TwoPane](./two-pane.md#back)'e ödünç vermez.
+- Bütün bar'ları yatay tutmak ve sistemin dikey bar'ını kapatmak için
+  [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'` yapın.
 
 ## Props {#props}
 
@@ -135,6 +137,7 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
 | `rightElement` | `ReactNode` | - | Sağ element |
 | `leftIcon` | `HeaderIconProps` | - | Sol ikon; isteğe bağlı `onPress` ve `accessibilityLabel` alır |
 | `rightIcon` | `HeaderIconProps` | - | Sağ ikon; isteğe bağlı `onPress` ve `accessibilityLabel` alır |
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | iPhone Duo'da `'off'` butonları bu Header'da tutar. Bkz. [iPhone Duo](#iphone-duo) |
 
 ## Örnekler {#examples}
 

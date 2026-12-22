@@ -139,6 +139,8 @@ değişmemesi amaçlanır.
   şeridin yanındaki genişliği kullanırlar. Split View'da uygulama penceresinin side bar yanında kalan
   kısmını kullanırlar ve telefon yarı açıkken fold'dan uzak dururlar. Şeridin altında kalmazlar.
   Scrim bütün ekranı kaplar.
+- **Keyboard.** `sticksToKeyboard: false` vermedikçe sheet keyboard'u izler; bkz.
+  [Sheet yükseklikleri](#sheet-heights).
 - **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
 - **Yön.** Duo'da, uygulama landscape tutulurken açılan bir library overlay'i artık uygulamayı
   portrait'e çevirmez. İzin verilen yönleri yine `Info.plist`'iniz belirler.
@@ -167,14 +169,31 @@ inset'ini döndürmeye devam eder; orada bu değer kadar yeniden padding vermeyi
 - Bir [Content](../components/content.md) içindeki bar'lar oldukları yerde kalır. Bir `Header`'ın
   `children`'ındaki, bir `Footer`'daki ve bir `ButtonGroup`'taki bar'lar da buna dahildir.
 - Library'nin [Modal](../components/modal.md)'ı içindeki bar'lar yatay kalır.
-- Bir `Container` içindeki, React Native'in kendi `Modal`'ında olan bir `Header` butonlarını modal'ın
-  arkasındaki bar'a gönderir. Library'nin `Modal`'ını kullanın.
+- Bir `Container` içinde, React Native'in kendi `Modal`'ında ya da bir portal'da olan bir `Header`
+  veya `BottomMenu` yine o `Container`'a aittir: butonları ya da öğeleri modal'ın arkasındaki bar'a
+  gider. Ona `sideBar='off'` verin. O zaman olduğu yerde yatay kalır; böyle bir `Header` geri
+  butonunu hiçbir [TwoPane](../components/two-pane.md#back)'e ödünç vermez.
+
+```tsx
+import { Modal } from 'react-native';
+
+import { Header } from '@tansuk/rott-ui';
+
+<Modal visible={isOpen} onRequestClose={close}>
+  <Header
+    title="Photo"
+    sideBar="off"
+    rightIcon={{ name: 'remove-big', onPress: close, accessibilityLabel: 'Close' }}
+  />
+</Modal>
+```
 
 ## Side bar'ı kapatma {#turn-the-side-bar-off}
 
 `rott.config` içinde ya da `RottProvider`'ın `config`'inde
-[`layout.sideBar`](../theming/rott-config.md#layout) değerini `'off'` yapın. Bar'lar yatay kalır,
-şerit yine boş bırakılır.
+[`layout.sideBar`](../theming/rott-config.md#layout) değerini `'off'` yapın. Library'nin bar'ları
+yatay kalır; library sistemin kendi dikey bar'ını da kapatır: status öğeleri pencerenin üstüne gider
+ve yanda şerit ayrılmaz. Uygulamanız native kod yazmaz.
 
 ```typescript title="rott.config.ts"
 import { defineRottConfig } from '@tansuk/rott-ui';
@@ -186,6 +205,18 @@ export const config = defineRottConfig({
 });
 ```
 
+- Library'yi kullanmayan ekranlar dahil bütün uygulama için geçerlidir.
+- Seçim cihazda saklanır ve uygulama açılırken uygulanır; bu yüzden status alanının yer değiştirmesi
+  yalnız ayar değiştikten sonraki ilk açılışta görülür.
+- Native kodu rebuild edilmemiş bir uygulama eski davranışı korur: bar'lar yataydır ve şerit boş
+  bırakılır.
+- Uygulamanızın `preferredVerticalBarBehavior`'ı kendisi override eden bir view controller'ı kendi
+  cevabını korur.
+- Şerit olmadığında, açık ve yatay tutulan telefonda overlay'ler sağ yarıyı kullanır.
+
+Yalnız bir `Header`'ı ya da `BottomMenu`'yü side bar'ın dışında tutmak için onun `sideBar` prop'unu
+`'off'` yapın.
+
 ## Sheet yükseklikleri {#sheet-heights}
 
 Duo'da bir sheet'in sayısal `height` değeri, sheet'in yerleştirildiği alanın yüzdesidir: açık ekranın
@@ -193,7 +224,11 @@ bir yarısının ya da şeridin yanında kalan pencerenin. Tam bir telefon ekran
 yüzden aynı sayı daha alçak bir sheet verir. Örneğin 466 point yüksekliğindeki kapalı landscape
 pencerede `height: 40` yaklaşık 186 point'tir.
 
-Sayısal height'lı bir sheet kaydırılmaz. `sticksToKeyboard` varsa ve ikisine birden yer yoksa,
+Duo'da `fullScreen` olmayan bir sheet, `sticksToKeyboard` verilmese de keyboard'u izler; çünkü
+keyboard, sheet'in içinde durduğu ekran yarısını kaplar. Olduğu yerde kalması için
+`sticksToKeyboard: false` verin. Diğer cihazlarda siz vermedikçe `sticksToKeyboard` kapalıdır.
+
+Sayısal height'lı bir sheet kaydırılmaz. Keyboard'u izleyen bir sheet, ikisine birden yer yoksa,
 keyboard açıkken ayrıca alçalır. Formlar için `height: 'auto'` kullanın:
 
 ```tsx
@@ -214,7 +249,7 @@ Modal.showModal({
 ```
 
 Library'nin içeriği kadar yüksek olan kendi sheet'leri (select, tarih ve action menu), sığdıkları
-yerde telefondaki boyutlarını korur. Telefon dik tutulurken keyboard'a yapışan bir sheet fold'un
+yerde telefondaki boyutlarını korur. Telefon dik tutulurken keyboard'u izleyen bir sheet fold'un
 üstüne çıkabilir.
 
 ## İlişkili iki parça: TwoPane {#twopane}
@@ -222,6 +257,10 @@ yerde telefondaki boyutlarını korur. Telefon dik tutulurken keyboard'a yapış
 [TwoPane](../components/two-pane.md) içinde olmayan içerik doğrudan fold'un üzerinden geçer. Bir liste
 ve detayı gibi ilişkili iki parça için ve formlarla ana aksiyonları ait oldukları şeyin yanında tutmak
 için `TwoPane` kullanın.
+
+Telefon dikken iki parça alt altadır. Keyboard alttaki parçada çok az yer bıraktığında yalnız yazı
+yazılan parça, keyboard'un üstünde görünür. Bkz.
+[Alt alta parçalar ve keyboard](../components/two-pane.md#stacked-keyboard).
 
 Example app'te bar'ları, bir `TwoPane`'i ve bütün overlay'leri birlikte gösteren bir ekran vardır:
 "Library checks" listesindeki "iPhone Duo"
@@ -249,20 +288,28 @@ sahip olabilir. Library'nin kendi `fullScreen` modal'ında bu sınır yoktur.
 
 Bu, koddan ve UIKit'in full-screen modal'ları nasıl sunduğundan çıkarıldı; simulator'da görülmedi.
 
+## Bilinen sınırlar {#known-limits}
+
+Bir uygulama açık bir Duo'nun iç kamerasını kullanırken sistem, safe area'nın içinde küçük bir alan
+ayırır (58 x 37 point). Library içeriğini bu alandan uzaklaştırmaz. Bu, simulator'da denenemez.
+
 ## Neler kontrol edildi {#what-was-checked}
 
-iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3), example app'in "iPhone Duo" kontrol ekranı ve
-diğer ekranlarıyla:
+iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3), example app'in Release build'iyle, "iPhone Duo"
+kontrol ekranında ve diğer ekranlarında:
 
-- Duruşlar: kapalı ve dik, iki yönde de kapalı ve yatay; açık ve yatay; açık ve dik; yarı açık
-  (yatay); uygulama soldayken Split View (side bar, tek parça, sheet, dialog) ve yalnız side bar için
-  iki tarafta da.
-- "Diğer" öğesiyle side bar ve `layout: { sideBar: 'off' }`.
-- Back'i bar'da ve `Header`'da olan, state'i katlamalar boyunca korunan `TwoPane`.
-- Açık ve yatayken bir sheet, bir dialog, bir action menu, bir select sheet ve bir toast; yarı açıkken
-  ve Split View'da bir sheet ve bir dialog.
+- Duruşlar: kapalı ve dik, iki yönde de kapalı ve yatay; açık ve yatay; açık ve dik; yarı açık, yatay
+  ve dik; uygulama soldayken ve sağdayken Split View.
+- "Diğer" öğesiyle side bar, oradan bir öğe seçmek dahil.
+- `layout: { sideBar: 'off' }`: ilk ve ikinci açılış, kapalıyken bir sheet ve `'auto'`ya geri dönüş.
+- `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
+  altayken keyboard, yarı açık ve düz.
+- Açık ve yatayken ve iki taraftaki Split View'da bir sheet, bir dialog, bir action menu, bir select
+  sheet ve bir toast.
+- Telefon dikken (yarı açık ve düz) ve Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
-- Kapalıyken, açık ve yatayken ve açık ve dikken bir full-screen modal.
+- Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
+- Kapalıyken pager'lı bir `TabWidget`.
 
 Diğer cihazlarda, bir iPhone 18 Pro simulator'ı (iOS 27.3) ve bir Android emulator'ı (API 35) aynı
 ekranları sıradan ekranlar olarak çalıştırır.
@@ -272,6 +319,10 @@ Kontrol edilmeyenler:
 - gerçek bir iPhone Duo;
 - Xcode 26 ile build;
 - bir iPad ve iPad'de çalışan, yalnız iPhone için olan bir uygulama;
-- telefon yarı açık ve dikken keyboard;
-- uygulama sağdayken Split View'da side bar dışındaki her şey;
-- VoiceOver.
+- VoiceOver: yalnız accessibility tree okundu; orada side bar butonlarının rolleri ve etiketleri var,
+  okuma sırası dinlenmedi;
+- iç kamera kullanımdayken;
+- bir `TwoPane` parçasının içindeki `TabWidget`;
+- `Header` ve `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
+- `RottProvider` yerine `rott.config`'te verilen `layout.sideBar: 'off'` (yalnız testlerde);
+- telefon açık ve yatayken, Split View'da ve full-screen modal ile `layout.sideBar: 'off'`.

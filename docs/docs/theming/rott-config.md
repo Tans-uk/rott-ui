@@ -320,7 +320,9 @@ export const config = defineRottConfig({
 
 | Field | Type | Default | Description |
 |-------|------|---------|-------------|
-| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: a [Container](/docs/components/container#iphone-duo) moves the buttons of its `Header` and the items of its `BottomMenu` into the strip. `'off'`: bars stay horizontal, and the Container still keeps the strip free. |
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: a [Container](/docs/components/container#iphone-duo) moves the buttons of its `Header` and the items of its `BottomMenu` into the strip. `'off'`: bars stay horizontal, and the system's own vertical bar is turned off, so there is no strip at the side. |
+
+`'off'` applies to the whole app, also to screens that do not use the library, and needs an app whose native code was rebuilt. Without the rebuild the bars are horizontal and the strip is still there, kept free by the Container. See [Turn the side bar off](/docs/guides/iphone-duo#turn-the-side-bar-off).
 
 It changes nothing on other devices. Precedence is the same as for `modal`: library default, then `config.layout` passed to `RottProvider`, then `layout` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the default (`'auto'`) is ignored, so it does not block a `RottProvider` value.
 

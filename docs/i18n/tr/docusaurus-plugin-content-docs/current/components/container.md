@@ -84,14 +84,16 @@ uygulamanın neye ihtiyacı olduğu [iPhone Duo rehberinde](../guides/iphone-duo
   Container'ın bar'ı yoktur ve şeridi boş bırakmaz. Bir `Header`'ın `children`'ı, bir `Footer` ve bir
   `ButtonGroup` bir Content içindedir; bu yüzden içlerindeki bar'lar da oldukları yerde kalır.
 - Container içindeki, React Native'in kendi `Modal`'ı yine o Container'a aittir; içindeki bir `Header`
-  butonlarını modal'ın arkasındaki bar'a gönderir. Library'nin [Modal](./modal.md)'ını kullanın ya da
-  modal'ın içeriğine kendi Container'ını verin; oradaki bar'lar yatay kalır.
+  butonlarını modal'ın arkasındaki bar'a gönderir. O [Header](./header.md#iphone-duo)'a ya da
+  [BottomMenu](./bottom-menu.md#iphone-duo)'ye `sideBar='off'` verin ya da modal'ın içeriğine kendi
+  Container'ını verin; oradaki bar'lar yatay kalır.
 - Bar, `BottomMenu`'nün ya da `Header`'ın arka planını alır. İkisinde de yoksa ya da Header'ınki
   saydamsa Container'ınkini alır.
 - Split View'da soldaki uygulama için sistem şerit ayırmaz. Orada yeri Container kendisi açar, yalnız
   bar'da gösterilecek bir şey varsa.
-- Bar'ları yatay tutmak için [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'`
-  yapın.
+- Bütün bar'ları yatay tutmak için [`layout.sideBar`](/docs/theming/rott-config#layout) değerini
+  `'off'` yapın. Bu, sistemin dikey bar'ını da kapatır; boş bırakılacak bir şerit kalmaz. Tek bir
+  `Header`'ı ya da `BottomMenu`'yü yatay tutmak için onun `sideBar` prop'unu kullanın.
 
 ## Props {#props}
 

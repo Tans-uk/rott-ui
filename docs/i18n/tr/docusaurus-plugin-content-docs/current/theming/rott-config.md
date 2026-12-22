@@ -320,7 +320,9 @@ export const config = defineRottConfig({
 
 | Alan | Tip | Default | Açıklama |
 |------|-----|---------|----------|
-| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: [Container](/docs/components/container#iphone-duo), `Header`'ının butonlarını ve `BottomMenu`'sünün öğelerini şeride taşır. `'off'`: bar'lar yatay kalır, Container şeridi yine boş bırakır. |
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: [Container](/docs/components/container#iphone-duo), `Header`'ının butonlarını ve `BottomMenu`'sünün öğelerini şeride taşır. `'off'`: bar'lar yatay kalır ve sistemin kendi dikey bar'ı kapatılır; yanda şerit olmaz. |
+
+`'off'`, library'yi kullanmayan ekranlar dahil bütün uygulama için geçerlidir ve native kodu rebuild edilmiş bir uygulama gerektirir. Rebuild edilmeden bar'lar yataydır, şerit yine vardır ve Container onu boş bırakır. Bkz. [Side bar'ı kapatma](/docs/guides/iphone-duo#turn-the-side-bar-off).
 
 Diğer cihazlarda hiçbir şeyi değiştirmez. Öncelik `modal` ile aynıdır: library varsayılanı, sonra `RottProvider`'a verilen `config.layout`, sonra `rott.config` içindeki `layout` (`rott.config` kazanır). Varsayılana eşit bir `rott.config` değeri (`'auto'`) yok sayılır; bu yüzden `RottProvider` değerini engellemez.
 

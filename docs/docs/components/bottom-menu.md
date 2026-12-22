@@ -74,6 +74,7 @@ const menuItems: BottomMenuItemModel[] = [
 | Prop | Type | Description |
 |------|------|-------------|
 | `menuItems` | `BottomMenuItemModel[]` | Menu items |
+| `sideBar` | `'auto' \| 'off'` | `'auto'` by default. On iPhone Duo, `'off'` keeps the items in this menu; see [iPhone Duo](#iphone-duo) |
 
 ### BottomMenuItemModel
 
@@ -121,10 +122,16 @@ menu then takes no space at the bottom of the screen, and `Content` ignores the 
 - An item raised with `containerStyle` (`top: -24`) sits in line with the others.
 - Items that do not fit move into a last item, "More", which opens an
   [ActionMenu](./action-menu.md) with their titles, or their `accessibilityLabel` when they have
-  none. From there `onPress` runs without an event.
+  none. An item chosen there is pressed with the press event of its row.
+- The "More" menu shows text only. So items with neither `title` nor `accessibilityLabel` stay in the
+  bar, and go behind "More" last.
 - Only the outermost Container of the screen has the bar. A BottomMenu in a Container inside it,
   inside a [Content](./content.md) or outside a Container, for example in a navigator's tab bar,
   stays horizontal.
+- A BottomMenu in React Native's own `Modal`, or in a portal, inside a Container puts its items in
+  the bar behind the modal. Set `sideBar='off'` on it: it stays a horizontal menu where it is.
+- To keep all bars horizontal and turn the system's vertical bar off, set
+  [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
 
 ## Examples
 

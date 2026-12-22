@@ -110,6 +110,9 @@ vardır, her seferinde bir adım. Üç yerden birindedir:
    orada. Bir `leftIcon` ya da `leftElement` varsa veya `Header` yoksa Back parçanın üstündeki bir
    satırdadır.
 
+[`sideBar='off'`](./header.md#iphone-duo) verilmiş bir `Header` butonunu hiç ödünç vermez; Back onun
+sol tarafına da konmaz. O zaman Back side bar'dadır, side bar yoksa parçanın üstündeki satırdadır.
+
 Bir ekranda iki `TwoPane` varsa Back en son açılanındır.
 
 ### Android'in geri tuşu {#android-back-button}
@@ -142,6 +145,19 @@ import { Header } from '@tansuk/rott-ui';
   görünürken çalışır.
 - Tek parçanın görünebildiği yerde bir parçadan diğerine geçmek keyboard'u kapatır. Katlama ve
   döndürme onu açık tutar.
+
+### Alt alta parçalar ve keyboard {#stacked-keyboard}
+
+Açık ve dik tutulan bir iPhone Duo'da parçalar alt altadır ve keyboard alttakini kaplar. Alttaki
+parçada 200 point'ten az yer kaldığında TwoPane yalnız focus'taki alanı içeren parçayı gösterir; bu
+parça keyboard'un üst kenarında biter. Back sunulmaz ve keyboard açık kalır. Keyboard kapanınca iki
+parça da geri gelir.
+
+- İlk parçadaki bir dokunuşun sonucu ikinci parçada görünecekse, örneğin bir arama alanının altındaki
+  bir sonuçsa, `Keyboard.dismiss()` çağırın.
+- Bir parçanın JSX'i içine yazdığınız bir `Modal`'daki alan o parçada sayılır.
+- Bir parça keyboard'dan kendisi kaçınıyorsa, örneğin `keyboardAvoidingView` ile, onun boşluğu bunun
+  üstüne eklenebilir.
 
 ## Parça içindeki bar'lar {#bars-in-a-part}
 

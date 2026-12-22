@@ -120,9 +120,11 @@ They keep their handlers, labels and `testID`.
   `rightIcon={{ name: 'search', variant: 'grey-900' }}`.
 - Only the outermost Container of the screen has the bar. A Header in a Container inside it, inside a
   [Content](./content.md) or in a [Modal](./modal.md) stays horizontal.
-- In React Native's own `Modal` inside a Container, the buttons go to the bar behind the modal, where
-  they cannot be reached. Use the library's `Modal`, or give the modal's content a Container of its
-  own.
+- In React Native's own `Modal`, or in a portal, inside a Container, the buttons go to the bar behind
+  the modal, where they cannot be reached. Set `sideBar='off'` on that Header: the buttons stay in it,
+  and it lends its back button to no [TwoPane](./two-pane.md#back).
+- To keep all bars horizontal and turn the system's vertical bar off, set
+  [`layout.sideBar`](/docs/theming/rott-config#layout) to `'off'`.
 
 ## Props
 
@@ -138,6 +140,7 @@ They keep their handlers, labels and `testID`.
 | `rightElement` | `ReactNode` | - | Right element |
 | `leftIcon` | `HeaderIconProps` | - | Left icon, with an optional `onPress` and `accessibilityLabel` |
 | `rightIcon` | `HeaderIconProps` | - | Right icon, with an optional `onPress` and `accessibilityLabel` |
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | On iPhone Duo, `'off'` keeps the buttons in this Header. See [iPhone Duo](#iphone-duo) |
 
 ## Examples
 
