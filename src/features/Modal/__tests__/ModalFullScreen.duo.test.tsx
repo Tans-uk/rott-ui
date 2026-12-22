@@ -183,6 +183,36 @@ describe('a fullScreen modal on a Duo', () => {
     expect(mounts).toHaveBeenCalledTimes(1)
   })
 
+  // UIKit draws these two as a card that reaches neither the strip nor the status area.
+  it.each(['pageSheet', 'formSheet'] as const)(
+    'adds no space for the insets when presented as a %s',
+    async (presentationStyle) => {
+      setPosture('closed')
+      const view = await render(<></>)
+      await show({presentationStyle})
+
+      expect(view.getByText('content')).toBeOnTheScreen()
+      expect(view.queryByTestId(HEADER)).toBeNull()
+      expect(view.queryByTestId(CONTENT)).toBeNull()
+
+      await act(async () => setPosture('upright'))
+      expect(view.queryByTestId(HEADER)).toBeNull()
+      expect(view.queryByTestId(CONTENT)).toBeNull()
+    }
+  )
+
+  it.each([undefined, 'fullScreen', 'overFullScreen'] as const)(
+    'keeps clear of the insets when presented over the whole window (%s)',
+    async (presentationStyle) => {
+      setPosture('closed')
+      const view = await render(<></>)
+      await show({presentationStyle})
+
+      expect(headerSpace(view)).toEqual(sides(postures.closed.insets))
+      expect(contentSpace(view)).toEqual({...sides(postures.closed.insets), top: 0})
+    }
+  )
+
   it('leaves a sheet over it alone', async () => {
     setPosture('upright')
     const seen: EdgeInsets[] = []

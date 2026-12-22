@@ -138,15 +138,19 @@ export const ModalComponent: FC<ModalProps> = ({
   // For a modal rendered inside a fullScreen one on a Duo, where the hook above gives 0.
   const top = duoLayout?.insets.top ?? safeAreaTop
   const frame = duoLayout && !fullScreen ? overlayFrame(duoLayout) : null
+  const presentationStyle = props.presentationStyle ?? 'fullScreen'
+  // A pageSheet or a formSheet is a card of UIKit's own, clear of the status area and the strip.
+  const fillsWindow =
+    fullScreen && (presentationStyle === 'fullScreen' || presentationStyle === 'overFullScreen')
   // There a fullScreen modal keeps its header and its content clear of the status area and the
   // strip; its backgrounds still reach the edges of the window.
-  const clearOf = duoLayout && fullScreen ? duoLayout.insets : null
+  const clearOf = duoLayout && fillsWindow ? duoLayout.insets : null
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
   // Insets are read in the modal only in between: while it slides in or out they are passing values.
   const [coversPage, setCoversPage] = useState(false)
-  const willCoverPage = !!clearOf && (props.presentationStyle ?? 'fullScreen') === 'fullScreen'
+  const willCoverPage = !!clearOf && presentationStyle === 'fullScreen'
   useEffect(() => {
     if (!visible) setCoversPage(false)
   }, [visible])
