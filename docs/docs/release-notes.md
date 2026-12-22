@@ -30,6 +30,10 @@ code, so apps have to reinstall pods and rebuild. What to check is listed with e
   in** (one half of the open screen, or the window beside the strip), not of a full phone screen.
   Check: on the Duo simulator, open your sheets with a numeric `height`; such a sheet does not
   scroll, so use `height: 'auto'` for forms. See [Sheet heights](./guides/iphone-duo.md#sheet-heights).
+- **On iPhone Duo only, a sheet follows the keyboard by default.** A sheet that is not `fullScreen`
+  rises with the keyboard, whatever its `height`, and gets lower when there is not room for both,
+  because the keyboard takes the half of the screen the sheet is in. Check: open your sheets with a
+  field on the Duo simulator; pass `sticksToKeyboard: false` to keep one where it is.
 - **On iPhone Duo only, library overlays no longer turn an app to portrait** when they open while it
   is held in landscape. Check: open your modals, dialogs and action menus in landscape.
 - **The default colours changed.** `primary` is rust (`#A33C08`, was cyan) and `secondary` is tan
@@ -622,13 +626,22 @@ the fonts (see the font migration above).
   steps of its own to take; see the [iPhone Duo guide](./guides/iphone-duo.md). A `fullScreen` modal
   fills the window with its background and keeps its header and content clear of the status area and
   the strip, also when the phone folds or turns while it is open; it cannot draw content under the
-  status area there, so use React Native's own `Modal` for full-bleed media. Check: open your
-  full-screen modals on the Duo simulator, and give each the `backgroundColor` of its content and the
-  `headerBackgroundColor` of its header, which fill the space kept clear. Other devices are unchanged.
+  status area there, so use React Native's own `Modal` for full-bleed media, and give a `Header` or
+  `BottomMenu` in it `sideBar='off'`. A `TabWidget` with a pager sizes its tabs by its tab bar on a
+  Duo, not by the window. Check: open your full-screen modals on the Duo simulator, and give each the
+  `backgroundColor` of its content and the `headerBackgroundColor` of its header, which fill the
+  space kept clear. Other devices are unchanged.
 - **`layout.sideBar`** in `rott.config` and `RottProvider` (`'auto'` by default). `'off'` keeps bars
-  horizontal; see [Layout](./theming/rott-config.md#layout).
+  horizontal and turns the system's vertical bar off for the whole app, so there is no strip at the
+  side; your app writes no native code. See
+  [Turn the side bar off](./guides/iphone-duo.md#turn-the-side-bar-off).
+- **`sideBar` on `Header` and `BottomMenu`** (`'auto'` by default). `'off'` keeps that one bar
+  horizontal on a Duo, for example inside React Native's own `Modal` in a `Container`. A `Header`
+  with it lends its back button to no `TwoPane`.
 - **[`TwoPane`](./components/two-pane.md)** shows two related parts of a screen, side by side or one
-  above the other where there is room, and one at a time with Back where there is not.
+  above the other where there is room, and one at a time with Back where there is not. On an upright
+  Duo, when the keyboard leaves too little of the lower part, only the part being typed in shows, above
+  the keyboard.
 - **A built-in text, `COMMON.MORE`** ("More" / "Diğer"), for the side bar's last item. The side bar
   reads it from the library's own language files, so your app has nothing to add.
 - **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
@@ -656,12 +669,16 @@ your code:
 ### Needs a device check
 
 - iPhone Duo, on the simulator (iOS 27.3, Xcode 27.3): closed upright and sideways, open sideways
-  and upright, half open (sideways), and Split View with the app on the left; on the right for the
-  side bar only. Not every component was tried in every one of these; the
+  and upright, half open sideways and upright, and Split View with the app on the left and on the
+  right. Not every component was tried in every one of these; the
   [iPhone Duo guide](./guides/iphone-duo.md#what-was-checked) lists what was seen. Still to check: a
-  real iPhone Duo, a build with Xcode 26, an iPad and an iPhone-only app on an iPad, the keyboard
-  while the phone is half open and upright, Split View on the right beyond the side bar, and
-  VoiceOver.
+  real iPhone Duo, a build with Xcode 26, an iPad and an iPhone-only app on an iPad, VoiceOver (only
+  the accessibility tree was read; the reading order was not heard), the inner camera while it is
+  active (the system reserves a 58 x 37 point area inside the safe area that the library does not move
+  content away from; it cannot be tried on the simulator), a `TabWidget` inside a part of a
+  `TwoPane`, the `sideBar` prop of `Header` and `BottomMenu` on a device (tests only), and
+  `layout.sideBar: 'off'` set in `rott.config` (tests only), or while the phone is open and sideways,
+  in Split View or with a full-screen modal.
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the

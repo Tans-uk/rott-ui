@@ -27,6 +27,10 @@ migration adımıyla birlikte listelenir.
   ekranının değil. Kontrol edin: Duo simulator'ında sayısal `height` verdiğiniz sheet'leri açın; böyle
   bir sheet kaydırılmaz, formlar için `height: 'auto'` kullanın. Bkz.
   [Sheet yükseklikleri](./guides/iphone-duo.md#sheet-heights).
+- **Yalnız iPhone Duo'da, bir sheet default olarak keyboard'u izliyor.** `fullScreen` olmayan bir
+  sheet, `height`'ı ne olursa olsun keyboard ile yükselir ve ikisine birden yer yoksa alçalır; çünkü
+  keyboard, sheet'in içinde durduğu ekran yarısını kaplar. Kontrol edin: Duo simulator'ında alan
+  içeren sheet'lerinizi açın; birini yerinde tutmak için `sticksToKeyboard: false` verin.
 - **Yalnız iPhone Duo'da, library overlay'leri uygulama landscape tutulurken açıldığında artık onu
   portrait'e çevirmiyor.** Kontrol edin: modal, dialog ve action menu'lerinizi landscape'te açın.
 - **Default renkler değişti.** `primary` artık pas rengi (`#A33C08`, eskiden camgöbeği), `secondary` tan (`#EBA75E`, eskiden sarı). Griler, `danger`, `success`, `warning`, `info`, `mint`, primary, warning ve danger tone'ları, `success-notification` ve neutral alpha renkleri de değişti; tam liste [Renkler](./theming/colors.md) sayfasında. Migration: eski görünümü korumak için [Önceki renkleri koruyun](#keep-the-previous-colours) bölümündeki paleti `rott.config.ts` dosyanıza koyun. Renk içeren snapshot testleri değişir. Kontrol edin: yeni `primary` koyudur; bu yüzden `primary-outline` ve primary renkli metin veya ikonlar, default `Container` (`grey-800`) gibi koyu bir yüzeyde zor okunur: yaklaşık 2,2:1 (eski primary'de yaklaşık 2,8:1 idi). Orada solid `primary` ya da `secondary-outline` kullanın; bkz. [Koyu Yüzeyler](./theming/colors.md#dark-surfaces).
@@ -594,14 +598,21 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kendi atacağı iki adım daha vardır; bkz. [iPhone Duo rehberi](./guides/iphone-duo.md). `fullScreen`
   bir modal arka planıyla pencereyi doldurur; header'ını ve içeriğini, açıkken telefon katlansa ya da
   dönse de, status alanından ve şeritten uzak tutar. Orada status alanının altına içerik çizemez;
-  kenardan kenara medya için React Native'in kendi `Modal`'ını kullanın. Kontrol edin: full-screen
-  modal'larınızı Duo simulator'ında açın; her birine `backgroundColor` olarak içeriğinin,
-  `headerBackgroundColor` olarak header'ının rengini verin, boş bırakılan yeri bunlar doldurur. Diğer
-  cihazlarda bir şey değişmez.
+  kenardan kenara medya için React Native'in kendi `Modal`'ını kullanın ve içindeki `Header`'a ya da
+  `BottomMenu`'ye `sideBar='off'` verin. Pager'lı bir `TabWidget` Duo'da tab'larını pencereye göre
+  değil, tab bar'ına göre boyutlar. Kontrol edin: full-screen modal'larınızı Duo simulator'ında açın;
+  her birine `backgroundColor` olarak içeriğinin, `headerBackgroundColor` olarak header'ının rengini
+  verin, boş bırakılan yeri bunlar doldurur. Diğer cihazlarda bir şey değişmez.
 - `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
-  yatay tutar; bkz. [Layout](./theming/rott-config.md#layout).
+  yatay tutar ve sistemin dikey bar'ını bütün uygulama için kapatır; yanda şerit olmaz. Uygulamanız
+  native kod yazmaz. Bkz. [Side bar'ı kapatma](./guides/iphone-duo.md#turn-the-side-bar-off).
+- **`Header` ve `BottomMenu` üzerinde `sideBar`** (default `'auto'`). `'off'` yalnız o bar'ı Duo'da
+  yatay tutar; örneğin bir `Container` içinde React Native'in kendi `Modal`'ında. Bu prop'lu bir
+  `Header` geri butonunu hiçbir `TwoPane`'e ödünç vermez.
 - **[`TwoPane`](./components/two-pane.md)**, bir ekranın ilişkili iki parçasını yer olan yerde yan
-  yana ya da alt alta, yer olmayan yerde Back ile teker teker gösterir.
+  yana ya da alt alta, yer olmayan yerde Back ile teker teker gösterir. Dik tutulan bir Duo'da
+  keyboard alttaki parçada çok az yer bıraktığında yalnız yazı yazılan parça, keyboard'un üstünde
+  görünür.
 - Side bar'ın son öğesi için **built-in bir metin, `COMMON.MORE`** ("More" / "Diğer"). Side bar onu
   library'nin kendi dil dosyalarından okur; uygulamanızın ekleyeceği bir şey yoktur.
 - **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
@@ -629,11 +640,15 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
 - iPhone Duo, simulator'da (iOS 27.3, Xcode 27.3): kapalı dik ve yatay, açık yatay ve dik, yarı açık
-  (yatay) ve uygulama soldayken Split View; sağdayken yalnız side bar için. Bunların her birinde her
-  component denenmedi; nelerin görüldüğü
-  [iPhone Duo rehberinde](./guides/iphone-duo.md#what-was-checked) yazar. Henüz kontrol edilmedi:
-  gerçek bir iPhone Duo, Xcode 26 ile build, iPad ve iPad'de yalnız iPhone için olan bir uygulama,
-  telefon yarı açık ve dikken keyboard, sağdaki Split View'da side bar dışındakiler ve VoiceOver.
+  yatay ve dik, uygulama soldayken ve sağdayken Split View. Bunların her birinde her component
+  denenmedi; nelerin görüldüğü [iPhone Duo rehberinde](./guides/iphone-duo.md#what-was-checked)
+  yazar. Henüz kontrol edilmedi: gerçek bir iPhone Duo, Xcode 26 ile build, iPad ve iPad'de yalnız
+  iPhone için olan bir uygulama, VoiceOver (yalnız accessibility tree okundu; okuma sırası
+  dinlenmedi), iç kamera kullanımdayken (sistem safe area'nın içinde 58 x 37 point'lik bir alan ayırır
+  ve library içeriği bu alandan uzaklaştırmaz; simulator'da denenemez), bir `TwoPane` parçasının
+  içindeki `TabWidget`, `Header` ve `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde) ve
+  `layout.sideBar: 'off'`'un `rott.config`'te verilmesi (yalnız testlerde) ya da telefon açık ve
+  yatayken, Split View'da veya full-screen modal ile kullanılması.
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
