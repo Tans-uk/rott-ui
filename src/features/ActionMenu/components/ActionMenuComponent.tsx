@@ -14,7 +14,8 @@ import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {List} from '../../List'
 import {Pressable} from '../../Pressable'
-import type {ActionMenuProps, ActionModel} from '../models'
+import type {ActionMenuProps} from '../models'
+import type {InternalActionModel} from '../models/internalActionModel'
 import {ActionMenuStyles} from '../styles'
 import {heightWithoutRows} from '../utils/heightWithoutRows'
 
@@ -51,7 +52,8 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
     title: renderItemTitle,
     name: renderItemName,
     action: onAction,
-  }: ActionModel) => (
+    takesPressEvent,
+  }: InternalActionModel) => (
     <Pressable
       testID={`action-menu-data-${renderItemName}-test-id`}
       height={itemHeight}
@@ -59,8 +61,9 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
       alignItemsCenter
       accessibilityRole='button'
       accessibilityLabel={renderItemTitle}
-      // For the side bar's "More", whose items take the event; the type promises apps none.
-      onPress={(event) => (onAction as (event: GestureResponderEvent) => void)(event)}>
+      onPress={(event) =>
+        takesPressEvent ? (onAction as (event: GestureResponderEvent) => void)(event) : onAction()
+      }>
       <Label fontSize='lg' variant='grey-900' fontWeight={500}>
         {renderItemTitle}
       </Label>

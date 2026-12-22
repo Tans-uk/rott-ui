@@ -8,7 +8,7 @@ import {formatMessage} from '../../../libs'
 import {defaultThemeConfig} from '../../../providers'
 import {themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {useActionMenu} from '../../ActionMenu/hooks'
-import type {ActionModel} from '../../ActionMenu/models'
+import type {InternalActionModel} from '../../ActionMenu/models/internalActionModel'
 import {SideBarMenuItem} from '../../BottomMenu/components/SideBarMenuItem'
 import type {SideBarItem, SideBarSlot} from '../contexts'
 import type {SideBarEntry} from '../hooks'
@@ -110,15 +110,17 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout, ground}
             accessibilityState={{selected: hidden.some(({selected}) => selected)}}
             onPress={() =>
               showActionMenu({
-                data: hidden.map(({title, name, action}) => ({
-                  title,
-                  name,
-                  // An ActionMenu hands over the press event, which its public type leaves out.
-                  action: ((event: GestureResponderEvent) => {
-                    hideActionMenu()
-                    action(event)
-                  }) as ActionModel['action'],
-                })),
+                data: hidden.map(
+                  ({title, name, action}): InternalActionModel => ({
+                    title,
+                    name,
+                    takesPressEvent: true,
+                    action: ((event: GestureResponderEvent) => {
+                      hideActionMenu()
+                      action(event)
+                    }) as InternalActionModel['action'],
+                  })
+                ),
               })
             }
           />

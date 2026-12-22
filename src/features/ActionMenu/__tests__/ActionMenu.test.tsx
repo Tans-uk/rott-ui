@@ -109,26 +109,20 @@ describe('ActionMenu -> Custom Component', () => {
     })
   })
 
-  it('hands the press event to the action, and still calls one that takes nothing', async () => {
-    const withEvent = jest.fn()
-    let calls = 0
+  it('calls an action with no arguments, whatever the press was fired with', async () => {
+    const action = jest.fn()
     const {getByTestId} = await render(
       <ActionMenuComponent
-        data={[
-          {name: 'event', title: 'Event', action: withEvent},
-          {name: 'plain', title: 'Plain', action: () => void calls++},
-        ]}
+        data={[{name: 'plain', title: 'Plain', action}]}
         itemHeight={56}
         maxItem={5}
       />
     )
-    const event = {nativeEvent: {pageX: 12, pageY: 34}}
 
-    fireEvent.press(getByTestId(testId.childrenTestId('event')), event)
-    fireEvent.press(getByTestId(testId.childrenTestId('plain')), event)
+    fireEvent.press(getByTestId(testId.childrenTestId('plain')), {nativeEvent: {pageX: 12}})
 
-    expect(withEvent.mock.calls).toEqual([[event]])
-    expect(calls).toBe(1)
+    expect(action).toHaveBeenCalledTimes(1)
+    expect(action).toHaveBeenCalledWith()
   })
 })
 
