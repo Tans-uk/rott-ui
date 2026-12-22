@@ -1,6 +1,6 @@
 import React, {Fragment, useState, type FC} from 'react'
 
-import {StyleSheet, View, type LayoutChangeEvent} from 'react-native'
+import {StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent} from 'react-native'
 
 import type {ScreenLayout} from '../../../layout/screenLayout'
 import type {SideStrip} from '../../../layout/sideStrip'
@@ -8,6 +8,7 @@ import {formatMessage} from '../../../libs'
 import {defaultThemeConfig} from '../../../providers'
 import {themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {useActionMenu} from '../../ActionMenu/hooks'
+import type {ActionModel} from '../../ActionMenu/models'
 import {SideBarMenuItem} from '../../BottomMenu/components/SideBarMenuItem'
 import type {SideBarSlot} from '../contexts'
 import type {SideBarEntry} from '../hooks'
@@ -100,10 +101,11 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout, ground}
                 data: hidden.map(({title, name, action}) => ({
                   title,
                   name,
-                  action: () => {
+                  // An ActionMenu hands over the press event, which its public type leaves out.
+                  action: ((event: GestureResponderEvent) => {
                     hideActionMenu()
-                    action()
-                  },
+                    action(event)
+                  }) as ActionModel['action'],
                 })),
               })
             }

@@ -1,6 +1,8 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {type FC} from 'react'
 
+import type {GestureResponderEvent} from 'react-native'
+
 import {ActionMenu} from '..'
 import {useOverlayFrame, widthInFrame} from '../../../layout/useOverlayFrame'
 import {useTranslator} from '../../../libs'
@@ -57,7 +59,8 @@ export const ActionMenuComponent: FC<ActionMenuProps> = ({
       alignItemsCenter
       accessibilityRole='button'
       accessibilityLabel={renderItemTitle}
-      onPress={() => onAction()}>
+      // For the side bar's "More", whose items take the event; the type promises apps none.
+      onPress={(event) => (onAction as (event: GestureResponderEvent) => void)(event)}>
       <Label fontSize='lg' variant='grey-900' fontWeight={500}>
         {renderItemTitle}
       </Label>

@@ -745,6 +745,25 @@ describe('More', () => {
     expect(ids.slice(0, 2)).toEqual([LEFT, RIGHT])
     expect(ids.at(-1)).toBe(MORE)
   })
+
+  it('presses an item with the event of its row', async () => {
+    const items = menu(9)
+    const view = await render(
+      <Container>
+        <BottomMenu menuItems={items} />
+      </Container>
+    )
+    await act(async () => {
+      fireEvent.press(view.getByTestId(MORE))
+    })
+    const event = {nativeEvent: {pageX: 12, pageY: 34}}
+    await act(async () => {
+      fireEvent.press(view.getByTestId('action-menu-data-menu-8-test-id'), event)
+    })
+
+    expect(items[8]!.onPress).toHaveBeenCalledTimes(1)
+    expect(jest.mocked(items[8]!.onPress!).mock.calls[0]![0]).toBe(event)
+  })
 })
 
 describe('registration', () => {

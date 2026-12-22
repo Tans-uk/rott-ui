@@ -108,6 +108,28 @@ describe('ActionMenu -> Custom Component', () => {
       expect(mockCountCheck).toBe(index + 1)
     })
   })
+
+  it('hands the press event to the action, and still calls one that takes nothing', async () => {
+    const withEvent = jest.fn()
+    let calls = 0
+    const {getByTestId} = await render(
+      <ActionMenuComponent
+        data={[
+          {name: 'event', title: 'Event', action: withEvent},
+          {name: 'plain', title: 'Plain', action: () => void calls++},
+        ]}
+        itemHeight={56}
+        maxItem={5}
+      />
+    )
+    const event = {nativeEvent: {pageX: 12, pageY: 34}}
+
+    fireEvent.press(getByTestId(testId.childrenTestId('event')), event)
+    fireEvent.press(getByTestId(testId.childrenTestId('plain')), event)
+
+    expect(withEvent.mock.calls).toEqual([[event]])
+    expect(calls).toBe(1)
+  })
 })
 
 describe('ActionMenuHeader -> Custom Component', () => {

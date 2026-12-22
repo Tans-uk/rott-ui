@@ -1,5 +1,7 @@
 import {createContext, useContext, useId, useLayoutEffect, useRef, type ReactElement} from 'react'
 
+import type {GestureResponderEvent} from 'react-native'
+
 import type {SideEdge} from '../../../layout/sideStrip'
 import type {Variant} from '../../../models'
 import type {HeaderBack} from './headerBack'
@@ -16,7 +18,12 @@ export interface SideBarItem {
    * How a `menu` item appears in the menu behind "More" when the bar has no room for it. The other
    * slots always stay in the bar.
    */
-  overflow?: {title: string; name: string; selected?: boolean; action: () => void}
+  overflow?: {
+    title: string
+    name: string
+    selected?: boolean
+    action: (event: GestureResponderEvent) => void
+  }
 }
 
 export interface SideBarHost {

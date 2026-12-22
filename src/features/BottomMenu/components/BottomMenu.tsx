@@ -1,6 +1,6 @@
 import React, {type FC} from 'react'
 
-import {Platform, type GestureResponderEvent} from 'react-native'
+import {Platform} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
 import {themeConfig} from '../../../providers'
@@ -24,8 +24,7 @@ const sideBarItems = (menuItems: BottomMenuItemModel[]): SideBarItem[] =>
       title: item.title ?? item.accessibilityLabel ?? '',
       name: item.testID ?? key,
       selected: item.accessibilityState?.selected,
-      // An ActionMenu passes no event to its actions.
-      action: () => pressMenuItem(item, undefined as unknown as GestureResponderEvent),
+      action: (event) => pressMenuItem(item, event),
     },
   }))
 
