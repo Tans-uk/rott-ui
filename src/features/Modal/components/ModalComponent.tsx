@@ -110,7 +110,7 @@ export const ModalComponent: FC<ModalProps> = ({
   children,
   modals,
   modalContainerMarginBottom,
-  sticksToKeyboard = false,
+  sticksToKeyboard,
   sheetAnimation,
   ...props
 }: InternalModalProps) => {
@@ -173,8 +173,11 @@ export const ModalComponent: FC<ModalProps> = ({
   // the percentage is of a smaller area, which the keyboard can cover, so there any sheet sticks.
   const canStickToKeyboard =
     !fullScreen && (autoHeight || numericHeight < 50 || (!!frame && !cardMovesItself))
+  // On a Duo the keyboard can cover the whole area of a sheet, so there a sheet sticks unless the app
+  // says no. The provider's own instance with an empty stack has no sheet, and follows nothing.
+  const wantsToStick = sticksToKeyboard ?? (!!frame && modals?.length !== 0)
   // On a Duo a sheet with a numeric height gives way as well: its window can be 466 high.
-  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && sticksToKeyboard
+  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && wantsToStick
   const followsKeyboard = fitsKeyboard || cardMovesItself
 
   // Only an 'auto' sheet that sticks to the keyboard follows it (on a Duo also the two above): the
@@ -491,7 +494,7 @@ export const ModalComponent: FC<ModalProps> = ({
       {/* Elsewhere the scrim is the space above the card and the ground of the card's row. Beside a
           card in a frame there is more to cover, so it fills the window and the card lies on it. */}
       <KeyboardStickyView
-        enabled={canStickToKeyboard && sticksToKeyboard}
+        enabled={canStickToKeyboard && wantsToStick}
         {...(frame
           ? {testID: 'modal-frame-test-id', style: [frameColumn(frame), {bottom: 0}]}
           : undefined)}>

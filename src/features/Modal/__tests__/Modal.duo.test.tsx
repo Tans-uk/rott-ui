@@ -3,6 +3,7 @@ import React, {useEffect, useState} from 'react'
 import {
   AccessibilityInfo,
   I18nManager,
+  Keyboard,
   Modal as RNModal,
   StyleSheet,
   Text,
@@ -228,6 +229,11 @@ describe('a sheet that is open while the phone folds', () => {
 
 describe('a sheet and the keyboard on a Duo', () => {
   const sticks = (view: Awaited<ReturnType<typeof render>>) => view.getByTestId(FRAME).props.enabled
+  /** Off a Duo it has no test id. The first host view with the prop is the KeyboardProvider. */
+  const stickyView = (view: Awaited<ReturnType<typeof render>>) =>
+    view.UNSAFE_root.findAll(
+      (node: any) => typeof node.type === 'string' && 'enabled' in node.props
+    ).at(-1)!
 
   // The keyboard's top is at 951 - 336 = 615: a sheet of 50% starts at 713, behind it.
   it('upright: a sheet of 50% sticks to the keyboard and keeps its height', async () => {
@@ -260,13 +266,80 @@ describe('a sheet and the keyboard on a Duo', () => {
     }
   )
 
-  it('does not stick when the sheet does not ask for it, or moves its own card', async () => {
+  describe('without sticksToKeyboard', () => {
+    it("an 'auto' sheet follows the keyboard", async () => {
+      const setKeyboard = captureKeyboard()
+      setPosture('closed')
+      const view = await render(<></>)
+      await show({height: 'auto'})
+      expect(sticks(view)).toBe(true)
+      expect(cardBox(view).maxHeight).toBeCloseTo(610.2)
+
+      await setKeyboard(300)
+      expect(cardBox(view).maxHeight).toBe(378)
+    })
+
+    it('a sheet with a numeric height follows it too', async () => {
+      const setKeyboard = captureKeyboard()
+      setPosture('closedLandscapeRight')
+      const view = await render(<></>)
+      await show({height: 40})
+      expect(sticks(view)).toBe(true)
+      expect(cardBox(view).height).toBeCloseTo(186.4)
+
+      await setKeyboard(300)
+      expect(cardBox(view).height).toBe(166)
+    })
+
+    it('a modal that moves its own card does not stick', async () => {
+      setPosture('upright')
+      const view = await render(<></>)
+      await show({height: 100, transparent: true})
+      expect(sticks(view)).toBe(false)
+    })
+
+    it('on any other device a sheet does not stick', async () => {
+      setPosture('plainPhone')
+      const view = await render(<></>)
+      await show({height: 40})
+      expect(stickyView(view).props.enabled).toBe(false)
+
+      await act(async () => Modal.hideModal())
+      await show({height: 'auto'})
+      expect(stickyView(view).props.enabled).toBe(false)
+    })
+
+    it('no sheet listens to the keyboard while no modal is shown', async () => {
+      setPosture('upright')
+      const listen = jest.spyOn(Keyboard, 'addListener')
+      const calls = () => listen.mock.calls.filter(([event]) => event === 'keyboardWillShow').length
+      await render(<></>)
+
+      // Other parts of the app listen from the start; the sheet does only once it is there.
+      const before = calls()
+      await show({height: 'auto'})
+      expect(calls()).toBe(before + 1)
+    })
+  })
+
+  it.each(['auto', 40] as const)(
+    'a sheet of height %s stays where it is with sticksToKeyboard false',
+    async (height) => {
+      const setKeyboard = captureKeyboard()
+      setPosture('closedLandscapeRight')
+      const view = await render(<></>)
+      await show({height, sticksToKeyboard: false})
+      expect(sticks(view)).toBe(false)
+
+      const before = cardBox(view)
+      await setKeyboard(300)
+      expect(cardBox(view)).toEqual(before)
+    }
+  )
+
+  it('does not stick when it moves its own card, also when asked to', async () => {
     setPosture('upright')
     const view = await render(<></>)
-    await show({height: 40})
-    expect(sticks(view)).toBe(false)
-
-    await act(async () => Modal.hideModal())
     await show({height: 100, transparent: true, sticksToKeyboard: true})
     expect(sticks(view)).toBe(false)
   })
@@ -279,11 +352,7 @@ describe('a sheet and the keyboard on a Duo', () => {
     const view = await render(<></>)
     await show({height, sticksToKeyboard: true})
 
-    // The first host view with the prop is the KeyboardProvider around the app.
-    const sticky = view.UNSAFE_root.findAll(
-      (node: any) => typeof node.type === 'string' && 'enabled' in node.props
-    ).at(-1)
-    expect(sticky!.props.enabled).toBe(enabled)
+    expect(stickyView(view).props.enabled).toBe(enabled)
   })
 
   it('goes through a turn and a fold with the keyboard up', async () => {
