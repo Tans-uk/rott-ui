@@ -13,6 +13,12 @@ import {SideBarMenuItem} from './SideBarMenuItem'
 
 interface BottomMenuProps {
   menuItems: BottomMenuItemModel[]
+  /**
+   * `'auto'` (the default): in a Container on iPhone Duo the items go into the bar at its side.
+   * `'off'`: they stay in this horizontal menu. For a BottomMenu inside React Native's own Modal,
+   * or a portal, in a Container: that bar is behind it.
+   */
+  sideBar?: 'auto' | 'off'
 }
 
 /** The items as they go into the side bar, or behind "More" there. */
@@ -28,13 +34,14 @@ const sideBarItems = (menuItems: BottomMenuItemModel[]): SideBarItem[] =>
     },
   }))
 
-export const BottomMenu: FC<BottomMenuProps> = ({menuItems}) => {
+export const BottomMenu: FC<BottomMenuProps> = ({menuItems, sideBar = 'auto'}) => {
   const {bottom} = useSafeArea()
-  const inSideBar = useSideBarHost() !== null
+  const host = useSideBarHost()
+  const inSideBar = host !== null && sideBar !== 'off'
 
   useSideBarItems(
     'menu',
-    inSideBar ? sideBarItems(menuItems) : [],
+    inSideBar ? sideBarItems(menuItems) : null,
     // By name, so that the bar can tell what is readable on it.
     themeConfig.colors.secondary ? 'secondary' : undefined
   )

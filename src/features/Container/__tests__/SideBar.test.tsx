@@ -1201,4 +1201,59 @@ describe("a bar with sideBar 'off'", () => {
     fireEvent.press(view.getByTestId(back))
     expect(onBack).toHaveBeenCalledTimes(1)
   })
+
+  it('draws the horizontal BottomMenu, which still covers the bottom of the content', async () => {
+    setPosture('closed')
+    const view = await render(
+      <Container>
+        <Header back />
+        <Content testID='content' hasBottomMenu />
+        <BottomMenu sideBar='off' menuItems={menu(2)} />
+      </Container>
+    )
+
+    expect(buttonIds(bar(view))).toEqual([LEFT])
+    expect(buttonIds(view.getByTestId('bottom-menu-container'))).toEqual(['menu-0', 'menu-1'])
+    expect(flat(view.getByTestId('content').props.style).paddingBottom).toBe(88)
+    // The bar has the colour of the Container, not of the menu.
+    expect(flat(bar(view).props.style).backgroundColor).toBe(themeConfig.colors['grey-800'])
+  })
+
+  it('takes the buttons out of the bar and puts them back when it changes', async () => {
+    setPosture('closed')
+    const screen = (sideBar?: 'auto' | 'off') => (
+      <Container>
+        <Header sideBar={sideBar} back title='Title' />
+        <BottomMenu sideBar={sideBar} menuItems={menu(1)} />
+      </Container>
+    )
+    const view = await render(screen('auto'))
+    expect(buttonIds(bar(view))).toEqual([LEFT, 'menu-0'])
+
+    await view.rerenderAsync(screen('off'))
+    expect(view.queryByTestId('side-bar')).toBeNull()
+    expect(view.getAllByRole('button').map(({props}) => props.testID)).toEqual([LEFT, 'menu-0'])
+
+    await view.rerenderAsync(screen())
+    expect(buttonIds(bar(view))).toEqual([LEFT, 'menu-0'])
+    expect(view.queryByTestId('bottom-menu-container')).toBeNull()
+  })
+
+  it('changes nothing on another device, and reaches no native view', async () => {
+    setPosture('plainPhone')
+    const items = menu(2)
+    const screen = (props: {sideBar?: 'off'}) => (
+      <Container>
+        <Header {...props} back rightIcon={search} title='Title' />
+        <BottomMenu {...props} menuItems={items} />
+      </Container>
+    )
+    // As text: functions are left out, everything else a native view gets is compared.
+    const drawn = async (props: {sideBar?: 'off'}) =>
+      JSON.stringify((await render(screen(props))).toJSON())
+
+    const [without, off] = [await drawn({}), await drawn({sideBar: 'off'})]
+    expect(without).toContain('bottom-menu-container')
+    expect(off).toBe(without)
+  })
 })
