@@ -20,7 +20,7 @@ import {
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
-import {clearSpace, KeptClear} from '../../../layout/KeptClear'
+import {clearSpace, InsetsProvider, KeptClear, ModalInsetsFeed} from '../../../layout/KeptClear'
 import {overlayFrame} from '../../../layout/overlayFrame'
 import {frameColumn, useDuoLayout} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
@@ -140,6 +140,15 @@ export const ModalComponent: FC<ModalProps> = ({
   // There a fullScreen modal keeps its header and its content clear of the status area and the
   // strip; its backgrounds still reach the edges of the window.
   const clearOf = duoLayout && fullScreen ? duoLayout.insets : null
+
+  // Whether the page is out of the window behind this modal. That is settled when the modal is
+  // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
+  // Insets are read in the modal only in between: while it slides in or out they are passing values.
+  const [coversPage, setCoversPage] = useState(false)
+  const willCoverPage = !!clearOf && (props.presentationStyle ?? 'fullScreen') === 'fullScreen'
+  useEffect(() => {
+    if (!visible) setCoversPage(false)
+  }, [visible])
 
   const maxHeight = frame ? frame.height : display.setHeightDevice(100)
 
@@ -515,6 +524,20 @@ export const ModalComponent: FC<ModalProps> = ({
     </>
   )
 
+  const body = sheetMotion ? (
+    <SheetMotion
+      key={id}
+      modal={sheetModal}
+      closing={sheetClosing}
+      sheetHeight={sheetHeight}
+      dragY={translateY}
+      onExited={completeHide ?? (() => Modal.hideModal(id))}>
+      {renderBody}
+    </SheetMotion>
+  ) : (
+    renderBody(animatedStyles)
+  )
+
   return (
     <RNModal
       statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
@@ -527,19 +550,23 @@ export const ModalComponent: FC<ModalProps> = ({
       // React Native allows portrait only when told nothing, and would turn an app held in landscape.
       // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
       {...(duoLayout ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
-      {...props}>
-      {sheetMotion ? (
-        <SheetMotion
-          key={id}
-          modal={sheetModal}
-          closing={sheetClosing}
-          sheetHeight={sheetHeight}
-          dragY={translateY}
-          onExited={completeHide ?? (() => Modal.hideModal(id))}>
-          {renderBody}
-        </SheetMotion>
+      {...props}
+      {...(willCoverPage
+        ? {
+            onShow: (event) => {
+              setCoversPage(true)
+              props.onShow?.(event)
+            },
+          }
+        : undefined)}>
+      {duoLayout && (coversPage || willCoverPage) ? (
+        // The page's insets, which the context has here, are out of date after a fold or a turn.
+        <InsetsProvider insets={duoLayout.insets}>
+          {coversPage && visible && <ModalInsetsFeed />}
+          {body}
+        </InsetsProvider>
       ) : (
-        renderBody(animatedStyles)
+        body
       )}
     </RNModal>
   )

@@ -141,18 +141,26 @@ const initialScreen = Dimensions.get('screen')
 const DUO_SCREEN: Size = {width: 466, height: 678}
 
 /**
- * Puts the store and Dimensions into a posture. Wrap it in act() while a component is mounted, and
- * call resetPosture() after each test.
+ * As setPosture, but without the insets: what is known while the page is out of the window, behind
+ * a fullScreen modal, and so reports none.
  */
-export const setPosture = (name: PostureName | 'plainPhone') => {
-  const {native, window, insets} = name === 'plainPhone' ? plainPhone : postures[name]
+export const setPostureWithoutInsets = (name: PostureName | 'plainPhone') => {
+  const {native, window} = name === 'plainPhone' ? plainPhone : postures[name]
 
   setNativeState(native)
   Dimensions.set({
     window: {...initialWindow, ...window},
     screen: {...initialScreen, ...(native ? DUO_SCREEN : window)},
   })
-  setInsets(insets)
+}
+
+/**
+ * Puts the store and Dimensions into a posture. Wrap it in act() while a component is mounted, and
+ * call resetPosture() after each test.
+ */
+export const setPosture = (name: PostureName | 'plainPhone') => {
+  setPostureWithoutInsets(name)
+  setInsets((name === 'plainPhone' ? plainPhone : postures[name]).insets)
 }
 
 /** Undoes setPosture: the store and Dimensions are as they were when this file was loaded. */
