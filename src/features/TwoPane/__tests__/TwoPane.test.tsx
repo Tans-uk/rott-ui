@@ -1,4 +1,4 @@
-import React, {useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
+import React, {Profiler, useEffect, useLayoutEffect, useState, type ReactNode} from 'react'
 
 import {
   BackHandler,
@@ -11,7 +11,7 @@ import {
 } from 'react-native'
 
 import {act, fireEvent, render, renderAsync, within} from '../../../__tests__/utils/testUtils'
-import {settleLists} from '../../../layout/__fixtures__/overlays'
+import {captureKeyboard, settleLists} from '../../../layout/__fixtures__/overlays'
 import {
   postures,
   resetPosture,
@@ -803,6 +803,204 @@ describe('the keyboard', () => {
 
     expect(shown(view)).toEqual([FIRST])
     expect(dismiss).not.toHaveBeenCalled()
+  })
+})
+
+describe('the keyboard while the panes are stacked', () => {
+  const HEIGHT = 446
+  const mounted = jest.fn()
+  const Field = ({name}: {name: string}) => {
+    useEffect(() => mounted(name), [])
+
+    return <TextInput testID={name} defaultValue={name} />
+  }
+  const App = (props: Partial<TwoPaneProps> & {header?: HeaderProps | null}) => (
+    <Screen first={<Field name='a' />} second={<Field name='b' />} {...props} />
+  )
+  /**
+   * The focused field is in this pane, or in none. As React Native does, measureLayout fails for
+   * a view that is no ancestor and for one that is not displayed.
+   */
+  const focusIn = (testID: string | null) =>
+    jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue({
+      measureLayout: (
+        pane: {props: {testID: string; style: unknown}},
+        onSuccess: (...box: number[]) => void,
+        onFail: () => void
+      ) =>
+        pane.props.testID === testID && flat(pane.props.style).display !== 'none'
+          ? onSuccess(0, 0, 100, 44)
+          : onFail(),
+    } as never)
+  const upright = async (props?: React.ComponentProps<typeof App>) => {
+    const view = await render(<App {...props} />)
+    await layout(view, {x: 0, y: 138, width: 669, height: 813})
+
+    return view
+  }
+
+  beforeEach(() => {
+    mounted.mockClear()
+    setPosture('upright')
+  })
+
+  it.each([
+    [SECOND, FIRST],
+    [FIRST, SECOND],
+  ])('leaves the pane with the focused field: %s', async (focused, other) => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
+    const back = jest.spyOn(BackHandler, 'addEventListener')
+    const keyboard = captureKeyboard()
+    // The app's choice is as unimportant as it is while both show.
+    const props = {showSecond: focused === FIRST, onBack: jest.fn()}
+    const view = await upright(props)
+    const before = [paneStyle(view, FIRST), paneStyle(view, SECOND)]
+    const fields = [view.getByTestId('a'), view.getByTestId('b')]
+
+    focusIn(focused)
+    await keyboard(HEIGHT)
+    expect(shown(view)).toEqual([focused])
+    expect(paneStyle(view, focused)).toEqual({flex: 1})
+    expect(paneStyle(view, other)).toEqual({display: 'none'})
+    expect(backs(view)).toHaveLength(0)
+
+    await view.rerenderAsync(<App {...props} showSecond={!props.showSecond} />)
+    expect(shown(view)).toEqual([focused])
+    expect(backs(view)).toHaveLength(0)
+
+    await keyboard(0)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    expect([paneStyle(view, FIRST), paneStyle(view, SECOND)]).toEqual(before)
+
+    expect([view.getByTestId('a'), view.getByTestId('b')]).toEqual(fields)
+    expect(mounted).toHaveBeenCalledTimes(2)
+    expect(dismiss).not.toHaveBeenCalled()
+    expect(back).not.toHaveBeenCalled()
+  })
+
+  it('offers no Back without a Header either', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright({header: null, showSecond: true, onBack: jest.fn()})
+    focusIn(SECOND)
+    await keyboard(HEIGHT)
+
+    expect(shown(view)).toEqual([SECOND])
+    expect(backs(view)).toHaveLength(0)
+  })
+
+  it('leaves both when the focused field is in neither, or none is focused', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    focusIn(null)
+    await keyboard(HEIGHT)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+
+    await keyboard(0)
+    jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue(null as never)
+    await keyboard(HEIGHT)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+  })
+
+  it('follows a focus that arrives after the keyboard, or moves to the other pane', async () => {
+    const keyboard = captureKeyboard()
+    const view = await upright()
+    const focus = async (testID: string | null, field: string) => {
+      focusIn(testID)
+      await act(async () => {
+        // As native does: the event goes up from the field.
+        fireEvent(view.getByTestId(field, hidden), 'focus')
+      })
+    }
+    await focus(FIRST, 'a')
+    expect(shown(view)).toEqual([FIRST, SECOND])
+
+    focusIn(null)
+    await keyboard(HEIGHT)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    await focus(FIRST, 'a')
+    expect(shown(view)).toEqual([FIRST])
+
+    await focus(SECOND, 'b')
+    expect(shown(view)).toEqual([SECOND])
+    expect(mounted).toHaveBeenCalledTimes(2)
+  })
+
+  it('is seen when it is already up as the panes become stacked', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
+    const keyboard = captureKeyboard()
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    focusIn(SECOND)
+    setPosture('openLeft')
+    const view = await render(<App />)
+    expect(shown(view)).toEqual([FIRST, SECOND])
+
+    await act(async () => setPosture('upright'))
+    expect(shown(view)).toEqual([SECOND])
+    await act(async () => setPosture('openLeft'))
+    expect(shown(view)).toEqual([FIRST, SECOND])
+
+    // Closed while nobody listened.
+    jest.mocked(Keyboard.isVisible).mockReturnValue(false)
+    await keyboard(0)
+    await act(async () => setPosture('upright'))
+    expect(shown(view)).toEqual([FIRST, SECOND])
+    expect(dismiss).not.toHaveBeenCalled()
+  })
+
+  it('still closes for a change of the pane after the phone is folded', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {})
+    const keyboard = captureKeyboard()
+    const view = await upright({showSecond: true})
+    focusIn(SECOND)
+    await keyboard(HEIGHT)
+    await act(async () => setPosture('closed'))
+    expect(shown(view)).toEqual([SECOND])
+    expect(dismiss).not.toHaveBeenCalled()
+
+    await view.rerenderAsync(<App />)
+    expect(shown(view)).toEqual([FIRST])
+    expect(dismiss).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['openLeft', 'halfOpen', 'closed', 'plainPhone', 'tablet'] as const)(
+    'is not listened to in any other arrangement: %s',
+    async (name) => {
+      const keyboard = captureKeyboard()
+      if (name === 'tablet') setWindow(1024, 768)
+      else setPosture(name)
+      const renders = jest.fn()
+      // The provider has listeners of its own.
+      const view = await render(<></>)
+      jest.mocked(Keyboard.addListener).mockClear()
+      await view.rerenderAsync(
+        <Profiler id='panes' onRender={renders}>
+          <App />
+        </Profiler>
+      )
+      const before = view.toJSON()
+      renders.mockClear()
+      focusIn(SECOND)
+      await keyboard(HEIGHT)
+
+      expect(Keyboard.addListener).not.toHaveBeenCalled()
+      expect(view.getByTestId(ROOT).props.onFocus).toBeUndefined()
+      expect(view.toJSON()).toEqual(before)
+      expect(renders).not.toHaveBeenCalled()
+    }
+  )
+
+  it('is no longer listened to after the component', async () => {
+    const remove = jest.fn()
+    jest.spyOn(Keyboard, 'addListener').mockReturnValue({remove} as never)
+    // The provider has listeners of its own.
+    const view = await render(<></>)
+    jest.mocked(Keyboard.addListener).mockClear()
+    await view.rerenderAsync(<App />)
+    expect(Keyboard.addListener).toHaveBeenCalledTimes(2)
+    remove.mockClear()
+    await view.rerenderAsync(<></>)
+
+    expect(remove).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -6,7 +6,7 @@ import {RottUiContext} from '../../../contexts'
 import {useScreenLayout} from '../../../layout/useScreenLayout'
 import {display} from '../../../utils'
 import {ENCLOSED, SideBarContext, type SideBarContextValue} from '../../Container/contexts'
-import {useKeyboardDismissal, usePaneBack, useWindowBox} from '../hooks'
+import {useKeyboardDismissal, useKeyboardPane, usePaneBack, useWindowBox} from '../hooks'
 import type {TwoPaneProps} from '../models'
 import {paneArrangement, paneSplit} from '../utils'
 import {PaneBackButton} from './PaneBackButton'
@@ -31,7 +31,8 @@ const visibility = (isVisible: boolean): ViewProps => ({
 /**
  * Two related parts of a screen, such as a list and its detail. A wide window shows both, a narrow
  * one shows one of them and offers Back. On an open iPhone Duo they meet where the screen folds.
- * Both stay mounted in every posture. It fills the space it gets and adds no scroll view: give each
+ * Upright they are stacked, and while the keyboard covers the lower half only the pane with the focused
+ * field shows. Both stay mounted in every posture. It fills the space it gets and adds no scroll view: give each
  * part its own. For whole screens: put it in the screen's Container, which keeps the strip at the side
  * of an iPhone Duo free. A Container inside a part does not, and with the outer one it changes nothing.
  * Inside a sheet, a dialog or a modal it shows one part, a `fullScreen` modal included.
@@ -53,12 +54,18 @@ export const TwoPane: FC<TwoPaneProps> = ({
   // Whatever React draws nothing for: `second={id && <Detail />}` gives false.
   const hasSecond = second !== undefined && second !== null && typeof second !== 'boolean'
   const arrangement = hasSecond && onScreen ? paneArrangement(layout) : 'single'
+  const keyboard = useKeyboardPane(arrangement === 'rows')
   const split =
-    arrangement === 'single' ? null : paneSplit(arrangement, box, layout, I18nManager.isRTL)
+    arrangement === 'single' || keyboard.pane
+      ? null
+      : paneSplit(arrangement, box, layout, I18nManager.isRTL)
   const columns = arrangement === 'columns'
-  const isSecondAlone = !split && hasSecond && showSecond
+  // Alone by the app's choice, which offers Back. A pane the keyboard leaves alone is not.
+  const isSecondAlone = arrangement === 'single' && hasSecond && showSecond
+  const showsFirst = !!split || (keyboard.pane ? keyboard.pane === 'first' : !isSecondAlone)
+  const showsSecond = !!split || isSecondAlone || keyboard.pane === 'second'
 
-  useKeyboardDismissal(!split, isSecondAlone)
+  useKeyboardDismissal(arrangement === 'single', isSecondAlone)
   const pressInRow = usePaneBack(isSecondAlone ? onBack : undefined)
 
   // Bars inside a pane belong to the pane: they stay in it, and a hidden one shows no buttons in
@@ -74,6 +81,7 @@ export const TwoPane: FC<TwoPaneProps> = ({
       testID={testID}
       collapsable={false}
       onLayout={onLayout}
+      onFocus={keyboard.onFocus}
       style={columns ? styles.sideBySide : styles.stacked}>
       {pressInRow && (
         <View style={[styles.backRow, {paddingHorizontal: display.px(12)}]}>
@@ -88,11 +96,12 @@ export const TwoPane: FC<TwoPaneProps> = ({
 
       <SideBarContext.Provider value={paneContext}>
         <View
+          ref={keyboard.firstRef}
           testID='two-pane-first'
-          {...visibility(!isSecondAlone)}
+          {...visibility(showsFirst)}
           style={[
-            isSecondAlone && styles.hidden,
-            !isSecondAlone && !split && styles.fill,
+            !showsFirst && styles.hidden,
+            showsFirst && !split && styles.fill,
             split && columns && {width: split.firstSize, paddingEnd: split.firstPadding},
             split && !columns && {height: split.firstSize, paddingBottom: split.firstPadding},
           ]}>
@@ -101,10 +110,11 @@ export const TwoPane: FC<TwoPaneProps> = ({
 
         {hasSecond && (
           <View
+            ref={keyboard.secondRef}
             testID='two-pane-second'
-            {...visibility(!!split || isSecondAlone)}
+            {...visibility(showsSecond)}
             style={[
-              split || isSecondAlone ? styles.fill : styles.hidden,
+              showsSecond ? styles.fill : styles.hidden,
               split &&
                 (columns ? {paddingStart: split.secondPadding} : {paddingTop: split.secondPadding}),
             ]}>
