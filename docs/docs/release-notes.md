@@ -18,7 +18,8 @@ them.
 **A new default look, and options that were ignored now work.** The default colours, fonts and
 bundled images change to a Rottweiler theme, and nothing from the app Rott UI grew out of stays in
 the package. The theme's reference device and fonts take effect, sizes accept percentages, and a
-modal no longer needs `visible: true` to be drawn. What to check is listed with each change.
+modal no longer needs `visible: true` to be drawn. It also adds iPhone Duo support, with native iOS
+code, so apps have to reinstall pods and rebuild. What to check is listed with each change.
 
 ### Breaking changes
 
@@ -322,7 +323,8 @@ the fonts (see the font migration above).
 - **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
   drawn at the device height scaled by its width, so they ran past the bottom on wide phones (430
   wide: about 10%) and stopped short on narrow ones (375 wide: about 4%). Check: content you placed
-  at the very bottom of such a modal.
+  at the very bottom of such a modal. On iPhone Duo a sheet with `height: 100` is as tall as the area
+  it is laid out in.
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
 - `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
@@ -617,14 +619,18 @@ the fonts (see the font migration above).
   keep the size they have on an ordinary iPhone, the `Container` keeps the side strip free, `Header`
   buttons and `BottomMenu` items move into a side bar when the phone is closed or held sideways, and
   sheets, dialogs, menus and toasts stay off the fold. An app that moves to Xcode 27 also has two
-  steps of its own to take; see the [iPhone Duo guide](./guides/iphone-duo.md).
+  steps of its own to take; see the [iPhone Duo guide](./guides/iphone-duo.md). A `fullScreen` modal
+  fills the window with its background and keeps its header and content clear of the status area and
+  the strip, also when the phone folds or turns while it is open; it cannot draw content under the
+  status area there, so use React Native's own `Modal` for full-bleed media. Check: open your
+  full-screen modals on the Duo simulator, and give each the `backgroundColor` of its content. Other
+  devices are unchanged.
 - **`layout.sideBar`** in `rott.config` and `RottProvider` (`'auto'` by default). `'off'` keeps bars
   horizontal; see [Layout](./theming/rott-config.md#layout).
 - **[`TwoPane`](./components/two-pane.md)** shows two related parts of a screen, side by side or one
   above the other where there is room, and one at a time with Back where there is not.
-- **A built-in text, `COMMON.MORE`** ("More" / "Diğer"), for the side bar's last item. The library
-  reads it from its own language files. If your app renders its own `IntlProvider` inside
-  `RottProvider` and reads the library's keys with `useTranslator`, include this one too.
+- **A built-in text, `COMMON.MORE`** ("More" / "Diğer"), for the side bar's last item. The side bar
+  reads it from the library's own language files, so your app has nothing to add.
 - **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
   and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
   stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
@@ -649,9 +655,13 @@ your code:
 
 ### Needs a device check
 
-- Checked on the iPhone Duo simulator (iOS 27.3, Xcode 27.3) in every posture, including both sides
-  of Split View. Still to check: a real device, a build with Xcode 26, an iPhone-only app on an iPad,
-  the keyboard while the phone is half open and upright, and VoiceOver.
+- iPhone Duo, on the simulator (iOS 27.3, Xcode 27.3): closed upright and sideways, open sideways
+  and upright, half open (sideways), and Split View with the app on the left; on the right for the
+  side bar only. Not every component was tried in every one of these; the
+  [iPhone Duo guide](./guides/iphone-duo.md#what-was-checked) lists what was seen. Still to check: a
+  real iPhone Duo, a build with Xcode 26, an iPad and an iPhone-only app on an iPad, the keyboard
+  while the phone is half open and upright, Split View on the right beyond the side bar, and
+  VoiceOver.
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the

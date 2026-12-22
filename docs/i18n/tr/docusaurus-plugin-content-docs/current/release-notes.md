@@ -15,7 +15,7 @@ migration adımıyla birlikte listelenir.
 
 ## 0.18.0 {#0180}
 
-**Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
+**Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Native iOS koduyla iPhone Duo desteği de ekleniyor; bu yüzden uygulamaların pod'ları yeniden kurup rebuild alması gerekiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
 
 ### Breaking change'ler {#breaking-changes}
 
@@ -280,7 +280,8 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 - **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
   genişliğe göre ölçeklenerek çiziliyordu; bu yüzden geniş telefonlarda alttan taşıyor (430 genişlik:
   yaklaşık %10), dar telefonlarda kısa kalıyordu (375 genişlik: yaklaşık %4). Kontrol edin: böyle bir
-  modal'ın en altına yerleştirdiğiniz içerik.
+  modal'ın en altına yerleştirdiğiniz içerik. iPhone Duo'da `height: 100` olan bir sheet,
+  yerleştirildiği alan kadar yüksektir.
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
 - `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
@@ -590,14 +591,18 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   kontroller sıradan bir iPhone'daki boyutlarını korur, `Container` yandaki şeridi boş bırakır,
   telefon kapalıyken ya da yatay tutulurken `Header` butonları ve `BottomMenu` öğeleri bir side bar'a
   taşınır; sheet, dialog, menu ve toast'lar fold'dan uzak durur. Xcode 27'ye geçen bir uygulamanın
-  kendi atacağı iki adım daha vardır; bkz. [iPhone Duo rehberi](./guides/iphone-duo.md).
+  kendi atacağı iki adım daha vardır; bkz. [iPhone Duo rehberi](./guides/iphone-duo.md). `fullScreen`
+  bir modal arka planıyla pencereyi doldurur; header'ını ve içeriğini, açıkken telefon katlansa ya da
+  dönse de, status alanından ve şeritten uzak tutar. Orada status alanının altına içerik çizemez;
+  kenardan kenara medya için React Native'in kendi `Modal`'ını kullanın. Kontrol edin: full-screen
+  modal'larınızı Duo simulator'ında açın ve her birine içeriğinin `backgroundColor`'ını verin. Diğer
+  cihazlarda bir şey değişmez.
 - `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
   yatay tutar; bkz. [Layout](./theming/rott-config.md#layout).
 - **[`TwoPane`](./components/two-pane.md)**, bir ekranın ilişkili iki parçasını yer olan yerde yan
   yana ya da alt alta, yer olmayan yerde Back ile teker teker gösterir.
-- Side bar'ın son öğesi için **built-in bir metin, `COMMON.MORE`** ("More" / "Diğer"). Library onu
-  kendi dil dosyalarından okur. Uygulamanız `RottProvider` içinde kendi `IntlProvider`'ını render
-  ediyor ve library key'lerini `useTranslator` ile okuyorsa bunu da ekleyin.
+- Side bar'ın son öğesi için **built-in bir metin, `COMMON.MORE`** ("More" / "Diğer"). Side bar onu
+  library'nin kendi dil dosyalarından okur; uygulamanızın ekleyeceği bir şey yoktur.
 - **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
   `selectedTitleVariant` seçili olanın rengini belirler; ikisi de bir theme renk adı alır. Default'lar
   `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
@@ -622,9 +627,12 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
-- iPhone Duo simulator'ında (iOS 27.3, Xcode 27.3) her duruşta, Split View'ın iki tarafı dahil,
-  kontrol edildi. Henüz kontrol edilmedi: gerçek cihaz, Xcode 26 ile build, iPad'de yalnız iPhone
-  için olan bir uygulama, telefon yarı açık ve dikken keyboard ve VoiceOver.
+- iPhone Duo, simulator'da (iOS 27.3, Xcode 27.3): kapalı dik ve yatay, açık yatay ve dik, yarı açık
+  (yatay) ve uygulama soldayken Split View; sağdayken yalnız side bar için. Bunların her birinde her
+  component denenmedi; nelerin görüldüğü
+  [iPhone Duo rehberinde](./guides/iphone-duo.md#what-was-checked) yazar. Henüz kontrol edilmedi:
+  gerçek bir iPhone Duo, Xcode 26 ile build, iPad ve iPad'de yalnız iPhone için olan bir uygulama,
+  telefon yarı açık ve dikken keyboard, sağdaki Split View'da side bar dışındakiler ve VoiceOver.
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
