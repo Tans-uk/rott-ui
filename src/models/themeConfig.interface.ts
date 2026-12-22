@@ -37,7 +37,9 @@ export interface ThemeConfig {
     /**
      * `'auto'` (the default): where the system reserves a strip at the side of the window, as on
      * iPhone Duo, a Container moves the Header's buttons and the BottomMenu's items into it.
-     * `'off'`: bars stay horizontal; the Container still keeps the strip free.
+     * `'off'`: bars stay horizontal, and the system's own vertical bar is turned off for the whole
+     * app, so there is no strip. That needs an app whose native code was rebuilt with this version;
+     * otherwise the strip stays, and the Container keeps it free.
      */
     sideBar?: 'auto' | 'off'
   }
