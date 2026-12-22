@@ -389,7 +389,12 @@ static NSDictionary<NSString *, id> *_Nullable RottFold(RottRegionView *view)
     return;
   }
 
-  _isDuo = _isDuo || RottTraitsAreOfDuo(scene.traitCollection);
+  // An iPhone-only app on an iPad has the phone idiom as well, and a window there that is regular in
+  // both directions would pass for an open Duo, for good. The model says iPad also then. Not
+  // measured on an iPad.
+  if (!_isDuo && ![UIDevice.currentDevice.model hasPrefix:@"iPad"]) {
+    _isDuo = RottTraitsAreOfDuo(scene.traitCollection);
+  }
 
   if (!_isDuo) {
     // An ordinary phone gets no view in its window.
