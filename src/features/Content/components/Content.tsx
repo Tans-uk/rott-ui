@@ -3,6 +3,8 @@ import React, {useContext, useMemo, type FC} from 'react'
 import {StyleSheet, View} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
+import {isBarEdgeUnreserved} from '../../../layout/sideStrip'
+import {useScreenLayout} from '../../../layout/useScreenLayout'
 import {themeConfig} from '../../../providers'
 import {ENCLOSED, SideBarContext} from '../../Container/contexts'
 import {isGround, readableOn} from '../../Container/utils'
@@ -37,6 +39,7 @@ export const Content: FC<ContentProps> = ({
   ...props
 }) => {
   const {bottom} = useSafeArea()
+  const layout = useScreenLayout()
   const {menuInBar, onScreen, iconVariant: iconVariantAround} = useContext(SideBarContext)
   const background = defaultBackgroundColor ? themeConfig.colors['grey-900'] : backgroundColor
   const iconVariant = isGround(background) ? readableOn(background) : iconVariantAround
@@ -102,7 +105,12 @@ export const Content: FC<ContentProps> = ({
             testID={`${keyboardAvoidingView ? 'keyboard-avoiding-view' : 'scroll-view'}-test-id`}
             showsVerticalScrollIndicator={false}
             showsHorizontalScrollIndicator={false}
-            contentInsetAdjustmentBehavior='always' // ios only
+            // iOS only. In the left app of Split View on a Duo, 'always' makes UIKit inset the scroll
+            // view at the side although the window's insets are 0 there; 'scrollableAxes' keeps the
+            // vertical insets only.
+            contentInsetAdjustmentBehavior={
+              isBarEdgeUnreserved(layout) ? 'scrollableAxes' : 'always'
+            }
             overScrollMode={scrollEnabled ? 'always' : 'never'} // android only
             bounces={scrollEnabled} // ios only
             // A tap on a button, row or chip acts while the keyboard is up; a tap on empty space still

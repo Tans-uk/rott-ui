@@ -35,3 +35,12 @@ export const barEdgeOf = (layout: ScreenLayout): SideEdge | null => {
 
   return layout.sideBarEdge === 'left' && layout.fold !== null && !isOpen(layout) ? 'left' : null
 }
+
+/**
+ * Whether the system names an edge for a vertical bar but reserves no strip there: the left app in
+ * Split View. The window's insets are 0 at that side, but UIKit still pushes the content of a
+ * scroll view that touches the edge in by the width of a bar, when its
+ * `contentInsetAdjustmentBehavior` is 'always'.
+ */
+export const isBarEdgeUnreserved = (layout: ScreenLayout): boolean =>
+  barEdgeOf(layout) !== null && stripOf(layout) === null

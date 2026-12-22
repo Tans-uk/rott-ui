@@ -1,8 +1,9 @@
-import React from 'react'
+import React, {useEffect} from 'react'
 
 import {RefreshControl, StyleSheet, View} from 'react-native'
 
-import {render} from '../../../__tests__/utils/testUtils'
+import {act, render} from '../../../__tests__/utils/testUtils'
+import {resetPosture, setPosture} from '../../../layout/__fixtures__/postures'
 import {Content} from '../components'
 
 import {fireEvent} from '@testing-library/react-native'
@@ -259,5 +260,72 @@ describe('Content -> keyboardShouldPersistTaps', () => {
     )
 
     expect(getByTestId('scroll-view-test-id').props.keyboardShouldPersistTaps).toBe('never')
+  })
+})
+
+describe('Content -> contentInsetAdjustmentBehavior', () => {
+  afterEach(async () => {
+    await act(async () => resetPosture())
+  })
+
+  it('takes no side inset in the left app of Split View', async () => {
+    setPosture('splitLeft')
+    const {getByTestId} = await render(<Content scrollEnabled />)
+
+    expect(getByTestId('scroll-view-test-id').props.contentInsetAdjustmentBehavior).toBe(
+      'scrollableAxes'
+    )
+  })
+
+  it.each(['splitRight', 'closed', 'openLeft', 'upright', 'plainPhone'] as const)(
+    "stays 'always' in %s",
+    async (name) => {
+      setPosture(name)
+      const {getByTestId} = await render(<Content scrollEnabled />)
+
+      expect(getByTestId('scroll-view-test-id').props.contentInsetAdjustmentBehavior).toBe('always')
+    }
+  )
+
+  it('does the same with keyboardAvoidingView', async () => {
+    setPosture('splitLeft')
+    const {getByTestId} = await render(<Content keyboardAvoidingView />)
+
+    expect(getByTestId('keyboard-avoiding-view-test-id').props.contentInsetAdjustmentBehavior).toBe(
+      'scrollableAxes'
+    )
+  })
+
+  it('lets a value in scrollViewProps win', async () => {
+    setPosture('splitLeft')
+    const {getByTestId} = await render(
+      <Content scrollEnabled scrollViewProps={{contentInsetAdjustmentBehavior: 'never'}} />
+    )
+
+    expect(getByTestId('scroll-view-test-id').props.contentInsetAdjustmentBehavior).toBe('never')
+  })
+
+  it('follows a change of posture without a remount', async () => {
+    const onUnmount = jest.fn()
+    const Child = () => {
+      useEffect(() => onUnmount, [])
+
+      return null
+    }
+    setPosture('closed')
+    const {getByTestId} = await render(
+      <Content scrollEnabled>
+        <Child />
+      </Content>
+    )
+    const behavior = () => getByTestId('scroll-view-test-id').props.contentInsetAdjustmentBehavior
+    expect(behavior()).toBe('always')
+
+    await act(async () => setPosture('splitLeft'))
+    expect(behavior()).toBe('scrollableAxes')
+
+    await act(async () => setPosture('closed'))
+    expect(behavior()).toBe('always')
+    expect(onUnmount).not.toHaveBeenCalled()
   })
 })

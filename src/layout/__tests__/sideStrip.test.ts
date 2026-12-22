@@ -1,6 +1,7 @@
 import {
   barOffPostures,
   layoutOf,
+  plainPhone,
   postures,
   resetPosture,
   setPosture,
@@ -8,7 +9,7 @@ import {
 } from '../__fixtures__/postures'
 import {toScreenLayout} from '../screenLayout'
 import {getLastStripWidth, setInsets} from '../screenStore'
-import {barEdgeOf, stripOf} from '../sideStrip'
+import {barEdgeOf, isBarEdgeUnreserved, stripOf} from '../sideStrip'
 
 afterEach(() => resetPosture())
 
@@ -76,6 +77,33 @@ describe('barEdgeOf while the native values are still those of the previous post
     ['upright', 'closed', null],
   ] as const)('%s to %s', (from, to, edge) => {
     expect(barEdgeOf(stale(from, to))).toBe(edge)
+  })
+})
+
+describe('isBarEdgeUnreserved', () => {
+  // Keyed by every posture, so a new one does not compile until it is decided here.
+  const expected: Record<PostureName, boolean> = {
+    closed: false,
+    closedLandscapeLeft: false,
+    closedLandscapeRight: false,
+    openLeft: false,
+    openRight: false,
+    upright: false,
+    halfOpen: false,
+    splitLeft: true,
+    splitRight: false,
+  }
+
+  it.each(Object.keys(expected) as PostureName[])('%s', (name) => {
+    expect(isBarEdgeUnreserved(layoutOf(name))).toBe(expected[name])
+  })
+
+  it.each([
+    ["closed with the system's vertical bar turned off", barOffPostures.closed],
+    ["open sideways with the system's vertical bar turned off", barOffPostures.openSideways],
+    ['an ordinary phone', plainPhone],
+  ])('is false for %s', (_name, {native, window, insets}) => {
+    expect(isBarEdgeUnreserved(toScreenLayout(native, window, insets))).toBe(false)
   })
 })
 
