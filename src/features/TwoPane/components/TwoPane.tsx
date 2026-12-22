@@ -32,9 +32,9 @@ const visibility = (isVisible: boolean): ViewProps => ({
  * Two related parts of a screen, such as a list and its detail. A wide window shows both, a narrow
  * one shows one of them and offers Back. On an open iPhone Duo they meet where the screen folds.
  * Both stay mounted in every posture. It fills the space it gets and adds no scroll view: give each
- * part its own. For whole screens: put it in the screen's Container, and no Container in a part, or
- * content runs under the strip at the side of an iPhone Duo. Inside a sheet, a dialog or a modal it
- * shows one part, a `fullScreen` modal included.
+ * part its own. For whole screens: put it in the screen's Container, which keeps the strip at the side
+ * of an iPhone Duo free. A Container inside a part does not, and with the outer one it changes nothing.
+ * Inside a sheet, a dialog or a modal it shows one part, a `fullScreen` modal included.
  */
 export const TwoPane: FC<TwoPaneProps> = ({
   first,
