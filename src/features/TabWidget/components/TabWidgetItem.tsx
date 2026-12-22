@@ -1,6 +1,7 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {type FC} from 'react'
 
+import {isDuo} from '../../../layout/screenStore'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Item} from '../../Item'
@@ -43,6 +44,10 @@ export const TabWidgetItem: FC<
   }
   const {TabBar} = tabView
 
+  // On a Duo the bar may be narrower than the window: beside the side strip, or in a TwoPane.
+  const barWidth = isDuo() ? props.layout.width : 0
+  const tabWidth = barWidth > 0 ? barWidth / routesLength : display.percentage(100 / routesLength)
+
   return (
     <TabBar
       {...props}
@@ -62,7 +67,7 @@ export const TabWidgetItem: FC<
       renderTabBarItem={({route}) => (
         <Pressable onPress={() => !disabled && tabBarOnChange(route.key)}>
           <Item
-            style={{flex: 1, width: display.percentage(100 / routesLength)}}
+            style={{flex: 1, width: tabWidth}}
             height={56}
             justifyContentCenter
             alignItemsCenter>
