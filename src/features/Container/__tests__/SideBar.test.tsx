@@ -764,6 +764,66 @@ describe('More', () => {
     expect(items[8]!.onPress).toHaveBeenCalledTimes(1)
     expect(jest.mocked(items[8]!.onPress!).mock.calls[0]![0]).toBe(event)
   })
+
+  describe('with room for three of five items', () => {
+    /** Five items, those at `unnamed` with neither a title nor a label; what is in the bar and in More. */
+    const drawn = async (unnamed: Record<number, Partial<BottomMenuItemModel>>) => {
+      const items = menu(5).map((item, index) => ({...item, ...unnamed[index]}))
+      const view = await render(
+        <Container>
+          <BottomMenu menuItems={items} />
+        </Container>
+      )
+      // 180 above and 34 below leave 236: three items and More take 230.
+      await act(async () => {
+        fireEvent(bar(view), 'layout', {
+          nativeEvent: {layout: {x: 0, y: 0, width: 84, height: 450}},
+        })
+      })
+      const inBar = buttonIds(bar(view))
+      await act(async () => {
+        fireEvent.press(view.getByTestId(MORE))
+      })
+
+      return {inBar, inMore: buttonIds(view.getByTestId('action-menu-test-id'))}
+    }
+    const row = (index: number) => `action-menu-data-menu-${index}-test-id`
+    const none = {title: undefined}
+
+    it.each([
+      ['no title', none],
+      ['a blank title', {title: '  '}],
+    ])('keeps an item with %s in the bar', async (_, item) => {
+      expect(await drawn({4: item})).toEqual({
+        inBar: ['menu-0', 'menu-1', 'menu-4', MORE],
+        inMore: [row(2), row(3)],
+      })
+    })
+
+    it('moves an item that has only a label', async () => {
+      expect(await drawn({4: {title: undefined, accessibilityLabel: 'Scan'}})).toEqual({
+        inBar: ['menu-0', 'menu-1', 'menu-2', MORE],
+        inMore: [row(3), row(4)],
+      })
+    })
+
+    it('moves an unnamed item only when there are too few named ones', async () => {
+      expect(await drawn({0: none, 2: none, 3: none, 4: none})).toEqual({
+        inBar: ['menu-0', 'menu-2', 'menu-3', MORE],
+        inMore: [row(1), row(4)],
+      })
+    })
+
+    it.each([
+      ['named', {}],
+      ['unnamed', {0: none, 1: none, 2: none, 3: none, 4: none}],
+    ])('moves the last items when all are %s', async (_, unnamed) => {
+      expect(await drawn(unnamed)).toEqual({
+        inBar: ['menu-0', 'menu-1', 'menu-2', MORE],
+        inMore: [row(3), row(4)],
+      })
+    })
+  })
 })
 
 describe('registration', () => {

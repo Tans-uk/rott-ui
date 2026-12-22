@@ -10,7 +10,7 @@ import {themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {useActionMenu} from '../../ActionMenu/hooks'
 import type {ActionModel} from '../../ActionMenu/models'
 import {SideBarMenuItem} from '../../BottomMenu/components/SideBarMenuItem'
-import type {SideBarSlot} from '../contexts'
+import type {SideBarItem, SideBarSlot} from '../contexts'
 import type {SideBarEntry} from '../hooks'
 import {logicalEdge, sideBarMetrics} from '../utils'
 
@@ -29,6 +29,17 @@ const styles = StyleSheet.create({
 /** The height of a column of `count` things. */
 const columnHeight = (count: number, size: number, gap: number) =>
   count > 0 ? count * size + (count - 1) * gap : 0
+
+/**
+ * The `count` items that go behind "More". Its rows are text only, so those with a title go first,
+ * the last of them before the others; an item without one goes only when too few have one.
+ */
+const itemsBehindMore = (menu: SideBarItem[], count: number): Set<SideBarItem> => {
+  const isNamed = ({overflow}: SideBarItem) => !!overflow?.title.trim()
+  const lastToGo = [...menu.filter((item) => !isNamed(item)), ...menu.filter(isNamed)]
+
+  return new Set(lastToGo.slice(menu.length - count))
+}
 
 /**
  * The vertical bar in the strip at the side of a Container: the Header's buttons at the top, the
@@ -59,8 +70,9 @@ export const SideBar: FC<SideBarProps> = ({edge, width, entries, layout, ground}
     height - paddingTop - paddingBottom - (buttonsHeight > 0 ? buttonsHeight + groupGap() : 0)
   const capacity = Math.floor((room + itemGap()) / (itemHeight() + itemGap()))
   const shownCount = menu.length <= capacity ? menu.length : Math.max(0, capacity - 1)
-  const shown = menu.slice(0, shownCount)
-  const hidden = menu.slice(shownCount).flatMap(({overflow}) => overflow ?? [])
+  const behindMore = itemsBehindMore(menu, menu.length - shownCount)
+  const shown = menu.filter((item) => !behindMore.has(item))
+  const hidden = menu.filter((item) => behindMore.has(item)).flatMap(({overflow}) => overflow ?? [])
 
   // A palette of the app's may lack the name, as the Container's own default colour allows for.
   const backgroundColor =
