@@ -123,7 +123,9 @@ exports[`Select Input -> Custom Input matches the snapshot on first render 1`] =
             </View>
           </View>
           <View
+            accessibilityElementsHidden={true}
             flex={0}
+            importantForAccessibility="no-hide-descendants"
             marginLeft={8}
             style={
               {

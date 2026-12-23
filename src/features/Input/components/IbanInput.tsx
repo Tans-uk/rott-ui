@@ -2,8 +2,11 @@ import React, {type FC} from 'react'
 
 import {StyleSheet, type GestureResponderEvent} from 'react-native'
 
+import {useRottContext} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import type {IbanInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 import MaskInput from 'react-native-mask-input'
@@ -24,6 +27,9 @@ export const IbanInput: FC<IbanInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
+  // Re-renders on a runtime language change; formatMessage below is not a hook.
+  useRottContext()
+
   const clearIconVisible = value !== 'TR' && !value?.isEmpty()
   const MASK = [
     'TR',
@@ -69,6 +75,9 @@ export const IbanInput: FC<IbanInputProps> = ({
     variant: 'grey-200' as any,
     noStroke: clearIconVisible,
     ...rightIcon,
+    accessibilityLabel:
+      rightIcon?.accessibilityLabel ??
+      formatMessage(clearIconVisible ? 'COMMON.CLEAR' : 'A11Y.SCAN_QR'),
     onPress: (event: GestureResponderEvent) => {
       if (clearIconVisible) {
         if (disabled) return
@@ -97,6 +106,7 @@ export const IbanInput: FC<IbanInputProps> = ({
         numberOfLines={1}
         value={value}
         {...props}
+        accessibilityLabel={fieldAccessibleName('iban', props)}
       />
     </InputField>
   )

@@ -599,7 +599,9 @@ describe('Date Input -> default placeholder', () => {
 
       const field = getByTestId('date-input-value-container')
       expect(field.props.accessibilityState).toEqual(expect.objectContaining({disabled: true}))
-      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBeUndefined()
+      expect(
+        getByTestId('input-field-right-icon', {includeHiddenElements: true}).props.accessibilityRole
+      ).toBeUndefined()
     })
 
     it('is not announced as disabled while it is enabled', async () => {

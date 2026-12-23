@@ -4,6 +4,7 @@ import {StyleSheet} from 'react-native'
 
 import type {CreditCardInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 // Package Imports
@@ -61,6 +62,7 @@ export const CreditCardInput: FC<CreditCardInputProps> = ({
       onChangeText={(_masked, unmasked) => handleOnChangeText(unmasked)}
       style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
       {...props}
+      accessibilityLabel={fieldAccessibleName('creditCard', props)}
     />
   )
 

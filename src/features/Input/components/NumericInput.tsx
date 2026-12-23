@@ -4,6 +4,7 @@ import {StyleSheet, TextInput} from 'react-native'
 
 import type {NumericInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const NumericInput: FC<NumericInputProps> = ({
@@ -35,6 +36,7 @@ export const NumericInput: FC<NumericInputProps> = ({
       keyboardType='number-pad'
       onChangeText={handleTextChange}
       {...props}
+      accessibilityLabel={fieldAccessibleName('numeric', {label, placeholder, ...props})}
     />
   )
 

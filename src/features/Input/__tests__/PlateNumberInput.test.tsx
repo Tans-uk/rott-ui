@@ -8,7 +8,7 @@ describe('Plate Number Input -> Custom Input', () => {
 
   it('plate number input matches the snapshot on first render', async () => {
     const renderedInput = await render(
-      <PlateNumberInput name='test' testID={plateNumberInputTestId} />
+      <PlateNumberInput name='test' accessibilityLabel='Field' testID={plateNumberInputTestId} />
     )
 
     expect(renderedInput).toMatchSnapshot()
@@ -19,6 +19,7 @@ describe('Plate Number Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <PlateNumberInput
         name='test'
+        accessibilityLabel='Field'
         testID={plateNumberInputTestId}
         onChangeText={onChangeTextMock}
       />
@@ -35,6 +36,7 @@ describe('Plate Number Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <PlateNumberInput
         name='test'
+        accessibilityLabel='Field'
         testID={plateNumberInputTestId}
         onChangeText={onChangeTextMock}
       />
@@ -50,7 +52,7 @@ describe('Plate Number Input -> Custom Input', () => {
 
   it('shows the default keyboard when the plate number input renders', async () => {
     const {getByTestId} = await render(
-      <PlateNumberInput name='test' testID={plateNumberInputTestId} />
+      <PlateNumberInput name='test' accessibilityLabel='Field' testID={plateNumberInputTestId} />
     )
     const plateNumberInputElement = getByTestId(plateNumberInputTestId)
 
@@ -62,6 +64,7 @@ describe('Plate Number Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <PlateNumberInput
         name='test'
+        accessibilityLabel='Field'
         testID={plateNumberInputTestId}
         onChangeText={onChangeTextMock}
       />

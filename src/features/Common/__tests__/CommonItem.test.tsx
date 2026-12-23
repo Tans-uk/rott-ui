@@ -5,6 +5,7 @@ import {StyleSheet, Text} from 'react-native'
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
 import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {IconProps} from '../../Icon'
 import {CommonItem} from '../components'
 import type {CommonItemProps} from '../models'
@@ -335,26 +336,45 @@ describe('Common -> Common Item', () => {
       expect(getByTestId('trailing-text-test-id')).toHaveTextContent('₺120')
     })
 
-    it('gives the right-hand checkbox a definite width so it stays inside the row', async () => {
-      // Without a width the checkbox pressable is sized by a flex: 1 cell and collapses to zero
-      // width in Yoga, which pushes the 24pt box past the row's right padding.
-      const {getByTestId} = await render(
-        <CommonItem title='x' showSelected selectedPosition='right' selectedIconType='check' />
-      )
-      const style = flat(getByTestId('checkbox-input-test-id'))
-      expect(typeof style.width).toBe('number')
-      expect(style.width).toBeGreaterThan(0)
-      expect(style.flex).toBe(0)
-    })
+    describe('the checkbox of a selectable row', () => {
+      // The row draws the box without a name, which the box warns about.
+      let warn: jest.SpyInstance
 
-    it('gives the left-hand checkbox a definite width so it does not overlap the title', async () => {
-      const {getByTestId} = await render(
-        <CommonItem title='x' showSelected selectedPosition='left' selectedIconType='check' />
-      )
-      const style = flat(getByTestId('checkbox-input-test-id'))
-      expect(typeof style.width).toBe('number')
-      expect(style.width).toBeGreaterThan(0)
-      expect(style.flex).toBe(0)
+      beforeEach(() => {
+        resetWarnUnnamed()
+        warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+      })
+
+      afterEach(() => warn.mockRestore())
+
+      const expectUnnamedCheckBox = () =>
+        expect(warn).toHaveBeenCalledWith(
+          expect.stringContaining('[rott-ui] Input: a field of type "checkbox" has no name')
+        )
+
+      it('gives the right-hand checkbox a definite width so it stays inside the row', async () => {
+        // Without a width the checkbox pressable is sized by a flex: 1 cell and collapses to zero
+        // width in Yoga, which pushes the 24pt box past the row's right padding.
+        const {getByTestId} = await render(
+          <CommonItem title='x' showSelected selectedPosition='right' selectedIconType='check' />
+        )
+        const style = flat(getByTestId('checkbox-input-test-id'))
+        expect(typeof style.width).toBe('number')
+        expect(style.width).toBeGreaterThan(0)
+        expect(style.flex).toBe(0)
+        expectUnnamedCheckBox()
+      })
+
+      it('gives the left-hand checkbox a definite width so it does not overlap the title', async () => {
+        const {getByTestId} = await render(
+          <CommonItem title='x' showSelected selectedPosition='left' selectedIconType='check' />
+        )
+        const style = flat(getByTestId('checkbox-input-test-id'))
+        expect(typeof style.width).toBe('number')
+        expect(style.width).toBeGreaterThan(0)
+        expect(style.flex).toBe(0)
+        expectUnnamedCheckBox()
+      })
     })
 
     it('sizes only the chevron icon to 20, not the pressable', async () => {

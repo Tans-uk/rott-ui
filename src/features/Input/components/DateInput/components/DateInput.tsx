@@ -587,6 +587,7 @@ export const DateInput: FC<DateInputProps> = ({
     mode: 'stroke' as const,
     strokeWidth: 2,
     ...rightIcon,
+    accessibilityLabel: rightIcon?.accessibilityLabel ?? formatMessage('COMMON.SELECT.DATE'),
     // A disabled field opens nothing, so its icon is no button either.
     onPress: disabled ? undefined : openPicker,
   }
@@ -600,8 +601,8 @@ export const DateInput: FC<DateInputProps> = ({
       : value
         ? formatByDateMode(mode, value)
         : undefined
-  // The visible label row is read on its own, as for the text inputs, whose fields the library
-  // does not name after it. So the field reads its own text (the date or the placeholder), unless
+  // The visible label row is read on its own. This field is a button with a text, so unlike a text
+  // input it is not named by the label: it reads its own text (the date or the placeholder), unless
   // the app names it; then the shown date is its value.
   const fieldLabel = props.accessibilityLabel
 

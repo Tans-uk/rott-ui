@@ -3,6 +3,9 @@ import React from 'react'
 import {render, userEvent} from '../../../__tests__/utils/testUtils'
 import {DefaultInput} from '../components'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 // Mock Icon to preserve variant/color for testing
 jest.mock('../../Icon', () => ({
   Icon: React.forwardRef((props: any, ref: any) => {
@@ -22,7 +25,9 @@ describe('Default Input -> Custom Input', () => {
 
   it('matches the snapshot on first render', async () => {
     // Arrange
-    const renderedInput = await render(<DefaultInput name='test' testID={testId} />)
+    const renderedInput = await render(
+      <DefaultInput name='test' accessibilityLabel='Field' testID={testId} />
+    )
 
     // Assert
     expect(renderedInput).toMatchSnapshot()
@@ -30,7 +35,9 @@ describe('Default Input -> Custom Input', () => {
 
   it('renders the given value as-is', async () => {
     // Arrange
-    const {getByTestId} = await render(<DefaultInput name='test' testID={testId} value={''} />)
+    const {getByTestId} = await render(
+      <DefaultInput name='test' accessibilityLabel='Field' testID={testId} value={''} />
+    )
 
     // Act
     const inputElement = getByTestId(testId)
@@ -48,6 +55,7 @@ describe('Default Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <DefaultInput
         name='test'
+        accessibilityLabel='Field'
         testID={testId}
         maxLength={maxLengthLimit}
         onChangeText={onChangeTextMock}
@@ -70,6 +78,7 @@ describe('Default Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <DefaultInput
         name='test'
+        accessibilityLabel='Field'
         testID={testId}
         maxLength={maxLengthLimit}
         onChangeText={onChangeTextMock}
@@ -92,6 +101,7 @@ describe('Default Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <DefaultInput
         name='test'
+        accessibilityLabel='Field'
         testID={testId}
         keyboard='alphanumeric'
         onChangeText={onChangeTextMock}
@@ -109,7 +119,9 @@ describe('Default Input -> Custom Input', () => {
 
   it('supports the readOnly state', async () => {
     // Arrange
-    const {getByTestId} = await render(<DefaultInput name='test' testID={testId} readOnly />)
+    const {getByTestId} = await render(
+      <DefaultInput name='test' accessibilityLabel='Field' testID={testId} readOnly />
+    )
 
     // Act
     const inputElement = getByTestId(testId)
@@ -122,16 +134,27 @@ describe('Default Input -> Custom Input', () => {
 describe('DefaultInput -> leftIcon/rightIcon', () => {
   it('renders the left slot when leftIcon is given', async () => {
     const {getByTestId} = await render(
-      <DefaultInput name='i1' type='default' leftIcon={{name: 'lock', variant: 'primary'}} />
+      <DefaultInput
+        name='i1'
+        accessibilityLabel='Field'
+        type='default'
+        leftIcon={{name: 'lock', variant: 'primary'}}
+      />
     )
-    expect(getByTestId('input-field-left-icon')).toBeTruthy()
+    expect(getByTestId('input-field-left-icon', HIDDEN)).toBeTruthy()
   })
 
   it('renders leftIcon and rightIcon together', async () => {
     const {getByTestId} = await render(
-      <DefaultInput name='i2' type='default' leftIcon={{name: 'lock'}} rightIcon={{name: 'eye'}} />
+      <DefaultInput
+        name='i2'
+        accessibilityLabel='Field'
+        type='default'
+        leftIcon={{name: 'lock'}}
+        rightIcon={{name: 'eye'}}
+      />
     )
-    expect(getByTestId('input-field-left-icon')).toBeTruthy()
-    expect(getByTestId('input-field-right-icon')).toBeTruthy()
+    expect(getByTestId('input-field-left-icon', HIDDEN)).toBeTruthy()
+    expect(getByTestId('input-field-right-icon', HIDDEN)).toBeTruthy()
   })
 })

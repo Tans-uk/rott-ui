@@ -2,9 +2,12 @@ import React, {useRef, useState, type FC} from 'react'
 
 import {PermissionsAndroid, Platform, StyleSheet, TextInput} from 'react-native'
 
+import {useRottContext} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import type {PhoneInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 import {nextPhoneDigits, phoneDigits} from './phoneDigits'
 
@@ -53,6 +56,9 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
+  // Re-renders on a runtime language change; formatMessage below is not a hook.
+  useRottContext()
+
   // Controlled when the caller passes a value; otherwise the field keeps its own digits.
   const isControlled = value !== undefined
   const [innerDigits, setInnerDigits] = useState(() => phoneDigits(defaultValue ?? ''))
@@ -109,6 +115,8 @@ export const PhoneInput: FC<PhoneInputProps> = ({
         name: 'phone-book' as any,
         color: themeConfig.colors['grey-200'],
         ...rightIcon,
+        accessibilityLabel:
+          rightIcon?.accessibilityLabel ?? formatMessage('A11Y.CHOOSE_FROM_CONTACTS'),
         onPress: () => {
           if (Platform.OS === 'android') getPhoneNumberPermissionRequest()
           else getPhoneNumberFromContact()
@@ -128,6 +136,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
         keyboardType='number-pad'
         style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
         {...props}
+        accessibilityLabel={fieldAccessibleName('phone', props)}
         value={shown}
         onChangeText={handleTextChange}
       />

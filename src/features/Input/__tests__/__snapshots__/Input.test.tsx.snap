@@ -77,6 +77,7 @@ exports[`Input -> Custom Input input matches the snapshot on first render 1`] = 
           }
         >
           <TextInput
+            accessibilityLabel="Test Label"
             autoCapitalize="none"
             editable={true}
             keyboardType="default"

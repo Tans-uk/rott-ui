@@ -7,6 +7,9 @@ import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {ToggleInput} from '../components'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 describe('Toggle Input -> icon slots', () => {
   it('renders the rightIcon before the switch without its onPress leaking to the toggle', async () => {
     const onToggle = jest.fn()
@@ -16,7 +19,7 @@ describe('Toggle Input -> icon slots', () => {
         name='t'
         label='Bildirim'
         onToggle={onToggle}
-        rightIcon={{name: 'information', onPress: onIconPress}}
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress: onIconPress}}
       />
     )
     fireEvent.press(getByTestId('input-field-right-icon'))
@@ -29,7 +32,7 @@ describe('Toggle Input -> icon slots', () => {
     const {getByTestId} = await render(
       <ToggleInput name='t' label='Bildirim' onToggle={onToggle} leftIcon={{name: 'lock'}} />
     )
-    expect(getByTestId('input-field-left-icon')).toBeTruthy()
+    expect(getByTestId('input-field-left-icon', HIDDEN)).toBeTruthy()
   })
 })
 
@@ -68,7 +71,14 @@ describe('Toggle Input -> ToggleRow delegation', () => {
   it('does not toggle when disabled, yet still reveals the input', async () => {
     const onToggle = jest.fn()
     const {getByText, getByRole, getByTestId} = await render(
-      <ToggleInput name='t' label='Bildirim' checked disabled onToggle={onToggle} />
+      <ToggleInput
+        name='t'
+        label='Bildirim'
+        inputLabel='Field'
+        checked
+        disabled
+        onToggle={onToggle}
+      />
     )
     fireEvent.press(getByText('Bildirim'))
     fireEvent.press(getByRole('switch'))
@@ -89,7 +99,14 @@ describe('Toggle Input -> ToggleRow delegation', () => {
 
   it('keeps its own separators and the reveal; the row draws no separator', async () => {
     const {getByTestId, queryByTestId} = await render(
-      <ToggleInput name='t' label='Bildirim' checked bottomSeparator onToggle={jest.fn()} />
+      <ToggleInput
+        name='t'
+        label='Bildirim'
+        inputLabel='Field'
+        checked
+        bottomSeparator
+        onToggle={jest.fn()}
+      />
     )
     expect(getByTestId('toggle-t-input-test-id')).toBeTruthy()
     expect(getByTestId('t-bottom-separator-test-id')).toBeTruthy()
@@ -127,7 +144,7 @@ describe('Toggle Input -> geometry and labels', () => {
       width: display.px(64),
       height: display.px(32),
     })
-    expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
+    expect(flat(getByTestId('input-field-right-icon', HIDDEN)).marginRight).toBeGreaterThan(0)
   })
 })
 

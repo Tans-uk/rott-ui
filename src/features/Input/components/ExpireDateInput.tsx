@@ -6,6 +6,7 @@ import {useRottContext} from '../../../hooks'
 import {formatMessage} from '../../../libs'
 import type {ExpireDateInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 import MaskInput from 'react-native-mask-input'
@@ -64,6 +65,7 @@ export const ExpireDateInput: FC<ExpireDateInputProps> = ({
       onChangeText={(_masked, unmasked) => !!onChangeText && onChangeText(formatMMYY(unmasked))}
       style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
       {...props}
+      accessibilityLabel={fieldAccessibleName('expireDate', props)}
     />
   )
 

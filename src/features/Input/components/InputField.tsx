@@ -4,6 +4,7 @@ import {type GestureResponderEvent} from 'react-native'
 
 import {type Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
+import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
@@ -71,7 +72,14 @@ export const IconSlot: FC<IconSlotProps> = ({
 
   if (!onPress) {
     return (
-      <Item testID={testID} flex={0} {...spacing} style={top}>
+      // Decoration: there is nothing to press and nothing to hear.
+      <Item
+        testID={testID}
+        flex={0}
+        accessibilityElementsHidden
+        importantForAccessibility='no-hide-descendants'
+        {...spacing}
+        style={top}>
         {iconElement}
       </Item>
     )
@@ -84,7 +92,7 @@ export const IconSlot: FC<IconSlotProps> = ({
       alignItemsCenter
       justifyContentCenter
       accessibilityRole='button'
-      accessibilityLabel={accessibilityLabel ?? `input-${side}-icon`}
+      accessibilityLabel={accessibilityLabel}
       {...spacing}
       style={top}
       onPress={(event: GestureResponderEvent) => {
@@ -93,6 +101,16 @@ export const IconSlot: FC<IconSlotProps> = ({
       }}>
       {iconElement}
     </Pressable>
+  )
+}
+
+/** Only the app knows what its icon does, so it is told when it gives no name. */
+const warnUnnamedIcon = (side: 'leftIcon' | 'rightIcon', icon?: InputIconProps) => {
+  if (!icon?.onPress || icon.accessibilityLabel != null) return
+
+  warnUnnamed(
+    'Input',
+    `${side} has onPress but no accessibilityLabel, so a screen reader cannot name it; pass ${side}.accessibilityLabel.`
   )
 }
 
@@ -110,6 +128,10 @@ export const InputField: FC<InputFieldProps> = ({
   theme,
   children,
 }) => {
+  // Here and not in IconSlot: ToggleRow draws that one too and has a warning of its own.
+  warnUnnamedIcon('leftIcon', leftIcon)
+  warnUnnamedIcon('rightIcon', rightIcon)
+
   const gap = inputIconGapNormalizer(size)
   // The colour of the input's own text: dark on the light theme, white on the dark one.
   // Without a theme, Icon's own default stays.

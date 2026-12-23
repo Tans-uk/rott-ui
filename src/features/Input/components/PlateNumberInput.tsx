@@ -4,6 +4,7 @@ import {StyleSheet, TextInput} from 'react-native'
 
 import type {PlateNumberInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const PlateNumberInput: FC<PlateNumberInputProps> = ({
@@ -38,6 +39,7 @@ export const PlateNumberInput: FC<PlateNumberInputProps> = ({
       autoCapitalize='characters'
       onChangeText={handleTextChange}
       {...props}
+      accessibilityLabel={fieldAccessibleName('plateNumber', props)}
     />
   )
 

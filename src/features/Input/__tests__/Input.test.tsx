@@ -87,7 +87,13 @@ describe('Input -> Custom Input', () => {
 
   it("hides the input's label when no text is given", async () => {
     const {queryByTestId} = await render(
-      <Input type='default' testID={inputTestId} label='' name={defaultName} />
+      <Input
+        type='default'
+        testID={inputTestId}
+        label=''
+        name={defaultName}
+        accessibilityLabel='Field'
+      />
     )
 
     expect(queryByTestId(inputLabelTestId)).toBeNull()
@@ -167,7 +173,9 @@ describe('Input -> Custom Input', () => {
     const labelElement = getByTestId(inputLabelTestId)
     expect(labelElement).toBeOnTheScreen()
 
-    const labelDescriptionIconElement = getByTestId(inputLabelIconTestId)
+    const labelDescriptionIconElement = getByTestId(inputLabelIconTestId, {
+      includeHiddenElements: true,
+    })
     expect(labelDescriptionIconElement).toBeOnTheScreen()
   })
 
@@ -181,7 +189,7 @@ describe('Input -> Custom Input', () => {
         label={{
           text: defaultLabel,
           description: defaultLabelDesc,
-          icon: {name: mockIcon, onPress: mockIconOnPress},
+          icon: {name: mockIcon, accessibilityLabel: 'Info', onPress: mockIconOnPress},
         }}
         name={defaultName}
       />
@@ -201,20 +209,33 @@ describe('Input -> border suppresses Separator', () => {
 
   it('hides the Separator when border is set and renderSeparator is omitted', async () => {
     const {queryByTestId} = await render(
-      <Input type='default' name='b1' border={{width: 1, radius: 8, variant: 'grey-200'}} />
+      <Input
+        type='default'
+        name='b1'
+        accessibilityLabel='Field'
+        border={{width: 1, radius: 8, variant: 'grey-200'}}
+      />
     )
     expect(queryByTestId(separatorTestId)).toBeNull()
   })
 
   it('keeps the Separator when border is set and renderSeparator is explicitly true', async () => {
     const {getByTestId} = await render(
-      <Input type='default' name='b2' border={{width: 1}} renderSeparator />
+      <Input
+        type='default'
+        name='b2'
+        accessibilityLabel='Field'
+        border={{width: 1}}
+        renderSeparator
+      />
     )
     expect(getByTestId(separatorTestId)).toBeTruthy()
   })
 
   it('keeps the Separator when no border is provided', async () => {
-    const {getByTestId} = await render(<Input type='default' name='b3' />)
+    const {getByTestId} = await render(
+      <Input type='default' name='b3' accessibilityLabel='Field' />
+    )
     expect(getByTestId(separatorTestId)).toBeTruthy()
   })
 })
@@ -222,7 +243,14 @@ describe('Input -> border suppresses Separator', () => {
 describe('Input -> outer spacing does not leak into TextInput', () => {
   it('applies marginBottom to the outer root Item without leaking into the TextInput style', async () => {
     const {getByTestId} = await render(
-      <Input type='default' name='email' size='md' marginBottom={16} testID='leak-check-input' />
+      <Input
+        type='default'
+        name='email'
+        accessibilityLabel='Field'
+        size='md'
+        marginBottom={16}
+        testID='leak-check-input'
+      />
     )
     const input = getByTestId('leak-check-input')
     const {StyleSheet} = require('react-native')
@@ -327,7 +355,7 @@ describe('Input -> type otp', () => {
 
   it('keeps the touched rule for pinPassword: errorMessage alone is not shown', async () => {
     const {queryByText} = await render(
-      <Input name='pin' type='pinPassword' errorMessage='Wrong pin' />
+      <Input name='pin' accessibilityLabel='Field' type='pinPassword' errorMessage='Wrong pin' />
     )
 
     expect(queryByText('Wrong pin')).toBeNull()

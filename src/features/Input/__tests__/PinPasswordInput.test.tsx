@@ -8,7 +8,7 @@ describe('Pin Password Input -> Custom Input', () => {
 
   it('pin password input matches the snapshot on first render', async () => {
     const renderedInput = await render(
-      <PinPasswordInput name='test' testID={pinPasswordInputTestId} />
+      <PinPasswordInput name='test' accessibilityLabel='Field' testID={pinPasswordInputTestId} />
     )
 
     expect(renderedInput).toMatchSnapshot()
@@ -19,6 +19,7 @@ describe('Pin Password Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <PinPasswordInput
         name='test'
+        accessibilityLabel='Field'
         testID={pinPasswordInputTestId}
         onChangeText={onChangeTextMock}
       />
@@ -34,6 +35,7 @@ describe('Pin Password Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <PinPasswordInput
         name='test'
+        accessibilityLabel='Field'
         testID={pinPasswordInputTestId}
         onChangeText={onChangeTextMock}
       />
@@ -49,7 +51,7 @@ describe('Pin Password Input -> Custom Input', () => {
 
   it('hides the text on the PIN password input first render', async () => {
     const {getByTestId} = await render(
-      <PinPasswordInput name='test' testID={pinPasswordInputTestId} />
+      <PinPasswordInput name='test' accessibilityLabel='Field' testID={pinPasswordInputTestId} />
     )
 
     const pinPasswordInputElement = getByTestId(pinPasswordInputTestId)
@@ -59,7 +61,7 @@ describe('Pin Password Input -> Custom Input', () => {
 
   it('shows the number-pad keyboard when the PIN password input renders', async () => {
     const {getByTestId} = await render(
-      <PinPasswordInput name='test' testID={pinPasswordInputTestId} />
+      <PinPasswordInput name='test' accessibilityLabel='Field' testID={pinPasswordInputTestId} />
     )
 
     const pinPasswordInputElement = getByTestId(pinPasswordInputTestId)

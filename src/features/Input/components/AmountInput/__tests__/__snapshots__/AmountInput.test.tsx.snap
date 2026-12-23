@@ -53,6 +53,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
             }
           >
             <TextInput
+              accessibilityLabel="Field, whole part"
               editable={true}
               keyboardType="number-pad"
               maxLength={11}
@@ -100,6 +101,7 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
               </Text>
             </View>
             <TextInput
+              accessibilityLabel="Field, decimal part"
               editable={true}
               keyboardType="number-pad"
               maxLength={2}
@@ -125,7 +127,9 @@ exports[`Amount Input -> Custom Input matches the snapshot on the amount input's
           </View>
         </View>
         <View
+          accessibilityElementsHidden={true}
           flex={0}
+          importantForAccessibility="no-hide-descendants"
           marginLeft={8}
           style={
             {

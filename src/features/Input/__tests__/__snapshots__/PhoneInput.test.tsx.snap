@@ -34,6 +34,7 @@ exports[`Phone Input -> Custom Input phone input matches the snapshot on first r
         }
       >
         <TextInput
+          accessibilityLabel="Field"
           editable={true}
           keyboardType="number-pad"
           onChangeText={[Function]}
@@ -53,7 +54,7 @@ exports[`Phone Input -> Custom Input phone input matches the snapshot on first r
         />
       </View>
       <View
-        accessibilityLabel="input-right-icon"
+        accessibilityLabel="Choose from contacts"
         accessibilityRole="button"
         accessibilityState={
           {

@@ -5,6 +5,9 @@ import {themeConfig} from '../../../providers'
 import {Input} from '../components'
 import type {InputProps, InputType} from '../models'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 /**
  * Guarantees that EVERY input type renders its `leftIcon`/`rightIcon` slots
  * correctly through the `<Input>` orchestrator. Adding a new type, or breaking
@@ -42,6 +45,7 @@ describe('Input -> leftIcon/rightIcon slots (all types)', () => {
       const inputProps = {
         name: `${type}-icon-slot-test`,
         type,
+        accessibilityLabel: 'Field',
         leftIcon: {name: 'mail', variant: 'grey-900'},
         rightIcon: {name: 'search', variant: 'grey-900'},
         ...extraProps,
@@ -49,8 +53,8 @@ describe('Input -> leftIcon/rightIcon slots (all types)', () => {
 
       const {getByTestId} = await render(<Input {...inputProps} />)
 
-      expect(getByTestId('input-field-left-icon')).toBeTruthy()
-      expect(getByTestId('input-field-right-icon')).toBeTruthy()
+      expect(getByTestId('input-field-left-icon', HIDDEN)).toBeTruthy()
+      expect(getByTestId('input-field-right-icon', HIDDEN)).toBeTruthy()
     }
   )
 
@@ -60,12 +64,13 @@ describe('Input -> leftIcon/rightIcon slots (all types)', () => {
       const inputProps = {
         name: `${type}-no-icon-test`,
         type,
+        accessibilityLabel: 'Field',
         ...extraProps,
       } as unknown as InputProps
 
       const {queryByTestId} = await render(<Input {...inputProps} />)
 
-      expect(queryByTestId('input-field-left-icon')).toBeNull()
+      expect(queryByTestId('input-field-left-icon', HIDDEN)).toBeNull()
     }
   )
 })
@@ -87,7 +92,7 @@ describe('Input -> icons without a colour follow the theme (all InputField types
   ]
 
   const iconColour = (view: Awaited<ReturnType<typeof render>>, slot: string) =>
-    within(view.getByTestId(slot)).getByTestId('mock-icon').props.fill
+    within(view.getByTestId(slot, HIDDEN)).getByTestId('mock-icon', HIDDEN).props.fill
 
   it.each(
     fieldCases.flatMap((c) => [
@@ -100,6 +105,7 @@ describe('Input -> icons without a colour follow the theme (all InputField types
       const inputProps = {
         name: `${type}-icon-colour-test`,
         type,
+        accessibilityLabel: 'Field',
         theme,
         leftIcon: {name: 'mail'},
         rightIcon: {name: 'search'},
@@ -119,6 +125,7 @@ describe('Input -> icons without a colour follow the theme (all InputField types
     const view = await render(
       <Input
         name='own-colour'
+        accessibilityLabel='Field'
         type='default'
         leftIcon={{name: 'mail', variant: 'primary'}}
         rightIcon={{name: 'search', color: '#123456'}}
@@ -130,7 +137,9 @@ describe('Input -> icons without a colour follow the theme (all InputField types
   })
 
   it('keeps the colour an input sets for its own icon', async () => {
-    const view = await render(<Input name='iban' type='iban' rightIcon={{name: 'search'}} />)
+    const view = await render(
+      <Input name='iban' accessibilityLabel='Field' type='iban' rightIcon={{name: 'search'}} />
+    )
 
     expect(iconColour(view, 'input-field-right-icon')).toBe(themeConfig.colors['grey-200'])
   })

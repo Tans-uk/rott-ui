@@ -3898,7 +3898,9 @@
                             "marginLeft": 16,
                             "flexDirection": "column",
                             "flex": "[undefined]"
-                          }
+                          },
+                          "accessibilityElementsHidden": true,
+                          "importantForAccessibility": "no-hide-descendants"
                         },
                         "children": [
                           {
@@ -4439,7 +4441,8 @@
                                                   "value": "",
                                                   "backgroundColor": "rgba(51, 41, 31, 1)",
                                                   "borderRadius": 8,
-                                                  "placeholderTextColor": "rgba(255, 255, 255, 1)"
+                                                  "placeholderTextColor": "rgba(255, 255, 255, 1)",
+                                                  "accessibilityLabel": "Select Search ..."
                                                 },
                                                 "children": null
                                               }

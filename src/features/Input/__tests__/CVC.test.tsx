@@ -16,13 +16,17 @@ describe('CVC Input -> Custom Input', () => {
   const cvcIconTestId = 'info-icon-test-id'
 
   it('matches the snapshot on first render', async () => {
-    const renderedInput = await render(<CVCInput name='test' testID={inputTestId} />)
+    const renderedInput = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     expect(renderedInput).toMatchSnapshot()
   })
 
   it('shows the info icon on first render', async () => {
-    const {queryByTestId} = await render(<CVCInput name='test' testID={inputTestId} />)
+    const {queryByTestId} = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const cvcInputElement = queryByTestId(cvcIconTestId)
 
@@ -30,7 +34,9 @@ describe('CVC Input -> Custom Input', () => {
   })
 
   it('leaves the content empty on first render', async () => {
-    const {getByTestId} = await render(<CVCInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const cvcInputElement = getByTestId(inputTestId)
 
@@ -40,7 +46,12 @@ describe('CVC Input -> Custom Input', () => {
   it('caps the length at 3 characters', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <CVCInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <CVCInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
     const cvcInputElement = getByTestId(inputTestId)
     fireEvent.changeText(cvcInputElement, '125552')
@@ -51,7 +62,12 @@ describe('CVC Input -> Custom Input', () => {
   it('is numeric', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <CVCInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <CVCInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
     let cvcInputElement = getByTestId(inputTestId)
     const testText = '1A2b!'
@@ -62,14 +78,18 @@ describe('CVC Input -> Custom Input', () => {
   })
 
   it('shows the number-pad keyboard when the CVC input renders', async () => {
-    const {getByTestId} = await render(<CVCInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
     const cvcInputElement = getByTestId(inputTestId)
 
     expect(cvcInputElement.props.keyboardType).toBe('number-pad')
   })
 
   it('opens the CVC info dialog when the info icon is tapped', async () => {
-    const {getByTestId, findByText} = await render(<CVCInput name='test' testID={inputTestId} />)
+    const {getByTestId, findByText} = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     fireEvent.press(getByTestId(cvcIconTestId))
 
@@ -215,7 +235,9 @@ describe('CVC Input -> Custom Input', () => {
     })
 
     it('without a label, shows only the icon beside the digits, not over them', async () => {
-      const view = await render(<Input name='cvc' type='cvc' testID={inputTestId} />)
+      const view = await render(
+        <Input name='cvc' accessibilityLabel='Field' type='cvc' testID={inputTestId} />
+      )
 
       const info = view.getByTestId(cvcIconTestId)
       expect(view.queryByText(en['CVC.LABEL.DESCRIPTION'])).toBeNull()
@@ -266,7 +288,9 @@ describe('CVC Input -> Custom Input', () => {
       expect(slot).toHaveLength(2)
       expect(new Set(slot)).toEqual(new Set(['circle-help']))
 
-      const labelless = await render(<CVCInput name='cvc' testID='other' />)
+      const labelless = await render(
+        <CVCInput name='cvc' accessibilityLabel='Field' testID='other' />
+      )
       expect(names(labelless.getByTestId(cvcIconTestId))).toEqual(['circle-help'])
     })
 

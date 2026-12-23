@@ -34,6 +34,7 @@ exports[`CVC Input -> Custom Input matches the snapshot on first render 1`] = `
         }
       >
         <TextInput
+          accessibilityLabel="Field"
           editable={true}
           keyboardType="number-pad"
           maxLength={3}

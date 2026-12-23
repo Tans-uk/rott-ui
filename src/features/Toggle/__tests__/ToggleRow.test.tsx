@@ -7,6 +7,9 @@ import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {ToggleRow} from '../components'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 const flat = (node: any) => StyleSheet.flatten(node.props.style)
 
 describe('ToggleRow content', () => {
@@ -143,7 +146,7 @@ describe('ToggleRow pressing', () => {
 
   it('renders a leftIcon', async () => {
     const {getByTestId} = await render(<ToggleRow title='A' leftIcon={{name: 'lock'}} />)
-    expect(getByTestId('input-field-left-icon')).toBeOnTheScreen()
+    expect(getByTestId('input-field-left-icon', HIDDEN)).toBeOnTheScreen()
   })
 })
 
@@ -228,8 +231,8 @@ describe('ToggleRow padding and icon spacing', () => {
     const {getByTestId} = await render(
       <ToggleRow title='A' size='md' rightIcon={{name: 'information'}} />
     )
-    expect(flat(getByTestId('input-field-right-icon')).marginRight).toBeGreaterThan(0)
-    expect(flat(getByTestId('input-field-right-icon')).marginLeft).toBeUndefined()
+    expect(flat(getByTestId('input-field-right-icon', HIDDEN)).marginRight).toBeGreaterThan(0)
+    expect(flat(getByTestId('input-field-right-icon', HIDDEN)).marginLeft).toBeUndefined()
     expect(flat(getByTestId('toggle-row-toggle')).marginLeft).toBeUndefined()
   })
 })

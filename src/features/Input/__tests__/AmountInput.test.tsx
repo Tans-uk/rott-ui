@@ -13,7 +13,7 @@ jest.unmock('../../../providers')
 const currencyIconNames = async (currencyType: 'TL' | 'EUR', icons: Record<string, any>) => {
   jest.replaceProperty(themeConfig, 'icons', icons)
   const {UNSAFE_getAllByType} = await render(
-    <AmountInput name='amount' currencyType={currencyType} />
+    <AmountInput name='amount' accessibilityLabel='Field' currencyType={currencyType} />
   )
 
   return UNSAFE_getAllByType(Icon).map((icon) => icon.props.name)
@@ -26,21 +26,37 @@ describe('Amount Input -> Custom Input', () => {
 
   it('emits the same value when it mounts with a value it emitted', async () => {
     const onChangeText = jest.fn()
-    await render(<AmountInput name='amount' value='1234.50' onChangeText={onChangeText} />)
+    await render(
+      <AmountInput
+        name='amount'
+        accessibilityLabel='Field'
+        value='1234.50'
+        onChangeText={onChangeText}
+      />
+    )
 
     expect(onChangeText).toHaveBeenLastCalledWith('1234.50')
   })
 
   it('still reads a Turkish-formatted value', async () => {
     const onChangeText = jest.fn()
-    await render(<AmountInput name='amount' value='1.234,50' onChangeText={onChangeText} />)
+    await render(
+      <AmountInput
+        name='amount'
+        accessibilityLabel='Field'
+        value='1.234,50'
+        onChangeText={onChangeText}
+      />
+    )
 
     expect(onChangeText).toHaveBeenLastCalledWith('1234.50')
   })
 
   it('reports nothing when it mounts without a value', async () => {
     const onChangeText = jest.fn()
-    await render(<AmountInput name='amount' onChangeText={onChangeText} />)
+    await render(
+      <AmountInput name='amount' accessibilityLabel='Field' onChangeText={onChangeText} />
+    )
 
     expect(onChangeText).not.toHaveBeenCalled()
   })
@@ -49,11 +65,15 @@ describe('Amount Input -> Custom Input', () => {
     const first = jest.fn()
     const second = jest.fn()
     const {rerenderAsync} = await render(
-      <AmountInput name='amount' value='1234.50' onChangeText={first} />
+      <AmountInput name='amount' accessibilityLabel='Field' value='1234.50' onChangeText={first} />
     )
 
-    await rerenderAsync(<AmountInput name='amount' value='1234.50' onChangeText={second} />)
-    await rerenderAsync(<AmountInput name='amount' value='' onChangeText={second} />)
+    await rerenderAsync(
+      <AmountInput name='amount' accessibilityLabel='Field' value='1234.50' onChangeText={second} />
+    )
+    await rerenderAsync(
+      <AmountInput name='amount' accessibilityLabel='Field' value='' onChangeText={second} />
+    )
 
     expect(second).toHaveBeenLastCalledWith('0.00')
     expect(first).not.toHaveBeenCalledWith('0.00')

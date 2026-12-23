@@ -4,6 +4,7 @@ import {StyleSheet, TextInput} from 'react-native'
 
 import type {StatementInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const StatementInput: React.FC<StatementInputProps> = ({
@@ -55,6 +56,7 @@ export const StatementInput: React.FC<StatementInputProps> = ({
       onChangeText={handleChangeText}
       maxLength={maxLength}
       {...props}
+      accessibilityLabel={fieldAccessibleName('statement', {label, placeholder, ...props})}
     />
   )
 

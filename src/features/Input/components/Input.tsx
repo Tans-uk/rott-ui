@@ -4,6 +4,7 @@ import React, {memo, type FC} from 'react'
 import {useRottContext} from '../../../hooks'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
+import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -186,6 +187,16 @@ export const Input: FC<InputProps> = memo((props) => {
   const labelCase = (text?: string) =>
     labelUppercase ? text?.toLocaleUpperCase(language?.name) : text
 
+  // The lock, an icon without onPress and one a disabled field does not let press are decoration.
+  const labelIcon = isLabelObject ? label?.icon : undefined
+  const labelIconPressable = !!labelIcon?.onPress && !disabled
+  if (labelIconPressable && type !== 'toggle' && labelIcon?.accessibilityLabel == null) {
+    warnUnnamed(
+      'Input',
+      'label.icon has onPress but no accessibilityLabel, so a screen reader cannot name it; pass label.icon.accessibilityLabel.'
+    )
+  }
+
   return (
     <Item {...outerSpacing}>
       <Item
@@ -230,6 +241,16 @@ export const Input: FC<InputProps> = memo((props) => {
             {((isLabelObject && label.icon) || disabled) && (
               <Pressable
                 testID='input-label-description-icon-test-id'
+                {...(labelIconPressable
+                  ? {
+                      accessibilityRole: 'button',
+                      accessibilityLabel: labelIcon?.accessibilityLabel,
+                    }
+                  : {
+                      accessible: false,
+                      accessibilityElementsHidden: true,
+                      importantForAccessibility: 'no-hide-descendants',
+                    })}
                 flex={0}
                 disabled={disabled}
                 width={isLabelObject ? label?.icon?.width && label.icon.width + 4 : 22}

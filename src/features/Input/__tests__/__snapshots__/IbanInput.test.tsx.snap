@@ -34,6 +34,7 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
         }
       >
         <TextInput
+          accessibilityLabel="Field"
           editable={true}
           keyboardType="number-pad"
           maxLength={34}
@@ -56,7 +57,7 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
         />
       </View>
       <View
-        accessibilityLabel="input-right-icon"
+        accessibilityLabel="Clear"
         accessibilityRole="button"
         accessibilityState={
           {

@@ -8,7 +8,7 @@ describe('CreditCard Input -> Custom Input', () => {
 
   it('matches the snapshot on first render', async () => {
     const renderedInput = await render(
-      <CreditCardInput name='test' testID={creditCartInputTestId} />
+      <CreditCardInput name='test' accessibilityLabel='Field' testID={creditCartInputTestId} />
     )
 
     expect(renderedInput).toMatchSnapshot()
@@ -17,7 +17,12 @@ describe('CreditCard Input -> Custom Input', () => {
   it('accepts only numeric input', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <CreditCardInput name='test' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />
+      <CreditCardInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={creditCartInputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     await waitFor(() => {
@@ -33,13 +38,13 @@ describe('CreditCard Input -> Custom Input', () => {
   //   const onChangeTextMock = jest.fn()
   //   const user = userEvent.setup()
   //   const {getByTestId, rerender} = await render(
-  //     <CreditCardInput name='test' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />
+  //     <CreditCardInput name='test' accessibilityLabel='Field' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />
   //   )
 
   //   const creditCardInputElement = getByTestId(creditCartInputTestId)
   //   await user.paste(creditCardInputElement, '444433332222111100')
 
-  //   await rerenderAsync(<CreditCardInput name='test' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />)
+  //   await rerenderAsync(<CreditCardInput name='test' accessibilityLabel='Field' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />)
 
   //   expect(creditCardInputElement.props.value).toBe('4444-3333-2222-1111')
   // })
@@ -48,7 +53,12 @@ describe('CreditCard Input -> Custom Input', () => {
     const onChangeTextMock = jest.fn()
     const user = userEvent.setup()
     const {getByTestId} = await render(
-      <CreditCardInput name='test' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />
+      <CreditCardInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={creditCartInputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     const creditCardInputElement = getByTestId(creditCartInputTestId)
@@ -61,7 +71,12 @@ describe('CreditCard Input -> Custom Input', () => {
     const onChangeTextMock = jest.fn()
     const user = userEvent.setup()
     const {getByTestId} = await render(
-      <CreditCardInput name='test' testID={creditCartInputTestId} onChangeText={onChangeTextMock} />
+      <CreditCardInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={creditCartInputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     const creditCardInputElement = getByTestId(creditCartInputTestId)
@@ -72,7 +87,7 @@ describe('CreditCard Input -> Custom Input', () => {
 
   it('shows the number-pad keyboard when the credit card input renders', async () => {
     const {getByTestId} = await render(
-      <CreditCardInput name='test' testID={creditCartInputTestId} />
+      <CreditCardInput name='test' accessibilityLabel='Field' testID={creditCartInputTestId} />
     )
     const creditCardInputElement = getByTestId(creditCartInputTestId)
 

@@ -5,6 +5,9 @@ import {formatMessage} from '../../../libs'
 import {Label} from '../../Label'
 import {CheckBoxInput} from '../components'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 describe('CheckBox Input -> Custom Input', () => {
   const testId = {
     checkboxInputTestId: 'checkbox-input-test-id',
@@ -16,7 +19,7 @@ describe('CheckBox Input -> Custom Input', () => {
   it("matches the snapshot on the checkbox input's first render", async () => {
     const {checkboxInputTestId} = testId
     const renderedCheckBoxInput = await render(
-      <CheckBoxInput name='test' testID={checkboxInputTestId} />
+      <CheckBoxInput name='test' accessibilityLabel='Field' testID={checkboxInputTestId} />
     )
 
     expect(renderedCheckBoxInput).toMatchSnapshot()
@@ -25,7 +28,7 @@ describe('CheckBox Input -> Custom Input', () => {
   it('renders the checkbox unchecked at first', async () => {
     const {checkboxInputTestId, checkboxContainerTestId, checkboxCheckedTestId} = testId
     const {getByTestId, queryByTestId} = await render(
-      <CheckBoxInput name='test' testID={checkboxInputTestId} />
+      <CheckBoxInput name='test' accessibilityLabel='Field' testID={checkboxInputTestId} />
     )
 
     const inputContainerElement = getByTestId(checkboxContainerTestId)
@@ -59,7 +62,12 @@ describe('CheckBox Input -> Custom Input', () => {
     const onPressMock = jest.fn()
 
     const {getByTestId} = await render(
-      <CheckBoxInput name='test' testID={checkboxInputTestId} onCheckChange={onPressMock} />
+      <CheckBoxInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={checkboxInputTestId}
+        onCheckChange={onPressMock}
+      />
     )
 
     const inputElementPressable = getByTestId(checkboxInputTestId)
@@ -74,14 +82,15 @@ describe('CheckBox Input -> Custom Input', () => {
     const {getByTestId} = await render(
       <CheckBoxInput
         name='test'
+        accessibilityLabel='Field'
         testID='checkbox-input-test-id'
         checked={false}
         onCheckChange={onCheckChange}
         leftIcon={{name: 'lock'}}
-        rightIcon={{name: 'information', onPress: onIconPress}}
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress: onIconPress}}
       />
     )
-    expect(getByTestId('input-field-left-icon')).toBeTruthy()
+    expect(getByTestId('input-field-left-icon', HIDDEN)).toBeTruthy()
     fireEvent.press(getByTestId('input-field-right-icon'))
     expect(onIconPress).toHaveBeenCalledTimes(1)
     expect(onCheckChange).not.toHaveBeenCalled()

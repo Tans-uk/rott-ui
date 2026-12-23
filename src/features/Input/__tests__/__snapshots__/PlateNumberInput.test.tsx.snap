@@ -15,6 +15,7 @@ exports[`Plate Number Input -> Custom Input plate number input matches the snaps
     }
   >
     <TextInput
+      accessibilityLabel="Field"
       autoCapitalize="characters"
       editable={true}
       keyboardType="default"
