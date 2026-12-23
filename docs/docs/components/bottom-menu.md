@@ -93,7 +93,8 @@ const menuItems: BottomMenuItemModel[] = [
 ## Accessibility
 
 Each item is a button for screen readers, named by its `title`. An item with only an icon or an
-image has no title to read, so give it an `accessibilityLabel`. Mark the item for the current place
+image has no title to read, so give it an `accessibilityLabel`; in development, an item with
+neither logs a `[rott-ui] BottomMenu:` warning. Mark the item for the current place
 with `accessibilityState={{selected: true}}`:
 
 ```tsx

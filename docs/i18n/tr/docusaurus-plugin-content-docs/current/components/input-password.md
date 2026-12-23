@@ -175,6 +175,11 @@ const PasswordSchema = Yup.object().shape({
 />
 ```
 
+## Erişilebilirlik {#accessibility}
+
+Alan `label`'ı ile adlandırılır. Göz butonu "Şifreyi göster" ya da "Şifreyi gizle" ("Show password",
+"Hide password") adını taşır; `rightIcon`'a verilen `accessibilityLabel` ikisinin de yerine geçer.
+
 ## İlgili Sayfalar {#related}
 
 - **[Input](/docs/components/input)** - Ana input dokümantasyonu

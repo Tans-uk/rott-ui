@@ -293,6 +293,14 @@ Modal.showModal({
 - A closing `slide-fade` sheet ignores touches, and further outside taps or back presses during the exit do not call `onClose` again.
 - When the last `slide-fade` modal leaves the stack, the native modal closes without its own fade. Check this on a device.
 
+## Accessibility
+
+Each title, field and button in a sheet or a dialog is an element of its own for screen readers.
+
+- The scrim is a button named "Close" / "Kapat" when a tap on it closes the sheet (there is an
+  `onClose` and `disableOutsideClick` is not set). Otherwise it is hidden from screen readers.
+- The `closeButton` is named "Close" / "Kapat".
+
 ## Examples
 
 ### Confirmation Modal

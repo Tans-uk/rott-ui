@@ -204,6 +204,45 @@ it('matches snapshot', () => {
 });
 ```
 
+## Screen Reader Names
+
+Rott UI names its controls for screen readers and hides decoration from them (see the
+[Accessibility Guide](/docs/guides/accessibility#names-for-screen-readers)). Tests may notice this:
+
+- A control that only your app can name may print a `[rott-ui]` warning. Give the control a name.
+- React Native Testing Library hides elements that are hidden from screen readers. A decorative
+  icon, the lock of a disabled field, the check box of a selectable row and a scrim that closes
+  nothing are found only by `testID`, with `{includeHiddenElements: true}`.
+- An open sheet whose outside tap closes it has an element named "Close", the scrim. A query for
+  the label or name "Close" can find two elements when the sheet has your own Close button too.
+- A `Header` `rightIcon` with `onPress` beside a `rightElement` draws nothing, and is hidden from
+  screen readers.
+- Snapshots of screens with library inputs change: new `accessibilityLabel`, role and hidden props.
+
+```tsx
+it('draws the decorative icon', () => {
+  const { getByTestId } = render(
+    <Input name="user" type="default" label="User" leftIcon={{ name: 'user' }} />
+  );
+
+  expect(getByTestId('input-field-left-icon', { includeHiddenElements: true })).toBeTruthy();
+});
+```
+
+To check for the warnings, spy on `console.warn`. Each text is logged once, so a second render of the
+same control in the same test file does not log it again.
+
+```tsx
+it('warns about a button without a name', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  render(<Button circle leftIcon={{ name: 'remove' }} />);
+
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('[rott-ui] Button:'));
+  warn.mockRestore();
+});
+```
+
 ## Best Practices
 
 ### Do's ✅

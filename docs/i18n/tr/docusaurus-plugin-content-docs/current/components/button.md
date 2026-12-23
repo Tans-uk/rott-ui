@@ -148,13 +148,17 @@ Ekran okuyucu butonu buton olarak, metniyle adlandırarak okur. `disabled` veril
 state'i `disabled`, `isLoading` true olduğu sürece `busy` bildirir (basmalar yok sayıldığı için
 `disabled` da). Kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
 kazanır; verdiğiniz state butonun kendi state'iyle birleştirilir, `disabled` ise her zaman butonun
-basılabilir olup olmadığını izler.
+basılabilir olup olmadığını izler. `loadingText`'siz yüklenen bir buton, ad olarak label metnini
+korur.
 
 Yalnız ikon ya da görsel içeren bir butonun okunacak metni yoktur; ona `accessibilityLabel` verin:
 
 ```tsx
 <Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Kaldır" onPress={handleRemove} />
 ```
+
+Development'ta `text`'i, children'ı ve `accessibilityLabel`'ı olmayan bir buton `[rott-ui] Button:`
+uyarısı yazar. Element children uyarmaz: ekran okuyucu onların metnini okur.
 
 ## Props {#props}
 

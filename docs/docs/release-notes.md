@@ -237,6 +237,19 @@ code, so apps have to reinstall pods and rebuild. What to check is listed with e
 
   Or check that the differences are only these and update the snapshots (`jest -u`).
 
+- **Tests of screen reader names change.** The library now names and hides its controls for screen
+  readers (see [Screen readers](#screen-readers-0180)). Check:
+  - A test may print a `[rott-ui]` warning for a control without a name; give the control a name.
+  - React Native Testing Library hides elements that are hidden from screen readers: a decorative
+    icon, the lock of a disabled field, the check box of a selectable row and a scrim that closes
+    nothing are found only by `testID`, with `{includeHiddenElements: true}`.
+  - An open sheet whose outside tap closes it has an element named "Close", the scrim. A query for
+    the label or name "Close" can find two elements when the sheet has your own Close button too.
+  - A `Header` `rightIcon` with `onPress` beside a `rightElement` draws nothing, and is now hidden
+    from screen readers.
+  - Snapshot tests of screens with library inputs change (new `accessibilityLabel`, role and hidden
+    props).
+
 ### Keep the previous colours
 
 Your `colors` replace the default palette, so a config that lists every colour restores the old look
@@ -324,6 +337,10 @@ the fonts (see the font migration above).
 
 ### Fixed
 
+- **A select no longer writes into another select's open sheet.** Selects without a `modalId` share
+  one sheet id, and a select sent its title and options to it whenever its own list or selection
+  changed. Now only the select whose sheet is open updates it. A select that is mounted again while
+  its sheet is open, for example after a loader stood in for the field, takes that sheet over.
 - **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
   drawn at the device height scaled by its width, so they ran past the bottom on wide phones (430
   wide: about 10%) and stopped short on narrow ones (375 wide: about 4%). Check: content you placed
@@ -660,6 +677,24 @@ the fonts (see the font migration above).
   and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
   stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
   tabs on a light ground can be read; see [Tab](./components/tab.md#title-colours).
+
+### Screen readers {#screen-readers-0180}
+
+The controls the library draws are now named and exposed to VoiceOver and TalkBack. The full
+description, and what was checked on devices, is in the
+[Accessibility Guide](./guides/accessibility.md#names-for-screen-readers).
+
+- Sheets and dialogs are no longer read as one element on iOS: each control in them can be reached.
+  A scrim that closes a sheet is a button named "Close" / "Kapat".
+- Text fields are named by their visible `label`. The icons the library draws itself (password eye,
+  calendar, contacts, IBAN clear and QR, back, search clear) have translated names, with six new
+  [`A11Y.*` keys](./guides/internationalization.md#screen-reader-keys).
+- Icons that cannot be pressed are hidden from screen readers.
+- A pressable, named icon inside a `CommonItem`, select, checkbox or `ToggleRow` row is an
+  accessibility action of the row. `ToggleRow` no longer names an icon by its file name.
+- `label.icon` of `Input` takes an `accessibilityLabel`.
+- A `Button` that is loading without `loadingText` keeps its label's text as its name.
+- In development, a `[rott-ui]` warning names the controls that only your app can name.
 
 ### Deprecated
 

@@ -108,6 +108,10 @@ uygulamanın neye ihtiyacı olduğu [iPhone Duo rehberinde](../guides/iphone-duo
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |
 | `showStatusBar` | `boolean` | `false` | Status bar'ı gösterir; set edilmediği sürece gizlidir |
 
+## Erişilebilirlik {#accessibility}
+
+`closeOnClick` verildiğinde backdrop, ekran okuyucular için "Close" / "Kapat" adlı bir butondur.
+
 ## Örnek {#example}
 
 ```tsx

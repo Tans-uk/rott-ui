@@ -106,13 +106,14 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
 - React element olan bir `title`'ın okunacak metni yoktur, bu yüzden `accessibilityLabel` gerekir. Verilmezse
   development'ta bir kez uyarı loglanır.
 - `pressableRow={false}` iken rol, state, label ve hint'i switch taşır.
-- `pressableRow` iken `onPress`'i olan bir `leftIcon`/`rightIcon`, satırın bir accessibility action'ı olarak sunulur
-  (`leftIcon` / `rightIcon`, label olarak ikonun `accessibilityLabel`'i), böylece satır tek bir `switch` elementi
-  kalırken VoiceOver ve TalkBack kullanıcıları ona ulaşabilir. Action'ı çalıştırmak ikonun `onPress`'ini çağırır ve
-  toggle etmez. Basılabilir her ikonda `accessibilityLabel` verin; verilmezse label ikonun `name`'ine (örneğin
-  `information`) düşer ve development'ta bir kez uyarı loglanır.
-- Bir ikon ekran okuyucu action'ı ile tetiklendiğinde `onPress` event olmadan çalışır; bu yüzden handler'lar event
-  argümanına güvenmemelidir.
+- `pressableRow` iken `onPress`'i ve `accessibilityLabel`'ı olan bir `leftIcon`/`rightIcon`, o label ile adlandırılan bir
+  accessibility action olarak satıra eklenir; böylece satır tek bir `switch` elementi kalırken VoiceOver ve TalkBack
+  kullanıcıları ona ulaşabilir. Action'ı çalıştırmak ikonun `onPress`'ini çağırır ve toggle etmez. Aynı label'lı iki ikon
+  bir kez sunulur, soldaki.
+- `accessibilityLabel`'ı olmayan basılabilir bir ikonun adı yoktur ve sunulmaz; development'ta bir kez uyarı yazılır.
+- `onPress`'i olmayan bir ikon süslemedir.
+- Bir ikon ekran okuyucu action'ı ile tetiklendiğinde `onPress` bir dokunma event'i değil, accessibility action
+  event'ini alır; bu yüzden handler'lar dokunma konumuna güvenmemelidir.
 - `title` veya `description` içine koyduğunuz basılabilir bir element dokunan kullanıcılar için kendi basmasını korur;
   satır o durumda toggle etmez. `pressableRow` iken satır tek element olduğundan VoiceOver ona **ulaşamaz**.
   `title` veya `description` basılabilir bir şey içeriyorsa `pressableRow={false}` kullanın.

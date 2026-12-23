@@ -18,6 +18,111 @@ All Rott UI components include:
 - ✅ Screen reader compatibility
 - ✅ Minimum touch targets (44x44)
 
+## Names for Screen Readers
+
+Rott UI names the controls it draws and exposes them to VoiceOver and TalkBack. Where only your app
+knows what a control does, you give it the name.
+
+### Sheets and dialogs
+
+Each title, field and button inside a sheet or a dialog is an element of its own.
+
+- The scrim behind a sheet is a button named "Close" / "Kapat" when a tap on it closes the sheet:
+  there is an `onClose` and `disableOutsideClick` is not set. When a tap does nothing, the scrim is
+  hidden from screen readers.
+- The `closeButton` of a modal header and the scrim of a `Container` with `closeOnClick` are named
+  "Close" / "Kapat".
+- The back button of the select sheet and of the date sheet is named "Back" / "Geri", and the clear
+  button of the select search "Clear" / "Temizle".
+
+### Text fields
+
+A text field (`default`, `numeric`, `statement`, `email`, `password`, `pinPassword`, `cvc`,
+`creditCard`, `iban`, `phone`, `plateNumber` and `expireDate`) is named by its visible `label`, as
+you wrote it, not by the uppercased text on screen. Your own `accessibilityLabel` always wins, also
+an empty string.
+
+The `amount` type has two fields, named "&lt;label>, whole part" and "&lt;label>, decimal part"
+("&lt;label>, tam kısım" and "&lt;label>, ondalık kısım" in Turkish). Your `accessibilityLabel` takes
+the label's place in both.
+
+The date and select fields are buttons that read their own text; they are not named by the `label`.
+
+### Icons the library draws
+
+| Control | English / Turkish |
+|------|------|
+| Password show and hide | Show password / Şifreyi göster, Hide password / Şifreyi gizle |
+| Date field calendar icon | Select Date / Tarih Seç |
+| Phone field contacts button | Choose from contacts / Rehberden seç |
+| IBAN clear | Clear / Temizle |
+| IBAN QR | Scan QR code / QR kodu tara |
+
+Replace a name by passing `accessibilityLabel` on that icon:
+
+```tsx
+<Input name='password' type='password' label='Password' rightIcon={{accessibilityLabel: 'Reveal password'}} />
+```
+
+The translation keys of these names are listed in
+[Internationalization](/docs/guides/internationalization#screen-reader-keys).
+
+### Decoration
+
+An icon that cannot be pressed is not a stop for a screen reader: an `Input` icon without
+`onPress`, the lock of a disabled field, a label icon or a `Header` icon without `onPress`, the
+empty right slot of a `Header` beside a `rightElement`, and the check box of a selectable
+`CommonItem`, where the row is the control. These have `accessibilityElementsHidden` and
+`importantForAccessibility='no-hide-descendants'`.
+
+### Icons inside a row
+
+`CommonItem`, the select field, the checkbox field and `ToggleRow` are one element for a screen
+reader. An icon in the row with `onPress` and an `accessibilityLabel` is offered as an
+accessibility action of the row, named by that label: in the Actions rotor of VoiceOver and the
+actions menu of TalkBack. The action calls the icon's `onPress`; the row's own press stays the
+default action. A disabled `CommonItem`, select or checkbox row offers none. Two icons with the
+same label are offered once, the left one.
+
+### What you must name
+
+| The library names | You name |
+|------|------|
+| Text fields, by their `label` | A text field without a `label` (`accessibilityLabel` or `placeholder`) |
+| The `Header` back control, a modal's close button and scrim | `Header` `leftIcon` and `rightIcon` with `onPress` |
+| The icons in the table above | `Input` `leftIcon`, `rightIcon` and `label.icon` with `onPress` |
+| A `Button` with text | A `Button` with only an icon |
+| A `BottomMenu` item with a `title` | A `BottomMenu` item without a `title` |
+| | `CommonItem` and `ToggleRow` icons with `onPress` |
+| | A checkbox field without a `description`, the input of a toggle without `inputLabel` |
+
+In development, Rott UI logs a warning with `console.warn` for a control that only your app can
+name. The text starts with `[rott-ui] <Component>:`, each text is logged once, and nothing is logged
+in a release build. You get one for:
+
+- `Header`: a `leftIcon` or `rightIcon` with `onPress` and no `accessibilityLabel`.
+- `Button`: no `text`, no children and no `accessibilityLabel`. A button with element children does
+  not warn: the screen reader reads the child text.
+- `CommonItem`: a `leftIcon` or `rightIcon` with `onPress` and no `accessibilityLabel`.
+- `BottomMenu`, in the menu and the side bar: an item with neither `title` nor `accessibilityLabel`.
+- `Input`: a `leftIcon`, `rightIcon` or `label.icon` with `onPress` and no `accessibilityLabel`; a
+  `checkbox` with neither `description` nor `accessibilityLabel`; a `toggle` that shows its input
+  without `inputLabel`; a text field with no `label`, no `accessibilityLabel` and no `placeholder`
+  of your own.
+- `ToggleRow`: a pressable icon without `accessibilityLabel`.
+
+### What was checked on devices
+
+- On the iOS simulator (iPhone 18 Pro, iOS 27.3), in the app's accessibility tree: fields named by
+  label, the amount parts, the password, contacts and QR buttons, rows with a check box as one
+  element, and a sheet, a dialog, an action menu and a select sheet with their inner controls as
+  separate elements.
+- On the Android emulator (API 35) with TalkBack 15: a filled text field named by its label is read
+  as the label and then the typed value ("Account holder", then "Ada. Edit box. Full name").
+- Not checked: VoiceOver by ear, the Actions rotor, swipe navigation with TalkBack, older Android or
+  TalkBack versions (on some older versions a content description on an edit field may be read in
+  place of the typed value), a real device.
+
 ## Button Accessibility
 
 ```tsx

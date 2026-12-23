@@ -168,6 +168,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | `variant` | `Variant` | Input'un metin rengi | Theme variant'ı ile renklendirme |
 | `color` | `string` | - | Ham renk değeri ile renklendirme (`variant`'a göre önceliklidir) |
 | `onPress` | `(event) => void` | - | İkonu basılabilir yapar |
+| `accessibilityLabel` | `string` | - | Ekran okuyucuların okuduğu ad; basılabilir ikonda gerekir |
 
 ## Hızlı Örnek {#quick-example}
 
@@ -242,7 +243,12 @@ göre ölçeklenir).
 Bir slot'u etkileşimli yapmak için `onPress` verin (erişilebilir bir buton olarak render edilir):
 
 ```tsx
-<Input name='iban' type='default' rightIcon={{name: 'information-circle', onPress: showHelp}} />
+<Input
+  name='iban'
+  type='default'
+  label='IBAN'
+  rightIcon={{name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}
+/>
 ```
 
 #### Built-in sondaki ikonlar {#built-in-trailing-icons}
@@ -297,9 +303,9 @@ Mevcut kullanıcılar için davranış değişiklikleri:
   tamamı toggle ediyor. Kendi `onPress`'i olan ikonlar yine toggle etmez. Yalnız switch'e basma davranışını korumak için
   `pressableRow={false}` verin.
 - **Basılabilir ikonlar accessibility action'ı olarak sunulur.** `pressableRow` iken satır tek bir `switch` elementidir;
-  `onPress`'i olan `leftIcon`/`rightIcon`, satırın `leftIcon` / `rightIcon` action'ı olarak VoiceOver ve TalkBack'e
-  açılır. `title` içindeki basılabilir bir element ise VoiceOver ile erişilemez; bunun için `pressableRow={false}`
-  kullanın.
+  `onPress`'i ve `accessibilityLabel`'ı olan `leftIcon`/`rightIcon`, o label ile adlandırılan bir satır action'ı olarak
+  VoiceOver ve TalkBack'e açılır. `label` içindeki basılabilir bir element ise VoiceOver ile erişilemez; bunun için
+  `pressableRow={false}` kullanın.
 - **Devre dışı switch soluklaşır**, [Toggle](/docs/components/toggle) gibi.
 - **Bug fix:** `InputLabelProps` nesnesi olarak verilen `label` daha önce hiçbir şey render etmiyordu. Artık `text`'ini
   (ve `variant`'ını) render eder.
@@ -315,6 +321,23 @@ Eski `icon` prop'u kaldırıldı. `icon={{…}}` yerine `leftIcon={{…}}` kulla
 (aynı yapı). `Input`'a verdiğiniz margin/padding, alanın dış container'ına
 uygulanır; artık içteki `TextInput`'a sızmaz.
 :::
+
+## Erişilebilirlik {#accessibility}
+
+- Metin alanı görünen `label`'ı ile, yazdığınız gibi adlandırılır. `accessibilityLabel`'ınız her zaman
+  kazanır, boş string de olsa. Tarih ve select alanları kendi metnini okuyan butonlardır.
+- Kütüphanenin kendi çizdiği ikonların (şifre gözü, takvim, rehber, IBAN temizle ve QR) çevrilmiş
+  adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir.
+- Sizin basılabilir ikonunuz `accessibilityLabel` ister. Basılabilir bir `label.icon` de öyle; artık bu
+  alanı alır: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
+- `onPress`'i olmayan ikon, `onPress`'siz label ikonu ve devre dışı alanın kilidi ekran okuyuculardan
+  gizlenir.
+- Development'ta `[rott-ui] Input:` uyarısı; adı olmayan basılabilir bir ikonu, ne `description`'ı ne
+  `accessibilityLabel`'ı olan `checkbox`'ı, input'unu `inputLabel` olmadan gösteren `toggle`'ı ve
+  `label`'ı, `accessibilityLabel`'ı ya da sizin verdiğiniz `placeholder`'ı olmayan metin alanını
+  bildirir.
+
+Gerisi için [Erişilebilirlik Rehberi](/docs/guides/accessibility#names-for-screen-readers).
 
 ## İlgili Sayfalar {#related}
 

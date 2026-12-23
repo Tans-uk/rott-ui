@@ -197,6 +197,19 @@ migration adımıyla birlikte listelenir.
 
   Ya da farkların yalnızca bunlar olduğunu kontrol edip snapshot'ları güncelleyin (`jest -u`).
 
+- **Ekran okuyucu adlarının testleri değişiyor.** Kütüphane artık kontrollerini ekran okuyucular için
+  adlandırıyor ve gizliyor (bkz. [Ekran okuyucular](#screen-readers-0180)). Kontrol edin:
+  - Bir test, adı olmayan bir kontrol için `[rott-ui]` uyarısı yazdırabilir; kontrole bir ad verin.
+  - React Native Testing Library, ekran okuyuculardan gizlenen elementleri gizler: süsleme ikonu, devre
+    dışı alanın kilidi, seçilebilir satırın check box'ı ve hiçbir şeyi kapatmayan scrim yalnız `testID`
+    ile, `{includeHiddenElements: true}` verilerek bulunur.
+  - Dışarı dokununca kapanan açık bir sheet'te "Close" adlı bir element, scrim, vardır. Sheet'te kendi
+    Close butonunuz da varsa "Close" label'ı ya da adı ile yapılan bir sorgu iki element bulabilir.
+  - `rightElement` yanındaki `onPress`'li bir `Header` `rightIcon` hiçbir şey çizmez ve artık ekran
+    okuyuculardan gizlenir.
+  - Kütüphane input'ları içeren ekranların snapshot testleri değişir (yeni `accessibilityLabel`, rol ve
+    hidden prop'ları).
+
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
 `colors` değerleriniz default paletin yerini alır; bu yüzden her rengi listeleyen bir config eski görünümü tone'lar dahil aynen geri getirir. Bu `rott.config.ts` dosyasını kopyalayın ve yalnızca değiştirmek istediğinizi değiştirin:
@@ -281,6 +294,10 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 
 ### Düzeltmeler {#fixed}
 
+- **Select artık başka bir select'in açık sheet'ine yazmıyor.** `modalId`'si olmayan select'ler aynı
+  sheet id'sini paylaşır ve bir select, kendi listesi ya da seçimi değiştiğinde başlığını ve
+  seçeneklerini o sheet'e gönderiyordu. Artık sheet'i yalnız sheet'i açık olan select günceller. Sheet'i açıkken yeniden
+  mount edilen bir select, örneğin alanın yerine loader gösterildikten sonra, o sheet'i devralır.
 - **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
   genişliğe göre ölçeklenerek çiziliyordu; bu yüzden geniş telefonlarda alttan taşıyor (430 genişlik:
   yaklaşık %10), dar telefonlarda kısa kalıyordu (375 genişlik: yaklaşık %4). Kontrol edin: böyle bir
@@ -633,6 +650,24 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
   Bunlarla açık renkli bir zemindeki tab'ların başlıkları okunabilir; bkz.
   [Tab](./components/tab.md#title-colours).
+
+### Ekran okuyucular {#screen-readers-0180}
+
+Kütüphanenin çizdiği kontroller artık adlandırılıyor ve VoiceOver ile TalkBack'e açılıyor. Tam
+açıklama ve cihazlarda kontrol edilenler [Erişilebilirlik Rehberi](./guides/accessibility.md#names-for-screen-readers)
+sayfasında.
+
+- Sheet ve dialog'lar iOS'ta artık tek element olarak okunmuyor: içlerindeki her kontrole
+  ulaşılabiliyor. Sheet'i kapatan scrim "Close" / "Kapat" adlı bir buton.
+- Metin alanları görünen `label`'ları ile adlandırılıyor. Kütüphanenin kendi çizdiği ikonların (şifre
+  gözü, takvim, rehber, IBAN temizle ve QR, geri, arama temizle) çevrilmiş adları var; altı yeni
+  [`A11Y.*` key'i](./guides/internationalization.md#screen-reader-keys) eklendi.
+- Basılamayan ikonlar ekran okuyuculardan gizleniyor.
+- `CommonItem`, select, checkbox ya da `ToggleRow` satırındaki basılabilir ve adlı bir ikon, satırın
+  accessibility action'ı. `ToggleRow` artık bir ikonu dosya adıyla adlandırmıyor.
+- `Input`'un `label.icon`'u `accessibilityLabel` alıyor.
+- `loadingText`'siz yüklenen bir `Button`, ad olarak label metnini koruyor.
+- Development'ta `[rott-ui]` uyarısı, yalnız uygulamanızın adlandırabileceği kontrolleri bildiriyor.
 
 ### Deprecated {#deprecated}
 

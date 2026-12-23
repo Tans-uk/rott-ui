@@ -77,6 +77,17 @@ description: Dropdown seçim input'u
 | `description` | `string` | İkinci satır; listede `showDescription` ile gösterilir |
 | `disabled` | `boolean` | Seçenek seçilemez |
 
+## Erişilebilirlik {#accessibility}
+
+Select alanı kendi metnini okuyan bir butondur. Sheet'te geri butonu "Back" / "Geri", aramanın
+temizleme butonu "Clear" / "Temizle" adını taşır. Alanın `accessibilityLabel`'ı olan basılabilir bir
+ikonu, alan devre dışı değilse, alanın accessibility action'ı olarak sunulur.
+
+`modalId`'si olmayan select'ler aynı sheet id'sini paylaşır. Sheet'i yalnız sheet'i açık olan select
+günceller.
+Bir sheet açıkken mount edilen select, sheet kendi id'sini ve `name`'ini taşıyorsa ve onu açan select
+artık mount edilmiş değilse sheet'i devralır; örneğin alanın yerine bir süre loader gösterildiğinde.
+
 ## İlgili Sayfalar {#related}
 
 - **[Input](/docs/components/input)**

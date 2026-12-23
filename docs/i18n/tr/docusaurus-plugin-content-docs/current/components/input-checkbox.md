@@ -34,6 +34,13 @@ Boolean değerler için checkbox.
 | `description` | `ReactNode` | Kutunun yanındaki metin ya da element; ona basmak da değeri değiştirir |
 | `disabled` | `boolean` | Basışlar bir şey yapmaz |
 
+## Erişilebilirlik {#accessibility}
+
+Alan, ekran okuyucular için tek bir elementtir; bu yüzden ona `description` ya da
+`accessibilityLabel` verin; ikisi de yoksa development'ta `[rott-ui] Input:` uyarısı yazılır.
+`accessibilityLabel`'ı olan basılabilir bir ikon, alan devre dışı değilse, alanın accessibility
+action'ı olarak sunulur.
+
 ## İlgili Sayfalar {#related}
 
 - **[Toggle](/docs/components/toggle)**

@@ -65,6 +65,11 @@ such as a sign or letters, leaves the field empty.
 | `onChangeText` | `(amount: string) => void` | - | Receives `"<integer>.<two decimals>"` |
 | `currencyType` | `'TL' \| 'USD' \| 'EUR' \| null` | `'TL'` | Currency icon; `null` hides it |
 
+## Accessibility
+
+The two fields are named "&lt;label>, whole part" and "&lt;label>, decimal part" ("tam kısım" and
+"ondalık kısım" in Turkish). Your `accessibilityLabel` takes the label's place in both.
+
 ## Related
 
 - **[Numeric Input](/docs/components/input-numeric)**

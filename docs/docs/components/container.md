@@ -107,6 +107,10 @@ nothing changes. What an app needs for this is in the [iPhone Duo guide](../guid
 | `closeOnClick` | `boolean` | `false` | Backdrop press enabled |
 | `showStatusBar` | `boolean` | `false` | Show the status bar; it is hidden unless set |
 
+## Accessibility
+
+With `closeOnClick`, the backdrop is a button named "Close" / "Kapat" for screen readers.
+
 ## Example
 
 ```tsx

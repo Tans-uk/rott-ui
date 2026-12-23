@@ -105,6 +105,11 @@ const PhoneSchema = Yup.object().shape({
 </Formik>
 ```
 
+## Erişilebilirlik {#accessibility}
+
+Alan `label`'ı ile adlandırılır. Rehber butonu "Choose from contacts" / "Rehberden seç" adını taşır;
+`rightIcon`'a verilen `accessibilityLabel` onun yerine geçer.
+
 ## İlgili Sayfalar {#related}
 
 - **[Input](/docs/components/input)** - Ana input dokümantasyonu

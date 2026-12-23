@@ -87,11 +87,13 @@ Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
 Başlık header rolü taşır; ekran okuyucular doğrudan ona atlayabilir.
 
 Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş `leftIcon` ya da
-`rightIcon`. `onPress`'i olmayan bir ikon rol almaz.
+`rightIcon`. `onPress`'i olmayan bir ikon ekran okuyuculardan gizlenir; hiçbir şey çizmeyen, bir
+`rightElement` yanındaki sağ slot da öyle.
 
 - Geri kontrolünün adı çevrilmiş "Back" / "Geri" metnidir ve `RottProvider`'da ayarlanan dili izler.
 - İkonun metni yoktur; bu yüzden `leftIcon` ve `rightIcon`'a `accessibilityLabel` verin. Label içindeki
-  görsele değil, basılabilen kontrole gider. Solda geri kontrolünün default adının da yerine geçer.
+  görsele değil, basılabilen kontrole gider. Solda geri kontrolünün default adının da yerine geçer. Development'ta adı olmayan basılabilir bir ikon `[rott-ui] Header:`
+  uyarısı yazar.
 
 ```tsx
 <Header

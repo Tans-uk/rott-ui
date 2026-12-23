@@ -87,13 +87,14 @@ Header has no close prop; use an icon with an `onPress`:
 The title has the header role, so screen readers can jump to it.
 
 Every pressable icon is announced as a button: the back control, and `leftIcon` or `rightIcon`
-when it has an `onPress`. An icon without `onPress` gets no role.
+when it has an `onPress`. An icon without `onPress` is hidden from screen readers, and so is the
+right slot beside a `rightElement`, which draws nothing.
 
 - The back control is named by the translated "Back" / "Geri" and follows the language set in
   `RottProvider`.
 - An icon has no text, so give `leftIcon` and `rightIcon` an `accessibilityLabel`. It goes on the
   pressable control, not on the picture inside it. On the left it also replaces the back control's
-  default name.
+  default name. In development, a pressable icon without one logs a `[rott-ui] Header:` warning.
 
 ```tsx
 <Header

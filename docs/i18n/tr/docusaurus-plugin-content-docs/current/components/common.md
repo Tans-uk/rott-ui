@@ -144,6 +144,26 @@ değiştirin:
 <CommonItem title="Rent" trailingText={{ text: '$1,200.00', maxFontSizeMultiplier: 1.6 }} />
 ```
 
+### Erişilebilirlik {#accessibility}
+
+Satır, ekran okuyucular için tek bir elementtir. `onPress`'i ve `accessibilityLabel`'ı olan bir
+`leftIcon` ya da `rightIcon`, o label ile adlandırılan bir accessibility action olarak satıra eklenir
+(VoiceOver'ın Actions rotor'u, TalkBack'in actions menüsü); satırın basması default kalır. Devre dışı
+satır hiçbirini sunmaz, aynı label'lı iki ikon bir kez sunulur, soldaki. Seçilebilir satırın check
+box'ı ekran okuyuculardan gizlenir.
+
+Development'ta `accessibilityLabel`'ı olmayan basılabilir bir ikon `[rott-ui] CommonItem:` uyarısı
+yazar.
+
+```tsx
+<CommonItem
+  title="Savings"
+  leftIcon="user"
+  rightIcon={{ name: 'information-circle', accessibilityLabel: 'Details', onPress: showDetails }}
+  onPress={openAccount}
+/>
+```
+
 ## CommonItemGroup {#commonitemgroup}
 
 CommonItem satırlarını separator'larla ve isteğe bağlı bir title ile gruplar. Ayarlar ekranları ve listeler için kullanın. `CommonItemContainer` gruplama için tasarlanmamıştır; aşağıya bakın.

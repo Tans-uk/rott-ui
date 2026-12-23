@@ -25,6 +25,11 @@ Otomatik biçimlendirmeli IBAN (Uluslararası Banka Hesap Numarası) input'u.
 - Ülke kodu validation'ı
 - Büyük harfe dönüştürme
 
+## Erişilebilirlik {#accessibility}
+
+Alan `label`'ı ile adlandırılır. Sondaki buton "Clear" / "Temizle" ya da "Scan QR code" / "QR kodu
+tara" adını taşır; `rightIcon`'a verilen `accessibilityLabel` ikisinin de yerine geçer.
+
 ## İlgili Sayfalar {#related}
 
 - **[Phone Input](/docs/components/input-phone)**

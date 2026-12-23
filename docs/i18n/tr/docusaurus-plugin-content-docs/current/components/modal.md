@@ -293,6 +293,15 @@ Modal.showModal({
 - Kapanmakta olan bir `slide-fade` sheet dokunmaları yok sayar; çıkış sırasındaki ek dışarı dokunma ya da back basışları `onClose`'u yeniden çağırmaz.
 - Son `slide-fade` modal stack'ten çıkınca native modal kendi fade'i olmadan kapanır. Bunu cihazda kontrol edin.
 
+## Erişilebilirlik {#accessibility}
+
+Bir sheet ya da dialog'daki her başlık, alan ve buton ekran okuyucular için kendi başına bir
+elementtir.
+
+- Scrim, ona dokunmak sheet'i kapatıyorsa (`onClose` var ve `disableOutsideClick` verilmemiş) "Close" /
+  "Kapat" adlı bir butondur. Aksi halde ekran okuyuculardan gizlenir.
+- `closeButton` "Close" / "Kapat" adını taşır.
+
 ## Örnekler {#examples}
 
 ### Onay Modal'ı {#confirmation-modal}

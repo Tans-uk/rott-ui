@@ -93,7 +93,8 @@ const menuItems: BottomMenuItemModel[] = [
 ## Erişilebilirlik {#accessibility}
 
 Her öğe ekran okuyucular için `title`'ıyla adlandırılmış bir butondur. Yalnız ikonu ya da görseli
-olan bir öğenin okunacak başlığı yoktur; ona bir `accessibilityLabel` verin. Bulunulan yerin öğesini
+olan bir öğenin okunacak başlığı yoktur; ona bir `accessibilityLabel` verin; development'ta ikisi de olmayan bir öğe `[rott-ui] BottomMenu:`
+uyarısı yazar. Bulunulan yerin öğesini
 `accessibilityState={{selected: true}}` ile işaretleyin:
 
 ```tsx

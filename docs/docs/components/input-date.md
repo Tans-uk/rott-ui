@@ -90,7 +90,8 @@ The field is a button for screen readers. It reads its own text: the shown date,
 placeholder. The input's visible `label` is read on its own before it, as for the text inputs, so
 the field is not named after it again. Pass `accessibilityLabel` to name the field yourself; the
 shown date is then its value. A `disabled` field is announced as disabled, and its calendar icon is
-then not a button.
+then not a button. The calendar icon is named "Select Date" / "Tarih Seç" (an `accessibilityLabel`
+on `rightIcon` replaces it), and the back button of the date sheet "Back" / "Geri".
 
 ## Props
 
