@@ -1,4 +1,4 @@
-import React from 'react'
+import React, {StrictMode, useEffect, useState} from 'react'
 
 import {PanResponder, Modal as RNModal, StyleSheet} from 'react-native'
 
@@ -873,6 +873,148 @@ describe('Select Input -> Custom Input', () => {
       expect(sheet().getByText('Country')).toBeOnTheScreen()
       expect(sheet().getByText('Greece')).toBeOnTheScreen()
       expect(sheet().queryByText('Turkey')).toBeNull()
+    })
+
+    /** Whether an option of the open sheet is drawn as picked. */
+    const isPicked = (value: string) =>
+      sheet().UNSAFE_getByProps({testID: `select-input-item-${value}-test-id`, value}).props
+        .selected
+
+    describe('a select that is mounted again while its sheet is open', () => {
+      let finishFetching: () => void
+
+      /** The usual app pattern: a pick starts a fetch, and a loader stands in for the field. */
+      const Refetching = ({modalId}: {modalId?: number}) => {
+        const [picked, setPicked] = useState<string[]>([])
+        const [isFetching, setIsFetching] = useState(false)
+        finishFetching = () => setIsFetching(false)
+
+        return isFetching ? null : (
+          <SelectInput
+            type='multiSelect'
+            name='city'
+            testID='city'
+            placeholder='City'
+            modalId={modalId}
+            list={[ankara, izmir]}
+            defaultValue={picked}
+            showSelected
+            onSelectChange={(value) => {
+              onCity(value)
+              setPicked(value)
+              setIsFetching(true)
+            }}
+          />
+        )
+      }
+
+      it.each([
+        ['the shared sheet id', <Refetching key='shared' />],
+        ['its own modalId', <Refetching key='own' modalId={4242} />],
+        [
+          'the shared sheet id in StrictMode',
+          <StrictMode key='strict'>
+            <Refetching />
+          </StrictMode>,
+        ],
+      ])('keeps the picks of a multi select with %s', async (_name, ui) => {
+        await render(ui)
+        open('city')
+
+        fireEvent.press(sheet().getByText('Ankara'))
+        expect(screen.queryByTestId('city')).toBeNull()
+        await act(async () => finishFetching())
+
+        fireEvent.press(sheet().getByText('Izmir'))
+        expect(onCity).toHaveBeenLastCalledWith(['ankara', 'izmir'])
+        await act(async () => finishFetching())
+        expect(isPicked('ankara')).toBe(true)
+        expect(isPicked('izmir')).toBe(true)
+      })
+
+      it('gives a pick of a single select to the new instance', async () => {
+        const onNew = jest.fn()
+        const city = (key: string, props: Partial<SelectInputProps>) => (
+          <SelectInput
+            key={key}
+            {...({name: 'city', testID: 'city', placeholder: 'City', ...props} as SelectInputProps)}
+          />
+        )
+        const {rerenderAsync} = await render(
+          city('old', {list: [ankara], onSelectChange: onCity as any})
+        )
+        open('city')
+
+        // Nothing selected before or after: only the mount itself can bring the new list in.
+        await rerenderAsync(city('new', {list: [ankara, izmir], onSelectChange: onNew as any}))
+        fireEvent.press(sheet().getByText('Izmir'))
+
+        expect(onNew).toHaveBeenCalledWith('izmir')
+        expect(onCity).not.toHaveBeenCalled()
+        expect(screen.queryByTestId(testId.select.modalTestId)).toBeNull()
+        expect(within(screen.getByTestId('city')).getByText('Izmir')).toBeOnTheScreen()
+      })
+    })
+
+    describe('a select that mounts while the sheet of another one is open', () => {
+      const ui = (withCity: boolean, late?: Partial<SelectInputProps>) => (
+        <>
+          {withCity && <SelectInput name='city' testID='city' placeholder='City' list={[ankara]} />}
+          {late && (
+            <SelectInput
+              {...({
+                testID: 'late',
+                placeholder: 'Late',
+                list: [turkey],
+                value: 'turkey',
+                ...late,
+              } as SelectInputProps)}
+            />
+          )}
+        </>
+      )
+
+      it.each<[string, boolean, string]>([
+        ['another field that is mounted', true, 'country'],
+        ['another field that is gone', false, 'country'],
+        ['a mounted field with the same name', true, 'city'],
+      ])('leaves the sheet of %s alone', async (_whose, cityStays, name) => {
+        const {rerenderAsync} = await render(ui(true))
+        open('city')
+
+        await rerenderAsync(ui(cityStays, {name}))
+
+        expect(within(screen.getByTestId('late')).getByText('Turkey')).toBeOnTheScreen()
+        expect(sheet().getByText('City')).toBeOnTheScreen()
+        expect(sheet().getByText('Ankara')).toBeOnTheScreen()
+        expect(sheet().queryByText('Turkey')).toBeNull()
+      })
+    })
+
+    it('gives a sheet left open to one select only when two with its name mount', async () => {
+      // Nothing tells the two apart; the first one takes the sheet and the second leaves it alone.
+      // An update that already waits keeps the first one's from reaching the stack at once.
+      const WaitingUpdate = () => {
+        useEffect(() => Modal.updateModal({}), [])
+
+        return null
+      }
+      const ui = (key: string, second: SelectInputProps['list']) => (
+        <React.Fragment key={key}>
+          <WaitingUpdate />
+          <SelectInput name='city' testID='city' placeholder='City' list={[ankara]} />
+          <SelectInput name='city' testID='second' placeholder='Second' list={second} />
+        </React.Fragment>
+      )
+      const {rerenderAsync} = await render(ui('old', [turkey]))
+      open('city')
+
+      await rerenderAsync(ui('new', [turkey]))
+      await rerenderAsync(ui('new', [turkey, greece]))
+
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().queryByText('Second')).toBeNull()
+      expect(sheet().queryByText('Greece')).toBeNull()
     })
   })
 })

@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useState, type FC} from 'react'
+import React, {useContext, useEffect, useState, type FC, type ReactElement} from 'react'
 
 import {formatMessage, useTranslator} from '../../../../../libs'
 import {ModalIdEnum} from '../../../../../models'
@@ -11,10 +11,18 @@ import type {InternalModalProps} from '../../../../Modal/models/internalModalPro
 import {Pressable} from '../../../../Pressable'
 import {InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
-import type {SelectInputProps, SelectProps} from '../models'
+import type {SelectInputModalComponentProps, SelectInputProps, SelectProps} from '../models'
 import {SelectInputStyles} from '../styles'
 import {modalHeightPercentageNormalizer} from '../utils'
 import {SelectInputModalComponent} from './SelectInputModalComponent'
+
+/** The select that built a sheet content. A sheet can stay open after that select unmounted. */
+interface SheetOwner {
+  mounted: boolean
+}
+
+/** Which select owns a sheet content, keyed on the content's element in the modal stack. */
+const sheetOwners = new WeakMap<object, SheetOwner>()
 
 /**
  *
@@ -78,8 +86,8 @@ export const SelectInput: FC<SelectInputProps> = ({
   const [selectItem, setSelectItem] = useState<Nullable<SelectProps>>(null)
   const [selectItems, setSelectItems] = useState<SelectProps[]>([])
   const multiSelection = type === 'multiSelect'
-  // Every sheet content this select has built, to recognise its own sheet in the modal stack.
-  const [ownContents] = useState(() => new WeakSet<object>())
+  // Stands for this select as the owner of the contents it builds, to recognise its own sheet.
+  const [owner] = useState<SheetOwner>(() => ({mounted: false}))
 
   const textVariant =
     theme === 'dark'
@@ -207,20 +215,42 @@ export const SelectInput: FC<SelectInputProps> = ({
       Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
     },
   }
-  ownContents.add(selectModal.children as object)
+  sheetOwners.set(selectModal.children as object, owner)
 
   // Selects without a modalId share one sheet id, so an update by id alone would also land in the
   // sheet of another select. The stack says whose content is in the sheet, whichever way an earlier
   // one was closed, replaced or taken over; a flag set on opening would miss some of those.
-  const showsOwnSheet = modals.some(
-    ({id, children}) => id === selectModal.id && ownContents.has(children as object)
-  )
-  // Without a modal the hook updates nothing.
-  const {showModal} = useModal(showsOwnSheet ? selectModal : undefined, [
+  const openSheet = modals.find(({id}) => id === selectModal.id)
+  const showsOwnSheet = sheetOwners.get(openSheet?.children as object) === owner
+  // Without a modal the hook changes no modal. The provider still makes a new array of the stack,
+  // so the readers of the context render once.
+  const {showModal, updateModal} = useModal(showsOwnSheet ? selectModal : undefined, [
     list,
     selectItem,
     selectItems,
   ])
+
+  useEffect(() => {
+    owner.mounted = true
+
+    // An app can swap the field for a loader while its sheet is open. The sheet then keeps the
+    // handlers and the picks of the instance that is gone, so the one that comes back takes it
+    // over. Only a sheet nobody owns any more: the field's name alone would also match a mounted
+    // select with the same name.
+    const content = openSheet?.children as ReactElement<SelectInputModalComponentProps>
+    // Read here, not during the render: a select mounted in the same commit may have claimed it.
+    const openSheetOwner = sheetOwners.get(content)
+    if (openSheetOwner && !openSheetOwner.mounted && content.props.name === name) {
+      // Claimed now, because the update below reaches the stack only later.
+      sheetOwners.set(content, owner)
+      const {id, header, children, height} = selectModal
+      updateModal({id, header, children, height}, id)
+    }
+
+    return () => {
+      owner.mounted = false
+    }
+  }, [])
 
   const handleSelectInputModal = () => {
     if (disabled || readOnly || isLoading) return
