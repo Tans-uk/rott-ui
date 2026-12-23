@@ -5,7 +5,7 @@ import {Text} from 'react-native'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {InputField} from '../components/InputField'
 
-// An icon without onPress is decoration, hidden from screen readers.
+// An icon with neither onPress nor a name is decoration, hidden from screen readers.
 const HIDDEN = {includeHiddenElements: true}
 
 describe('InputField', () => {

@@ -587,8 +587,9 @@ export const DateInput: FC<DateInputProps> = ({
     mode: 'stroke' as const,
     strokeWidth: 2,
     ...rightIcon,
-    accessibilityLabel: rightIcon?.accessibilityLabel ?? formatMessage('COMMON.SELECT.DATE'),
-    // A disabled field opens nothing, so its icon is no button either.
+    // A disabled field opens nothing, so its icon is no button and the library does not name it.
+    accessibilityLabel:
+      rightIcon?.accessibilityLabel ?? (disabled ? undefined : formatMessage('COMMON.SELECT.DATE')),
     onPress: disabled ? undefined : openPicker,
   }
 

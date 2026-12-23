@@ -153,6 +153,22 @@ describe('ToggleRow pressing', () => {
     const {getByTestId} = await render(<ToggleRow title='A' leftIcon={{name: 'lock'}} />)
     expect(getByTestId('input-field-left-icon', HIDDEN)).toBeOnTheScreen()
   })
+
+  it('hides an icon with neither onPress nor a name, and reads a named one', async () => {
+    const {getByLabelText, getByTestId, queryByTestId} = await render(
+      <ToggleRow
+        title='A'
+        pressableRow={false}
+        leftIcon={{name: 'lock'}}
+        rightIcon={{name: 'information', accessibilityLabel: 'Set by your bank'}}
+      />
+    )
+
+    expect(queryByTestId('input-field-left-icon')).toBeNull()
+    expect(getByLabelText('Set by your bank').props.testID).toBe('input-field-right-icon')
+    expect(getByLabelText('Set by your bank').props.accessible).toBe(true)
+    expect(getByTestId('toggle-row').props.accessibilityActions).toBeUndefined()
+  })
 })
 
 describe('ToggleRow accessibility', () => {

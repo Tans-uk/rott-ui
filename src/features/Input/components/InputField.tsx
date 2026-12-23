@@ -72,12 +72,16 @@ export const IconSlot: FC<IconSlotProps> = ({
 
   if (!onPress) {
     return (
-      // Decoration: there is nothing to press and nothing to hear.
+      // Without a name it is decoration: there is nothing to press and nothing to hear.
       <Item
         testID={testID}
         flex={0}
-        accessibilityElementsHidden
-        importantForAccessibility='no-hide-descendants'
+        {...(accessibilityLabel
+          ? {accessible: true, accessibilityRole: iconProps.accessibilityRole, accessibilityLabel}
+          : {
+              accessibilityElementsHidden: true,
+              importantForAccessibility: 'no-hide-descendants',
+            })}
         {...spacing}
         style={top}>
         {iconElement}

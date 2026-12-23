@@ -187,7 +187,8 @@ export const Input: FC<InputProps> = memo((props) => {
   const labelCase = (text?: string) =>
     labelUppercase ? text?.toLocaleUpperCase(language?.name) : text
 
-  // The lock, an icon without onPress and one a disabled field does not let press are decoration.
+  // The lock is decoration, and so is an icon without a name that cannot be pressed: it has no
+  // onPress, or the field is disabled. With a name it says something, so it is read, but is no button.
   const labelIcon = isLabelObject ? label?.icon : undefined
   const labelIconPressable = !!labelIcon?.onPress && !disabled
   if (labelIconPressable && type !== 'toggle' && labelIcon?.accessibilityLabel == null) {
@@ -241,9 +242,11 @@ export const Input: FC<InputProps> = memo((props) => {
             {((isLabelObject && label.icon) || disabled) && (
               <Pressable
                 testID='input-label-description-icon-test-id'
-                {...(labelIconPressable
+                {...(labelIconPressable || labelIcon?.accessibilityLabel
                   ? {
-                      accessibilityRole: 'button',
+                      accessibilityRole: labelIconPressable
+                        ? 'button'
+                        : labelIcon?.accessibilityRole,
                       accessibilityLabel: labelIcon?.accessibilityLabel,
                     }
                   : {

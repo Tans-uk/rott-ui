@@ -12,7 +12,7 @@ import {Header} from '../components'
 // Unmocked, they share the live one.
 jest.unmock('../../../providers')
 
-// An icon without onPress is decoration, hidden from screen readers.
+// An icon with neither onPress nor a name is decoration, hidden from screen readers.
 const HIDDEN = {includeHiddenElements: true}
 
 describe('Header -> Custom Component', () => {
@@ -531,6 +531,12 @@ describe('Header -> icons and screen readers', () => {
     expect(props.importantForAccessibility).toBe('no-hide-descendants')
   }
 
+  const expectReadable = (props: Record<string, unknown>) => {
+    expect(props.accessible).toBe(true)
+    expect(props.accessibilityElementsHidden).toBeUndefined()
+    expect(props.importantForAccessibility).toBeUndefined()
+  }
+
   it.each(['leftIcon', 'rightIcon'])(
     'warns once about a pressable %s without a name',
     async (side) => {
@@ -575,15 +581,65 @@ describe('Header -> icons and screen readers', () => {
     expect(libraryWarnings()).toEqual([])
   })
 
-  it('hides the empty right slot beside a rightElement', async () => {
-    const {getByTestId} = await render(
+  it('keeps an icon that cannot be pressed but has a name readable by it', async () => {
+    const {getByLabelText, queryByRole} = await render(
+      <Header
+        title='Inbox'
+        leftIcon={{name: 'star', accessibilityLabel: 'Secure connection'}}
+        rightIcon={{name: 'star', accessibilityLabel: 'Verified'}}
+      />
+    )
+    const left = getByLabelText('Secure connection')
+    const right = getByLabelText('Verified')
+
+    expect(left.props.testID).toBe(LEFT)
+    expect(right.props.testID).toBe(RIGHT)
+    expectReadable(left.props)
+    expectReadable(right.props)
+    expect(queryByRole('button')).toBeNull()
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('keeps the role the app gives a named icon that cannot be pressed', async () => {
+    const icon = {name: 'star', accessibilityRole: 'image'} as const
+    const {getByRole} = await render(
+      <Header
+        title='Inbox'
+        leftIcon={{...icon, accessibilityLabel: 'Secure connection'}}
+        rightIcon={{...icon, accessibilityLabel: 'Verified'}}
+      />
+    )
+
+    expect(getByRole('image', {name: 'Secure connection'}).props.testID).toBe(LEFT)
+    expect(getByRole('image', {name: 'Verified'}).props.testID).toBe(RIGHT)
+  })
+
+  it('hides an icon that cannot be pressed and is unnamed on purpose', async () => {
+    const icon = {name: 'star', accessibilityLabel: ''} as const
+    const {getByTestId} = await render(<Header title='Inbox' leftIcon={icon} rightIcon={icon} />)
+
+    expectHidden(getByTestId(LEFT, HIDDEN).props)
+    expectHidden(getByTestId(RIGHT, HIDDEN).props)
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('hides the empty right slot beside a rightElement, also with a name', async () => {
+    const {getByTestId, rerenderAsync} = await render(
+      <Header
+        title='Inbox'
+        rightIcon={{name: 'star', accessibilityLabel: 'Verified'}}
+        rightElement={<Icon name='star' />}
+      />
+    )
+    expectHidden(getByTestId(RIGHT, HIDDEN).props)
+
+    await rerenderAsync(
       <Header
         title='Inbox'
         rightIcon={{name: 'star', onPress}}
         rightElement={<Icon name='star' />}
       />
     )
-
     expectHidden(getByTestId(RIGHT, HIDDEN).props)
     expect(libraryWarnings()).toEqual([])
   })

@@ -206,6 +206,34 @@ describe('Input -> icons that cannot be pressed are hidden from screen readers',
     expect(libraryWarnings()).toEqual([])
   })
 
+  it('hides the calendar of a disabled date field, whose name says what a press would do', async () => {
+    const {getByTestId, rerenderAsync} = await render(
+      inputOf('date', {label: 'Field', disabled: true})
+    )
+    expectHidden(getByTestId(RIGHT_ICON, HIDDEN).props)
+
+    await rerenderAsync(
+      inputOf('date', {
+        label: 'Field',
+        disabled: true,
+        rightIcon: {name: 'calendar', accessibilityLabel: 'Fixed date'},
+      })
+    )
+    expect(getByTestId(RIGHT_ICON).props.accessibilityLabel).toBe('Fixed date')
+  })
+
+  it('hides an icon that is unnamed on purpose', async () => {
+    const icon = {name: 'mail', accessibilityLabel: ''}
+    const {getByTestId} = await render(
+      inputOf('default', {label: {text: 'Field', icon}, leftIcon: icon, rightIcon: icon})
+    )
+
+    expectHidden(getByTestId(LEFT_ICON, HIDDEN).props)
+    expectHidden(getByTestId(RIGHT_ICON, HIDDEN).props)
+    expectHidden(getByTestId(LABEL_ICON, HIDDEN).props)
+    expect(libraryWarnings()).toEqual([])
+  })
+
   it('hides the lock of a disabled field', async () => {
     const {getByTestId} = await render(inputOf('default', {label: 'Field', disabled: true}))
 
@@ -227,6 +255,64 @@ describe('Input -> icons that cannot be pressed are hidden from screen readers',
     )
     expectHidden(getByTestId(LABEL_ICON, HIDDEN).props)
     expect(libraryWarnings()).toEqual([])
+  })
+})
+
+describe('Input -> icons that cannot be pressed but have a name are read by it', () => {
+  const expectReadable = (props: Record<string, unknown>) => {
+    expect(props.accessible).toBe(true)
+    expect(props.accessibilityElementsHidden).toBeUndefined()
+    expect(props.importantForAccessibility).toBeUndefined()
+  }
+
+  it('the icons of a field', async () => {
+    const {getByLabelText, queryByRole} = await render(
+      inputOf('default', {
+        label: 'Field',
+        leftIcon: {name: 'lock', accessibilityLabel: 'Encrypted'},
+        rightIcon: {name: 'search', accessibilityLabel: 'Verified'},
+      })
+    )
+
+    expect(getByLabelText('Encrypted').props.testID).toBe(LEFT_ICON)
+    expect(getByLabelText('Verified').props.testID).toBe(RIGHT_ICON)
+    expectReadable(getByLabelText('Encrypted').props)
+    expectReadable(getByLabelText('Verified').props)
+    expect(queryByRole('button')).toBeNull()
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('the icon of the label, also when a disabled field does not let it be pressed', async () => {
+    const icon = {name: 'information', accessibilityLabel: 'Required'}
+    const {getByLabelText, queryByRole, rerenderAsync} = await render(
+      inputOf('default', {label: {text: 'Field', icon}})
+    )
+    expect(getByLabelText('Required').props.testID).toBe(LABEL_ICON)
+    expectReadable(getByLabelText('Required').props)
+    expect(queryByRole('button')).toBeNull()
+
+    const onPress = jest.fn()
+    await rerenderAsync(
+      inputOf('default', {label: {text: 'Field', icon: {...icon, onPress}}, disabled: true})
+    )
+    expectReadable(getByLabelText('Required').props)
+    expect(queryByRole('button')).toBeNull()
+    fireEvent.press(getByLabelText('Required'))
+    expect(onPress).not.toHaveBeenCalled()
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('with the role the app gives', async () => {
+    const icon = {name: 'information', accessibilityRole: 'image'}
+    const {getByRole} = await render(
+      inputOf('default', {
+        label: {text: 'Field', icon: {...icon, accessibilityLabel: 'Required'}},
+        leftIcon: {...icon, accessibilityLabel: 'Encrypted'},
+      })
+    )
+
+    expect(getByRole('image', {name: 'Required'}).props.testID).toBe(LABEL_ICON)
+    expect(getByRole('image', {name: 'Encrypted'}).props.testID).toBe(LEFT_ICON)
   })
 })
 

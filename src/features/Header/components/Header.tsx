@@ -22,7 +22,7 @@ import type {HeaderProps} from '../models'
 /** A Header can be lower than a finger needs; the Back button of a TwoPane is not. */
 const LEAST_TARGET: ViewStyle = {minWidth: 44, minHeight: 44, maxHeight: undefined}
 
-/** An icon that does nothing is decoration: no stop for a screen reader. */
+/** An icon that does nothing and has no name is decoration: no stop for a screen reader. */
 const DECORATION: ViewProps = {
   accessible: false,
   accessibilityElementsHidden: true,
@@ -138,7 +138,7 @@ export const Header: FC<HeaderProps> = ({
         leftIcon?.accessibilityRole ?? (isLeftPressable || showsBack ? 'button' : undefined)
       }
       accessibilityLabel={leftIconLabel ?? (showsBack ? formatMessage('COMMON.BACK') : undefined)}
-      {...(isLeftPressable || showsBack ? null : DECORATION)}
+      {...(isLeftPressable || showsBack || leftIconLabel ? null : DECORATION)}
       // What the app says of its own button, and does with it, does not hold for the one it lends.
       {...(requestedBack && {
         accessibilityRole: 'button',
@@ -185,7 +185,7 @@ export const Header: FC<HeaderProps> = ({
       testID='header-right-pressable-test-id'
       accessibilityRole={rightIcon?.accessibilityRole ?? (isRightPressable ? 'button' : undefined)}
       accessibilityLabel={rightIconLabel}
-      {...(isRightPressable && isRightDrawn ? null : DECORATION)}
+      {...(isRightDrawn && (isRightPressable || rightIconLabel) ? null : DECORATION)}
       height={height}
       minWidth={height}
       alignItemsFlexStart={!rightIcon?.alignItemsCenter}
