@@ -4,6 +4,13 @@
   "TEST.ALERT.DIALOG.TITLE": "Test area",
   "TEST.ALERT.DIALOG.TEXT": "This is a test area. Development is not finished yet.",
 
+  "A11Y.SHOW_PASSWORD": "Show password",
+  "A11Y.HIDE_PASSWORD": "Hide password",
+  "A11Y.CHOOSE_FROM_CONTACTS": "Choose from contacts",
+  "A11Y.SCAN_QR": "Scan QR code",
+  "A11Y.AMOUNT_WHOLE": "{label}, whole part",
+  "A11Y.AMOUNT_DECIMAL": "{label}, decimal part",
+
   "COMMON.OK": "Ok",
   "COMMON.CANCEL": "Cancel",
   "COMMON.CLOSE": "Close",
@@ -35,6 +42,7 @@
   "COMMON.CLEAR": "Clear",
   "COMMON.CONFIRM": "Confirm",
   "COMMON.BACK": "Back",
+  "COMMON.MORE": "More",
   "COMMON.RECIPIENT.DETAILS": "Recipient Details",
   "COMMON.ACCOUNT.SELECTION": "Account Selection",
   "COMMON.UNKNOWN": "Unknown",

@@ -8,7 +8,7 @@ describe('Statement Input -> Custom Input', () => {
 
   it('matches the snapshot on first render', async () => {
     // Arrange
-    const renderedInput = await render(<StatementInput name='test' />)
+    const renderedInput = await render(<StatementInput name='test' accessibilityLabel='Field' />)
 
     // Assert
     expect(renderedInput).toMatchSnapshot()
@@ -16,7 +16,9 @@ describe('Statement Input -> Custom Input', () => {
 
   it('renders the given value as-is', async () => {
     // Arrange
-    const {getByTestId} = await render(<StatementInput name='test' value={''} />)
+    const {getByTestId} = await render(
+      <StatementInput name='test' accessibilityLabel='Field' value={''} />
+    )
 
     // Act
     const inputElement = getByTestId(testId)
@@ -32,7 +34,12 @@ describe('Statement Input -> Custom Input', () => {
     const user = userEvent.setup()
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <StatementInput name='test' maxLength={maxLengthLimit} onChangeText={onChangeTextMock} />
+      <StatementInput
+        name='test'
+        accessibilityLabel='Field'
+        maxLength={maxLengthLimit}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     // Act
@@ -49,7 +56,12 @@ describe('Statement Input -> Custom Input', () => {
     const user = userEvent.setup()
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <StatementInput name='test' maxLength={maxLengthLimit} onChangeText={onChangeTextMock} />
+      <StatementInput
+        name='test'
+        accessibilityLabel='Field'
+        maxLength={maxLengthLimit}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     // Act
@@ -62,7 +74,9 @@ describe('Statement Input -> Custom Input', () => {
 
   it('supports the disabled state', async () => {
     // Arrange
-    const {getByTestId} = await render(<StatementInput name='test' disabled />)
+    const {getByTestId} = await render(
+      <StatementInput name='test' accessibilityLabel='Field' disabled />
+    )
 
     // Act
     const inputElement = getByTestId(testId)
@@ -74,7 +88,9 @@ describe('Statement Input -> Custom Input', () => {
 
   it('supports the readOnly state', async () => {
     // Arrange
-    const {getByTestId} = await render(<StatementInput name='test' readOnly />)
+    const {getByTestId} = await render(
+      <StatementInput name='test' accessibilityLabel='Field' readOnly />
+    )
 
     // Act
     const inputElement = getByTestId(testId)
@@ -89,7 +105,7 @@ describe('Statement Input -> Custom Input', () => {
     const user = userEvent.setup()
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <StatementInput name='test' onChangeText={onChangeTextMock} />
+      <StatementInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
     )
 
     // Act

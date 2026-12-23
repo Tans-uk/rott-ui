@@ -18,10 +18,24 @@ them.
 **A new default look, and options that were ignored now work.** The default colours, fonts and
 bundled images change to a Rottweiler theme, and nothing from the app Rott UI grew out of stays in
 the package. The theme's reference device and fonts take effect, sizes accept percentages, and a
-modal no longer needs `visible: true` to be drawn. What to check is listed with each change.
+modal no longer needs `visible: true` to be drawn. It also adds iPhone Duo support, with native iOS
+code, so apps have to reinstall pods and rebuild. What to check is listed with each change.
 
 ### Breaking changes
 
+- **The package now contains native iOS code.** Reinstall pods and rebuild the app. Only the New
+  Architecture is supported, and Android gets no native code. An app that only updates its JavaScript
+  keeps working with the earlier layout. Check: `pod install` lists `RottUI`.
+- **On iPhone Duo only, a numeric sheet `height` is a percentage of the area the sheet is laid out
+  in** (one half of the open screen, or the window beside the strip), not of a full phone screen.
+  Check: on the Duo simulator, open your sheets with a numeric `height`; such a sheet does not
+  scroll, so use `height: 'auto'` for forms. See [Sheet heights](./guides/iphone-duo.md#sheet-heights).
+- **On iPhone Duo only, a sheet follows the keyboard by default.** A sheet that is not `fullScreen`
+  rises with the keyboard, whatever its `height`, and gets lower when there is not room for both,
+  because the keyboard takes the half of the screen the sheet is in. Check: open your sheets with a
+  field on the Duo simulator; pass `sticksToKeyboard: false` to keep one where it is.
+- **On iPhone Duo only, library overlays no longer turn an app to portrait** when they open while it
+  is held in landscape. Check: open your modals, dialogs and action menus in landscape.
 - **The default colours changed.** `primary` is rust (`#A33C08`, was cyan) and `secondary` is tan
   (`#EBA75E`, was yellow). The greys, `danger`, `success`, `warning`, `info`, `mint`, the primary,
   warning and danger tones, `success-notification` and the neutral alpha colours changed too; the
@@ -223,6 +237,19 @@ modal no longer needs `visible: true` to be drawn. What to check is listed with 
 
   Or check that the differences are only these and update the snapshots (`jest -u`).
 
+- **Tests of screen reader names change.** The library now names and hides its controls for screen
+  readers (see [Screen readers](#screen-readers-0180)). Check:
+  - A test may print a `[rott-ui]` warning for a control without a name; give the control a name.
+  - React Native Testing Library hides elements that are hidden from screen readers: a decorative
+    icon, the lock of a disabled field, the check box of a selectable row and a scrim that closes
+    nothing are found only by `testID`, with `{includeHiddenElements: true}`.
+  - An open sheet whose outside tap closes it has an element named "Close", the scrim. A query for
+    the label or name "Close" can find two elements when the sheet has your own Close button too.
+  - A `Header` `rightIcon` with `onPress` beside a `rightElement` draws nothing, and is now hidden
+    from screen readers.
+  - Snapshot tests of screens with library inputs change (new `accessibilityLabel`, role and hidden
+    props).
+
 ### Keep the previous colours
 
 Your `colors` replace the default palette, so a config that lists every colour restores the old look
@@ -310,10 +337,15 @@ the fonts (see the font migration above).
 
 ### Fixed
 
+- **A select no longer writes into another select's open sheet.** Selects without a `modalId` share
+  one sheet id, and a select sent its title and options to it whenever its own list or selection
+  changed. Now only the select whose sheet is open updates it. A select that is mounted again while
+  its sheet is open, for example after a loader stood in for the field, takes that sheet over.
 - **Full-screen modals and sheets with `height: 100` are exactly as tall as the screen.** They were
   drawn at the device height scaled by its width, so they ran past the bottom on wide phones (430
   wide: about 10%) and stopped short on narrow ones (375 wide: about 4%). Check: content you placed
-  at the very bottom of such a modal.
+  at the very bottom of such a modal. On iPhone Duo a sheet with `height: 100` is as tall as the area
+  it is laid out in.
 - Calling `Modal.showModal` again for a modal added with `visible: false` now shows it.
 - The `ActionMenu` sheet no longer adds extra height on wide phones (about 20 points at 430 wide).
 - `AlertDialog` `emptyState.height` is honoured. It was ignored and the width was used for both.
@@ -588,6 +620,14 @@ the fonts (see the font migration above).
   text sizes a chip is taller than 44 points, its pill wraps the whole label, descenders included,
   with fully round ends, and a `ChipGroup` in wrap mode spaces its rows by the taller chips. Tests:
   see the large-text entry under [Breaking changes](#breaking-changes).
+- **Bar labels stay whole when the system text is larger.** The title and subtitle of `Header`, the
+  tab titles of `TabWidget`, the item titles of `BottomMenu` and the `trailingText` of `CommonItem`
+  are one line in a place of fixed height, so with a larger system text size they ended in "...".
+  They now grow up to 1.3 times their size and no further, and the bars keep their height. The title
+  of a `Modal`'s header is a `Header` title and follows. Nothing is measured and nothing shrinks. At
+  the default text size and below nothing changes. Check: at large text these labels are smaller
+  than body text; to let them grow freely set `layout.barMaxFontSizeMultiplier` to `0`. Tests: a
+  snapshot of a screen with one of these labels gains `maxFontSizeMultiplier={1.3}`.
 - **`Button` grows with its label when the system text is larger.** The label is held to one line
   in a button of fixed height, with the overflow hidden, so from the iOS accessibility size AX3
   (about 2.6 times the default) the `xs` and `sm` sizes cut the label at the top and bottom. Above
@@ -604,10 +644,57 @@ the fonts (see the font migration above).
 
 ### Added {#added-0180}
 
+- **iPhone Duo support.** It needs a build with Xcode 27.1 or later. Without code changes, controls
+  keep the size they have on an ordinary iPhone, the `Container` keeps the side strip free, `Header`
+  buttons and `BottomMenu` items move into a side bar when the phone is closed or held sideways, and
+  sheets, dialogs, menus and toasts stay off the fold. An app that moves to Xcode 27 also has two
+  steps of its own to take; see the [iPhone Duo guide](./guides/iphone-duo.md). A `fullScreen` modal
+  fills the window with its background and keeps its header and content clear of the status area and
+  the strip, also when the phone folds or turns while it is open; it cannot draw content under the
+  status area there, so use React Native's own `Modal` for full-bleed media, and give a `Header` or
+  `BottomMenu` in it `sideBar='off'`. A `TabWidget` with a pager sizes its tabs by its tab bar on a
+  Duo, not by the window. Check: open your full-screen modals on the Duo simulator, and give each the
+  `backgroundColor` of its content and the `headerBackgroundColor` of its header, which fill the
+  space kept clear. Other devices are unchanged.
+- **`layout.sideBar`** in `rott.config` and `RottProvider` (`'auto'` by default). `'off'` keeps bars
+  horizontal and turns the system's vertical bar off for the whole app, so there is no strip at the
+  side; your app writes no native code. See
+  [Turn the side bar off](./guides/iphone-duo.md#turn-the-side-bar-off).
+- **`layout.barMaxFontSizeMultiplier`** in `rott.config` and `RottProvider` (`1.3` by default): how
+  far the labels in bars grow with the system text size; `0` removes the limit. A
+  `maxFontSizeMultiplier` given with a `Header`'s `title` or `subTitle`, or with a `CommonItem`'s
+  `trailingText`, wins for that label. See [Layout](./theming/rott-config.md#layout).
+- **`sideBar` on `Header` and `BottomMenu`** (`'auto'` by default). `'off'` keeps that one bar
+  horizontal on a Duo, for example inside React Native's own `Modal` in a `Container`. A `Header`
+  with it lends its back button to no `TwoPane`.
+- **[`TwoPane`](./components/two-pane.md)** shows two related parts of a screen, side by side or one
+  above the other where there is room, and one at a time with Back where there is not. On an upright
+  Duo, when the keyboard leaves too little of the lower part, only the part being typed in shows, above
+  the keyboard.
+- **A built-in text, `COMMON.MORE`** ("More" / "Diğer"), for the side bar's last item. The side bar
+  reads it from the library's own language files, so your app has nothing to add.
 - **`Tab` takes the colours of its titles.** `titleVariant` sets the colour of an unselected title
   and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
   stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
   tabs on a light ground can be read; see [Tab](./components/tab.md#title-colours).
+
+### Screen readers {#screen-readers-0180}
+
+The controls the library draws are now named and exposed to VoiceOver and TalkBack. The full
+description, and what was checked on devices, is in the
+[Accessibility Guide](./guides/accessibility.md#names-for-screen-readers).
+
+- Sheets and dialogs are no longer read as one element on iOS: each control in them can be reached.
+  A scrim that closes a sheet is a button named "Close" / "Kapat".
+- Text fields are named by their visible `label`. The icons the library draws itself (password eye,
+  calendar, contacts, IBAN clear and QR, back, search clear) have translated names, with six new
+  [`A11Y.*` keys](./guides/internationalization.md#screen-reader-keys).
+- Icons that cannot be pressed and have no `accessibilityLabel` are hidden from screen readers.
+- A pressable, named icon inside a `CommonItem`, select, checkbox or `ToggleRow` row is an
+  accessibility action of the row. `ToggleRow` no longer names an icon by its file name.
+- `label.icon` of `Input` takes an `accessibilityLabel`.
+- A `Button` that is loading without `loadingText` keeps its label's text as its name.
+- In development, a `[rott-ui]` warning names the controls that only your app can name.
 
 ### Deprecated
 
@@ -628,6 +715,17 @@ your code:
 
 ### Needs a device check
 
+- iPhone Duo, on the simulator (iOS 27.3, Xcode 27.3): closed upright and sideways, open sideways
+  and upright, half open sideways and upright, and Split View with the app on the left and on the
+  right. Not every component was tried in every one of these; the
+  [iPhone Duo guide](./guides/iphone-duo.md#what-was-checked) lists what was seen. Still to check: a
+  real iPhone Duo, a build with Xcode 26, an app that also targets iPad, VoiceOver (only the
+  accessibility tree was read; the reading order was not heard), the inner camera while it is active
+  (the system reserves a 58 x 37 point area inside the safe area that the library does not move
+  content away from; it cannot be tried on the simulator), the `sideBar` prop of a `BottomMenu` on a
+  device (tests only), and `layout.sideBar: 'off'` in Split View with the app on the right. The
+  build made with Xcode 27.3 also ran on iOS 26.0 and iOS 18.6 simulators and, as an iPhone-only
+  app, on an iPad simulator.
 - Checked on the iOS simulator (Release): another reference device, mapped fonts, percentage sizes, a
   modal without `visible`, that the linked Public Sans files load (including `ş ğ ı İ`) and that a
   bundled `rott-*` image renders, that an empty `List` shows the sleeping dog and `AlertDialog` the
@@ -655,6 +753,9 @@ your code:
   than 390 points; and that with the keyboard up one tap on a button or chip inside a scrolling
   `Content` acts, a tap on empty space closes the keyboard, and a sheet opened from such a button
   appears with the keyboard still up unless the app dismisses it.
+- Bar labels with a larger system text size were seen on an iPhone simulator (iOS 27.3) at the
+  accessibility sizes, on the iPhone Duo simulator closed (the side bar) and on an Android emulator
+  (API 35) at font scale 2.0, where the idle app used no CPU. Still to check: a real phone.
 
 ## 0.17.0
 

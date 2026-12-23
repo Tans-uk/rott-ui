@@ -1,3 +1,4 @@
+import {isDuo} from '../../../../../layout/screenStore'
 import {display} from '../../../../../utils'
 import {HEADER_HEIGHT, LIST_BOTTOM_MARGIN} from '../constants'
 import {listHeightNormalizer} from './listHeightNormalizer'
@@ -20,5 +21,11 @@ export const modalHeightPercentageNormalizer = (
     'height'
   )
 
-  return (modalHeightPX * 100) / display.percentage(100, 'height') + 1
+  // What the percentage is of when Modal turns it back into points. On an ordinary phone that is
+  // the window; on a Duo sizes are those of an ordinary iPhone, whatever the window.
+  const wholeHeightPX = isDuo()
+    ? display.heightPixel(display.setHeight(100))
+    : display.percentage(100, 'height')
+
+  return (modalHeightPX * 100) / wholeHeightPX + 1
 }

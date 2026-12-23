@@ -1,18 +1,28 @@
-import React, {useEffect, useState, type FC} from 'react'
+import React, {useContext, useEffect, useState, type FC, type ReactElement} from 'react'
 
 import {formatMessage, useTranslator} from '../../../../../libs'
 import {ModalIdEnum} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
+import {rowIconActions} from '../../../../../utils/rowIconActions'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
-import {Modal, useModal} from '../../../../Modal'
+import {Modal, ModalContext, useModal} from '../../../../Modal'
+import type {InternalModalProps} from '../../../../Modal/models/internalModalProps'
 import {Pressable} from '../../../../Pressable'
 import {InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
-import type {SelectInputProps, SelectProps} from '../models'
+import type {SelectInputModalComponentProps, SelectInputProps, SelectProps} from '../models'
 import {SelectInputStyles} from '../styles'
 import {modalHeightPercentageNormalizer} from '../utils'
 import {SelectInputModalComponent} from './SelectInputModalComponent'
+
+/** The select that built a sheet content. A sheet can stay open after that select unmounted. */
+interface SheetOwner {
+  mounted: boolean
+}
+
+/** Which select owns a sheet content, keyed on the content's element in the modal stack. */
+const sheetOwners = new WeakMap<object, SheetOwner>()
 
 /**
  *
@@ -70,11 +80,14 @@ export const SelectInput: FC<SelectInputProps> = ({
   rightIcon,
 }) => {
   const {translator} = useTranslator()
+  const {modals} = useContext(ModalContext)
 
   const isArray = Array.isArray(defaultValue)
   const [selectItem, setSelectItem] = useState<Nullable<SelectProps>>(null)
   const [selectItems, setSelectItems] = useState<SelectProps[]>([])
   const multiSelection = type === 'multiSelect'
+  // Stands for this select as the owner of the contents it builds, to recognise its own sheet.
+  const [owner] = useState<SheetOwner>(() => ({mounted: false}))
 
   const textVariant =
     theme === 'dark'
@@ -140,75 +153,111 @@ export const SelectInput: FC<SelectInputProps> = ({
     }
   }
 
+  const selectModal: InternalModalProps = {
+    id: modalId ?? ModalIdEnum.SelectInput,
+    backgroundColor: themeConfig.colors['grey-900'],
+    testID: 'select-modal-test-id',
+    visible: true,
+    slideToClose: true,
+    sticksToKeyboard: searchable,
+    height:
+      list?.length === 0
+        ? 55
+        : modalHeightPercentageNormalizer(list?.length ?? 50, searchable, showDescription, 72),
+    heightFromContent: true,
+    closeButton: false,
+    headerBackgroundColor: 'grey-900',
+    panResponderBackgroundColor: 'grey-900',
+    header: {
+      height: 40,
+      title: placeholder,
+      marginBottom: searchable ? 0 : 16,
+      leftIcon: {
+        name: 'chevron-left',
+        accessibilityLabel: formatMessage('COMMON.BACK'),
+        mode: 'stroke',
+        width: 24,
+        height: 24,
+        strokeWidth: 2,
+        rounded: true,
+        backgroundColor: themeConfig.colors['grey-800'],
+        borderColor: themeConfig.colors.primary,
+        alignItemsCenter: true,
+        onPress: () => {
+          Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
+        },
+      },
+    },
+    children: (
+      <SelectInputModalComponent
+        name={name}
+        list={list}
+        listRef={listRef}
+        label={label}
+        placeholder={placeholder}
+        searchable={searchable}
+        showDescription={showDescription}
+        showSelected={showSelected}
+        selectedItemValue={
+          multiSelection
+            ? selectItems.map((item) => {
+                return item.value
+              })
+            : selectItem?.value
+        }
+        handleConfirmPress={handleConfirmPress}
+        emptyState={emptyState}
+        sortByName={sortByName}
+        onViewableItemsChanged={onViewableItemsChanged}
+      />
+    ),
+    onClose: () => {
+      Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
+    },
+  }
+  sheetOwners.set(selectModal.children as object, owner)
+
+  // Selects without a modalId share one sheet id, so an update by id alone would also land in the
+  // sheet of another select. The stack says whose content is in the sheet, whichever way an earlier
+  // one was closed, replaced or taken over; a flag set on opening would miss some of those.
+  const openSheet = modals.find(({id}) => id === selectModal.id)
+  const showsOwnSheet = sheetOwners.get(openSheet?.children as object) === owner
+  // Without a modal the hook changes no modal. The provider still makes a new array of the stack,
+  // so the readers of the context render once.
+  const {showModal, updateModal} = useModal(showsOwnSheet ? selectModal : undefined, [
+    list,
+    selectItem,
+    selectItems,
+  ])
+
+  useEffect(() => {
+    owner.mounted = true
+
+    // An app can swap the field for a loader while its sheet is open. The sheet then keeps the
+    // handlers and the picks of the instance that is gone, so the one that comes back takes it
+    // over. Only a sheet nobody owns any more: the field's name alone would also match a mounted
+    // select with the same name.
+    const content = openSheet?.children as ReactElement<SelectInputModalComponentProps>
+    // Read here, not during the render: a select mounted in the same commit may have claimed it.
+    const openSheetOwner = sheetOwners.get(content)
+    if (openSheetOwner && !openSheetOwner.mounted && content.props.name === name) {
+      // Claimed now, because the update below reaches the stack only later.
+      sheetOwners.set(content, owner)
+      const {id, header, children, height} = selectModal
+      updateModal({id, header, children, height}, id)
+    }
+
+    return () => {
+      owner.mounted = false
+    }
+  }, [])
+
   const handleSelectInputModal = () => {
     if (disabled || readOnly || isLoading) return
     !!onTouched && onTouched()
-    showModal()
+    // The hook keeps an older object; this render's one has the names in the current language.
+    showModal(selectModal)
   }
-
-  const {showModal} = useModal(
-    {
-      id: modalId ?? ModalIdEnum.SelectInput,
-      backgroundColor: themeConfig.colors['grey-900'],
-      testID: 'select-modal-test-id',
-      visible: true,
-      slideToClose: true,
-      sticksToKeyboard: searchable,
-      height:
-        list?.length === 0
-          ? 55
-          : modalHeightPercentageNormalizer(list?.length ?? 50, searchable, showDescription, 72),
-      closeButton: false,
-      headerBackgroundColor: 'grey-900',
-      panResponderBackgroundColor: 'grey-900',
-      header: {
-        height: 40,
-        title: placeholder,
-        marginBottom: searchable ? 0 : 16,
-        leftIcon: {
-          name: 'chevron-left',
-          mode: 'stroke',
-          width: 24,
-          height: 24,
-          strokeWidth: 2,
-          rounded: true,
-          backgroundColor: themeConfig.colors['grey-800'],
-          borderColor: themeConfig.colors.primary,
-          alignItemsCenter: true,
-          onPress: () => {
-            Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
-          },
-        },
-      },
-      children: (
-        <SelectInputModalComponent
-          name={name}
-          list={list}
-          listRef={listRef}
-          label={label}
-          placeholder={placeholder}
-          searchable={searchable}
-          showDescription={showDescription}
-          showSelected={showSelected}
-          selectedItemValue={
-            multiSelection
-              ? selectItems.map((item) => {
-                  return item.value
-                })
-              : selectItem?.value
-          }
-          handleConfirmPress={handleConfirmPress}
-          emptyState={emptyState}
-          sortByName={sortByName}
-          onViewableItemsChanged={onViewableItemsChanged}
-        />
-      ),
-      onClose: () => {
-        Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
-      },
-    },
-    [list, selectItem, selectItems]
-  )
 
   useEffect(() => {
     if (defaultValue && !multiSelection) handleItem(defaultValue as string)
@@ -240,7 +289,8 @@ export const SelectInput: FC<SelectInputProps> = ({
         alignItemsCenter
         justifyContentCenter
         marginBottom={description || selectItem?.description ? 8 : undefined}
-        onPress={handleSelectInputModal}>
+        onPress={handleSelectInputModal}
+        {...rowIconActions({leftIcon, rightIcon, disabled})}>
         <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
           <Item
             row

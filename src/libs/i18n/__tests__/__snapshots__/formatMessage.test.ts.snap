@@ -2,6 +2,12 @@
 
 exports[`Util -> FormatMessage matches the English locale snapshot 1`] = `
 {
+  "A11Y.AMOUNT_DECIMAL": "{label}, decimal part",
+  "A11Y.AMOUNT_WHOLE": "{label}, whole part",
+  "A11Y.CHOOSE_FROM_CONTACTS": "Choose from contacts",
+  "A11Y.HIDE_PASSWORD": "Hide password",
+  "A11Y.SCAN_QR": "Scan QR code",
+  "A11Y.SHOW_PASSWORD": "Show password",
   "CHIP.REMOVE": "Remove {label}",
   "COMMON.ACCOUNT.SELECTION": "Account Selection",
   "COMMON.AUTOMATIC": "Automatic",
@@ -20,6 +26,7 @@ exports[`Util -> FormatMessage matches the English locale snapshot 1`] = `
   "COMMON.LAST.6.MONTHS": "Last 6 Months",
   "COMMON.LOGIN": "Sign In",
   "COMMON.LOGOUT": "Logout",
+  "COMMON.MORE": "More",
   "COMMON.OK": "Ok",
   "COMMON.PLEASE.WAIT": "Please Wait",
   "COMMON.PROCESS": "Process",
@@ -132,6 +139,12 @@ sent to your phone number {phoneNumber}.",
 
 exports[`Util -> FormatMessage matches the Turkish locale snapshot 1`] = `
 {
+  "A11Y.AMOUNT_DECIMAL": "{label}, ondalık kısım",
+  "A11Y.AMOUNT_WHOLE": "{label}, tam kısım",
+  "A11Y.CHOOSE_FROM_CONTACTS": "Rehberden seç",
+  "A11Y.HIDE_PASSWORD": "Şifreyi gizle",
+  "A11Y.SCAN_QR": "QR kodu tara",
+  "A11Y.SHOW_PASSWORD": "Şifreyi göster",
   "CHIP.REMOVE": "{label} kaldır",
   "COMMON.ACCOUNT.SELECTION": "Account Selection",
   "COMMON.AUTOMATIC": "Otomatik",
@@ -150,6 +163,7 @@ exports[`Util -> FormatMessage matches the Turkish locale snapshot 1`] = `
   "COMMON.LAST.6.MONTHS": "Son 6 Ay",
   "COMMON.LOGIN": "Giriş",
   "COMMON.LOGOUT": "Çıkış",
+  "COMMON.MORE": "Diğer",
   "COMMON.OK": "Tamam",
   "COMMON.PLEASE.WAIT": "Lütfen Bekleyin",
   "COMMON.PROCESS": "İşlem",

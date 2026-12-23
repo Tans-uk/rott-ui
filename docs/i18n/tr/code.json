@@ -21,7 +21,7 @@
     "message": "component'ler."
   },
   "homepage.hero.subtitle": {
-    "message": "Type-safe theming ile 29 production'a hazır React Native component'i. Markanızı {config} içinde bir kez tanımlayın — her component ona uyar."
+    "message": "Type-safe theming ile 33 production'a hazır React Native component'i. Markanızı {config} içinde bir kez tanımlayın — her component ona uyar."
   },
   "homepage.hero.getStarted": {
     "message": "Başlayın"
@@ -54,10 +54,10 @@
     "message": "Kurulum rehberi"
   },
   "homepage.meta.description": {
-    "message": "Type-safe theming ile 29 production'a hazır React Native component'i. Güzel mobil uygulamaları daha hızlı geliştirin."
+    "message": "Type-safe theming ile 33 production'a hazır React Native component'i. Güzel mobil uygulamaları daha hızlı geliştirin."
   },
   "homepage.features.components.title": {
-    "message": "29 Production'a Hazır Component"
+    "message": "33 Production'a Hazır Component"
   },
   "homepage.features.components.description": {
     "message": "Button'lar, modal'lar, input'lar, listeler, alert'ler ve daha fazlası — her component sahada denenmiş, tamamen typed ve production'a hazır."

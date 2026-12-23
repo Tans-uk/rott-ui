@@ -126,5 +126,5 @@ If icons do not render or you see a component error, verify the following:
 
 ## Next Steps
 
-- **[Components](/docs/components/overview)** - Explore all 29 components
+- **[Components](/docs/components/overview)** - Explore all 33 components
 - **[Theming](/docs/theming/overview)** - Customize colors and styles

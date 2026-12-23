@@ -204,6 +204,48 @@ it('matches snapshot', () => {
 });
 ```
 
+## Ekran Okuyucu Adları {#screen-reader-names}
+
+Rott UI, kontrollerini ekran okuyucular için adlandırır ve süslemeleri onlardan gizler (bkz.
+[Erişilebilirlik Rehberi](/docs/guides/accessibility#names-for-screen-readers)). Testler bunu fark
+edebilir:
+
+- Yalnız uygulamanızın adlandırabileceği bir kontrol `[rott-ui]` uyarısı yazdırabilir. Kontrole bir ad
+  verin.
+- React Native Testing Library, ekran okuyuculardan gizlenen elementleri gizler. Süsleme ikonu, devre
+  dışı alanın kilidi, seçilebilir satırın check box'ı ve hiçbir şeyi kapatmayan scrim yalnız `testID`
+  ile, `{includeHiddenElements: true}` verilerek bulunur.
+- Dışarı dokununca kapanan açık bir sheet'te "Close" adlı bir element, scrim, vardır. Sheet'te kendi
+  Close butonunuz da varsa "Close" label'ı ya da adı ile yapılan bir sorgu iki element bulabilir.
+- `rightElement` yanındaki `onPress`'li bir `Header` `rightIcon` hiçbir şey çizmez ve ekran
+  okuyuculardan gizlenir.
+- Kütüphane input'ları içeren ekranların snapshot'ları değişir: yeni `accessibilityLabel`, rol ve
+  hidden prop'ları.
+
+```tsx
+it('draws the decorative icon', () => {
+  const { getByTestId } = render(
+    <Input name="user" type="default" label="User" leftIcon={{ name: 'user' }} />
+  );
+
+  expect(getByTestId('input-field-left-icon', { includeHiddenElements: true })).toBeTruthy();
+});
+```
+
+Uyarıları kontrol etmek için `console.warn`'u spy'layın. Her metin bir kez yazılır; aynı test
+dosyasında aynı kontrolün ikinci render'ı tekrar yazmaz.
+
+```tsx
+it('warns about a button without a name', () => {
+  const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+
+  render(<Button circle leftIcon={{ name: 'remove' }} />);
+
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('[rott-ui] Button:'));
+  warn.mockRestore();
+});
+```
+
 ## En İyi Uygulamalar {#best-practices}
 
 ### Yapılması Gerekenler ✅ {#dos-}

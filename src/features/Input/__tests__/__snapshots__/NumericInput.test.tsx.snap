@@ -15,6 +15,7 @@ exports[`Numeric Input -> Custom Input numeric input matches the snapshot on fir
     }
   >
     <TextInput
+      accessibilityLabel="Test Label"
       editable={true}
       keyboardType="number-pad"
       onChangeText={[Function]}

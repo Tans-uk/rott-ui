@@ -15,6 +15,8 @@ const DIALOG = 'alert-dialog-test-id'
 const CONFIRM = 'alert-dialog-confirm-button-test-id'
 const CANCEL = 'alert-dialog-cancel-button-test-id'
 const OUTSIDE = 'outside-tap-area-test-id'
+// A scrim that closes nothing is hidden from screen readers, and so from a plain query.
+const HIDDEN = {includeHiddenElements: true}
 // A dismissible dialog fills Modal's container, so on device its own backdrop is what a tap hits.
 const BACKDROP = 'alert-dialog-backdrop-test-id'
 
@@ -265,7 +267,7 @@ describe('AlertDialog.show result', () => {
     const spy = track(promise)
 
     expect(screen.queryByTestId(BACKDROP)).toBeNull()
-    fireEvent.press(screen.getByTestId(OUTSIDE))
+    fireEvent.press(screen.getByTestId(OUTSIDE, HIDDEN))
     act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose())
     await flush()
 

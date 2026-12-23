@@ -20,6 +20,7 @@ import type { ReactTestInstance } from 'react-test-renderer';
 import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { styleOf } from '../test-utils/edges';
+import { sheetButton } from '../test-utils/sheet';
 import { useDemo } from '../src/data/store';
 import { dayOf } from '../src/data/person';
 import { useLanguage } from '../src/i18n/LanguageProvider';
@@ -305,7 +306,8 @@ describe('the number and the terms', () => {
 
     await press('Read the terms');
     expect(await screen.findByText(/This is a demo app\./)).toBeTruthy();
-    await press('Close');
+    fireEvent.press(sheetButton('Close'));
+    await settle();
 
     expect(screen.queryByText(/This is a demo app\./)).toBeNull();
     stepShown(1);

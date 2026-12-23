@@ -78,7 +78,9 @@ describe('fontFamilies through Label', () => {
 
 describe('fontFamilies through inputs', () => {
   it('maps the text input family', async () => {
-    const {getByTestId} = await renderAsync(withFonts(<DefaultInput name='x' />))
+    const {getByTestId} = await renderAsync(
+      withFonts(<DefaultInput name='x' accessibilityLabel='Field' />)
+    )
 
     expect(StyleSheet.flatten(getByTestId('default-input-test-id').props.style).fontFamily).toBe(
       'Inter-Medium'
@@ -86,7 +88,9 @@ describe('fontFamilies through inputs', () => {
   })
 
   it('keeps a font given through the input style', async () => {
-    const {getByTestId} = await renderAsync(withFonts(<DefaultInput name='x' style={styleFont} />))
+    const {getByTestId} = await renderAsync(
+      withFonts(<DefaultInput name='x' accessibilityLabel='Field' style={styleFont} />)
+    )
 
     expect(StyleSheet.flatten(getByTestId('default-input-test-id').props.style).fontFamily).toBe(
       'Custom-Medium'

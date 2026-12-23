@@ -175,6 +175,11 @@ const PasswordSchema = Yup.object().shape({
 />
 ```
 
+## Accessibility
+
+The field is named by its `label`. The eye button is named "Show password" or "Hide password"
+("Şifreyi göster", "Şifreyi gizle"); an `accessibilityLabel` on `rightIcon` replaces both.
+
 ## Related
 
 - **[Input](/docs/components/input)** - Main input documentation

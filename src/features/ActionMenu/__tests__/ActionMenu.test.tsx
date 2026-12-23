@@ -108,6 +108,22 @@ describe('ActionMenu -> Custom Component', () => {
       expect(mockCountCheck).toBe(index + 1)
     })
   })
+
+  it('calls an action with no arguments, whatever the press was fired with', async () => {
+    const action = jest.fn()
+    const {getByTestId} = await render(
+      <ActionMenuComponent
+        data={[{name: 'plain', title: 'Plain', action}]}
+        itemHeight={56}
+        maxItem={5}
+      />
+    )
+
+    fireEvent.press(getByTestId(testId.childrenTestId('plain')), {nativeEvent: {pageX: 12}})
+
+    expect(action).toHaveBeenCalledTimes(1)
+    expect(action).toHaveBeenCalledWith()
+  })
 })
 
 describe('ActionMenuHeader -> Custom Component', () => {

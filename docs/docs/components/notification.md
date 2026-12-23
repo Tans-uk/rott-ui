@@ -6,13 +6,13 @@ description: Toast notification system
 
 # Notification
 
-Notification shows short toast messages at the top of the screen. `RottProvider` sets
+Notification shows short toast messages at the top of the screen (on [iPhone Duo](/docs/guides/iphone-duo), at the top of one half of the open screen or beside the strip). `RottProvider` sets
 it up; once it has rendered, call the static methods from anywhere in your app, including
 a component's first-mount effect.
 
 A toast starts 30 points from the top of the window, or lower where the status bar needs it: on iOS
 at the top inset (62 points on a phone with a Dynamic Island), on Android 8 points below the status
-bar when the app draws under it (edge to edge).
+bar when the app draws under it (edge to edge). On iPhone Duo the 30 points are counted from the top of the area toasts appear in: when the phone is open and upright, that is the lower half.
 
 ## Features
 

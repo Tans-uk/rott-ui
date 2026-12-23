@@ -1,5 +1,7 @@
 import React, {isValidElement, type FC, type ReactNode} from 'react'
 
+import {rowIconActions} from '../../../utils/rowIconActions'
+import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Badge} from '../../Badge'
 import {Icon} from '../../Icon'
 import {IconSlot} from '../../Input/components/InputField'
@@ -22,7 +24,6 @@ const switchHitSlop = (_size: 'sm' | 'md') => ({
 })
 
 let warnedElementTitle = false
-let warnedIconLabel = false
 
 const isLabelProps = (value: unknown): value is LabelProps =>
   typeof value === 'object' && value !== null && !Array.isArray(value) && !isValidElement(value)
@@ -107,31 +108,11 @@ export const ToggleRow: FC<ToggleRowProps> = ({
     )
   }
 
-  if (
-    __DEV__ &&
-    !warnedIconLabel &&
-    ((leftIcon?.onPress && !leftIcon.accessibilityLabel) ||
-      (rightIcon?.onPress && !rightIcon.accessibilityLabel))
-  ) {
-    warnedIconLabel = true
-    console.warn(
-      '[rott-ui] ToggleRow: a pressable icon should set accessibilityLabel; falling back to the icon name.'
+  if ([leftIcon, rightIcon].some((icon) => icon?.onPress && icon.accessibilityLabel == null)) {
+    warnUnnamed(
+      'ToggleRow',
+      'a pressable icon has no accessibilityLabel, so it has no name for screen readers and is not offered as an action of the row; pass leftIcon.accessibilityLabel or rightIcon.accessibilityLabel.'
     )
-  }
-
-  const iconActions = [
-    ...(pressableRow && leftIcon?.onPress
-      ? [{name: 'leftIcon', label: leftIcon.accessibilityLabel ?? leftIcon.name}]
-      : []),
-    ...(pressableRow && rightIcon?.onPress
-      ? [{name: 'rightIcon', label: rightIcon.accessibilityLabel ?? rightIcon.name}]
-      : []),
-  ]
-
-  const handleAccessibilityAction = (event: {nativeEvent: {actionName: string}}) => {
-    const {actionName} = event.nativeEvent
-    if (actionName === 'leftIcon') leftIcon?.onPress?.(undefined as never)
-    else if (actionName === 'rightIcon') rightIcon?.onPress?.(undefined as never)
   }
 
   const handleToggle = () => {
@@ -172,10 +153,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
         {rightIcon && (
           <IconSlot
             testID='input-field-right-icon'
-            icon={{
-              ...withDefaultColour(rightIcon),
-              accessibilityLabel: rightIcon.accessibilityLabel ?? rightIcon.name,
-            }}
+            icon={withDefaultColour(rightIcon)}
             side='left'
             gap={gap}
             size={size}
@@ -230,8 +208,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
           accessibilityState={{checked, disabled: isDisabled}}
           accessibilityLabel={label}
           accessibilityHint={descriptionText}
-          accessibilityActions={iconActions.length > 0 ? iconActions : undefined}
-          onAccessibilityAction={iconActions.length > 0 ? handleAccessibilityAction : undefined}>
+          {...rowIconActions({leftIcon, rightIcon})}>
           {content}
         </Pressable>
       ) : (

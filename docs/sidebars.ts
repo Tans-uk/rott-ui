@@ -92,6 +92,7 @@ const sidebars: SidebarsConfig = {
         'components/timer',
         'components/toggle',
         'components/toggle-row',
+        'components/two-pane',
       ],
     },
     {
@@ -104,6 +105,7 @@ const sidebars: SidebarsConfig = {
         'guides/internationalization',
         'guides/testing',
         'guides/accessibility',
+        'guides/iphone-duo',
       ],
     },
     {

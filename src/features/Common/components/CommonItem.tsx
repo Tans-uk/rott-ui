@@ -1,9 +1,13 @@
 /* eslint-disable react-native/no-inline-styles */
 import React, {isValidElement, memo, useContext, type FC} from 'react'
 
+import type {AccessibilityProps} from 'react-native'
+
 import {useRottContext} from '../../../hooks/useRottContext'
 import {themeConfig} from '../../../providers'
-import {colorFromVariant} from '../../../utils'
+import {barTextLimit, colorFromVariant} from '../../../utils'
+import {rowIconActions} from '../../../utils/rowIconActions'
+import {warnUnnamedIcon} from '../../../utils/warnUnnamedIcon'
 import {Badge} from '../../Badge'
 import {Icon, type IconProps} from '../../Icon'
 import {CheckBoxInput} from '../../Input'
@@ -13,6 +17,14 @@ import {Pressable} from '../../Pressable'
 import {CommonItemGroupContext} from '../contexts'
 import type {CommonItemProps} from '../models'
 import {CommonItemContainer} from './CommonItemContainer'
+
+/** The row is the control. The empty label tells the box that its missing name is meant. */
+const HIDDEN_CHECK_BOX: AccessibilityProps = {
+  accessible: false,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+  accessibilityLabel: '',
+}
 
 /**
  *  Common Item Component
@@ -91,6 +103,13 @@ export const CommonItem: FC<CommonItemProps> = memo(
       ? ({name: 'chevron-right', variant: 'neutral-alpha-400'} as IconProps)
       : rightIconProp
 
+    // An icon whose place a selection mark takes is not drawn, so it is not offered either.
+    const drawnLeftIcon = selectedPosition !== 'left' ? (leftIcon as IconProps) : undefined
+    const drawnRightIcon =
+      selectedPosition !== 'right' && !showSelected ? (rightIcon as IconProps) : undefined
+    warnUnnamedIcon('CommonItem', 'leftIcon', drawnLeftIcon)
+    warnUnnamedIcon('CommonItem', 'rightIcon', drawnRightIcon)
+
     // Rows keep their natural height: the root pressable is inflexible (flex 0, basis auto)
     // and only grows into space its container is given, and the content row grows the same
     // way. A flex: 1 (basis 0) box inside a content-sized parent collapses to zero in Yoga.
@@ -111,7 +130,13 @@ export const CommonItem: FC<CommonItemProps> = memo(
           height={height}
           flex={0}
           flexGrow={1}
-          {...props}>
+          {...props}
+          {...rowIconActions({
+            ...(props as AccessibilityProps),
+            leftIcon: drawnLeftIcon?.disabled ? undefined : drawnLeftIcon,
+            rightIcon: drawnRightIcon,
+            disabled: selectionDisabled,
+          })}>
           <CommonItemGroupContext.Provider value={false}>
             <Item row alignItemsCenter justifyContentCenter flexGrow={1}>
               {showSelected &&
@@ -163,6 +188,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                 selectedIconType === 'check' &&
                 !leftIcon && (
                   <CheckBoxInput
+                    {...HIDDEN_CHECK_BOX}
                     name='checkBox'
                     variant='primary'
                     width={24}
@@ -344,6 +370,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                       fontSize={(trailingText as LabelProps)?.fontSize ?? 'md'}
                       fontWeight={(trailingText as LabelProps)?.fontWeight ?? 600}
                       numberOfLines={1}
+                      maxFontSizeMultiplier={barTextLimit()}
                       flexShrink={1}
                       marginLeft={showRightBadges ? 8 : undefined}
                       {...(typeof trailingText === 'object' ? {...trailingText} : null)}>
@@ -439,6 +466,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                 selectedIconType === 'check' &&
                 !rightIcon && (
                   <CheckBoxInput
+                    {...HIDDEN_CHECK_BOX}
                     name='checkBox'
                     variant='primary'
                     width={24}

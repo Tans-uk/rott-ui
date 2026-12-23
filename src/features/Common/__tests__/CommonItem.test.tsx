@@ -133,7 +133,13 @@ describe('Common -> Common Item', () => {
         title={title}
         subTitle={subTitle}
         description={description}
-        leftIcon={{onPress: leftIconOnPressMock, ...(leftIcon as IconProps)} as IconProps}
+        leftIcon={
+          {
+            onPress: leftIconOnPressMock,
+            accessibilityLabel: 'Left',
+            ...(leftIcon as IconProps),
+          } as IconProps
+        }
         onPress={onPressMock}
       />
     )
@@ -201,7 +207,13 @@ describe('Common -> Common Item', () => {
         title={title}
         subTitle={subTitle}
         description={description}
-        rightIcon={{onPress: rightIconOnPressMock, ...(rightIcon as IconProps)} as IconProps}
+        rightIcon={
+          {
+            onPress: rightIconOnPressMock,
+            accessibilityLabel: 'Right',
+            ...(rightIcon as IconProps),
+          } as IconProps
+        }
         onPress={onPressMock}
       />
     )
@@ -335,26 +347,28 @@ describe('Common -> Common Item', () => {
       expect(getByTestId('trailing-text-test-id')).toHaveTextContent('₺120')
     })
 
-    it('gives the right-hand checkbox a definite width so it stays inside the row', async () => {
-      // Without a width the checkbox pressable is sized by a flex: 1 cell and collapses to zero
-      // width in Yoga, which pushes the 24pt box past the row's right padding.
-      const {getByTestId} = await render(
-        <CommonItem title='x' showSelected selectedPosition='right' selectedIconType='check' />
-      )
-      const style = flat(getByTestId('checkbox-input-test-id'))
-      expect(typeof style.width).toBe('number')
-      expect(style.width).toBeGreaterThan(0)
-      expect(style.flex).toBe(0)
-    })
+    describe('the checkbox of a selectable row', () => {
+      it('gives the right-hand checkbox a definite width so it stays inside the row', async () => {
+        // Without a width the checkbox pressable is sized by a flex: 1 cell and collapses to zero
+        // width in Yoga, which pushes the 24pt box past the row's right padding.
+        const {getByTestId} = await render(
+          <CommonItem title='x' showSelected selectedPosition='right' selectedIconType='check' />
+        )
+        const style = flat(getByTestId('checkbox-input-test-id', {includeHiddenElements: true}))
+        expect(typeof style.width).toBe('number')
+        expect(style.width).toBeGreaterThan(0)
+        expect(style.flex).toBe(0)
+      })
 
-    it('gives the left-hand checkbox a definite width so it does not overlap the title', async () => {
-      const {getByTestId} = await render(
-        <CommonItem title='x' showSelected selectedPosition='left' selectedIconType='check' />
-      )
-      const style = flat(getByTestId('checkbox-input-test-id'))
-      expect(typeof style.width).toBe('number')
-      expect(style.width).toBeGreaterThan(0)
-      expect(style.flex).toBe(0)
+      it('gives the left-hand checkbox a definite width so it does not overlap the title', async () => {
+        const {getByTestId} = await render(
+          <CommonItem title='x' showSelected selectedPosition='left' selectedIconType='check' />
+        )
+        const style = flat(getByTestId('checkbox-input-test-id', {includeHiddenElements: true}))
+        expect(typeof style.width).toBe('number')
+        expect(style.width).toBeGreaterThan(0)
+        expect(style.flex).toBe(0)
+      })
     })
 
     it('sizes only the chevron icon to 20, not the pressable', async () => {
@@ -529,5 +543,29 @@ describe('Common -> Common Item', () => {
       expect(pressable.flex).toBe(0)
       expect(pressable.flexGrow).toBe(1)
     })
+  })
+})
+
+describe('Common Item -> trailing text, with a large system text size', () => {
+  const limitOf = async (trailingText: CommonItemProps['trailingText']) => {
+    const {getByTestId} = await render(<CommonItem title='x' trailingText={trailingText} />)
+
+    return getByTestId('trailing-text-test-id').props.maxFontSizeMultiplier
+  }
+
+  afterEach(() => jest.restoreAllMocks())
+
+  it('grows up to 1.3 times', async () => {
+    expect(await limitOf('₺120')).toBe(1.3)
+  })
+
+  it('grows without a limit when the setting is 0', async () => {
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', 0)
+
+    expect(await limitOf('₺120')).toBe(0)
+  })
+
+  it('grows up to the limit given to the label itself', async () => {
+    expect(await limitOf({text: '₺120', maxFontSizeMultiplier: 1.8})).toBe(1.8)
   })
 })

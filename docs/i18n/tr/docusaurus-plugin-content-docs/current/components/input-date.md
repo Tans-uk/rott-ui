@@ -90,7 +90,8 @@ Alan, ekran okuyucular için bir butondur ve kendi metnini okur: gösterilen tar
 placeholder'ı. Input'un görünen `label`'ı, text input'larda olduğu gibi, ondan önce ayrı okunur; bu
 yüzden alan bir kez daha onunla adlandırılmaz. Alanı kendiniz adlandırmak için `accessibilityLabel`
 verin; gösterilen tarih o zaman değeridir. `disabled` bir alan disabled olarak okunur ve takvim
-ikonu o zaman buton değildir.
+ikonu o zaman buton değildir. Takvim ikonu "Select Date" / "Tarih Seç" adını taşır (`rightIcon`'a
+verilen `accessibilityLabel` onun yerine geçer), tarih sheet'inin geri butonu da "Back" / "Geri".
 
 ## Props {#props}
 

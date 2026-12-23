@@ -3,6 +3,7 @@ import React from 'react'
 import {I18nManager, StyleSheet} from 'react-native'
 
 import {render} from '../../../__tests__/utils/testUtils'
+import {themeConfig} from '../../../providers'
 import {UnderlineBar} from '../components/UnderlineBar'
 
 import {fireEvent} from '@testing-library/react-native'
@@ -54,5 +55,23 @@ describe('UnderlineBar', () => {
     const style = flat(getByTestId('u-underline-indicator'))
     expect(style.end).toBe(0)
     expect(style.left).toBeUndefined()
+  })
+})
+
+describe('UnderlineBar, with a large system text size', () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it('lets its titles grow up to 1.3 times', async () => {
+    const {getByText} = await render(bar(['One', 'Two']))
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(1.3)
+    expect(getByText('Two').props.maxFontSizeMultiplier).toBe(1.3)
+  })
+
+  it('lets them grow without a limit when the setting is 0', async () => {
+    jest.replaceProperty(themeConfig.layout!, 'barMaxFontSizeMultiplier', 0)
+    const {getByText} = await render(bar(['One', 'Two']))
+
+    expect(getByText('One').props.maxFontSizeMultiplier).toBe(0)
   })
 })

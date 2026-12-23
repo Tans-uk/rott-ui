@@ -10,11 +10,11 @@ Rott UI; type-safe theming ve geniş özelleştirme seçenekleriyle hızlı geli
 
 ## Rott UI Nedir? {#what-is-rott-ui}
 
-Rott UI, temel UI öğelerinden karmaşık etkileşimli component'lere kadar her şeyi kapsayan **29 production'a hazır component** sunar. TypeScript ile geliştirilen ve en iyi uygulamaları takip eden Rott UI, güzel React Native uygulamalarını daha hızlı geliştirmenize yardımcı olmak için tasarlandı.
+Rott UI, temel UI öğelerinden karmaşık etkileşimli component'lere kadar her şeyi kapsayan **33 production'a hazır component** sunar. TypeScript ile geliştirilen ve en iyi uygulamaları takip eden Rott UI, güzel React Native uygulamalarını daha hızlı geliştirmenize yardımcı olmak için tasarlandı.
 
 ## Temel Özellikler {#key-features}
 
-### 🎨 29 Production'a Hazır Component {#-29-production-ready-components}
+### 🎨 33 Production'a Hazır Component {#-33-production-ready-components}
 Temel butonlardan karmaşık modal'lara ve input alanlarına kadar - her component sahada denenmiş ve production'a hazırdır.
 
 ### 🎯 Type-Safe Theming {#-type-safe-theming}

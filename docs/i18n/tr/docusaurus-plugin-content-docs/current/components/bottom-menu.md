@@ -74,6 +74,7 @@ const menuItems: BottomMenuItemModel[] = [
 | Prop | Tip | Açıklama |
 |------|------|-------------|
 | `menuItems` | `BottomMenuItemModel[]` | Menü öğeleri |
+| `sideBar` | `'auto' \| 'off'` | Default `'auto'`. iPhone Duo'da `'off'` öğeleri bu menüde tutar; bkz. [iPhone Duo](#iphone-duo) |
 
 ### BottomMenuItemModel {#bottommenuitemmodel}
 
@@ -92,7 +93,8 @@ const menuItems: BottomMenuItemModel[] = [
 ## Erişilebilirlik {#accessibility}
 
 Her öğe ekran okuyucular için `title`'ıyla adlandırılmış bir butondur. Yalnız ikonu ya da görseli
-olan bir öğenin okunacak başlığı yoktur; ona bir `accessibilityLabel` verin. Bulunulan yerin öğesini
+olan bir öğenin okunacak başlığı yoktur; ona bir `accessibilityLabel` verin; development'ta ikisi de olmayan bir öğe `[rott-ui] BottomMenu:`
+uyarısı yazar. Bulunulan yerin öğesini
 `accessibilityState={{selected: true}}` ile işaretleyin:
 
 ```tsx
@@ -110,6 +112,35 @@ const menuItems: BottomMenuItemModel[] = [
   },
 ];
 ```
+
+## Büyük sistem yazısı {#large-system-text}
+
+Sistem yazı boyutu büyütüldüğünde öğe başlıkları boyutlarının en çok 1,3 katına kadar büyür; menü
+yüksekliğini korur. Sınır yalnız
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) ayarından gelir: tek bir öğe
+için prop yoktur. iPhone Duo'daki side bar'da sınır hiçbir zaman 2'yi geçmez, çünkü orada bir
+öğenin yüksekliği sabittir.
+
+## iPhone Duo {#iphone-duo}
+
+Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da öğeler, saran
+[Container](./container.md#iphone-duo)'ın yanındaki bar'ın altına, alt alta taşınır. Menü o zaman
+ekranın altında yer kaplamaz ve `Content`, `hasBottomMenu`'nün ek boşluğunu yok sayar.
+
+- `containerStyle` ile yükseltilmiş bir öğe (`top: -24`) diğerleriyle aynı hizada durur.
+- Sığmayan öğeler, en sondaki "Diğer" öğesine taşınır. Bu öğe, başlıklarını, başlığı olmayanların
+  `accessibilityLabel`'ını gösteren bir [ActionMenu](./action-menu.md) açar. Orada seçilen bir öğeye,
+  satırının press event'i ile basılır.
+- "Diğer" menüsü yalnız metin gösterir. Bu yüzden `title`'ı da `accessibilityLabel`'ı da olmayan
+  öğeler bar'da kalır ve "Diğer"in arkasına en son geçer.
+- Bar yalnız ekranın en dıştaki Container'ındadır. Onun içindeki bir Container'da, bir
+  [Content](./content.md) içinde ya da Container dışında, örneğin bir navigator'ın tab bar'ında olan
+  BottomMenu yatay kalır.
+- Bir Container içinde, React Native'in kendi `Modal`'ında ya da bir portal'da olan bir BottomMenu
+  öğelerini modal'ın arkasındaki bar'a koyar. Ona `sideBar='off'` verin: olduğu yerde yatay bir menü
+  olarak kalır.
+- Bütün bar'ları yatay tutmak ve sistemin dikey bar'ını kapatmak için
+  [`layout.sideBar`](/docs/theming/rott-config#layout) değerini `'off'` yapın.
 
 ## Örnekler {#examples}
 

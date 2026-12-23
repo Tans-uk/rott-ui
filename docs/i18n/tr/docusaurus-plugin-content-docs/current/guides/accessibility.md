@@ -18,6 +18,115 @@ Tüm Rott UI component'lerinde şunlar bulunur:
 - ✅ Ekran okuyucu uyumluluğu
 - ✅ Minimum dokunma alanları (44x44)
 
+## Ekran Okuyucular İçin Adlar {#names-for-screen-readers}
+
+Rott UI, çizdiği kontrolleri adlandırır ve VoiceOver ile TalkBack'e açar. Bir kontrolün ne yaptığını
+yalnız uygulamanız biliyorsa adını siz verirsiniz.
+
+### Sheet'ler ve dialog'lar {#sheets-and-dialogs}
+
+Bir sheet ya da dialog içindeki her başlık, alan ve buton kendi başına bir elementtir.
+
+- Sheet'in arkasındaki scrim, ona dokunmak sheet'i kapatıyorsa (`onClose` var ve
+  `disableOutsideClick` verilmemiş) "Close" / "Kapat" adlı bir butondur. Dokunmak bir şey yapmıyorsa
+  scrim ekran okuyuculardan gizlenir.
+- Modal header'ının `closeButton`'ı ve `closeOnClick` verilmiş bir `Container`'ın scrim'i "Close" /
+  "Kapat" adını taşır.
+- Select sheet'inin ve tarih sheet'inin geri butonu "Back" / "Geri", select aramasının temizleme
+  butonu "Clear" / "Temizle" adını taşır.
+
+### Metin alanları {#text-fields}
+
+Bir metin alanı (`default`, `numeric`, `statement`, `email`, `password`, `pinPassword`, `cvc`,
+`creditCard`, `iban`, `phone`, `plateNumber` ve `expireDate`) görünen `label`'ı ile adlandırılır;
+ekrandaki büyük harfli biçimiyle değil, sizin yazdığınız gibi. Kendi `accessibilityLabel`'ınız her
+zaman kazanır, boş string de olsa.
+
+`amount` tipinin iki alanı vardır: "&lt;label>, tam kısım" ve "&lt;label>, ondalık kısım"
+(İngilizcede "&lt;label>, whole part" ve "&lt;label>, decimal part"). `accessibilityLabel`'ınız
+ikisinde de label'ın yerini alır.
+
+Tarih ve select alanları kendi metnini okuyan butonlardır; `label` ile adlandırılmazlar.
+
+### Kütüphanenin çizdiği ikonlar {#library-icons}
+
+| Kontrol | İngilizce / Türkçe |
+|------|------|
+| Şifre göster ve gizle | Show password / Şifreyi göster, Hide password / Şifreyi gizle |
+| Tarih alanının takvim ikonu | Select Date / Tarih Seç |
+| Telefon alanının rehber butonu | Choose from contacts / Rehberden seç |
+| IBAN temizle | Clear / Temizle |
+| IBAN QR | Scan QR code / QR kodu tara |
+
+Bir adı, o ikona `accessibilityLabel` vererek değiştirirsiniz:
+
+```tsx
+<Input name='password' type='password' label='Password' rightIcon={{accessibilityLabel: 'Reveal password'}} />
+```
+
+Bu adların translation key'leri
+[Internationalization](/docs/guides/internationalization#screen-reader-keys) sayfasında listelenir.
+
+### Süsleme {#decoration}
+
+Basılamayan ve adı olmayan bir ikon ekran okuyucu için bir durak değildir: `onPress`'i ve
+`accessibilityLabel`'ı olmayan bir `Input` ikonu, label ikonu, `Header` ikonu ya da `ToggleRow`
+ikonu. Şunlar her zaman gizlidir: devre dışı bir alanın kilidi, bir `rightElement` yanındaki
+`Header`'ın boş sağ slot'u ve satırın kendisi kontrol olduğu için seçilebilir bir `CommonItem`'ın
+check box'ı. Bunlarda `accessibilityElementsHidden` ve
+`importantForAccessibility='no-hide-descendants'` vardır.
+
+Basılamayan ama `accessibilityLabel`'ı olan bir ikon bir şey söyler, örneğin "Güvenli bağlantı"
+adlı bir kilit: o adla okunur ve buton değildir.
+
+### Satır içindeki ikonlar {#icons-inside-a-row}
+
+`CommonItem`, select alanı, checkbox alanı ve `ToggleRow` ekran okuyucu için tek bir elementtir.
+Satırdaki `onPress`'i ve `accessibilityLabel`'ı olan bir ikon, o label ile adlandırılan bir
+accessibility action olarak satıra eklenir: VoiceOver'ın Actions rotor'unda ve TalkBack'in actions
+menüsünde. Action ikonun `onPress`'ini çağırır; satırın kendi basması default action olarak kalır.
+Devre dışı bir `CommonItem`, select ya da checkbox satırı hiçbirini sunmaz. Aynı label'lı iki ikon
+bir kez sunulur, soldaki.
+
+### Sizin adlandırmanız gerekenler {#what-you-must-name}
+
+| Kütüphanenin adlandırdığı | Sizin adlandırdığınız |
+|------|------|
+| Metin alanları, `label` ile | `label`'ı olmayan metin alanı (`accessibilityLabel` ya da `placeholder`) |
+| `Header` geri kontrolü, modal'ın kapatma butonu ve scrim'i | `onPress` verilmiş `Header` `leftIcon` ve `rightIcon` |
+| Yukarıdaki tablodaki ikonlar | `onPress` verilmiş `Input` `leftIcon`, `rightIcon` ve `label.icon` |
+| Metni olan `Button` | Yalnız ikonlu `Button` |
+| `title`'ı olan `BottomMenu` öğesi | `title`'ı olmayan `BottomMenu` öğesi |
+| | `onPress` verilmiş `CommonItem` ve `ToggleRow` ikonları |
+| | `description`'ı olmayan checkbox alanı, `inputLabel`'sız toggle'ın input'u |
+
+Development'ta Rott UI, yalnız uygulamanızın adlandırabileceği bir kontrol için `console.warn` ile
+uyarı yazar. Metin `[rott-ui] <Component>:` ile başlar, her metin bir kez yazılır ve release build'de
+hiçbir şey yazılmaz. Uyarı şu durumlarda çıkar:
+
+- `Header`: `onPress`'i olup `accessibilityLabel`'ı olmayan `leftIcon` ya da `rightIcon`.
+- `Button`: `text`, children ve `accessibilityLabel` yok. Element children'ı olan buton uyarmaz:
+  ekran okuyucu child metnini okur.
+- `CommonItem`: `onPress`'i olup `accessibilityLabel`'ı olmayan `leftIcon` ya da `rightIcon`.
+- `BottomMenu`, menüde ve side bar'da: ne `title`'ı ne `accessibilityLabel`'ı olan öğe.
+- `Input`: `onPress`'i olup `accessibilityLabel`'ı olmayan `leftIcon`, `rightIcon` ya da
+  `label.icon`; ne `description`'ı ne `accessibilityLabel`'ı olan `checkbox`; input'unu `inputLabel`
+  olmadan gösteren `toggle`; `label`'ı, `accessibilityLabel`'ı ve sizin verdiğiniz bir `placeholder`'ı
+  olmayan metin alanı.
+- `ToggleRow`: `accessibilityLabel`'ı olmayan basılabilir ikon.
+
+### Cihazlarda neler kontrol edildi {#checked-on-devices}
+
+- iOS simulator'da (iPhone 18 Pro, iOS 27.3), uygulamanın accessibility tree'sinde: label ile
+  adlandırılan alanlar, amount'un iki kısmı, şifre, rehber ve QR butonları, tek element olan check
+  box'lı satırlar ve iç kontrolleri ayrı elementler olan bir sheet, bir dialog, bir action menu ve bir
+  select sheet'i.
+- Android emulator'de (API 35) TalkBack 15 ile: label'ı ile adlandırılmış dolu bir metin alanı önce
+  label, sonra yazılan değer olarak okunuyor ("Account holder", sonra "Ada. Edit box. Full name").
+- Kontrol edilmeyenler: VoiceOver'ı kulakla dinlemek, Actions rotor, TalkBack ile swipe navigation,
+  daha eski Android ya da TalkBack sürümleri (bazı eski sürümlerde bir edit alanındaki content
+  description, yazılan değerin yerine okunabilir), gerçek bir cihaz.
+
 ## Button Erişilebilirliği {#button-accessibility}
 
 ```tsx

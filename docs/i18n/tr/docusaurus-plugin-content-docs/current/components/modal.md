@@ -55,11 +55,14 @@ Bottom sheet tarzı modal:
 ```tsx
 Modal.showModal({
   id: 2,
-  height: 70, // Ekran yüksekliğinin %70'i
+  height: 70, // Ekran yüksekliğinin %70'i; iPhone Duo için Auto height'a bakın
   slideToClose: true,
   children: <SettingsContent />,
 });
 ```
+
+[iPhone Duo](/docs/guides/iphone-duo#sheet-heights)'da `sticksToKeyboard: false` vermedikçe sheet
+keyboard'u izler; çünkü keyboard, sheet'in içinde durduğu ekran yarısını kaplar.
 
 ## Header ile {#with-header}
 
@@ -92,6 +95,30 @@ Modal.showModal({
 });
 ```
 
+### iPhone Duo'da {#full-screen-on-iphone-duo}
+
+[iPhone Duo](/docs/guides/iphone-duo)'da `fullScreen` bir modal arka planıyla pencereyi doldurur;
+header'ına ve içeriğine pencerenin inset'leri kadar boşluk verir. Başlık, kapatma butonu ve içerik,
+modal açıkken telefon katlandığında ya da döndürüldüğünde de status alanından ve yandaki şeritten uzak
+durur. Bu her duruş için amaçlanır; simulator'da kapalıyken, açık ve yatayken ve açık ve dikken
+görüldü. Diğer cihazlarda bir şey değişmez.
+
+- İçinde `useSafeArea()` üst ve yanlar için 0 döndürür; bu yüzden bir `Container` ya da kendi
+  padding'iniz o boşluğu yeniden eklemez. Alt değer korunur.
+- Boş bırakılan yerde içerideki `Container`'ın rengi görünmez. İçeriğin yanında modal'ın
+  `backgroundColor`'ı (default `grey-900`) görünür. `header` varsa header'ın üstündeki ve yanındaki
+  boşlukta `headerBackgroundColor` (default `grey-800`) görünür; yoksa üstteki boşlukta da
+  `backgroundColor` görünür. `backgroundColor`'a içeriğinizin, `headerBackgroundColor`'a header'ınızın
+  rengini verin.
+- `presentationStyle` `'pageSheet'` ya da `'formSheet'` iken modal bir karttır. Telefon kapalıyken kart
+  şeride kadar uzanır; library header'ı ve içeriği şeritten uzak tutar. Açık ve yatayken kart ortalanır,
+  şeritten uzaktır ve yanlarda boşluk almaz. Kart status alanının altından başladığı için üst inset hiç
+  eklenmez. Kartın yeri simulator'da görüldü; Split View'da görülmedi, orada kapalı telefon gibi ele
+  alınır.
+- Duo'da full-screen bir modal status alanının altına içerik çizemez. Orada kenardan kenara medya için
+  React Native'in kendi `Modal`'ını kullanın. Bir `Container` içinde o modal'daki `Header`'a ya da
+  `BottomMenu`'ye [`sideBar='off'`](./header.md#iphone-duo) verin.
+
 ## Modal'ı Kapatmak {#closing-modals}
 
 - `Modal.hideModal(id)` o `id`'ye sahip modal'ı kapatır.
@@ -108,7 +135,7 @@ Modal.showModal({
 | `visible` | `boolean` | `true` | `false`, modal'ı çizmeden stack'te tutar |
 | `children` | `ReactNode` | **Zorunlu** | Modal içeriği |
 | `fullScreen` | `boolean` | `false` | Tam ekran |
-| `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). Bkz. [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `fullScreen` iken `100` | Yükseklik yüzdesi (0-100) ya da sheet'i içeriğine göre boyutlayan `'auto'` (en çok cihaz yüksekliğinin %90'ı). iPhone Duo'da sayı da %90 üst sınırı da [sheet'in alanının](/docs/guides/iphone-duo#sheet-heights) yüzdesidir. Bkz. [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `closeButton` | `boolean` | `false` | `HeaderProps` ile verilen header'ın sağında kapatma ikonu gösterir |
 | `slideToClose` | `boolean` | `false` | Kaydırma gesture'ı |
@@ -117,9 +144,10 @@ Modal.showModal({
 | `handleVariant` | `'strip' \| 'pill'` | `rott.config` içindeki `modal.handleVariant`, yoksa `'strip'` | Handle'ın görünümü. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet hareketi: kart yukarı kayarken scrim fade ile belirir, kapanırken tersi olur. `fullScreen` iken yok sayılır. Verildiğinde `animationType` yok sayılır. Bkz. [Sheet animasyonu](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `fullScreen` iken `'grey-900'` | Arka plan |
+| `headerBackgroundColor` | `Variant` | `'grey-800'` | `header`'ın arkasındaki arka plan. `header` yoksa etkisi yoktur |
 | `onClose` | `() => void` | - | Kullanıcı modal'ı kapatırken çağrılır (dışarı dokunma, Android back, swipe). Modal sonrasında gizlenir; `onClose`'un gizlemesi gerekmez. Dışarı dokunma, modal'ı yalnızca `onClose` verildiğinde kapatır. Bkz. [Açık modal'ı güncellemek](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | Dışarı dokunma modal'ı kapatmaz |
-| `sticksToKeyboard` | `boolean` | - | Sheet'i soft keyboard'un üstünde tutar. 50 ve üzeri sayısal `height` için yok sayılır; `'auto'` için her zaman geçerlidir |
+| `sticksToKeyboard` | `boolean` | - | Sheet'i soft keyboard'un üstünde tutar. Siz vermedikçe kapalıdır ve 50 ve üzeri sayısal `height` için yok sayılır; `'auto'` için her zaman geçerlidir. iPhone Duo'da `false` vermedikçe `fullScreen` olmayan her sheet, `height`'ı ne olursa olsun keyboard'u izler |
 | `onDismissed` | `() => void` | - | Modal stack'ten çıktıktan sonra bir kez çağrılır. Bkz. [onDismissed](#on-dismissed) |
 
 ## Sheet radius'u ve handle {#sheet-radius-and-handle}
@@ -242,7 +270,7 @@ Modal.showModal({
 
 ## Auto height {#auto-height}
 
-`height: 'auto'` sheet'i içeriğine göre boyutlar; üst sınır cihaz yüksekliğinin %90'ıdır (sayılardaki gibi Android alt inset'i eklenir). İçerik bu sınıra ulaşınca kaydırılır. `fullScreen` modal'larda geçerli değildir.
+`height: 'auto'` sheet'i içeriğine göre boyutlar; üst sınır cihaz yüksekliğinin %90'ıdır (sayılardaki gibi Android alt inset'i eklenir; iPhone Duo'da sheet'in yerleştirildiği alanın %90'ı). İçerik bu sınıra ulaşınca kaydırılır. `fullScreen` modal'larda geçerli değildir.
 
 ```tsx
 Modal.showModal({
@@ -257,13 +285,22 @@ Modal.showModal({
 
 - `sticksToKeyboard` `'auto'` ile çalışır. Keyboard açıkken sheet'in maksimum yüksekliği düşürülür; böylece yukarı kalkan sheet üst safe area'nın altında kalır. Android'de keyboard tam çıkınca küçülür.
 - Slide-fade yolu ve slide-to-close mesafesi ölçülen yüksekliği kullanır; sheet ölçülene kadar üst sınırı kullanır.
-- Sayısal height'lar eskisi gibi davranır.
+- Sayısal height'lar iPhone Duo dışında eskisi gibi davranır: orada `height`, sheet'in yerleştirildiği alanın (açık ekranın bir yarısı ya da şeridin yanında kalan pencere) yüzdesidir; `'auto'` için %90 üst sınırı da öyle. Keyboard'u izleyen bir sheet (orada `sticksToKeyboard: false` verilmeyen her sheet), keyboard çok az yer bıraktığında ayrıca alçalır. Bkz. [iPhone Duo rehberi](/docs/guides/iphone-duo#sheet-heights).
 
 ## Kapanış davranışı notları {#closing-notes}
 
 - Bir swipe (`slideToClose`) `onClose`'u çağırır ve ardından modal'ı gizler; dışarı dokunma gibi. Zaten `id` ile gizleyen bir `onClose` çalışmaya devam eder.
 - Kapanmakta olan bir `slide-fade` sheet dokunmaları yok sayar; çıkış sırasındaki ek dışarı dokunma ya da back basışları `onClose`'u yeniden çağırmaz.
 - Son `slide-fade` modal stack'ten çıkınca native modal kendi fade'i olmadan kapanır. Bunu cihazda kontrol edin.
+
+## Erişilebilirlik {#accessibility}
+
+Bir sheet ya da dialog'daki her başlık, alan ve buton ekran okuyucular için kendi başına bir
+elementtir.
+
+- Scrim, ona dokunmak sheet'i kapatıyorsa (`onClose` var ve `disableOutsideClick` verilmemiş) "Close" /
+  "Kapat" adlı bir butondur. Aksi halde ekran okuyuculardan gizlenir.
+- `closeButton` "Close" / "Kapat" adını taşır.
 
 ## Örnekler {#examples}
 

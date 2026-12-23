@@ -68,6 +68,33 @@ dıştakine göre kazanır.
 </Container>
 ```
 
+## iPhone Duo {#iphone-duo}
+
+iPhone Duo kapalıyken ya da açık ve yatay tutulurken sistem, pencerenin bir yanında kendi kontrolleri
+için bir şerit ayırır. Container bu şeridi boş bırakır ve içine dikey bir bar çizer: üstte
+[Header](./header.md#iphone-duo)'ının butonları, altta [BottomMenu](./bottom-menu.md#iphone-duo)'sünün
+öğeleri bulunur. Bir [TwoPane](./two-pane.md) orada bir Back butonuna ihtiyaç duymadıkça, ikisi de
+yoksa bar da yoktur. Açık ve dik tutulurken ve diğer bütün cihazlarda hiçbir şey değişmez. Bunun için
+uygulamanın neye ihtiyacı olduğu [iPhone Duo rehberinde](../guides/iphone-duo.md) yazar.
+
+- Bar yalnız ekranın en dıştaki Container'ındadır; şeridi de o boş bırakır. Onun içindeki bir
+  Container'daki bar'lar yatay kalır; Container dışındakiler ve library'nin [Modal](./modal.md)'ı
+  içindekiler de öyle.
+- [Content](./content.md) içindeki bar'lar içeriktir: oldukları yerde kalırlar. Content içindeki bir
+  Container'ın bar'ı yoktur ve şeridi boş bırakmaz. Bir `Header`'ın `children`'ı, bir `Footer` ve bir
+  `ButtonGroup` bir Content içindedir; bu yüzden içlerindeki bar'lar da oldukları yerde kalır.
+- Container içindeki, React Native'in kendi `Modal`'ı yine o Container'a aittir; içindeki bir `Header`
+  butonlarını modal'ın arkasındaki bar'a gönderir. O [Header](./header.md#iphone-duo)'a ya da
+  [BottomMenu](./bottom-menu.md#iphone-duo)'ye `sideBar='off'` verin ya da modal'ın içeriğine kendi
+  Container'ını verin; oradaki bar'lar yatay kalır.
+- Bar, `BottomMenu`'nün ya da `Header`'ın arka planını alır. İkisinde de yoksa ya da Header'ınki
+  saydamsa Container'ınkini alır.
+- Split View'da soldaki uygulama için sistem şerit ayırmaz. Orada yeri Container kendisi açar, yalnız
+  bar'da gösterilecek bir şey varsa.
+- Bütün bar'ları yatay tutmak için [`layout.sideBar`](/docs/theming/rott-config#layout) değerini
+  `'off'` yapın. Bu, sistemin dikey bar'ını da kapatır; boş bırakılacak bir şerit kalmaz. Tek bir
+  `Header`'ı ya da `BottomMenu`'yü yatay tutmak için onun `sideBar` prop'unu kullanın.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |
@@ -80,6 +107,10 @@ dıştakine göre kazanır.
 | `backgroundColor` | `string` | `grey-800` | `grey-900` gibi bir tema renk adı ya da bir renk. Verilmezse (ya da `null` verilirse) Container `grey-800` boyar; paletinizde yoksa kütüphanenin kendi `grey-800`'ünü |
 | `closeOnClick` | `boolean` | `false` | Backdrop'a basmayı etkinleştirir |
 | `showStatusBar` | `boolean` | `false` | Status bar'ı gösterir; set edilmediği sürece gizlidir |
+
+## Erişilebilirlik {#accessibility}
+
+`closeOnClick` verildiğinde backdrop, ekran okuyucular için "Close" / "Kapat" adlı bir butondur.
 
 ## Örnek {#example}
 

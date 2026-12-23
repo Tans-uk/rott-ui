@@ -306,6 +306,27 @@ You can set one field and leave the other: a missing field keeps its default. `s
 
 Precedence per field: library default, then `config.modal` passed to `RottProvider`, then `modal` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the built-in default (`24` for `sheetRadius`, `'strip'` for `handleVariant`) is ignored, so a `RottProvider` `config.modal` value wins over it, the same as with tones. This keeps a config that spreads the defaults from blocking the values given to `RottProvider`.
 
+### Layout
+
+The `layout` section says where bars go on a device that reserves a strip at the side of the window for its own controls, as iPhone Duo does when it is closed, or open and held sideways. It also says how far the labels in bars grow with the system text size.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: a [Container](/docs/components/container#iphone-duo) moves the buttons of its `Header` and the items of its `BottomMenu` into the strip. `'off'`: bars stay horizontal, and the system's own vertical bar is turned off, so there is no strip at the side. |
+| `barMaxFontSizeMultiplier` | `number` | `1.3` | How far a larger system text size (iOS Larger Text, Android Font size) enlarges the labels in places of fixed height: the title and subtitle of a [Header](/docs/components/header#large-system-text), the tab titles of a `TabWidget`, the item titles of a `BottomMenu` and the `trailingText` of a `CommonItem`. It works as React Native's `maxFontSizeMultiplier`: 1 or more is the limit, `0` removes it. In the side bar on iPhone Duo the limit is never above 2. |
+
+`'off'` applies to the whole app, also to screens that do not use the library, and needs an app whose native code was rebuilt. Without the rebuild the bars are horizontal and the strip is still there, kept free by the Container. See [Turn the side bar off](/docs/guides/iphone-duo#turn-the-side-bar-off).
+
+It changes nothing on other devices. Precedence is the same as for `modal`: library default, then `config.layout` passed to `RottProvider`, then `layout` in `rott.config` (`rott.config` wins). A `rott.config` value equal to the default (`'auto'`) is ignored, so it does not block a `RottProvider` value.
+
 ## Asset Auto-Discovery
 
 Asset Auto-Discovery lets you use images and icons **without manually defining them** in `rott.config.ts`. Add files to the correct folders and they are automatically registered.
@@ -452,7 +473,7 @@ export const config = defineRottConfig({
 
 ### Reference Device
 
-Sizes, margins and paddings are written for a reference device and scaled to the actual screen. The default is 390 × 844. Text sizes do not scale with it, except button text. Set it to the size your designs are drawn at:
+Sizes, margins and paddings are written for a reference device and scaled to the actual screen. The default is 390 × 844. Text sizes do not scale with it, except button text. On [iPhone Duo](/docs/guides/iphone-duo) the screen counts as 390 × 844 in every posture, so sizes do not change when the phone folds. Set it to the size your designs are drawn at:
 
 ```typescript
 export const config = defineRottConfig({

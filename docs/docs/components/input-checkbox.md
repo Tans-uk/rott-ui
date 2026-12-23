@@ -34,6 +34,12 @@ Checkbox for boolean values.
 | `description` | `ReactNode` | Text or element next to the box; pressing it toggles too |
 | `disabled` | `boolean` | Presses do nothing |
 
+## Accessibility
+
+The field is one element for screen readers, so give it a `description` or an `accessibilityLabel`;
+without either, a `[rott-ui] Input:` warning is logged in development. A pressable icon with an
+`accessibilityLabel` is offered as an accessibility action of the field, unless it is disabled.
+
 ## Related
 
 - **[Toggle](/docs/components/toggle)**

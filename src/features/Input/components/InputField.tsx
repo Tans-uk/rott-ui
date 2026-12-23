@@ -4,6 +4,7 @@ import {type GestureResponderEvent} from 'react-native'
 
 import {type Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
+import {warnUnnamedIcon} from '../../../utils/warnUnnamedIcon'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
@@ -71,7 +72,18 @@ export const IconSlot: FC<IconSlotProps> = ({
 
   if (!onPress) {
     return (
-      <Item testID={testID} flex={0} {...spacing} style={top}>
+      // Without a name it is decoration: there is nothing to press and nothing to hear.
+      <Item
+        testID={testID}
+        flex={0}
+        {...(accessibilityLabel
+          ? {accessible: true, accessibilityRole: iconProps.accessibilityRole, accessibilityLabel}
+          : {
+              accessibilityElementsHidden: true,
+              importantForAccessibility: 'no-hide-descendants',
+            })}
+        {...spacing}
+        style={top}>
         {iconElement}
       </Item>
     )
@@ -84,7 +96,7 @@ export const IconSlot: FC<IconSlotProps> = ({
       alignItemsCenter
       justifyContentCenter
       accessibilityRole='button'
-      accessibilityLabel={accessibilityLabel ?? `input-${side}-icon`}
+      accessibilityLabel={accessibilityLabel}
       {...spacing}
       style={top}
       onPress={(event: GestureResponderEvent) => {
@@ -110,6 +122,10 @@ export const InputField: FC<InputFieldProps> = ({
   theme,
   children,
 }) => {
+  // Here and not in IconSlot: ToggleRow draws that one too and has a warning of its own.
+  warnUnnamedIcon('Input', 'leftIcon', leftIcon)
+  warnUnnamedIcon('Input', 'rightIcon', rightIcon)
+
   const gap = inputIconGapNormalizer(size)
   // The colour of the input's own text: dark on the light theme, white on the dark one.
   // Without a theme, Icon's own default stays.

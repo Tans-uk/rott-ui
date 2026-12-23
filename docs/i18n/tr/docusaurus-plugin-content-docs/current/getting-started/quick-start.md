@@ -126,5 +126,5 @@ npm run android
 
 ## Sonraki Adımlar {#next-steps}
 
-- **[Component'ler](/docs/components/overview)** - 29 component'in tamamını keşfedin
+- **[Component'ler](/docs/components/overview)** - 33 component'in tamamını keşfedin
 - **[Theming](/docs/theming/overview)** - Renkleri ve style'ları özelleştirin

@@ -3,6 +3,9 @@ import React from 'react'
 import {AmountInput} from '../..'
 import {fireEvent, render, waitFor} from '../../../../../__tests__/utils/testUtils'
 
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
+
 describe('Amount Input -> Custom Input', () => {
   const testId = {
     amountTestId: 'amount-test-id',
@@ -12,7 +15,9 @@ describe('Amount Input -> Custom Input', () => {
   }
   it("matches the snapshot on the amount input's first render", async () => {
     const onChangeTextMock = jest.fn()
-    const renderedInput = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const renderedInput = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     expect(renderedInput).toMatchSnapshot()
   })
@@ -20,11 +25,13 @@ describe('Amount Input -> Custom Input', () => {
   it('shows the amount input, the currency input and the icon', async () => {
     const {amountTestId, currencyTestId, iconTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const amountInput = getByTestId(amountTestId)
     const currencyInput = getByTestId(currencyTestId)
-    const iconElement = getByTestId(iconTestId)
+    const iconElement = getByTestId(iconTestId, HIDDEN)
 
     expect(amountInput).toBeOnTheScreen()
     expect(currencyInput).toBeOnTheScreen()
@@ -35,17 +42,22 @@ describe('Amount Input -> Custom Input', () => {
     const {leftIconTestId} = testId
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <AmountInput name='test' leftIcon={{name: 'arrow-left'}} onChangeText={onChangeTextMock} />
+      <AmountInput
+        name='test'
+        accessibilityLabel='Field'
+        leftIcon={{name: 'arrow-left'}}
+        onChangeText={onChangeTextMock}
+      />
     )
 
-    expect(getByTestId(leftIconTestId)).toBeOnTheScreen()
+    expect(getByTestId(leftIconTestId, HIDDEN)).toBeOnTheScreen()
   })
 
   it('accepts only digits in the amount input', async () => {
     const {amountTestId, currencyTestId} = testId
     const onChangeTextMock = jest.fn()
     const {getByTestId, rerenderAsync} = await render(
-      <AmountInput name='test' onChangeText={onChangeTextMock} />
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
     )
 
     const amountInput = getByTestId(amountTestId)
@@ -54,7 +66,9 @@ describe('Amount Input -> Custom Input', () => {
     fireEvent.changeText(amountInput, 'aaA*a123')
     fireEvent.changeText(currencyInput, '1aaA*a123')
 
-    await rerenderAsync(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    await rerenderAsync(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     expect(amountInput).toHaveProp('value', '123')
     expect(currencyInput).toHaveProp('value', '11')
@@ -63,7 +77,9 @@ describe('Amount Input -> Custom Input', () => {
   it('formats the amount input correctly', async () => {
     const {amountTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const amountInput = getByTestId(amountTestId)
     fireEvent.changeText(amountInput, '12')
@@ -74,7 +90,9 @@ describe('Amount Input -> Custom Input', () => {
   it('sets the decimal part to 00 when it is left empty after editing', async () => {
     const {currencyTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const currencyElement = getByTestId(currencyTestId)
     fireEvent.changeText(currencyElement, '50')
@@ -88,7 +106,9 @@ describe('Amount Input -> Custom Input', () => {
   it('clears the decimal part from 00 on tap when it is 0', async () => {
     const {currencyTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const currencyElement = getByTestId(currencyTestId)
     fireEvent.changeText(currencyElement, '00')
@@ -100,7 +120,9 @@ describe('Amount Input -> Custom Input', () => {
   it('keeps the amount value on tap when the decimal part is greater than 0', async () => {
     const {currencyTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const currencyElement = getByTestId(currencyTestId)
     await waitFor(() => {
@@ -114,7 +136,9 @@ describe('Amount Input -> Custom Input', () => {
   it('shows the number-pad keyboard when the input renders', async () => {
     const {amountTestId, currencyTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
 
     const amountInput = getByTestId(amountTestId)
     const currencyInput = getByTestId(currencyTestId)
@@ -127,7 +151,9 @@ describe('Amount Input -> Custom Input', () => {
     // Arrange
     const {amountTestId, currencyTestId} = testId
     const onChangeTextMock = jest.fn()
-    const {getByTestId} = await render(<AmountInput name='test' onChangeText={onChangeTextMock} />)
+    const {getByTestId} = await render(
+      <AmountInput name='test' accessibilityLabel='Field' onChangeText={onChangeTextMock} />
+    )
     const amountInput = getByTestId(amountTestId)
     const currencyInput = getByTestId(currencyTestId)
 

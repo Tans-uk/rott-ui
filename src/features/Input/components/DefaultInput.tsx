@@ -4,6 +4,7 @@ import {Platform, StyleSheet, TextInput, useWindowDimensions} from 'react-native
 
 import type {DefaultInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {multilineMetrics} from '../utils/multilineMetrics'
 import {InputField} from './InputField'
 
@@ -110,6 +111,7 @@ export const DefaultInput: FC<DefaultInputProps> = ({
       }
       onChangeText={handleChangeText}
       {...props}
+      accessibilityLabel={fieldAccessibleName('default', {label, placeholder, ...props})}
     />
   )
 

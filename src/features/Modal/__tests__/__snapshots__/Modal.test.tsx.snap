@@ -29,6 +29,8 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
       visible={true}
     >
       <View
+        accessibilityLabel="Close"
+        accessibilityRole="button"
         accessibilityState={
           {
             "busy": undefined,
@@ -127,7 +129,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                   "text": undefined,
                 }
               }
-              accessible={true}
+              accessible={false}
               animated={false}
               backgroundColor="rgba(31, 25, 21, 0.10)"
               borderTopEndRadius={24}
@@ -352,6 +354,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
                           }
                         >
                           <View
+                            accessibilityLabel="Close"
                             accessibilityRole="button"
                             accessibilityState={
                               {

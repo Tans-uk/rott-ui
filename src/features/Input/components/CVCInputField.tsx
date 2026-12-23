@@ -5,6 +5,7 @@ import {StyleSheet, TextInput} from 'react-native'
 import {Item} from '../../Item'
 import type {CVCInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {CVCInfo} from './CVCInfo'
 import {InputField} from './InputField'
 
@@ -25,7 +26,7 @@ export const CVCInputField: FC<CVCInputFieldProps> = ({
   size,
   leftIcon,
   rightIcon,
-  label: _label,
+  label,
   helpInLabelRow,
   name: _name,
   errorMessage: _errorMessage,
@@ -49,6 +50,7 @@ export const CVCInputField: FC<CVCInputFieldProps> = ({
       maxLength={3}
       onChangeText={handleTextChange}
       {...props}
+      accessibilityLabel={fieldAccessibleName('cvc', {label, ...props})}
     />
   )
 

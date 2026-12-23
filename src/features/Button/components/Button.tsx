@@ -1,10 +1,11 @@
-import React, {type FC} from 'react'
+import React, {Children, type FC, type ReactNode} from 'react'
 
 import {ActivityIndicator, StyleSheet, TouchableOpacity} from 'react-native'
 
 import {useLargeText} from '../../../hooks/useLargeText'
 import {Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
+import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Icon, IconKeys} from '../../Icon'
 import {Image} from '../../Image'
 import {Label} from '../../Label'
@@ -12,6 +13,12 @@ import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
 import {buttonContentColor, buttonSizeNormalizer} from '../utils'
+
+/** The strings and numbers among the children; what an element draws cannot be seen from here. */
+const plainText = (children: ReactNode): string =>
+  Children.toArray(children)
+    .filter((child) => typeof child === 'string' || typeof child === 'number')
+    .join('')
 
 export const Button: FC<ButtonProps> = ({
   variant = 'primary',
@@ -91,6 +98,15 @@ export const Button: FC<ButtonProps> = ({
   // line, "..." when it does not fit). At the default size nothing changes.
   const {canGrow, boxHeight} = useLargeText()
   const label = children ?? text
+  const labelText = plainText(children) || text || undefined
+  // An element among the children may well draw text, which a screen reader finds by itself.
+  const hasChildren = Children.toArray(children).some((child) => child !== '')
+  if (!labelText && !hasChildren && props.accessibilityLabel == null) {
+    warnUnnamed(
+      'Button',
+      'it has no text and no accessibilityLabel, so a screen reader cannot name it; pass text or accessibilityLabel.'
+    )
+  }
   const appStyle = StyleSheet.flatten(style)
   const grows =
     canGrow(buttonStyle) &&
@@ -115,6 +131,10 @@ export const Button: FC<ButtonProps> = ({
       ])}
       {...props}
       accessibilityRole={accessibilityRole}
+      // The spinner takes the place of the label, and alone it would be read as nothing.
+      accessibilityLabel={
+        props.accessibilityLabel ?? (isLoading && !loadingText ? labelText : undefined)
+      }
       // The app's own state wins. React Native then replaces `disabled` with the disabled prop
       // below, but only when that is set: `props.disabled || isLoading` is undefined when neither
       // is given (and when disabled is false and isLoading is not given), so the app's value stands.

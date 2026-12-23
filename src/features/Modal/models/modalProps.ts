@@ -68,6 +68,8 @@ export interface ModalProps
   /** Keeps the modal attached to the soft keyboard as it opens.
    * Ignored when a numeric height is 50 or more. With `height: 'auto'` it always applies, and while
    * the keyboard is open the sheet's maximum height shrinks so it stays below the top safe area.
+   * On an iPhone Duo a sheet follows the keyboard, whatever its height, unless this is `false`: the
+   * keyboard can cover the whole half of the screen the sheet is in.
    */
   sticksToKeyboard?: boolean
 

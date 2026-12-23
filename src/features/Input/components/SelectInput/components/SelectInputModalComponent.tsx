@@ -3,6 +3,7 @@ import React, {useState, type FC} from 'react'
 import {ActivityIndicator} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
+import {isDuo} from '../../../../../layout/screenStore'
 import {formatMessage} from '../../../../../libs'
 import {themeConfig} from '../../../../../providers'
 import {display, searchTextNormalizer} from '../../../../../utils'
@@ -135,6 +136,8 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
               absolute
               right={24}
               testID='select-search-clear-test-id'
+              accessibilityRole='button'
+              accessibilityLabel={formatMessage('COMMON.CLEAR')}
               justifyContentCenter
               alignItemsCenter
               onPress={handleClearSearch}>
@@ -165,7 +168,8 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
           keyExtractor={(item) => item.value}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
-          scrollEnabled={(filteredListData?.length ?? 0) > LIST_MAX_ITEM_COUNT ? true : false}
+          // On a Duo the sheet can be lower than its list, whatever the number of items.
+          scrollEnabled={(filteredListData?.length ?? 0) > LIST_MAX_ITEM_COUNT || isDuo()}
           emptyState={{
             ...emptyState,
             name: emptyState?.icon !== undefined ? undefined : (emptyState?.name ?? 'rott-curious'),

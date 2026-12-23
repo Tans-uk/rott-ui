@@ -12,14 +12,18 @@ describe('Phone Input -> Custom Input', () => {
 
   it('phone input matches the snapshot on first render', async () => {
     const {inputTestId} = testId
-    const renderedPhoneInput = await render(<PhoneInput name='test' testID={inputTestId} />)
+    const renderedPhoneInput = await render(
+      <PhoneInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     expect(renderedPhoneInput).toMatchSnapshot()
   })
 
   it('leaves the content empty on first render', async () => {
     const {inputTestId} = testId
-    const {getByTestId} = await render(<PhoneInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <PhoneInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const inputElement = getByTestId(inputTestId)
 
@@ -30,7 +34,12 @@ describe('Phone Input -> Custom Input', () => {
     const {inputTestId} = testId
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <PhoneInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <PhoneInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
     const inputElement = getByTestId(inputTestId)
     fireEvent.changeText(inputElement, 'aaA*a123')
@@ -40,7 +49,9 @@ describe('Phone Input -> Custom Input', () => {
 
   it('shows the contacts icon by default', async () => {
     const {inputTestId, iconTestId} = testId
-    const {getByTestId} = await render(<PhoneInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <PhoneInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const iconElement = getByTestId(iconTestId)
 
@@ -52,7 +63,12 @@ describe('Phone Input -> Custom Input', () => {
       const {inputTestId} = testId
       const onChangeTextMock = jest.fn()
       const {getByTestId} = await render(
-        <PhoneInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+        <PhoneInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+        />
       )
       const inputElement = getByTestId(inputTestId)
       fireEvent.changeText(inputElement, 'aaA*a 123')
@@ -64,7 +80,12 @@ describe('Phone Input -> Custom Input', () => {
       const {inputTestId} = testId
       const onChangeTextMock = jest.fn()
       const {getByTestId} = await render(
-        <PhoneInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+        <PhoneInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+        />
       )
       const inputElement = getByTestId(inputTestId)
       fireEvent.changeText(inputElement, '+90543')
@@ -77,7 +98,12 @@ describe('Phone Input -> Custom Input', () => {
     const typeAll = async (text: string) => {
       const onChangeText = jest.fn()
       const {getByTestId} = await render(
-        <PhoneInput name='test' testID='phone-input-test-id' onChangeText={onChangeText} />
+        <PhoneInput
+          name='test'
+          accessibilityLabel='Field'
+          testID='phone-input-test-id'
+          onChangeText={onChangeText}
+        />
       )
       fireEvent.changeText(getByTestId('phone-input-test-id'), text)
 
@@ -99,7 +125,9 @@ describe('Phone Input -> Custom Input', () => {
     })
 
     it('does not cut a pasted number on the native side', async () => {
-      const {getByTestId} = await render(<PhoneInput name='test' testID='phone-input-test-id' />)
+      const {getByTestId} = await render(
+        <PhoneInput name='test' accessibilityLabel='Field' testID='phone-input-test-id' />
+      )
 
       // "+90 532 123 45 67" has 17 characters; the mask itself keeps the result to 16.
       expect(getByTestId('phone-input-test-id').props.maxLength).toBeUndefined()
@@ -107,7 +135,12 @@ describe('Phone Input -> Custom Input', () => {
 
     it('keeps a smaller maxLength the app asks for', async () => {
       const {getByTestId} = await render(
-        <PhoneInput name='test' testID='phone-input-test-id' maxLength={10} />
+        <PhoneInput
+          name='test'
+          accessibilityLabel='Field'
+          testID='phone-input-test-id'
+          maxLength={10}
+        />
       )
 
       expect(getByTestId('phone-input-test-id').props.maxLength).toBe(10)

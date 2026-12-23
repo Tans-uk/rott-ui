@@ -1,0 +1,3674 @@
+{
+  "none": {
+    "type": "KeyboardProvider",
+    "props": {"enabled": true},
+    "children": [
+      {
+        "type": "View",
+        "props": {
+          "flex": 1,
+          "pointerEvents": "box-none",
+          "style": {"flexDirection": "column", "flex": 1}
+        },
+        "children": [
+          {
+            "type": "RCTScrollView",
+            "props": {
+              "keyboardShouldPersistTaps": "handled",
+              "showsVerticalScrollIndicator": false,
+              "showsHorizontalScrollIndicator": false,
+              "scrollEnabled": false,
+              "contentContainerStyle": {
+                "backgroundColor": "rgba(255, 255, 255, 1)",
+                "paddingHorizontal": 4,
+                "flex": 1
+              },
+              "testID": "container",
+              "backgroundColor": "white",
+              "paddingHorizontal": 4
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {},
+                "children": [
+                  {
+                    "type": "View",
+                    "props": {"style": "dark", "hidden": {"statusBar": true}},
+                    "children": null
+                  },
+                  {"type": "View", "props": {"style": {"height": 0}}, "children": null},
+                  {
+                    "type": "View",
+                    "props": {
+                      "animated": false,
+                      "testID": "pressable-test-id",
+                      "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                      "accessible": true,
+                      "accessibilityState": {
+                        "busy": "[undefined]",
+                        "checked": "[undefined]",
+                        "disabled": "[undefined]",
+                        "expanded": "[undefined]",
+                        "selected": "[undefined]"
+                      },
+                      "focusable": true,
+                      "accessibilityValue": {
+                        "max": "[undefined]",
+                        "min": "[undefined]",
+                        "now": "[undefined]",
+                        "text": "[undefined]"
+                      },
+                      "onBlur": "[Function]",
+                      "onFocus": "[Function]",
+                      "onStartShouldSetResponder": "[Function]",
+                      "onResponderGrant": "[Function]",
+                      "onResponderMove": "[Function]",
+                      "onResponderRelease": "[Function]",
+                      "onResponderTerminate": "[Function]",
+                      "onResponderTerminationRequest": "[Function]",
+                      "onClick": "[Function]",
+                      "style": {
+                        "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                        "flexDirection": "column",
+                        "flex": 1,
+                        "position": "absolute",
+                        "left": 0,
+                        "right": 0,
+                        "top": 0,
+                        "bottom": 0
+                      },
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
+                    },
+                    "children": null
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 108,
+                        "backgroundColor": "rgba(163, 60, 8, 1)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 46,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "accessibilityRole": "button",
+                                  "accessibilityLabel": "Back",
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 108,
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "alignItems": "flex-start",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 16,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-title-test-id",
+                                  "accessibilityRole": "header",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Title"]
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 14,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-subtitle-test-id",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Subtitle"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-right-pressable-test-id",
+                                  "name": "search",
+                                  "rounded": true,
+                                  "accessibilityLabel": "Search",
+                                  "accessibilityRole": "button",
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "borderRadius": 56,
+                                  "justifyContentCenter": true,
+                                  "alignItemsFlexEnd": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "borderRadius": 56,
+                                    "alignItems": "flex-end",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-right-icon-test-id",
+                                      "onPress": "[Function]",
+                                      "rounded": true,
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 108,
+                        "backgroundColor": "rgba(0, 0, 0, 0)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 46,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "name": "user",
+                                  "alignItemsCenter": true,
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": false,
+                                  "accessibilityElementsHidden": true,
+                                  "importantForAccessibility": "no-hide-descendants",
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 108,
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "alignItemsCenter": true,
+                                      "style": {
+                                        "alignItems": "center",
+                                        "flexDirection": "column",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 0,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": null
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "paddingBottom": 169,
+                        "paddingHorizontal": 46,
+                        "flexDirection": "column",
+                        "flex": 1
+                      },
+                      "flex": 1
+                    },
+                    "children": [
+                      {
+                        "type": "RCTScrollView",
+                        "props": {
+                          "testID": "scroll-view-test-id",
+                          "showsVerticalScrollIndicator": false,
+                          "showsHorizontalScrollIndicator": false,
+                          "contentInsetAdjustmentBehavior": "always",
+                          "overScrollMode": "always",
+                          "bounces": true,
+                          "keyboardShouldPersistTaps": "handled",
+                          "contentContainerStyle": {
+                            "paddingBottom": 0,
+                            "flexGrow": 1,
+                            "flexDirection": "column"
+                          },
+                          "enabled": false,
+                          "refreshControl": "[undefined]",
+                          "extraKeyboardSpace": 0
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {},
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "minHeight": 108,
+                                    "paddingBottom": 0,
+                                    "paddingVertical": 0,
+                                    "paddingHorizontal": 46,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "header-test-id",
+                                  "minHeight": 56,
+                                  "paddingVertical": 0
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "height": 56,
+                                      "style": {
+                                        "height": 108,
+                                        "maxHeight": 108,
+                                        "flexDirection": "row",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "View",
+                                            "props": {
+                                              "animated": false,
+                                              "testID": "header-left-pressable-test-id",
+                                              "accessibilityRole": "button",
+                                              "accessibilityLabel": "Back",
+                                              "width": 56,
+                                              "height": 56,
+                                              "minWidth": 56,
+                                              "alignItemsFlexStart": true,
+                                              "alignItemsCenter": false,
+                                              "justifyContentCenter": true,
+                                              "accessible": true,
+                                              "accessibilityState": {
+                                                "busy": "[undefined]",
+                                                "checked": "[undefined]",
+                                                "disabled": "[undefined]",
+                                                "expanded": "[undefined]",
+                                                "selected": "[undefined]"
+                                              },
+                                              "focusable": true,
+                                              "accessibilityValue": {
+                                                "max": "[undefined]",
+                                                "min": "[undefined]",
+                                                "now": "[undefined]",
+                                                "text": "[undefined]"
+                                              },
+                                              "onBlur": "[Function]",
+                                              "onFocus": "[Function]",
+                                              "onStartShouldSetResponder": "[Function]",
+                                              "onResponderGrant": "[Function]",
+                                              "onResponderMove": "[Function]",
+                                              "onResponderRelease": "[Function]",
+                                              "onResponderTerminate": "[Function]",
+                                              "onResponderTerminationRequest": "[Function]",
+                                              "onClick": "[Function]",
+                                              "style": {
+                                                "width": 108,
+                                                "height": 108,
+                                                "maxHeight": 108,
+                                                "minWidth": 108,
+                                                "alignItems": "flex-start",
+                                                "justifyContent": "center",
+                                                "flexDirection": "column",
+                                                "flex": 1
+                                              },
+                                              "collapsable": false
+                                            },
+                                            "children": [
+                                              {
+                                                "type": "View",
+                                                "props": {
+                                                  "testID": "header-left-icon-test-id",
+                                                  "style": {
+                                                    "flexDirection": "column",
+                                                    "flex": "[undefined]"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "type": "Text",
+                                                    "props": {
+                                                      "testID": "mock-icon",
+                                                      "fill": "rgba(255, 255, 255, 1)",
+                                                      "strokeWidth": 2,
+                                                      "width": 46,
+                                                      "height": 46
+                                                    },
+                                                    "children": ["MockIcon"]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flex": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsCenter": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "alignItems": "center",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": 1
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "style": {
+                                                "textAlign": "center",
+                                                "fontSize": 16,
+                                                "fontFamily": "PublicSans-Bold",
+                                                "fontWeight": "[undefined]",
+                                                "color": "rgba(255, 255, 255, 1)"
+                                              },
+                                              "testID": "header-title-test-id",
+                                              "accessibilityRole": "header",
+                                              "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
+                                              "numberOfLines": 1
+                                            },
+                                            "children": ["Inside"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsFlexEnd": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "alignItems": "flex-end",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "width": "100%",
+                                    "height": 114,
+                                    "maxHeight": 114,
+                                    "backgroundColor": "rgba(235, 167, 94, 1)",
+                                    "paddingBottom": 0,
+                                    "paddingHorizontal": 13,
+                                    "position": "absolute",
+                                    "bottom": 0,
+                                    "borderTopEndRadius": 24,
+                                    "borderTopStartRadius": 24,
+                                    "justifyContent": "space-around",
+                                    "flexDirection": "row",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "bottom-menu-container",
+                                  "absolute": true,
+                                  "bottom": 0,
+                                  "borderTopStartRadius": 24,
+                                  "borderTopEndRadius": 24,
+                                  "height": 72,
+                                  "heightNormalizeBased": true
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "animated": false,
+                                      "testID": "inside",
+                                      "alignItemsCenter": true,
+                                      "justifyContentCenter": true,
+                                      "height": 56,
+                                      "accessibilityRole": "button",
+                                      "accessibilityLabel": "Inside",
+                                      "accessible": true,
+                                      "accessibilityState": {
+                                        "busy": "[undefined]",
+                                        "checked": "[undefined]",
+                                        "disabled": "[undefined]",
+                                        "expanded": "[undefined]",
+                                        "selected": "[undefined]"
+                                      },
+                                      "focusable": true,
+                                      "accessibilityValue": {
+                                        "max": "[undefined]",
+                                        "min": "[undefined]",
+                                        "now": "[undefined]",
+                                        "text": "[undefined]"
+                                      },
+                                      "onBlur": "[Function]",
+                                      "onFocus": "[Function]",
+                                      "onStartShouldSetResponder": "[Function]",
+                                      "onResponderGrant": "[Function]",
+                                      "onResponderMove": "[Function]",
+                                      "onResponderRelease": "[Function]",
+                                      "onResponderTerminate": "[Function]",
+                                      "onResponderTerminationRequest": "[Function]",
+                                      "onClick": "[Function]",
+                                      "style": {
+                                        "height": 108,
+                                        "maxHeight": 108,
+                                        "alignItems": "center",
+                                        "justifyContent": "center",
+                                        "flexDirection": "column",
+                                        "flex": 1
+                                      },
+                                      "collapsable": false
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "marginBottom": 4,
+                                          "style": {
+                                            "marginBottom": 8,
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "testID": "mock-icon",
+                                              "fill": "rgba(31, 25, 21, 1)",
+                                              "strokeWidth": 2,
+                                              "width": 46,
+                                              "height": 46
+                                            },
+                                            "children": ["MockIcon"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "style": {
+                                            "textAlign": "center",
+                                            "fontSize": 10,
+                                            "fontFamily": "PublicSans-Bold",
+                                            "fontWeight": "bold",
+                                            "color": "rgba(31, 25, 21, 1)"
+                                          },
+                                          "maxFontSizeMultiplier": 1.3,
+                                          "numberOfLines": 1
+                                        },
+                                        "children": ["Inside"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "width": "100%",
+                        "height": 114,
+                        "maxHeight": 114,
+                        "backgroundColor": "rgba(235, 167, 94, 1)",
+                        "paddingBottom": 0,
+                        "paddingHorizontal": 13,
+                        "position": "absolute",
+                        "bottom": 0,
+                        "borderTopEndRadius": 24,
+                        "borderTopStartRadius": 24,
+                        "justifyContent": "space-around",
+                        "flexDirection": "row",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "bottom-menu-container",
+                      "absolute": true,
+                      "bottom": 0,
+                      "borderTopStartRadius": 24,
+                      "borderTopEndRadius": 24,
+                      "height": 72,
+                      "heightNormalizeBased": true
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "home",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Home",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": true
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 8,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 46,
+                                  "height": 46
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Home"]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "send",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "width": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Send",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "width": 108,
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1,
+                            "top": -24
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 8,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 46,
+                                  "height": 46
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "call",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Call",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": true,
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Call"]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "top": 30,
+                  "width": 750,
+                  "justifyContent": "flex-start",
+                  "flexDirection": "column-reverse"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "bottom": 40,
+                  "width": 750,
+                  "justifyContent": "flex-end",
+                  "flexDirection": "column"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "plainPhone": {
+    "type": "KeyboardProvider",
+    "props": {"enabled": true},
+    "children": [
+      {
+        "type": "View",
+        "props": {
+          "flex": 1,
+          "pointerEvents": "box-none",
+          "style": {"flexDirection": "column", "flex": 1}
+        },
+        "children": [
+          {
+            "type": "RCTScrollView",
+            "props": {
+              "keyboardShouldPersistTaps": "handled",
+              "showsVerticalScrollIndicator": false,
+              "showsHorizontalScrollIndicator": false,
+              "scrollEnabled": false,
+              "contentContainerStyle": {
+                "backgroundColor": "rgba(255, 255, 255, 1)",
+                "paddingHorizontal": 4,
+                "flex": 1
+              },
+              "testID": "container",
+              "backgroundColor": "white",
+              "paddingHorizontal": 4
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {},
+                "children": [
+                  {
+                    "type": "View",
+                    "props": {"style": "dark", "hidden": {"statusBar": true}},
+                    "children": null
+                  },
+                  {"type": "View", "props": {"style": {"height": 0}}, "children": null},
+                  {
+                    "type": "View",
+                    "props": {
+                      "animated": false,
+                      "testID": "pressable-test-id",
+                      "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                      "accessible": true,
+                      "accessibilityState": {
+                        "busy": "[undefined]",
+                        "checked": "[undefined]",
+                        "disabled": "[undefined]",
+                        "expanded": "[undefined]",
+                        "selected": "[undefined]"
+                      },
+                      "focusable": true,
+                      "accessibilityValue": {
+                        "max": "[undefined]",
+                        "min": "[undefined]",
+                        "now": "[undefined]",
+                        "text": "[undefined]"
+                      },
+                      "onBlur": "[Function]",
+                      "onFocus": "[Function]",
+                      "onStartShouldSetResponder": "[Function]",
+                      "onResponderGrant": "[Function]",
+                      "onResponderMove": "[Function]",
+                      "onResponderRelease": "[Function]",
+                      "onResponderTerminate": "[Function]",
+                      "onResponderTerminationRequest": "[Function]",
+                      "onClick": "[Function]",
+                      "style": {
+                        "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                        "flexDirection": "column",
+                        "flex": 1,
+                        "position": "absolute",
+                        "left": 0,
+                        "right": 0,
+                        "top": 0,
+                        "bottom": 0
+                      },
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
+                    },
+                    "children": null
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 108,
+                        "backgroundColor": "rgba(163, 60, 8, 1)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 46,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "accessibilityRole": "button",
+                                  "accessibilityLabel": "Back",
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 108,
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "alignItems": "flex-start",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 16,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-title-test-id",
+                                  "accessibilityRole": "header",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Title"]
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 14,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-subtitle-test-id",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Subtitle"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-right-pressable-test-id",
+                                  "name": "search",
+                                  "rounded": true,
+                                  "accessibilityLabel": "Search",
+                                  "accessibilityRole": "button",
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "borderRadius": 56,
+                                  "justifyContentCenter": true,
+                                  "alignItemsFlexEnd": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "borderRadius": 56,
+                                    "alignItems": "flex-end",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-right-icon-test-id",
+                                      "onPress": "[Function]",
+                                      "rounded": true,
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 108,
+                        "backgroundColor": "rgba(0, 0, 0, 0)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 46,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "name": "user",
+                                  "alignItemsCenter": true,
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": false,
+                                  "accessibilityElementsHidden": true,
+                                  "importantForAccessibility": "no-hide-descendants",
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 108,
+                                    "height": 108,
+                                    "maxHeight": 108,
+                                    "minWidth": 108,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "alignItemsCenter": true,
+                                      "style": {
+                                        "alignItems": "center",
+                                        "flexDirection": "column",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 0,
+                                          "width": 46,
+                                          "height": 46
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": null
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 108,
+                                "maxHeight": 108,
+                                "minWidth": 108,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "paddingBottom": 169,
+                        "paddingHorizontal": 46,
+                        "flexDirection": "column",
+                        "flex": 1
+                      },
+                      "flex": 1
+                    },
+                    "children": [
+                      {
+                        "type": "RCTScrollView",
+                        "props": {
+                          "testID": "scroll-view-test-id",
+                          "showsVerticalScrollIndicator": false,
+                          "showsHorizontalScrollIndicator": false,
+                          "contentInsetAdjustmentBehavior": "always",
+                          "overScrollMode": "always",
+                          "bounces": true,
+                          "keyboardShouldPersistTaps": "handled",
+                          "contentContainerStyle": {
+                            "paddingBottom": 0,
+                            "flexGrow": 1,
+                            "flexDirection": "column"
+                          },
+                          "enabled": false,
+                          "refreshControl": "[undefined]",
+                          "extraKeyboardSpace": 0
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {},
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "minHeight": 108,
+                                    "paddingBottom": 0,
+                                    "paddingVertical": 0,
+                                    "paddingHorizontal": 46,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "header-test-id",
+                                  "minHeight": 56,
+                                  "paddingVertical": 0
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "height": 56,
+                                      "style": {
+                                        "height": 108,
+                                        "maxHeight": 108,
+                                        "flexDirection": "row",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "View",
+                                            "props": {
+                                              "animated": false,
+                                              "testID": "header-left-pressable-test-id",
+                                              "accessibilityRole": "button",
+                                              "accessibilityLabel": "Back",
+                                              "width": 56,
+                                              "height": 56,
+                                              "minWidth": 56,
+                                              "alignItemsFlexStart": true,
+                                              "alignItemsCenter": false,
+                                              "justifyContentCenter": true,
+                                              "accessible": true,
+                                              "accessibilityState": {
+                                                "busy": "[undefined]",
+                                                "checked": "[undefined]",
+                                                "disabled": "[undefined]",
+                                                "expanded": "[undefined]",
+                                                "selected": "[undefined]"
+                                              },
+                                              "focusable": true,
+                                              "accessibilityValue": {
+                                                "max": "[undefined]",
+                                                "min": "[undefined]",
+                                                "now": "[undefined]",
+                                                "text": "[undefined]"
+                                              },
+                                              "onBlur": "[Function]",
+                                              "onFocus": "[Function]",
+                                              "onStartShouldSetResponder": "[Function]",
+                                              "onResponderGrant": "[Function]",
+                                              "onResponderMove": "[Function]",
+                                              "onResponderRelease": "[Function]",
+                                              "onResponderTerminate": "[Function]",
+                                              "onResponderTerminationRequest": "[Function]",
+                                              "onClick": "[Function]",
+                                              "style": {
+                                                "width": 108,
+                                                "height": 108,
+                                                "maxHeight": 108,
+                                                "minWidth": 108,
+                                                "alignItems": "flex-start",
+                                                "justifyContent": "center",
+                                                "flexDirection": "column",
+                                                "flex": 1
+                                              },
+                                              "collapsable": false
+                                            },
+                                            "children": [
+                                              {
+                                                "type": "View",
+                                                "props": {
+                                                  "testID": "header-left-icon-test-id",
+                                                  "style": {
+                                                    "flexDirection": "column",
+                                                    "flex": "[undefined]"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "type": "Text",
+                                                    "props": {
+                                                      "testID": "mock-icon",
+                                                      "fill": "rgba(255, 255, 255, 1)",
+                                                      "strokeWidth": 2,
+                                                      "width": 46,
+                                                      "height": 46
+                                                    },
+                                                    "children": ["MockIcon"]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flex": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsCenter": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "alignItems": "center",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": 1
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "style": {
+                                                "textAlign": "center",
+                                                "fontSize": 16,
+                                                "fontFamily": "PublicSans-Bold",
+                                                "fontWeight": "[undefined]",
+                                                "color": "rgba(255, 255, 255, 1)"
+                                              },
+                                              "testID": "header-title-test-id",
+                                              "accessibilityRole": "header",
+                                              "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
+                                              "numberOfLines": 1
+                                            },
+                                            "children": ["Inside"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsFlexEnd": true,
+                                          "style": {
+                                            "height": 108,
+                                            "maxHeight": 108,
+                                            "minWidth": 108,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "alignItems": "flex-end",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "width": "100%",
+                                    "height": 114,
+                                    "maxHeight": 114,
+                                    "backgroundColor": "rgba(235, 167, 94, 1)",
+                                    "paddingBottom": 0,
+                                    "paddingHorizontal": 13,
+                                    "position": "absolute",
+                                    "bottom": 0,
+                                    "borderTopEndRadius": 24,
+                                    "borderTopStartRadius": 24,
+                                    "justifyContent": "space-around",
+                                    "flexDirection": "row",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "bottom-menu-container",
+                                  "absolute": true,
+                                  "bottom": 0,
+                                  "borderTopStartRadius": 24,
+                                  "borderTopEndRadius": 24,
+                                  "height": 72,
+                                  "heightNormalizeBased": true
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "animated": false,
+                                      "testID": "inside",
+                                      "alignItemsCenter": true,
+                                      "justifyContentCenter": true,
+                                      "height": 56,
+                                      "accessibilityRole": "button",
+                                      "accessibilityLabel": "Inside",
+                                      "accessible": true,
+                                      "accessibilityState": {
+                                        "busy": "[undefined]",
+                                        "checked": "[undefined]",
+                                        "disabled": "[undefined]",
+                                        "expanded": "[undefined]",
+                                        "selected": "[undefined]"
+                                      },
+                                      "focusable": true,
+                                      "accessibilityValue": {
+                                        "max": "[undefined]",
+                                        "min": "[undefined]",
+                                        "now": "[undefined]",
+                                        "text": "[undefined]"
+                                      },
+                                      "onBlur": "[Function]",
+                                      "onFocus": "[Function]",
+                                      "onStartShouldSetResponder": "[Function]",
+                                      "onResponderGrant": "[Function]",
+                                      "onResponderMove": "[Function]",
+                                      "onResponderRelease": "[Function]",
+                                      "onResponderTerminate": "[Function]",
+                                      "onResponderTerminationRequest": "[Function]",
+                                      "onClick": "[Function]",
+                                      "style": {
+                                        "height": 108,
+                                        "maxHeight": 108,
+                                        "alignItems": "center",
+                                        "justifyContent": "center",
+                                        "flexDirection": "column",
+                                        "flex": 1
+                                      },
+                                      "collapsable": false
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "marginBottom": 4,
+                                          "style": {
+                                            "marginBottom": 8,
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "testID": "mock-icon",
+                                              "fill": "rgba(31, 25, 21, 1)",
+                                              "strokeWidth": 2,
+                                              "width": 46,
+                                              "height": 46
+                                            },
+                                            "children": ["MockIcon"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "style": {
+                                            "textAlign": "center",
+                                            "fontSize": 10,
+                                            "fontFamily": "PublicSans-Bold",
+                                            "fontWeight": "bold",
+                                            "color": "rgba(31, 25, 21, 1)"
+                                          },
+                                          "maxFontSizeMultiplier": 1.3,
+                                          "numberOfLines": 1
+                                        },
+                                        "children": ["Inside"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "width": "100%",
+                        "height": 114,
+                        "maxHeight": 114,
+                        "backgroundColor": "rgba(235, 167, 94, 1)",
+                        "paddingBottom": 0,
+                        "paddingHorizontal": 13,
+                        "position": "absolute",
+                        "bottom": 0,
+                        "borderTopEndRadius": 24,
+                        "borderTopStartRadius": 24,
+                        "justifyContent": "space-around",
+                        "flexDirection": "row",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "bottom-menu-container",
+                      "absolute": true,
+                      "bottom": 0,
+                      "borderTopStartRadius": 24,
+                      "borderTopEndRadius": 24,
+                      "height": 72,
+                      "heightNormalizeBased": true
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "home",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Home",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": true
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 8,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 46,
+                                  "height": 46
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Home"]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "send",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "width": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Send",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "width": 108,
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1,
+                            "top": -24
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 8,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 46,
+                                  "height": 46
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "call",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Call",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": true,
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 108,
+                            "maxHeight": 108,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Call"]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "top": 30,
+                  "width": 750,
+                  "justifyContent": "flex-start",
+                  "flexDirection": "column-reverse"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "bottom": 40,
+                  "width": 750,
+                  "justifyContent": "flex-end",
+                  "flexDirection": "column"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "upright": {
+    "type": "KeyboardProvider",
+    "props": {"enabled": true},
+    "children": [
+      {
+        "type": "View",
+        "props": {
+          "flex": 1,
+          "pointerEvents": "box-none",
+          "style": {"flexDirection": "column", "flex": 1}
+        },
+        "children": [
+          {
+            "type": "RCTScrollView",
+            "props": {
+              "keyboardShouldPersistTaps": "handled",
+              "showsVerticalScrollIndicator": false,
+              "showsHorizontalScrollIndicator": false,
+              "scrollEnabled": false,
+              "contentContainerStyle": {
+                "backgroundColor": "rgba(255, 255, 255, 1)",
+                "paddingHorizontal": 4,
+                "flex": 1
+              },
+              "testID": "container",
+              "backgroundColor": "white",
+              "paddingHorizontal": 4
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {},
+                "children": [
+                  {
+                    "type": "View",
+                    "props": {"style": "dark", "hidden": {"statusBar": true}},
+                    "children": null
+                  },
+                  {"type": "View", "props": {"style": {"height": 0}}, "children": null},
+                  {
+                    "type": "View",
+                    "props": {
+                      "animated": false,
+                      "testID": "pressable-test-id",
+                      "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                      "accessible": true,
+                      "accessibilityState": {
+                        "busy": "[undefined]",
+                        "checked": "[undefined]",
+                        "disabled": "[undefined]",
+                        "expanded": "[undefined]",
+                        "selected": "[undefined]"
+                      },
+                      "focusable": true,
+                      "accessibilityValue": {
+                        "max": "[undefined]",
+                        "min": "[undefined]",
+                        "now": "[undefined]",
+                        "text": "[undefined]"
+                      },
+                      "onBlur": "[Function]",
+                      "onFocus": "[Function]",
+                      "onStartShouldSetResponder": "[Function]",
+                      "onResponderGrant": "[Function]",
+                      "onResponderMove": "[Function]",
+                      "onResponderRelease": "[Function]",
+                      "onResponderTerminate": "[Function]",
+                      "onResponderTerminationRequest": "[Function]",
+                      "onClick": "[Function]",
+                      "style": {
+                        "backgroundColor": "rgba(31, 25, 21, 0.9)",
+                        "flexDirection": "column",
+                        "flex": 1,
+                        "position": "absolute",
+                        "left": 0,
+                        "right": 0,
+                        "top": 0,
+                        "bottom": 0
+                      },
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
+                    },
+                    "children": null
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 56,
+                        "backgroundColor": "rgba(163, 60, 8, 1)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 24,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 56,
+                            "maxHeight": 56,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "accessibilityRole": "button",
+                                  "accessibilityLabel": "Back",
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 56,
+                                    "height": 56,
+                                    "maxHeight": 56,
+                                    "minWidth": 56,
+                                    "alignItems": "flex-start",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 24,
+                                          "height": 24
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 16,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-title-test-id",
+                                  "accessibilityRole": "header",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Title"]
+                              },
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "style": {
+                                    "textAlign": "center",
+                                    "fontSize": 14,
+                                    "fontFamily": "PublicSans-Bold",
+                                    "fontWeight": "[undefined]",
+                                    "color": "rgba(255, 255, 255, 1)"
+                                  },
+                                  "testID": "header-subtitle-test-id",
+                                  "justifyContentCenter": true,
+                                  "maxFontSizeMultiplier": 1.3,
+                                  "numberOfLines": 1
+                                },
+                                "children": ["Subtitle"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-right-pressable-test-id",
+                                  "name": "search",
+                                  "rounded": true,
+                                  "accessibilityLabel": "Search",
+                                  "accessibilityRole": "button",
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": true,
+                                  "alignItemsCenter": false,
+                                  "borderRadius": 56,
+                                  "justifyContentCenter": true,
+                                  "alignItemsFlexEnd": true,
+                                  "accessible": true,
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "height": 56,
+                                    "maxHeight": 56,
+                                    "minWidth": 56,
+                                    "borderRadius": 56,
+                                    "alignItems": "flex-end",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-right-icon-test-id",
+                                      "onPress": "[Function]",
+                                      "rounded": true,
+                                      "style": {"flexDirection": "column", "flex": "[undefined]"}
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 2,
+                                          "width": 24,
+                                          "height": 24
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "minHeight": 56,
+                        "backgroundColor": "rgba(0, 0, 0, 0)",
+                        "paddingBottom": 0,
+                        "paddingVertical": 0,
+                        "paddingHorizontal": 24,
+                        "alignItems": "center",
+                        "justifyContent": "center",
+                        "flexDirection": "column",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "header-test-id",
+                      "minHeight": 56,
+                      "paddingVertical": 0
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "height": 56,
+                          "style": {
+                            "height": 56,
+                            "maxHeight": 56,
+                            "flexDirection": "row",
+                            "flex": "[undefined]"
+                          }
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "animated": false,
+                                  "testID": "header-left-pressable-test-id",
+                                  "name": "user",
+                                  "alignItemsCenter": true,
+                                  "width": 56,
+                                  "height": 56,
+                                  "minWidth": 56,
+                                  "alignItemsFlexStart": false,
+                                  "justifyContentCenter": true,
+                                  "accessible": false,
+                                  "accessibilityElementsHidden": true,
+                                  "importantForAccessibility": "no-hide-descendants",
+                                  "accessibilityState": {
+                                    "busy": "[undefined]",
+                                    "checked": "[undefined]",
+                                    "disabled": "[undefined]",
+                                    "expanded": "[undefined]",
+                                    "selected": "[undefined]"
+                                  },
+                                  "focusable": true,
+                                  "accessibilityValue": {
+                                    "max": "[undefined]",
+                                    "min": "[undefined]",
+                                    "now": "[undefined]",
+                                    "text": "[undefined]"
+                                  },
+                                  "onBlur": "[Function]",
+                                  "onFocus": "[Function]",
+                                  "onStartShouldSetResponder": "[Function]",
+                                  "onResponderGrant": "[Function]",
+                                  "onResponderMove": "[Function]",
+                                  "onResponderRelease": "[Function]",
+                                  "onResponderTerminate": "[Function]",
+                                  "onResponderTerminationRequest": "[Function]",
+                                  "onClick": "[Function]",
+                                  "style": {
+                                    "width": 56,
+                                    "height": 56,
+                                    "maxHeight": 56,
+                                    "minWidth": 56,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": 1
+                                  },
+                                  "collapsable": false
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "testID": "header-left-icon-test-id",
+                                      "alignItemsCenter": true,
+                                      "style": {
+                                        "alignItems": "center",
+                                        "flexDirection": "column",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "testID": "mock-icon",
+                                          "fill": "rgba(255, 255, 255, 1)",
+                                          "strokeWidth": 0,
+                                          "width": 24,
+                                          "height": 24
+                                        },
+                                        "children": ["MockIcon"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flex": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsCenter": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "alignItems": "center",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": 1
+                              }
+                            },
+                            "children": null
+                          },
+                          {
+                            "type": "View",
+                            "props": {
+                              "relative": true,
+                              "flexShrink": 1,
+                              "height": 56,
+                              "minWidth": 56,
+                              "justifyContentCenter": true,
+                              "alignItemsFlexEnd": true,
+                              "style": {
+                                "height": 56,
+                                "maxHeight": 56,
+                                "minWidth": 56,
+                                "position": "relative",
+                                "flexShrink": 1,
+                                "alignItems": "flex-end",
+                                "justifyContent": "center",
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": null
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "paddingBottom": 88,
+                        "paddingHorizontal": 24,
+                        "flexDirection": "column",
+                        "flex": 1
+                      },
+                      "flex": 1
+                    },
+                    "children": [
+                      {
+                        "type": "RCTScrollView",
+                        "props": {
+                          "testID": "scroll-view-test-id",
+                          "showsVerticalScrollIndicator": false,
+                          "showsHorizontalScrollIndicator": false,
+                          "contentInsetAdjustmentBehavior": "always",
+                          "overScrollMode": "always",
+                          "bounces": true,
+                          "keyboardShouldPersistTaps": "handled",
+                          "contentContainerStyle": {
+                            "paddingBottom": 0,
+                            "flexGrow": 1,
+                            "flexDirection": "column"
+                          },
+                          "enabled": false,
+                          "refreshControl": "[undefined]",
+                          "extraKeyboardSpace": 0
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {},
+                            "children": [
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "minHeight": 56,
+                                    "paddingBottom": 0,
+                                    "paddingVertical": 0,
+                                    "paddingHorizontal": 24,
+                                    "alignItems": "center",
+                                    "justifyContent": "center",
+                                    "flexDirection": "column",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "header-test-id",
+                                  "minHeight": 56,
+                                  "paddingVertical": 0
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "height": 56,
+                                      "style": {
+                                        "height": 56,
+                                        "maxHeight": 56,
+                                        "flexDirection": "row",
+                                        "flex": "[undefined]"
+                                      }
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "style": {
+                                            "height": 56,
+                                            "maxHeight": 56,
+                                            "minWidth": 56,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "View",
+                                            "props": {
+                                              "animated": false,
+                                              "testID": "header-left-pressable-test-id",
+                                              "accessibilityRole": "button",
+                                              "accessibilityLabel": "Back",
+                                              "width": 56,
+                                              "height": 56,
+                                              "minWidth": 56,
+                                              "alignItemsFlexStart": true,
+                                              "alignItemsCenter": false,
+                                              "justifyContentCenter": true,
+                                              "accessible": true,
+                                              "accessibilityState": {
+                                                "busy": "[undefined]",
+                                                "checked": "[undefined]",
+                                                "disabled": "[undefined]",
+                                                "expanded": "[undefined]",
+                                                "selected": "[undefined]"
+                                              },
+                                              "focusable": true,
+                                              "accessibilityValue": {
+                                                "max": "[undefined]",
+                                                "min": "[undefined]",
+                                                "now": "[undefined]",
+                                                "text": "[undefined]"
+                                              },
+                                              "onBlur": "[Function]",
+                                              "onFocus": "[Function]",
+                                              "onStartShouldSetResponder": "[Function]",
+                                              "onResponderGrant": "[Function]",
+                                              "onResponderMove": "[Function]",
+                                              "onResponderRelease": "[Function]",
+                                              "onResponderTerminate": "[Function]",
+                                              "onResponderTerminationRequest": "[Function]",
+                                              "onClick": "[Function]",
+                                              "style": {
+                                                "width": 56,
+                                                "height": 56,
+                                                "maxHeight": 56,
+                                                "minWidth": 56,
+                                                "alignItems": "flex-start",
+                                                "justifyContent": "center",
+                                                "flexDirection": "column",
+                                                "flex": 1
+                                              },
+                                              "collapsable": false
+                                            },
+                                            "children": [
+                                              {
+                                                "type": "View",
+                                                "props": {
+                                                  "testID": "header-left-icon-test-id",
+                                                  "style": {
+                                                    "flexDirection": "column",
+                                                    "flex": "[undefined]"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "type": "Text",
+                                                    "props": {
+                                                      "testID": "mock-icon",
+                                                      "fill": "rgba(255, 255, 255, 1)",
+                                                      "strokeWidth": 2,
+                                                      "width": 24,
+                                                      "height": 24
+                                                    },
+                                                    "children": ["MockIcon"]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flex": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsCenter": true,
+                                          "style": {
+                                            "height": 56,
+                                            "maxHeight": 56,
+                                            "minWidth": 56,
+                                            "position": "relative",
+                                            "alignItems": "center",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": 1
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "style": {
+                                                "textAlign": "center",
+                                                "fontSize": 16,
+                                                "fontFamily": "PublicSans-Bold",
+                                                "fontWeight": "[undefined]",
+                                                "color": "rgba(255, 255, 255, 1)"
+                                              },
+                                              "testID": "header-title-test-id",
+                                              "accessibilityRole": "header",
+                                              "justifyContentCenter": true,
+                                              "maxFontSizeMultiplier": 1.3,
+                                              "numberOfLines": 1
+                                            },
+                                            "children": ["Inside"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "relative": true,
+                                          "flexShrink": 1,
+                                          "height": 56,
+                                          "minWidth": 56,
+                                          "justifyContentCenter": true,
+                                          "alignItemsFlexEnd": true,
+                                          "style": {
+                                            "height": 56,
+                                            "maxHeight": 56,
+                                            "minWidth": 56,
+                                            "position": "relative",
+                                            "flexShrink": 1,
+                                            "alignItems": "flex-end",
+                                            "justifyContent": "center",
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": null
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "View",
+                                "props": {
+                                  "style": {
+                                    "width": "100%",
+                                    "height": 72,
+                                    "maxHeight": 72,
+                                    "backgroundColor": "rgba(235, 167, 94, 1)",
+                                    "paddingBottom": 0,
+                                    "paddingHorizontal": 8,
+                                    "position": "absolute",
+                                    "bottom": 0,
+                                    "borderTopEndRadius": 24,
+                                    "borderTopStartRadius": 24,
+                                    "justifyContent": "space-around",
+                                    "flexDirection": "row",
+                                    "flex": "[undefined]"
+                                  },
+                                  "testID": "bottom-menu-container",
+                                  "absolute": true,
+                                  "bottom": 0,
+                                  "borderTopStartRadius": 24,
+                                  "borderTopEndRadius": 24,
+                                  "height": 72,
+                                  "heightNormalizeBased": true
+                                },
+                                "children": [
+                                  {
+                                    "type": "View",
+                                    "props": {
+                                      "animated": false,
+                                      "testID": "inside",
+                                      "alignItemsCenter": true,
+                                      "justifyContentCenter": true,
+                                      "height": 56,
+                                      "accessibilityRole": "button",
+                                      "accessibilityLabel": "Inside",
+                                      "accessible": true,
+                                      "accessibilityState": {
+                                        "busy": "[undefined]",
+                                        "checked": "[undefined]",
+                                        "disabled": "[undefined]",
+                                        "expanded": "[undefined]",
+                                        "selected": "[undefined]"
+                                      },
+                                      "focusable": true,
+                                      "accessibilityValue": {
+                                        "max": "[undefined]",
+                                        "min": "[undefined]",
+                                        "now": "[undefined]",
+                                        "text": "[undefined]"
+                                      },
+                                      "onBlur": "[Function]",
+                                      "onFocus": "[Function]",
+                                      "onStartShouldSetResponder": "[Function]",
+                                      "onResponderGrant": "[Function]",
+                                      "onResponderMove": "[Function]",
+                                      "onResponderRelease": "[Function]",
+                                      "onResponderTerminate": "[Function]",
+                                      "onResponderTerminationRequest": "[Function]",
+                                      "onClick": "[Function]",
+                                      "style": {
+                                        "height": 56,
+                                        "maxHeight": 56,
+                                        "alignItems": "center",
+                                        "justifyContent": "center",
+                                        "flexDirection": "column",
+                                        "flex": 1
+                                      },
+                                      "collapsable": false
+                                    },
+                                    "children": [
+                                      {
+                                        "type": "View",
+                                        "props": {
+                                          "marginBottom": 4,
+                                          "style": {
+                                            "marginBottom": 4,
+                                            "flexDirection": "column",
+                                            "flex": "[undefined]"
+                                          }
+                                        },
+                                        "children": [
+                                          {
+                                            "type": "Text",
+                                            "props": {
+                                              "testID": "mock-icon",
+                                              "fill": "rgba(31, 25, 21, 1)",
+                                              "strokeWidth": 2,
+                                              "width": 24,
+                                              "height": 24
+                                            },
+                                            "children": ["MockIcon"]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "Text",
+                                        "props": {
+                                          "style": {
+                                            "textAlign": "center",
+                                            "fontSize": 10,
+                                            "fontFamily": "PublicSans-Bold",
+                                            "fontWeight": "bold",
+                                            "color": "rgba(31, 25, 21, 1)"
+                                          },
+                                          "maxFontSizeMultiplier": 1.3,
+                                          "numberOfLines": 1
+                                        },
+                                        "children": ["Inside"]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "View",
+                    "props": {
+                      "style": {
+                        "width": "100%",
+                        "height": 72,
+                        "maxHeight": 72,
+                        "backgroundColor": "rgba(235, 167, 94, 1)",
+                        "paddingBottom": 0,
+                        "paddingHorizontal": 8,
+                        "position": "absolute",
+                        "bottom": 0,
+                        "borderTopEndRadius": 24,
+                        "borderTopStartRadius": 24,
+                        "justifyContent": "space-around",
+                        "flexDirection": "row",
+                        "flex": "[undefined]"
+                      },
+                      "testID": "bottom-menu-container",
+                      "absolute": true,
+                      "bottom": 0,
+                      "borderTopStartRadius": 24,
+                      "borderTopEndRadius": 24,
+                      "height": 72,
+                      "heightNormalizeBased": true
+                    },
+                    "children": [
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "home",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Home",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": true
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 56,
+                            "maxHeight": 56,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 4,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          },
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Home"]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "send",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "width": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Send",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": "[undefined]",
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "width": 56,
+                            "height": 56,
+                            "maxHeight": 56,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1,
+                            "top": -24
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "View",
+                            "props": {
+                              "marginBottom": 4,
+                              "style": {
+                                "marginBottom": 4,
+                                "flexDirection": "column",
+                                "flex": "[undefined]"
+                              }
+                            },
+                            "children": [
+                              {
+                                "type": "Text",
+                                "props": {
+                                  "testID": "mock-icon",
+                                  "fill": "rgba(31, 25, 21, 1)",
+                                  "strokeWidth": 2,
+                                  "width": 24,
+                                  "height": 24
+                                },
+                                "children": ["MockIcon"]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "View",
+                        "props": {
+                          "animated": false,
+                          "testID": "call",
+                          "alignItemsCenter": true,
+                          "justifyContentCenter": true,
+                          "height": 56,
+                          "accessibilityRole": "button",
+                          "accessibilityLabel": "Call",
+                          "accessible": true,
+                          "accessibilityState": {
+                            "busy": "[undefined]",
+                            "checked": "[undefined]",
+                            "disabled": true,
+                            "expanded": "[undefined]",
+                            "selected": "[undefined]"
+                          },
+                          "focusable": true,
+                          "accessibilityValue": {
+                            "max": "[undefined]",
+                            "min": "[undefined]",
+                            "now": "[undefined]",
+                            "text": "[undefined]"
+                          },
+                          "onBlur": "[Function]",
+                          "onFocus": "[Function]",
+                          "onStartShouldSetResponder": "[Function]",
+                          "onResponderGrant": "[Function]",
+                          "onResponderMove": "[Function]",
+                          "onResponderRelease": "[Function]",
+                          "onResponderTerminate": "[Function]",
+                          "onResponderTerminationRequest": "[Function]",
+                          "onClick": "[Function]",
+                          "style": {
+                            "height": 56,
+                            "maxHeight": 56,
+                            "alignItems": "center",
+                            "justifyContent": "center",
+                            "flexDirection": "column",
+                            "flex": 1
+                          },
+                          "collapsable": false
+                        },
+                        "children": [
+                          {
+                            "type": "Text",
+                            "props": {
+                              "style": {
+                                "textAlign": "center",
+                                "fontSize": 10,
+                                "fontFamily": "PublicSans-Bold",
+                                "fontWeight": "bold",
+                                "color": "rgba(31, 25, 21, 1)"
+                              },
+                              "maxFontSizeMultiplier": 1.3,
+                              "numberOfLines": 1
+                            },
+                            "children": ["Call"]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "top": 30,
+                  "width": 750,
+                  "justifyContent": "flex-start",
+                  "flexDirection": "column-reverse"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          },
+          {
+            "type": "View",
+            "props": {
+              "style": [
+                {
+                  "flex": 0,
+                  "position": "absolute",
+                  "maxWidth": "100%",
+                  "zIndex": 999999,
+                  "elevation": 999999,
+                  "alignSelf": "center"
+                },
+                {
+                  "bottom": 40,
+                  "width": 750,
+                  "justifyContent": "flex-end",
+                  "flexDirection": "column"
+                }
+              ],
+              "onLayout": "[Function]",
+              "pointerEvents": "box-none"
+            },
+            "children": [
+              {
+                "type": "View",
+                "props": {"style": {"bottom": 0}},
+                "children": [{"type": "RCTSafeAreaView", "props": {}, "children": null}]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

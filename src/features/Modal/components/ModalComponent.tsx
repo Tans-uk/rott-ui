@@ -20,8 +20,14 @@ import {
 
 import {Modal, PanResponderAnimation} from '..'
 import {useRottContext, useSafeArea} from '../../../hooks'
+import {clearSpace, InsetsProvider, KeptClear, ModalInsetsFeed} from '../../../layout/KeptClear'
+import {overlayFrame} from '../../../layout/overlayFrame'
+import {TWO_PANE_MIN_SIDE} from '../../../layout/screenLayout'
+import {frameColumn, useDuoLayout} from '../../../layout/useOverlayFrame'
+import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
+import {ENCLOSED, SideBarContext} from '../../Container/contexts'
 import {Content} from '../../Content'
 import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
@@ -29,6 +35,7 @@ import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
 import {ModalContext} from '../contexts'
 import {ModalProps} from '../models'
+import type {InternalModalProps} from '../models/internalModalProps'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
@@ -51,10 +58,23 @@ const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
 
+const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
+  'portrait',
+  'portrait-upside-down',
+  'landscape',
+]
+
 const handleStyles = StyleSheet.create({
   pillBand: {height: PILL_BAND_HEIGHT},
   stripBand: {height: STRIP_HEIGHT},
   pill: {width: 40, height: 4, borderRadius: 2, marginTop: 8},
+})
+
+/** The content of a fullScreen modal on a Duo, beside the strip and below the header. */
+const contentStyles = StyleSheet.create({
+  beside: {flex: 1, alignSelf: 'stretch'},
+  justifyCenter: {justifyContent: 'center'},
+  alignCenter: {alignItems: 'center'},
 })
 
 export const ModalComponent: FC<ModalProps> = ({
@@ -69,6 +89,7 @@ export const ModalComponent: FC<ModalProps> = ({
   disableOutsideClick,
 
   height = fullScreen ? 100 : 0,
+  heightFromContent,
   backgroundColor = fullScreen
     ? themeConfig.colors['grey-900']
     : themeConfig.colors['neutral-alpha-100'],
@@ -90,10 +111,10 @@ export const ModalComponent: FC<ModalProps> = ({
   children,
   modals,
   modalContainerMarginBottom,
-  sticksToKeyboard = false,
+  sticksToKeyboard,
   sheetAnimation,
   ...props
-}) => {
+}: InternalModalProps) => {
   const hasChildModal =
     modals?.length && modals?.length > 1 && id ? modals?.some((modal) => modal.id! > id) : false
 
@@ -111,19 +132,60 @@ export const ModalComponent: FC<ModalProps> = ({
 
   const {hasNotch, hasDynamicIsland} = useRottContext()
 
-  const {top, bottom} = useSafeArea()
+  const {top: safeAreaTop, bottom} = useSafeArea()
 
-  const maxHeight = display.setHeightDevice(100)
+  // On a Duo the sheet is laid out in this area, which stands on the bottom of the window. Null:
+  // the whole window. The hook also re-renders a fullScreen modal, which fills the live window.
+  const duoLayout = useDuoLayout()
+  // For a modal rendered inside a fullScreen one on a Duo, where the hook above gives 0.
+  const top = duoLayout?.insets.top ?? safeAreaTop
+  const frame = duoLayout && !fullScreen ? overlayFrame(duoLayout) : null
+  const presentationStyle = props.presentationStyle ?? 'fullScreen'
+  const fillsWindow =
+    fullScreen && (presentationStyle === 'fullScreen' || presentationStyle === 'overFullScreen')
+  // There a fullScreen modal keeps its header and its content clear of the status area and the
+  // strip; its backgrounds still reach the edges of the window. A pageSheet or a formSheet is a card
+  // that starts below the status area. Measured on the simulator: closed, it is as wide as the
+  // window and lies under the strip; open and sideways, it is centred, clear of the strip; open and
+  // upright, there is no strip. Not measured in Split View, where it is taken to reach the strip.
+  const clearOf = duoLayout && fullScreen ? {...duoLayout.insets} : null
+  if (duoLayout && clearOf && !fillsWindow) {
+    const {width, height} = duoLayout.window
+    clearOf.top = 0
+    if (width > height && height >= TWO_PANE_MIN_SIDE) clearOf.left = clearOf.right = 0
+  }
+
+  // Whether the page is out of the window behind this modal. That is settled when the modal is
+  // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
+  // Insets are read in the modal only in between: while it slides in or out they are passing values.
+  const [coversPage, setCoversPage] = useState(false)
+  const willCoverPage = !!clearOf && presentationStyle === 'fullScreen'
+  useEffect(() => {
+    if (!visible) setCoversPage(false)
+  }, [visible])
+
+  const maxHeight = frame ? frame.height : display.setHeightDevice(100)
 
   const autoHeight = height === 'auto' && !fullScreen
   const numericHeight = height === 'auto' ? 0 : height
-  const fitsKeyboard = autoHeight && sticksToKeyboard
+  // An AlertDialog fills its modal and moves its own card above the keyboard.
+  const cardMovesItself = !!frame && !!transparent && height === 100
+  // From 50 percent on, enough of a sheet stays above the keyboard on an ordinary phone. On a Duo
+  // the percentage is of a smaller area, which the keyboard can cover, so there any sheet sticks.
+  const canStickToKeyboard =
+    !fullScreen && (autoHeight || numericHeight < 50 || (!!frame && !cardMovesItself))
+  // On a Duo the keyboard can cover the whole area of a sheet, so there a sheet sticks unless the app
+  // says no. The provider's own instance with an empty stack has no sheet, and follows nothing.
+  const wantsToStick = sticksToKeyboard ?? (!!frame && modals?.length !== 0)
+  // On a Duo a sheet with a numeric height gives way as well: its window can be 466 high.
+  const fitsKeyboard = (autoHeight || (!!frame && canStickToKeyboard)) && wantsToStick
+  const followsKeyboard = fitsKeyboard || cardMovesItself
 
-  // Only an 'auto' sheet that sticks to the keyboard follows it: the lifted sheet must stay below
-  // the top safe area, so its maximum height gives way to the keyboard.
+  // Only an 'auto' sheet that sticks to the keyboard follows it (on a Duo also the two above): the
+  // lifted sheet must stay below the top safe area, so its maximum height gives way to the keyboard.
   const [keyboardHeight, setKeyboardHeight] = useState(0)
   useEffect(() => {
-    if (!fitsKeyboard) return
+    if (!followsKeyboard) return
     setKeyboardHeight(Keyboard.isVisible?.() ? (Keyboard.metrics?.()?.height ?? 0) : 0)
     // iOS announces the keyboard before it moves; Android only once it is there.
     const [showEvent, hideEvent] =
@@ -139,14 +201,24 @@ export const ModalComponent: FC<ModalProps> = ({
 
     // React Native's jest setup mocks addListener without a subscription.
     return () => subscriptions.forEach((subscription) => subscription?.remove())
-  }, [fitsKeyboard])
+  }, [followsKeyboard])
+
+  // The keyboard takes the bottom of the window. The lower half of an upright Duo would be left
+  // with almost nothing, so there the area rises with the keyboard, up to the top safe area.
+  const windowHeight = frame ? frame.top + frame.height : maxHeight
+  const raisedTop = frame ? Math.min(frame.top, Math.max(top, frame.top - keyboardHeight)) : 0
+  const maxHeightAboveKeyboard =
+    fitsKeyboard && keyboardHeight > 0
+      ? Math.max(0, windowHeight - keyboardHeight - Math.max(top, raisedTop))
+      : Number.POSITIVE_INFINITY
 
   const autoMaxHeight = Math.min(
     maxHeight,
-    display.setHeightDevice(AUTO_HEIGHT_MAX_PERCENTAGE) + (Platform.OS === 'android' ? bottom : 0),
-    fitsKeyboard && keyboardHeight > 0
-      ? Math.max(0, maxHeight - keyboardHeight - top)
-      : Number.POSITIVE_INFINITY
+    frame
+      ? (maxHeight * AUTO_HEIGHT_MAX_PERCENTAGE) / 100
+      : display.setHeightDevice(AUTO_HEIGHT_MAX_PERCENTAGE) +
+          (Platform.OS === 'android' ? bottom : 0),
+    maxHeightAboveKeyboard
   )
 
   // The content decides an 'auto' sheet's height; until it is measured the cap stands in for it.
@@ -159,26 +231,28 @@ export const ModalComponent: FC<ModalProps> = ({
    * is 422 reference units, scaled by the window width over the reference width.
    * If the result exceeds the actual device height, it is capped at 100%.
    * On Android the bottom inset is added on top.
+   * On a Duo a height is a percentage of the sheet's area, except one worked out from the content.
    */
-  const modalHeightByPercentage =
-    fullScreen || height === 100
-      ? maxHeight
+  const percentage = numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight
+  const modalHeightByPercentage = cardMovesItself
+    ? windowHeight - raisedTop
+    : fullScreen || height === 100
+      ? Math.min(maxHeight, maxHeightAboveKeyboard)
       : autoHeight
         ? autoMaxHeight
-        : Math.min(
-            maxHeight,
-            display.normalize(
-              display.setHeight(numericHeight > 100 || numericHeight < 0 ? 100 : numericHeight),
-              'width'
-            ) + (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
-          )
+        : frame && !heightFromContent
+          ? Math.min((maxHeight * percentage) / 100, maxHeightAboveKeyboard)
+          : Math.min(
+              maxHeight,
+              maxHeightAboveKeyboard,
+              display.normalize(display.setHeight(percentage), 'width') +
+                (Platform.OS === 'android' ? bottom : 0) // iOS system navigation is transparent and already spaced, so no correction is needed
+            )
 
   /** The distance the card travels to leave the screen: the slide-fade exit and slide-to-close. */
   const sheetHeight = autoHeight
     ? Math.min(measuredHeight ?? autoMaxHeight, autoMaxHeight)
     : modalHeightByPercentage
-
-  const canStickToKeyboard = !fullScreen && (autoHeight || numericHeight < 50)
 
   const translateY = useSharedValue(0)
 
@@ -274,6 +348,8 @@ export const ModalComponent: FC<ModalProps> = ({
     )
   }
 
+  const closesOnOutsideTap = !!onClose && !disableOutsideClick
+
   const closeModalAnimation = () => {
     // A closing sheet is already on its way out: a further tap or back press must not close it again.
     if (sheetClosing) return
@@ -323,105 +399,178 @@ export const ModalComponent: FC<ModalProps> = ({
     if (sheetMotion && visible) translateY.value = 0
   }, [id])
 
+  const contents = (
+    <>
+      {header && (
+        <Item
+          size='full'
+          {...(clearOf && {
+            testID: 'modal-full-screen-header-test-id',
+            style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
+          })}
+          {...(clearOf && fillsWindow
+            ? undefined
+            : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
+          backgroundColor={
+            headerBackgroundColor
+              ? colorFromVariant(headerBackgroundColor)
+              : fullScreen
+                ? themeConfig.colors['grey-800']
+                : themeConfig.colors['grey-900']
+          }
+          borderTopStartRadius={radius}
+          borderTopEndRadius={radius}
+          justifyContentCenter={!isValidElement(header)}
+          alignItemsCenter={!isValidElement(header)}
+
+          // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
+          // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
+        >
+          {renderHandle(true)}
+
+          {isValidElement(header) && header}
+          {!isValidElement(header) && (
+            <Header
+              testID={headerTestId}
+              title={(header as HeaderProps)?.title}
+              subTitle={(header as HeaderProps)?.subTitle}
+              logo={(header as HeaderProps)?.logo}
+              paddingHorizontal={
+                (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
+              }
+              rightIcon={
+                closeButton
+                  ? {
+                      name: 'remove-big',
+                      accessibilityLabel: formatMessage('COMMON.CLOSE'),
+                      onPress: () => closeModalAnimation!(),
+                    }
+                  : (header as HeaderProps)?.rightIcon
+                    ? (header as HeaderProps)?.rightIcon
+                    : undefined
+              }
+              leftIcon={(header as HeaderProps)?.leftIcon}
+              {...(header as HeaderProps)}
+            />
+          )}
+        </Item>
+      )}
+
+      {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
+      {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
+
+      {clearOf ? (
+        // Margins, so what an app places absolutely in the modal keeps clear as well.
+        <View
+          testID='modal-full-screen-content-test-id'
+          style={[
+            contentStyles.beside,
+            clearSpace('margin', header ? {...clearOf, top: 0} : clearOf),
+            justifyContentCenter && contentStyles.justifyCenter,
+            alignItemsCenter && contentStyles.alignCenter,
+          ]}>
+          {children}
+        </View>
+      ) : (
+        children
+      )}
+    </>
+  )
+
   const renderBody = (bodyStyle: object, inert = false) => (
     <>
       {!fullScreen && (
         <Pressable
           testID={outsideTapAreaTestId}
+          // A scrim that closes nothing is only a picture: a screen reader does not stop on it.
+          {...(closesOnOutsideTap
+            ? {
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: formatMessage('COMMON.CLOSE'),
+              }
+            : {
+                accessible: false,
+                accessibilityElementsHidden: true,
+                importantForAccessibility: 'no-hide-descendants' as const,
+              })}
           onPress={() => {
-            if (!fullScreen && !!onClose && !disableOutsideClick) closeModalAnimation()
+            if (closesOnOutsideTap) closeModalAnimation()
           }}
           style={
-            sheetMotion
-              ? [ModalStyles().fadedBackgroundStyles, {backgroundColor: 'transparent'}]
-              : ModalStyles().fadedBackgroundStyles
+            frame
+              ? [
+                  ModalStyles().fadedBackgroundStyles,
+                  StyleSheet.absoluteFill,
+                  sheetMotion && {backgroundColor: 'transparent'},
+                ]
+              : sheetMotion
+                ? [ModalStyles().fadedBackgroundStyles, {backgroundColor: 'transparent'}]
+                : ModalStyles().fadedBackgroundStyles
           }
         />
       )}
-      <KeyboardStickyView enabled={canStickToKeyboard && sticksToKeyboard}>
+      {/* Elsewhere the scrim is the space above the card and the ground of the card's row. Beside a
+          card in a frame there is more to cover, so it fills the window and the card lies on it. */}
+      <KeyboardStickyView
+        enabled={canStickToKeyboard && wantsToStick}
+        {...(frame
+          ? {testID: 'modal-frame-test-id', style: [frameColumn(frame), {bottom: 0}]}
+          : undefined)}>
         <Content
           noPadding
-          backgroundColor={sheetMotion ? 'transparent' : themeConfig.colors['neutral-alpha-700']}
+          backgroundColor={
+            sheetMotion || frame ? 'transparent' : themeConfig.colors['neutral-alpha-700']
+          }
           row>
-          <Animated.View
-            {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
-            {...(inert ? {pointerEvents: 'none' as const} : undefined)}
-            style={[ModalStyles().animatedViewStyles, bodyStyle]}>
-            <ModalContentContainer
-              height={autoHeight ? undefined : modalHeightByPercentage}
-              {...(autoHeight
-                ? {
-                    maxHeight: autoMaxHeight,
-                    onLayout: (event: LayoutChangeEvent) =>
-                      setMeasuredHeight(event.nativeEvent.layout.height),
-                  }
-                : undefined)}
-              radius={radius}
-              backgroundColor={transparent ? 'transparent' : backgroundColor}
-              justifyContentCenter={justifyContentCenter}
-              alignItemsCenter={alignItemsCenter}
-              modalContainerMarginBottom={modalContainerMarginBottom}>
-              {header && (
-                <Item
-                  size='full'
-                  paddingTop={hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8}
-                  backgroundColor={
-                    headerBackgroundColor
-                      ? colorFromVariant(headerBackgroundColor)
-                      : fullScreen
-                        ? themeConfig.colors['grey-800']
-                        : themeConfig.colors['grey-900']
-                  }
-                  borderTopStartRadius={radius}
-                  borderTopEndRadius={radius}
-                  justifyContentCenter={!isValidElement(header)}
-                  alignItemsCenter={!isValidElement(header)}
+          {/* Bars inside a modal stay horizontal and never go to a Container behind it. The modal
+              keeps the strip free itself, so a Container in it does not. */}
+          <SideBarContext.Provider value={ENCLOSED}>
+            <Animated.View
+              {...(sheetMotion ? {testID: 'modal-sheet-body-test-id'} : undefined)}
+              {...(inert ? {pointerEvents: 'none' as const} : undefined)}
+              style={[ModalStyles().animatedViewStyles, bodyStyle]}>
+              <ModalContentContainer
+                height={autoHeight ? undefined : modalHeightByPercentage}
+                {...(autoHeight
+                  ? {
+                      maxHeight: autoMaxHeight,
+                      onLayout: (event: LayoutChangeEvent) =>
+                        setMeasuredHeight(event.nativeEvent.layout.height),
+                    }
+                  : undefined)}
+                radius={radius}
+                backgroundColor={transparent ? 'transparent' : backgroundColor}
+                justifyContentCenter={justifyContentCenter}
+                alignItemsCenter={alignItemsCenter}
+                modalContainerMarginBottom={modalContainerMarginBottom}>
+                {clearOf ? <KeptClear bottom={clearOf.bottom}>{contents}</KeptClear> : contents}
 
-                  // TODO: FullScreen Modalda SideToClose Ozelligi var ise Header onPress methodlarini ezdigi icin bu ozellik kullanilmamaktadir. FullScreen Modal da sideToClose ozelligi isteniyorsa bu ozellik iyilestirilmeli ve daha sonra aktif edilmelidir.
-                  // {...(fullScreen && slideToClose ? {...panResponder().panHandlers} : undefined)}
-                >
-                  {renderHandle(true)}
-
-                  {isValidElement(header) && header}
-                  {!isValidElement(header) && (
-                    <Header
-                      testID={headerTestId}
-                      title={(header as HeaderProps)?.title}
-                      subTitle={(header as HeaderProps)?.subTitle}
-                      logo={(header as HeaderProps)?.logo}
-                      paddingHorizontal={
-                        (header as HeaderProps) ? (header as HeaderProps).paddingHorizontal : 0
-                      }
-                      rightIcon={
-                        closeButton
-                          ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
-                          : (header as HeaderProps)?.rightIcon
-                            ? (header as HeaderProps)?.rightIcon
-                            : undefined
-                      }
-                      leftIcon={(header as HeaderProps)?.leftIcon}
-                      {...(header as HeaderProps)}
-                    />
-                  )}
-                </Item>
-              )}
-
-              {/* Header-less sheets draw the handle only when showHandle was passed explicitly */}
-              {!header && showHandle === true && handle === 'visible' && renderHandle(false)}
-
-              {children}
-
-              {hasChildModal && (
-                <ModalComponent
-                  {...modals?.filter((modal) => modal.id !== id)[0]}
-                  modals={modals?.filter((modal) => modal.id !== id)}
-                />
-              )}
-            </ModalContentContainer>
-          </Animated.View>
+                {hasChildModal && (
+                  <ModalComponent
+                    {...modals?.filter((modal) => modal.id !== id)[0]}
+                    modals={modals?.filter((modal) => modal.id !== id)}
+                  />
+                )}
+              </ModalContentContainer>
+            </Animated.View>
+          </SideBarContext.Provider>
         </Content>
       </KeyboardStickyView>
     </>
+  )
+
+  const body = sheetMotion ? (
+    <SheetMotion
+      key={id}
+      modal={sheetModal}
+      closing={sheetClosing}
+      sheetHeight={sheetHeight}
+      dragY={translateY}
+      onExited={completeHide ?? (() => Modal.hideModal(id))}>
+      {renderBody}
+    </SheetMotion>
+  ) : (
+    renderBody(animatedStyles)
   )
 
   return (
@@ -433,19 +582,26 @@ export const ModalComponent: FC<ModalProps> = ({
       style={{height: modalHeightByPercentage}}
       visible={visible}
       onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
-      {...props}>
-      {sheetMotion ? (
-        <SheetMotion
-          key={id}
-          modal={sheetModal}
-          closing={sheetClosing}
-          sheetHeight={sheetHeight}
-          dragY={translateY}
-          onExited={completeHide ?? (() => Modal.hideModal(id))}>
-          {renderBody}
-        </SheetMotion>
+      // React Native allows portrait only when told nothing, and would turn an app held in landscape.
+      // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
+      {...(duoLayout ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
+      {...props}
+      {...(willCoverPage
+        ? {
+            onShow: (event) => {
+              setCoversPage(true)
+              props.onShow?.(event)
+            },
+          }
+        : undefined)}>
+      {duoLayout && (coversPage || willCoverPage) ? (
+        // The page's insets, which the context has here, are out of date after a fold or a turn.
+        <InsetsProvider insets={duoLayout.insets}>
+          {coversPage && visible && <ModalInsetsFeed />}
+          {body}
+        </InsetsProvider>
       ) : (
-        renderBody(animatedStyles)
+        body
       )}
     </RNModal>
   )

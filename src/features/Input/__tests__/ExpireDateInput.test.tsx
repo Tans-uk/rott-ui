@@ -7,13 +7,17 @@ describe('ExpireDate Input -> Custom Input', () => {
   const inputTestId = 'input-test-id'
 
   it('matches the snapshot on first render', async () => {
-    const renderedInput = await render(<ExpireDateInput name='test' testID={inputTestId} />)
+    const renderedInput = await render(
+      <ExpireDateInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     expect(renderedInput).toMatchSnapshot()
   })
 
   it('leaves the content empty on first render', async () => {
-    const {getByTestId} = await render(<ExpireDateInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <ExpireDateInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const expireDateInputElement = getByTestId(inputTestId)
 
@@ -23,7 +27,12 @@ describe('ExpireDate Input -> Custom Input', () => {
   it('accepts only digits', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <ExpireDateInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <ExpireDateInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     let expireDateInputElement = getByTestId(inputTestId)
@@ -35,7 +44,12 @@ describe('ExpireDate Input -> Custom Input', () => {
   it('clamps MM to 12 when an MMYY value carries a month above 12', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <ExpireDateInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <ExpireDateInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     let expireDateInputElement = getByTestId(inputTestId)
@@ -47,7 +61,12 @@ describe('ExpireDate Input -> Custom Input', () => {
   it('bumps YY to the current year when the MMYY value is in the past', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <ExpireDateInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <ExpireDateInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     let expireDateInputElement = getByTestId(inputTestId)
@@ -60,7 +79,12 @@ describe('ExpireDate Input -> Custom Input', () => {
   it('returns the answer in MMYY form', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(
-      <ExpireDateInput name='test' testID={inputTestId} onChangeText={onChangeTextMock} />
+      <ExpireDateInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        onChangeText={onChangeTextMock}
+      />
     )
 
     let expireDateInputElement = getByTestId(inputTestId)
@@ -70,7 +94,9 @@ describe('ExpireDate Input -> Custom Input', () => {
   })
 
   it('shows the number-pad keyboard when the expiry date input renders', async () => {
-    const {getByTestId} = await render(<ExpireDateInput name='test' testID={inputTestId} />)
+    const {getByTestId} = await render(
+      <ExpireDateInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
 
     const expireDateInputElement = getByTestId(inputTestId)
 

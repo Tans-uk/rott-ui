@@ -109,6 +109,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           </Text>
         </View>
         <Text
+          maxFontSizeMultiplier={1.3}
           numberOfLines={1}
           style={
             {
@@ -192,6 +193,7 @@ exports[`Component -> BottomMenu matches the bottom menu component snapshot 1`] 
           </Text>
         </View>
         <Text
+          maxFontSizeMultiplier={1.3}
           numberOfLines={1}
           style={
             {

@@ -4,6 +4,7 @@ import {StyleSheet, TextInput} from 'react-native'
 
 import type {PinPasswordInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const PinPasswordInput: FC<PinPasswordInputProps> = ({
@@ -35,6 +36,7 @@ export const PinPasswordInput: FC<PinPasswordInputProps> = ({
       secureTextEntry={true}
       onChangeText={handleTextChange}
       {...props}
+      accessibilityLabel={fieldAccessibleName('pinPassword', props)}
     />
   )
 

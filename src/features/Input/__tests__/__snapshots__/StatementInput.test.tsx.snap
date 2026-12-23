@@ -15,6 +15,7 @@ exports[`Statement Input -> Custom Input matches the snapshot on first render 1`
     }
   >
     <TextInput
+      accessibilityLabel="Field"
       autoCapitalize="none"
       editable={true}
       keyboardType="default"

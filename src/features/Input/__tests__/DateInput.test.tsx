@@ -196,6 +196,17 @@ describe('Date Input -> Custom Input', () => {
     expect(getByTestId('date-input-modal-picker-test-id')).toBeVisible()
   })
 
+  it('names the back button of the list sheet, which closes it', async () => {
+    const {getByTestId, getByRole, queryByTestId} = await render(
+      <DateInput name='test' mode='modal-date' data={[{label: 'Today', value: new Date()}]} />
+    )
+    fireEvent.press(getByTestId(dateInputValueContainerTestId))
+
+    fireEvent.press(getByRole('button', {name: 'Back'}))
+
+    await waitFor(() => expect(queryByTestId('date-input-modal-picker-test-id')).toBeNull())
+  })
+
   it('keeps each date input on its own date', async () => {
     const onFirstDateChange = jest.fn()
     const {getAllByTestId, getByTestId} = await render(
@@ -402,6 +413,19 @@ describe('Date Input -> default placeholder', () => {
     expect(getByText('Lütfen bir tarih seçiniz')).toBeOnTheScreen()
   })
 
+  it('names the back button of the list sheet in the language of the app', async () => {
+    const {getByTestId, getByRole} = await render(
+      inLanguage(
+        'tr-TR',
+        <DateInput name='test' mode='modal-date' data={[{label: 'Today', value: new Date()}]} />
+      ),
+      {wrapper: undefined}
+    )
+    fireEvent.press(getByTestId('date-input-value-container'))
+
+    expect(getByRole('button', {name: 'Geri'})).toBeOnTheScreen()
+  })
+
   it('gives way to an explicit placeholder', async () => {
     const {getByText, queryByText} = await render(
       inLanguage('tr-TR', <DateInput name='test' placeholder='Pick a day' />),
@@ -575,7 +599,9 @@ describe('Date Input -> default placeholder', () => {
 
       const field = getByTestId('date-input-value-container')
       expect(field.props.accessibilityState).toEqual(expect.objectContaining({disabled: true}))
-      expect(getByTestId('input-field-right-icon').props.accessibilityRole).toBeUndefined()
+      expect(
+        getByTestId('input-field-right-icon', {includeHiddenElements: true}).props.accessibilityRole
+      ).toBeUndefined()
     })
 
     it('is not announced as disabled while it is enabled', async () => {

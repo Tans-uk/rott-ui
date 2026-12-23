@@ -8,8 +8,11 @@ import {
   type TextInputSelectionChangeEventData,
 } from 'react-native'
 
+import {useRottContext} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import type {PasswordInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const PasswordInput: FC<PasswordInputProps> = ({
@@ -30,6 +33,9 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
+  // Re-renders on a runtime language change; formatMessage below is not a hook.
+  useRottContext()
+
   const inputRef = useRef<any>(null)
   const [isSecure, setIsSecure] = useState(secureTextEntry)
 
@@ -55,6 +61,9 @@ export const PasswordInput: FC<PasswordInputProps> = ({
     width: 24,
     height: 24,
     ...rightIcon,
+    accessibilityLabel:
+      rightIcon?.accessibilityLabel ??
+      formatMessage(isSecure ? 'A11Y.SHOW_PASSWORD' : 'A11Y.HIDE_PASSWORD'),
     onPress: () => setIsSecure((prev) => !prev),
   }
 
@@ -75,6 +84,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
         contextMenuHidden={true}
         onSelectionChange={handleSelectionChange}
         {...props}
+        accessibilityLabel={fieldAccessibleName('password', props)}
       />
     </InputField>
   )

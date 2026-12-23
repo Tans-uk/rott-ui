@@ -1,5 +1,7 @@
 import React, {isValidElement, type FC} from 'react'
 
+import {isDuo} from '../../../layout/screenStore'
+import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Item} from '../../Item'
 import {Separator} from '../../Separator'
 import {ToggleRow, type ToggleRowProps} from '../../Toggle'
@@ -58,8 +60,24 @@ export const ToggleInput: FC<ToggleInputProps> = ({
         }
       : undefined)
 
+  const showsInput = checked && disabledInput
+  const hasInputName = !!(typeof inputLabel === 'string' ? inputLabel : inputLabel?.text)
+  if (showsInput && !hasInputName) {
+    warnUnnamed(
+      'Input',
+      'a field of type "toggle" shows an input that has no name for screen readers; pass inputLabel.'
+    )
+  }
+
   return (
-    <Item size='full' testID={testID} width={342} justifyContentCenter {...props}>
+    <Item
+      size='full'
+      testID={testID}
+      width={342}
+      // Half the screen of a Duo can be narrower than that.
+      {...(isDuo() ? {maxWidth: '100%'} : undefined)}
+      justifyContentCenter
+      {...props}>
       {topSeparator && (
         <Separator
           testID={`${name}-top-separator-test-id`}
@@ -100,10 +118,12 @@ export const ToggleInput: FC<ToggleInputProps> = ({
         />
       )}
 
-      {checked && disabledInput && (
+      {showsInput && (
         <Input
           testID={`toggle-${name}-input-test-id`}
           label={inputLabel}
+          // Empty, so that the field does not ask for props that only the toggle can give it.
+          accessibilityLabel={hasInputName ? undefined : ''}
           type={inputType}
           name={name}
           value={value}

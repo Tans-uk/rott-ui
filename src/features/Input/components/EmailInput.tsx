@@ -4,6 +4,7 @@ import {StyleSheet, TextInput} from 'react-native'
 
 import type {EmailInputProps} from '../models'
 import {InputStyles} from '../styles'
+import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
 
 export const EmailInput: FC<EmailInputProps> = ({
@@ -54,6 +55,7 @@ export const EmailInput: FC<EmailInputProps> = ({
       value={isControlled ? propValue : internalValue}
       style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
       {...props}
+      accessibilityLabel={fieldAccessibleName('email', props)}
     />
   )
 

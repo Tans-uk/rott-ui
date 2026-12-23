@@ -15,6 +15,7 @@ exports[`CheckBox Input -> Custom Input matches the snapshot on the checkbox inp
     }
   >
     <View
+      accessibilityLabel="Field"
       accessibilityState={
         {
           "busy": undefined,

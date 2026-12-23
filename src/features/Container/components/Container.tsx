@@ -1,13 +1,25 @@
-import React, {type FC, type PropsWithChildren} from 'react'
+import React, {useContext, type FC, type PropsWithChildren} from 'react'
 
-import {ScrollView, StyleSheet, View, type ViewProps} from 'react-native'
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewProps,
+  type ViewStyle,
+} from 'react-native'
 
+import {RottUiContext} from '../../../contexts'
 import {useSafeArea} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import {type CommonUiProps, type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {Pressable} from '../../Pressable'
+import {SideBarContext} from '../contexts'
+import {fillWithStrip, reservedStyle, useContainerSideBar} from '../hooks'
 import {ContainerStyles} from '../styles'
+import {SideBar} from './SideBar'
 
 import {SystemBars} from 'react-native-edge-to-edge'
 
@@ -49,9 +61,21 @@ function statusBarStyle(backgroundColor: string | null | undefined): 'light' | '
     : 'dark'
 }
 
+/** The colour a Container ends up with; undefined when its style gives one that is not a string. */
+function paintedBackground(
+  backgroundColor: string | null | undefined,
+  style: StyleProp<ViewStyle>
+): string | undefined {
+  const painted = StyleSheet.flatten(style)?.backgroundColor ?? backgroundColor ?? 'grey-800'
+
+  return typeof painted === 'string' ? painted : undefined
+}
+
 /**
  * Container Component: the root of a screen. It paints the background, keeps the space for the
- * top safe area and sets the status bar. It adds no padding of its own.
+ * top safe area and sets the status bar. It adds no padding of its own. Where the system reserves
+ * a strip at the side of the window, it keeps that free too, and draws the buttons of its Header
+ * and the items of its BottomMenu there.
  * @param {boolean} disableSafeAreaView - Leaves out the space for the top safe area (default `false`)
  * @param {boolean} center - Centres the children both ways (default `false`)
  * @param {boolean} noPadding - Sets `paddingHorizontal` to 0, also over one you pass (default `false`)
@@ -69,7 +93,13 @@ export const Container: FC<ContainerProps> = ({
   style,
   ...props
 }) => {
+  // Re-renders on a language change, so the name of the scrim follows the provider.
+  useContext(RottUiContext)
+
   const {top} = useSafeArea()
+  const {context, entries, layout, ground, bar, reserved} = useContainerSideBar(
+    paintedBackground(props.backgroundColor, style)
+  )
 
   return (
     <ScrollView
@@ -90,6 +120,7 @@ export const Container: FC<ContainerProps> = ({
           ...props,
         }).defaultContainerStyle,
         style,
+        reserved && reservedStyle(reserved),
       ])}
       {...props}>
       <SystemBars
@@ -100,13 +131,19 @@ export const Container: FC<ContainerProps> = ({
 
       {closeOnClick && (
         <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={formatMessage('COMMON.CLOSE')}
           backgroundColor={themeConfig.colors['neutral-alpha-900']}
-          style={[StyleSheet.absoluteFill]}
+          style={[reserved ? fillWithStrip(reserved) : StyleSheet.absoluteFill]}
           onPress={themeConfig.goBack}
         />
       )}
 
-      {children}
+      {/* Before the children, as the header is, and in a slot of its own: they must not remount
+          when the phone folds. */}
+      {bar && <SideBar {...bar} entries={entries} layout={layout} ground={ground} />}
+
+      <SideBarContext.Provider value={context}>{children}</SideBarContext.Provider>
     </ScrollView>
   )
 }

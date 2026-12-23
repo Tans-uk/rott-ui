@@ -2,6 +2,8 @@ import React, {useEffect, useRef, useState, type FC} from 'react'
 
 import {StyleSheet, TextInput} from 'react-native'
 
+import {useRottContext} from '../../../../../hooks'
+import {formatMessage} from '../../../../../libs'
 import {themeConfig} from '../../../../../providers'
 import type {defaultThemeConfig} from '../../../../../providers/defaultThemeConfig'
 import {type IconKeys} from '../../../../Icon'
@@ -9,6 +11,7 @@ import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
 import {InputStyles} from '../../../styles'
 import {InputStyleNormalizer} from '../../../utils'
+import {fieldAccessibleName} from '../../../utils/fieldAccessibleName'
 import {InputField} from '../../InputField'
 import type {AmountInputProps, CurrencyType} from '../models'
 import {AmountInputStyles} from '../styles'
@@ -43,8 +46,12 @@ export const AmountInput: FC<AmountInputProps> = ({
   border: _border,
   touched: _touched,
   renderSeparator: _renderSeparator,
+  accessibilityLabel,
   ...props
 }) => {
+  // Re-renders on a runtime language change; formatMessage below is not a hook.
+  useRottContext()
+
   const amountRef = useRef<TextInput>(null)
   const currencyRef = useRef<TextInput>(null)
   const [amount, setAmount] = useState('')
@@ -135,6 +142,12 @@ export const AmountInput: FC<AmountInputProps> = ({
     ...rightIcon,
   }
 
+  // No placeholder here: the fields show '0' and '00', never one of the app.
+  const name = fieldAccessibleName('amount', {label: props.label, accessibilityLabel})
+  // An empty name stays empty instead of becoming ", whole part".
+  const nameOfPart = (part: 'A11Y.AMOUNT_WHOLE' | 'A11Y.AMOUNT_DECIMAL') =>
+    name ? formatMessage(part, {label: name}) : name
+
   return (
     <Item relative onTouchStart={() => amountRef.current?.focus()} {...props}>
       <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={currencyIcon}>
@@ -143,6 +156,7 @@ export const AmountInput: FC<AmountInputProps> = ({
             ref={amountRef}
             nativeID='amount-native-id'
             testID='amount-test-id'
+            accessibilityLabel={nameOfPart('A11Y.AMOUNT_WHOLE')}
             editable={!disabled}
             placeholder='0'
             maxLength={11}
@@ -178,6 +192,7 @@ export const AmountInput: FC<AmountInputProps> = ({
           <TextInput
             ref={currencyRef}
             testID='currency-test-id'
+            accessibilityLabel={nameOfPart('A11Y.AMOUNT_DECIMAL')}
             editable={!disabled}
             maxLength={2}
             placeholder='00'

@@ -42,6 +42,9 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
 
   return (
     <Pressable
+      // Only groups the content: as an accessibility element it would be read as one, and the
+      // controls in it could not be reached with a screen reader.
+      accessible={false}
       onPress={onPress}
       backgroundColor={backgroundColor}
       borderTopStartRadius={radius}

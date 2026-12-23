@@ -1,4 +1,4 @@
-import React, {type FC, type PropsWithChildren} from 'react'
+import React, {useLayoutEffect, type FC, type PropsWithChildren} from 'react'
 
 import {initialState, RottUiContext} from '../contexts'
 import {
@@ -7,16 +7,20 @@ import {
   ModalProvider,
   NotificationProvider,
 } from '../features'
+import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
+import {setVerticalBarDisabled} from '../layout/screenStore'
 import {languageMessages} from '../libs'
 import {setActiveLanguage} from '../libs/i18n/utils/activeLanguage'
 import {Language, ThemeConfig} from '../models'
 import {theme} from '../theme'
 import {mergeFontFamilies} from '../theme/mergeFontFamilies'
+import {mergeLayout} from '../theme/mergeLayout'
 import {mergeModal} from '../theme/mergeModal'
 import {mergeReferenceDevice} from '../theme/mergeReferenceDevice'
 import {mergeTones} from '../theme/mergeTones'
 import {definedColors, userColors} from '../theme/userColors'
 import {userFontFamilies} from '../theme/userFontFamilies'
+import {userLayout} from '../theme/userLayout'
 import {userModal} from '../theme/userModal'
 import {userReferenceDevice} from '../theme/userReferenceDevice'
 import {userTones} from '../theme/userTones'
@@ -72,6 +76,8 @@ export const RottProvider: FC<RottProviderProps> = ({
         // Same layering as tones, per field.
         modal: mergeModal(mergeModal(defaultThemeConfig.modal, config.modal), userModal),
         // Same layering, per field.
+        layout: mergeLayout(mergeLayout(defaultThemeConfig.layout, config.layout), userLayout),
+        // Same layering, per field.
         referenceDevice: mergeReferenceDevice(
           mergeReferenceDevice(defaultThemeConfig.referenceDevice, config.referenceDevice),
           userReferenceDevice
@@ -92,8 +98,14 @@ export const RottProvider: FC<RottProviderProps> = ({
   // formatMessage is not a hook, so it reads the language from here instead of context.
   setActiveLanguage(resolvedLanguage.name)
 
+  // Also when it is on: native remembers an 'off' from an earlier run.
+  const isSideBarOff = themeConfig.layout?.sideBar === 'off'
+  useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
+
   return (
     <SafeAreaProvider>
+      {/* First, so the layout store is current before the effects of anything below run. */}
+      <ScreenInsetsFeed />
       <RottUiContext.Provider
         value={{
           ...initialState,

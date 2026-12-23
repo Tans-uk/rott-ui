@@ -15,6 +15,7 @@ exports[`ExpireDate Input -> Custom Input matches the snapshot on first render 1
     }
   >
     <TextInput
+      accessibilityLabel="Field"
       editable={true}
       keyboardType="number-pad"
       onChangeText={[Function]}

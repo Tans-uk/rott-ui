@@ -105,6 +105,11 @@ const PhoneSchema = Yup.object().shape({
 </Formik>
 ```
 
+## Accessibility
+
+The field is named by its `label`. The contacts button is named "Choose from contacts" / "Rehberden
+seç"; an `accessibilityLabel` on `rightIcon` replaces it.
+
 ## Related
 
 - **[Input](/docs/components/input)** - Main input documentation

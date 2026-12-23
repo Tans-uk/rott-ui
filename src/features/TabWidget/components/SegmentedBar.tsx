@@ -12,6 +12,7 @@ import {
 import {useReduceMotion} from '../../../hooks/useReduceMotion'
 import {themeConfig} from '../../../providers'
 import type {TThemeTone} from '../../../theme/theme'
+import {barTextLimit} from '../../../utils'
 import {Label} from '../../Label'
 import type {TabWidgetAppearance, TabWidgetFit} from '../models'
 import {
@@ -225,6 +226,7 @@ export const SegmentedBar: FC<SegmentedBarProps> = ({
               fontSize='sm'
               fontWeight={isSelected ? 700 : 400}
               numberOfLines={1}
+              maxFontSizeMultiplier={barTextLimit()}
               ellipsizeMode='tail'
               flex={0}
               color={isSelected ? colors.selectedText : colors.unselectedText}>

@@ -306,6 +306,27 @@ Bir alanı verip diğerini boş bırakabilirsiniz: verilmeyen alan varsayılanı
 
 Alan başına öncelik: library varsayılanı, sonra `RottProvider`'a verilen `config.modal`, sonra `rott.config` içindeki `modal` (`rott.config` kazanır). Built-in varsayılana eşit bir `rott.config` değeri (`sheetRadius` için `24`, `handleVariant` için `'strip'`) yok sayılır; bu yüzden `RottProvider` `config.modal` değeri onun önüne geçer, tone'larda olduğu gibi. Böylece varsayılanları spread eden bir config, `RottProvider`'a verilen değerleri engellemez.
 
+### Layout {#layout}
+
+`layout` bölümü, pencerenin yanında kendi kontrolleri için bir şerit ayıran cihazlarda bar'ların nereye gideceğini belirler; iPhone Duo kapalıyken ya da açık ve yatay tutulurken böyle bir şerit ayırır. Bar'lardaki label'ların sistem yazı boyutuyla ne kadar büyüyeceğini de belirler.
+
+```typescript title="rott.config.ts"
+export const config = defineRottConfig({
+  layout: {
+    sideBar: 'off',
+  },
+});
+```
+
+| Alan | Tip | Default | Açıklama |
+|------|-----|---------|----------|
+| `sideBar` | `'auto' \| 'off'` | `'auto'` | `'auto'`: [Container](/docs/components/container#iphone-duo), `Header`'ının butonlarını ve `BottomMenu`'sünün öğelerini şeride taşır. `'off'`: bar'lar yatay kalır ve sistemin kendi dikey bar'ı kapatılır; yanda şerit olmaz. |
+| `barMaxFontSizeMultiplier` | `number` | `1.3` | Büyütülmüş sistem yazı boyutunun (iOS Larger Text, Android Font size) sabit yükseklikli yerlerdeki label'ları ne kadar büyüteceği: bir [Header](/docs/components/header#large-system-text)'ın başlığı ve alt başlığı, bir `TabWidget`'ın tab başlıkları, bir `BottomMenu`'nün öğe başlıkları ve bir `CommonItem`'ın `trailingText`'i. React Native'in `maxFontSizeMultiplier` prop'u gibi çalışır: 1 ve üstü sınırdır, `0` sınırı kaldırır. iPhone Duo'daki side bar'da sınır hiçbir zaman 2'yi geçmez. |
+
+`'off'`, library'yi kullanmayan ekranlar dahil bütün uygulama için geçerlidir ve native kodu rebuild edilmiş bir uygulama gerektirir. Rebuild edilmeden bar'lar yataydır, şerit yine vardır ve Container onu boş bırakır. Bkz. [Side bar'ı kapatma](/docs/guides/iphone-duo#turn-the-side-bar-off).
+
+Diğer cihazlarda hiçbir şeyi değiştirmez. Öncelik `modal` ile aynıdır: library varsayılanı, sonra `RottProvider`'a verilen `config.layout`, sonra `rott.config` içindeki `layout` (`rott.config` kazanır). Varsayılana eşit bir `rott.config` değeri (`'auto'`) yok sayılır; bu yüzden `RottProvider` değerini engellemez.
+
 ## Asset Auto-Discovery {#asset-auto-discovery}
 
 Asset Auto-Discovery, görselleri ve ikonları `rott.config.ts` içinde **elle tanımlamadan** kullanmanızı sağlar. Dosyaları doğru klasörlere ekleyin; otomatik olarak kaydedilirler.
@@ -450,7 +471,7 @@ export const config = defineRottConfig({
 
 ### Referans Cihaz {#reference-device}
 
-Boyutlar, margin'ler ve padding'ler bir referans cihaza göre yazılır ve gerçek ekrana ölçeklenir. Varsayılan 390 × 844'tür. Buton metni dışında metin boyutları onunla ölçeklenmez. Tasarımlarınızın çizildiği boyuta ayarlayın:
+Boyutlar, margin'ler ve padding'ler bir referans cihaza göre yazılır ve gerçek ekrana ölçeklenir. Varsayılan 390 × 844'tür. Buton metni dışında metin boyutları onunla ölçeklenmez. [iPhone Duo](/docs/guides/iphone-duo)'da ekran her duruşta 390 × 844 sayılır; bu yüzden telefon katlandığında boyutlar değişmez. Tasarımlarınızın çizildiği boyuta ayarlayın:
 
 ```typescript
 export const config = defineRottConfig({

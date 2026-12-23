@@ -15,10 +15,24 @@ migration adımıyla birlikte listelenir.
 
 ## 0.18.0 {#0180}
 
-**Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
+**Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Native iOS koduyla iPhone Duo desteği de ekleniyor; bu yüzden uygulamaların pod'ları yeniden kurup rebuild alması gerekiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
 
 ### Breaking change'ler {#breaking-changes}
 
+- **Paket artık native iOS kodu içeriyor.** Pod'ları yeniden kurun ve uygulamayı rebuild edin. Yalnız
+  New Architecture desteklenir; Android'e native kod eklenmez. Yalnız JavaScript'ini güncelleyen bir
+  uygulama eski layout ile çalışmaya devam eder. Kontrol edin: `pod install` `RottUI`'ı listeler.
+- **Yalnız iPhone Duo'da, bir sheet'in sayısal `height` değeri sheet'in yerleştirildiği alanın
+  yüzdesidir** (açık ekranın bir yarısı ya da şeridin yanında kalan pencere), tam bir telefon
+  ekranının değil. Kontrol edin: Duo simulator'ında sayısal `height` verdiğiniz sheet'leri açın; böyle
+  bir sheet kaydırılmaz, formlar için `height: 'auto'` kullanın. Bkz.
+  [Sheet yükseklikleri](./guides/iphone-duo.md#sheet-heights).
+- **Yalnız iPhone Duo'da, bir sheet default olarak keyboard'u izliyor.** `fullScreen` olmayan bir
+  sheet, `height`'ı ne olursa olsun keyboard ile yükselir ve ikisine birden yer yoksa alçalır; çünkü
+  keyboard, sheet'in içinde durduğu ekran yarısını kaplar. Kontrol edin: Duo simulator'ında alan
+  içeren sheet'lerinizi açın; birini yerinde tutmak için `sticksToKeyboard: false` verin.
+- **Yalnız iPhone Duo'da, library overlay'leri uygulama landscape tutulurken açıldığında artık onu
+  portrait'e çevirmiyor.** Kontrol edin: modal, dialog ve action menu'lerinizi landscape'te açın.
 - **Default renkler değişti.** `primary` artık pas rengi (`#A33C08`, eskiden camgöbeği), `secondary` tan (`#EBA75E`, eskiden sarı). Griler, `danger`, `success`, `warning`, `info`, `mint`, primary, warning ve danger tone'ları, `success-notification` ve neutral alpha renkleri de değişti; tam liste [Renkler](./theming/colors.md) sayfasında. Migration: eski görünümü korumak için [Önceki renkleri koruyun](#keep-the-previous-colours) bölümündeki paleti `rott.config.ts` dosyanıza koyun. Renk içeren snapshot testleri değişir. Kontrol edin: yeni `primary` koyudur; bu yüzden `primary-outline` ve primary renkli metin veya ikonlar, default `Container` (`grey-800`) gibi koyu bir yüzeyde zor okunur: yaklaşık 2,2:1 (eski primary'de yaklaşık 2,8:1 idi). Orada solid `primary` ya da `secondary-outline` kullanın; bkz. [Koyu Yüzeyler](./theming/colors.md#dark-surfaces).
 - **Default font'lar değişti ve `fontFamilies` rol bazında.** Önceki default font'un yerini Public Sans aldı; Bricolage Grotesque ExtraBold ise isteğe bağlı `display` rolüdür. Önceki default font'un dosyaları paketten çıkarıldı. Yedi rol: `light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold` ve `display`; bkz. [Tipografi](./theming/typography.md#font-roles). Migration:
   - Yeni font'ları iOS ve Android projelerinize bağlayın; aksi halde metin sistem font'unu gösterir. Adımlar [Font'ları Uygulamanıza Bağlayın](./theming/typography.md#link-the-fonts-to-your-app) bölümünde.
@@ -183,6 +197,19 @@ migration adımıyla birlikte listelenir.
 
   Ya da farkların yalnızca bunlar olduğunu kontrol edip snapshot'ları güncelleyin (`jest -u`).
 
+- **Ekran okuyucu adlarının testleri değişiyor.** Kütüphane artık kontrollerini ekran okuyucular için
+  adlandırıyor ve gizliyor (bkz. [Ekran okuyucular](#screen-readers-0180)). Kontrol edin:
+  - Bir test, adı olmayan bir kontrol için `[rott-ui]` uyarısı yazdırabilir; kontrole bir ad verin.
+  - React Native Testing Library, ekran okuyuculardan gizlenen elementleri gizler: süsleme ikonu, devre
+    dışı alanın kilidi, seçilebilir satırın check box'ı ve hiçbir şeyi kapatmayan scrim yalnız `testID`
+    ile, `{includeHiddenElements: true}` verilerek bulunur.
+  - Dışarı dokununca kapanan açık bir sheet'te "Close" adlı bir element, scrim, vardır. Sheet'te kendi
+    Close butonunuz da varsa "Close" label'ı ya da adı ile yapılan bir sorgu iki element bulabilir.
+  - `rightElement` yanındaki `onPress`'li bir `Header` `rightIcon` hiçbir şey çizmez ve artık ekran
+    okuyuculardan gizlenir.
+  - Kütüphane input'ları içeren ekranların snapshot testleri değişir (yeni `accessibilityLabel`, rol ve
+    hidden prop'ları).
+
 ### Önceki renkleri koruyun {#keep-the-previous-colours}
 
 `colors` değerleriniz default paletin yerini alır; bu yüzden her rengi listeleyen bir config eski görünümü tone'lar dahil aynen geri getirir. Bu `rott.config.ts` dosyasını kopyalayın ve yalnızca değiştirmek istediğinizi değiştirin:
@@ -267,10 +294,15 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 
 ### Düzeltmeler {#fixed}
 
+- **Select artık başka bir select'in açık sheet'ine yazmıyor.** `modalId`'si olmayan select'ler aynı
+  sheet id'sini paylaşır ve bir select, kendi listesi ya da seçimi değiştiğinde başlığını ve
+  seçeneklerini o sheet'e gönderiyordu. Artık sheet'i yalnız sheet'i açık olan select günceller. Sheet'i açıkken yeniden
+  mount edilen bir select, örneğin alanın yerine loader gösterildikten sonra, o sheet'i devralır.
 - **Full-screen modal'lar ve `height: 100` olan sheet'ler tam ekran yüksekliğinde.** Cihaz yüksekliği
   genişliğe göre ölçeklenerek çiziliyordu; bu yüzden geniş telefonlarda alttan taşıyor (430 genişlik:
   yaklaşık %10), dar telefonlarda kısa kalıyordu (375 genişlik: yaklaşık %4). Kontrol edin: böyle bir
-  modal'ın en altına yerleştirdiğiniz içerik.
+  modal'ın en altına yerleştirdiğiniz içerik. iPhone Duo'da `height: 100` olan bir sheet,
+  yerleştirildiği alan kadar yüksektir.
 - `visible: false` ile eklenmiş bir modal için `Modal.showModal`'ı yeniden çağırmak artık onu gösteriyor.
 - `ActionMenu` sheet'i geniş telefonlarda artık fazladan yükseklik eklemiyor (430 genişlikte yaklaşık 20 point).
 - `AlertDialog` `emptyState.height` dikkate alınıyor. Yok sayılıyordu ve ikisi için de width kullanılıyordu.
@@ -560,6 +592,15 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   chip 44 point'ten uzundur, pill'i label'ın tamamını (alt uzantılar dahil) uçları tamamen yuvarlak
   olarak sarar ve wrap modundaki bir `ChipGroup` satırlarını daha uzun chip'lere göre aralar.
   Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **Bar label'ları büyütülmüş sistem yazı boyutunda bütün kalıyor.** `Header`'ın başlığı ve alt
+  başlığı, `TabWidget`'ın tab başlıkları, `BottomMenu`'nün öğe başlıkları ve `CommonItem`'ın
+  `trailingText`'i sabit yükseklikli bir yerde tek satırdır; bu yüzden büyütülmüş sistem yazı
+  boyutunda "..." ile bitiyorlardı. Artık boyutlarının en çok 1,3 katına kadar büyüyorlar ve bar'lar
+  yüksekliğini koruyor. Bir `Modal`'ın header başlığı da bir `Header` başlığıdır ve aynı kurala uyar.
+  Hiçbir şey ölçülmüyor ve hiçbir şey küçültülmüyor. Varsayılan yazı boyutunda ve altında hiçbir şey
+  değişmedi. Kontrol edin: büyük yazıda bu label'lar gövde metninden küçüktür; serbestçe büyümeleri
+  için `layout.barMaxFontSizeMultiplier` değerini `0` yapın. Testler: bu label'lardan birini içeren
+  bir ekranın snapshot'ına `maxFontSizeMultiplier={1.3}` eklenir.
 - **`Button`, sistem yazı boyutu büyütüldüğünde label'ıyla birlikte büyüyor.** Label, yüksekliği
   sabit, taşanı gizlenen bir butonda tek satıra tutuluyor; bu yüzden iOS'un AX3 erişilebilirlik
   boyutundan itibaren (varsayılanın yaklaşık 2,6 katı) `xs` ve `sm` boyutları label'ı üstten ve
@@ -576,11 +617,57 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
 
 ### Eklenenler {#added-0180}
 
+- **iPhone Duo desteği.** Xcode 27.1 ya da üstüyle build gerektirir. Kod değişikliği olmadan
+  kontroller sıradan bir iPhone'daki boyutlarını korur, `Container` yandaki şeridi boş bırakır,
+  telefon kapalıyken ya da yatay tutulurken `Header` butonları ve `BottomMenu` öğeleri bir side bar'a
+  taşınır; sheet, dialog, menu ve toast'lar fold'dan uzak durur. Xcode 27'ye geçen bir uygulamanın
+  kendi atacağı iki adım daha vardır; bkz. [iPhone Duo rehberi](./guides/iphone-duo.md). `fullScreen`
+  bir modal arka planıyla pencereyi doldurur; header'ını ve içeriğini, açıkken telefon katlansa ya da
+  dönse de, status alanından ve şeritten uzak tutar. Orada status alanının altına içerik çizemez;
+  kenardan kenara medya için React Native'in kendi `Modal`'ını kullanın ve içindeki `Header`'a ya da
+  `BottomMenu`'ye `sideBar='off'` verin. Pager'lı bir `TabWidget` Duo'da tab'larını pencereye göre
+  değil, tab bar'ına göre boyutlar. Kontrol edin: full-screen modal'larınızı Duo simulator'ında açın;
+  her birine `backgroundColor` olarak içeriğinin, `headerBackgroundColor` olarak header'ının rengini
+  verin, boş bırakılan yeri bunlar doldurur. Diğer cihazlarda bir şey değişmez.
+- `rott.config` ve `RottProvider` içinde **`layout.sideBar`** (default `'auto'`). `'off'` bar'ları
+  yatay tutar ve sistemin dikey bar'ını bütün uygulama için kapatır; yanda şerit olmaz. Uygulamanız
+  native kod yazmaz. Bkz. [Side bar'ı kapatma](./guides/iphone-duo.md#turn-the-side-bar-off).
+- `rott.config` ve `RottProvider` içinde **`layout.barMaxFontSizeMultiplier`** (default `1.3`):
+  bar'lardaki label'ların sistem yazı boyutuyla ne kadar büyüyeceği; `0` sınırı kaldırır. Bir
+  `Header`'ın `title` ya da `subTitle`'ı ile, ya da bir `CommonItem`'ın `trailingText`'i ile verilen
+  `maxFontSizeMultiplier` o label için kazanır. Bkz. [Layout](./theming/rott-config.md#layout).
+- **`Header` ve `BottomMenu` üzerinde `sideBar`** (default `'auto'`). `'off'` yalnız o bar'ı Duo'da
+  yatay tutar; örneğin bir `Container` içinde React Native'in kendi `Modal`'ında. Bu prop'lu bir
+  `Header` geri butonunu hiçbir `TwoPane`'e ödünç vermez.
+- **[`TwoPane`](./components/two-pane.md)**, bir ekranın ilişkili iki parçasını yer olan yerde yan
+  yana ya da alt alta, yer olmayan yerde Back ile teker teker gösterir. Dik tutulan bir Duo'da
+  keyboard alttaki parçada çok az yer bıraktığında yalnız yazı yazılan parça, keyboard'un üstünde
+  görünür.
+- Side bar'ın son öğesi için **built-in bir metin, `COMMON.MORE`** ("More" / "Diğer"). Side bar onu
+  library'nin kendi dil dosyalarından okur; uygulamanızın ekleyeceği bir şey yoktur.
 - **`Tab` başlıklarının rengini alıyor.** `titleVariant` seçili olmayan bir başlığın,
   `selectedTitleVariant` seçili olanın rengini belirler; ikisi de bir theme renk adı alır. Default'lar
   `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
   Bunlarla açık renkli bir zemindeki tab'ların başlıkları okunabilir; bkz.
   [Tab](./components/tab.md#title-colours).
+
+### Ekran okuyucular {#screen-readers-0180}
+
+Kütüphanenin çizdiği kontroller artık adlandırılıyor ve VoiceOver ile TalkBack'e açılıyor. Tam
+açıklama ve cihazlarda kontrol edilenler [Erişilebilirlik Rehberi](./guides/accessibility.md#names-for-screen-readers)
+sayfasında.
+
+- Sheet ve dialog'lar iOS'ta artık tek element olarak okunmuyor: içlerindeki her kontrole
+  ulaşılabiliyor. Sheet'i kapatan scrim "Close" / "Kapat" adlı bir buton.
+- Metin alanları görünen `label`'ları ile adlandırılıyor. Kütüphanenin kendi çizdiği ikonların (şifre
+  gözü, takvim, rehber, IBAN temizle ve QR, geri, arama temizle) çevrilmiş adları var; altı yeni
+  [`A11Y.*` key'i](./guides/internationalization.md#screen-reader-keys) eklendi.
+- Basılamayan ve `accessibilityLabel`'ı olmayan ikonlar ekran okuyuculardan gizleniyor.
+- `CommonItem`, select, checkbox ya da `ToggleRow` satırındaki basılabilir ve adlı bir ikon, satırın
+  accessibility action'ı. `ToggleRow` artık bir ikonu dosya adıyla adlandırmıyor.
+- `Input`'un `label.icon`'u `accessibilityLabel` alıyor.
+- `loadingText`'siz yüklenen bir `Button`, ad olarak label metnini koruyor.
+- Development'ta `[rott-ui]` uyarısı, yalnız uygulamanızın adlandırabileceği kontrolleri bildiriyor.
 
 ### Deprecated {#deprecated}
 
@@ -600,6 +687,16 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
 
+- iPhone Duo, simulator'da (iOS 27.3, Xcode 27.3): kapalı dik ve yatay, açık yatay ve dik, yarı açık
+  yatay ve dik, uygulama soldayken ve sağdayken Split View. Bunların her birinde her component
+  denenmedi; nelerin görüldüğü [iPhone Duo rehberinde](./guides/iphone-duo.md#what-was-checked)
+  yazar. Henüz kontrol edilmedi: gerçek bir iPhone Duo, Xcode 26 ile build, iPad'i de hedefleyen
+  bir uygulama, VoiceOver (yalnız accessibility tree okundu; okuma sırası dinlenmedi), iç kamera
+  kullanımdayken (sistem safe area'nın içinde 58 x 37 point'lik bir alan ayırır ve library içeriği bu
+  alandan uzaklaştırmaz; simulator'da denenemez), bir `BottomMenu`'nün `sideBar` prop'u cihazda
+  (yalnız testlerde) ve uygulama sağdayken Split View'da `layout.sideBar: 'off'`. Xcode 27.3 ile
+  alınan build iOS 26.0 ve iOS 18.6 simulator'larında, yalnız iPhone için olan bir uygulama olarak da
+  bir iPad simulator'ında çalıştı.
 - iOS simulator'da (Release) kontrol edildi: başka bir referans cihaz, eşlenen font'lar, yüzde boyutlar,
   `visible` verilmeyen modal, bağlanan Public Sans dosyalarının yüklenmesi (`ş ğ ı İ` dahil) ve paketlenmiş
   bir `rott-*` görselinin çizilmesi, boş bir `List`'in uyuyan köpeği ve `AlertDialog`'un meraklı köpeği
@@ -627,6 +724,10 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   birer telefonda; klavye açıkken kaydırılabilir bir `Content` içindeki bir button ya da chip'e tek
   dokunuşun çalıştığı, boş bir alana dokunuşun klavyeyi kapattığı ve böyle bir button'dan açılan bir
   sheet'in, uygulama klavyeyi kapatmadıkça klavye açıkken göründüğü.
+- Büyütülmüş sistem yazı boyutunda bar label'ları bir iPhone simulator'ında (iOS 27.3) accessibility
+  boyutlarında, kapalı iPhone Duo simulator'ında (side bar) ve font scale 2.0'da bir Android
+  emulator'ında (API 35) görüldü; orada boşta duran uygulama CPU kullanmadı. Henüz kontrol
+  edilmedi: gerçek bir telefon.
 
 ## 0.17.0 {#0170}
 

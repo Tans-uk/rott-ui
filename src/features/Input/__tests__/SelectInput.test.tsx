@@ -1,10 +1,17 @@
-import React from 'react'
+import React, {StrictMode, useEffect, useState} from 'react'
 
-import {StyleSheet} from 'react-native'
+import {PanResponder, Modal as RNModal, StyleSheet} from 'react-native'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
-import {themeConfig} from '../../../providers'
+import {act, fireEvent, render, screen, waitFor, within} from '../../../__tests__/utils/testUtils'
+import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
+import {ModalIdEnum} from '../../../models'
+import {RottProvider, themeConfig} from '../../../providers'
+import {Modal} from '../../Modal'
 import {SelectInput} from '../components'
+import type {SelectInputProps} from '../components/SelectInput/models'
+
+// The setup's useIntl keeps one language, so a SelectInput would not render again on a switch.
+jest.unmock('react-intl')
 
 /** The nearest view around a node that paints a ground: the built-in empty state's frame. */
 const groundAround = (node: {parent: any}) => {
@@ -577,5 +584,437 @@ describe('Select Input -> Custom Input', () => {
 
     expect(queryByTestId('empty-state-desc-test-id')).toBeNull()
     expect(groundAround(getByTestId('select-empty'))).toBe(themeConfig.colors.transparent)
+  })
+
+  describe('names for screen readers', () => {
+    const inLanguage = (name: string, ui: React.ReactElement) => (
+      <RottProvider config={{options: {language: {name}}}}>{ui}</RottProvider>
+    )
+
+    afterEach(() => setActiveLanguage('en-US'))
+
+    it('names the back button of the sheet, which closes it', async () => {
+      const {getByTestId, getByRole, queryByTestId} = await render(
+        <SelectInput name='test' list={mockData} label={defaultLabel} />
+      )
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+
+      fireEvent.press(getByRole('button', {name: 'Back'}))
+
+      await waitFor(() => expect(queryByTestId(testId.select.modalTestId)).toBeNull())
+    })
+
+    it('names the clear button of the search', async () => {
+      const {getByTestId, getByRole} = await render(
+        <SelectInput name='test' list={mockData} label={defaultLabel} searchable />
+      )
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+      fireEvent.changeText(getByTestId(testId.search.searchInputTestId), 'App')
+
+      fireEvent.press(getByRole('button', {name: 'Clear'}))
+
+      expect(getByTestId(testId.search.searchInputTestId)).toHaveProp('value', '')
+    })
+
+    it('leaves an open sheet alone when the language changes, also with a second select', async () => {
+      // Without a modalId both sheets have the same id, so an update of one would reach the other.
+      const ui = (
+        <>
+          <SelectInput
+            name='city'
+            testID='city'
+            placeholder='City'
+            list={[{label: 'Ankara', value: 'ankara'}]}
+          />
+          <SelectInput
+            name='country'
+            testID='country'
+            placeholder='Country'
+            list={[{label: 'Turkey', value: 'turkey'}]}
+          />
+        </>
+      )
+      const {getByTestId, rerenderAsync} = await render(inLanguage('en-US', ui), {
+        wrapper: undefined,
+      })
+      fireEvent.press(within(getByTestId('city')).getByTestId(testId.select.selectSelectionTestId))
+
+      await rerenderAsync(inLanguage('tr-TR', ui))
+
+      const sheet = within(getByTestId(testId.select.modalTestId))
+      expect(sheet.getByText('City')).toBeOnTheScreen()
+      expect(sheet.queryByText('Country')).toBeNull()
+      expect(sheet.getByText('Ankara')).toBeOnTheScreen()
+      expect(sheet.queryByText('Turkey')).toBeNull()
+    })
+
+    it('uses the language of the app, also after a switch', async () => {
+      const ui = <SelectInput name='test' list={mockData} label={defaultLabel} searchable />
+      const {getByTestId, getByRole, rerenderAsync} = await render(inLanguage('en-US', ui), {
+        wrapper: undefined,
+      })
+
+      await rerenderAsync(inLanguage('tr-TR', ui))
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+      fireEvent.changeText(getByTestId(testId.search.searchInputTestId), 'App')
+
+      expect(getByRole('button', {name: 'Geri'})).toBeOnTheScreen()
+      expect(getByRole('button', {name: 'Temizle'})).toBeOnTheScreen()
+    })
+  })
+
+  describe('two selects without a modalId, which share one sheet id', () => {
+    const ankara = {label: 'Ankara', value: 'ankara'}
+    const izmir = {label: 'Izmir', value: 'izmir'}
+    const turkey = {label: 'Turkey', value: 'turkey'}
+    const greece = {label: 'Greece', value: 'greece'}
+    const onCity = jest.fn()
+    const onCountry = jest.fn()
+
+    const form = (
+      city: Partial<SelectInputProps> = {},
+      country: Partial<SelectInputProps> = {}
+    ) => (
+      <>
+        <SelectInput
+          {...({
+            name: 'city',
+            testID: 'city',
+            placeholder: 'City',
+            list: [ankara],
+            onSelectChange: onCity,
+            ...city,
+          } as SelectInputProps)}
+        />
+        <SelectInput
+          {...({
+            name: 'country',
+            testID: 'country',
+            placeholder: 'Country',
+            list: [turkey],
+            onSelectChange: onCountry,
+            ...country,
+          } as SelectInputProps)}
+        />
+      </>
+    )
+
+    const open = (field: 'city' | 'country') =>
+      fireEvent.press(
+        within(screen.getByTestId(field)).getByTestId(testId.select.selectSelectionTestId)
+      )
+    const sheet = () => within(screen.getByTestId(testId.select.modalTestId))
+
+    /** Lets the timers of the mocked animations run. */
+    const settle = () =>
+      act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0))
+      })
+
+    beforeEach(() => {
+      onCity.mockClear()
+      onCountry.mockClear()
+    })
+
+    afterEach(() => jest.restoreAllMocks())
+
+    it('keeps the open sheet when the list of the other select changes', async () => {
+      const {rerenderAsync} = await render(form())
+      open('city')
+
+      await rerenderAsync(form({}, {list: [turkey, greece]}))
+
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().queryByText('Country')).toBeNull()
+      expect(sheet().queryByText('Greece')).toBeNull()
+
+      fireEvent.press(sheet().getByText('Ankara'))
+      expect(onCity).toHaveBeenCalledWith('ankara')
+      expect(onCountry).not.toHaveBeenCalled()
+    })
+
+    it('keeps the open sheet when the selection of the other select changes', async () => {
+      const {rerenderAsync} = await render(form())
+      open('city')
+
+      await rerenderAsync(form({}, {value: 'turkey'}))
+
+      expect(within(screen.getByTestId('country')).getByText('Turkey')).toBeOnTheScreen()
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().getByText('Ankara')).toBeOnTheScreen()
+      expect(sheet().queryByText('Turkey')).toBeNull()
+    })
+
+    it('follows the list and the selection of the select that opened it', async () => {
+      const {rerenderAsync} = await render(form({showSelected: true}))
+      open('city')
+
+      await rerenderAsync(form({showSelected: true, list: [ankara, izmir]}))
+      expect(sheet().getByText('Izmir')).toBeOnTheScreen()
+
+      const selected = () =>
+        sheet().UNSAFE_getByProps({testID: 'select-input-item-izmir-test-id', value: 'izmir'}).props
+          .selected
+      expect(selected()).toBe(false)
+      await rerenderAsync(form({showSelected: true, list: [ankara, izmir], value: 'izmir'}))
+      expect(selected()).toBe(true)
+    })
+
+    it('follows the picked items of a multi select', async () => {
+      await render(form({type: 'multiSelect', list: [ankara, izmir]}))
+      open('city')
+
+      // The second pick adds to the first only if the sheet has the handler of the newer render.
+      fireEvent.press(sheet().getByText('Ankara'))
+      fireEvent.press(sheet().getByText('Izmir'))
+      expect(onCity).toHaveBeenLastCalledWith(['ankara', 'izmir'])
+
+      fireEvent.press(sheet().getByText('Ankara'))
+      expect(onCity).toHaveBeenLastCalledWith(['izmir'])
+    })
+
+    it('follows the list of a select with its own modalId, next to another select', async () => {
+      const {rerenderAsync} = await render(form({modalId: 4242}))
+      open('city')
+
+      await rerenderAsync(form({modalId: 4242, list: [ankara, izmir]}, {list: [turkey, greece]}))
+
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().getByText('Izmir')).toBeOnTheScreen()
+      expect(sheet().queryByText('Greece')).toBeNull()
+    })
+
+    // The swipe is played on the config the sheet gave to React Native; no gesture runs in a test.
+    const swipeDown = () => {
+      const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
+      config.onPanResponderRelease?.({} as any, {dy: 200} as any)
+    }
+
+    it.each<[string, () => void]>([
+      ['its back button', () => fireEvent.press(sheet().getByRole('button', {name: 'Back'}))],
+      ['a pick', () => fireEvent.press(sheet().getByText('Ankara'))],
+      ['a tap outside', () => fireEvent.press(screen.getByTestId('outside-tap-area-test-id'))],
+      ['a swipe down', swipeDown],
+      [
+        'the hardware back button',
+        () => act(() => screen.UNSAFE_getByType(RNModal).props.onRequestClose()),
+      ],
+      ['Modal.hideModal', () => act(() => Modal.hideModal(ModalIdEnum.SelectInput))],
+      ['Modal.hideAllModal', () => act(() => Modal.hideAllModal(() => false))],
+    ])('stops writing after %s closed its sheet, until it opens again', async (_path, close) => {
+      jest.spyOn(PanResponder, 'create')
+      const {rerenderAsync} = await render(form())
+      open('city')
+      close()
+      await settle()
+      expect(screen.queryByTestId(testId.select.modalTestId)).toBeNull()
+
+      open('country')
+      await rerenderAsync(form({list: [izmir]}))
+      expect(sheet().getByText('Country')).toBeOnTheScreen()
+      expect(sheet().getByText('Turkey')).toBeOnTheScreen()
+      expect(sheet().queryByText('Izmir')).toBeNull()
+      act(() => Modal.hideModal(ModalIdEnum.SelectInput))
+
+      open('city')
+      await rerenderAsync(form({list: [izmir, ankara]}))
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().getByText('Ankara')).toBeOnTheScreen()
+    })
+
+    it('stops writing once another select took the sheet over', async () => {
+      // No hide in between: the provider puts the new content into the same modal, and nothing
+      // tells the first select that its sheet is gone.
+      const {rerenderAsync} = await render(form())
+      open('city')
+      open('country')
+
+      await rerenderAsync(form({list: [izmir]}))
+      expect(sheet().getByText('Country')).toBeOnTheScreen()
+      expect(sheet().queryByText('Izmir')).toBeNull()
+
+      await rerenderAsync(form({list: [izmir]}, {list: [turkey, greece]}))
+      expect(sheet().getByText('Greece')).toBeOnTheScreen()
+    })
+
+    it('stops writing once another select replaced its sheet while that was closing', async () => {
+      // A replaced sheet leaves the stack without onDismissed.
+      const {rerenderAsync} = await render(form())
+      open('city')
+      act(() => Modal.updateModal({sheetAnimation: 'slide-fade'}, ModalIdEnum.SelectInput))
+      act(() => Modal.hideModal(ModalIdEnum.SelectInput))
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      open('country')
+
+      await rerenderAsync(form({list: [izmir]}))
+      await settle()
+
+      expect(sheet().getByText('Country')).toBeOnTheScreen()
+      expect(sheet().queryByText('Izmir')).toBeNull()
+    })
+
+    it('leaves the sheet to the next select when the one that opened it unmounts', async () => {
+      const ui = (withCity: boolean, list: SelectInputProps['list']) => (
+        <>
+          {withCity && <SelectInput name='city' testID='city' placeholder='City' list={[ankara]} />}
+          <SelectInput name='country' testID='country' placeholder='Country' list={list} />
+        </>
+      )
+      const {rerenderAsync} = await render(ui(true, [turkey]))
+      open('city')
+
+      // Unmounting does not close the sheet, as before; the select that stays must not fill it.
+      await rerenderAsync(ui(false, [turkey, greece]))
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().queryByText('Greece')).toBeNull()
+
+      open('country')
+      await rerenderAsync(ui(false, [greece]))
+      expect(sheet().getByText('Country')).toBeOnTheScreen()
+      expect(sheet().getByText('Greece')).toBeOnTheScreen()
+      expect(sheet().queryByText('Turkey')).toBeNull()
+    })
+
+    /** Whether an option of the open sheet is drawn as picked. */
+    const isPicked = (value: string) =>
+      sheet().UNSAFE_getByProps({testID: `select-input-item-${value}-test-id`, value}).props
+        .selected
+
+    describe('a select that is mounted again while its sheet is open', () => {
+      let finishFetching: () => void
+
+      /** The usual app pattern: a pick starts a fetch, and a loader stands in for the field. */
+      const Refetching = ({modalId}: {modalId?: number}) => {
+        const [picked, setPicked] = useState<string[]>([])
+        const [isFetching, setIsFetching] = useState(false)
+        finishFetching = () => setIsFetching(false)
+
+        return isFetching ? null : (
+          <SelectInput
+            type='multiSelect'
+            name='city'
+            testID='city'
+            placeholder='City'
+            modalId={modalId}
+            list={[ankara, izmir]}
+            defaultValue={picked}
+            showSelected
+            onSelectChange={(value) => {
+              onCity(value)
+              setPicked(value)
+              setIsFetching(true)
+            }}
+          />
+        )
+      }
+
+      it.each([
+        ['the shared sheet id', <Refetching key='shared' />],
+        ['its own modalId', <Refetching key='own' modalId={4242} />],
+        [
+          'the shared sheet id in StrictMode',
+          <StrictMode key='strict'>
+            <Refetching />
+          </StrictMode>,
+        ],
+      ])('keeps the picks of a multi select with %s', async (_name, ui) => {
+        await render(ui)
+        open('city')
+
+        fireEvent.press(sheet().getByText('Ankara'))
+        expect(screen.queryByTestId('city')).toBeNull()
+        await act(async () => finishFetching())
+
+        fireEvent.press(sheet().getByText('Izmir'))
+        expect(onCity).toHaveBeenLastCalledWith(['ankara', 'izmir'])
+        await act(async () => finishFetching())
+        expect(isPicked('ankara')).toBe(true)
+        expect(isPicked('izmir')).toBe(true)
+      })
+
+      it('gives a pick of a single select to the new instance', async () => {
+        const onNew = jest.fn()
+        const city = (key: string, props: Partial<SelectInputProps>) => (
+          <SelectInput
+            key={key}
+            {...({name: 'city', testID: 'city', placeholder: 'City', ...props} as SelectInputProps)}
+          />
+        )
+        const {rerenderAsync} = await render(
+          city('old', {list: [ankara], onSelectChange: onCity as any})
+        )
+        open('city')
+
+        // Nothing selected before or after: only the mount itself can bring the new list in.
+        await rerenderAsync(city('new', {list: [ankara, izmir], onSelectChange: onNew as any}))
+        fireEvent.press(sheet().getByText('Izmir'))
+
+        expect(onNew).toHaveBeenCalledWith('izmir')
+        expect(onCity).not.toHaveBeenCalled()
+        expect(screen.queryByTestId(testId.select.modalTestId)).toBeNull()
+        expect(within(screen.getByTestId('city')).getByText('Izmir')).toBeOnTheScreen()
+      })
+    })
+
+    describe('a select that mounts while the sheet of another one is open', () => {
+      const ui = (withCity: boolean, late?: Partial<SelectInputProps>) => (
+        <>
+          {withCity && <SelectInput name='city' testID='city' placeholder='City' list={[ankara]} />}
+          {late && (
+            <SelectInput
+              {...({
+                testID: 'late',
+                placeholder: 'Late',
+                list: [turkey],
+                value: 'turkey',
+                ...late,
+              } as SelectInputProps)}
+            />
+          )}
+        </>
+      )
+
+      it.each<[string, boolean, string]>([
+        ['another field that is mounted', true, 'country'],
+        ['another field that is gone', false, 'country'],
+        ['a mounted field with the same name', true, 'city'],
+      ])('leaves the sheet of %s alone', async (_whose, cityStays, name) => {
+        const {rerenderAsync} = await render(ui(true))
+        open('city')
+
+        await rerenderAsync(ui(cityStays, {name}))
+
+        expect(within(screen.getByTestId('late')).getByText('Turkey')).toBeOnTheScreen()
+        expect(sheet().getByText('City')).toBeOnTheScreen()
+        expect(sheet().getByText('Ankara')).toBeOnTheScreen()
+        expect(sheet().queryByText('Turkey')).toBeNull()
+      })
+    })
+
+    it('gives a sheet left open to one select only when two with its name mount', async () => {
+      // Nothing tells the two apart; the first one takes the sheet and the second leaves it alone.
+      // An update that already waits keeps the first one's from reaching the stack at once.
+      const WaitingUpdate = () => {
+        useEffect(() => Modal.updateModal({}), [])
+
+        return null
+      }
+      const ui = (key: string, second: SelectInputProps['list']) => (
+        <React.Fragment key={key}>
+          <WaitingUpdate />
+          <SelectInput name='city' testID='city' placeholder='City' list={[ankara]} />
+          <SelectInput name='city' testID='second' placeholder='Second' list={second} />
+        </React.Fragment>
+      )
+      const {rerenderAsync} = await render(ui('old', [turkey]))
+      open('city')
+
+      await rerenderAsync(ui('new', [turkey]))
+      await rerenderAsync(ui('new', [turkey, greece]))
+
+      expect(sheet().getByText('City')).toBeOnTheScreen()
+      expect(sheet().queryByText('Second')).toBeNull()
+      expect(sheet().queryByText('Greece')).toBeNull()
+    })
   })
 })

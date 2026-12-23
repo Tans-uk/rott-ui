@@ -14,7 +14,7 @@ type FeatureItem = {
 
 const FeatureList: FeatureItem[] = [
   {
-    title: <Translate id='homepage.features.components.title'>29 Production-Ready Components</Translate>,
+    title: <Translate id='homepage.features.components.title'>33 Production-Ready Components</Translate>,
     icon: '/img/icon-components.svg',
     description: (
       <Translate id='homepage.features.components.description'>

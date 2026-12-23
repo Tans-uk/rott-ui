@@ -101,7 +101,7 @@ exports[`Date Input -> Custom Input matches the snapshot on first render 1`] = `
         </View>
       </View>
       <View
-        accessibilityLabel="input-right-icon"
+        accessibilityLabel="Select Date"
         accessibilityRole="button"
         accessibilityState={
           {

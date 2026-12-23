@@ -166,6 +166,7 @@ starts at `rows` lines and grows as the user types.
 | `variant` | `Variant` | The input's text colour | Tint via theme variant |
 | `color` | `string` | - | Tint via raw color (takes precedence over `variant`) |
 | `onPress` | `(event) => void` | - | Makes the icon pressable |
+| `accessibilityLabel` | `string` | - | Name read by screen readers; needed for a pressable icon |
 
 ## Quick Example
 
@@ -212,7 +213,7 @@ on which icons are present:
   name='search'
   type='default'
   leftIcon={{name: 'search'}}
-  rightIcon={{name: 'remove-big', onPress: clear}}
+  rightIcon={{name: 'remove-big', onPress: clear, accessibilityLabel: 'Clear'}}
 />
 
 // No icons — text spans the full width
@@ -240,7 +241,12 @@ theme, `white` on `dark`. The built-in trailing icons below keep their own colou
 Pass `onPress` to make a slot interactive (rendered as an accessible button):
 
 ```tsx
-<Input name='iban' type='default' rightIcon={{name: 'information-circle', onPress: showHelp}} />
+<Input
+  name='iban'
+  type='default'
+  label='IBAN'
+  rightIcon={{name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}
+/>
 ```
 
 #### Built-in trailing icons
@@ -294,8 +300,9 @@ Behaviour changes for existing users:
 - **The whole top row toggles.** Before, only a string label did; now the row does, including an element label.
   Icons with their own `onPress` still do not toggle. Set `pressableRow={false}` to keep switch-only presses.
 - **Pressable icons are exposed as accessibility actions.** With `pressableRow` the row is one `switch` element; a
-  `leftIcon`/`rightIcon` with an `onPress` is offered to VoiceOver and TalkBack as the row's `leftIcon` / `rightIcon`
-  action. A pressable element inside the `label` is not reachable by VoiceOver then; use `pressableRow={false}` for that.
+  `leftIcon`/`rightIcon` with an `onPress` and an `accessibilityLabel` is offered to VoiceOver and TalkBack as an action
+  of the row, named by that label. A pressable element inside the `label` is not reachable by VoiceOver then; use
+  `pressableRow={false}` for that.
 - **A disabled switch is dimmed**, like [Toggle](/docs/components/toggle).
 - **Bug fix:** a `label` passed as an `InputLabelProps` object used to render nothing. It now renders its `text`
   (and `variant`).
@@ -311,6 +318,24 @@ The former `icon` prop has been removed. Replace `icon={{…}}` with
 `leftIcon={{…}}` (same shape). Margin/padding you pass to `Input` is applied to
 the field's outer container — it no longer leaks into the inner `TextInput`.
 :::
+
+## Accessibility
+
+- A text field is named by its visible `label`, as you wrote it. Your `accessibilityLabel` always
+  wins, also an empty string. The date and select fields are buttons that read their own text.
+- The icons the library draws itself (password eye, calendar, contacts, IBAN clear and QR) have
+  translated names; `accessibilityLabel` on that icon replaces the name.
+- A pressable icon of your own needs `accessibilityLabel`. So does a pressable `label.icon`, which
+  now takes that field: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
+- An icon or a label icon without `onPress` and without `accessibilityLabel` is hidden from screen
+  readers; with an `accessibilityLabel` it is read by that name and is not a button. The lock of a
+  disabled field is always hidden.
+- In development, a `[rott-ui] Input:` warning tells you about a pressable icon without a name, a
+  `checkbox` with neither `description` nor `accessibilityLabel`, a `toggle` that shows its input
+  without `inputLabel`, and a text field with no `label`, `accessibilityLabel` or `placeholder` of
+  your own.
+
+See the [Accessibility Guide](/docs/guides/accessibility#names-for-screen-readers) for the rest.
 
 ## Related
 

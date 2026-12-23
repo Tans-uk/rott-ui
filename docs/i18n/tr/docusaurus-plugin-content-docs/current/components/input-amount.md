@@ -65,6 +65,11 @@ harf içeren gibi diğer tüm formatlar alanı boş bırakır.
 | `onChangeText` | `(amount: string) => void` | - | `"<integer>.<two decimals>"` alır |
 | `currencyType` | `'TL' \| 'USD' \| 'EUR' \| null` | `'TL'` | Para birimi ikonu; `null` gizler |
 
+## Erişilebilirlik {#accessibility}
+
+İki alan "&lt;label>, tam kısım" ve "&lt;label>, ondalık kısım" (İngilizcede "whole part" ve "decimal
+part") olarak adlandırılır. `accessibilityLabel`'ınız ikisinde de label'ın yerini alır.
+
 ## İlgili Sayfalar {#related}
 
 - **[Numeric Input](/docs/components/input-numeric)**

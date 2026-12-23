@@ -55,11 +55,14 @@ Bottom sheet style modal:
 ```tsx
 Modal.showModal({
   id: 2,
-  height: 70, // 70% of screen height
+  height: 70, // 70% of screen height; see Auto height for iPhone Duo
   slideToClose: true,
   children: <SettingsContent />,
 });
 ```
+
+On an [iPhone Duo](/docs/guides/iphone-duo#sheet-heights) a sheet follows the keyboard unless you pass
+`sticksToKeyboard: false`, because the keyboard takes the half of the screen the sheet is in.
 
 ## With Header
 
@@ -92,6 +95,30 @@ Modal.showModal({
 });
 ```
 
+### On iPhone Duo {#full-screen-on-iphone-duo}
+
+On an [iPhone Duo](/docs/guides/iphone-duo) a `fullScreen` modal fills the window with its background,
+and pads its header and its content by the window's insets. The title, the close button and the
+content keep clear of the status area and of the strip at the side, also when the phone is folded or
+turned while the modal is open. That is meant for every posture; on the simulator it was seen closed,
+open sideways and open upright. Other devices are unchanged.
+
+- Inside it `useSafeArea()` returns 0 for the top and the sides, so a `Container` or your own padding
+  does not add that space again. The bottom keeps its value.
+- The space that is kept clear does not show the colour of a `Container` inside. Beside the content it
+  shows the modal's `backgroundColor` (`grey-900` by default). With a `header`, the space above and
+  beside the header shows `headerBackgroundColor` (`grey-800` by default); without one, the space at
+  the top shows `backgroundColor` too. Give `backgroundColor` the colour of your content, and
+  `headerBackgroundColor` that of your header.
+- With `presentationStyle` `'pageSheet'` or `'formSheet'` the modal is a card. When the phone is closed,
+  the card reaches the strip, and the library keeps the header and the content clear of it. Open and
+  sideways, the card is centered, clear of the strip, and gets no space at the sides. The top inset is
+  never added, because the card starts below the status area. Where the card lies was seen on the
+  simulator, but not in Split View, which is treated like the closed phone.
+- A full-screen modal cannot draw content under the status area on a Duo. For full-bleed media there,
+  use React Native's own `Modal`. Inside a `Container`, give a `Header` or `BottomMenu` in that modal
+  [`sideBar='off'`](./header.md#iphone-duo).
+
 ## Closing Modals
 
 - `Modal.hideModal(id)` closes the modal with that `id`.
@@ -108,7 +135,7 @@ Modal.showModal({
 | `visible` | `boolean` | `true` | `false` keeps the modal in the stack without drawing it |
 | `children` | `ReactNode` | **Required** | Modal content |
 | `fullScreen` | `boolean` | `false` | Full screen |
-| `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). See [Auto height](#auto-height) |
+| `height` | `number \| 'auto'` | `0`; `100` with `fullScreen` | Height % (0-100), or `'auto'` to size the sheet to its content (at most 90% of the device height). On iPhone Duo the number and the 90% cap are percentages of the [sheet's area](/docs/guides/iphone-duo#sheet-heights). See [Auto height](#auto-height) |
 | `header` | `ReactNode \| HeaderProps` | - | Header |
 | `closeButton` | `boolean` | `false` | Shows a close icon on the right of a `HeaderProps` header |
 | `slideToClose` | `boolean` | `false` | Slide gesture |
@@ -117,9 +144,10 @@ Modal.showModal({
 | `handleVariant` | `'strip' \| 'pill'` | `modal.handleVariant` from `rott.config`, else `'strip'` | Look of the handle. |
 | `sheetAnimation` | `'slide-fade'` | - | Opt-in sheet motion: the card slides up while the scrim fades in, and the reverse on close. Ignored when `fullScreen`. When set, `animationType` is ignored. See [Sheet animation](#sheet-animation). |
 | `backgroundColor` | `string \| Variant` | `'neutral-alpha-100'`; `'grey-900'` with `fullScreen` | Background |
+| `headerBackgroundColor` | `Variant` | `'grey-800'` | Background behind the `header`. No effect without a `header` |
 | `onClose` | `() => void` | - | Called when the user closes the modal (outside tap, Android back, swipe). The modal is hidden afterwards, so `onClose` need not hide it. An outside tap closes the modal only when `onClose` is set. See [Updating an open modal](#update-modal) |
 | `disableOutsideClick` | `boolean` | `false` | An outside tap does not close the modal |
-| `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Ignored for a numeric `height` of 50 or more; always applies to `'auto'` |
+| `sticksToKeyboard` | `boolean` | - | Keeps the sheet above the soft keyboard. Off unless you pass it, and ignored for a numeric `height` of 50 or more; always applies to `'auto'`. On iPhone Duo every sheet that is not `fullScreen` follows the keyboard, whatever its `height`, unless you pass `false` |
 | `onDismissed` | `() => void` | - | Called once, after the modal has left the stack. See [onDismissed](#on-dismissed) |
 
 ## Sheet radius and handle
@@ -242,7 +270,7 @@ Without `sheetAnimation` the default `animationType` is `'fade'`, so the native 
 
 ## Auto height {#auto-height}
 
-`height: 'auto'` sizes the sheet to its content, up to 90% of the device height (plus the Android bottom inset, as for numbers). The content scrolls once it reaches that cap. It does not apply to `fullScreen` modals.
+`height: 'auto'` sizes the sheet to its content, up to 90% of the device height (plus the Android bottom inset, as for numbers; on iPhone Duo, 90% of the area the sheet is laid out in). The content scrolls once it reaches that cap. It does not apply to `fullScreen` modals.
 
 ```tsx
 Modal.showModal({
@@ -257,13 +285,21 @@ Modal.showModal({
 
 - `sticksToKeyboard` works with `'auto'`. While the keyboard is open, the sheet's maximum height is reduced so the lifted sheet stays below the top safe area. On Android it shrinks once the keyboard is fully up.
 - The slide-fade travel and the slide-to-close distance use the measured height; until the sheet has been measured they use the cap.
-- Numeric heights behave as before.
+- Numeric heights behave as before, except on iPhone Duo: there `height` is a percentage of the area the sheet is laid out in (one half of the open screen, or the window beside the strip), and so is the 90% cap of `'auto'`. A sheet that follows the keyboard (on a Duo every sheet without `sticksToKeyboard: false`) also gets lower when the keyboard leaves too little room. See the [iPhone Duo guide](/docs/guides/iphone-duo#sheet-heights).
 
 ## Closing behaviour notes {#closing-notes}
 
 - A swipe (`slideToClose`) calls `onClose` and then hides the modal, like an outside tap. An `onClose` that already hides by `id` still works.
 - A closing `slide-fade` sheet ignores touches, and further outside taps or back presses during the exit do not call `onClose` again.
 - When the last `slide-fade` modal leaves the stack, the native modal closes without its own fade. Check this on a device.
+
+## Accessibility
+
+Each title, field and button in a sheet or a dialog is an element of its own for screen readers.
+
+- The scrim is a button named "Close" / "Kapat" when a tap on it closes the sheet (there is an
+  `onClose` and `disableOutsideClick` is not set). Otherwise it is hidden from screen readers.
+- The `closeButton` is named "Close" / "Kapat".
 
 ## Examples
 

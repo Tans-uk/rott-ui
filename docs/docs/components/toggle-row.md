@@ -106,13 +106,15 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
 - A React element `title` has no text to read, so it needs `accessibilityLabel`. Without it, a warning is logged once
   in development.
 - With `pressableRow={false}`, the switch carries the role, state, label and hint instead.
-- With `pressableRow`, a `leftIcon`/`rightIcon` that has an `onPress` is exposed as an accessibility action on the row
-  (`leftIcon` / `rightIcon`, labelled with the icon's `accessibilityLabel`), so VoiceOver and TalkBack users can reach
-  it while the row stays one `switch` element. Running the action calls the icon's `onPress` and does not toggle.
-  Set `accessibilityLabel` on every pressable icon; without it the label falls back to the icon `name` (for example
-  `information`) and a warning is logged once in development.
-- When an icon is triggered through a screen-reader action, its `onPress` runs without an event, so handlers must not
-  rely on the event argument.
+- With `pressableRow`, a `leftIcon`/`rightIcon` that has an `onPress` and an `accessibilityLabel` is offered as an
+  accessibility action on the row, named by that label, so VoiceOver and TalkBack users can reach it while the row stays
+  one `switch` element. Running the action calls the icon's `onPress` and does not toggle. Two icons with the same label
+  are offered once, the left one.
+- A pressable icon without `accessibilityLabel` has no name and is not offered; a warning is logged once in development.
+- An icon without `onPress` and without `accessibilityLabel` is decoration; with an `accessibilityLabel` it is read by
+  that name where a screen reader can reach it.
+- When an icon is triggered through a screen-reader action, its `onPress` gets the accessibility action event, not a
+  touch event, so handlers must not rely on a touch position.
 - A pressable element you place inside `title` or `description` keeps its own press for touch users; the row does not
   toggle then. With `pressableRow` it is **not** reachable by VoiceOver, because the row is one element. Use
   `pressableRow={false}` when `title` or `description` holds something pressable.

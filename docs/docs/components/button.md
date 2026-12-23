@@ -86,7 +86,7 @@ The label, the icons and the loading spinner share one colour, so they stay read
 | `full` | 100% of parent | 56 |
 
 `xs` through `lg` are fixed widths, expressed against a 390pt reference device and
-scaled to the actual screen width. `xl`, `xxl` and `full` are **relative to the parent
+scaled to the actual screen width (on iPhone Duo, as on a 390pt wide iPhone, also when it is open). `xl`, `xxl` and `full` are **relative to the parent
 container**, so a `size="full"` button inside a padded card fills the card's content
 box rather than overflowing it.
 
@@ -149,13 +149,17 @@ A screen reader announces the button as a button, named by its text. While `disa
 accessibility state reports `disabled`, and while `isLoading` is true it reports `busy` (and
 `disabled`, because presses are ignored). Your own `accessibilityRole`, `accessibilityLabel` and
 `accessibilityState` win; the state you pass is merged with the button's own, and `disabled` always
-follows whether the button can be pressed.
+follows whether the button can be pressed. A button that is loading without `loadingText` keeps its
+label's text as its name.
 
 A button with only an icon or an image has no text to read, so give it `accessibilityLabel`:
 
 ```tsx
 <Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Remove" onPress={handleRemove} />
 ```
+
+In development, a button with no `text`, no children and no `accessibilityLabel` logs a
+`[rott-ui] Button:` warning. Element children do not warn: the screen reader reads their text.
 
 ## Props
 

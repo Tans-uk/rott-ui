@@ -3,6 +3,7 @@ import React, {useCallback, useMemo, type FC, type PropsWithChildren} from 'reac
 import {ActionMenuContext, actionMenuRef} from '..'
 import {themeConfig} from '../../../providers'
 import {Modal} from '../../Modal'
+import type {InternalModalProps} from '../../Modal/models/internalModalProps'
 import {ActionMenuComponent, ActionMenuHeaderComponent} from '../components'
 import {useActionMenu} from '../hooks'
 import {ActionMenuProps} from '../models'
@@ -25,10 +26,11 @@ export const ActionMenuProvider: FC<PropsWithChildren> = ({children}) => {
       ITEM_HEIGHT
     )
 
-    Modal.showModal({
+    const modal: InternalModalProps = {
       testID: 'action-menu-modal-test-id',
       visible: true,
       height: modalHeightPercentage,
+      heightFromContent: true,
       statusBarTranslucent: true,
       onClose: () => Modal.hideModal(),
       headerBackgroundColor: 'transparent',
@@ -48,7 +50,8 @@ export const ActionMenuProvider: FC<PropsWithChildren> = ({children}) => {
           separatorTotalHeight={SEPARATOR_TOTAL_HEIGHT}
         />
       ),
-    })
+    }
+    Modal.showModal(modal)
   }, [])
 
   const hideActionMenu = useCallback(() => Modal.hideModal(), [])

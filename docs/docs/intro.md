@@ -10,11 +10,11 @@ Rott UI is a comprehensive, property-based React Native UI Kit designed for rapi
 
 ## What is Rott UI?
 
-Rott UI provides **29 production-ready components** that cover everything from basic UI elements to complex interactive components. Built with TypeScript and following best practices, it's designed to help you build beautiful React Native applications faster.
+Rott UI provides **33 production-ready components** that cover everything from basic UI elements to complex interactive components. Built with TypeScript and following best practices, it's designed to help you build beautiful React Native applications faster.
 
 ## Key Features
 
-### 🎨 29 Production-Ready Components
+### 🎨 33 Production-Ready Components
 From basic buttons to complex modals and input fields - every component is battle-tested and ready for production.
 
 ### 🎯 Type-Safe Theming

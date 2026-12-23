@@ -65,6 +65,20 @@ function MyComponent() {
 }
 ```
 
+## Screen Reader Keys
+
+The library's names for screen readers are translation keys of their own. In the two amount keys,
+`{label}` is the field's name.
+
+| Key | `en-US` | `tr-TR` |
+|------|------|------|
+| `A11Y.SHOW_PASSWORD` | Show password | Şifreyi göster |
+| `A11Y.HIDE_PASSWORD` | Hide password | Şifreyi gizle |
+| `A11Y.CHOOSE_FROM_CONTACTS` | Choose from contacts | Rehberden seç |
+| `A11Y.SCAN_QR` | Scan QR code | QR kodu tara |
+| `A11Y.AMOUNT_WHOLE` | \{label}, whole part | \{label}, tam kısım |
+| `A11Y.AMOUNT_DECIMAL` | \{label}, decimal part | \{label}, ondalık kısım |
+
 ## Adding Custom Messages
 
 ### Create Message Files

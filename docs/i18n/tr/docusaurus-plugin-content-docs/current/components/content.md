@@ -97,6 +97,8 @@ function MyScreen() {
 
 Content'in varsayılanları (indicator'lar, `bounces`, `overScrollMode`, `contentInsetAdjustmentBehavior`, `keyboardShouldPersistTaps`) override edilebilir. Şu key'ler `scrollViewProps` ile verilemez: `children`, `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace`. Bunlar için `Content` üzerindeki `contentContainerStyle`, `refreshControl` ve `keyboardVerticalOffset` kullanılır.
 
+`contentInsetAdjustmentBehavior` değeri `'always'`'tir; tek istisna: iPhone Duo'da, Split View'da soldaki uygulamada `'scrollableAxes'` olur. `'always'` ile sistem orada, pencerenin o tarafında inset olmadığı halde, içeriği soldan 84 point içeri iter; `'scrollableAxes'` üstteki ve alttaki inset'leri korur.
+
 Infinite scroll, listenin sonuna yaklaşınca daha fazla item yükleme:
 
 ```tsx

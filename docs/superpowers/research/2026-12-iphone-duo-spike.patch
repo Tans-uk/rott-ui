@@ -1,0 +1,336 @@
+diff --git a/examples/consumer-app/App.tsx b/examples/consumer-app/App.tsx
+index 664519e..776f4e6 100644
+--- a/examples/consumer-app/App.tsx
++++ b/examples/consumer-app/App.tsx
+@@ -4,9 +4,12 @@
+ import React, {
+   useMemo,
+   useRef,
++  useState,
+   type PropsWithChildren,
+   type RefObject,
+ } from 'react';
++import { Dimensions, Modal, Text, View, useWindowDimensions } from 'react-native';
++import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+ 
+ import type { NavigationState } from '@react-navigation/native';
+ import { RottProvider } from '@tansuk/rott-ui';
+@@ -51,10 +54,83 @@ export function AppTheme({ children }: PropsWithChildren) {
+   return (
+     <RottProvider key={`${coat}-${language}`} config={config}>
+       {children}
++      <SpikeProbe />
+     </RottProvider>
+   );
+ }
+ 
++/** SPIKE: shows what JavaScript sees; a tap counts, to show whether state survives folding. */
++function SpikeProbe() {
++  const win = useWindowDimensions();
++  const insets = useSafeAreaInsets();
++  const [taps, setTaps] = useState(0);
++  const mountedAt = useRef(Date.now() % 100000).current;
++  const renders = useRef(0);
++  renders.current += 1;
++  const screen = Dimensions.get('screen');
++  const text =
++    `win ${win.width}x${win.height} sc${win.scale} | screen ${screen.width}x${screen.height} | ` +
++    `insets t${insets.top} r${insets.right} b${insets.bottom} l${insets.left} | ` +
++    `taps ${taps} | mount ${mountedAt} | renders ${renders.current}`;
++
++  const [modal, setModal] = useState(false);
++
++  return (
++    <>
++    <Modal transparent visible={modal} supportedOrientations={['portrait', 'portrait-upside-down', 'landscape']}>
++      <SafeAreaProvider>
++        <SpikeModalBody outer={`outer t${insets.top} r${insets.right} b${insets.bottom} l${insets.left}`} onClose={() => setModal(false)} />
++      </SafeAreaProvider>
++    </Modal>
++    <Text
++      testID="spike-probe"
++      accessibilityLabel={text}
++      onPress={() => setTaps(t => t + 1)}
++      onLongPress={() => setModal(true)}
++      style={{
++        position: 'absolute',
++        left: 8,
++        top: 120,
++        maxWidth: 300,
++        padding: 4,
++        backgroundColor: '#ffeb3b',
++        color: '#000',
++        fontSize: 11,
++      }}
++    >
++      {text}
++    </Text>
++    </>
++  );
++}
++
++/** SPIKE: the same readings from inside a native Modal. */
++function SpikeModalBody({ outer, onClose }: { outer: string; onClose: () => void }) {
++  const win = useWindowDimensions();
++  const insets = useSafeAreaInsets();
++  const [size, setSize] = useState('?');
++  const [taps, setTaps] = useState(0);
++  const text =
++    `modal win ${win.width}x${win.height} | root ${size} | ` +
++    `inner t${insets.top} r${insets.right} b${insets.bottom} l${insets.left} | ${outer} | mtaps ${taps}`;
++
++  return (
++    <View
++      style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' }}
++      onLayout={e => setSize(`${e.nativeEvent.layout.width}x${e.nativeEvent.layout.height}`)}
++    >
++      <Text
++        accessibilityLabel={text}
++        onPress={() => setTaps(t => t + 1)}
++        onLongPress={onClose}
++        style={{ margin: 40, padding: 12, backgroundColor: '#ffeb3b', color: '#000', fontSize: 12 }}
++      >
++        {text}
++      </Text>
++    </View>
++  );
++}
++
+ /**
+  * The navigator, put back where the kept state says. It reads the ref while rendering, so each
+  * remount starts from the latest state, not from the one of an earlier render.
+diff --git a/examples/consumer-app/ios/Podfile b/examples/consumer-app/ios/Podfile
+index 02c3d82..b83c64a 100644
+--- a/examples/consumer-app/ios/Podfile
++++ b/examples/consumer-app/ios/Podfile
+@@ -40,6 +40,13 @@ target 'UIExample' do
+     # 11.0.2 (the macro isn't #ifdef-guarded until fmt 12.1.0, which RN hasn't
+     # adopted yet). See facebook/react-native#55601.
+     installer.pods_project.targets.each do |target|
++      # SPIKE: Xcode 27.3 refuses a deployment target below 15.0 (an error, no longer a warning).
++      # Some pods and their resource bundles still declare 9.0 or 12.4.
++      target.build_configurations.each do |config|
++        if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < min_ios_version_supported.to_f
++          config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = min_ios_version_supported
++        end
++      end
+       if target.name == 'fmt'
+         target.build_configurations.each do |config|
+           config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+diff --git a/examples/consumer-app/ios/Podfile.lock b/examples/consumer-app/ios/Podfile.lock
+index a990401..83ca827 100644
+--- a/examples/consumer-app/ios/Podfile.lock
++++ b/examples/consumer-app/ios/Podfile.lock
+@@ -3051,6 +3051,6 @@ SPEC CHECKSUMS:
+   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
+   Yoga: a742cc68e8366fcfc681808162492bc0aa7a9498
+ 
+-PODFILE CHECKSUM: cf91f40784ac0ea5fbb9320df85a8379827aa405
++PODFILE CHECKSUM: c6c5fb33f4884f3de9a43f2c821de143c9ffe368
+ 
+ COCOAPODS: 1.16.2
+diff --git a/examples/consumer-app/ios/UIExample/AppDelegate.swift b/examples/consumer-app/ios/UIExample/AppDelegate.swift
+index ef0e1e1..5038926 100644
+--- a/examples/consumer-app/ios/UIExample/AppDelegate.swift
++++ b/examples/consumer-app/ios/UIExample/AppDelegate.swift
+@@ -21,15 +21,169 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
+     reactNativeDelegate = delegate
+     reactNativeFactory = factory
+ 
+-    window = UIWindow(frame: UIScreen.main.bounds)
++    SpikeLog.reset()
++    var uts = utsname()
++    uname(&uts)
++    let machine = withUnsafePointer(to: &uts.machine) {
++      $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
++    }
++    var launch = "src=didFinishLaunching | idiom=\(UIDevice.current.userInterfaceIdiom.rawValue)"
++    launch += " model=\(UIDevice.current.model) machine=\(machine)"
++    launch += " simModel=\(ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? "-")"
++    launch += " mainScreen=\(UIScreen.main.bounds.size) scale=\(UIScreen.main.scale) screens=\(UIScreen.screens.count)"
++    if #available(iOS 27.1, *) {
++      launch += " mainScreen.barEdge=\(UIScreen.main.traitCollection.verticalBarEdge.rawValue)"
++      launch += " current.barEdge=\(UITraitCollection.current.verticalBarEdge.rawValue)"
++    }
++    SpikeLog.write(launch)
++    NotificationCenter.default.addObserver(forName: nil, object: nil, queue: nil) { note in
++      let name = note.name.rawValue
++      guard name.hasPrefix("RCT"), !SpikeLog.seen.contains(name) else { return }
++      SpikeLog.seen.insert(name)
++      SpikeLog.write("src=notification | \(name)")
++    }
++
++    // SPIKE: the window is created by SceneDelegate. UIKit on iOS 27 stops an app built with the
++    // iOS 27 SDK that does not adopt the UIScene life cycle.
++    return true
++  }
++}
++
++class SceneDelegate: UIResponder, UIWindowSceneDelegate {
++  var window: UIWindow?
++
++  func scene(
++    _ scene: UIScene,
++    willConnectTo session: UISceneSession,
++    options connectionOptions: UIScene.ConnectionOptions
++  ) {
++    guard let windowScene = scene as? UIWindowScene,
++      let app = UIApplication.shared.delegate as? AppDelegate,
++      let factory = app.reactNativeFactory
++    else { return }
++
++    let window = UIWindow(windowScene: windowScene)
++    self.window = window
++    app.window = window
++
++    var connect = "src=sceneWillConnect | sceneScreen=\(windowScene.screen.bounds.size)"
++    connect += " coord=\(windowScene.coordinateSpace.bounds.size) orient=\(windowScene.interfaceOrientation.rawValue)"
++    if #available(iOS 27.1, *) {
++      connect += " scene.barEdge=\(windowScene.traitCollection.verticalBarEdge.rawValue)"
++      connect += " window.barEdge=\(window.traitCollection.verticalBarEdge.rawValue)"
++    }
++    SpikeLog.write(connect)
+ 
+     factory.startReactNative(
+       withModuleName: "UIExample",
+       in: window,
+-      launchOptions: launchOptions
++      launchOptions: nil
+     )
+ 
+-    return true
++    let probe = SpikeProbeView(frame: window.bounds)
++    window.addSubview(probe)
++    self.probe = probe
++    probe.record("afterStart")
++    window.layoutIfNeeded()
++    probe.record("afterForcedLayout")
++    if let url = SpikeLog.url.deletingLastPathComponent().appendingPathComponent("traits.txt") as URL? {
++      var text = "scene traits: \(windowScene.traitCollection)\n\nwindow traits: \(window.traitCollection)\n\n"
++      text += "screen: \(windowScene.screen)\n\nscene: \(windowScene)\n\ndevice: \(UIDevice.current.name) \(UIDevice.current.systemVersion)\n"
++      try? text.write(to: url, atomically: true, encoding: .utf8)
++    }
++  }
++
++  var probe: SpikeProbeView?
++
++  func sceneDidBecomeActive(_ scene: UIScene) { probe?.record("sceneDidBecomeActive") }
++  func sceneWillResignActive(_ scene: UIScene) { probe?.record("sceneWillResignActive") }
++  func sceneWillEnterForeground(_ scene: UIScene) { probe?.record("sceneWillEnterForeground") }
++  func sceneDidEnterBackground(_ scene: UIScene) { probe?.record("sceneDidEnterBackground") }
++
++  func windowScene(
++    _ windowScene: UIWindowScene,
++    didUpdate previousCoordinateSpace: UICoordinateSpace,
++    interfaceOrientation previousInterfaceOrientation: UIInterfaceOrientation,
++    traitCollection previousTraitCollection: UITraitCollection
++  ) {
++    probe?.record("sceneDidUpdateCoordinateSpace(prev=\(previousCoordinateSpace.bounds.size))")
++  }
++}
++
++/// SPIKE: appends what UIKit reports to Documents/spike.log.
++enum SpikeLog {
++  static let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
++    .appendingPathComponent("spike.log")
++  static let start = Date()
++  static var seen = Set<String>()
++
++  static func reset() { try? "".write(to: url, atomically: true, encoding: .utf8) }
++
++  static func write(_ line: String) {
++    let text = String(format: "%8.3f ", Date().timeIntervalSince(start)) + line + "\n"
++    guard let handle = try? FileHandle(forWritingTo: url) else { return }
++    handle.seekToEndOfFile()
++    handle.write(text.data(using: .utf8)!)
++    try? handle.close()
++  }
++}
++
++/// SPIKE: a transparent view over the window that re-reads the system's values on every layout.
++final class SpikeProbeView: UIView {
++  private var hingeText = "none"
++  private var hingeStatus = "none"
++  private var layouts = 0
++
++  override init(frame: CGRect) {
++    super.init(frame: frame)
++    isUserInteractionEnabled = false
++    backgroundColor = .clear
++    autoresizingMask = [.flexibleWidth, .flexibleHeight]
++    if #available(iOS 27.1, *) {
++      let interaction = UIHingeInteraction { [weak self] _, update in
++        guard let self = self else { return }
++        let status = update.hinge.map { "\($0.status.rawValue)" } ?? "nil"
++        let changed = status != self.hingeStatus
++        self.hingeStatus = status
++        self.hingeText = update.hinge.map { "status=\($0.status.rawValue) angle=\(String(format: "%.2f", $0.angle))" } ?? "nil"
++        // Angle updates are frequent: write a line only when the status changes.
++        if changed { self.record("hinge") }
++      }
++      addInteraction(interaction)
++      registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
++        (view: SpikeProbeView, _: UITraitCollection) in
++        view.record("barEdgeTraits")
++      }
++    }
++  }
++
++  required init?(coder: NSCoder) { fatalError("not used") }
++
++  override func layoutSubviews() {
++    super.layoutSubviews()
++    layouts += 1
++    record("layoutSubviews#\(layouts)")
++  }
++
++  func record(_ source: String) {
++    var parts: [String] = ["view=\(bounds.size)"]
++    if let window = window {
++      parts.append("window=\(window.bounds.size) safe=\(window.safeAreaInsets)")
++      if let scene = window.windowScene {
++        parts.append("orient=\(scene.interfaceOrientation.rawValue) screen=\(scene.screen.bounds.size) scale=\(scene.screen.scale)")
++      }
++    }
++    parts.append("hinge(\(hingeText))")
++    if #available(iOS 27.1, *) {
++      parts.append("barEdge=\(traitCollection.verticalBarEdge.rawValue) dir=\(traitCollection.layoutDirection.rawValue) h=\(traitCollection.horizontalSizeClass.rawValue) v=\(traitCollection.verticalSizeClass.rawValue)")
++      let kinds: [(String, UIView.ReservedRegion.Kind)] = [("occlusion", .occlusion), ("division", .division)]
++      for (name, kind) in kinds {
++        let regions = reservedRegions(kind: kind, options: [.includeInactive])
++        let text = regions.map { "{frame=\($0.frame) margins=\($0.margins) active=\($0.isActive)}" }
++        parts.append("\(name)=[" + text.joined(separator: ",") + "]")
++      }
++    }
++    SpikeLog.write("src=\(source) | " + parts.joined(separator: " | "))
+   }
+ }
+ 
+diff --git a/examples/consumer-app/ios/UIExample/Info.plist b/examples/consumer-app/ios/UIExample/Info.plist
+index 7fcafb4..6904d8c 100644
+--- a/examples/consumer-app/ios/UIExample/Info.plist
++++ b/examples/consumer-app/ios/UIExample/Info.plist
+@@ -35,6 +35,23 @@
+ 	<string></string>
+ 	<key>RCTNewArchEnabled</key>
+ 	<true/>
++	<key>UIApplicationSceneManifest</key>
++	<dict>
++		<key>UIApplicationSupportsMultipleScenes</key>
++		<false/>
++		<key>UISceneConfigurations</key>
++		<dict>
++			<key>UIWindowSceneSessionRoleApplication</key>
++			<array>
++				<dict>
++					<key>UISceneConfigurationName</key>
++					<string>Default Configuration</string>
++					<key>UISceneDelegateClassName</key>
++					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
++				</dict>
++			</array>
++		</dict>
++	</dict>
+ 	<key>UIAppFonts</key>
+ 	<array>
+ 		<string>BricolageGrotesque-ExtraBold.ttf</string>

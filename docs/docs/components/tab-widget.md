@@ -150,6 +150,13 @@ When `titles` shrinks below the selected index, the selection is clamped to the 
 
 In pager mode, tapping the already-selected tab of the underline bar still fires `onTabChange` (unchanged). The segmented bar and the plain underline bar do not fire it on a re-tap.
 
+## Large system text {#large-system-text}
+
+With a larger system text size the tab titles grow up to 1.3 times their size and no further, in the
+segmented bar and in the pager's bars; the bars keep their height. The limit comes from
+[`layout.barMaxFontSizeMultiplier`](/docs/theming/rott-config#layout) alone: there is no prop for
+one `TabWidget`.
+
 ## Props
 
 | Prop | Type | Default | Description |

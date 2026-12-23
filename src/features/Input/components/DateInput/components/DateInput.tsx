@@ -4,6 +4,7 @@ import React, {useEffect, useRef, type FC} from 'react'
 import {Platform, StyleSheet} from 'react-native'
 
 import {useRottContext} from '../../../../../hooks'
+import {isDuo} from '../../../../../layout/screenStore'
 import {formatMessage} from '../../../../../libs'
 import {ModalIdEnum, type Size} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
@@ -13,6 +14,7 @@ import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
 import {List} from '../../../../List'
 import {Modal, useModal} from '../../../../Modal'
+import type {InternalModalProps} from '../../../../Modal/models/internalModalProps'
 import {Pressable} from '../../../../Pressable'
 import {Separator} from '../../../../Separator'
 import {DateInputStyles, InputStyles} from '../../../styles'
@@ -376,11 +378,12 @@ export const DateInput: FC<DateInputProps> = ({
     if (Platform.OS === 'android') return showAndroidDialog()
 
     pickerDate.current = value ? toPickerDate(value) : openingDate()
-    showModal({
+    const modal: InternalModalProps = {
       id: nativePickerId,
       testID: 'date-input-modal',
       visible: true,
       height: modalHeightCalculator(),
+      heightFromContent: true,
       onClose: () => hideModal(nativePickerId),
       disableOutsideClick: false,
       backgroundColor: themeConfig.colors.white,
@@ -431,15 +434,17 @@ export const DateInput: FC<DateInputProps> = ({
           />
         </Item>
       ),
-    })
+    }
+    showModal(modal)
   }
 
-  const showModalDatePicker = () =>
-    showModal({
+  const showModalDatePicker = () => {
+    const modal: InternalModalProps = {
       id: listPickerId,
       testID: 'date-input-modal-picker-test-id',
       visible: true,
       height: modalHeightCalculator(data?.length),
+      heightFromContent: true,
       slideToClose: true,
       closeButton: false,
       onClose: () => hideModal(listPickerId),
@@ -451,6 +456,7 @@ export const DateInput: FC<DateInputProps> = ({
         leftIcon: {
           testID: 'cancel-button-test-id',
           name: 'chevron-left',
+          accessibilityLabel: formatMessage('COMMON.BACK'),
           mode: 'stroke',
           width: 24,
           height: 24,
@@ -471,6 +477,8 @@ export const DateInput: FC<DateInputProps> = ({
             backgroundColor={themeConfig.colors['neutral-grey-alpha-200']}
           />
           <List
+            // On a Duo the sheet can be lower than its list, which then takes the room there is.
+            {...(isDuo() ? {flex: 1} : undefined)}
             height={display.setHeight(modalHeightCalculator(data?.length))}
             data={
               data
@@ -557,7 +565,9 @@ export const DateInput: FC<DateInputProps> = ({
           />
         </Item>
       ),
-    })
+    }
+    showModal(modal)
+  }
 
   useEffect(() => {
     pickerDate.current = toPickerDate(value)
@@ -577,7 +587,9 @@ export const DateInput: FC<DateInputProps> = ({
     mode: 'stroke' as const,
     strokeWidth: 2,
     ...rightIcon,
-    // A disabled field opens nothing, so its icon is no button either.
+    // A disabled field opens nothing, so its icon is no button and the library does not name it.
+    accessibilityLabel:
+      rightIcon?.accessibilityLabel ?? (disabled ? undefined : formatMessage('COMMON.SELECT.DATE')),
     onPress: disabled ? undefined : openPicker,
   }
 
@@ -590,8 +602,8 @@ export const DateInput: FC<DateInputProps> = ({
       : value
         ? formatByDateMode(mode, value)
         : undefined
-  // The visible label row is read on its own, as for the text inputs, whose fields the library
-  // does not name after it. So the field reads its own text (the date or the placeholder), unless
+  // The visible label row is read on its own. This field is a button with a text, so unlike a text
+  // input it is not named by the label: it reads its own text (the date or the placeholder), unless
   // the app names it; then the shown date is its value.
   const fieldLabel = props.accessibilityLabel
 

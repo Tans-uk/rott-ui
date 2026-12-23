@@ -85,7 +85,7 @@ Label, ikonlar ve yükleme spinner'ı tek bir rengi paylaşır; böylece her var
 | `full` | Parent'ın %100'ü | 56 |
 
 `xs`'ten `lg`'ye kadar olan boyutlar sabit genişliklerdir; 390pt'lik bir referans cihaza göre tanımlanır ve
-gerçek ekran genişliğine göre ölçeklenir. `xl`, `xxl` ve `full` ise **parent container'a görelidir**; bu yüzden
+gerçek ekran genişliğine göre ölçeklenir (iPhone Duo'da, açıkken de, 390pt genişliğinde bir iPhone'daki gibi). `xl`, `xxl` ve `full` ise **parent container'a görelidir**; bu yüzden
 padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak yerine kartın content box'ını doldurur.
 
 `size`, genişlik ve yüksekliği birbirinden bağımsız seçebilmeniz için bir object de kabul eder:
@@ -148,13 +148,17 @@ Ekran okuyucu butonu buton olarak, metniyle adlandırarak okur. `disabled` veril
 state'i `disabled`, `isLoading` true olduğu sürece `busy` bildirir (basmalar yok sayıldığı için
 `disabled` da). Kendi verdiğiniz `accessibilityRole`, `accessibilityLabel` ve `accessibilityState`
 kazanır; verdiğiniz state butonun kendi state'iyle birleştirilir, `disabled` ise her zaman butonun
-basılabilir olup olmadığını izler.
+basılabilir olup olmadığını izler. `loadingText`'siz yüklenen bir buton, ad olarak label metnini
+korur.
 
 Yalnız ikon ya da görsel içeren bir butonun okunacak metni yoktur; ona `accessibilityLabel` verin:
 
 ```tsx
 <Button circle leftIcon={{ name: 'remove' }} accessibilityLabel="Kaldır" onPress={handleRemove} />
 ```
+
+Development'ta `text`'i, children'ı ve `accessibilityLabel`'ı olmayan bir buton `[rott-ui] Button:`
+uyarısı yazar. Element children uyarmaz: ekran okuyucu onların metnini okur.
 
 ## Props {#props}
 

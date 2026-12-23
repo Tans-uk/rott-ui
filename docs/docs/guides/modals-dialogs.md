@@ -45,7 +45,7 @@ Modal.showModal({
   fullScreen: true,
   header: {
     title: 'Details',
-    leftIcon: { name: 'arrow-left', onPress: () => Modal.hideModal(DETAILS_MODAL_ID) },
+    leftIcon: { name: 'arrow-left', onPress: () => Modal.hideModal(DETAILS_MODAL_ID), accessibilityLabel: 'Back' },
   },
   children: <DetailsScreen />,
 });

@@ -50,8 +50,8 @@ function ScreenWithHeader({ navigation }) {
     <Container noPadding>
       <Header
         title="Screen Title"
-        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
-        rightIcon={{ name: 'search', onPress: () => navigation.navigate('Search') }}
+        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack(), accessibilityLabel: 'Back' }}
+        rightIcon={{ name: 'search', onPress: () => navigation.navigate('Search'), accessibilityLabel: 'Search' }}
       />
       <Content flex={1}>
         {/* İçerik */}

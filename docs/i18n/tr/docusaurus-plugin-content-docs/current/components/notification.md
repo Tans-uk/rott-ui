@@ -6,13 +6,13 @@ description: Toast bildirim sistemi
 
 # Notification
 
-Notification, ekranın üstünde kısa toast mesajları gösterir. Kurulumunu `RottProvider`
+Notification, ekranın üstünde ([iPhone Duo](/docs/guides/iphone-duo)'da açık ekranın bir yarısının üstünde ya da şeridin yanında) kısa toast mesajları gösterir. Kurulumunu `RottProvider`
 yapar; render edildikten sonra static method'ları uygulamanın her yerinden çağırabilirsiniz,
 bir component'in ilk mount effect'i dahil.
 
 Toast pencerenin üstünden 30 point aşağıda başlar; status bar gerektirdiğinde daha aşağıda: iOS'ta
 üst inset'te (Dynamic Island'lı bir telefonda 62 point), Android'de uygulama status bar'ın altına da
-çiziyorsa (edge to edge) status bar'ın 8 point altında.
+çiziyorsa (edge to edge) status bar'ın 8 point altında. iPhone Duo'da 30 point, toast'ların göründüğü alanın üstünden sayılır: telefon açık ve dikken bu alan alt yarıdır.
 
 ## Özellikler {#features}
 

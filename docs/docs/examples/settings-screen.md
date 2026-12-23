@@ -54,7 +54,7 @@ export default function SettingsScreen({ navigation }) {
     <Container noPadding>
       <Header
         title="Settings"
-        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+        leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack(), accessibilityLabel: 'Back' }}
       />
       
       <TabWidget

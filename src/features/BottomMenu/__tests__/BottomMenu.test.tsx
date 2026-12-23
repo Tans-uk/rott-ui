@@ -2,6 +2,7 @@ import React from 'react'
 
 import {bottomMenuListItemMock} from '../__mocks__'
 import {render} from '../../../../src/__tests__/utils/testUtils'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {BottomMenu} from '../components'
 
 describe('Component -> BottomMenu', () => {
@@ -48,6 +49,8 @@ describe('Component -> BottomMenu', () => {
 
   it('keys items without a title apart, so React reports no duplicate key', async () => {
     const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+    resetWarnUnnamed()
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
     try {
       const {getAllByRole} = await render(
         <BottomMenu
@@ -65,8 +68,13 @@ describe('Component -> BottomMenu', () => {
       )
       expect(duplicateKey).toBe(false)
       expect(getAllByRole('button')).toHaveLength(4)
+      // Two of them have no name at all.
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('[rott-ui] BottomMenu: an item has neither title')
+      )
     } finally {
       consoleError.mockRestore()
+      warn.mockRestore()
     }
   })
 })

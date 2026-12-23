@@ -66,6 +66,20 @@ function MyComponent() {
 }
 ```
 
+## Ekran Okuyucu Key'leri {#screen-reader-keys}
+
+Kütüphanenin ekran okuyucular için verdiği adların kendi translation key'leri vardır. İki amount
+key'inde `{label}` alanın adıdır.
+
+| Key | `en-US` | `tr-TR` |
+|------|------|------|
+| `A11Y.SHOW_PASSWORD` | Show password | Şifreyi göster |
+| `A11Y.HIDE_PASSWORD` | Hide password | Şifreyi gizle |
+| `A11Y.CHOOSE_FROM_CONTACTS` | Choose from contacts | Rehberden seç |
+| `A11Y.SCAN_QR` | Scan QR code | QR kodu tara |
+| `A11Y.AMOUNT_WHOLE` | \{label}, whole part | \{label}, tam kısım |
+| `A11Y.AMOUNT_DECIMAL` | \{label}, decimal part | \{label}, ondalık kısım |
+
 ## Özel Mesajlar Ekleme {#adding-custom-messages}
 
 ### Mesaj Dosyalarını Oluşturma {#create-message-files}

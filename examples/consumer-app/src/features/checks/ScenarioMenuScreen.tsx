@@ -22,6 +22,7 @@ import EntryScreen from './auth/components/EntryScreen';
 import { ButtonContractScreen } from './button-contract';
 import { ChipScenariosScreen } from './chip-scenarios';
 import { CommonItemScenariosScreen } from './common-item-scenarios';
+import { DuoScenariosScreen } from './duo-scenarios';
 import { ModalScenariosScreen } from './modal-scenarios';
 import { OtpInputScenariosScreen } from './otp-input-scenarios';
 import { TextAreaScenariosScreen } from './text-area-scenarios';
@@ -40,6 +41,8 @@ interface Scenario {
   title: string;
   description: string;
   Screen: ComponentType;
+  /** The screen has a way back of its own, so the floating button, which covers its bars, is left out. */
+  hasOwnBack?: boolean;
 }
 
 const styles = StyleSheet.create({
@@ -143,6 +146,14 @@ const scenarios: Scenario[] = [
       'Initials (one, two and Turkish names), sizes, tones, placeholder icon, photo, failed photo fallback and colour overrides.',
     Screen: AvatarScenariosScreen,
   },
+  {
+    key: 'iphone-duo',
+    title: 'iPhone Duo',
+    description:
+      'Header, BottomMenu and TwoPane on one screen, with a sheet, a dialog, an action menu, a select sheet and a toast. For every posture of the phone, and an ordinary screen on any other.',
+    Screen: DuoScenariosScreen,
+    hasOwnBack: true,
+  },
 ];
 
 export default function ScenarioMenuScreen() {
@@ -152,22 +163,24 @@ export default function ScenarioMenuScreen() {
   usePreventRemove(selected !== null, () => setSelected(null));
 
   if (selected) {
-    const { Screen } = selected;
+    const { Screen, hasOwnBack } = selected;
 
     return (
       <View style={styles.fill}>
         <Screen />
         {/* After the scenario, so it mounts after the scenario's own Container. */}
         <ScreenStatusBar key={selected.key} over="dark" />
-        <Pressable
-          testID="scenario-back-button"
-          accessibilityRole="button"
-          accessibilityLabel="Back to scenarios"
-          style={styles.back}
-          onPress={() => setSelected(null)}
-        >
-          <Text style={styles.backText}>‹ Scenarios</Text>
-        </Pressable>
+        {!hasOwnBack && (
+          <Pressable
+            testID="scenario-back-button"
+            accessibilityRole="button"
+            accessibilityLabel="Back to scenarios"
+            style={styles.back}
+            onPress={() => setSelected(null)}
+          >
+            <Text style={styles.backText}>‹ Scenarios</Text>
+          </Pressable>
+        )}
       </View>
     );
   }

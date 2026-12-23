@@ -41,7 +41,7 @@ Ayrı bir arama input tipi yoktur. Arama alanını `type='default'`, bir ikon ve
   placeholder='Search products'
   value={query}
   onChangeText={setQuery}
-  rightIcon={query ? {name: 'remove-big', width: 16, height: 16, variant: 'grey-800', onPress: () => setQuery('')} : undefined}
+  rightIcon={query ? {name: 'remove-big', width: 16, height: 16, variant: 'grey-800', onPress: () => setQuery(''), accessibilityLabel: 'Clear'} : undefined}
 />
 ```
 

@@ -6,7 +6,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
   title: 'Rott UI',
-  tagline: '29 production-ready React Native components with type-safe theming.',
+  tagline: '33 production-ready React Native components with type-safe theming.',
   favicon: 'img/favicon.svg',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future

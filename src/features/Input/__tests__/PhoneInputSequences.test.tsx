@@ -21,6 +21,7 @@ const setup = async (mode: Mode) => {
     return (
       <PhoneInput
         name='phone'
+        accessibilityLabel='Field'
         value={value}
         onChangeText={(text) => {
           reported.push(text)
@@ -30,7 +31,12 @@ const setup = async (mode: Mode) => {
     )
   }
   const late = (value: string) => (
-    <PhoneInput name='phone' value={value} onChangeText={(text) => reported.push(text)} />
+    <PhoneInput
+      name='phone'
+      accessibilityLabel='Field'
+      value={value}
+      onChangeText={(text) => reported.push(text)}
+    />
   )
 
   const view = await render(
@@ -39,7 +45,11 @@ const setup = async (mode: Mode) => {
     ) : mode === 'late' ? (
       late('')
     ) : (
-      <PhoneInput name='phone' onChangeText={(text) => reported.push(text)} />
+      <PhoneInput
+        name='phone'
+        accessibilityLabel='Field'
+        onChangeText={(text) => reported.push(text)}
+      />
     )
   )
 
@@ -275,7 +285,9 @@ describe.each(MODES)('PhoneInput sequences (%s)', (mode) => {
 describe('PhoneInput with a parent that has not rendered yet', () => {
   it('shows what the parent renders, never a country code', async () => {
     const onChangeText = jest.fn()
-    const view = await render(<PhoneInput name='phone' value='' onChangeText={onChangeText} />)
+    const view = await render(
+      <PhoneInput name='phone' accessibilityLabel='Field' value='' onChangeText={onChangeText} />
+    )
 
     await fireEventAsync.changeText(screen.getByTestId(ID), '+90 555 010 20 30')
     expect(onChangeText).toHaveBeenLastCalledWith('05550102030')
@@ -283,13 +295,18 @@ describe('PhoneInput with a parent that has not rendered yet', () => {
     expect(screen.getByTestId(ID).props.value).toBe('')
 
     await view.rerenderAsync(
-      <PhoneInput name='phone' value='05550102030' onChangeText={onChangeText} />
+      <PhoneInput
+        name='phone'
+        accessibilityLabel='Field'
+        value='05550102030'
+        onChangeText={onChangeText}
+      />
     )
     expect(screen.getByTestId(ID).props.value).toBe('0(555) 010 20 30')
   })
 
   it('formats a value the parent gives with a country code', async () => {
-    await render(<PhoneInput name='phone' value='+90 555 010 20 30' />)
+    await render(<PhoneInput name='phone' accessibilityLabel='Field' value='+90 555 010 20 30' />)
 
     expect(screen.getByTestId(ID).props.value).toBe('0(555) 010 20 30')
   })
@@ -298,7 +315,14 @@ describe('PhoneInput with a parent that has not rendered yet', () => {
 describe('PhoneInput with a parent that refuses a change', () => {
   it('keeps showing the parent value, and reads each change against it', async () => {
     const onChangeText = jest.fn()
-    await render(<PhoneInput name='phone' value='0532' onChangeText={onChangeText} />)
+    await render(
+      <PhoneInput
+        name='phone'
+        accessibilityLabel='Field'
+        value='0532'
+        onChangeText={onChangeText}
+      />
+    )
     const field = () => screen.getByTestId(ID)
     expect(field().props.value).toBe('0(532')
 
@@ -321,7 +345,9 @@ describe('PhoneInput with a parent that refuses a change', () => {
 
   it('refusing everything from empty, it reports each change on its own', async () => {
     const onChangeText = jest.fn()
-    await render(<PhoneInput name='phone' value='' onChangeText={onChangeText} />)
+    await render(
+      <PhoneInput name='phone' accessibilityLabel='Field' value='' onChangeText={onChangeText} />
+    )
     const field = () => screen.getByTestId(ID)
 
     await fireEventAsync.changeText(field(), '5')
@@ -335,12 +361,19 @@ describe('PhoneInput that changes between controlled and uncontrolled', () => {
   it('clears when the value goes away, and keeps its own digits after that', async () => {
     const onChangeText = jest.fn()
     const view = await render(
-      <PhoneInput name='phone' value='05321234567' onChangeText={onChangeText} />
+      <PhoneInput
+        name='phone'
+        accessibilityLabel='Field'
+        value='05321234567'
+        onChangeText={onChangeText}
+      />
     )
     const field = () => screen.getByTestId(ID)
     expect(field().props.value).toBe('0(532) 123 45 67')
 
-    await view.rerenderAsync(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    await view.rerenderAsync(
+      <PhoneInput name='phone' accessibilityLabel='Field' onChangeText={onChangeText} />
+    )
     expect(field().props.value).toBe('')
 
     await fireEventAsync.changeText(field(), '5')
@@ -351,25 +384,36 @@ describe('PhoneInput that changes between controlled and uncontrolled', () => {
 
   it('does not bring back digits typed before it was controlled', async () => {
     const onChangeText = jest.fn()
-    const view = await render(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    const view = await render(
+      <PhoneInput name='phone' accessibilityLabel='Field' onChangeText={onChangeText} />
+    )
     const field = () => screen.getByTestId(ID)
     await fireEventAsync.changeText(field(), '5321234567')
     expect(field().props.value).toBe('0(532) 123 45 67')
 
     await view.rerenderAsync(
-      <PhoneInput name='phone' value='05447654321' onChangeText={onChangeText} />
+      <PhoneInput
+        name='phone'
+        accessibilityLabel='Field'
+        value='05447654321'
+        onChangeText={onChangeText}
+      />
     )
     expect(field().props.value).toBe('0(544) 765 43 21')
 
-    await view.rerenderAsync(<PhoneInput name='phone' onChangeText={onChangeText} />)
+    await view.rerenderAsync(
+      <PhoneInput name='phone' accessibilityLabel='Field' onChangeText={onChangeText} />
+    )
     expect(field().props.value).toBe('')
   })
 
   it('shows a value that arrives after it was uncontrolled', async () => {
-    const view = await render(<PhoneInput name='phone' />)
+    const view = await render(<PhoneInput name='phone' accessibilityLabel='Field' />)
     await fireEventAsync.changeText(screen.getByTestId(ID), '53')
 
-    await view.rerenderAsync(<PhoneInput name='phone' value='+90 555 010 20 30' />)
+    await view.rerenderAsync(
+      <PhoneInput name='phone' accessibilityLabel='Field' value='+90 555 010 20 30' />
+    )
     expect(screen.getByTestId(ID).props.value).toBe('0(555) 010 20 30')
   })
 })

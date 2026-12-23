@@ -51,7 +51,11 @@ describe('Input -> does not crash without onChangeText (regression)', () => {
   })
 
   it('mounting and typing into an amount input without onChangeText does not crash', async () => {
-    const inputProps = {name: 'amount-guard', type: 'amount'} as unknown as InputProps
+    const inputProps = {
+      name: 'amount-guard',
+      type: 'amount',
+      label: 'Field',
+    } as unknown as InputProps
 
     const {getByTestId} = await render(<Input {...inputProps} />)
 
