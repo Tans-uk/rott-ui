@@ -294,6 +294,7 @@ export const inputPage: ComponentPage<InputState> = {
       <Item flex={0} width={240}>
         <Input
           name="tile-email"
+          accessibilityLabel="Email"
           type="email"
           leftIcon={{ name: 'mail' }}
           border={{ width: 1, radius: 8, variant: 'grey-200' }}

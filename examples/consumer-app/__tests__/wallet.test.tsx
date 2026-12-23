@@ -21,6 +21,7 @@ import { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
 import { useDemo } from '../src/data/store';
 import { useLanguage } from '../src/i18n/LanguageProvider';
+import { sheetButton } from '../test-utils/sheet';
 
 let demo: ReturnType<typeof useDemo> | undefined;
 let language: ReturnType<typeof useLanguage> | undefined;
@@ -531,7 +532,7 @@ describe('adding a card', () => {
     fireEvent.changeText(screen.getByLabelText('Expires'), '1230');
     fireEvent.changeText(screen.getByLabelText('CVC'), '123');
     await act(async () => {
-      fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+      fireEvent.press(sheetButton('Close'));
     });
 
     openSheet();
@@ -596,7 +597,7 @@ describe('adding a card', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Add a card' }));
     await screen.findByLabelText('Card number');
     await act(async () => {
-      fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+      fireEvent.press(sheetButton('Close'));
     });
 
     expect(screen.queryByLabelText('Card number')).toBeNull();
