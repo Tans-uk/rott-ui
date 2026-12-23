@@ -3,6 +3,7 @@ import React, {useEffect, useState, type FC} from 'react'
 import {formatMessage, useTranslator} from '../../../../../libs'
 import {ModalIdEnum} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
+import {rowIconActions} from '../../../../../utils/rowIconActions'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
 import {Modal, useModal} from '../../../../Modal'
@@ -242,7 +243,8 @@ export const SelectInput: FC<SelectInputProps> = ({
         alignItemsCenter
         justifyContentCenter
         marginBottom={description || selectItem?.description ? 8 : undefined}
-        onPress={handleSelectInputModal}>
+        onPress={handleSelectInputModal}
+        {...rowIconActions({leftIcon, rightIcon, disabled})}>
         <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
           <Item
             row

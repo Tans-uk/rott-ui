@@ -4,6 +4,7 @@ import React, {type FC} from 'react'
 import {StyleSheet} from 'react-native'
 
 import {themeConfig} from '../../../providers'
+import {rowIconActions} from '../../../utils/rowIconActions'
 import {warnUnnamed} from '../../../utils/warnUnnamed'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
@@ -45,7 +46,8 @@ export const CheckBoxInput: FC<CheckBoxInputProps> = ({
       flex={0}
       testID={testID ?? 'checkbox-input-test-id'}
       onPress={() => !disabled && onCheckChange && onCheckChange(!checked)}
-      {...props}>
+      {...props}
+      {...rowIconActions({...props, leftIcon, rightIcon, disabled})}>
       <InputField
         theme={theme}
         size={size}

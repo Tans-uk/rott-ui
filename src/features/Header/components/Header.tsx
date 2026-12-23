@@ -1,12 +1,13 @@
 import React, {isValidElement, useContext, type FC} from 'react'
 
-import {StyleSheet, type StyleProp, type ViewStyle} from 'react-native'
+import {StyleSheet, type StyleProp, type ViewProps, type ViewStyle} from 'react-native'
 
 import {RottUiContext} from '../../../contexts'
 import {formatMessage} from '../../../libs'
 import {type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {barTextLimit} from '../../../utils'
+import {warnUnnamedIcon} from '../../../utils/warnUnnamedIcon'
 import {SideBarContext, useRequestedBack, useSideBarItems} from '../../Container/contexts'
 import {isGround, readableOn, sideBarMetrics} from '../../Container/utils'
 import {Content} from '../../Content'
@@ -20,6 +21,13 @@ import type {HeaderProps} from '../models'
 
 /** A Header can be lower than a finger needs; the Back button of a TwoPane is not. */
 const LEAST_TARGET: ViewStyle = {minWidth: 44, minHeight: 44, maxHeight: undefined}
+
+/** An icon that does nothing is decoration: no stop for a screen reader. */
+const DECORATION: ViewProps = {
+  accessible: false,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+}
 
 /** In the side bar a button is a square of its own size, whatever the header's height. */
 const sideBarStyle = (icon: HeaderProps['leftIcon']): ViewStyle => {
@@ -93,6 +101,8 @@ export const Header: FC<HeaderProps> = ({
   const {accessibilityLabel: rightIconLabel, ...rightIconRest} = rightIcon ?? {}
   const isLeftPressable = !!back || !!leftIcon?.onPress
   const isRightPressable = !!rightIcon?.onPress
+  // Beside a rightElement the right slot draws no picture, so there is nothing to name or reach.
+  const isRightDrawn = !rightElement && !isRightElement
 
   useHeader({
     preventGoBack,
@@ -109,6 +119,10 @@ export const Header: FC<HeaderProps> = ({
     isOff || leftElement ? null : back ? 'own' : hasFreeSide ? 'free' : null
   )
   const showsBack = !!back || requestedBack !== null
+  const hasLeftIcon = !leftElement && !isLeftElement && (!!leftIcon || !!back)
+  if (hasLeftIcon && !showsBack) warnUnnamedIcon('Header', 'leftIcon', leftIcon)
+  if (isRightDrawn) warnUnnamedIcon('Header', 'rightIcon', rightIcon)
+
   const background = defaultBackgroundColor ? themeConfig.colors['grey-800'] : backgroundColor
 
   // In the side bar a button leaves the header's ground for the bar's, unless it brings its own.
@@ -124,6 +138,7 @@ export const Header: FC<HeaderProps> = ({
         leftIcon?.accessibilityRole ?? (isLeftPressable || showsBack ? 'button' : undefined)
       }
       accessibilityLabel={leftIconLabel ?? (showsBack ? formatMessage('COMMON.BACK') : undefined)}
+      {...(isLeftPressable || showsBack ? null : DECORATION)}
       // What the app says of its own button, and does with it, does not hold for the one it lends.
       {...(requestedBack && {
         accessibilityRole: 'button',
@@ -170,6 +185,7 @@ export const Header: FC<HeaderProps> = ({
       testID='header-right-pressable-test-id'
       accessibilityRole={rightIcon?.accessibilityRole ?? (isRightPressable ? 'button' : undefined)}
       accessibilityLabel={rightIconLabel}
+      {...(isRightPressable && isRightDrawn ? null : DECORATION)}
       height={height}
       minWidth={height}
       alignItemsFlexStart={!rightIcon?.alignItemsCenter}
@@ -180,7 +196,7 @@ export const Header: FC<HeaderProps> = ({
       alignItemsFlexEnd
       {...(style ? {style: StyleSheet.flatten([rightIcon?.style, style])} : null)}
       onPress={(event) => !!rightIcon?.onPress && rightIcon?.onPress(event)}>
-      {!rightElement && !isRightElement && (
+      {isRightDrawn && (
         <Icon
           testID='header-right-icon-test-id'
           width={24}
@@ -196,7 +212,6 @@ export const Header: FC<HeaderProps> = ({
     </Pressable>
   )
 
-  const hasLeftIcon = !leftElement && !isLeftElement && (!!leftIcon || !!back)
   // With a rightElement the rightIcon draws no picture, so there is no button to move.
   const rightInSideBar = inSideBar && !!rightIcon && !rightElement
 

@@ -5,6 +5,7 @@ import {StyleSheet, Text} from 'react-native'
 import {fireEvent, render, within} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {ToggleInput} from '../components'
 
 // An icon without onPress is decoration, hidden from screen readers.
@@ -203,5 +204,46 @@ describe('Toggle Input -> icon colour', () => {
       />
     )
     expect(JSON.stringify(toJSON())).not.toContain(grey)
+  })
+})
+
+describe('Toggle Input -> a revealed field without a name', () => {
+  let warn: jest.SpyInstance
+
+  // React Native itself warns once about a deprecated export, so only the library's lines count.
+  const libraryWarnings = () =>
+    warn.mock.calls.map(([text]) => text).filter((text) => `${text}`.startsWith('[rott-ui]'))
+
+  beforeEach(() => {
+    resetWarnUnnamed()
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => warn.mockRestore())
+
+  it.each([
+    {inputType: 'default'},
+    {inputType: 'amount'},
+    {inputLabel: ''},
+    {inputLabel: {text: ''}},
+  ] as const)('warns once and names inputLabel, case %#', async (props) => {
+    const input = <ToggleInput name='t' label='Limit' checked onToggle={jest.fn()} {...props} />
+    const {rerenderAsync} = await render(input)
+    await rerenderAsync(React.cloneElement(input, {key: 'second'}))
+
+    expect(libraryWarnings()).toEqual([
+      '[rott-ui] Input: a field of type "toggle" shows an input that has no name for screen readers; pass inputLabel.',
+    ])
+  })
+
+  it.each([
+    {checked: true, inputLabel: 'Amount'},
+    {checked: true, inputLabel: {text: 'Amount'}},
+    {checked: false},
+    {checked: true, disabledInput: false},
+  ])('does not warn with an inputLabel or without a field, case %#', async (props) => {
+    await render(<ToggleInput name='t' label='Limit' onToggle={jest.fn()} {...props} />)
+
+    expect(libraryWarnings()).toEqual([])
   })
 })

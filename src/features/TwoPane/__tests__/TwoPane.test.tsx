@@ -447,8 +447,8 @@ describe('Back in the side bar', () => {
   it("comes before the Header's own buttons and leaves when it is not offered", async () => {
     setPosture('closed')
     const header: HeaderProps = {
-      leftIcon: {name: 'user', onPress: () => {}},
-      rightIcon: {name: 'search', onPress: () => {}},
+      leftIcon: {name: 'user', accessibilityLabel: 'Profile', onPress: () => {}},
+      rightIcon: {name: 'search', accessibilityLabel: 'Search', onPress: () => {}},
     }
     const view = await render(<Screen header={header} showSecond onBack={jest.fn()} />)
     const own = [HEADER_LEFT, 'header-right-pressable-test-id']
@@ -1194,7 +1194,10 @@ describe('Back with horizontal bars', () => {
   it.each<[string, HeaderProps | null]>([
     ['there is no Header', null],
     ['it has a left element beside back', {back: true, leftElement: <Text>Left</Text>}],
-    ['it has a left button', {leftIcon: {name: 'user', onPress: () => {}}}],
+    [
+      'it has a left button',
+      {leftIcon: {name: 'user', accessibilityLabel: 'Profile', onPress: () => {}}},
+    ],
     ['it has a left element', {leftElement: <Text>Left</Text>}],
   ])('is in a row above the pane when %s', async (_, header) => {
     const onBack = jest.fn()
@@ -1219,7 +1222,7 @@ describe('Back with horizontal bars', () => {
       </Screen>
     )
 
-    expect(view.getAllByTestId(HEADER_LEFT)).toHaveLength(2)
+    expect(view.getAllByTestId(HEADER_LEFT, hidden)).toHaveLength(2)
     expect(view.queryByTestId(ROW_BACK)).toBeNull()
   })
 

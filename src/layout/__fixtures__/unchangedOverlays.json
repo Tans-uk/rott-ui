@@ -5653,6 +5653,7 @@
                           {
                             "type": "TextInput",
                             "props": {
+                              "accessibilityLabel": "",
                               "testID": "toggle-t-input-test-id",
                               "editable": true,
                               "keyboardType": "default",

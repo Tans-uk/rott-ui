@@ -115,7 +115,7 @@ export const ToggleRow: FC<ToggleRowProps> = ({
   ) {
     warnedIconLabel = true
     console.warn(
-      '[rott-ui] ToggleRow: a pressable icon should set accessibilityLabel; falling back to the icon name.'
+      '[rott-ui] ToggleRow: a pressable icon has no accessibilityLabel, so a screen reader reads its file name or nothing; pass leftIcon.accessibilityLabel or rightIcon.accessibilityLabel.'
     )
   }
 

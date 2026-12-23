@@ -3,6 +3,7 @@ import React from 'react'
 import {bottomMenuListItemMock} from '../__mocks__'
 import {render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {BottomMenuItem} from '../components'
 import {BottomMenuItemContent} from '../components/BottomMenuItemContent'
 import {SideBarMenuItem} from '../components/SideBarMenuItem'
@@ -115,4 +116,45 @@ describe('the title of an item, with a large system text size', () => {
 
     expect(getByText('Home').props.maxFontSizeMultiplier).toBe(limit)
   })
+})
+
+describe.each([
+  ['the menu', BottomMenuItem],
+  ['the side bar', SideBarMenuItem],
+])('an item without a name, in %s', (_where, MenuItem) => {
+  let warn: jest.SpyInstance
+
+  // React Native itself warns once about a deprecated export, so only the library's lines count.
+  const libraryWarnings = () =>
+    warn.mock.calls.map(([text]) => text).filter((text) => `${text}`.startsWith('[rott-ui]'))
+
+  beforeEach(() => {
+    resetWarnUnnamed()
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => warn.mockRestore())
+
+  it('warns once', async () => {
+    await render(
+      <>
+        <MenuItem icon={{name: 'arrow-down'}} />
+        <MenuItem icon={{name: 'arrow-down'}} title='' />
+        <MenuItem icon={{name: 'arrow-down'}} title='  ' />
+      </>
+    )
+
+    expect(libraryWarnings()).toEqual([
+      '[rott-ui] BottomMenu: an item has neither title nor accessibilityLabel, so a screen reader cannot name it; pass title or accessibilityLabel.',
+    ])
+  })
+
+  it.each([{title: 'Home'}, {accessibilityLabel: 'Home'}, {accessibilityLabel: ''}])(
+    'does not warn about %j',
+    async (props) => {
+      await render(<MenuItem icon={{name: 'arrow-down'}} {...props} />)
+
+      expect(libraryWarnings()).toEqual([])
+    }
+  )
 })

@@ -7,6 +7,8 @@ import {contrast} from '../../../__tests__/utils/contrast'
 import {setFontScale} from '../../../__tests__/utils/fontScale'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {colorFromVariant, display} from '../../../utils'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
+import {Label} from '../../Label'
 import {Button} from '../components'
 
 import {within} from '@testing-library/react-native'
@@ -474,7 +476,10 @@ describe('Button -> content colour follows a built-in backgroundColor', () => {
   })
 })
 
-commonUiTestExtension(<Button testID={testId.buttonTestId} />, testId.buttonTestId)
+commonUiTestExtension(
+  <Button testID={testId.buttonTestId} accessibilityLabel='Button' />,
+  testId.buttonTestId
+)
 
 describe('Button -> size object accepts sizes only', () => {
   it('rejects a height or width that is not a size or a number', () => {
@@ -747,5 +752,87 @@ describe('Button -> larger system text size', () => {
     expect(styleOf(getByTestId('circle')).minHeight).toBeUndefined()
     expect(styleOf(getByTestId('styled')).height).toBe(40)
     expect(styleOf(getByTestId('styled')).minHeight).toBeUndefined()
+  })
+})
+
+describe('Button -> its name for screen readers', () => {
+  const UNNAMED =
+    '[rott-ui] Button: it has no text and no accessibilityLabel, so a screen reader cannot name it; pass text or accessibilityLabel.'
+
+  let warn: jest.SpyInstance
+
+  // React Native itself warns once about a deprecated export, so only the library's lines count.
+  const libraryWarnings = () =>
+    warn.mock.calls.map(([text]) => text).filter((text) => `${text}`.startsWith('[rott-ui]'))
+
+  beforeEach(() => {
+    resetWarnUnnamed()
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => warn.mockRestore())
+
+  it('warns once about a button with only a picture', async () => {
+    await render(
+      <>
+        <Button leftIcon={{name: 'star'}} />
+        <Button leftIcon={{name: 'star'}} text='' />
+      </>
+    )
+
+    expect(libraryWarnings()).toEqual([UNNAMED])
+  })
+
+  it('warns about an element it cannot see into', async () => {
+    await render(
+      <Button>
+        <Label>Save</Label>
+      </Button>
+    )
+
+    expect(libraryWarnings()).toEqual([UNNAMED])
+  })
+
+  it.each([
+    {text: 'Save'},
+    {children: 'Save'},
+    {children: 0},
+    {children: ['Save ', 3]},
+    {children: [<Label key='star'>*</Label>, 'Save']},
+    {children: <Label>Save</Label>, text: 'Save'},
+    {children: <Label>Save</Label>, accessibilityLabel: 'Save'},
+    {accessibilityLabel: 'Save'},
+    {accessibilityLabel: ''},
+  ])('does not warn about a named button, case %#', async (props) => {
+    await render(<Button {...props} />)
+
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it.each([
+    [{text: 'Save'}, 'Save'],
+    [{children: 'Save'}, 'Save'],
+    [{children: ['Save ', 3]}, 'Save 3'],
+    [{children: 'Save', text: 'Other'}, 'Save'],
+    [{children: <Label>Save</Label>, text: 'Save it'}, 'Save it'],
+    [{text: 'Save', accessibilityLabel: 'Save the form'}, 'Save the form'],
+    [{text: 'Save', accessibilityLabel: ''}, ''],
+  ])('keeps the name of its label behind the spinner, case %#', async (props, name) => {
+    const {getByTestId} = await render(<Button testID='b' isLoading {...props} />)
+
+    expect(getByTestId('b').props.accessibilityLabel).toBe(name)
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('leaves the name to the visible text otherwise', async () => {
+    const {getByTestId} = await render(
+      <>
+        <Button testID='idle' text='Save' />
+        <Button testID='loading' text='Save' isLoading loadingText='Saving' />
+      </>
+    )
+
+    expect(getByTestId('idle').props.accessibilityLabel).toBeUndefined()
+    expect(getByTestId('loading').props.accessibilityLabel).toBeUndefined()
   })
 })

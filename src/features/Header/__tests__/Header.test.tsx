@@ -2,6 +2,7 @@ import React from 'react'
 
 import {fireEvent, render, renderAsync, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {RottProvider, themeConfig} from '../../../providers'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {Icon, type IconKeys} from '../../Icon'
 import type {ImageTypes} from '../../Image'
 import {Header} from '../components'
@@ -10,6 +11,9 @@ import {Header} from '../components'
 // Header and this file would hold two different objects and a spy on goBack would never fire.
 // Unmocked, they share the live one.
 jest.unmock('../../../providers')
+
+// An icon without onPress is decoration, hidden from screen readers.
+const HIDDEN = {includeHiddenElements: true}
 
 describe('Header -> Custom Component', () => {
   const testId = {
@@ -96,6 +100,7 @@ describe('Header -> Custom Component', () => {
         leftIcon={{
           testID: leftIconTestId,
           name: rightIcon,
+          accessibilityLabel: 'Icon',
           onPress: mockOnPress,
         }}
       />
@@ -138,7 +143,7 @@ describe('Header -> Custom Component', () => {
       />
     )
 
-    const leftIconElement = getByTestId(leftIconPressable)
+    const leftIconElement = getByTestId(leftIconPressable, HIDDEN)
 
     expect(leftIconElement).toHaveProp('borderRadius', 40)
   })
@@ -172,6 +177,7 @@ describe('Header -> Custom Component', () => {
         rightIcon={{
           testID: rightIconTestId,
           name: rightIcon,
+          accessibilityLabel: 'Icon',
           onPress: mockOnPress,
         }}
       />
@@ -213,7 +219,7 @@ describe('Header -> Custom Component', () => {
       />
     )
 
-    const rightIconElement = getByTestId(rightIconPressable)
+    const rightIconElement = getByTestId(rightIconPressable, HIDDEN)
 
     expect(rightIconElement).toHaveProp('borderRadius', 40)
   })
@@ -254,8 +260,8 @@ describe('Header -> Custom Component', () => {
       />
     )
 
-    const rightIconElement = queryByTestId(rightIconTestId)
-    const leftIconElement = queryByTestId(leftIconTestId)
+    const rightIconElement = queryByTestId(rightIconTestId, HIDDEN)
+    const leftIconElement = queryByTestId(leftIconTestId, HIDDEN)
 
     expect(rightIconElement).toBeOnTheScreen()
     expect(leftIconElement).toBeOnTheScreen()
@@ -339,7 +345,8 @@ describe('Header -> readable on a built-in background', () => {
 
     expect(getByText('Over image')).toHaveStyle({color: themeConfig.colors.white})
     expect(
-      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+      within(getByTestId('header-left-icon-test-id', HIDDEN)).getByTestId('mock-icon', HIDDEN).props
+        .fill
     ).toBe(themeConfig.colors.white)
   })
 
@@ -350,7 +357,8 @@ describe('Header -> readable on a built-in background', () => {
 
     expect(getByText('Plain')).toHaveStyle({color: themeConfig.colors['grey-900']})
     expect(
-      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+      within(getByTestId('header-left-icon-test-id', HIDDEN)).getByTestId('mock-icon', HIDDEN).props
+        .fill
     ).toBe(themeConfig.colors['grey-900'])
   })
 
@@ -366,7 +374,8 @@ describe('Header -> readable on a built-in background', () => {
 
     expect(getByText('Dark bar')).toHaveStyle({color: themeConfig.colors.white})
     expect(
-      within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+      within(getByTestId('header-left-icon-test-id', HIDDEN)).getByTestId('mock-icon', HIDDEN).props
+        .fill
     ).toBe(themeConfig.colors.white)
   })
 
@@ -379,7 +388,8 @@ describe('Header -> readable on a built-in background', () => {
 
       expect(getByText('Outline')).toHaveStyle({color: themeConfig.colors.white})
       expect(
-        within(getByTestId('header-left-icon-test-id')).getByTestId('mock-icon').props.fill
+        within(getByTestId('header-left-icon-test-id', HIDDEN)).getByTestId('mock-icon', HIDDEN)
+          .props.fill
       ).toBe(themeConfig.colors.white)
     }
   )
@@ -450,8 +460,12 @@ describe('Header -> accessibility', () => {
     )
 
     expect(queryByRole('button')).toBeNull()
-    expect(getByTestId('header-left-pressable-test-id').props.accessibilityRole).toBeUndefined()
-    expect(getByTestId('header-right-pressable-test-id').props.accessibilityRole).toBeUndefined()
+    expect(
+      getByTestId('header-left-pressable-test-id', HIDDEN).props.accessibilityRole
+    ).toBeUndefined()
+    expect(
+      getByTestId('header-right-pressable-test-id', HIDDEN).props.accessibilityRole
+    ).toBeUndefined()
   })
 
   it('gives the title the header role', async () => {
@@ -490,5 +504,87 @@ describe('Header -> how far its labels grow with the system text size', () => {
     )
 
     expect(limits(view)).toEqual([1.8, 1.8])
+  })
+})
+
+describe('Header -> icons and screen readers', () => {
+  const LEFT = 'header-left-pressable-test-id'
+  const RIGHT = 'header-right-pressable-test-id'
+  const onPress = () => {}
+
+  let warn: jest.SpyInstance
+
+  // React Native itself warns once about a deprecated export, so only the library's lines count.
+  const libraryWarnings = () =>
+    warn.mock.calls.map(([text]) => text).filter((text) => `${text}`.startsWith('[rott-ui]'))
+
+  beforeEach(() => {
+    resetWarnUnnamed()
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => warn.mockRestore())
+
+  const expectHidden = (props: Record<string, unknown>) => {
+    expect(props.accessible).toBe(false)
+    expect(props.accessibilityElementsHidden).toBe(true)
+    expect(props.importantForAccessibility).toBe('no-hide-descendants')
+  }
+
+  it.each(['leftIcon', 'rightIcon'])(
+    'warns once about a pressable %s without a name',
+    async (side) => {
+      const header = <Header title='Inbox' {...{[side]: {name: 'star', onPress}}} />
+      const {rerenderAsync} = await render(
+        <>
+          {header}
+          {React.cloneElement(header, {key: 'second'})}
+        </>
+      )
+      await rerenderAsync(React.cloneElement(header, {key: 'third'}))
+
+      expect(libraryWarnings()).toEqual([
+        `[rott-ui] Header: ${side} has onPress but no accessibilityLabel, so a screen reader cannot name it; pass ${side}.accessibilityLabel.`,
+      ])
+    }
+  )
+
+  it.each(['Search', ''])('does not warn about icons named %j', async (accessibilityLabel) => {
+    const icon = {name: 'star', onPress, accessibilityLabel} as const
+    const {getByTestId} = await render(<Header title='Inbox' leftIcon={icon} rightIcon={icon} />)
+
+    expect(getByTestId(LEFT).props.accessible).toBe(true)
+    expect(getByTestId(RIGHT).props.accessible).toBe(true)
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('does not warn about the back control, which the library names', async () => {
+    const {getByRole} = await render(<Header back leftIcon={{name: 'star', onPress}} />)
+
+    expect(getByRole('button', {name: 'Back'}).props.accessible).toBe(true)
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('hides an icon that cannot be pressed', async () => {
+    const {getByTestId} = await render(
+      <Header title='Inbox' leftIcon={{name: 'star'}} rightIcon={{name: 'star'}} />
+    )
+
+    expectHidden(getByTestId(LEFT, HIDDEN).props)
+    expectHidden(getByTestId(RIGHT, HIDDEN).props)
+    expect(libraryWarnings()).toEqual([])
+  })
+
+  it('hides the empty right slot beside a rightElement', async () => {
+    const {getByTestId} = await render(
+      <Header
+        title='Inbox'
+        rightIcon={{name: 'star', onPress}}
+        rightElement={<Icon name='star' />}
+      />
+    )
+
+    expectHidden(getByTestId(RIGHT, HIDDEN).props)
+    expect(libraryWarnings()).toEqual([])
   })
 })

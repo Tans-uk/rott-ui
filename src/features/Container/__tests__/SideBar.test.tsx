@@ -12,6 +12,7 @@ import {
 } from '../../../layout/__fixtures__/postures'
 import {getScreenLayout, setInsets, setNativeState} from '../../../layout/screenStore'
 import {RottProvider, themeConfig} from '../../../providers'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {ActionMenuComponent} from '../../ActionMenu'
 import {AlertDialogComponent} from '../../AlertDialog'
 import {BottomMenu, type BottomMenuItemModel} from '../../BottomMenu'
@@ -202,7 +203,7 @@ describe('side bar, closed', () => {
       <Container>
         <Header
           leftElement={<Text testID='custom'>Left</Text>}
-          rightIcon={{name: 'search', onPress: () => {}}}
+          rightIcon={{name: 'search', accessibilityLabel: 'Search', onPress: () => {}}}
         />
       </Container>
     )
@@ -494,7 +495,15 @@ describe('the ground of the bar', () => {
   it('leaves the icon of a button that brings its own background', async () => {
     const view = await render(
       <Container backgroundColor='white'>
-        <Header leftIcon={{name: 'user', rounded: true, backgroundColor: 'neutral-alpha-700'}} />
+        <Header
+          leftIcon={{
+            name: 'user',
+            rounded: true,
+            backgroundColor: 'neutral-alpha-700',
+            accessibilityLabel: 'Profile',
+            onPress: () => {},
+          }}
+        />
       </Container>
     )
 
@@ -515,7 +524,10 @@ describe('the ground of the bar', () => {
     const view = await render(
       <Container backgroundColor='grey-900'>
         <Header back />
-        <Header rightIcon={{name: 'search', onPress: () => {}}} backgroundColor='white' />
+        <Header
+          rightIcon={{name: 'search', accessibilityLabel: 'Search', onPress: () => {}}}
+          backgroundColor='white'
+        />
       </Container>
     )
 
@@ -714,7 +726,10 @@ describe('More', () => {
       setPosture(name)
       const view = await render(
         <Container>
-          <Header back rightIcon={{name: 'search', onPress: () => {}}} />
+          <Header
+            back
+            rightIcon={{name: 'search', accessibilityLabel: 'Search', onPress: () => {}}}
+          />
           <BottomMenu menuItems={menu(5)} />
         </Container>
       )
@@ -738,7 +753,10 @@ describe('More', () => {
     setPosture('closedLandscapeLeft')
     const view = await render(
       <Container>
-        <Header back rightIcon={{name: 'search', onPress: () => {}}} />
+        <Header
+          back
+          rightIcon={{name: 'search', accessibilityLabel: 'Search', onPress: () => {}}}
+        />
         <BottomMenu menuItems={menu(9)} />
       </Container>
     )
@@ -792,6 +810,20 @@ describe('More', () => {
     const row = (index: number) => `action-menu-data-menu-${index}-test-id`
     const none = {title: undefined}
 
+    let warn: jest.SpyInstance
+
+    beforeEach(() => {
+      resetWarnUnnamed()
+      warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    })
+
+    afterEach(() => warn.mockRestore())
+
+    const expectUnnamedItem = () =>
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('[rott-ui] BottomMenu: an item has neither title')
+      )
+
     it.each([
       ['no title', none],
       ['a blank title', {title: '  '}],
@@ -800,6 +832,7 @@ describe('More', () => {
         inBar: ['menu-0', 'menu-1', 'menu-4', MORE],
         inMore: [row(2), row(3)],
       })
+      expectUnnamedItem()
     })
 
     it('moves an item that has only a label', async () => {
@@ -814,16 +847,18 @@ describe('More', () => {
         inBar: ['menu-0', 'menu-2', 'menu-3', MORE],
         inMore: [row(1), row(4)],
       })
+      expectUnnamedItem()
     })
 
     it.each([
       ['named', {}],
       ['unnamed', {0: none, 1: none, 2: none, 3: none, 4: none}],
-    ])('moves the last items when all are %s', async (_, unnamed) => {
+    ])('moves the last items when all are %s', async (kind, unnamed) => {
       expect(await drawn(unnamed)).toEqual({
         inBar: ['menu-0', 'menu-1', 'menu-2', MORE],
         inMore: [row(3), row(4)],
       })
+      if (kind === 'unnamed') expectUnnamedItem()
     })
   })
 })
@@ -1143,7 +1178,7 @@ describe('bars that stay horizontal', () => {
 })
 
 describe("a bar with sideBar 'off'", () => {
-  const search = {name: 'search', onPress: () => {}} as const
+  const search = {name: 'search', accessibilityLabel: 'Search', onPress: () => {}} as const
 
   it("keeps the buttons of a Header in its row, also in React Native's own Modal", async () => {
     setPosture('closed')

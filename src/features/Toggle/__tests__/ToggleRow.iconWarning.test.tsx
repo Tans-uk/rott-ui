@@ -31,6 +31,8 @@ describe('ToggleRow pressable icon warning', () => {
     await rerenderAsync(
       <ToggleRow title='A' leftIcon={{name: 'information', onPress: jest.fn()}} />
     )
-    expect(ownWarnings(warn)).toHaveLength(1)
+    expect(ownWarnings(warn).map(([text]) => text)).toEqual([
+      '[rott-ui] ToggleRow: a pressable icon has no accessibilityLabel, so a screen reader reads its file name or nothing; pass leftIcon.accessibilityLabel or rightIcon.accessibilityLabel.',
+    ])
   })
 })

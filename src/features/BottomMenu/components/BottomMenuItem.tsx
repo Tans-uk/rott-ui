@@ -2,7 +2,7 @@ import React, {type FC} from 'react'
 
 import {Pressable} from '../../Pressable'
 import type {BottomMenuItemModel} from '../models'
-import {pressMenuItem} from '../utils'
+import {pressMenuItem, warnUnnamedItem} from '../utils'
 import {BottomMenuItemContent} from './BottomMenuItemContent'
 
 export const BottomMenuItem: FC<BottomMenuItemModel> = ({
@@ -16,18 +16,22 @@ export const BottomMenuItem: FC<BottomMenuItemModel> = ({
   phone,
   accessibilityLabel,
   accessibilityState,
-}) => (
-  <Pressable
-    testID={testID}
-    alignItemsCenter
-    justifyContentCenter
-    height={56}
-    width={containerStyle ? 56 : undefined}
-    style={containerStyle}
-    accessibilityRole='button'
-    accessibilityLabel={accessibilityLabel ?? title}
-    accessibilityState={accessibilityState}
-    onPress={(event) => pressMenuItem({phone, url, onPress}, event)}>
-    <BottomMenuItemContent icon={icon} image={image} title={title} />
-  </Pressable>
-)
+}) => {
+  warnUnnamedItem({title, accessibilityLabel})
+
+  return (
+    <Pressable
+      testID={testID}
+      alignItemsCenter
+      justifyContentCenter
+      height={56}
+      width={containerStyle ? 56 : undefined}
+      style={containerStyle}
+      accessibilityRole='button'
+      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityState={accessibilityState}
+      onPress={(event) => pressMenuItem({phone, url, onPress}, event)}>
+      <BottomMenuItemContent icon={icon} image={image} title={title} />
+    </Pressable>
+  )
+}

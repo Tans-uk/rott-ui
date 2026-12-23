@@ -6,7 +6,7 @@ import {sideBarTextLimit} from '../../../utils'
 import {sideBarMetrics} from '../../Container/utils'
 import {Pressable} from '../../Pressable'
 import type {BottomMenuItemModel} from '../models'
-import {pressMenuItem} from '../utils'
+import {pressMenuItem, warnUnnamedItem} from '../utils'
 import {BottomMenuItemContent} from './BottomMenuItemContent'
 
 /** What raises an item above the horizontal bar, or moves it there; in a column it stays in line. */
@@ -35,6 +35,8 @@ export const SideBarMenuItem: FC<BottomMenuItemModel> = ({
   accessibilityState,
   ...press
 }) => {
+  warnUnnamedItem({title, accessibilityLabel})
+
   const height = sideBarMetrics.itemHeight()
   // Always limited, also when the app removes the limit: an item's height is fixed, so a title
   // more than twice its size would run into the next item.

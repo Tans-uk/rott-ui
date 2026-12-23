@@ -7,7 +7,8 @@ import {
 // The output of the sources from before overlays knew about the fold (commit 50ed18f). It is the
 // same with and without a posture: sizes come from the window the app started with.
 // Only the maxFontSizeMultiplier of the bar labels and the accessibility props of the sheet (its
-// body, scrim and buttons) and of the select (its search field and chevron) changed since.
+// body, scrim and buttons), of the select (its search field and chevron) and of the field of the
+// toggle input (an empty name) changed since.
 import recorded from '../__fixtures__/unchangedOverlays.json'
 import {act} from '../../__tests__/utils/testUtils'
 import {resetWarnUnnamed} from '../../utils/warnUnnamed'
@@ -36,7 +37,13 @@ describe.each(wholeWindowCases)(
       const unnamed = warn.mock.calls.filter(([text]) => `${text}`.startsWith('[rott-ui]'))
       expect(unnamed).toEqual(
         name === 'toggleInput'
-          ? [[expect.stringContaining('Input: a field of type "default" has no name')]]
+          ? [
+              [
+                expect.stringContaining(
+                  'Input: a field of type "toggle" shows an input that has no name'
+                ),
+              ],
+            ]
           : []
       )
     })
