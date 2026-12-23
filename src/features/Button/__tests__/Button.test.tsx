@@ -777,17 +777,9 @@ describe('Button -> its name for screen readers', () => {
       <>
         <Button leftIcon={{name: 'star'}} />
         <Button leftIcon={{name: 'star'}} text='' />
+        <Button leftIcon={{name: 'star'}}>{null}</Button>
+        <Button leftIcon={{name: 'star'}}>{''}</Button>
       </>
-    )
-
-    expect(libraryWarnings()).toEqual([UNNAMED])
-  })
-
-  it('warns about an element it cannot see into', async () => {
-    await render(
-      <Button>
-        <Label>Save</Label>
-      </Button>
     )
 
     expect(libraryWarnings()).toEqual([UNNAMED])
@@ -799,11 +791,13 @@ describe('Button -> its name for screen readers', () => {
     {children: 0},
     {children: ['Save ', 3]},
     {children: [<Label key='star'>*</Label>, 'Save']},
+    // A screen reader reads the text in the element, which the library cannot see.
+    {children: <Label>Save</Label>},
     {children: <Label>Save</Label>, text: 'Save'},
     {children: <Label>Save</Label>, accessibilityLabel: 'Save'},
     {accessibilityLabel: 'Save'},
     {accessibilityLabel: ''},
-  ])('does not warn about a named button, case %#', async (props) => {
+  ])('does not warn about a button that has or may have a name, case %#', async (props) => {
     await render(<Button {...props} />)
 
     expect(libraryWarnings()).toEqual([])
@@ -822,6 +816,16 @@ describe('Button -> its name for screen readers', () => {
 
     expect(getByTestId('b').props.accessibilityLabel).toBe(name)
     expect(libraryWarnings()).toEqual([])
+  })
+
+  it('gives no name behind the spinner when it cannot see one', async () => {
+    const {getByTestId} = await render(
+      <Button testID='b' isLoading>
+        <Label>Save</Label>
+      </Button>
+    )
+
+    expect(getByTestId('b').props.accessibilityLabel).toBeUndefined()
   })
 
   it('leaves the name to the visible text otherwise', async () => {

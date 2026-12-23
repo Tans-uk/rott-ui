@@ -42,15 +42,16 @@ describe('Common Item -> its pressable icons as actions of the row', () => {
       })
     )
 
+    // VoiceOver reads the name, not the label, on React Native's new architecture.
     expect(getByTestId(ROW).props.accessibilityActions).toEqual([
-      {name: 'leftIcon', label: 'Favourite'},
-      {name: 'rightIcon', label: 'Details'},
+      {name: 'Favourite', label: 'Favourite'},
+      {name: 'Details', label: 'Details'},
     ])
 
-    act(getByTestId(ROW), 'leftIcon')
+    act(getByTestId(ROW), 'Favourite')
     expect([left, right, onPress].map((fn) => fn.mock.calls.length)).toEqual([1, 0, 0])
 
-    act(getByTestId(ROW), 'rightIcon')
+    act(getByTestId(ROW), 'Details')
     expect([left, right, onPress].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 0])
 
     // `activate` is not in the list, so a double tap stays the press of the row.
@@ -58,6 +59,25 @@ describe('Common Item -> its pressable icons as actions of the row', () => {
     expect(onPress).toHaveBeenCalledWith('bills')
     expect([left, right, onPress].map((fn) => fn.mock.calls.length)).toEqual([1, 1, 1])
     expect(libraryWarnings()).toEqual([])
+  })
+
+  it('offers two icons with the same name once, for the left one', async () => {
+    const left = jest.fn()
+    const right = jest.fn()
+    const {getByTestId} = await render(
+      row({
+        leftIcon: {name: 'star', accessibilityLabel: 'Details', onPress: left},
+        rightIcon: {name: 'information', accessibilityLabel: 'Details', onPress: right},
+      })
+    )
+
+    expect(getByTestId(ROW).props.accessibilityActions).toEqual([
+      {name: 'Details', label: 'Details'},
+    ])
+
+    act(getByTestId(ROW), 'Details')
+    expect(left).toHaveBeenCalledTimes(1)
+    expect(right).not.toHaveBeenCalled()
   })
 
   it('gives the icon an event, so a handler that stops it does not throw', async () => {
@@ -73,7 +93,7 @@ describe('Common Item -> its pressable icons as actions of the row', () => {
     )
 
     fireEvent(getByTestId(ROW), 'accessibilityAction', {
-      nativeEvent: {actionName: 'rightIcon'},
+      nativeEvent: {actionName: 'Details'},
       stopPropagation,
     })
 
@@ -134,11 +154,11 @@ describe('Common Item -> its pressable icons as actions of the row', () => {
     const leftIcon = {name: 'star', accessibilityLabel: 'Favourite', onPress} as const
     const {getByTestId, rerenderAsync} = await render(row({selectionDisabled: true, leftIcon}))
     expect(getByTestId(ROW).props.accessibilityActions).toBeUndefined()
-    act(getByTestId(ROW), 'leftIcon')
+    act(getByTestId(ROW), 'Favourite')
 
     await rerenderAsync(row({leftIcon: {...leftIcon, disabled: true}}))
     expect(getByTestId(ROW).props.accessibilityActions).toBeUndefined()
-    act(getByTestId(ROW), 'leftIcon')
+    act(getByTestId(ROW), 'Favourite')
 
     expect(onPress).not.toHaveBeenCalled()
   })

@@ -57,20 +57,42 @@ describe.each(fields)('the pressable icons of $what', ({row, draw}) => {
     const calls = () => [left, right, onRowPress].map((fn) => fn.mock.calls.length)
 
     expect(getByTestId(row).props.accessibilityActions).toEqual([
-      {name: 'leftIcon', label: 'Favourite'},
-      {name: 'rightIcon', label: 'Details'},
+      {name: 'Favourite', label: 'Favourite'},
+      {name: 'Details', label: 'Details'},
     ])
 
-    act(getByTestId(row), 'leftIcon')
+    act(getByTestId(row), 'Favourite')
     expect(calls()).toEqual([1, 0, 0])
 
-    act(getByTestId(row), 'rightIcon')
+    act(getByTestId(row), 'Details')
     expect(calls()).toEqual([1, 1, 0])
 
     // `activate` is not in the list, so a double tap stays the press of the row.
     fireEvent.press(getByTestId(row))
     expect(calls()).toEqual([1, 1, 1])
     expect(libraryWarnings()).toEqual([])
+  })
+
+  it('are offered once under the same name, for the left one', async () => {
+    const left = jest.fn()
+    const right = jest.fn()
+    const {getByTestId} = await render(
+      draw(
+        {
+          leftIcon: {name: 'star', accessibilityLabel: 'Details', onPress: left},
+          rightIcon: {name: 'information', accessibilityLabel: 'Details', onPress: right},
+        },
+        () => {}
+      )
+    )
+
+    expect(getByTestId(row).props.accessibilityActions).toEqual([
+      {name: 'Details', label: 'Details'},
+    ])
+
+    act(getByTestId(row), 'Details')
+    expect(left).toHaveBeenCalledTimes(1)
+    expect(right).not.toHaveBeenCalled()
   })
 
   it('are not offered without a name, which the field warns about', async () => {
@@ -92,7 +114,7 @@ describe.each(fields)('the pressable icons of $what', ({row, draw}) => {
 
     await rerenderAsync(draw({disabled: true, rightIcon: {...icon, onPress}}, () => {}))
     expect(getByTestId(row).props.accessibilityActions).toBeUndefined()
-    act(getByTestId(row), 'rightIcon')
+    act(getByTestId(row), 'Details')
     expect(onPress).not.toHaveBeenCalled()
   })
 })
@@ -114,16 +136,40 @@ describe('a check box field with actions of the app', () => {
 
     expect(field.props.accessibilityActions).toEqual([
       {name: 'terms', label: 'Read the terms'},
-      {name: 'rightIcon', label: 'Details'},
+      {name: 'Details', label: 'Details'},
     ])
 
     act(field, 'terms')
     expect(onAccessibilityAction).toHaveBeenCalledTimes(1)
     expect(onPress).not.toHaveBeenCalled()
 
-    act(field, 'rightIcon')
+    act(field, 'Details')
     expect(onAccessibilityAction).toHaveBeenCalledTimes(1)
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("a check box field with an action of the app that has an icon's name", () => {
+  it("keeps the app's action alone", async () => {
+    const accessibilityActions = [{name: 'Details', label: 'All details'}]
+    const onAccessibilityAction = jest.fn()
+    const onPress = jest.fn()
+    const {getByTestId} = await render(
+      <CheckBoxInput
+        name='c'
+        description='I agree'
+        rightIcon={{name: 'information', accessibilityLabel: 'Details', onPress}}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={onAccessibilityAction}
+      />
+    )
+    const field = getByTestId('checkbox-input-test-id')
+
+    expect(field.props.accessibilityActions).toEqual(accessibilityActions)
+
+    act(field, 'Details')
+    expect(onAccessibilityAction).toHaveBeenCalledTimes(1)
+    expect(onPress).not.toHaveBeenCalled()
   })
 })
 

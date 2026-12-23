@@ -5,6 +5,7 @@ import {StyleSheet, Text} from 'react-native'
 import {fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
+import {resetWarnUnnamed} from '../../../utils/warnUnnamed'
 import {ToggleRow} from '../components'
 
 // An icon without onPress is decoration, hidden from screen readers.
@@ -137,7 +138,11 @@ describe('ToggleRow pressing', () => {
     const onToggle = jest.fn()
     const onPress = jest.fn()
     const {getByTestId} = await render(
-      <ToggleRow title='A' onToggle={onToggle} rightIcon={{name: 'information', onPress}} />
+      <ToggleRow
+        title='A'
+        onToggle={onToggle}
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress}}
+      />
     )
     fireEvent.press(getByTestId('input-field-right-icon'))
     expect(onPress).toHaveBeenCalledTimes(1)
@@ -250,19 +255,19 @@ describe('ToggleRow accessibility actions for pressable icons', () => {
       />
     )
     expect(getByTestId('toggle-row').props.accessibilityActions).toEqual([
-      {name: 'rightIcon', label: 'Info'},
+      {name: 'Info', label: 'Info'},
     ])
 
     await rerenderAsync(
       <ToggleRow
         title='A'
-        leftIcon={{name: 'information', onPress: jest.fn()}}
-        rightIcon={{name: 'information', onPress: jest.fn()}}
+        leftIcon={{name: 'information', onPress: jest.fn(), accessibilityLabel: 'Help'}}
+        rightIcon={{name: 'information', onPress: jest.fn(), accessibilityLabel: 'Info'}}
       />
     )
     expect(getByTestId('toggle-row').props.accessibilityActions).toEqual([
-      {name: 'leftIcon', label: 'information'},
-      {name: 'rightIcon', label: 'information'},
+      {name: 'Help', label: 'Help'},
+      {name: 'Info', label: 'Info'},
     ])
 
     await rerenderAsync(<ToggleRow title='A' rightIcon={{name: 'information'}} />)
@@ -277,16 +282,36 @@ describe('ToggleRow accessibility actions for pressable icons', () => {
       <ToggleRow
         title='A'
         onToggle={onToggle}
-        leftIcon={{name: 'information', onPress: left}}
-        rightIcon={{name: 'information', onPress: right}}
+        leftIcon={{name: 'information', accessibilityLabel: 'Help', onPress: left}}
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress: right}}
       />
     )
-    act(getByTestId('toggle-row'), 'rightIcon')
+    act(getByTestId('toggle-row'), 'Info')
     expect(right).toHaveBeenCalledTimes(1)
     expect(left).not.toHaveBeenCalled()
-    act(getByTestId('toggle-row'), 'leftIcon')
+    act(getByTestId('toggle-row'), 'Help')
     expect(left).toHaveBeenCalledTimes(1)
     expect(onToggle).not.toHaveBeenCalled()
+  })
+
+  it('gives an unnamed icon no name, and does not offer it', async () => {
+    resetWarnUnnamed()
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const {getByTestId} = await render(
+      <ToggleRow
+        title='A'
+        leftIcon={{name: 'information', onPress: jest.fn()}}
+        rightIcon={{name: 'information', onPress: jest.fn()}}
+      />
+    )
+
+    expect(getByTestId('toggle-row').props.accessibilityActions).toBeUndefined()
+    expect(getByTestId('input-field-left-icon').props.accessibilityLabel).toBeUndefined()
+    expect(getByTestId('input-field-right-icon').props.accessibilityLabel).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('[rott-ui] ToggleRow: a pressable icon has no accessibilityLabel')
+    )
+    warn.mockRestore()
   })
 
   it('exposes no actions with pressableRow={false}', async () => {
@@ -294,7 +319,7 @@ describe('ToggleRow accessibility actions for pressable icons', () => {
       <ToggleRow
         title='A'
         pressableRow={false}
-        rightIcon={{name: 'information', onPress: jest.fn()}}
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress: jest.fn()}}
       />
     )
     expect(getByTestId('toggle-row').props.accessibilityActions).toBeUndefined()
@@ -327,9 +352,12 @@ describe('ToggleRow trailingGap, title shapes and icon labels', () => {
 
   it('labels a pressable right icon as the right one', async () => {
     const {getByTestId} = await render(
-      <ToggleRow title='A' rightIcon={{name: 'information', onPress: jest.fn()}} />
+      <ToggleRow
+        title='A'
+        rightIcon={{name: 'information', accessibilityLabel: 'Info', onPress: jest.fn()}}
+      />
     )
-    expect(getByTestId('input-field-right-icon').props.accessibilityLabel).toBe('information')
+    expect(getByTestId('input-field-right-icon').props.accessibilityLabel).toBe('Info')
   })
 
   it('uses grey-800 for the lock icon', async () => {

@@ -495,19 +495,13 @@ describe('the ground of the bar', () => {
   it('leaves the icon of a button that brings its own background', async () => {
     const view = await render(
       <Container backgroundColor='white'>
-        <Header
-          leftIcon={{
-            name: 'user',
-            rounded: true,
-            backgroundColor: 'neutral-alpha-700',
-            accessibilityLabel: 'Profile',
-            onPress: () => {},
-          }}
-        />
+        <Header leftIcon={{name: 'user', rounded: true, backgroundColor: 'neutral-alpha-700'}} />
       </Container>
     )
 
-    expect(chevron(view)).toBe(themeConfig.colors.white)
+    // The icon cannot be pressed, so it is hidden from screen readers.
+    const icon = within(bar(view)).getByTestId('mock-icon', {includeHiddenElements: true})
+    expect(icon.props.fill).toBe(themeConfig.colors.white)
   })
 
   it('leaves the title for its own ground', async () => {

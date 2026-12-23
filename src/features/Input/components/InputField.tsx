@@ -4,7 +4,7 @@ import {type GestureResponderEvent} from 'react-native'
 
 import {type Size, type Variant} from '../../../models'
 import {display} from '../../../utils'
-import {warnUnnamed} from '../../../utils/warnUnnamed'
+import {warnUnnamedIcon} from '../../../utils/warnUnnamedIcon'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
 import {Pressable} from '../../Pressable'
@@ -104,16 +104,6 @@ export const IconSlot: FC<IconSlotProps> = ({
   )
 }
 
-/** Only the app knows what its icon does, so it is told when it gives no name. */
-const warnUnnamedIcon = (side: 'leftIcon' | 'rightIcon', icon?: InputIconProps) => {
-  if (!icon?.onPress || icon.accessibilityLabel != null) return
-
-  warnUnnamed(
-    'Input',
-    `${side} has onPress but no accessibilityLabel, so a screen reader cannot name it; pass ${side}.accessibilityLabel.`
-  )
-}
-
 /**
  * Shared layout wrapper for the text-based input types.
  * Children are wrapped in a flex:1 content cell, which fills the horizontal space
@@ -129,8 +119,8 @@ export const InputField: FC<InputFieldProps> = ({
   children,
 }) => {
   // Here and not in IconSlot: ToggleRow draws that one too and has a warning of its own.
-  warnUnnamedIcon('leftIcon', leftIcon)
-  warnUnnamedIcon('rightIcon', rightIcon)
+  warnUnnamedIcon('Input', 'leftIcon', leftIcon)
+  warnUnnamedIcon('Input', 'rightIcon', rightIcon)
 
   const gap = inputIconGapNormalizer(size)
   // The colour of the input's own text: dark on the light theme, white on the dark one.

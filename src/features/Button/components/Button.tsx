@@ -98,8 +98,10 @@ export const Button: FC<ButtonProps> = ({
   // line, "..." when it does not fit). At the default size nothing changes.
   const {canGrow, boxHeight} = useLargeText()
   const label = children ?? text
-  const labelText = plainText(children) || text
-  if (!labelText && props.accessibilityLabel == null) {
+  const labelText = plainText(children) || text || undefined
+  // An element among the children may well draw text, which a screen reader finds by itself.
+  const hasChildren = Children.toArray(children).some((child) => child !== '')
+  if (!labelText && !hasChildren && props.accessibilityLabel == null) {
     warnUnnamed(
       'Button',
       'it has no text and no accessibilityLabel, so a screen reader cannot name it; pass text or accessibilityLabel.'
