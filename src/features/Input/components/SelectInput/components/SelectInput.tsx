@@ -1,4 +1,4 @@
-import React, {useEffect, useState, type FC} from 'react'
+import React, {useContext, useEffect, useState, type FC} from 'react'
 
 import {formatMessage, useTranslator} from '../../../../../libs'
 import {ModalIdEnum} from '../../../../../models'
@@ -6,7 +6,7 @@ import {themeConfig} from '../../../../../providers'
 import {rowIconActions} from '../../../../../utils/rowIconActions'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
-import {Modal, useModal} from '../../../../Modal'
+import {Modal, ModalContext, useModal} from '../../../../Modal'
 import type {InternalModalProps} from '../../../../Modal/models/internalModalProps'
 import {Pressable} from '../../../../Pressable'
 import {InputStyleNormalizer} from '../../../utils'
@@ -72,11 +72,14 @@ export const SelectInput: FC<SelectInputProps> = ({
   rightIcon,
 }) => {
   const {translator} = useTranslator()
+  const {modals} = useContext(ModalContext)
 
   const isArray = Array.isArray(defaultValue)
   const [selectItem, setSelectItem] = useState<Nullable<SelectProps>>(null)
   const [selectItems, setSelectItems] = useState<SelectProps[]>([])
   const multiSelection = type === 'multiSelect'
+  // Every sheet content this select has built, to recognise its own sheet in the modal stack.
+  const [ownContents] = useState(() => new WeakSet<object>())
 
   const textVariant =
     theme === 'dark'
@@ -204,7 +207,20 @@ export const SelectInput: FC<SelectInputProps> = ({
       Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
     },
   }
-  const {showModal} = useModal(selectModal, [list, selectItem, selectItems])
+  ownContents.add(selectModal.children as object)
+
+  // Selects without a modalId share one sheet id, so an update by id alone would also land in the
+  // sheet of another select. The stack says whose content is in the sheet, whichever way an earlier
+  // one was closed, replaced or taken over; a flag set on opening would miss some of those.
+  const showsOwnSheet = modals.some(
+    ({id, children}) => id === selectModal.id && ownContents.has(children as object)
+  )
+  // Without a modal the hook updates nothing.
+  const {showModal} = useModal(showsOwnSheet ? selectModal : undefined, [
+    list,
+    selectItem,
+    selectItems,
+  ])
 
   const handleSelectInputModal = () => {
     if (disabled || readOnly || isLoading) return
