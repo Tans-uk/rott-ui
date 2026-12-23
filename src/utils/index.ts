@@ -9,3 +9,4 @@ export * from './searchTextNormalizer'
 // Re-exported as a live binding: display and RottProvider import each other.
 export {default as display} from './display'
 export * from './resolveTone'
+export * from './warnUnnamed'

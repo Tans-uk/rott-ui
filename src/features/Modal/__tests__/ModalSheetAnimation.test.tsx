@@ -12,6 +12,8 @@ import {useSharedValue, withTiming} from 'react-native-reanimated'
 const SCRIM = 'modal-sheet-scrim-test-id'
 const BODY = 'modal-sheet-body-test-id'
 const OUTSIDE = 'outside-tap-area-test-id'
+// A scrim that closes nothing is hidden from screen readers, and so from a plain query.
+const HIDDEN = {includeHiddenElements: true}
 const SCRIM_COLOR = themeConfig.colors['neutral-alpha-700']
 
 // The global mock hands out a new shared value on every render; here a value lives as long as
@@ -80,7 +82,7 @@ describe('Modal sheetAnimation slide-fade', () => {
     show({visible: true, height: 50, animationType: 'slide', children: <Text testID='a'>a</Text>})
 
     expect(screen.UNSAFE_getByType(RNModal).props.animationType).toBe('slide')
-    expect(flat(screen.getByTestId(OUTSIDE)).backgroundColor).toBe(SCRIM_COLOR)
+    expect(flat(screen.getByTestId(OUTSIDE, HIDDEN)).backgroundColor).toBe(SCRIM_COLOR)
     expect(screen.UNSAFE_getByType(Content).props.backgroundColor).toBe(SCRIM_COLOR)
     expect(screen.queryByTestId(SCRIM)).toBeNull()
     expect(screen.queryByTestId(BODY)).toBeNull()
@@ -98,7 +100,7 @@ describe('Modal sheetAnimation slide-fade', () => {
     const scrim = screen.getByTestId(SCRIM)
     expect(flat(scrim).backgroundColor).toBe(SCRIM_COLOR)
     expect(scrim.props.pointerEvents).toBe('none')
-    expect(flat(screen.getByTestId(OUTSIDE)).backgroundColor).toBe('transparent')
+    expect(flat(screen.getByTestId(OUTSIDE, HIDDEN)).backgroundColor).toBe('transparent')
     expect(screen.UNSAFE_getByType(Content).props.backgroundColor).toBe('transparent')
   })
 

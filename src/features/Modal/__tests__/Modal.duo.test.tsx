@@ -42,6 +42,8 @@ jest.mock('../utils', () => {
 })
 
 const OUTSIDE = 'outside-tap-area-test-id'
+// A scrim that closes nothing is hidden from screen readers, and so from a plain query.
+const HIDDEN = {includeHiddenElements: true}
 const FRAME = 'modal-frame-test-id'
 
 const show = (extra: Partial<ModalProps> = {}) =>
@@ -70,7 +72,7 @@ describe('a sheet on a Duo', () => {
     expect(right).toBeLessThanOrEqual(867)
     expect(bottom).toBe(0)
 
-    const scrim = flat(view.getByTestId(OUTSIDE))
+    const scrim = flat(view.getByTestId(OUTSIDE, HIDDEN))
     expect(scrim).toMatchObject(StyleSheet.absoluteFillObject)
     expect(scrim.backgroundColor).toBe(themeConfig.colors['neutral-alpha-700'])
   })
@@ -154,7 +156,7 @@ describe('a sheet on a Duo', () => {
       StyleSheet.absoluteFillObject
     )
     // The sheet draws one scrim of its own; the tap area over it stays clear.
-    expect(flat(view.getByTestId(OUTSIDE)).backgroundColor).toBe('transparent')
+    expect(flat(view.getByTestId(OUTSIDE, HIDDEN)).backgroundColor).toBe('transparent')
 
     await act(async () => setPosture('closed'))
     expect(jest.mocked(PanResponderAnimation).mock.calls.at(-1)![0]).toBe(339)

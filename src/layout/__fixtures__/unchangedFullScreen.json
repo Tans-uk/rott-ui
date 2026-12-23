@@ -83,7 +83,7 @@
                                 "backgroundColor": "rgba(31, 25, 21, 1)",
                                 "borderTopStartRadius": 0,
                                 "borderTopEndRadius": 0,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",
@@ -320,7 +320,8 @@
                                                               "flexDirection": "column",
                                                               "flex": 1
                                                             },
-                                                            "collapsable": false
+                                                            "collapsable": false,
+                                                            "accessibilityLabel": "Close"
                                                           },
                                                           "children": [
                                                             {
@@ -548,7 +549,7 @@
                                 "justifyContentCenter": true,
                                 "alignItemsCenter": true,
                                 "marginBottom": 8,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",
@@ -792,7 +793,7 @@
                                 "backgroundColor": "rgba(31, 25, 21, 1)",
                                 "borderTopStartRadius": 0,
                                 "borderTopEndRadius": 0,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",
@@ -1425,7 +1426,7 @@
                                 "backgroundColor": "rgba(31, 25, 21, 1)",
                                 "borderTopStartRadius": 0,
                                 "borderTopEndRadius": 0,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",
@@ -1662,7 +1663,8 @@
                                                               "flexDirection": "column",
                                                               "flex": 1
                                                             },
-                                                            "collapsable": false
+                                                            "collapsable": false,
+                                                            "accessibilityLabel": "Close"
                                                           },
                                                           "children": [
                                                             {
@@ -1890,7 +1892,7 @@
                                 "justifyContentCenter": true,
                                 "alignItemsCenter": true,
                                 "marginBottom": 8,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",
@@ -2134,7 +2136,7 @@
                                 "backgroundColor": "rgba(31, 25, 21, 1)",
                                 "borderTopStartRadius": 0,
                                 "borderTopEndRadius": 0,
-                                "accessible": true,
+                                "accessible": false,
                                 "accessibilityState": {
                                   "busy": "[undefined]",
                                   "checked": "[undefined]",

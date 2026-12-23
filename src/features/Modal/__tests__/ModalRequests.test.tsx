@@ -19,6 +19,8 @@ jest.mock('../utils', () => {
 const SCRIM = 'modal-sheet-scrim-test-id'
 const BODY = 'modal-sheet-body-test-id'
 const OUTSIDE = 'outside-tap-area-test-id'
+// A scrim that closes nothing is hidden from screen readers, and so from a plain query.
+const HIDDEN = {includeHiddenElements: true}
 const HANDLE = 'slide-to-close-button-test-id'
 
 // A value lives as long as its component, as on device (see ModalSheetAnimation.test.tsx).
@@ -97,7 +99,7 @@ describe('Modal consumer requests', () => {
 
       expect(stack()[0]).toBe(modal)
       expect(screen.getByTestId(HANDLE)).toBeTruthy()
-      fireEvent.press(screen.getByTestId(OUTSIDE))
+      fireEvent.press(screen.getByTestId(OUTSIDE, HIDDEN))
       await settle()
       expect(first).not.toHaveBeenCalled()
       expect(second).not.toHaveBeenCalled()
@@ -133,7 +135,7 @@ describe('Modal consumer requests', () => {
 
       update({id: 1, onClose: undefined})
 
-      fireEvent.press(screen.getByTestId(OUTSIDE))
+      fireEvent.press(screen.getByTestId(OUTSIDE, HIDDEN))
       await settle()
       expect(onClose).not.toHaveBeenCalled()
       expect(stackIds()).toEqual([1])
@@ -473,7 +475,7 @@ describe('Modal consumer requests', () => {
       await screen.rerenderAsync(<Consumer dep={2} />)
 
       expect(screen.getByText('dep 2')).toBeTruthy()
-      fireEvent.press(screen.getByTestId(OUTSIDE))
+      fireEvent.press(screen.getByTestId(OUTSIDE, HIDDEN))
       await settle()
       expect(onClose).not.toHaveBeenCalled()
       expect(stackIds()).toEqual([9])

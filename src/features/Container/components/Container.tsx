@@ -1,4 +1,4 @@
-import React, {type FC, type PropsWithChildren} from 'react'
+import React, {useContext, type FC, type PropsWithChildren} from 'react'
 
 import {
   ScrollView,
@@ -9,7 +9,9 @@ import {
   type ViewStyle,
 } from 'react-native'
 
+import {RottUiContext} from '../../../contexts'
 import {useSafeArea} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import {type CommonUiProps, type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
@@ -91,6 +93,9 @@ export const Container: FC<ContainerProps> = ({
   style,
   ...props
 }) => {
+  // Re-renders on a language change, so the name of the scrim follows the provider.
+  useContext(RottUiContext)
+
   const {top} = useSafeArea()
   const {context, entries, layout, ground, bar, reserved} = useContainerSideBar(
     paintedBackground(props.backgroundColor, style)
@@ -126,6 +131,8 @@ export const Container: FC<ContainerProps> = ({
 
       {closeOnClick && (
         <Pressable
+          accessibilityRole='button'
+          accessibilityLabel={formatMessage('COMMON.CLOSE')}
           backgroundColor={themeConfig.colors['neutral-alpha-900']}
           style={[reserved ? fillWithStrip(reserved) : StyleSheet.absoluteFill]}
           onPress={themeConfig.goBack}

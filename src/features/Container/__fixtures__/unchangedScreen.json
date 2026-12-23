@@ -78,7 +78,9 @@
                         "top": 0,
                         "bottom": 0
                       },
-                      "collapsable": false
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
                     },
                     "children": null
                   },
@@ -1298,7 +1300,9 @@
                         "top": 0,
                         "bottom": 0
                       },
-                      "collapsable": false
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
                     },
                     "children": null
                   },
@@ -2518,7 +2522,9 @@
                         "top": 0,
                         "bottom": 0
                       },
-                      "collapsable": false
+                      "collapsable": false,
+                      "accessibilityRole": "button",
+                      "accessibilityLabel": "Close"
                     },
                     "children": null
                   },

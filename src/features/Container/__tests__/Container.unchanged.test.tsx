@@ -1,6 +1,6 @@
 import {horizontalCases, renderUnchangedScreen} from '../__fixtures__/unchangedScreen'
 // The output of the sources from before the side bar (commit ee40035).
-// Only the maxFontSizeMultiplier of the bar labels was added since.
+// Only the maxFontSizeMultiplier of the bar labels and the name and role of the scrim were added since.
 import recorded from '../__fixtures__/unchangedScreen.json'
 import {act} from '../../../__tests__/utils/testUtils'
 import {resetPosture} from '../../../layout/__fixtures__/postures'

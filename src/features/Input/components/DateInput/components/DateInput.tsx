@@ -456,6 +456,7 @@ export const DateInput: FC<DateInputProps> = ({
         leftIcon: {
           testID: 'cancel-button-test-id',
           name: 'chevron-left',
+          accessibilityLabel: formatMessage('COMMON.BACK'),
           mode: 'stroke',
           width: 24,
           height: 24,

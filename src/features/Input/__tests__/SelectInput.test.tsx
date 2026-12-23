@@ -3,7 +3,8 @@ import React from 'react'
 import {StyleSheet} from 'react-native'
 
 import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
-import {themeConfig} from '../../../providers'
+import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
+import {RottProvider, themeConfig} from '../../../providers'
 import {SelectInput} from '../components'
 
 /** The nearest view around a node that paints a ground: the built-in empty state's frame. */
@@ -577,5 +578,50 @@ describe('Select Input -> Custom Input', () => {
 
     expect(queryByTestId('empty-state-desc-test-id')).toBeNull()
     expect(groundAround(getByTestId('select-empty'))).toBe(themeConfig.colors.transparent)
+  })
+
+  describe('names for screen readers', () => {
+    const inLanguage = (name: string, ui: React.ReactElement) => (
+      <RottProvider config={{options: {language: {name}}}}>{ui}</RottProvider>
+    )
+
+    afterEach(() => setActiveLanguage('en-US'))
+
+    it('names the back button of the sheet, which closes it', async () => {
+      const {getByTestId, getByRole, queryByTestId} = await render(
+        <SelectInput name='test' list={mockData} label={defaultLabel} />
+      )
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+
+      fireEvent.press(getByRole('button', {name: 'Back'}))
+
+      await waitFor(() => expect(queryByTestId(testId.select.modalTestId)).toBeNull())
+    })
+
+    it('names the clear button of the search', async () => {
+      const {getByTestId, getByRole} = await render(
+        <SelectInput name='test' list={mockData} label={defaultLabel} searchable />
+      )
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+      fireEvent.changeText(getByTestId(testId.search.searchInputTestId), 'App')
+
+      fireEvent.press(getByRole('button', {name: 'Clear'}))
+
+      expect(getByTestId(testId.search.searchInputTestId)).toHaveProp('value', '')
+    })
+
+    it('uses the language of the app, also after a switch', async () => {
+      const ui = <SelectInput name='test' list={mockData} label={defaultLabel} searchable />
+      const {getByTestId, getByRole, rerenderAsync} = await render(inLanguage('en-US', ui), {
+        wrapper: undefined,
+      })
+
+      await rerenderAsync(inLanguage('tr-TR', ui))
+      fireEvent.press(getByTestId(testId.select.selectSelectionTestId))
+      fireEvent.changeText(getByTestId(testId.search.searchInputTestId), 'App')
+
+      expect(getByRole('button', {name: 'Geri'})).toBeOnTheScreen()
+      expect(getByRole('button', {name: 'Temizle'})).toBeOnTheScreen()
+    })
   })
 })

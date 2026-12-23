@@ -24,6 +24,7 @@ import {clearSpace, InsetsProvider, KeptClear, ModalInsetsFeed} from '../../../l
 import {overlayFrame} from '../../../layout/overlayFrame'
 import {TWO_PANE_MIN_SIDE} from '../../../layout/screenLayout'
 import {frameColumn, useDuoLayout} from '../../../layout/useOverlayFrame'
+import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
 import {ENCLOSED, SideBarContext} from '../../Container/contexts'
@@ -347,6 +348,8 @@ export const ModalComponent: FC<ModalProps> = ({
     )
   }
 
+  const closesOnOutsideTap = !!onClose && !disableOutsideClick
+
   const closeModalAnimation = () => {
     // A closing sheet is already on its way out: a further tap or back press must not close it again.
     if (sheetClosing) return
@@ -437,7 +440,11 @@ export const ModalComponent: FC<ModalProps> = ({
               }
               rightIcon={
                 closeButton
-                  ? {name: 'remove-big', onPress: () => closeModalAnimation!()}
+                  ? {
+                      name: 'remove-big',
+                      accessibilityLabel: formatMessage('COMMON.CLOSE'),
+                      onPress: () => closeModalAnimation!(),
+                    }
                   : (header as HeaderProps)?.rightIcon
                     ? (header as HeaderProps)?.rightIcon
                     : undefined
@@ -475,8 +482,19 @@ export const ModalComponent: FC<ModalProps> = ({
       {!fullScreen && (
         <Pressable
           testID={outsideTapAreaTestId}
+          // A scrim that closes nothing is only a picture: a screen reader does not stop on it.
+          {...(closesOnOutsideTap
+            ? {
+                accessibilityRole: 'button' as const,
+                accessibilityLabel: formatMessage('COMMON.CLOSE'),
+              }
+            : {
+                accessible: false,
+                accessibilityElementsHidden: true,
+                importantForAccessibility: 'no-hide-descendants' as const,
+              })}
           onPress={() => {
-            if (!fullScreen && !!onClose && !disableOutsideClick) closeModalAnimation()
+            if (closesOnOutsideTap) closeModalAnimation()
           }}
           style={
             frame

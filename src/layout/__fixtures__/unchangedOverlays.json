@@ -40,7 +40,7 @@
                 "props": {
                   "animated": false,
                   "testID": "outside-tap-area-test-id",
-                  "accessible": true,
+                  "accessible": false,
                   "accessibilityState": {
                     "busy": "[undefined]",
                     "checked": "[undefined]",
@@ -71,7 +71,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityElementsHidden": true,
+                  "importantForAccessibility": "no-hide-descendants"
                 },
                 "children": null
               },
@@ -127,7 +129,7 @@
                               "backgroundColor": "rgba(31, 25, 21, 0.10)",
                               "borderTopStartRadius": 24,
                               "borderTopEndRadius": 24,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -421,7 +423,8 @@
                                                             "flexDirection": "column",
                                                             "flex": 1
                                                           },
-                                                          "collapsable": false
+                                                          "collapsable": false,
+                                                          "accessibilityLabel": "Close"
                                                         },
                                                         "children": [
                                                           {
@@ -602,7 +605,7 @@
                 "props": {
                   "animated": false,
                   "testID": "outside-tap-area-test-id",
-                  "accessible": true,
+                  "accessible": false,
                   "accessibilityState": {
                     "busy": "[undefined]",
                     "checked": "[undefined]",
@@ -633,7 +636,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityElementsHidden": true,
+                  "importantForAccessibility": "no-hide-descendants"
                 },
                 "children": null
               },
@@ -690,7 +695,7 @@
                               "borderTopStartRadius": 24,
                               "borderTopEndRadius": 24,
                               "onLayout": "[Function]",
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -953,7 +958,7 @@
                 "props": {
                   "animated": false,
                   "testID": "outside-tap-area-test-id",
-                  "accessible": true,
+                  "accessible": false,
                   "accessibilityState": {
                     "busy": "[undefined]",
                     "checked": "[undefined]",
@@ -984,7 +989,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityElementsHidden": true,
+                  "importantForAccessibility": "no-hide-descendants"
                 },
                 "children": null
               },
@@ -1042,7 +1049,7 @@
                               "backgroundColor": "rgba(31, 25, 21, 0.10)",
                               "borderTopStartRadius": 24,
                               "borderTopEndRadius": 24,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -1288,7 +1295,7 @@
                               "backgroundColor": "rgba(31, 25, 21, 1)",
                               "borderTopStartRadius": 0,
                               "borderTopEndRadius": 0,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -1630,7 +1637,7 @@
                 "props": {
                   "animated": false,
                   "testID": "outside-tap-area-test-id",
-                  "accessible": true,
+                  "accessible": false,
                   "accessibilityState": {
                     "busy": "[undefined]",
                     "checked": "[undefined]",
@@ -1661,7 +1668,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityElementsHidden": true,
+                  "importantForAccessibility": "no-hide-descendants"
                 },
                 "children": null
               },
@@ -1719,7 +1728,7 @@
                               "borderTopEndRadius": 24,
                               "justifyContentCenter": true,
                               "alignItemsCenter": true,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -2199,7 +2208,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": "Close"
                 },
                 "children": null
               },
@@ -2257,7 +2268,7 @@
                               "borderTopEndRadius": 24,
                               "justifyContentCenter": false,
                               "alignItemsCenter": false,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -2730,7 +2741,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": "Close"
                 },
                 "children": null
               },
@@ -2786,7 +2799,7 @@
                               "backgroundColor": "rgba(0, 0, 0, 0)",
                               "borderTopStartRadius": 24,
                               "borderTopEndRadius": 24,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -3969,7 +3982,9 @@
                     "justifyContent": "center",
                     "alignContent": "center"
                   },
-                  "collapsable": false
+                  "collapsable": false,
+                  "accessibilityRole": "button",
+                  "accessibilityLabel": "Close"
                 },
                 "children": null
               },
@@ -4025,7 +4040,7 @@
                               "backgroundColor": "rgba(31, 25, 21, 1)",
                               "borderTopStartRadius": 24,
                               "borderTopEndRadius": 24,
-                              "accessible": true,
+                              "accessible": false,
                               "accessibilityState": {
                                 "busy": "[undefined]",
                                 "checked": "[undefined]",
@@ -4267,7 +4282,8 @@
                                                             "flexDirection": "column",
                                                             "flex": 1
                                                           },
-                                                          "collapsable": false
+                                                          "collapsable": false,
+                                                          "accessibilityLabel": "Back"
                                                         },
                                                         "children": [
                                                           {

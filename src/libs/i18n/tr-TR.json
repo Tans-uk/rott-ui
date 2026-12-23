@@ -4,6 +4,13 @@
   "TEST.ALERT.DIALOG.TITLE": "Test Alanı",
   "TEST.ALERT.DIALOG.TEXT": "Bu bir test alanıdır. Henüz geliştirme aşaması tamamlanmamıştır.",
 
+  "A11Y.SHOW_PASSWORD": "Şifreyi göster",
+  "A11Y.HIDE_PASSWORD": "Şifreyi gizle",
+  "A11Y.CHOOSE_FROM_CONTACTS": "Rehberden seç",
+  "A11Y.SCAN_QR": "QR kodu tara",
+  "A11Y.AMOUNT_WHOLE": "{label}, tam kısım",
+  "A11Y.AMOUNT_DECIMAL": "{label}, ondalık kısım",
+
   "COMMON.OK": "Tamam",
   "COMMON.CANCEL": "İptal",
   "COMMON.CLOSE": "Kapat",

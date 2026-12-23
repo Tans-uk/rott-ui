@@ -136,6 +136,8 @@ export const SelectInputModalComponent: FC<SelectInputModalComponentProps> = ({
               absolute
               right={24}
               testID='select-search-clear-test-id'
+              accessibilityRole='button'
+              accessibilityLabel={formatMessage('COMMON.CLEAR')}
               justifyContentCenter
               alignItemsCenter
               onPress={handleClearSearch}>

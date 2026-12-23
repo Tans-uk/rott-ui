@@ -7,7 +7,8 @@ import {
 } from '../__fixtures__/unchangedFullScreen'
 // The output of the sources from before a fullScreen modal knew about a Duo (commit a8c4af8). A
 // notch and a Dynamic Island give the same one.
-// Only the maxFontSizeMultiplier of the bar labels was added since.
+// Only the maxFontSizeMultiplier of the bar labels and the accessibility props of the modal (its
+// body and close button) changed since.
 import recorded from '../__fixtures__/unchangedFullScreen.json'
 import {act} from '../../__tests__/utils/testUtils'
 

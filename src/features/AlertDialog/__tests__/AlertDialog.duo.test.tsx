@@ -52,8 +52,11 @@ describe.each(['dialog', 'sheet'] as const)('AlertDialog on a Duo, presentation 
   it('closes on a tap beside its area only when it is dismissible', async () => {
     setPosture('halfOpen')
     const view = await render(<></>)
+    // The scrim that closes nothing is hidden from screen readers, and so from a plain query.
     const tapOutside = () =>
-      act(async () => fireEvent.press(view.getByTestId('outside-tap-area-test-id')))
+      act(async () =>
+        fireEvent.press(view.getByTestId('outside-tap-area-test-id', {includeHiddenElements: true}))
+      )
 
     await show({presentation: kind})
     await tapOutside()
