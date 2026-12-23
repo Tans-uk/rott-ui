@@ -57,7 +57,7 @@ The title, subtitle and icons are white by default. On `primary`, `secondary`, `
 ```tsx
 <Header
   title="Messages"
-  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack(), accessibilityLabel: 'Back' }}
   rightElement={
     <Item row gap={16}>
       <Pressable onPress={() => {}}>
@@ -87,8 +87,9 @@ Header has no close prop; use an icon with an `onPress`:
 The title has the header role, so screen readers can jump to it.
 
 Every pressable icon is announced as a button: the back control, and `leftIcon` or `rightIcon`
-when it has an `onPress`. An icon without `onPress` is hidden from screen readers, and so is the
-right slot beside a `rightElement`, which draws nothing.
+when it has an `onPress`. An icon without `onPress` and without `accessibilityLabel` is hidden from screen
+readers; with an `accessibilityLabel` it is read by that name and is not a button. The right slot
+beside a `rightElement`, which draws nothing, is always hidden.
 
 - The back control is named by the translated "Back" / "Geri" and follows the language set in
   `RottProvider`.
@@ -167,8 +168,8 @@ They keep their handlers, labels and `testID`.
 ```tsx
 <Header
   title="Home"
-  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
-  rightIcon={{ name: 'notification', onPress: () => {} }}
+  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer(), accessibilityLabel: 'Menu' }}
+  rightIcon={{ name: 'notification', onPress: () => {}, accessibilityLabel: 'Notifications' }}
 />
 ```
 
@@ -177,7 +178,7 @@ They keep their handlers, labels and `testID`.
 ```tsx
 <Header
   title="Edit Profile"
-  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID) }}
-  rightIcon={{ name: 'tick', onPress: handleSave }}
+  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID), accessibilityLabel: 'Close' }}
+  rightIcon={{ name: 'tick', onPress: handleSave, accessibilityLabel: 'Save' }}
 />
 ```

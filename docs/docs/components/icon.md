@@ -125,8 +125,8 @@ Icons that belonged to the logos of an earlier app are gone. Generic ones are re
 ```tsx
 <Header
   title='Settings'
-  leftIcon={{name: 'arrow-left', onPress: () => navigation.goBack()}}
-  rightIcon={{name: 'search', onPress: () => {}}}
+  leftIcon={{name: 'arrow-left', onPress: () => navigation.goBack(), accessibilityLabel: 'Back'}}
+  rightIcon={{name: 'search', onPress: () => {}, accessibilityLabel: 'Search'}}
 />
 ```
 

@@ -215,7 +215,7 @@ olarak büyür veya küçülür:
   name='search'
   type='default'
   leftIcon={{name: 'search'}}
-  rightIcon={{name: 'remove-big', onPress: clear}}
+  rightIcon={{name: 'remove-big', onPress: clear, accessibilityLabel: 'Clear'}}
 />
 
 // İkon yok — metin tüm genişliği kaplar
@@ -330,8 +330,9 @@ uygulanır; artık içteki `TextInput`'a sızmaz.
   adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir.
 - Sizin basılabilir ikonunuz `accessibilityLabel` ister. Basılabilir bir `label.icon` de öyle; artık bu
   alanı alır: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
-- `onPress`'i olmayan ikon, `onPress`'siz label ikonu ve devre dışı alanın kilidi ekran okuyuculardan
-  gizlenir.
+- `onPress`'i ve `accessibilityLabel`'ı olmayan bir ikon ya da label ikonu ekran okuyuculardan
+  gizlenir; `accessibilityLabel`'ı varsa o adla okunur ve buton değildir. Devre dışı alanın kilidi her
+  zaman gizlidir.
 - Development'ta `[rott-ui] Input:` uyarısı; adı olmayan basılabilir bir ikonu, ne `description`'ı ne
   `accessibilityLabel`'ı olan `checkbox`'ı, input'unu `inputLabel` olmadan gösteren `toggle`'ı ve
   `label`'ı, `accessibilityLabel`'ı ya da sizin verdiğiniz `placeholder`'ı olmayan metin alanını

@@ -662,7 +662,7 @@ sayfasında.
 - Metin alanları görünen `label`'ları ile adlandırılıyor. Kütüphanenin kendi çizdiği ikonların (şifre
   gözü, takvim, rehber, IBAN temizle ve QR, geri, arama temizle) çevrilmiş adları var; altı yeni
   [`A11Y.*` key'i](./guides/internationalization.md#screen-reader-keys) eklendi.
-- Basılamayan ikonlar ekran okuyuculardan gizleniyor.
+- Basılamayan ve `accessibilityLabel`'ı olmayan ikonlar ekran okuyuculardan gizleniyor.
 - `CommonItem`, select, checkbox ya da `ToggleRow` satırındaki basılabilir ve adlı bir ikon, satırın
   accessibility action'ı. `ToggleRow` artık bir ikonu dosya adıyla adlandırmıyor.
 - `Input`'un `label.icon`'u `accessibilityLabel` alıyor.

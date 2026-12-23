@@ -111,7 +111,8 @@ With `pressableRow={false}` only the switch toggles; the row itself is plain. Th
   one `switch` element. Running the action calls the icon's `onPress` and does not toggle. Two icons with the same label
   are offered once, the left one.
 - A pressable icon without `accessibilityLabel` has no name and is not offered; a warning is logged once in development.
-- An icon without `onPress` is decoration.
+- An icon without `onPress` and without `accessibilityLabel` is decoration; with an `accessibilityLabel` it is read by
+  that name where a screen reader can reach it.
 - When an icon is triggered through a screen-reader action, its `onPress` gets the accessibility action event, not a
   touch event, so handlers must not rely on a touch position.
 - A pressable element you place inside `title` or `description` keeps its own press for touch users; the row does not

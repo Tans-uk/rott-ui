@@ -69,11 +69,15 @@ Bu adların translation key'leri
 
 ### Süsleme {#decoration}
 
-Basılamayan bir ikon ekran okuyucu için bir durak değildir: `onPress`'i olmayan bir `Input` ikonu,
-devre dışı bir alanın kilidi, `onPress`'i olmayan bir label ikonu ya da `Header` ikonu, bir
-`rightElement` yanındaki `Header`'ın boş sağ slot'u ve satırın kendisi kontrol olduğu için seçilebilir
-bir `CommonItem`'ın check box'ı. Bunlarda `accessibilityElementsHidden` ve
+Basılamayan ve adı olmayan bir ikon ekran okuyucu için bir durak değildir: `onPress`'i ve
+`accessibilityLabel`'ı olmayan bir `Input` ikonu, label ikonu, `Header` ikonu ya da `ToggleRow`
+ikonu. Şunlar her zaman gizlidir: devre dışı bir alanın kilidi, bir `rightElement` yanındaki
+`Header`'ın boş sağ slot'u ve satırın kendisi kontrol olduğu için seçilebilir bir `CommonItem`'ın
+check box'ı. Bunlarda `accessibilityElementsHidden` ve
 `importantForAccessibility='no-hide-descendants'` vardır.
+
+Basılamayan ama `accessibilityLabel`'ı olan bir ikon bir şey söyler, örneğin "Güvenli bağlantı"
+adlı bir kilit: o adla okunur ve buton değildir.
 
 ### Satır içindeki ikonlar {#icons-inside-a-row}
 

@@ -87,6 +87,8 @@ ikonu, alan devre dışı değilse, alanın accessibility action'ı olarak sunul
 günceller.
 Bir sheet açıkken mount edilen select, sheet kendi id'sini ve `name`'ini taşıyorsa ve onu açan select
 artık mount edilmiş değilse sheet'i devralır; örneğin alanın yerine bir süre loader gösterildiğinde.
+Aynı `name` ile tekrarlanan select'lere, örneğin bir listenin her satırındakilere, ayrı birer
+`modalId` verin: devralma `name`'e göre yapılır.
 
 ## İlgili Sayfalar {#related}
 

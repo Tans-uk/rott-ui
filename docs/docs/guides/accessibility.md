@@ -69,11 +69,15 @@ The translation keys of these names are listed in
 
 ### Decoration
 
-An icon that cannot be pressed is not a stop for a screen reader: an `Input` icon without
-`onPress`, the lock of a disabled field, a label icon or a `Header` icon without `onPress`, the
-empty right slot of a `Header` beside a `rightElement`, and the check box of a selectable
-`CommonItem`, where the row is the control. These have `accessibilityElementsHidden` and
+An icon that cannot be pressed and has no name is not a stop for a screen reader: an `Input`
+icon, a label icon, a `Header` icon or a `ToggleRow` icon without `onPress` and without
+`accessibilityLabel`. Always hidden are the lock of a disabled field, the empty right slot of a
+`Header` beside a `rightElement`, and the check box of a selectable `CommonItem`, where the row is
+the control. These have `accessibilityElementsHidden` and
 `importantForAccessibility='no-hide-descendants'`.
+
+An icon that cannot be pressed but has an `accessibilityLabel` says something, for example a lock
+named "Secure connection": it is read by that name and is not a button.
 
 ### Icons inside a row
 

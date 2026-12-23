@@ -57,7 +57,7 @@ Başlık, alt başlık ve ikonlar default olarak beyazdır. `primary`, `secondar
 ```tsx
 <Header
   title="Messages"
-  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack() }}
+  leftIcon={{ name: 'arrow-left', onPress: () => navigation.goBack(), accessibilityLabel: 'Back' }}
   rightElement={
     <Item row gap={16}>
       <Pressable onPress={() => {}}>
@@ -87,8 +87,9 @@ Header'ın kapatma prop'u yoktur; `onPress` verilmiş bir ikon kullanın:
 Başlık header rolü taşır; ekran okuyucular doğrudan ona atlayabilir.
 
 Basılabilen her ikon buton olarak okunur: geri kontrolü ve `onPress` verilmiş `leftIcon` ya da
-`rightIcon`. `onPress`'i olmayan bir ikon ekran okuyuculardan gizlenir; hiçbir şey çizmeyen, bir
-`rightElement` yanındaki sağ slot da öyle.
+`rightIcon`. `onPress`'i ve `accessibilityLabel`'ı olmayan bir ikon ekran okuyuculardan gizlenir;
+`accessibilityLabel`'ı varsa o adla okunur ve buton değildir. Hiçbir şey çizmeyen, bir `rightElement`
+yanındaki sağ slot her zaman gizlidir.
 
 - Geri kontrolünün adı çevrilmiş "Back" / "Geri" metnidir ve `RottProvider`'da ayarlanan dili izler.
 - İkonun metni yoktur; bu yüzden `leftIcon` ve `rightIcon`'a `accessibilityLabel` verin. Label içindeki
@@ -165,8 +166,8 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
 ```tsx
 <Header
   title="Home"
-  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
-  rightIcon={{ name: 'notification', onPress: () => {} }}
+  leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer(), accessibilityLabel: 'Menu' }}
+  rightIcon={{ name: 'notification', onPress: () => {}, accessibilityLabel: 'Notifications' }}
 />
 ```
 
@@ -175,7 +176,7 @@ Kapalı ya da açık ve yatay tutulan bir iPhone Duo'da geri kontrolü, `leftIco
 ```tsx
 <Header
   title="Edit Profile"
-  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID) }}
-  rightIcon={{ name: 'tick', onPress: handleSave }}
+  leftIcon={{ name: 'remove-big', onPress: () => Modal.hideModal(EDIT_PROFILE_MODAL_ID), accessibilityLabel: 'Close' }}
+  rightIcon={{ name: 'tick', onPress: handleSave, accessibilityLabel: 'Save' }}
 />
 ```

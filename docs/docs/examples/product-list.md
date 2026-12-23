@@ -131,8 +131,8 @@ export default function ProductListScreen({ navigation }) {
     <Container noPadding>
       <Header
         title="Products"
-        leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer() }}
-        rightIcon={{ name: 'notification', onPress: () => navigation.navigate('Notifications') }}
+        leftIcon={{ name: 'burgermenu', onPress: () => navigation.openDrawer(), accessibilityLabel: 'Menu' }}
+        rightIcon={{ name: 'notification', onPress: () => navigation.navigate('Notifications'), accessibilityLabel: 'Notifications' }}
       />
       
       <Content flex={1} noPadding>

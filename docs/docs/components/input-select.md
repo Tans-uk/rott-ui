@@ -86,6 +86,8 @@ The select field is a button that reads its own text. In the sheet, the back but
 Selects without a `modalId` share one sheet id. Only the select whose sheet is open updates it.
 A select that mounts while a sheet is open takes it over when the sheet has its id and `name` and
 the select that opened it is no longer mounted, for example when a loader stood in for the field.
+Selects that repeat with the same `name`, for example one in every row of a list, need a `modalId`
+of their own each: the takeover goes by the `name`.
 
 ## Related
 

@@ -213,7 +213,7 @@ on which icons are present:
   name='search'
   type='default'
   leftIcon={{name: 'search'}}
-  rightIcon={{name: 'remove-big', onPress: clear}}
+  rightIcon={{name: 'remove-big', onPress: clear, accessibilityLabel: 'Clear'}}
 />
 
 // No icons — text spans the full width
@@ -327,8 +327,9 @@ the field's outer container — it no longer leaks into the inner `TextInput`.
   translated names; `accessibilityLabel` on that icon replaces the name.
 - A pressable icon of your own needs `accessibilityLabel`. So does a pressable `label.icon`, which
   now takes that field: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
-- An icon without `onPress`, a label icon without `onPress` and the lock of a disabled field are
-  hidden from screen readers.
+- An icon or a label icon without `onPress` and without `accessibilityLabel` is hidden from screen
+  readers; with an `accessibilityLabel` it is read by that name and is not a button. The lock of a
+  disabled field is always hidden.
 - In development, a `[rott-ui] Input:` warning tells you about a pressable icon without a name, a
   `checkbox` with neither `description` nor `accessibilityLabel`, a `toggle` that shows its input
   without `inputLabel`, and a text field with no `label`, `accessibilityLabel` or `placeholder` of

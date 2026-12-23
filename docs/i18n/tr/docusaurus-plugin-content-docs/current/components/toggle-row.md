@@ -111,7 +111,8 @@ kalır ve açıklamayı accessibility hint'i olarak taşır.
   kullanıcıları ona ulaşabilir. Action'ı çalıştırmak ikonun `onPress`'ini çağırır ve toggle etmez. Aynı label'lı iki ikon
   bir kez sunulur, soldaki.
 - `accessibilityLabel`'ı olmayan basılabilir bir ikonun adı yoktur ve sunulmaz; development'ta bir kez uyarı yazılır.
-- `onPress`'i olmayan bir ikon süslemedir.
+- `onPress`'i ve `accessibilityLabel`'ı olmayan bir ikon süslemedir; `accessibilityLabel`'ı varsa, ekran okuyucunun
+  ulaşabildiği yerde o adla okunur.
 - Bir ikon ekran okuyucu action'ı ile tetiklendiğinde `onPress` bir dokunma event'i değil, accessibility action
   event'ini alır; bu yüzden handler'lar dokunma konumuna güvenmemelidir.
 - `title` veya `description` içine koyduğunuz basılabilir bir element dokunan kullanıcılar için kendi basmasını korur;

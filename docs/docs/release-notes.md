@@ -689,7 +689,7 @@ description, and what was checked on devices, is in the
 - Text fields are named by their visible `label`. The icons the library draws itself (password eye,
   calendar, contacts, IBAN clear and QR, back, search clear) have translated names, with six new
   [`A11Y.*` keys](./guides/internationalization.md#screen-reader-keys).
-- Icons that cannot be pressed are hidden from screen readers.
+- Icons that cannot be pressed and have no `accessibilityLabel` are hidden from screen readers.
 - A pressable, named icon inside a `CommonItem`, select, checkbox or `ToggleRow` row is an
   accessibility action of the row. `ToggleRow` no longer names an icon by its file name.
 - `label.icon` of `Input` takes an `accessibilityLabel`.
