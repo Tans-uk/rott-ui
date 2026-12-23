@@ -141,14 +141,6 @@ export const SelectInput: FC<SelectInputProps> = ({
     }
   }
 
-  const handleSelectInputModal = () => {
-    if (disabled || readOnly || isLoading) return
-    !!onTouched && onTouched()
-    showModal()
-  }
-
-  const backLabel = formatMessage('COMMON.BACK')
-
   const selectModal: InternalModalProps = {
     id: modalId ?? ModalIdEnum.SelectInput,
     backgroundColor: themeConfig.colors['grey-900'],
@@ -170,7 +162,7 @@ export const SelectInput: FC<SelectInputProps> = ({
       marginBottom: searchable ? 0 : 16,
       leftIcon: {
         name: 'chevron-left',
-        accessibilityLabel: backLabel,
+        accessibilityLabel: formatMessage('COMMON.BACK'),
         mode: 'stroke',
         width: 24,
         height: 24,
@@ -211,8 +203,14 @@ export const SelectInput: FC<SelectInputProps> = ({
       Modal.hideModal(modalId ?? ModalIdEnum.SelectInput)
     },
   }
-  // The label stands for the language: without it a switch would leave the old header in the sheet.
-  const {showModal} = useModal(selectModal, [list, selectItem, selectItems, backLabel])
+  const {showModal} = useModal(selectModal, [list, selectItem, selectItems])
+
+  const handleSelectInputModal = () => {
+    if (disabled || readOnly || isLoading) return
+    !!onTouched && onTouched()
+    // The hook keeps an older object; this render's one has the names in the current language.
+    showModal(selectModal)
+  }
 
   useEffect(() => {
     if (defaultValue && !multiSelection) handleItem(defaultValue as string)

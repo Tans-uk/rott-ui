@@ -2,10 +2,13 @@ import React from 'react'
 
 import {StyleSheet} from 'react-native'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, waitFor, within} from '../../../__tests__/utils/testUtils'
 import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
 import {RottProvider, themeConfig} from '../../../providers'
 import {SelectInput} from '../components'
+
+// The setup's useIntl keeps one language, so a SelectInput would not render again on a switch.
+jest.unmock('react-intl')
 
 /** The nearest view around a node that paints a ground: the built-in empty state's frame. */
 const groundAround = (node: {parent: any}) => {
@@ -608,6 +611,38 @@ describe('Select Input -> Custom Input', () => {
       fireEvent.press(getByRole('button', {name: 'Clear'}))
 
       expect(getByTestId(testId.search.searchInputTestId)).toHaveProp('value', '')
+    })
+
+    it('leaves an open sheet alone when the language changes, also with a second select', async () => {
+      // Without a modalId both sheets have the same id, so an update of one would reach the other.
+      const ui = (
+        <>
+          <SelectInput
+            name='city'
+            testID='city'
+            placeholder='City'
+            list={[{label: 'Ankara', value: 'ankara'}]}
+          />
+          <SelectInput
+            name='country'
+            testID='country'
+            placeholder='Country'
+            list={[{label: 'Turkey', value: 'turkey'}]}
+          />
+        </>
+      )
+      const {getByTestId, rerenderAsync} = await render(inLanguage('en-US', ui), {
+        wrapper: undefined,
+      })
+      fireEvent.press(within(getByTestId('city')).getByTestId(testId.select.selectSelectionTestId))
+
+      await rerenderAsync(inLanguage('tr-TR', ui))
+
+      const sheet = within(getByTestId(testId.select.modalTestId))
+      expect(sheet.getByText('City')).toBeOnTheScreen()
+      expect(sheet.queryByText('Country')).toBeNull()
+      expect(sheet.getByText('Ankara')).toBeOnTheScreen()
+      expect(sheet.queryByText('Turkey')).toBeNull()
     })
 
     it('uses the language of the app, also after a switch', async () => {
