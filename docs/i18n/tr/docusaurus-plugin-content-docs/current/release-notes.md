@@ -17,6 +17,11 @@ migration adımıyla birlikte listelenir.
 
 **Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Native iOS koduyla iPhone Duo desteği de ekleniyor; bu yüzden uygulamaların pod'ları yeniden kurup rebuild alması gerekiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
 
+Bu, 0.16.1'den sonraki ilk release'tir. 0.17.0 sürümü hazırlanmış ama npm'de hiç yayımlanmamıştı:
+onun değişiklikleri bu release'in parçasıdır ve diğerleriyle birlikte burada listelenir. Bunlar
+`Input` için multiline text area'lar, label `inset` seçeneği, `Content`'in içteki scroll view'ına
+erişim ve varsayılan `Input` label'larını hafifçe kaydıran bir görsel düzeltmedir.
+
 ### Breaking change'ler {#breaking-changes}
 
 - **Paket artık native iOS kodu içeriyor.** Pod'ları yeniden kurun ve uygulamayı rebuild edin. Yalnız
@@ -614,6 +619,19 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   Kontrol edin: büyütülmüş sistem yazı boyutunda bir buton boyutundan uzun olabilir ve altındakini
   kaydırır; `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` ve `ResultScreen` butonları da
   öyle. Testler: bkz. [Breaking change'ler](#breaking-changes) altındaki büyük yazı maddesi.
+- **`Input` label'ları artık her ekran boyutunda alanlarıyla aynı girintiyi kullanıyor.** Label'ın girintisi
+  iki kez, alanınki bir kez ölçekleniyordu; bu yüzden yalnız 390×844 ekranda örtüşüyorlardı. Label
+  telefonlarda yaklaşık 2–3 point (430×932: 20'den 18'e; 375×667: 13'ten 16'ya), tabletlerde daha
+  fazla kayar (1024×1366: 69'dan 42'ye). Kontrol: `Input` label'ı içeren snapshot'larda
+  `paddingHorizontal` değişir; eski girintiye göre elle hizaladığınız bir label küçük bir ayar
+  isteyebilir. `otp` label'ları yerinden oynamaz. Android'de native text field, önceden olduğu gibi
+  kendi 4dp yatay padding'ini ekler; bu yüzden metin orada hâlâ label'ın 4dp sağından başlar.
+- **`Input type="default" multiline` artık tek satır yüksekliğinde takılı kalmıyor.** Aşağıdaki
+  "Multiline" maddesine bakın. Kontrol: `style` verilmemiş mevcut bir multiline alan artık daha
+  yüksek ve kullanıcı yazdıkça büyüyor; sınırlamak için `maxHeight` verin. Kendi `style`'ı olan
+  multiline alanlar eskisi gibi davranır.
+- `Input type="default"`, `style` `undefined` verildiğinde text style'ını korur; önceden yüksekliğini,
+  fontunu ve rengini kaybediyordu.
 
 ### Eklenenler {#added-0180}
 
@@ -650,6 +668,16 @@ Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkler
   `grey-100` ve `grey-900` olarak kalıyor; bu yüzden bunlar verilmeyen bir `Tab` eskisi gibi görünür.
   Bunlarla açık renkli bir zemindeki tab'ların başlıkları okunabilir; bkz.
   [Tab](./components/tab.md#title-colours).
+- **Multiline text area'lar.** `multiline` ile `rows` (ya da `numberOfLines`) görünen en az satır
+  sayısıdır, alan metniyle birlikte büyür, `maxHeight` verilirse sınırdan sonra içinde kayar. Metin
+  üstten başlar, icon'lar ilk satırda durur, minimum yükseklik sistem font boyutunu izler ve
+  `keyboard="alphanumeric"` satır sonlarını korur. Bkz. [Input](./components/input.md#multiline).
+- **Label `inset`**: `'field'` (varsayılan) label'ı alanın içindeki metinle hizalar, `'border'` alanın
+  dış kenarına yaslar, number girintiyi doğrudan belirler.
+- **`Content` `scrollViewProps`**: içteki scroll view'ın `onScroll`, `ref`, `onMomentumScrollEnd` ve
+  diğer prop'ları; infinite scroll ya da koddan scroll etmek için. `children`,
+  `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace` `Content`'in
+  kontrolünde kalır. Bkz. [Content](./components/content.md#scroll-events-and-ref).
 
 ### Ekran okuyucular {#screen-readers-0180}
 
@@ -728,47 +756,10 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   boyutlarında, kapalı iPhone Duo simulator'ında (side bar) ve font scale 2.0'da bir Android
   emulator'ında (API 35) görüldü; orada boşta duran uygulama CPU kullanmadı. Henüz kontrol
   edilmedi: gerçek bir telefon.
-
-## 0.17.0 {#0170}
-
-**Text area'lar, label hizası ve scroll erişimi.** `Input` artık `multiline`'ı gerçekten destekliyor,
-label'ı alanın border'ına yaslanabiliyor ve `Content` içteki scroll view'a erişim veriyor. Bir görsel
-düzeltme varsayılan label'ları hafifçe kaydırıyor; neyin kontrol edileceğiyle birlikte en başta.
-
-### Düzeltmeler {#fixed-1}
-
-- **`Input` label'ları artık her ekran boyutunda alanlarıyla aynı girintiyi kullanıyor.** Label'ın girintisi
-  iki kez, alanınki bir kez ölçekleniyordu; bu yüzden yalnız 390×844 ekranda örtüşüyorlardı. Label
-  telefonlarda yaklaşık 2–3 point (430×932: 20'den 18'e; 375×667: 13'ten 16'ya), tabletlerde daha
-  fazla kayar (1024×1366: 69'dan 42'ye). Kontrol: `Input` label'ı içeren snapshot'larda
-  `paddingHorizontal` değişir; eski girintiye göre elle hizaladığınız bir label küçük bir ayar
-  isteyebilir. `otp` label'ları yerinden oynamaz. Android'de native text field, önceden olduğu gibi
-  kendi 4dp yatay padding'ini ekler; bu yüzden metin orada hâlâ label'ın 4dp sağından başlar.
-- **`Input type="default" multiline` artık tek satır yüksekliğinde takılı kalmıyor.** Aşağıdaki
-  "Multiline" maddesine bakın. Kontrol: `style` verilmemiş mevcut bir multiline alan artık daha
-  yüksek ve kullanıcı yazdıkça büyüyor; sınırlamak için `maxHeight` verin. Kendi `style`'ı olan
-  multiline alanlar eskisi gibi davranır.
-- `Input type="default"`, `style` `undefined` verildiğinde text style'ını korur; önceden yüksekliğini,
-  fontunu ve rengini kaybediyordu.
-
-### Eklenenler {#added}
-
-- **Multiline text area'lar.** `multiline` ile `rows` (ya da `numberOfLines`) görünen en az satır
-  sayısıdır, alan metniyle birlikte büyür, `maxHeight` verilirse sınırdan sonra içinde kayar. Metin
-  üstten başlar, icon'lar ilk satırda durur, minimum yükseklik sistem font boyutunu izler ve
-  `keyboard="alphanumeric"` satır sonlarını korur. Bkz. [Input](./components/input.md#multiline).
-- **Label `inset`**: `'field'` (varsayılan) label'ı alanın içindeki metinle hizalar, `'border'` alanın
-  dış kenarına yaslar, number girintiyi doğrudan belirler.
-- **`Content` `scrollViewProps`**: içteki scroll view'ın `onScroll`, `ref`, `onMomentumScrollEnd` ve
-  diğer prop'ları; infinite scroll ya da koddan scroll etmek için. `children`,
-  `contentContainerStyle`, `refreshControl`, `enabled` ve `extraKeyboardSpace` `Content`'in
-  kontrolünde kalır. Bkz. [Content](./components/content.md#scroll-events-and-ref).
-
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
-
-- iOS simulator'da ve Android emulator'da (Debug) kontrol edildi: satır sayısı, büyüme, `maxHeight`,
-  icon'lar, label inset'leri, `onScroll` ve `scrollTo`. Release build'ler, gerçek cihazlar, tabletler
-  ve büyük sistem font boyutları henüz kontrol edilmedi.
+- Multiline text area'lar, label inset'leri ve `Content` `scrollViewProps` iOS simulator'da ve
+  Android emulator'da (Debug) kontrol edildi: satır sayısı, büyüme, `maxHeight`, icon'lar, label
+  inset'leri, `onScroll` ve `scrollTo`. Bunlar için henüz kontrol edilmeyenler: Release build'ler,
+  gerçek cihazlar, tabletler ve büyük sistem font boyutları.
 
 ## 0.16.1 {#0161}
 
