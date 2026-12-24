@@ -21,6 +21,11 @@ the package. The theme's reference device and fonts take effect, sizes accept pe
 modal no longer needs `visible: true` to be drawn. It also adds iPhone Duo support, with native iOS
 code, so apps have to reinstall pods and rebuild. What to check is listed with each change.
 
+This is the first release after 0.16.1. A version 0.17.0 was prepared but never published to npm:
+its changes are part of this release and are listed here with the rest. They are multiline text
+areas for `Input`, a label `inset` option and access to `Content`'s inner scroll view, and one
+visual fix that moves default `Input` labels slightly.
+
 ### Breaking changes
 
 - **The package now contains native iOS code.** Reinstall pods and rebuild the app. Only the New
@@ -641,6 +646,18 @@ the fonts (see the font migration above).
   what is below it; the buttons of `ButtonGroup`, `AlertDialog`, `ActionMenu`, `EmptyState` and
   `ResultScreen` do the same. Tests: see the large-text entry under [Breaking
   changes](#breaking-changes).
+- **`Input` labels now use the same indent as their field on every screen size.** The label's
+  indent was scaled twice and the field's once, so they matched only on a 390×844 screen. The label
+  moves by about 2–3 points on phones (430×932: 20 to 18; 375×667: 13 to 16) and more on tablets
+  (1024×1366: 69 to 42). Check: snapshots that contain an `Input` label change in
+  `paddingHorizontal`, and a label you aligned by hand to the old indent may need a nudge. `otp`
+  labels do not move. On Android the native text field adds 4dp of its own side padding, as before, so
+  the text still starts 4dp to the right of the label there.
+- **`Input type="default" multiline` is no longer stuck at the single-line height.** See "Multiline"
+  below. Check: an existing multiline field without a `style` now gets taller and grows as the user
+  types; pass `maxHeight` to limit it. Multiline fields with their own `style` behave as before.
+- `Input type="default"` keeps its text style when `style` is passed as `undefined`; it used to lose
+  its height, font and colour.
 
 ### Added {#added-0180}
 
@@ -677,6 +694,17 @@ the fonts (see the font migration above).
   and `selectedTitleVariant` that of the selected one; both take a theme colour name. The defaults
   stay `grey-100` and `grey-900`, so a `Tab` without them looks as before. With them, the titles of
   tabs on a light ground can be read; see [Tab](./components/tab.md#title-colours).
+- **Multiline text areas.** With `multiline`, `rows` (or `numberOfLines`) is the minimum number of
+  visible lines, the field grows with its text, and `maxHeight` makes it scroll inside instead. Text
+  starts at the top, icons sit on the first line, the minimum height follows the system font size,
+  and `keyboard="alphanumeric"` keeps line breaks. See
+  [Input](./components/input.md#multiline).
+- **Label `inset`**: `'field'` (default) lines the label up with the text inside the field,
+  `'border'` puts it flush with the field's outer edge, and a number sets the inset.
+- **`Content` `scrollViewProps`**: `onScroll`, `ref`, `onMomentumScrollEnd` and the other props of the
+  inner scroll view, for infinite scrolling or scrolling from code. `Content` keeps control of
+  `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. See
+  [Content](./components/content.md#scroll-events-and-ref).
 
 ### Screen readers {#screen-readers-0180}
 
@@ -756,47 +784,10 @@ your code:
 - Bar labels with a larger system text size were seen on an iPhone simulator (iOS 27.3) at the
   accessibility sizes, on the iPhone Duo simulator closed (the side bar) and on an Android emulator
   (API 35) at font scale 2.0, where the idle app used no CPU. Still to check: a real phone.
-
-## 0.17.0
-
-**Text areas, label alignment and scroll access.** `Input` supports `multiline` properly, its label
-can sit flush with the field border, and `Content` gives access to its inner scroll view. One visual
-fix moves default labels slightly; it is listed first, with what to check.
-
-### Fixed
-
-- **`Input` labels now use the same indent as their field on every screen size.** The label's
-  indent was scaled twice and the field's once, so they matched only on a 390×844 screen. The label
-  moves by about 2–3 points on phones (430×932: 20 to 18; 375×667: 13 to 16) and more on tablets
-  (1024×1366: 69 to 42). Check: snapshots that contain an `Input` label change in
-  `paddingHorizontal`, and a label you aligned by hand to the old indent may need a nudge. `otp`
-  labels do not move. On Android the native text field adds 4dp of its own side padding, as before, so
-  the text still starts 4dp to the right of the label there.
-- **`Input type="default" multiline` is no longer stuck at the single-line height.** See "Multiline"
-  below. Check: an existing multiline field without a `style` now gets taller and grows as the user
-  types; pass `maxHeight` to limit it. Multiline fields with their own `style` behave as before.
-- `Input type="default"` keeps its text style when `style` is passed as `undefined`; it used to lose
-  its height, font and colour.
-
-### Added
-
-- **Multiline text areas.** With `multiline`, `rows` (or `numberOfLines`) is the minimum number of
-  visible lines, the field grows with its text, and `maxHeight` makes it scroll inside instead. Text
-  starts at the top, icons sit on the first line, the minimum height follows the system font size,
-  and `keyboard="alphanumeric"` keeps line breaks. See
-  [Input](./components/input.md#multiline).
-- **Label `inset`**: `'field'` (default) lines the label up with the text inside the field,
-  `'border'` puts it flush with the field's outer edge, and a number sets the inset.
-- **`Content` `scrollViewProps`**: `onScroll`, `ref`, `onMomentumScrollEnd` and the other props of the
-  inner scroll view, for infinite scrolling or scrolling from code. `Content` keeps control of
-  `children`, `contentContainerStyle`, `refreshControl`, `enabled` and `extraKeyboardSpace`. See
-  [Content](./components/content.md#scroll-events-and-ref).
-
-### Needs a device check
-
-- Checked on the iOS simulator and the Android emulator (Debug): row count, growth, `maxHeight`,
-  icons, label insets, `onScroll` and `scrollTo`. Release builds, real devices, tablets and large
-  system font sizes are still to check.
+- Multiline text areas, label insets and `Content` `scrollViewProps` were checked on the iOS
+  simulator and the Android emulator (Debug): row count, growth, `maxHeight`, icons, label insets,
+  `onScroll` and `scrollTo`. Still to check for these: Release builds, real devices, tablets and
+  large system font sizes.
 
 ## 0.16.1
 
