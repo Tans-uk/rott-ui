@@ -13,6 +13,44 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.18.1
+
+**Fixes for newer React Native versions, newer iPhones and the contacts picker.** A fix release; no
+API changes.
+
+### Fixed
+
+- **An app under `RottProvider` starts again in a development build on React Native 0.87 and later.**
+  `RottProvider` keeps a hidden modal, and a modal that is not visible read `InteractionManager`,
+  which React Native 0.87 removed: the first render threw, and so did closing any modal. Release
+  builds were not affected. On 0.82 to 0.86 the same read printed a deprecation warning; that is
+  gone too. Since React Native 0.80 such handles do nothing by default, so nothing else changes
+  there. On 0.79 and older, a callback given to `InteractionManager.runAfterInteractions` no longer
+  waits for a modal's 250 ms close animation.
+- **A tap anywhere on the OTP input's cells reaches its field again on React Native 0.85 and later.**
+  The hidden field was placed with `StyleSheet.absoluteFillObject`, which 0.85 removed, so it no
+  longer covered the cells. Release builds were affected as well. `Skeleton` used the same style and
+  no longer does; its look does not change.
+- **A full-screen modal's header no longer overlaps the clock and the Dynamic Island on iPhones that
+  `react-native-device-info` does not know.** That package recognises a notch or a Dynamic Island by
+  model name, so an iPhone newer than its list (up to version 15.0.2 the iPhone 17e and the
+  iPhone 18 family; before 14.1.0 also the iPhone 16e, the other iPhone 17 models and the
+  iPhone Air) got the spacing of a phone without one. The header now takes the measured safe area
+  there. Phones that are recognised, iPads and Android look as before.
+- **The contacts button of `Input type="phone"` no longer erases the number the user typed.** When
+  the picker failed to open, or the picked contact had no digits, the field was cleared. Now it keeps
+  its text, and `onChangeText` is not called.
+- **The README's install command includes `@react-native-community/datetimepicker`**, which was
+  missing although it is required.
+
+### Needs a device check
+
+- The header was checked on the iPhone 17 (also with the keyboard open, and after the app came back
+  from the background) and iPhone 18 Pro simulators, and on the iPhone Duo
+  simulator closed, open sideways and open upright, where nothing changes (iOS 27.3, Debug). The
+  React Native fixes were checked with the JavaScript of React Native 0.89.1 in tests, not yet in an
+  app built with it. Still to check: a real iPhone, and the contacts picker on a real device.
+
 ## 0.18.0
 
 **A new default look, and options that were ignored now work.** The default colours, fonts and

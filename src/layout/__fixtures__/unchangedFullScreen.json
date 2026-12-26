@@ -1021,7 +1021,7 @@
                                                   "type": "View",
                                                   "props": {
                                                     "style": {
-                                                      "height": 47
+                                                      "height": 20
                                                     }
                                                   },
                                                   "children": null

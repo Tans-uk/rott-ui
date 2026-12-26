@@ -8,7 +8,8 @@ import {
 // The output of the sources from before a fullScreen modal knew about a Duo (commit a8c4af8). A
 // notch and a Dynamic Island give the same one.
 // Only the maxFontSizeMultiplier of the bar labels and the accessibility props of the modal (its
-// body and close button) changed since.
+// body and close button) changed since. The plain phone was recorded with the top inset of a notch
+// (47); it has 20 now, which only the Container's top space shows.
 import recorded from '../__fixtures__/unchangedFullScreen.json'
 import {act} from '../../__tests__/utils/testUtils'
 

@@ -4,6 +4,7 @@ import {AccessibilityInfo, StyleSheet, Text, TextInput, View} from 'react-native
 
 import {themeConfig} from '../../../providers'
 import {colorFromVariant} from '../../../utils'
+import {absoluteFill} from '../../../utils/absoluteFill'
 import {resolveFontFamily} from '../../../utils/resolveFontFamily'
 import type {OtpCellAlign, OtpInputProps} from '../models'
 import {normalizeOtpLength, sanitizeOtp} from '../utils/sanitizeOtp'
@@ -46,7 +47,7 @@ const styles = StyleSheet.create({
     borderRadius: 1,
   },
   field: {
-    ...StyleSheet.absoluteFillObject,
+    ...absoluteFill,
     opacity: 0.02,
     fontSize: 1,
     color: 'transparent',

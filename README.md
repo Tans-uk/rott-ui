@@ -41,7 +41,9 @@ yarn add @tansuk/rott-ui
 
 ### Peer dependencies
 
-All 19 are required for full functionality.
+All of them are required for full functionality, except `react-native-tab-view`, which is optional.
+Without it, `TabWidget` tabs still switch on tap, but you cannot swipe between them. Swiping also
+needs `react-native-pager-view`.
 
 ```bash
 npm install react react-native react-intl date-fns \
@@ -52,12 +54,13 @@ npm install react react-native react-intl date-fns \
   react-native-tab-view react-native-toast-notifications \
   react-native-keyboard-controller react-native-edge-to-edge \
   react-native-worklets react-native-select-contact \
-  @react-native-community/netinfo
+  @react-native-community/netinfo @react-native-community/datetimepicker
 ```
 
 | Package | Required version |
 |---|---|
 | `react`, `react-native` | any |
+| `@react-native-community/datetimepicker` | `>=8.0.0` |
 | `@react-native-community/netinfo` | `>=11.0.0` |
 | `@shopify/flash-list` | `>=1.8.0` |
 | `date-fns` | `>=4.0.0` |
@@ -72,7 +75,7 @@ npm install react react-native react-intl date-fns \
 | `react-native-select-contact` | `>=1.6.3` |
 | `react-native-svg` | `>=15.12.0` |
 | `react-native-svg-transformer` | `>=1.5.1` |
-| `react-native-tab-view` | `>=4.0.2` |
+| `react-native-tab-view` | `>=4.0.2` (optional) |
 | `react-native-toast-notifications` | `>=3.4.0` |
 | `react-native-worklets` | `>=0.4.0` |
 

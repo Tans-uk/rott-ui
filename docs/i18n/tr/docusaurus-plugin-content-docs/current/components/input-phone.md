@@ -50,7 +50,7 @@ Başka formattaki numaralar için [`type='numeric'`](/docs/components/input-nume
 
 ## Rehberden Seçim {#contacts-picker}
 
-Sağdaki ikon rehberi açar. Android'de önce `READ_CONTACTS` iznini ister. `selectContacts={false}` ile kapatabilirsiniz:
+Sağdaki ikon rehberi açar. Android'de önce `READ_CONTACTS` iznini ister. Kullanıcı vazgeçtiğinde, rehber açılamadığında ya da seçilen kişinin numarası olmadığında alan metnini korur ve `onChangeText` çağrılmaz. `selectContacts={false}` ile kapatabilirsiniz:
 
 ```tsx
 <Input

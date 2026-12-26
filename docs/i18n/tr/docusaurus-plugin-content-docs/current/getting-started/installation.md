@@ -46,7 +46,7 @@ npm install react react-native react-intl date-fns \
 | Package                                  | Amaç                             | Sürüm    | Tip                          |
 | ---------------------------------------- | -------------------------------- | -------- | ---------------------------- |
 | `@shopify/flash-list`                    | Yüksek performanslı listeler     | ≥1.8.0   | peer                         |
-| `react-native-reanimated`                | Akıcı animasyonlar               | 4.0.1    | peer                         |
+| `react-native-reanimated`                | Akıcı animasyonlar               | ≥4.0.0   | peer                         |
 | `react-native-safe-area-context`         | Safe area yönetimi               | ≥5.4.1   | peer                         |
 | `react-native-svg`                       | SVG ikon desteği                 | ≥15.12.0 | peer                         |
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                         |

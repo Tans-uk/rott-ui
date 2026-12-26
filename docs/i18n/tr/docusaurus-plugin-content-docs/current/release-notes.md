@@ -13,6 +13,46 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.18.1 {#0181}
+
+**Yeni React Native sürümleri, yeni iPhone'lar ve rehberden seçim için düzeltmeler.** Bir düzeltme
+release'i; API değişikliği yok.
+
+### Düzeltmeler {#fixed}
+
+- **`RottProvider` altındaki bir uygulama, React Native 0.87 ve üstünde development build'de yeniden
+  açılıyor.** `RottProvider` gizli bir modal tutar ve görünmeyen bir modal, React Native 0.87'nin
+  kaldırdığı `InteractionManager`'ı okuyordu: ilk render hata fırlatıyordu, herhangi bir modal'ı
+  kapatmak da. Release build'ler etkilenmiyordu. 0.82 ile 0.86 arasında aynı okuma bir deprecation
+  uyarısı basıyordu; o da kalktı. React Native 0.80'den beri bu tür handle'lar varsayılan olarak
+  hiçbir şey yapmadığı için orada başka bir şey değişmiyor. 0.79 ve altında
+  `InteractionManager.runAfterInteractions`'a verilen bir callback artık bir modal'ın 250 ms'lik
+  kapanma animasyonunu beklemiyor.
+- **React Native 0.85 ve üstünde OTP input'un hücrelerinin herhangi bir yerine dokunmak yeniden
+  field'a ulaşıyor.** Gizli field, 0.85'in kaldırdığı `StyleSheet.absoluteFillObject` ile
+  yerleştiriliyordu; bu yüzden hücreleri kaplamıyordu. Release build'ler de etkileniyordu. `Skeleton`
+  da aynı stili kullanıyordu, artık kullanmıyor; görünümü değişmiyor.
+- **`react-native-device-info`'nun tanımadığı iPhone'larda full-screen bir modal'ın header'ı artık
+  saatle ve Dynamic Island'la üst üste binmiyor.** O package notch'u ya da Dynamic Island'ı model adından tanır; bu yüzden
+  listesinden yeni bir iPhone (15.0.2 dahil iPhone 17e ve iPhone 18 ailesi; 14.1.0 öncesinde ayrıca
+  iPhone 16e, diğer iPhone 17 modelleri ve iPhone Air) notch'u ve Dynamic Island'ı olmayan bir
+  telefonun boşluğunu alıyordu. Header orada artık ölçülen safe area'yı kullanıyor. Tanınan
+  telefonlar, iPad'ler ve Android eskisi gibi görünür.
+- **`Input type="phone"` rehber butonu artık kullanıcının yazdığı numarayı silmiyor.** Rehber
+  açılamadığında ya da seçilen kişide hiç rakam olmadığında alan temizleniyordu. Artık metnini
+  koruyor ve `onChangeText` çağrılmıyor.
+- **README'deki kurulum komutu artık `@react-native-community/datetimepicker`'ı içeriyor**; zorunlu
+  olduğu halde eksikti.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+
+- Header iPhone 17 (klavye açıkken ve uygulama arka plandan döndükten sonra da) ve iPhone 18 Pro
+  simülatörlerinde, ayrıca hiçbir şeyin değişmediği iPhone Duo
+  simülatöründe kapalı, yatay açık ve dikey açık halde kontrol edildi (iOS 27.3, Debug). React Native
+  düzeltmeleri testlerde React Native 0.89.1'in JavaScript'iyle kontrol edildi, henüz onunla build
+  alınmış bir uygulamada değil. Hâlâ kontrol edilecek: gerçek bir iPhone ve gerçek cihazda rehberden
+  seçim.
+
 ## 0.18.0 {#0180}
 
 **Yeni bir default görünüm ve yok sayılan seçenekler artık çalışıyor.** Default renkler, font'lar ve paketle gelen görseller bir Rottweiler theme'ine geçiyor; Rott UI'ın çıktığı uygulamaya ait hiçbir şey pakette kalmıyor. Theme'deki referans cihaz ve font'lar etkili oluyor, boyutlar yüzde kabul ediyor ve bir modal'ın çizilmesi için artık `visible: true` gerekmiyor. Native iOS koduyla iPhone Duo desteği de ekleniyor; bu yüzden uygulamaların pod'ları yeniden kurup rebuild alması gerekiyor. Neyin kontrol edileceği her değişikliğin yanında yazıyor.
@@ -297,7 +337,7 @@ export const config = defineRottConfig({
 
 Bir paletin geri getiremediği iki şey var: yukarıdaki okunaklı metin renkleri (yani palet ne olursa olsun `secondary` butonun metni koyu, `info` butonun metni beyazdır; değiştirmek için `color` verin) ve font'lar (yukarıdaki font migration'ına bakın).
 
-### Düzeltmeler {#fixed}
+### Düzeltmeler {#fixed-1}
 
 - **Select artık başka bir select'in açık sheet'ine yazmıyor.** `modalId`'si olmayan select'ler aynı
   sheet id'sini paylaşır ve bir select, kendi listesi ya da seçimi değiştiğinde başlığını ve
@@ -713,7 +753,7 @@ Bu seçeneklerin hiçbir zaman etkisi olmadı. İleride bir release'te kaldırı
   Bunun yerine `style` içinde verin. Kontrol edin: `flex` veren bir `Label` eskisi gibi görünür;
   değeri `style`'a taşımak onu etkili hale getirir ve layout'u değiştirebilir.
 
-### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check}
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-1}
 
 - iPhone Duo, simulator'da (iOS 27.3, Xcode 27.3): kapalı dik ve yatay, açık yatay ve dik, yarı açık
   yatay ve dik, uygulama soldayken ve sağdayken Split View. Bunların her birinde her component

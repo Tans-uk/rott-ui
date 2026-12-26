@@ -9,7 +9,6 @@ import React, {
 } from 'react'
 
 import {
-  InteractionManager,
   Keyboard,
   Platform,
   Modal as RNModal,
@@ -57,6 +56,8 @@ const PILL_HIT_SLOP = {top: 10, bottom: 10}
 const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
+/** Above the 20 of an iPhone without a cut-out; the context's limit for Android is the same. */
+const PLAIN_STATUS_BAR_MAX = 24
 
 const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
   'portrait',
@@ -154,6 +155,25 @@ export const ModalComponent: FC<ModalProps> = ({
     clearOf.top = 0
     if (width > height && height >= TWO_PANE_MIN_SIDE) clearOf.left = clearOf.right = 0
   }
+
+  // Behind a fullScreen modal the page is out of the window, where its insets can drop to 0. So for
+  // the header the largest top inset since the modal became visible counts, also while it closes.
+  const largestTop = useRef(0)
+  const wasVisible = useRef(false)
+  if (visible) largestTop.current = wasVisible.current ? Math.max(largestTop.current, top) : top
+  wasVisible.current = visible
+
+  // The context knows an iPhone's cut-out by the model name, so a newer model has neither flag. There
+  // the measured inset, in real pixels, keeps the header clear of it. Not on an iPad: it has no
+  // cut-out, but since iPadOS 26 its top inset is over the limit as well.
+  const unknownCutOut =
+    Platform.OS === 'ios' &&
+    !Platform.isPad &&
+    fillsWindow &&
+    !clearOf &&
+    !hasNotch &&
+    !hasDynamicIsland &&
+    largestTop.current > PLAIN_STATUS_BAR_MAX
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -272,8 +292,6 @@ export const ModalComponent: FC<ModalProps> = ({
     []
   )
 
-  const closeAnimationDuration = 250
-
   // Like an outside tap, a swipe also hides: an onClose that does not hide would otherwise leave the
   // sheet in the stack, off screen but blocking touches. A second hide by id is a no-op.
   const panResponder = useMemo(
@@ -368,29 +386,7 @@ export const ModalComponent: FC<ModalProps> = ({
     }
   }
   useEffect(() => {
-    if (visible) {
-      translateY.value = 0
-
-      return undefined
-    }
-
-    // The handle lasts for the close animation. Whichever comes first, the timer or this effect's
-    // cleanup (the modal shows again, or unmounts), clears it, and only once.
-    // Read once: after a test environment is torn down, reading it again from the timer throws.
-    const manager = InteractionManager
-    const handle = manager?.createInteractionHandle()
-    let cleared = false
-    const clear = () => {
-      if (cleared || handle === undefined) return
-      cleared = true
-      manager.clearInteractionHandle(handle)
-    }
-    const timer = setTimeout(clear, closeAnimationDuration)
-
-    return () => {
-      clearTimeout(timer)
-      clear()
-    }
+    if (visible) translateY.value = 0
   }, [visible])
 
   // The root instance takes over the next modal when the bottom one is removed; a sheet that
@@ -408,7 +404,8 @@ export const ModalComponent: FC<ModalProps> = ({
             testID: 'modal-full-screen-header-test-id',
             style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
           })}
-          {...(clearOf && fillsWindow
+          {...(unknownCutOut && {style: {paddingTop: largestTop.current}})}
+          {...((clearOf && fillsWindow) || unknownCutOut
             ? undefined
             : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
           backgroundColor={
