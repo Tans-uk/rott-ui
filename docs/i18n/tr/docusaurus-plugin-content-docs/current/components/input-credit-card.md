@@ -1,6 +1,6 @@
 ---
 title: Credit Card Input
-description: Maskeleme ve validation destekli kredi kartı numarası input'u
+description: "Credit Card Input, otomatik biçimlendirme ve sayısal klavye sunan bir React Native kredi kartı numarası input'udur."
 ---
 
 # Credit Card Input

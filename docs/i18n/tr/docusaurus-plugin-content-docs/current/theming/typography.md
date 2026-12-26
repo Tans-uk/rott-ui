@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Tipografi
-description: Font boyutları, aileleri ve kalınlıkları
+description: "Rott UI tipografisi: font boyutları, rolleri ve kalınlıkları, paketle gelen Public Sans ve React Native'de özel font'lar."
 ---
 
 # Tipografi

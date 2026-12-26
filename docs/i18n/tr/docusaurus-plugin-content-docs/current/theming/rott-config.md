@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: rott.config.ts
-description: Autocomplete destekli, type-safe theme config'i
+description: "rott.config.ts ile React Native için type-safe theme config'i: renkler, tone'lar ve asset'ler için autocomplete."
 ---
 
 # rott.config.ts

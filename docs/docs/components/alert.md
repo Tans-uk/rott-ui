@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Alert
-description: Alert banner with title, action, close button and auto-dismiss
+description: "Alert is a React Native banner for short messages, with an optional title, action button, close button and auto-dismiss."
 ---
 
 # Alert

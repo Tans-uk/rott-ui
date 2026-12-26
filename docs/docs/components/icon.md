@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Icon
-description: SVG icon component with 100+ built-in icons
+description: "Icon renders 100+ built-in SVG icons in React Native, with custom size, theme color variants and stroke or fill modes."
 ---
 
 # Icon

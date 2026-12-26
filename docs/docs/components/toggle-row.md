@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: ToggleRow
-description: Full-width settings row with a switch, description and locked state
+description: "ToggleRow is a full-width React Native settings row with a title, description, switch and locked state."
 ---
 
 # ToggleRow

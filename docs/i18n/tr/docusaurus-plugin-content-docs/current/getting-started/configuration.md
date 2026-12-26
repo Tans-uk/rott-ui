@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Configuration
-description: RottProvider'ı ayarlayın ve uygulamanızı özelleştirin
+description: "React Native uygulamanızda Rott UI'ı RottProvider ile ayarlayın: dil, özel theme, bildirimler ve cihaz algılama."
 ---
 
 # Configuration

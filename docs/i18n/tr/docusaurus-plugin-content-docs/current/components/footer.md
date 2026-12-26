@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Footer
-description: Footer container component'i
+description: "Footer, ekran aksiyonları için alta sabitlenen ve alt safe area inset'ini dikkate alan bir React Native container'ıdır."
 ---
 
 # Footer

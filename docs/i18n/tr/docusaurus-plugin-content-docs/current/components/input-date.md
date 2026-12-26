@@ -1,6 +1,6 @@
 ---
 title: Date Input
-description: Tarih ve tarih-saat picker input'u
+description: "Date Input; platformun native tarih, saat ya da tarih-saat picker'ını açan, min/max tarih destekli React Native input'udur."
 ---
 
 # Date Input

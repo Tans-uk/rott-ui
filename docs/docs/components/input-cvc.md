@@ -1,6 +1,6 @@
 ---
 title: CVC Input
-description: Card security code input
+description: "CVC Input is a React Native field for the card security code (CVV/CVC), with a help dialog that explains the code."
 ---
 
 # CVC Input

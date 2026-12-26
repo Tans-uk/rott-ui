@@ -87,6 +87,8 @@ title: Component Name
 description: Brief description
 ---
 ```
+The frontmatter `description` is the page's meta description: write one sentence of 70 to 160 characters.
+
 3. Add the page to `sidebars.ts`
 
 ### New Guide
@@ -185,16 +187,15 @@ npm run deploy
 ### Completed ✅
 
 - Introduction and Getting Started
-- All 29 component pages
+- All 34 component pages
 - Theming documentation (colors, typography, spacing, rott.config.ts)
 - 6 comprehensive guides
 - 3 complete example apps
 - Custom components (PropsTable, ExpoSnack, ComponentDemo)
-- i18n structure
+- i18n structure and Turkish translations
 
 ### Pending 📝
 
-- Turkish translations
 - Expo Snack examples
 - Screenshots and videos
 - Search configuration (Algolia)

@@ -1,6 +1,6 @@
 ---
 title: Numeric Input
-description: Numbers only input
+description: "Numeric Input is a React Native field that accepts only integer values and opens a numeric keyboard."
 ---
 
 # Numeric Input

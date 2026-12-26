@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Separator
-description: Visual divider component
+description: "Separator draws horizontal or vertical dividers between React Native content, with custom color, size and opacity."
 ---
 
 # Separator

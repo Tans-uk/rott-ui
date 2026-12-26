@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Badge
-description: Small status label with themed tones
+description: "Badge is a small React Native status label for states such as Paid or Overdue, or a counter, colored by theme tones."
 ---
 
 # Badge

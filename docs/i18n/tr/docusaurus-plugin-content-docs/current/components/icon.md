@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Icon
-description: 100+ built-in ikon içeren SVG ikon component'i
+description: "Icon, React Native'de 100+ built-in SVG ikonu özel boyut, theme renk variant'ları ve stroke/fill modlarıyla render eder."
 ---
 
 # Icon

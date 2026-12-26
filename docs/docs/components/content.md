@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Content
-description: Scrollable content container with keyboard handling
+description: "Content is a scrollable React Native container with keyboard avoidance, pull-to-refresh support and bottom menu spacing."
 ---
 
 # Content

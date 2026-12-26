@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: ImageBackground
-description: Background image container
+description: "ImageBackground wraps React Native content in a background image, with splash screen and hero section examples."
 ---
 
 # ImageBackground

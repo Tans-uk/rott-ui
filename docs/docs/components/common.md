@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Common
-description: Common UI patterns (CommonItem, CommonItemGroup, CommonItemContainer)
+description: "Common React Native UI patterns in Rott UI: CommonItem list rows, CommonItemGroup with separators and CommonItemContainer."
 ---
 
 # Common

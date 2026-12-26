@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Configuration
-description: Configure RottProvider and customize your app
+description: "Configure Rott UI with RottProvider in your React Native app: language, custom theme, notifications and device detection."
 ---
 
 # Configuration

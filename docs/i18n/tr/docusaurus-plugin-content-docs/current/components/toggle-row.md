@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: ToggleRow
-description: Switch, açıklama ve kilitli state içeren tam genişlikte ayar satırı
+description: "ToggleRow; başlık, açıklama, switch ve kilitli state içeren tam genişlikte bir React Native ayar satırıdır."
 ---
 
 # ToggleRow

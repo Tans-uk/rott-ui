@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Alert
-description: Başlık, aksiyon, kapatma butonu ve otomatik kapanma destekli Alert banner'ı
+description: "Alert, kısa mesajlar için React Native banner'ıdır; isteğe bağlı başlık, aksiyon, kapatma butonu ve otomatik kapanma sunar."
 ---
 
 # Alert

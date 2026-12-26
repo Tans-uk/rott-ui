@@ -1,6 +1,6 @@
 ---
 title: Numeric Input
-description: Yalnızca rakam kabul eden input
+description: "Numeric Input, yalnızca tam sayı kabul eden ve sayısal klavye açan bir React Native input'udur."
 ---
 
 # Numeric Input

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Spacing
-description: Responsive spacing and layout system
+description: "Responsive React Native spacing in Rott UI: values scale from a 390 × 844 reference device, with margin and padding props."
 ---
 
 # Spacing

@@ -1,6 +1,6 @@
 ---
 title: OTP Input
-description: One-time code input with one cell per character
+description: "OTP Input is a React Native verification code field with one cell per character, SMS autofill, paste and a masked mode."
 ---
 
 # OTP Input

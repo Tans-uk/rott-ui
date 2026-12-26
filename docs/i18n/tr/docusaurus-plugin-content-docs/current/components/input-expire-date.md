@@ -1,6 +1,6 @@
 ---
 title: Expire Date Input
-description: Kart son kullanma tarihi input'u
+description: "Expire Date Input, MM/YY biçimlendirmesi ve sayısal klavye sunan React Native kart son kullanma tarihi input'udur."
 ---
 
 # Expire Date Input

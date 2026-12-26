@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Component'lere Genel Bakış
-description: Rott UI'daki 33 component'in tamamını keşfedin
+description: "Rott UI'ın 33 React Native component'ini kategoriye göre keşfedin: layout, navigation, input, görüntüleme ve geri bildirim."
 ---
 
 # Component'lere Genel Bakış
@@ -43,16 +43,18 @@ Validation ve maskeleme destekli form input'ları.
   - **[Credit Card](/docs/components/input-credit-card)** - Kart numarası
   - **[CVC](/docs/components/input-cvc)** - Kart güvenlik kodu
   - **[Date](/docs/components/input-date)** - Tarih seçici
-  - **[Email](/docs/components/input-email)** - E-posta validation'ı
+  - **[Email](/docs/components/input-email)** - E-posta klavyesi
   - **[Expire Date](/docs/components/input-expire-date)** - Kart son kullanma tarihi
   - **[IBAN](/docs/components/input-iban)** - IBAN formatlama
   - **[Numeric](/docs/components/input-numeric)** - Yalnızca sayı
+  - **[OTP](/docs/components/input-otp)** - Tek kullanımlık kod hücreleri
   - **[Password](/docs/components/input-password)** - Göster/gizle destekli şifre
   - **[Phone](/docs/components/input-phone)** - Telefon maskeleme
   - **[PIN](/docs/components/input-pin)** - PIN/OTP
   - **[Search](/docs/components/input-search)** - Arama input'u
   - **[Select](/docs/components/input-select)** - Dropdown
 - **[Toggle](/docs/components/toggle)** - Toggle switch component'i
+- **[ToggleRow](/docs/components/toggle-row)** - Switch içeren ayar satırı
 
 ## Görüntüleme Component'leri {#display-components}
 

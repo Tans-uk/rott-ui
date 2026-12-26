@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Renkler
-description: Kapsamlı renk sistemi ve variant'lar
+description: "Rott UI'ın React Native renk sistemi: default Rottweiler paleti, tone'lar, koyu yüzeyler, outline ve özel renkler."
 ---
 
 # Renkler

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Tab
-description: Tab button component
+description: "Tab is a React Native button for tab navigation, with a selected state, custom styling and layout callbacks."
 ---
 
 # Tab

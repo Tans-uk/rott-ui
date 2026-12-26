@@ -1,6 +1,6 @@
 ---
 title: IBAN Input
-description: Biçimlendirmeli IBAN input'u
+description: "IBAN Input, Türkiye (TR) IBAN'ını yazarken boşluklarla otomatik biçimlendiren bir React Native input'udur."
 ---
 
 # IBAN Input

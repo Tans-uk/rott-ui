@@ -1,6 +1,6 @@
 ---
 title: Password Input
-description: Göster/gizle toggle'ı olan şifre input'u
+description: "Password Input, göster/gizle toggle'ı ve isteğe bağlı yalnızca rakam modu olan güvenli bir React Native şifre input'udur."
 ---
 
 # Password Input

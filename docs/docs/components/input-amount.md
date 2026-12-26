@@ -1,6 +1,6 @@
 ---
 title: Amount Input
-description: Currency and numeric amount input with formatting
+description: "Amount Input is a React Native field for currency and amounts, with automatic formatting and a TL, USD or EUR icon."
 ---
 
 # Amount Input

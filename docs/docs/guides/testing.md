@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Testing
-description: Testing Rott UI components
+description: "Test React Native screens built with Rott UI using Jest and React Native Testing Library, with mocks and snapshot tests."
 ---
 
 # Testing

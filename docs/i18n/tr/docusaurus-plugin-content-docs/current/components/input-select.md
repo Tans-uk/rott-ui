@@ -1,6 +1,6 @@
 ---
 title: Select Input
-description: Dropdown seçim input'u
+description: "Select Input, önceden tanımlı seçenekler arasından tekli ya da çoklu seçim yapılan bir React Native dropdown input'udur."
 ---
 
 # Select Input

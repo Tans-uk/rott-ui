@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Modal
-description: Full-screen and partial modals with gestures
+description: "Modal gives React Native apps full-screen and partial modals with slide-to-close, keyboard handling and stacking."
 ---
 
 # Modal

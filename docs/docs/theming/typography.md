@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Typography
-description: Font sizes, families, and weights
+description: "Typography in Rott UI for React Native: font sizes, font roles and weights, the bundled Public Sans and custom fonts."
 ---
 
 # Typography

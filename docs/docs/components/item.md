@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Item
-description: Flexible layout container
+description: "Item is a flexible React Native layout container with row and flex layouts, common UI props and a built-in skeleton."
 ---
 
 # Item

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Common
-description: Yaygın UI pattern'leri (CommonItem, CommonItemGroup, CommonItemContainer)
+description: "Rott UI'ın yaygın React Native UI pattern'leri: CommonItem liste satırları, separator'lı CommonItemGroup ve CommonItemContainer."
 ---
 
 # Common

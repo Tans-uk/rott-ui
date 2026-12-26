@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Separator
-description: Görsel ayırıcı component
+description: "Separator, React Native'de içerik bölümleri arasına rengi, boyutu ve opaklığı ayarlanabilen yatay ya da dikey çizgi çizer."
 ---
 
 # Separator

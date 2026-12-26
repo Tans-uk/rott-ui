@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: ImageBackground
-description: Arka plan görseli container'ı
+description: "ImageBackground, React Native içeriğini bir arka plan görseliyle sarar; splash ekranı ve hero bölümü örnekleri içerir."
 ---
 
 # ImageBackground

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: List
-description: FlashList ile yüksek performanslı liste
+description: "List, Shopify FlashList üzerine kurulu React Native listesidir; pull-to-refresh, ayırıcılar, skeleton ve empty state sunar."
 ---
 
 # List

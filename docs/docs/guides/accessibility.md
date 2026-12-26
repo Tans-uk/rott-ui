@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Accessibility
-description: Building accessible apps with Rott UI
+description: "Build accessible React Native apps with Rott UI: roles and labels, color contrast, 44x44 touch targets and screen readers."
 ---
 
 # Accessibility

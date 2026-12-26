@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Chip
-description: Seçilebilir pill ve tekli ya da çoklu seçimli chip satırı
+description: "React Native Chip ve ChipGroup: seçilebilir pill ile tekli ya da çoklu seçimli chip satırı; count ve remove butonu sunar."
 ---
 
 # Chip

@@ -1,6 +1,6 @@
 ---
 title: PIN Input
-description: PIN input component
+description: "PIN Input is a React Native field for a fixed-length PIN, with secure entry and a numeric keyboard."
 ---
 
 # PIN Input

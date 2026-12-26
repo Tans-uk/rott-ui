@@ -1,6 +1,6 @@
 ---
 title: Search Input
-description: Default input'tan oluşturulan arama alanı
+description: "Default Rott UI input'u ile ikonlu, arama tuşlu ve temizle butonlu bir React Native arama alanı oluşturun."
 ---
 
 # Search Input

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Image
-description: Image display component
+description: "Image displays pictures in React Native with theme integration, four bundled Rottweiler illustrations and your own files."
 ---
 
 # Image

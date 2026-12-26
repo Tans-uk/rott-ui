@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Modal'lar ve Dialog'lar
-description: Modal'lar, dialog'lar ve action menu'lerle çalışma
+description: "Rott UI ile React Native uygulamanızda modal, onay dialog'u ve action menu kullanımı: pattern'ler ve en iyi uygulamalar."
 ---
 
 # Modal'lar ve Dialog'lar

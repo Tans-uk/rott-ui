@@ -1,6 +1,6 @@
 ---
 title: Select Input
-description: Dropdown select input
+description: "Select Input is a React Native dropdown for choosing from predefined options, with multiple selection and search."
 ---
 
 # Select Input

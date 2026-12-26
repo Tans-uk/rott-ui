@@ -53,8 +53,14 @@
   "homepage.cta.installationGuide": {
     "message": "Kurulum rehberi"
   },
+  "homepage.meta.title": {
+    "message": "React Native UI Kit ve component kütüphanesi"
+  },
   "homepage.meta.description": {
     "message": "Type-safe theming ile 33 production'a hazır React Native component'i. Güzel mobil uygulamaları daha hızlı geliştirin."
+  },
+  "seo.componentTitle": {
+    "message": "React Native {name} component kullanımı"
   },
   "homepage.features.components.title": {
     "message": "33 Production'a Hazır Component"

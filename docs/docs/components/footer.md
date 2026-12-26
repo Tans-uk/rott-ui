@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Footer
-description: Footer container component
+description: "Footer is a bottom-anchored React Native container for screen-level actions that respects the bottom safe-area inset."
 ---
 
 # Footer

@@ -1,6 +1,6 @@
 ---
 title: Phone Input
-description: Maskelemeli telefon numarası input'u
+description: "Phone Input, built-in Türkiye maskesi ve rehberden numara seçme sunan bir React Native telefon input'udur."
 ---
 
 # Phone Input

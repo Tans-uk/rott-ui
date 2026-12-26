@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: FormContainer
-description: Form wrapper component'i
+description: "FormContainer, React Native form bölümlerini açık/koyu theme ve hata state'i desteği sunan bir wrapper ile sarar."
 ---
 
 # FormContainer

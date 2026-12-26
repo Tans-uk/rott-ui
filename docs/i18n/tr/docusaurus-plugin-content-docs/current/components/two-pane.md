@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: TwoPane
-description: Bir liste ve detayı gibi, bir ekranın ilişkili iki parçası
+description: "TwoPane, bir listeyi ve detayını geniş pencerede birlikte, dar pencerede tek tek gösteren bir React Native layout component'idir."
 ---
 
 # TwoPane

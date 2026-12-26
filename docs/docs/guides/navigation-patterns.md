@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Navigation Patterns
-description: Common navigation patterns with Rott UI
+description: "React Native navigation patterns with Rott UI and React Navigation: bottom tabs, stack headers, tabs, drawers and modals."
 ---
 
 # Navigation Patterns

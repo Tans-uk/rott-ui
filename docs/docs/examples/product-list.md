@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Product List Example
-description: Product list with search and filters
+description: "A React Native product list example with search, a filter modal, pull-to-refresh, skeleton loading and an empty state."
 ---
 
 # Product List Example

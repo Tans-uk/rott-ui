@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Theming'e Genel Bakış
-description: Rott UI theming sistemini anlamak
+description: "Rott UI'ın type-safe theming sistemi: renk, tipografi ve spacing'i tüm React Native uygulaması için tek yerden ayarlayın."
 ---
 
 # Theming'e Genel Bakış

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Notification
-description: Toast bildirim sistemi
+description: "Notification, ekranın üstünde success, warning, danger ve info variant'larıyla React Native toast mesajları gösterir."
 ---
 
 # Notification

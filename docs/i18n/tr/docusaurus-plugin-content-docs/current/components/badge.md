@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Badge
-description: Tema tone'ları ile küçük durum etiketi
+description: "Badge; Ödendi, Beklemede gibi durumları ya da sayacı gösteren, renklerini tema tone'larından alan React Native etiketidir."
 ---
 
 # Badge

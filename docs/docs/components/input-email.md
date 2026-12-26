@@ -1,18 +1,16 @@
 ---
 title: Email Input
-description: Email input with validation and formatting
+description: "Email Input is a React Native email field with the email keyboard and no auto-capitalization, controlled or uncontrolled."
 ---
 
 # Email Input
 
-Email input with automatic validation and keyboard optimization.
+Email input with the email keyboard and no auto-capitalization.
 
 ## Features
 
-- ✅ Email validation
 - ⌨️ Email keyboard type
-- 🔤 Lowercase auto-conversion
-- 📧 Auto-complete support
+- 🔤 No auto-capitalization
 
 ## Basic Usage
 
@@ -42,6 +40,9 @@ import {Input} from '@tansuk/rott-ui'
 ```
 
 ## With Validation
+
+The component does not validate the address. Validate it in your app and pass the message as
+`errorMessage`; it shows when `touched` is true and `onBlur` is set.
 
 ```tsx
 <Input
@@ -84,8 +85,9 @@ reports every change through `onChangeText`.
 Automatically sets:
 - `keyboardType`: 'email-address'
 - `autoCapitalize`: 'none'
-- `autoComplete`: 'email'
-- `autoCorrect`: false
+
+`autoComplete` and `autoCorrect` are not set. Pass them like any other `TextInput` prop if you want
+them, for example `autoComplete='email'` and `autoCorrect={false}`.
 
 ## Validation Example
 

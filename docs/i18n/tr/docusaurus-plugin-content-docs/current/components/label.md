@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Label
-description: Theming destekli metin gösterme component'i
+description: "Label; responsive boyut, kalınlık, hizalama, kısaltma ve harf aralığı sunan, theme destekli React Native metin component'i."
 ---
 
 # Label

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Content
-description: Klavyeyi yöneten, kaydırılabilir içerik container'ı
+description: "Content; keyboard avoidance, pull-to-refresh ve alt menü boşluğu sunan, kaydırılabilir bir React Native container'ıdır."
 ---
 
 # Content

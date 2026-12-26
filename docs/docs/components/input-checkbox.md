@@ -1,6 +1,6 @@
 ---
 title: Checkbox Input
-description: Checkbox input component
+description: "Checkbox Input is a React Native checkbox for boolean values, with an optional description that also toggles it."
 ---
 
 # Checkbox Input

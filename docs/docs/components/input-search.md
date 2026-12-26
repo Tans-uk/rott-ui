@@ -1,6 +1,6 @@
 ---
 title: Search Input
-description: Search field built from the default input
+description: "Build a React Native search field from the default Rott UI input, with a search icon, search return key and clear button."
 ---
 
 # Search Input

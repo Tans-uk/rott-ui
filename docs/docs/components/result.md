@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Result
-description: Result and confirmation screens
+description: "ResultScreen shows the outcome of an operation on a full React Native screen with an image, title, text and actions."
 ---
 
 # Result

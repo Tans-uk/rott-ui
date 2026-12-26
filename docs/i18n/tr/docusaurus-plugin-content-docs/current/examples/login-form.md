@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Giriş Formu Örneği
-description: Validation içeren eksiksiz giriş formu
+description: "Formik ve Yup validation'ı, yükleme state'leri, hata mesajları ve toast bildirimleri içeren React Native giriş formu örneği."
 ---
 
 # Giriş Formu Örneği

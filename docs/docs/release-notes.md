@@ -1,7 +1,7 @@
 ---
 id: release-notes
 title: Release Notes
-description: What changed in every published release of @tansuk/rott-ui.
+description: "What changed in every published release of the @tansuk/rott-ui React Native UI kit, newest first, with migration steps."
 ---
 
 # Release Notes

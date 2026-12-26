@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: List
-description: High-performance list with FlashList
+description: "List is a React Native list built on Shopify's FlashList, with pull-to-refresh, separators, skeletons and an empty state."
 ---
 
 # List

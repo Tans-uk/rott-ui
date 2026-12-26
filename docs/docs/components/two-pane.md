@@ -1,7 +1,7 @@
 ---
 sidebar_position: 13
 title: TwoPane
-description: Two related parts of a screen, such as a list and its detail
+description: "TwoPane is a React Native layout that shows a list and its detail together in a wide window, and one at a time in a narrow one."
 ---
 
 # TwoPane

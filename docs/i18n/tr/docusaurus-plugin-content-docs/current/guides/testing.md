@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Test
-description: Rott UI component'lerini test etme
+description: "Rott UI component'lerini Jest ve React Native Testing Library ile test edin: kurulum, mock'lama ve snapshot testi."
 ---
 
 # Test

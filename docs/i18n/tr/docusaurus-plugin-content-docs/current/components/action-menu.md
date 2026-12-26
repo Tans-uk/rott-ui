@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: ActionMenu
-description: Bottom sheet aksiyon menüsü
+description: "ActionMenu, aksiyonları başlık, alt başlık ve maksimum öğe sınırıyla listeleyen bir React Native bottom sheet'idir."
 ---
 
 # ActionMenu

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Avatar
-description: Bir kişi için yuvarlak fotoğraf, baş harfler veya ikon placeholder'ı
+description: "React Native Avatar: yuvarlak fotoğraf; fotoğraf yoksa baş harfler ya da ikon gösterir, renkleri tema tone'undan gelir."
 ---
 
 # Avatar

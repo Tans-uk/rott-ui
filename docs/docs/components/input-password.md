@@ -1,6 +1,6 @@
 ---
 title: Password Input
-description: Password input with show/hide toggle
+description: "Password Input is a secure React Native field with a show/hide toggle and an opt-in numeric-only mode for PIN style entry."
 ---
 
 # Password Input

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Introduction
-description: Welcome to Rott UI - A comprehensive React Native UI Kit
+description: "Rott UI is a property-based React Native UI kit with 33 production-ready components and type-safe theming."
 ---
 
 # Welcome to Rott UI
@@ -77,8 +77,8 @@ export default function MyScreen() {
 
 - **Layout** (5): Container, Content, Header, Footer, Item
 - **Navigation** (5): Button, Pressable, Tab, TabWidget, BottomMenu
-- **Input** (2): Input (14+ variants), Toggle
-- **Display** (5): Label, Icon, Image, EmptyState, Skeleton
+- **Input** (3): Input (14+ variants), Toggle, ToggleRow
+- **Display** (8): Label, Badge, Chip, Avatar, Icon, Image, EmptyState, Skeleton
 - **Feedback** (7): Modal, Alert, AlertDialog, ActionMenu, Notification, Result, Timer
 - **Data** (1): List (with FlashList)
 - **Utility** (4): Separator, FormContainer, ImageBackground, Common
