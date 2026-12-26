@@ -10,21 +10,36 @@ import {display} from '../../../utils'
 import {ModalComponent} from '../components'
 import type {ModalProps} from '../models'
 
-/** The space above the header, in real pixels, on a phone with this top inset. */
-const headerSpace = async (
-  phone: keyof typeof ordinaryPhones,
-  top: number,
-  props: Partial<ModalProps> = {}
-) => {
-  Object.assign(initialState, ordinaryPhones[phone])
+// Jest's own Modal draws nothing once hidden; the real one draws its content on iOS until it is gone.
+jest.mock('react-native/Libraries/Modal/Modal', () =>
+  jest.requireActual('react-native/Libraries/Modal/Modal')
+)
+
+const modal = (props: Partial<ModalProps> = {}) => (
+  <ModalComponent visible fullScreen header={{title: 'Title'}} {...props} />
+)
+
+const setTop = (top: number) =>
   jest.mocked(useSafeArea).mockReturnValue({top, right: 0, bottom: 34, left: 0})
-  const {getByTestId} = await render(
-    <ModalComponent visible fullScreen header={{title: 'Title'}} {...props} />
-  )
-  let box = getByTestId('modal-header-test-id').parent!
+
+/** The space above the header of a rendered modal, in real pixels. */
+const spaceIn = ({getByTestId}: Awaited<ReturnType<typeof render>>) => {
+  let box = getByTestId('modal-header-test-id', {includeHiddenElements: true}).parent!
   while (typeof box.type !== 'string') box = box.parent!
 
   return StyleSheet.flatten(box.props.style).paddingTop
+}
+
+/** The same on a phone with this top inset. */
+const headerSpace = async (
+  phone: keyof typeof ordinaryPhones,
+  top: number,
+  props?: Partial<ModalProps>
+) => {
+  Object.assign(initialState, ordinaryPhones[phone])
+  setTop(top)
+
+  return spaceIn(await render(modal(props)))
 }
 
 const originalOS = Platform.OS
@@ -73,5 +88,47 @@ describe('the space above the header of a fullScreen modal', () => {
     ['a sheet', {fullScreen: false, height: 50}],
   ])('stays as it was in %s on a phone that is not recognised', async (_name, props) => {
     expect(await headerSpace('plain', 62, props)).toBe(display.px(8))
+  })
+
+  describe('when the inset changes on a phone that is not recognised', () => {
+    const open = (top: number) => {
+      Object.assign(initialState, ordinaryPhones.plain)
+      setTop(top)
+
+      return render(modal())
+    }
+
+    it('keeps the inset when it drops while the modal is open', async () => {
+      const view = await open(62)
+      setTop(0)
+      await view.rerenderAsync(modal())
+
+      expect(spaceIn(view)).toBe(62)
+    })
+
+    it('takes over a larger inset', async () => {
+      const view = await open(47)
+      setTop(62)
+      await view.rerenderAsync(modal())
+
+      expect(spaceIn(view)).toBe(62)
+    })
+
+    it('keeps the inset while the modal closes', async () => {
+      const view = await open(62)
+      setTop(0)
+      await view.rerenderAsync(modal({visible: false}))
+
+      expect(spaceIn(view)).toBe(62)
+    })
+
+    it('starts again from the inset of the moment when the modal is shown again', async () => {
+      const view = await open(62)
+      await view.rerenderAsync(modal({visible: false}))
+      setTop(20)
+      await view.rerenderAsync(modal())
+
+      expect(spaceIn(view)).toBe(display.px(8))
+    })
   })
 })

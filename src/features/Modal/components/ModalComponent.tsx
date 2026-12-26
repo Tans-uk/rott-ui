@@ -156,6 +156,13 @@ export const ModalComponent: FC<ModalProps> = ({
     if (width > height && height >= TWO_PANE_MIN_SIDE) clearOf.left = clearOf.right = 0
   }
 
+  // Behind a fullScreen modal the page is out of the window, where its insets can drop to 0. So for
+  // the header the largest top inset since the modal became visible counts, also while it closes.
+  const largestTop = useRef(0)
+  const wasVisible = useRef(false)
+  if (visible) largestTop.current = wasVisible.current ? Math.max(largestTop.current, top) : top
+  wasVisible.current = visible
+
   // The context knows an iPhone's cut-out by the model name, so a newer model has neither flag. There
   // the measured inset, in real pixels, keeps the header clear of it. Not on an iPad: it has no
   // cut-out, but since iPadOS 26 its top inset is over the limit as well.
@@ -166,7 +173,7 @@ export const ModalComponent: FC<ModalProps> = ({
     !clearOf &&
     !hasNotch &&
     !hasDynamicIsland &&
-    top > PLAIN_STATUS_BAR_MAX
+    largestTop.current > PLAIN_STATUS_BAR_MAX
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -397,7 +404,7 @@ export const ModalComponent: FC<ModalProps> = ({
             testID: 'modal-full-screen-header-test-id',
             style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
           })}
-          {...(unknownCutOut && {style: {paddingTop: top}})}
+          {...(unknownCutOut && {style: {paddingTop: largestTop.current}})}
           {...((clearOf && fillsWindow) || unknownCutOut
             ? undefined
             : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
