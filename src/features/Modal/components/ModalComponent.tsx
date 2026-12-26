@@ -9,7 +9,6 @@ import React, {
 } from 'react'
 
 import {
-  InteractionManager,
   Keyboard,
   Platform,
   Modal as RNModal,
@@ -272,8 +271,6 @@ export const ModalComponent: FC<ModalProps> = ({
     []
   )
 
-  const closeAnimationDuration = 250
-
   // Like an outside tap, a swipe also hides: an onClose that does not hide would otherwise leave the
   // sheet in the stack, off screen but blocking touches. A second hide by id is a no-op.
   const panResponder = useMemo(
@@ -368,29 +365,7 @@ export const ModalComponent: FC<ModalProps> = ({
     }
   }
   useEffect(() => {
-    if (visible) {
-      translateY.value = 0
-
-      return undefined
-    }
-
-    // The handle lasts for the close animation. Whichever comes first, the timer or this effect's
-    // cleanup (the modal shows again, or unmounts), clears it, and only once.
-    // Read once: after a test environment is torn down, reading it again from the timer throws.
-    const manager = InteractionManager
-    const handle = manager?.createInteractionHandle()
-    let cleared = false
-    const clear = () => {
-      if (cleared || handle === undefined) return
-      cleared = true
-      manager.clearInteractionHandle(handle)
-    }
-    const timer = setTimeout(clear, closeAnimationDuration)
-
-    return () => {
-      clearTimeout(timer)
-      clear()
-    }
+    if (visible) translateY.value = 0
   }, [visible])
 
   // The root instance takes over the next modal when the bottom one is removed; a sheet that
