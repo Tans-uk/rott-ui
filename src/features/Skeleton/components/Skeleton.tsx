@@ -1,9 +1,10 @@
 import React, {useEffect, useState, type FC} from 'react'
 
-import {AccessibilityInfo, StyleSheet} from 'react-native'
+import {AccessibilityInfo} from 'react-native'
 
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
+import {absoluteFill} from '../../../utils/absoluteFill'
 import {Item} from '../../Item'
 import type {SkeletonStyleProps} from '../models'
 
@@ -51,7 +52,7 @@ export const Skeleton: FC<SkeletonProps> = ({
 
   const animatedGradientStyle = useAnimatedStyle(() => {
     return {
-      ...StyleSheet.absoluteFillObject,
+      ...absoluteFill,
       flexDirection: 'row' as const,
       transform: [
         {
@@ -61,10 +62,9 @@ export const Skeleton: FC<SkeletonProps> = ({
     }
   }, [])
 
-  const getGradientProps = (_width: number) => ({
+  const getGradientProps = () => ({
     start: {x: 0, y: 0},
     end: {x: 1, y: 0},
-    style: {...StyleSheet.absoluteFillObject, _width},
   })
 
   // null until the system setting is read, so the shimmer never starts against reduce motion.
@@ -126,7 +126,7 @@ export const Skeleton: FC<SkeletonProps> = ({
       backgroundColor={backgroundColor}>
       <Animated.View style={animatedGradientStyle}>
         <LinearGradient
-          {...getGradientProps(width!)}
+          {...getGradientProps()}
           style={{
             width: width ? display.px(width) : undefined,
             height: height ? display.px(height) : undefined,
