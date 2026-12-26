@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: iPhone Duo
-description: Rott UI'ın iPhone Duo'da ne yaptığı ve uygulamanızın ne yapması gerektiği
+description: "Rott UI'ın iPhone Duo'da bar'lar, modal'lar ve iki parçalı ekranlarla ne yaptığı ve React Native uygulamanızın ne yapması gerektiği."
 ---
 
 # iPhone Duo

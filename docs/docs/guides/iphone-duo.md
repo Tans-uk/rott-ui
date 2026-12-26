@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: iPhone Duo
-description: What Rott UI does on iPhone Duo and what your app has to do
+description: "What Rott UI does with bars, modals and two-pane screens on iPhone Duo, and what your React Native app has to do to support it."
 ---
 
 # iPhone Duo
