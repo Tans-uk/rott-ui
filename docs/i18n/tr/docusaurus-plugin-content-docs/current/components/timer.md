@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: Timer
-description: Zamanlayıcı ve geri sayım component'i
+description: "TimerComponent süreyi m:ss olarak gösterir; React Native'de useTimer hook'u geri sayımda sıfırda durur ya da baştan başlar."
 ---
 
 # Timer

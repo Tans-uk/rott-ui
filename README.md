@@ -269,10 +269,10 @@ the `*-outline` border is the fallback when neither is passed.
 
 | Group | Components |
 |---|---|
-| Layout | `Container`, `Content`, `Header`, `Item`, `Separator`, `FormContainer`, `Footer`, `TwoPane` |
+| Layout | `Container`, `Content`, `Header`, `Footer`, `Item`, `Separator`, `FormContainer`, `TwoPane` |
 | Actions | `Button` (`ButtonGroup`), `Pressable`, `Tab`, `TabWidget`, `BottomMenu` |
-| Display | `Label`, `Icon`, `Image`, `ImageBackground`, `List`, `EmptyState`, `Skeleton`, `Badge`, `Chip`, `Avatar` |
-| Input | `Input` (text, email, password, number, date, phone, search, textarea), `Toggle` |
+| Display | `Label`, `Badge`, `Chip`, `Avatar`, `Icon`, `Image`, `ImageBackground`, `List`, `EmptyState`, `Skeleton` |
+| Input | `Input` (text, email, password, number, date, phone, search, textarea), `Toggle` (`ToggleRow`) |
 | Feedback | `Modal`, `Alert`, `AlertDialog`, `ActionMenu`, `Notification`, `Result`, `Timer` |
 | Utility | `Common` (`CommonItem`, `CommonItemContainer`) |
 
@@ -303,12 +303,12 @@ get them back.
 
 ```tsx
 Modal.showModal({
-  id: 'settings',
+  id: 1,
   height: 70,
   slideToClose: true,
   header: {
     title: 'Settings',
-    rightIcon: {name: 'remove', onPress: () => Modal.hideModal('settings')},
+    rightIcon: {name: 'remove', onPress: () => Modal.hideModal(1)},
   },
   children: <SettingsContent />,
 })
@@ -316,9 +316,10 @@ Modal.showModal({
 AlertDialog.show({
   title: 'Confirm action',
   text: 'Are you sure you want to continue?',
+  translate: false, // button texts are plain strings, not translation keys
   buttons: [
-    {variant: 'primary', size: 'full', onPress: () => {}},
-    {variant: 'secondary', size: 'full', onPress: () => AlertDialog.hide()},
+    {text: 'Continue', variant: 'primary', onPress: () => {}},
+    {text: 'Cancel', variant: 'secondary'},
   ],
 })
 ```
@@ -327,8 +328,8 @@ AlertDialog.show({
 
 ```tsx
 <Input name='when' type='date' mode='datetime' onDateChange={(date) => {}} />
-<Input name='phone' type='phone' mask='+1 ([000]) [000]-[0000]' onChangeText={(t) => {}} />
-<Input name='q' type='search' placeholder='Search…' onSearch={(query) => {}} />
+<Input name='phone' type='phone' onChangeText={(t) => {}} />
+<Input name='q' type='default' placeholder='Search…' returnKeyType='search' onSubmitEditing={() => {}} />
 <Input name='pw' type='password' leftIcon={{name: 'lock', variant: 'primary'}} />
 ```
 

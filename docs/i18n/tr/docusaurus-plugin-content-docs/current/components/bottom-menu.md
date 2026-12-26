@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: BottomMenu
-description: Alt navigation bar'ı
+description: "BottomMenu; ikonlu ya da görselli öğeler, safe area yönetimi ve telefon/URL bağlantısı sunan React Native alt navigation bar'ı."
 ---
 
 # BottomMenu

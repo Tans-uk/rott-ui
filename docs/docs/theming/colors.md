@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Colors
-description: Complete color system and variants
+description: "The Rott UI color system for React Native: default Rottweiler palette, tones, dark surfaces, outline and custom colors."
 ---
 
 # Colors

@@ -82,7 +82,7 @@
   "bugs": {
     "url": "https://github.com/Tans-uk/rott-ui/issues"
   },
-  "homepage": "https://github.com/Tans-uk/rott-ui#readme",
+  "homepage": "https://docs-rottui.tansuk.dev",
   "publishConfig": {
     "registry": "https://registry.npmjs.org/"
   },

@@ -1,6 +1,6 @@
 ---
 title: Credit Card Input
-description: Credit card number input with masking and validation
+description: "Credit Card Input is a React Native field for card numbers with automatic formatting and a numeric keyboard."
 ---
 
 # Credit Card Input

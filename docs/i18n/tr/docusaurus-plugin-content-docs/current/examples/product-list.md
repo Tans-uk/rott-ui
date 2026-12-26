@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Ürün Listesi Örneği
-description: Arama ve filtreler içeren ürün listesi
+description: "Arama, filtre modal'ı, pull-to-refresh, skeleton yükleme ve empty state içeren bir React Native ürün listesi örneği."
 ---
 
 # Ürün Listesi Örneği

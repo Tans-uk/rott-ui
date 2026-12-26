@@ -1,6 +1,6 @@
 ---
 title: IBAN Input
-description: IBAN input with formatting
+description: "IBAN Input is a React Native field for Turkish (TR) IBANs that adds spaces automatically as you type."
 ---
 
 # IBAN Input

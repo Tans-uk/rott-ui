@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: ActionMenu
-description: Bottom sheet action menu
+description: "ActionMenu is a React Native bottom sheet that lists actions to choose from, with a title, subtitle and item limit."
 ---
 
 # ActionMenu

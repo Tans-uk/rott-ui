@@ -1,7 +1,7 @@
 ---
 sidebar_position: 8
 title: Chip
-description: Selectable pill and a single or multi select chip row
+description: "Chip is a selectable pill and ChipGroup a chip row for React Native, with single or multiple selection and counts."
 ---
 
 # Chip

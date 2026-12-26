@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Image
-description: Görsel gösterme component'i
+description: "React Native Image: theme entegrasyonu, paketle gelen dört Rottweiler illüstrasyonu ve kendi görsellerinizle çalışır."
 ---
 
 # Image

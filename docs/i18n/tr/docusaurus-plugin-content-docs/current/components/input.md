@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Input
-description: 14+ variant'a sahip kapsamlı input component'i
+description: "Input; e-posta, şifre, tarih, telefon, IBAN, kredi kartı ve daha fazlası dahil 14+ tip sunan React Native component'idir."
 ---
 
 # Input
@@ -43,7 +43,7 @@ Her input tipinin kendine özgü prop'ları, örnekleri ve en iyi uygulamaları 
 - **[Credit Card](/docs/components/input-credit-card)** - Maskelemeli kredi kartı numarası
 - **[CVC](/docs/components/input-cvc)** - Kart güvenlik kodu
 - **[Date](/docs/components/input-date)** - Tarih ve tarih-saat picker'ı
-- **[Email](/docs/components/input-email)** - Validation destekli e-posta input'u
+- **[Email](/docs/components/input-email)** - E-posta klavyeli input
 - **[Expire Date](/docs/components/input-expire-date)** - Kart son kullanma tarihi
 - **[IBAN](/docs/components/input-iban)** - Biçimlendirmeli IBAN
 - **[Numeric](/docs/components/input-numeric)** - Yalnızca rakamlar
@@ -178,7 +178,7 @@ import {Input} from '@tansuk/rott-ui'
 // Temel metin input'u
 <Input name='username' type='default' placeholder='Username' />
 
-// Validation destekli e-posta
+// E-posta klavyeli input
 <Input name='email' type='email' label='Email' />
 
 // Göster/gizle özellikli şifre

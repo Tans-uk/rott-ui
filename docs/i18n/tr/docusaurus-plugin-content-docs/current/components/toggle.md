@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Toggle
-description: Toggle switch component'i
+description: "Toggle, boolean değerler için animasyonlu bir React Native switch'idir; boyut, devre dışı state'i ve erişilebilirlik sunar."
 ---
 
 # Toggle
@@ -11,7 +11,7 @@ Toggle, boolean değerler için animasyonlu bir switch component'i sunar.
 ## Özellikler {#features}
 
 - 🎨 Akıcı animasyonlar
-- 🎯 Özelleştirilebilir renkler
+- 🎯 Theme renkleri: track açıkken `primary`, kapalıyken `grey-200` olur; renk prop'u yoktur
 - 🔒 Devre dışı state'i
 - ♿ Erişilebilirlik desteği
 

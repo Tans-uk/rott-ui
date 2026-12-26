@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Kurulum
-description: Rott UI'ı ve peer dependency'lerini kurun
+description: "Rott UI'ı React Native ya da Expo projenize kurun: peer dependency'ler, font'lar, SVG ikon desteği ve Babel plugin'leri."
 ---
 
 # Kurulum

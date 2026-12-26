@@ -1,6 +1,6 @@
 ---
 title: Checkbox Input
-description: Checkbox input component'i
+description: "Checkbox Input, boolean değerler için bir React Native checkbox'ıdır; yanındaki açıklamaya basmak da değeri değiştirir."
 ---
 
 # Checkbox Input

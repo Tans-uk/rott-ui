@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Pressable
-description: Özel touchable component
+description: "Pressable, metin render etme, animasyon ve ortak UI prop'ları sunan özelleştirilebilir bir React Native touchable'ıdır."
 ---
 
 # Pressable

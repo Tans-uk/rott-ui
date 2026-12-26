@@ -1,7 +1,7 @@
 ---
 sidebar_position: 7
 title: Timer
-description: Timer and countdown component
+description: "TimerComponent shows seconds as m:ss in React Native, and the useTimer hook counts down once or restarts in a loop."
 ---
 
 # Timer

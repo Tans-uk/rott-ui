@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Forms & Validation
-description: Building forms with validation using Rott UI
+description: "Build React Native forms with validation using Rott UI and Formik, including multi-step forms and dynamic fields."
 ---
 
 # Forms & Validation

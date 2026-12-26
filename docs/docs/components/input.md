@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Input
-description: Comprehensive input component with 14+ variants
+description: "Input is one React Native component with 14+ types, including email, password, date, phone, IBAN, credit card and select."
 ---
 
 # Input
@@ -43,7 +43,7 @@ Each input type has its own dedicated page with specific props, examples, and be
 - **[Credit Card](/docs/components/input-credit-card)** - Credit card number with masking
 - **[CVC](/docs/components/input-cvc)** - Card security code
 - **[Date](/docs/components/input-date)** - Date and datetime picker
-- **[Email](/docs/components/input-email)** - Email input with validation
+- **[Email](/docs/components/input-email)** - Email input with the email keyboard
 - **[Expire Date](/docs/components/input-expire-date)** - Card expiration date
 - **[IBAN](/docs/components/input-iban)** - IBAN with formatting
 - **[Numeric](/docs/components/input-numeric)** - Numbers only
@@ -176,7 +176,7 @@ import {Input} from '@tansuk/rott-ui'
 // Basic text input
 <Input name='username' type='default' placeholder='Username' />
 
-// Email with validation
+// Email with the email keyboard
 <Input name='email' type='email' label='Email' />
 
 // Password with show/hide

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Navigation Pattern'leri
-description: Rott UI ile yaygın navigation pattern'leri
+description: "Rott UI ve React Navigation ile React Native navigation pattern'leri: bottom tab, header'lı stack, drawer ve modal."
 ---
 
 # Navigation Pattern'leri

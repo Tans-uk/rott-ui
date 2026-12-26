@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Login Form Example
-description: Complete login form with validation
+description: "A complete React Native login form example with Formik and Yup validation, loading states, error messages and toasts."
 ---
 
 # Login Form Example

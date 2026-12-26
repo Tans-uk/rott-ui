@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: FormContainer
-description: Form wrapper component
+description: "FormContainer wraps React Native form sections in a styled container with light or dark themes and error state styling."
 ---
 
 # FormContainer

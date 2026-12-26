@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: rott.config.ts
-description: Type-safe theme configuration with autocomplete
+description: "Use rott.config.ts for type-safe theming in React Native, with autocomplete for colors, tones and auto-discovered assets."
 ---
 
 # rott.config.ts

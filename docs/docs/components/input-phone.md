@@ -1,6 +1,6 @@
 ---
 title: Phone Input
-description: Phone number input with masking
+description: "Phone Input is a React Native phone number field with a built-in Turkish mask and a contacts picker."
 ---
 
 # Phone Input

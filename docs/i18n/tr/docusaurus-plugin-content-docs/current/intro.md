@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Giriş
-description: Rott UI'a hoş geldiniz - kapsamlı bir React Native UI Kit
+description: "Rott UI, 33 production'a hazır component ve type-safe theming sunan property tabanlı bir React Native UI Kit'tir."
 ---
 
 # Rott UI'a Hoş Geldiniz
@@ -77,8 +77,8 @@ export default function MyScreen() {
 
 - **Layout** (5): Container, Content, Header, Footer, Item
 - **Navigation** (5): Button, Pressable, Tab, TabWidget, BottomMenu
-- **Input** (2): Input (14+ variant), Toggle
-- **Görüntüleme** (5): Label, Icon, Image, EmptyState, Skeleton
+- **Input** (3): Input (14+ variant), Toggle, ToggleRow
+- **Görüntüleme** (8): Label, Badge, Chip, Avatar, Icon, Image, EmptyState, Skeleton
 - **Geri Bildirim** (7): Modal, Alert, AlertDialog, ActionMenu, Notification, Result, Timer
 - **Veri** (1): List (FlashList ile)
 - **Yardımcı** (4): Separator, FormContainer, ImageBackground, Common

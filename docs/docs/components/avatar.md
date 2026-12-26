@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Avatar
-description: Round photo, initials or icon placeholder for a person
+description: "Avatar shows a person as a round React Native photo, falling back to initials or an icon, with tone-based soft colors."
 ---
 
 # Avatar

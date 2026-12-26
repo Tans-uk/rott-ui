@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Notification
-description: Toast notification system
+description: "Notification shows React Native toast messages at the top of the screen in success, warning, danger and info variants."
 ---
 
 # Notification

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Ayarlar Ekranı Örneği
-description: Tab'lar ve toggle'lar içeren ayarlar ekranı
+description: "TabWidget ile tab navigation, toggle'lar, CommonItem listeleri ve onay dialog'ları içeren React Native ayarlar ekranı örneği."
 ---
 
 # Ayarlar Ekranı Örneği

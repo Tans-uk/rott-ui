@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Pressable
-description: Custom touchable component
+description: "Pressable is a customizable React Native touchable with text rendering, animation support and common UI props."
 ---
 
 # Pressable

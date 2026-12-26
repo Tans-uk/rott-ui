@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Modals & Dialogs
-description: Working with modals, dialogs, and action menus
+description: "How to use modals, confirmation dialogs and action menus in a Rott UI React Native app, with patterns and best practices."
 ---
 
 # Modals & Dialogs

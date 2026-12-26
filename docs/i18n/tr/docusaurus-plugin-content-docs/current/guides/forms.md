@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Formlar ve Validation
-description: Rott UI ile validation içeren formlar oluşturma
+description: "Rott UI ve Formik ile validation içeren React Native formları oluşturun; çok adımlı form ve dinamik alanlar dahil."
 ---
 
 # Formlar ve Validation

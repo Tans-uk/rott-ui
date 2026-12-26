@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Item
-description: Esnek layout container'ı
+description: "Item; yatay ve flex layout, ortak UI prop'ları ve built-in skeleton sunan esnek bir React Native layout container'ıdır."
 ---
 
 # Item

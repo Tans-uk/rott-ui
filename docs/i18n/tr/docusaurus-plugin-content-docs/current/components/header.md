@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Header
-description: Logo ve aksiyon butonları içeren navigation header'ı
+description: "Header; logo, başlık, geri butonu ve sol/sağ aksiyon ikonları sunan bir React Native navigation bar'ıdır."
 ---
 
 # Header

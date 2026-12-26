@@ -1,6 +1,6 @@
 ---
 title: PIN Input
-description: PIN input component'i
+description: "PIN Input, güvenli giriş ve sayısal klavye sunan, sabit uzunluklu bir React Native PIN input'udur."
 ---
 
 # PIN Input

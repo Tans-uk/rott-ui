@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Skeleton
-description: Loading placeholder component
+description: "Skeleton shows shimmering React Native loading placeholders with custom size and radius, and respects reduced motion."
 ---
 
 # Skeleton

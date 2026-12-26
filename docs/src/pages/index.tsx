@@ -3,6 +3,7 @@ import React, { type ReactNode } from 'react'
 import HomepageFeatures from '../components/HomepageFeatures'
 import styles from './index.module.css'
 
+import Head from '@docusaurus/Head'
 import Link from '@docusaurus/Link'
 import Translate, { translate } from '@docusaurus/Translate'
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
@@ -167,16 +168,55 @@ function HomepageCTA() {
   )
 }
 
+/** Structured data that tells search engines what the site and the library are. */
+function HomepageStructuredData({ description }: { description: string }) {
+  const { siteConfig, i18n } = useDocusaurusContext()
+  const url = `${siteConfig.url}${siteConfig.baseUrl}`
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: 'Rott UI',
+        url,
+        description,
+        inLanguage: i18n.localeConfigs[i18n.currentLocale].htmlLang,
+      },
+      {
+        '@type': 'SoftwareSourceCode',
+        name: 'Rott UI',
+        description,
+        codeRepository: 'https://github.com/Tans-uk/rott-ui',
+        license: 'https://spdx.org/licenses/MIT.html',
+        programmingLanguage: 'TypeScript',
+        runtimePlatform: 'React Native',
+        url,
+        sameAs: ['https://www.npmjs.com/package/@tansuk/rott-ui'],
+      },
+    ],
+  }
+
+  return (
+    <Head>
+      <script type='application/ld+json'>{JSON.stringify(data)}</script>
+    </Head>
+  )
+}
+
 export default function Home(): ReactNode {
-  const { siteConfig } = useDocusaurusContext()
+  const description = translate({
+    id: 'homepage.meta.description',
+    message:
+      '33 production-ready React Native components with type-safe theming. Build beautiful mobile apps faster.',
+  })
   return (
     <Layout
-      title={`${siteConfig.title} — React Native UI Kit`}
-      description={translate({
-        id: 'homepage.meta.description',
-        message:
-          '33 production-ready React Native components with type-safe theming. Build beautiful mobile apps faster.',
-      })}>
+      title={translate({
+        id: 'homepage.meta.title',
+        message: 'React Native UI Kit and component library',
+      })}
+      description={description}>
+      <HomepageStructuredData description={description} />
       <HomepageHero />
       <main>
         <InstallStrip />

@@ -1,6 +1,6 @@
 ---
 title: OTP Input
-description: Her karakter için ayrı bir hücre gösteren tek kullanımlık kod input'u
+description: "OTP Input, her karaktere bir hücre ayıran React Native doğrulama kodu input'udur; SMS autofill, paste ve maskeli mod sunar."
 ---
 
 # OTP Input

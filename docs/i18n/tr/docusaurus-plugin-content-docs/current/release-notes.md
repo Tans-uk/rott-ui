@@ -1,7 +1,7 @@
 ---
 id: release-notes
 title: Release Notes
-description: Yayımlanan her @tansuk/rott-ui release'inde neler değişti.
+description: "@tansuk/rott-ui React Native UI Kit'inin her release'inde neler değişti: en yeniden eskiye, migration adımlarıyla."
 ---
 
 # Release Notes

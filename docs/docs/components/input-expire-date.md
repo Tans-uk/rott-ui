@@ -1,6 +1,6 @@
 ---
 title: Expire Date Input
-description: Card expiration date input
+description: "Expire Date Input is a React Native field for a card expiry date, with MM/YY auto-formatting and a numeric keyboard."
 ---
 
 # Expire Date Input

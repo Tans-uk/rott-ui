@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Internationalization
-description: Multi-language support with React Intl
+description: "Add multiple languages to a React Native app with React Intl in Rott UI: custom messages, formatting and pluralization."
 ---
 
 # Internationalization

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Erişilebilirlik
-description: Rott UI ile erişilebilir uygulamalar geliştirme
+description: "Rott UI ile erişilebilir React Native uygulamaları geliştirin: rol ve etiketler, renk kontrastı, dokunma alanları."
 ---
 
 # Erişilebilirlik

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: AlertDialog
-description: Basit onay dialog'ları
+description: "AlertDialog, özel buton ve içerikli React Native onay dialog'ları gösterir; sheet görünümü ve Promise ile sonuç sunar."
 ---
 
 # AlertDialog

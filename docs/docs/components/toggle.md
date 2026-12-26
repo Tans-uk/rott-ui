@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Toggle
-description: Toggle switch component
+description: "Toggle is an animated React Native switch for boolean values, with sizes, a disabled state and accessibility support."
 ---
 
 # Toggle
@@ -11,7 +11,7 @@ Toggle provides an animated switch component for boolean values.
 ## Features
 
 - 🎨 Smooth animations
-- 🎯 Customizable colors
+- 🎯 Theme colors: the track is `primary` when on and `grey-200` when off; there is no color prop
 - 🔒 Disabled state
 - ♿ Accessibility support
 

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 6
 title: Result
-description: Sonuç ve onay ekranları
+description: "ResultScreen, işlem sonucunu görsel, başlık, açıklama ve aksiyon butonlarıyla gösteren tam ekran React Native component'i."
 ---
 
 # Result

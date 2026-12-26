@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Container
-description: Root wrapper component with safe area handling
+description: "Container is the React Native screen root wrapper: it keeps the top safe area, paints the background and manages the status bar."
 ---
 
 # Container

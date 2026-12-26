@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: AlertDialog
-description: Simple confirmation dialogs
+description: "AlertDialog shows React Native confirmation dialogs with custom buttons and content, a sheet style and a Promise result."
 ---
 
 # AlertDialog

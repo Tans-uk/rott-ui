@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Installation
-description: Install Rott UI and its peer dependencies
+description: "Install Rott UI in a React Native or Expo project: peer dependencies, fonts, SVG icon support and Babel plugins."
 ---
 
 # Installation

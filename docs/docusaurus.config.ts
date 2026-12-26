@@ -84,6 +84,13 @@ const config: Config = {
         theme: {
           customCss: './src/css/custom.css',
         },
+        sitemap: {
+          lastmod: 'date',
+          changefreq: null,
+          priority: null,
+          // The search page of each locale is noindex, so it does not belong in the sitemap.
+          ignorePatterns: ['/search', '/tr/search'],
+        },
       } satisfies Preset.Options,
     ],
   ],

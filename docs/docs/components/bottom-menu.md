@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: BottomMenu
-description: Bottom navigation bar
+description: "BottomMenu is a React Native bottom navigation bar with icon or image items, safe area handling and phone or URL links."
 ---
 
 # BottomMenu

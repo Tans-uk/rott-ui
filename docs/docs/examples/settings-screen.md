@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Settings Screen Example
-description: Settings screen with tabs and toggles
+description: "A React Native settings screen example with TabWidget navigation, toggle switches, CommonItem lists and confirm dialogs."
 ---
 
 # Settings Screen Example

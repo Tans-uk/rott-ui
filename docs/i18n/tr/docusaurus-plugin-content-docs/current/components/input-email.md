@@ -1,18 +1,16 @@
 ---
 title: Email Input
-description: Validation ve biçimlendirme destekli e-posta input'u
+description: "Email Input, e-posta klavyesi açan ve otomatik büyük harf kullanmayan, controlled ya da uncontrolled React Native input'udur."
 ---
 
 # Email Input
 
-Otomatik validation ve klavye optimizasyonu sunan e-posta input'u.
+E-posta klavyesi açan ve otomatik büyük harf kullanmayan e-posta input'u.
 
 ## Özellikler {#features}
 
-- ✅ E-posta validation'ı
 - ⌨️ E-posta klavye tipi
-- 🔤 Otomatik küçük harfe dönüştürme
-- 📧 Autocomplete desteği
+- 🔤 Otomatik büyük harf yok
 
 ## Temel Kullanım {#basic-usage}
 
@@ -42,6 +40,9 @@ import {Input} from '@tansuk/rott-ui'
 ```
 
 ## Validation ile {#with-validation}
+
+Component adresi doğrulamaz. Doğrulamayı uygulamanızda yapıp mesajı `errorMessage` ile verin;
+mesaj, `touched` true olduğunda ve `onBlur` verildiğinde görünür.
 
 ```tsx
 <Input
@@ -85,8 +86,9 @@ değişikliği yine `onChangeText` üzerinden bildirir.
 Otomatik olarak şunları ayarlar:
 - `keyboardType`: 'email-address'
 - `autoCapitalize`: 'none'
-- `autoComplete`: 'email'
-- `autoCorrect`: false
+
+`autoComplete` ve `autoCorrect` set edilmez. İsterseniz diğer `TextInput` prop'ları gibi verin,
+örneğin `autoComplete='email'` ve `autoCorrect={false}`.
 
 ## Validation Örneği {#validation-example}
 

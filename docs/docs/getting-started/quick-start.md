@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Quick Start
-description: Build your first screen with Rott UI in 5 minutes
+description: "Build your first React Native screen with Rott UI in 5 minutes: add RottProvider, create a screen and run your app."
 ---
 
 # Quick Start

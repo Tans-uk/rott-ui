@@ -1,6 +1,6 @@
 ---
 title: Amount Input
-description: Biçimlendirmeli para birimi ve sayısal tutar input'u
+description: "Amount Input, para birimi ve tutarlar için otomatik biçimlendirme ve TL, USD ya da EUR ikonu sunan React Native input'udur."
 ---
 
 # Amount Input

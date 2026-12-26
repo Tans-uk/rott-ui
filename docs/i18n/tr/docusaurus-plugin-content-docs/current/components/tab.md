@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Tab
-description: Tab butonu component'i
+description: "Tab, seçim state'i, özelleştirilebilir style ve layout callback'leri sunan bir React Native tab butonudur."
 ---
 
 # Tab

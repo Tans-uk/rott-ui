@@ -1,7 +1,7 @@
 ---
 sidebar_position: 3
 title: Header
-description: Navigation header with logo and action buttons
+description: "Header is a React Native navigation bar with a logo, title, back button and left or right action icons."
 ---
 
 # Header

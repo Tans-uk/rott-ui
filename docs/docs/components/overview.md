@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Components Overview
-description: Explore all 33 Rott UI components
+description: "Browse all 33 Rott UI components for React Native by category, from layout, navigation and input to display and feedback."
 ---
 
 # Components Overview
@@ -43,16 +43,18 @@ Form inputs with validation and masking.
   - **[Credit Card](/docs/components/input-credit-card)** - Card number
   - **[CVC](/docs/components/input-cvc)** - Card security code
   - **[Date](/docs/components/input-date)** - Date picker
-  - **[Email](/docs/components/input-email)** - Email validation
+  - **[Email](/docs/components/input-email)** - Email keyboard
   - **[Expire Date](/docs/components/input-expire-date)** - Card expiry
   - **[IBAN](/docs/components/input-iban)** - IBAN formatting
   - **[Numeric](/docs/components/input-numeric)** - Numbers only
+  - **[OTP](/docs/components/input-otp)** - One-time code cells
   - **[Password](/docs/components/input-password)** - Password with show/hide
   - **[Phone](/docs/components/input-phone)** - Phone masking
   - **[PIN](/docs/components/input-pin)** - PIN/OTP
   - **[Search](/docs/components/input-search)** - Search input
   - **[Select](/docs/components/input-select)** - Dropdown
 - **[Toggle](/docs/components/toggle)** - Toggle switch component
+- **[ToggleRow](/docs/components/toggle-row)** - Settings row with a switch
 
 ## Display Components
 

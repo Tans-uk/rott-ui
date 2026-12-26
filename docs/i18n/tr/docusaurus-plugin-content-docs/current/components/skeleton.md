@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Skeleton
-description: Yükleme sırasında placeholder gösteren component
+description: "Skeleton, içerik yüklenirken shimmer animasyonlu React Native placeholder'ları gösterir; boyut ve radius ayarlanabilir."
 ---
 
 # Skeleton

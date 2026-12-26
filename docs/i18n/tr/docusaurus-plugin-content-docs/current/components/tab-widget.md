@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: TabWidget
-description: Kaydırılabilir içerikli, eksiksiz tab navigation
+description: "TabWidget, underline ya da segmented bar ve opsiyonel kaydırılabilir içerik sunan bir React Native tab navigation'ıdır."
 ---
 
 # TabWidget

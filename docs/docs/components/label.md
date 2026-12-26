@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Label
-description: Text display component with theming support
+description: "Label renders themed React Native text with responsive font sizes, weights, alignment, truncation and letter spacing."
 ---
 
 # Label

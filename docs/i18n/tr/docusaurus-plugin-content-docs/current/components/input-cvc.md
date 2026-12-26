@@ -1,6 +1,6 @@
 ---
 title: CVC Input
-description: Kart güvenlik kodu input'u
+description: "CVC Input, kart güvenlik kodu (CVV/CVC) için React Native input'udur; yardım ikonu kodu açıklayan bir diyalog açar."
 ---
 
 # CVC Input

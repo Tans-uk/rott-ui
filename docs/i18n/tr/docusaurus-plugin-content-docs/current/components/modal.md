@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Modal
-description: Gesture destekli tam ekran ve kısmi modal'lar
+description: "React Native Modal: tam ekran ve kısmi modal'lar, kaydırarak kapatma, klavye yönetimi ve üst üste modal açma."
 ---
 
 # Modal

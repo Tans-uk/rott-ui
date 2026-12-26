@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: Hızlı Başlangıç
-description: Rott UI ile ilk ekranınızı 5 dakikada oluşturun
+description: "Rott UI ile ilk React Native ekranınızı 5 dakikada oluşturun: RottProvider'ı ekleyin, ekranı yazın, uygulamayı çalıştırın."
 ---
 
 # Hızlı Başlangıç

@@ -1,7 +1,7 @@
 ---
 sidebar_position: 4
 title: Internationalization
-description: React Intl ile çoklu dil desteği
+description: "Rott UI'ın React Intl desteğiyle React Native uygulamanıza çoklu dil ekleyin: özel mesajlar, biçimlendirme, pluralization."
 ---
 
 # Internationalization

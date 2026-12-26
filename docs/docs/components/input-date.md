@@ -1,6 +1,6 @@
 ---
 title: Date Input
-description: Date and datetime picker input
+description: "Date Input opens the native date, time or datetime picker in React Native, with minimum and maximum date limits."
 ---
 
 # Date Input

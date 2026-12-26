@@ -1,7 +1,7 @@
 ---
 sidebar_position: 5
 title: Spacing
-description: Responsive spacing ve layout sistemi
+description: "Rott UI'ın responsive spacing sistemi: değerler 390 × 844 referans cihazdan ölçeklenir; margin, padding ve layout prop'ları."
 ---
 
 # Spacing

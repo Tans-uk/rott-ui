@@ -1,7 +1,7 @@
 ---
 sidebar_position: 1
 title: Theming Overview
-description: Understanding the Rott UI theming system
+description: "How type-safe theming works in Rott UI: set colors, typography and spacing once for your whole React Native app."
 ---
 
 # Theming Overview
