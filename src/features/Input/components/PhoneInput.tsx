@@ -99,15 +99,11 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   }
 
   const getPhoneNumberFromContact = async () => {
-    selectContactPhone()
-      .then((selection) => {
-        if (!selection) return null
+    const selection = await selectContactPhone().catch(() => null)
+    const picked = phoneDigits(selection?.selectedPhone?.number ?? '')
 
-        let {selectedPhone} = selection
-
-        return report(phoneDigits(selectedPhone?.number ?? ''))
-      })
-      .catch(() => report(''))
+    // A pick that failed, was cancelled or has no digits keeps what the user typed.
+    if (picked) report(picked)
   }
 
   const contactIcon = selectContacts

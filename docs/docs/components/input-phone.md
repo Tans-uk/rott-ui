@@ -50,7 +50,7 @@ For numbers in another format, use [`type='numeric'`](/docs/components/input-num
 
 ## Contacts Picker
 
-The icon on the right opens the contacts picker. On Android it asks for the `READ_CONTACTS` permission first. Turn it off with `selectContacts={false}`:
+The icon on the right opens the contacts picker. On Android it asks for the `READ_CONTACTS` permission first. When the user cancels, the picker cannot open, or the contact has no number, the field keeps its text and `onChangeText` is not called. Turn it off with `selectContacts={false}`:
 
 ```tsx
 <Input
