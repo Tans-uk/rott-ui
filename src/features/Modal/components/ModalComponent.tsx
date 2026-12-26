@@ -56,6 +56,8 @@ const PILL_HIT_SLOP = {top: 10, bottom: 10}
 const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
+/** Above the 20 of an iPhone without a cut-out; the context's limit for Android is the same. */
+const PLAIN_STATUS_BAR_MAX = 24
 
 const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
   'portrait',
@@ -153,6 +155,18 @@ export const ModalComponent: FC<ModalProps> = ({
     clearOf.top = 0
     if (width > height && height >= TWO_PANE_MIN_SIDE) clearOf.left = clearOf.right = 0
   }
+
+  // The context knows an iPhone's cut-out by the model name, so a newer model has neither flag. There
+  // the measured inset, in real pixels, keeps the header clear of it. Not on an iPad: it has no
+  // cut-out, but since iPadOS 26 its top inset is over the limit as well.
+  const unknownCutOut =
+    Platform.OS === 'ios' &&
+    !Platform.isPad &&
+    fillsWindow &&
+    !clearOf &&
+    !hasNotch &&
+    !hasDynamicIsland &&
+    top > PLAIN_STATUS_BAR_MAX
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -383,7 +397,8 @@ export const ModalComponent: FC<ModalProps> = ({
             testID: 'modal-full-screen-header-test-id',
             style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
           })}
-          {...(clearOf && fillsWindow
+          {...(unknownCutOut && {style: {paddingTop: top}})}
+          {...((clearOf && fillsWindow) || unknownCutOut
             ? undefined
             : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
           backgroundColor={

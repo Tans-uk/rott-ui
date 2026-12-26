@@ -8,8 +8,9 @@ import {Container} from '../../features/Container'
 import {Content} from '../../features/Content'
 import {Header} from '../../features/Header'
 import {Modal, type ModalProps} from '../../features/Modal'
+import {setInsets} from '../screenStore'
 import {followPostureInsets} from './overlays'
-import {setPosture} from './postures'
+import {plainPhone, setPosture} from './postures'
 import {plainOutput} from './unchangedOverlays'
 
 /** What a fullScreen modal asks the device for its header, besides the insets. */
@@ -53,6 +54,8 @@ export const renderFullScreen = async (name: string, phone: keyof typeof ordinar
   Object.assign(initialState, ordinaryPhones[phone])
   followPostureInsets()
   setPosture('plainPhone')
+  // Without a cut-out the status bar is 20 high; the posture's insets are those of a notch.
+  if (phone === 'plain') setInsets({...plainPhone.insets, top: 20})
   const view = await render(<></>)
   await act(async () =>
     Modal.showModal({fullScreen: true, ...fullScreenModals[name]} as ModalProps)
