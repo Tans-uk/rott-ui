@@ -46,7 +46,7 @@ npm install react react-native react-intl date-fns \
 | Package                                  | Purpose                          | Version  | Type                     |
 | ---------------------------------------- | -------------------------------- | -------- | ------------------------ |
 | `@shopify/flash-list`                    | High-performance lists           | ≥1.8.0   | peer                     |
-| `react-native-reanimated`                | Smooth animations                | 4.0.1    | peer                     |
+| `react-native-reanimated`                | Smooth animations                | ≥4.0.0   | peer                     |
 | `react-native-safe-area-context`         | Safe area handling               | ≥5.4.1   | peer                     |
 | `react-native-svg`                       | SVG icon support                 | ≥15.12.0 | peer                     |
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                     |
