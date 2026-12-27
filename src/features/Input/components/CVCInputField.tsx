@@ -26,6 +26,7 @@ export const CVCInputField: FC<CVCInputFieldProps> = ({
   size,
   leftIcon,
   rightIcon,
+  maxLength = 3,
   label,
   helpInLabelRow,
   name: _name,
@@ -37,7 +38,7 @@ export const CVCInputField: FC<CVCInputFieldProps> = ({
 }) => {
   const handleTextChange = (inputText: string) => {
     let text = inputText.replace(/[^0-9]/g, '')
-    text = text.length > 3 ? text.substring(0, 3) : text
+    text = text.length > maxLength ? text.substring(0, maxLength) : text
     onChangeText?.(text)
   }
 
@@ -47,7 +48,7 @@ export const CVCInputField: FC<CVCInputFieldProps> = ({
       placeholder='***'
       style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
       keyboardType='number-pad'
-      maxLength={3}
+      maxLength={maxLength}
       onChangeText={handleTextChange}
       {...props}
       accessibilityLabel={fieldAccessibleName('cvc', {label, ...props})}

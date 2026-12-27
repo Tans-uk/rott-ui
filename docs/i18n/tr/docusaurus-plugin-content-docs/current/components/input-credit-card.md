@@ -5,13 +5,11 @@ description: "Credit Card Input, otomatik biçimlendirme ve sayısal klavye suna
 
 # Credit Card Input
 
-Otomatik biçimlendirme ve kart tipi algılama özellikli kredi kartı numarası input'u.
+Otomatik biçimlendirme ve sayısal klavye sunan kredi kartı numarası input'u.
 
 ## Özellikler {#features}
 
-- 💳 Otomatik biçimlendirme (XXXX XXXX XXXX XXXX)
-- 🏦 Kart tipi algılama
-- ✅ Luhn algoritması ile validation
+- 💳 Otomatik biçimlendirme (XXXX-XXXX-XXXX-XXXX)
 - ⌨️ Sayısal klavye
 
 ## Temel Kullanım {#basic-usage}
@@ -22,7 +20,7 @@ import {Input} from '@tansuk/rott-ui'
 <Input
   name='cardNumber'
   type='creditCard'
-  placeholder='0000 0000 0000 0000'
+  placeholder='0000-0000-0000-0000'
   value={cardNumber}
   onChangeText={setCardNumber}
 />
@@ -35,7 +33,7 @@ import {Input} from '@tansuk/rott-ui'
   name='cardNumber'
   type='creditCard'
   label='Card Number'
-  placeholder='1234 5678 9012 3456'
+  placeholder='1234-5678-9012-3456'
   value={cardNumber}
   onChangeText={setCardNumber}
 />
@@ -51,28 +49,32 @@ import {Input, Item} from '@tansuk/rott-ui'
     name='cardNumber'
     type='creditCard'
     label='Card Number'
-    placeholder='0000 0000 0000 0000'
+    placeholder='0000-0000-0000-0000'
     value={cardNumber}
     onChangeText={setCardNumber}
   />
 
-  <Item row>
-    <Input
-      name='expireDate'
-      type='expireDate'
-      label='Expiry'
-      placeholder='MM/YY'
-      flex={1}
-      marginRight={8}
-    />
-    <Input
-      name='cvc'
-      type='cvc'
-      label='CVC'
-      placeholder='123'
-      flex={1}
-      marginLeft={8}
-    />
+  <Item row gap={16}>
+    <Item flex={1}>
+      <Input
+        name='expireDate'
+        type='expireDate'
+        label='Expiry'
+        placeholder='MM/YY'
+        value={expireDate}
+        onChangeText={setExpireDate}
+      />
+    </Item>
+    <Item flex={1}>
+      <Input
+        name='cvc'
+        type='cvc'
+        label='CVC'
+        placeholder='123'
+        value={cvc}
+        onChangeText={setCvc}
+      />
+    </Item>
   </Item>
 </>
 ```
@@ -83,27 +85,21 @@ import {Input, Item} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Zorunlu** - Input tanımlayıcısı |
 | `type` | `'creditCard'` | **Zorunlu** - 'creditCard' olmalıdır |
-| `value` | `string` | Mevcut değer |
-| `onChangeText` | `(text: string) => void` | Değişiklik handler'ı |
+| `value` | `string` | Tire içermeyen rakamlar. İsteğe bağlıdır: verilmezse alan yazılanı kendisi tutar |
+| `onChangeText` | `(text: string) => void` | Yalnız rakamlarla çağrılır |
 | `placeholder` | `string` | Placeholder metni |
 | `label` | `string \| InputLabelProps` | Input label'ı |
 | `errorMessage` | `string` | Hata mesajı |
 
 ## Biçimlendirme {#formatting}
 
-- Her 4 rakamda bir otomatik olarak boşluk ekler
-- 16 rakamla sınırlar (boşluklarla birlikte 19)
-- Sayısal olmayan karakterleri kaldırır
-
-## Kart Tipi Algılama {#card-type-detection}
-
-Başlıca kart tiplerini algılar:
-- Visa (4 ile başlar)
-- Mastercard (51-55 ile başlar)
-- American Express (34 veya 37 ile başlar)
-- Discover (6011 veya 65 ile başlar)
+- Her 4 rakamdan sonra bir tire ekler
+- 16 rakamla sınırlar (tirelerle birlikte 19 karakter)
+- Sayısal olmayan karakterleri kaldırır; `onChangeText` rakamları tiresiz alır
 
 ## Validation Örneği {#validation-example}
+
+Component numarayı doğrulamaz. Doğrulamayı uygulamanızda yapın, örneğin bir Luhn kontrolüyle:
 
 ```tsx
 import {Formik} from 'formik'

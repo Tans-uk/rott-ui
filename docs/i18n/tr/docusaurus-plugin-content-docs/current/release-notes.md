@@ -13,6 +13,28 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.19.0 {#0190}
+
+**Maskeli input alanları `value` olmadan da yazılanı gösteriyor.**
+
+### Düzeltmeler {#fixed-0190}
+
+- **`Input type="creditCard"`, `"expireDate"` ve `"iban"` `value` olmadan yazılanı tutuyor.** Parent
+  `value`'yu geri vermedikçe alan her tuşta boş görünüyordu. `value` olmadan alan artık bildirdiği
+  metni, böyle bir parent'ın göstereceği gibi gösteriyor; `value` ile hiçbir şey değişmiyor, yeniden
+  `undefined` olan bir `value` alanı temizliyor. `onChangeText` eskisiyle aynı metinle çağrılıyor.
+  `value` olmayan bir IBAN alanı ayrıca QR ikonuyla başlıyor (temizleme ikonunu gösteriyordu) ve
+  focus aldığında `TR` yazıyor; `value=''` ile olduğu gibi.
+- **`Input type="cvc"` `maxLength={4}` ile 4 rakamlı kodu alıyor.** Alan kodu her zaman 3 rakamda
+  kesiyordu; bu yüzden American Express kodları girilemiyordu. Artık kesmeyi ve native sınırı
+  `maxLength` belirliyor; varsayılanı 3, bu yüzden verilmezse hiçbir şey değişmiyor.
+- **`Input`'a verilen `flex` etkili oluyor.** Atılıyordu, bu yüzden alan hiç büyümüyordu. Artık
+  yalnız dıştaki wrapper'a uygulanıyor. Kontrol edin: zaten `flex` verdiğiniz bir `Input` artık
+  parent'ını dolduracak kadar büyüyecek.
+- **`Input type="creditCard"`'ın varsayılan placeholder'ı `****-****-****-****`.** Alan tire
+  yazarken placeholder boşluk kullanıyordu. Kontrol edin: `placeholder` verilmeyen bir kart
+  input'unun snapshot testleri değişir.
+
 ## 0.18.1 {#0181}
 
 **Yeni React Native sürümleri, yeni iPhone'lar ve rehberden seçim için düzeltmeler.** Bir düzeltme

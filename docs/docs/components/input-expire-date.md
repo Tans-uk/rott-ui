@@ -10,13 +10,29 @@ Credit card expiration date input with MM/YY formatting.
 ## Basic Usage
 
 ```tsx
-<Input name='expiry' type='expireDate' placeholder='MM/YY' />
+<Input
+  name='expiry'
+  type='expireDate'
+  placeholder='MM/YY'
+  value={expiry}
+  onChangeText={setExpiry}
+/>
 ```
+
+`value` is optional: without it, the field keeps what is typed. Pass it to control the field, for
+example to clear it. `onChangeText` receives the digits as `MMYY`, without the slash.
 
 ## With Label
 
 ```tsx
-<Input name='expiry' type='expireDate' label='Expiry Date' placeholder='12/25' />
+<Input
+  name='expiry'
+  type='expireDate'
+  label='Expiry Date'
+  placeholder='12/25'
+  value={expiry}
+  onChangeText={setExpiry}
+/>
 ```
 
 ## Props

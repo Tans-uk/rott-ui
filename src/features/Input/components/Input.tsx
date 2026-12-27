@@ -64,6 +64,7 @@ export const Input: FC<InputProps> = memo((props) => {
     marginRight: props.marginRight,
     marginVertical: props.marginVertical,
     marginHorizontal: props.marginHorizontal,
+    flex: props.flex,
   }
 
   const fieldSpacingReset = {
@@ -73,6 +74,7 @@ export const Input: FC<InputProps> = memo((props) => {
     marginRight: undefined,
     marginVertical: undefined,
     marginHorizontal: undefined,
+    flex: undefined,
   }
 
   const getInputElement = () => {

@@ -57,7 +57,7 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
         />
       </View>
       <View
-        accessibilityLabel="Clear"
+        accessibilityLabel="Scan QR code"
         accessibilityRole="button"
         accessibilityState={
           {

@@ -36,9 +36,10 @@ yükseltmez; böylece bir CVC alanı yanındaki alanla aynı hizada durur.
 
 ## Props {#props}
 
-- 3-4 rakam
+- Varsayılan olarak en fazla 3 rakam; American Express gibi 4 rakamlı kodlar için `maxLength={4}`
+  verin. `onChangeText` yalnız rakamları alır
 - Sayısal klavye
-- Güvenli giriş
+- Rakamlar yazıldığı gibi görünür; gizlemek için `secureTextEntry` verin
 
 ## İlgili Sayfalar {#related}
 

@@ -13,6 +13,26 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.19.0
+
+**Masked input fields show what is typed without a `value`.**
+
+### Fixed {#fixed-0190}
+
+- **`Input type="creditCard"`, `"expireDate"` and `"iban"` keep what is typed without `value`.**
+  The field showed nothing after every keystroke unless the parent passed `value` back. Without
+  `value` the field now shows the text it reports, as such a parent would; with `value` nothing
+  changes, and a `value` that goes back to `undefined` clears it. `onChangeText` is called with the
+  same text as before. An IBAN field without `value` also starts with the QR icon (it showed the
+  clear icon) and puts `TR` in when it gets focus, as with `value=''`.
+- **`Input type="cvc"` takes a 4-digit code with `maxLength={4}`.** The field always cut the code
+  to 3 digits, so American Express codes could not be entered. `maxLength` now sets the cut and the
+  native limit; it defaults to 3, so nothing changes without it.
+- **`flex` on `Input` takes effect.** It was dropped, so the field never grew. It now goes on the
+  outer wrapper only. Check: an `Input` you already pass `flex` to will now grow to fill its parent.
+- **`Input type="creditCard"`'s default placeholder is `****-****-****-****`.** It used spaces while
+  the field types hyphens. Check: snapshot tests of a card input without `placeholder` change.
+
 ## 0.18.1
 
 **Fixes for newer React Native versions, newer iPhones and the contacts picker.** A fix release; no

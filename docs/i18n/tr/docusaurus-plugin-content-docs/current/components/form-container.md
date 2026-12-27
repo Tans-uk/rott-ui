@@ -82,10 +82,26 @@ import { FormContainer } from '@tansuk/rott-ui';
 
 ```tsx
 <FormContainer hasError={hasErrors}>
-  <Input name="cardNumber" type="creditCard" label="Card Number" />
-  <Item row>
-    <Input name="expiry" type="expireDate" label="Expiry" flex={1} marginRight={8} />
-    <Input name="cvc" type="cvc" label="CVC" flex={1} marginLeft={8} />
+  <Input
+    name="cardNumber"
+    type="creditCard"
+    label="Card Number"
+    value={cardNumber}
+    onChangeText={setCardNumber}
+  />
+  <Item row gap={16}>
+    <Item flex={1}>
+      <Input
+        name="expiry"
+        type="expireDate"
+        label="Expiry"
+        value={expiry}
+        onChangeText={setExpiry}
+      />
+    </Item>
+    <Item flex={1}>
+      <Input name="cvc" type="cvc" label="CVC" value={cvc} onChangeText={setCvc} />
+    </Item>
   </Item>
   <Button variant="primary" size="full" marginTop={24}>
     Pay Now

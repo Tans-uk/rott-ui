@@ -1,6 +1,13 @@
-import React from 'react'
+import React, {useState} from 'react'
 
-import {fireEvent, render, waitFor} from '../../../__tests__/utils/testUtils'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+} from '../../../__tests__/utils/testUtils'
 import {IbanInput} from '../components'
 
 // An icon without onPress is decoration, hidden from screen readers.
@@ -220,5 +227,128 @@ describe('IBAN Input -> Custom Input', () => {
     const inputElement = getByTestId(inputTestId)
 
     expect(inputElement).toHaveProp('keyboardType', 'number-pad')
+  })
+  describe('without a value (uncontrolled)', () => {
+    it('keeps what is typed and shows it through the mask', async () => {
+      const onChangeTextMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '123456')
+
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR12 3456')
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('TR123456')
+    })
+
+    it('starts with the QR icon, and the clear icon resets the typed text to TR', async () => {
+      const onChangeTextMock = jest.fn()
+      const rightIconOnPressMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+          rightIcon={{name: 'qr-iban', onPress: rightIconOnPressMock}}
+        />
+      )
+
+      fireEvent.press(screen.getByTestId(rightIconTestId))
+      expect(rightIconOnPressMock).toHaveBeenCalledTimes(1)
+
+      await user.type(screen.getByTestId(inputTestId), '12')
+      fireEvent.press(screen.getByTestId(rightIconTestId))
+
+      expect(rightIconOnPressMock).toHaveBeenCalledTimes(1)
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('TR')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR')
+    })
+
+    it('names the trailing icon by the one it draws: QR first, clear once something is typed', async () => {
+      const user = userEvent.setup()
+      await render(<IbanInput name='test' accessibilityLabel='Field' testID={inputTestId} />)
+      const drawnIcon = () => (screen.getByTestId(rightIconTestId).children[0] as any).props.name
+
+      expect(drawnIcon()).toBe('qr-iban')
+      expect(screen.getByTestId(rightIconTestId)).toHaveProp('accessibilityLabel', 'Scan QR code')
+
+      await user.type(screen.getByTestId(inputTestId), '12')
+
+      expect(drawnIcon()).toBe('remove-circle')
+      expect(screen.getByTestId(rightIconTestId)).toHaveProp('accessibilityLabel', 'Clear')
+    })
+  })
+
+  describe('with a null value', () => {
+    it('does not crash and keeps what is typed', async () => {
+      const user = userEvent.setup()
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          value={null as unknown as string}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '123456')
+
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR12 3456')
+    })
+  })
+
+  describe('with a value (controlled)', () => {
+    it('shows the value and ignores typing the parent does not pass back', async () => {
+      const onChangeTextMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          value='TR12'
+          onChangeText={onChangeTextMock}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '3')
+
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('TR123')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR12')
+    })
+
+    it('follows the parent when it clears the value after typing', async () => {
+      const user = userEvent.setup()
+      let clear = () => {}
+      const Parent = () => {
+        const [value, setValue] = useState('')
+        clear = () => setValue('')
+
+        return (
+          <IbanInput
+            name='test'
+            accessibilityLabel='Field'
+            testID={inputTestId}
+            value={value}
+            onChangeText={setValue}
+          />
+        )
+      }
+      await render(<Parent />)
+
+      await user.type(screen.getByTestId(inputTestId), '123456')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR12 3456')
+
+      await act(async () => clear())
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '')
+    })
   })
 })

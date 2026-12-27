@@ -8,6 +8,7 @@ import type {IbanInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {InputField} from './InputField'
+import {useMaskedValue} from './useMaskedValue'
 
 import MaskInput from 'react-native-mask-input'
 
@@ -30,7 +31,8 @@ export const IbanInput: FC<IbanInputProps> = ({
   // Re-renders on a runtime language change; formatMessage below is not a hook.
   useRottContext()
 
-  const clearIconVisible = value !== 'TR' && !value?.isEmpty()
+  const [shown, keep] = useMaskedValue(value)
+  const clearIconVisible = shown !== 'TR' && !shown.isEmpty()
   const MASK = [
     'TR',
     /\d/,
@@ -67,6 +69,7 @@ export const IbanInput: FC<IbanInputProps> = ({
 
   const handleTextChange = (inputText: string) => {
     const isValue = inputText === '' ? '' : 'TR' + inputText.replace(/[^0-9]/g, '')
+    keep(isValue)
     onChangeText?.(isValue)
   }
 
@@ -101,10 +104,10 @@ export const IbanInput: FC<IbanInputProps> = ({
           if (unmasked.length === 0) handleTextChange('TR')
           else if (unmasked.length <= 32) handleTextChange(unmasked)
         }}
-        onFocus={() => value === '' && handleTextChange('TR')}
+        onFocus={() => shown === '' && handleTextChange('TR')}
         style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
         numberOfLines={1}
-        value={value}
+        value={shown}
         {...props}
         accessibilityLabel={fieldAccessibleName('iban', props)}
       />
