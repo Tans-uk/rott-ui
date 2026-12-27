@@ -85,7 +85,15 @@ export const useMaskedCaret = (
     const {selection: reported, text} = event.nativeEvent as typeof event.nativeEvent & {
       text?: string
     }
-    if (text === undefined || text === shown || text === native.current?.text) {
+    // Android first collapses a selection that is typed over; only its end decides the place.
+    const known = native.current
+    const isCollapsed =
+      text === undefined &&
+      known !== undefined &&
+      known.start < known.end &&
+      reported.start === known.end &&
+      reported.end === known.end
+    if (!isCollapsed && (text === undefined || text === shown || text === known?.text)) {
       native.current = {...reported, text}
     }
 

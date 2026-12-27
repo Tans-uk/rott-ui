@@ -34,8 +34,9 @@ const mark = (text: string, caret: number) => text.slice(0, caret) + '|' + text.
  * its share of the length on Android.
  *
  * iOS names the text in its selection events and sends none for what JavaScript did. Android names
- * none and sends one whenever the caret's number changes. `together`: both events of a key are
- * handled before anything is rendered.
+ * none and sends one whenever the caret's number changes; before something is typed or pasted over a
+ * selection, it collapses the selection to its end. `together`: all events of a key are handled
+ * before anything is rendered.
  */
 const setup = async (
   name: FieldName,
@@ -82,9 +83,12 @@ const setup = async (
   const native = at(start)
   expect(field().props.value).toBe(native.text)
 
+  let lastSent = ''
   const sendSelection = () => {
     const {text, start: from, end} = native
     const selection = {start: from, end}
+    if (platform === 'android' && lastSent === `${from}-${end}`) return
+    lastSent = `${from}-${end}`
     fireEvent(field(), 'selectionChange', {
       nativeEvent: platform === 'ios' ? {text, selection} : {selection},
     })
@@ -122,16 +126,26 @@ const setup = async (
     if (moved && platform === 'android') await act(async () => sendSelection())
   }
 
-  const change = async (text: string, caret: number) => {
-    native.text = text
-    moveTo(caret)
+  const change = async (text: string, caret: number, isTyped = false) => {
+    const collapse = () => {
+      if (platform !== 'android' || !isTyped) return
+      moveTo(native.end)
+      sendSelection()
+    }
+    const edit = () => {
+      native.text = text
+      moveTo(caret)
+      fireEvent.changeText(field(), text)
+    }
     if (together) {
       await act(async () => {
-        fireEvent.changeText(field(), text)
+        collapse()
+        edit()
         sendSelection()
       })
     } else {
-      await fireEventAsync.changeText(field(), text)
+      await act(async () => collapse())
+      await act(async () => edit())
     }
 
     // The answer is on its way before the selection of the key itself is handled.
@@ -161,7 +175,7 @@ const setup = async (
     },
     edited,
     /** A key, or a text that is pasted at the caret or over the selection. */
-    press: async (key: string) => change(...edited(key)),
+    press: async (key: string) => change(...edited(key), key !== 'delete'),
     /** The app sets the value itself. */
     set: async (value: string) => {
       await act(async () => setFromOutside(value))
@@ -259,6 +273,32 @@ describe.each(PHONES)('masked fields keep the caret ($platform, together: $toget
       expect(field.shown()).toBe('1235|-7890-12')
       await field.press('6')
       expect(field.shown()).toBe('1235-6|789-012')
+    })
+
+    it.each<[FieldName, string, string[], string]>([
+      ['card', '1234|-5|678', ['9'], '1234-9|678'],
+      ['card', '123|4|-5678', ['5', '9'], '1235-9|567-8'],
+      ['card', '1234-|5678|-90', ['5555', '7'], '1234-5555-7|90'],
+      ['phone', '0(532|) 1|23 45 67', ['9'], '0(532) 9|23 45 67'],
+      ['IBAN', 'TR33 0006| 1|005 19', ['9'], 'TR33 0006 9|005 19'],
+    ])('typing over a selection goes on behind it: %s %s', async (name, start, keys, shown) => {
+      const field = await setup(name, start, {...phone, parent})
+
+      for (const key of keys) await field.press(key)
+
+      expect(field.shown()).toBe(shown)
+    })
+
+    it('goes on from the end of a selection that the person let go of there', async () => {
+      const field = await setup('card', '1234|-5|678', {...phone, parent})
+
+      await field.tap(6)
+      await field.press('9')
+      expect(field.shown()).toBe('1234-59|67-8')
+      await field.tap(3, 6)
+      await field.tap(6)
+      await field.press('delete')
+      expect(field.shown()).toBe('1234|-9678')
     })
 
     it('leaves the caret where the person puts it after an edit', async () => {
@@ -639,7 +679,7 @@ describe('the reported digits come from the two texts alone', () => {
           if (text === before) continue
 
           const count = field.count()
-          await field.change(text, caret)
+          await field.change(text, caret, key !== 'delete')
           earlier = before
           edits++
           const last = field.count() > count ? field.last() : 'nothing'
