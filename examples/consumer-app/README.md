@@ -44,7 +44,7 @@ Read from the project's own files, except where a line says otherwise:
 
 | | Version |
 |---|---|
-| Node.js | 20.19.0 (`.nvmrc` at the repository root) |
+| Node.js | 20.19.4 (`.nvmrc` at the repository root) |
 | Yarn | 3.6.1, shipped in the repository (`.yarn/releases`); any `yarn` on your path hands over to it |
 | React Native | 0.81.6 |
 | iOS | deployment target 15.1; Ruby 2.6.10 or newer; CocoaPods 1.13 or newer, but not 1.15.0 or 1.15.1 (`Gemfile`; the lock file was made with 1.16.2) |
