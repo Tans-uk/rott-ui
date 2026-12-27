@@ -1,4 +1,4 @@
-import {changeAt, textChange} from '../textChange'
+import {charactersBehind, textChange} from '../textChange'
 
 describe('textChange', () => {
   it.each([
@@ -16,45 +16,32 @@ describe('textChange', () => {
   })
 })
 
-describe('changeAt', () => {
+describe('charactersBehind', () => {
   it.each([
-    ['a typed character', '1-2', '13-2', [1, 1], {kept: 1, behind: 2, inserted: '3', size: 1}],
-    ['a deleted character', '1-2', '-2', [1, 1], {kept: 0, behind: 2, inserted: '', size: 1}],
-    ['a deleted separator', '1-2', '12', [2, 2], {kept: 1, behind: 1, inserted: '', size: 1}],
-    ['a deleted selection', '1-23', '13', [1, 3], {kept: 1, behind: 1, inserted: '', size: 2}],
-    [
-      'a paste over a selection',
-      '1-23',
-      '15553',
-      [1, 3],
-      {kept: 1, behind: 1, inserted: '555', size: 5},
-    ],
-    [
-      'the first of equal characters',
-      '111',
-      '11',
-      [1, 1],
-      {kept: 0, behind: 2, inserted: '', size: 1},
-    ],
-    [
-      'one more of equal characters',
-      '111',
-      '1111',
-      [1, 1],
-      {kept: 1, behind: 2, inserted: '1', size: 1},
-    ],
-  ])('finds %s', (_what, before, after, [start, end], change) => {
-    expect(changeAt(before, after, {start: start!, end: end!})).toEqual(change)
+    ['a typed character', '1-2', '13-2', [1, 1], 2],
+    ['a deleted character', '1-2', '-2', [1, 1], 2],
+    ['a deleted separator', '1-2', '12', [2, 2], 1],
+    ['a deleted selection', '1-23', '13', [1, 3], 1],
+    ['a paste over a selection', '1-23', '15553', [1, 3], 1],
+    ['the first of equal characters', '111', '11', [1, 1], 2],
+    ['one more of equal characters', '111', '1111', [1, 1], 2],
+  ])('counts from the selection after %s', (_what, before, after, [start, end], behind) => {
+    expect(charactersBehind(before, after, {start: start!, end: end!})).toBe(behind)
   })
 
   it.each([
-    ['nothing changed', '12', '12', [2, 2]],
     ['the change was elsewhere', '1-23', '1-2', [1, 1]],
     ['more than one character went', '1-23', '3', [3, 3]],
     ['delete had nothing in front of it', '12', '2', [0, 0]],
-    ['the selection is outside the text', '12', '123', [5, 5]],
-    ['another text came', '1234', '5678', [2, 2]],
+    ['the selection is outside the text', '12', '132', [5, 5]],
+    ['another text came', '1234', '5674', [2, 2]],
+    ['the text before was not there yet', '4444-3', '444433', [6, 6]],
   ])('gives nothing when %s', (_what, before, after, [start, end]) => {
-    expect(changeAt(before, after, {start: start!, end: end!})).toBeUndefined()
+    expect(charactersBehind(before, after, {start: start!, end: end!})).toBeUndefined()
+  })
+
+  it('counts from the texts without a selection', () => {
+    expect(charactersBehind('1-23', '1-3')).toBe(1)
+    expect(charactersBehind('1-23', '1-234')).toBe(0)
   })
 })

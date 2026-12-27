@@ -20,16 +20,17 @@ interface MaskedFieldProps extends Omit<TextInputProps, 'value' | 'onChangeText'
 export const MaskedField: FC<MaskedFieldProps> = ({mask, value, onChangeUnmasked, ...props}) => {
   // Also what the native field holds before the next change: React Native puts it back after each one.
   const {masked} = formatWithMask(value, mask)
-  const [readEdit, selectionProps] = useMaskedCaret(masked, mask, props)
+  const [noteEdit, selectionProps] = useMaskedCaret(masked, mask, props)
 
   return (
     <TextInput
       {...props}
       {...selectionProps}
       value={masked}
-      onChangeText={(text) =>
-        onChangeUnmasked(editMasked(masked, readEdit(masked, text), mask).unmasked)
-      }
+      onChangeText={(text) => {
+        noteEdit(masked, text)
+        onChangeUnmasked(editMasked(masked, text, mask).unmasked)
+      }}
     />
   )
 }

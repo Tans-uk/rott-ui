@@ -2,17 +2,13 @@ import {useLayoutEffect, useRef, useState} from 'react'
 
 import {type TextInputProps, type TextInputSelectionChangeEvent} from 'react-native'
 
-import {caretPosition, typedOf, typedSides, type Mask, type TypedSides} from '../utils/mask'
-import {changeAt, textChange, type TextSelection} from '../utils/textChange'
+import {caretPosition, typedSides, type Mask, type TypedSides} from '../utils/mask'
+import {charactersBehind, type TextSelection} from '../utils/textChange'
 
 interface Edit {
-  /** The text the field showed before the edit. */
-  before: string
-  /** The text the native field holds after it, and how many characters are behind the caret there. */
+  /** The text the native field holds after the edit. */
   text: string
-  behind: number
-  /** Nothing when the edit was at the end of the text, where React Native puts the caret right. */
-  sides?: TypedSides
+  sides: TypedSides
 }
 
 /** The selection of the native field and, where it is known, the text it belongs to. */
@@ -34,30 +30,6 @@ const selectionIn = (before: string, selection: NativeSelection | undefined) => 
 }
 
 /**
- * A key can come before the native field has the text that answers the last one. It is then a change
- * of the text the last key left. This does the same to the text that is shown: `text` is the text
- * after it, `behind` the characters behind the caret. Nothing when it is not such a key.
- */
-const repeatedOn = (before: string, text: string, last: Edit | undefined, mask: Mask) => {
-  // The same text before both: the last edit has not been answered at all, or was refused.
-  if (!last || last.before === before) return undefined
-  const caret = last.text.length - last.behind
-  const key = changeAt(last.text, text, {start: caret, end: caret})
-  if (!key) return undefined
-
-  const place =
-    (last.sides && caretPosition(before, last.sides, mask)) ??
-    Math.max(0, before.length - last.behind)
-  const deleted = caret - key.kept
-
-  return {
-    text: before.slice(0, Math.max(0, place - deleted)) + key.inserted + before.slice(place),
-    behind: before.length - place,
-    key,
-  }
-}
-
-/**
  * Keeps the caret where the person edits a masked field.
  *
  * When the text of a field is rewritten, the native field keeps the caret's distance from the end
@@ -66,19 +38,23 @@ const repeatedOn = (before: string, text: string, last: Edit | undefined, mask: 
  * in the render that rewrites the text, and let go of as soon as the native field reports a
  * selection, so that the person can move the caret.
  *
- * Returns a function and the props for the TextInput; an app's own `selection` wins. The function
- * takes each change, as the text before it and the text the native field has now, and returns the
- * text to read the change from.
+ * This only decides where the caret goes, never which digits a field reports: those come from the
+ * text shown and the text the native field has now, through `editMasked` or `nextPhoneDigits`. React
+ * Native does not say when a rewritten text has arrived, so keys faster than one round trip to
+ * JavaScript are read against a text the native field does not have yet: two such deletions can take
+ * a neighbouring digit, and digits typed like that in the middle can leave the caret off.
+ *
+ * Returns a function that is told about each edit, as the text before it and the text the native
+ * field has now, and the props for the TextInput. An app's own `selection` wins.
  */
 export const useMaskedCaret = (
   shown: string,
   mask: Mask,
   {selection, onSelectionChange}: SelectionProps
-): readonly [(before: string, text: string) => string, SelectionProps] => {
+): readonly [(before: string, text: string) => void, SelectionProps] => {
   // Only an edit that needs a caret of its own is kept, so typing at the end renders nothing extra.
   const [edit, setEdit] = useState<Edit>()
   const [placed, setPlaced] = useState<{edit: Edit; shown: string}>()
-  const lastEdit = useRef<Edit>(undefined)
   const native = useRef<NativeSelection>(undefined)
 
   if (edit && placed?.edit !== edit) setPlaced({edit, shown})
@@ -86,41 +62,32 @@ export const useMaskedCaret = (
   else if (edit && placed?.shown !== shown) setEdit(undefined)
 
   // A field that already holds the text has its caret in the right place.
-  const caret =
-    edit?.sides && edit.text !== shown ? caretPosition(shown, edit.sides, mask) : undefined
+  const caret = edit && edit.text !== shown ? caretPosition(shown, edit.sides, mask) : undefined
 
   useLayoutEffect(() => {
     if (caret !== undefined) native.current = {start: caret, end: caret, text: shown}
   }, [edit, caret, shown])
 
-  const readEdit = (before: string, text: string) => {
-    const known = selectionIn(before, native.current)
-    const key = known && changeAt(before, text, known)
-    let repeated = repeatedOn(before, text, lastEdit.current, mask)
-    // Both can fit: a key in the one text can look like a paste into the other, or like a separator
-    // typed there. The text shown counts unless it needs one of these.
-    if (key && repeated && key.size <= repeated.key.size) {
-      const isSeparator = key.inserted !== '' && typedOf(key.inserted, mask) === ''
-      if (!isSeparator) repeated = undefined
-    }
+  const noteEdit = (before: string, text: string) => {
+    // Nothing when the edit does not fit what is known: a guess would only move the caret away.
+    const behind = charactersBehind(before, text, selectionIn(before, native.current))
 
-    const change = repeated?.text ?? text
-    const behind = repeated?.behind ?? key?.behind ?? textChange(before, text).end
-    const sides = behind > 0 ? typedSides(before, change, behind, mask) : undefined
-    const next = {before, text, behind: repeated?.key.behind ?? behind, sides}
+    // Where the caret is now, until the native field says so itself.
+    const place = text.length - (behind ?? 0)
+    native.current = {start: place, end: place, text}
 
-    lastEdit.current = next
-    setEdit(sides && next)
-
-    return change
+    // At the end of the text the native field puts the caret right.
+    setEdit(behind ? {text, sides: typedSides(before, text, behind, mask)} : undefined)
   }
 
   const handleSelectionChange = (event: TextInputSelectionChangeEvent) => {
-    // iOS names the text. One that is not shown is about to be rewritten, or was already.
+    // iOS names the text: the one shown, or the one of the last edit until a caret was sent for it.
     const {selection: reported, text} = event.nativeEvent as typeof event.nativeEvent & {
       text?: string
     }
-    if (text === undefined || text === shown) native.current = {...reported, text}
+    if (text === undefined || text === shown || text === native.current?.text) {
+      native.current = {...reported, text}
+    }
 
     // An edit from the same batch has not been rendered yet; its caret still has to be sent.
     if (edit) setEdit((current) => (current === edit ? undefined : current))
@@ -128,7 +95,7 @@ export const useMaskedCaret = (
   }
 
   return [
-    readEdit,
+    noteEdit,
     {
       selection: selection ?? (caret === undefined ? undefined : {start: caret, end: caret}),
       onSelectionChange: handleSelectionChange,

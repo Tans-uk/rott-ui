@@ -46,7 +46,7 @@ export const formatWithMask = (text: string, mask: Mask): MaskedText => {
 }
 
 /** The characters of a text that a pattern of the mask can take. */
-export const typedOf = (text: string, mask: Mask) =>
+const typedOf = (text: string, mask: Mask) =>
   [...text]
     .filter((character) => mask.some((item) => typeof item !== 'string' && item.test(character)))
     .join('')

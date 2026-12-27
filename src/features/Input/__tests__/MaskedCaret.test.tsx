@@ -4,6 +4,8 @@ import {type TextInputProps} from 'react-native'
 
 import {act, fireEvent, fireEventAsync, render, screen} from '../../../__tests__/utils/testUtils'
 import {CreditCardInput, ExpireDateInput, IbanInput, PhoneInput} from '../components'
+import {nextPhoneDigits} from '../components/phoneDigits'
+import {editMasked, type Mask} from '../utils/mask'
 
 const ID = 'masked-field'
 
@@ -51,8 +53,11 @@ const setup = async (
   } = {}
 ) => {
   const Field = FIELDS[name]
+  const reported: string[] = []
+  let setFromOutside = (_value: string) => {}
   const Screen = () => {
     const [value, setValue] = useState(parent === 'no value' ? '' : at(start).text)
+    setFromOutside = setValue
 
     return (
       <Field
@@ -61,6 +66,7 @@ const setup = async (
         testID={ID}
         {...(parent !== 'no value' && {value})}
         onChangeText={(text) => {
+          reported.push(text)
           setValue(typeof parent === 'function' ? parent(text, value) : text)
         }}
         {...props}
@@ -69,7 +75,9 @@ const setup = async (
   }
   await render(<Screen />)
   const field = () => screen.getByTestId(ID)
-  if (parent === 'no value') await fireEventAsync.changeText(field(), at(start).text)
+  if (parent === 'no value' && at(start).text) {
+    await fireEventAsync.changeText(field(), at(start).text)
+  }
 
   const native = at(start)
   expect(field().props.value).toBe(native.text)
@@ -91,7 +99,7 @@ const setup = async (
   /** What the last key sent along with the text, if anything. */
   let sent: TextInputProps['selection']
 
-  /** What a key does to the native text and caret. */
+  /** What a key, or a paste, does to the native text and caret. */
   const edited = (key: string): [string, number] => {
     const {text, start: from, end} = native
     const isDelete = key === 'delete'
@@ -138,41 +146,31 @@ const setup = async (
     shown: () => mark(native.text, native.end),
     sent: () => sent,
     selection: () => field().props.selection,
-    /** The person taps somewhere. */
-    tap: async (caret: number) => {
-      moveTo(caret)
+    /** The digits, as the field reported them last. */
+    last: () => reported[reported.length - 1],
+    count: () => reported.length,
+    text: () => native.text,
+    /** The person taps somewhere, or selects a part. */
+    tap: async (caret: number, end = caret) => {
+      moveTo(caret, end)
       await act(async () => sendSelection())
     },
+    selectAll: async () => {
+      moveTo(0, native.text.length)
+      await act(async () => sendSelection())
+    },
+    edited,
+    /** A key, or a text that is pasted at the caret or over the selection. */
     press: async (key: string) => change(...edited(key)),
-    /**
-     * Keys that follow each other so fast that the native field has each of them before the answer to
-     * the one before. It drops an answer to a text it no longer holds, so only the last one counts.
-     * `atOnce`: JavaScript was busy and gets them all before it renders.
-     */
-    pressFast: async (keys: string[], atOnce: boolean) => {
-      let answer: TextInputProps = {}
-      const key = (name: string) => {
-        const [text, caret] = edited(name)
-        native.text = text
-        moveTo(caret)
-        fireEvent.changeText(field(), text)
-      }
-      if (atOnce) {
-        await act(async () =>
-          keys.forEach((name) => {
-            key(name)
-            sendSelection()
-          })
-        )
-        answer = field().props
-      } else {
-        for (const name of keys) {
-          await act(async () => key(name))
-          answer = field().props
-          await act(async () => sendSelection())
-        }
-      }
-      await takeAnswer(answer)
+    /** The app sets the value itself. */
+    set: async (value: string) => {
+      await act(async () => setFromOutside(value))
+      await takeAnswer(field().props)
+    },
+    /** The field's own icon behind the text. */
+    pressIcon: async () => {
+      await fireEventAsync.press(screen.getByTestId('input-field-right-icon'))
+      await takeAnswer(field().props)
     },
     change,
   }
@@ -252,16 +250,6 @@ describe.each(PHONES)('masked fields keep the caret ($platform, together: $toget
       expect(field.shown()).toBe('5446|-4443-333')
     })
 
-    it('reads a key against the shown text when both texts would fit', async () => {
-      const field = await setup('phone', '0(211) |1', {...phone, parent})
-
-      await field.press('delete')
-      expect(field.shown()).toBe('0(21|1')
-      // The same text as a deleted bracket in what the first key left: `0(211)1`.
-      await field.press('1')
-      expect(field.shown()).toBe('0(211|) 1')
-    })
-
     it('deletes a selection and goes on from there', async () => {
       const field = await setup('card', '123|4-56|78-9012', {...phone, parent})
 
@@ -271,39 +259,6 @@ describe.each(PHONES)('masked fields keep the caret ($platform, together: $toget
       expect(field.shown()).toBe('1235|-7890-12')
       await field.press('6')
       expect(field.shown()).toBe('1235-6|789-012')
-    })
-
-    it.each<[FieldName, string, string[], string]>([
-      ['card', '1234-|5678', ['delete', 'delete', 'delete'], '1|567-8'],
-      ['card', '12|34-5678', ['9', '8'], '1298|-3456-78'],
-      ['card', '1234-5|', ['delete', 'delete'], '123|'],
-      ['card', '123|', ['4', '5', '6', '7'], '1234-567|'],
-      ['IBAN', 'TR33 0006 |100', ['delete', 'delete', '9'], 'TR33 009|1 00'],
-      ['phone', '0(532) |123 45 67', ['delete', 'delete', 'delete'], '0(|123) 456 7'],
-      ['phone', '0(|123) 456 7', ['5', '3', '2'], '0(532|) 123 45 67'],
-      // Read against the shown text, the 2 would look like a paste of `3)2`.
-      ['phone', '0(253) |4', ['delete', '2', 'delete'], '0(25|4'],
-      // Read against the shown text, the second one would look like a typed bracket.
-      ['phone', '0(344) 1|', ['delete', 'delete'], '0(34|'],
-    ])('keys faster than the answer count one by one: %s %s', async (name, start, keys, shown) => {
-      const field = await setup(name, start, {...phone, parent})
-
-      await field.pressFast(keys, false)
-
-      expect(field.shown()).toBe(shown)
-    })
-
-    it.each<[FieldName, string, string[], string]>([
-      ['card', '12|34-5678', ['9', '8'], '1298|-3456-78'],
-      ['phone', '0(|123) 456 7', ['5', '3', '2'], '0(532|) 123 45 67'],
-      // The first press only took the hyphen, and nothing was there yet to say so.
-      ['card', '1234-|5678', ['delete', 'delete', 'delete'], '12|56-78'],
-    ])('keys handled together take no other digit: %s %s', async (name, start, keys, shown) => {
-      const field = await setup(name, start, {...phone, parent})
-
-      await field.pressFast(keys, true)
-
-      expect(field.shown()).toBe(shown)
     })
 
     it('leaves the caret where the person puts it after an edit', async () => {
@@ -325,12 +280,12 @@ describe('the selection a masked field sends', () => {
   const selectionOf = () => screen.getByTestId(ID).props.selection
 
   it.each<[FieldName, string, string, number]>([
-    ['card', '1234-5678', '12345678', 3],
-    ['IBAN', 'TR33 0006 100', 'TR33 0006100', 8],
-    ['phone', '0(532) 123 45 67', '0(532)123 45 67', 4],
+    ['card', '1234-|5678', '12345678', 3],
+    ['IBAN', 'TR33 0006 |100', 'TR33 0006100', 8],
+    ['phone', '0(532) |123 45 67', '0(532)123 45 67', 4],
   ])('goes with the text and is gone after onSelectionChange: %s', async (...row) => {
     const [name, start, text, caret] = row
-    await setup(name, `${start}|`)
+    await setup(name, start)
 
     await fireEventAsync.changeText(screen.getByTestId(ID), text)
     expect(selectionOf()).toEqual({start: caret, end: caret})
@@ -363,6 +318,27 @@ describe('the selection a masked field sends', () => {
     }
   })
 
+  // The native field may not have the hyphen yet when the next digit comes. A guess from two such
+  // texts puts the caret in front of a digit that is equal to the last one.
+  it.each(['ios', 'android'] as const)(
+    'is never there while typing fast (%s)',
+    async (platform) => {
+      await setup('card', '|', {platform})
+      let text = ''
+
+      for (const key of '4444333322221111') {
+        text += key
+        const selection = {start: text.length, end: text.length}
+        const nativeEvent = platform === 'ios' ? {text, selection} : {selection}
+        await fireEventAsync.changeText(screen.getByTestId(ID), text)
+        expect(selectionOf()).toBeUndefined()
+        await fireEventAsync(screen.getByTestId(ID), 'selectionChange', {nativeEvent})
+      }
+
+      expect(screen.getByTestId(ID)).toHaveProp('value', '4444-3333-2222-1111')
+    }
+  )
+
   it('is not there when the field already holds the text', async () => {
     const field = await setup('card', '1234-5|67')
 
@@ -370,6 +346,26 @@ describe('the selection a masked field sends', () => {
 
     expect(field.shown()).toBe('1234-59|67')
     expect(field.sent()).toBeUndefined()
+  })
+
+  it('forgets a selection that was typed over before anything was rendered', async () => {
+    await setup('phone', '0(532) 123 45 67|')
+    const select = (text: string, start: number, end: number) =>
+      fireEvent(screen.getByTestId(ID), 'selectionChange', {
+        nativeEvent: {text, selection: {start, end}},
+      })
+    await act(async () => select('0(532) 123 45 67', 0, 16))
+
+    // Everything typed again and the caret moved, all before JavaScript renders. Seen on iOS.
+    await act(async () => {
+      fireEvent.changeText(screen.getByTestId(ID), '5321234567')
+      select('5321234567', 10, 10)
+      select('5321234567', 8, 8)
+    })
+    await fireEventAsync.changeText(screen.getByTestId(ID), '0(532) 123 4567')
+
+    expect(screen.getByTestId(ID)).toHaveProp('value', '0(532) 123 46 7')
+    expect(selectionOf()).toEqual({start: 12, end: 12})
   })
 
   it('is gone when the next edit is at the end', async () => {
@@ -490,5 +486,171 @@ describe("an app's own props of a masked field", () => {
 
     expect(screen.getByTestId(ID)).toHaveProp('placeholder', 'Type here')
     expect(screen.getByTestId(ID)).toHaveProp('maxLength', 7)
+  })
+})
+
+describe.each(PHONES)(
+  'the digits a masked field reports ($platform, together: $together)',
+  (phone) => {
+    const WHOLE_IBAN = 'TR33 0006 1005 1978 6457 8413 26'
+
+    describe.each(['feeds back', 'no value'] as const)('parent: %s', (parent) => {
+      // Delete, then the whole number again over all of it: the two texts differ in one character only.
+      it.each<[FieldName, string, string, string]>([
+        ['IBAN', 'TR33 0006 |1005 1978 6457 8413 26', WHOLE_IBAN, 'TR330006100519786457841326'],
+        ['card', '4444-|3333-2222-1111', '4444-3333-2222-1111', '4444333322221111'],
+        ['phone', '0(532) |123 45 67', '0(532) 123 45 67', '05321234567'],
+        ['phone', '0(532) |123 45 67', '5559876543', '05559876543'],
+      ])('a paste over everything after a deletion: %s', async (name, start, pasted, digits) => {
+        const field = await setup(name, start, {...phone, parent})
+
+        await field.press('delete')
+        await field.selectAll()
+        await field.press(pasted)
+
+        expect(field.last()).toBe(digits)
+      })
+
+      it('a paste into an IBAN field that was cleared with its own icon', async () => {
+        const field = await setup('IBAN', '|', {...phone, parent})
+
+        await field.press('3')
+        await field.press('3')
+        await field.pressIcon()
+        expect(field.shown()).toBe('TR|')
+        await field.press('330006100519786457841326')
+
+        expect(field.last()).toBe('TR330006100519786457841326')
+      })
+
+      it('an autofill after a deletion, without a selection event before it', async () => {
+        const field = await setup('card', '4444-|3', {...phone, parent})
+
+        await field.press('delete')
+        await field.change('4444 3333 2222 1113', 19)
+
+        expect(field.last()).toBe('4444333322221113')
+      })
+
+      it('a bracket typed on a hardware keyboard', async () => {
+        const field = await setup('phone', '0(344) 1|', {...phone, parent})
+
+        await field.press('delete')
+        expect(field.shown()).toBe('0(344|')
+        await field.press(')')
+
+        expect(field.last()).toBe('0344')
+      })
+    })
+
+    it('a paste after the app reset the value', async () => {
+      const field = await setup('card', '|', phone)
+
+      for (const key of '4444') await field.press(key)
+      await field.set('')
+      await field.press('4444333322221111')
+
+      expect(field.last()).toBe('4444333322221111')
+    })
+
+    it.each([
+      ['delete', ''],
+      ['5559876543', '05559876543'],
+    ])('%s over a phone number that was set from outside', async (key, digits) => {
+      const field = await setup('phone', '|', phone)
+
+      await field.press('5')
+      await field.set('0(532) 123 45 67')
+      await field.selectAll()
+      await field.press(key)
+
+      expect(field.last()).toBe(digits)
+    })
+  }
+)
+
+/**
+ * The rule: what is known about the caret only decides where the caret goes. The digits come from the
+ * text that was shown and the text the native field has now, and from nothing else.
+ */
+describe('the reported digits come from the two texts alone', () => {
+  const digits = (count: number) => Array<RegExp>(count).fill(/\d/)
+  const hidden = (count: number) => Array<RegExp>(count).fill(/[\d*]/)
+  const CARD: Mask = [...digits(4), '-', ...digits(4), '-', ...digits(4), '-', ...digits(4)]
+  const GROUPS = Array.from({length: 4}, () => [' ', ...hidden(4)]).flat()
+  const END = [' ', ...hidden(2), ...digits(2), ' ', ...digits(2)]
+  const IBAN: Mask = ['TR', ...digits(2), ...GROUPS, ...END]
+
+  const READ = {
+    card: (before: string, text: string) => editMasked(before, text, CARD).unmasked,
+    IBAN: (before: string, text: string) => 'TR' + editMasked(before, text, IBAN).unmasked,
+    phone: (before: string, text: string) => {
+      const local = nextPhoneDigits(before, text)
+
+      return local && '0' + local
+    },
+  }
+
+  /** The same numbers in every run. */
+  const randomFrom = (start: number) => {
+    let seed = start
+
+    return (below: number) => {
+      seed = (seed + 0x6d2b79f5) | 0
+      let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+      mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
+
+      return Math.floor((((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296) * below)
+    }
+  }
+
+  const NUMBERS = {
+    card: ['4444-3333-2222-1111', '4444333322221111', '4444 3333 2222 1113', '3-4'],
+    IBAN: ['TR33 0006 1005 1978 6457 8413 26', '330006100519786457841326', 'TR33', '0 0'],
+    phone: ['0(532) 123 45 67', '5559876543', '+90 532 123 45 67', '05321234567', ') 5'],
+  }
+
+  it.each(['card', 'IBAN', 'phone'] as const)('%s, over random edits', async (name) => {
+    const random = randomFrom(2026)
+    let edits = 0
+    const wrong: string[] = []
+
+    for (const phone of PHONES) {
+      const field = await setup(name, '|', phone)
+      let earlier = ''
+      for (let step = 0; step < 100; step++) {
+        const action = random(10)
+        // Often what the field showed before the last edit: nearly the text it shows now.
+        const number = random(2) ? earlier : NUMBERS[name][random(NUMBERS[name].length)]!
+        const place = random(field.text().length + 1)
+
+        if (action === 0) await field.tap(place)
+        else if (action === 1) {
+          await field.tap(place, place + random(field.text().length - place + 1))
+        } else if (action === 2) await field.selectAll()
+        else if (action === 3 && random(3) === 0) await field.set(random(2) ? number : '')
+        else {
+          const key = action < 6 ? 'delete' : action < 9 ? String(3 + random(3)) : number
+          const before = field.text()
+          // An autofill replaces the whole text without a selection event before it.
+          const [text, caret] =
+            key === number && random(2) ? [number, number.length] : field.edited(key)
+          // The native field reports no change when nothing changed.
+          if (text === before) continue
+
+          const count = field.count()
+          await field.change(text, caret)
+          earlier = before
+          edits++
+          const last = field.count() > count ? field.last() : 'nothing'
+          const expected = READ[name](before, text)
+          if (last !== expected) wrong.push(`${before} -> ${text}: ${last}, not ${expected}`)
+        }
+      }
+      await screen.unmountAsync()
+    }
+
+    expect(edits).toBeGreaterThan(200)
+    expect(wrong).toEqual([])
   })
 })

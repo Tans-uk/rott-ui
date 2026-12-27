@@ -77,7 +77,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   // field's changes may come before the re-render, so each change moves it on.
   const before = useRef(shown)
   before.current = shown
-  const [readEdit, selectionProps] = useMaskedCaret(shown, PHONE_MASK, props)
+  const [noteEdit, selectionProps] = useMaskedCaret(shown, PHONE_MASK, props)
 
   const report = (local: string) => {
     if (!isControlled) {
@@ -87,8 +87,10 @@ export const PhoneInput: FC<PhoneInputProps> = ({
     onChangeText?.(local ? '0' + local : '')
   }
 
-  const handleTextChange = (text: string) =>
-    report(nextPhoneDigits(before.current, readEdit(before.current, text)))
+  const handleTextChange = (text: string) => {
+    noteEdit(before.current, text)
+    report(nextPhoneDigits(before.current, text))
+  }
 
   const getPhoneNumberPermissionRequest = async () => {
     try {
