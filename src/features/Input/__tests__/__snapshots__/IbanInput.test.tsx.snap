@@ -57,48 +57,14 @@ exports[`IBAN Input -> Custom Input matches the snapshot on first render 1`] = `
         />
       </View>
       <View
-        accessibilityLabel="Scan QR code"
-        accessibilityRole="button"
-        accessibilityState={
-          {
-            "busy": undefined,
-            "checked": undefined,
-            "disabled": undefined,
-            "expanded": undefined,
-            "selected": undefined,
-          }
-        }
-        accessibilityValue={
-          {
-            "max": undefined,
-            "min": undefined,
-            "now": undefined,
-            "text": undefined,
-          }
-        }
-        accessible={true}
-        alignItemsCenter={true}
-        animated={false}
-        collapsable={false}
+        accessibilityElementsHidden={true}
         flex={0}
-        focusable={true}
-        justifyContentCenter={true}
+        importantForAccessibility="no-hide-descendants"
         marginLeft={8}
-        onBlur={[Function]}
-        onClick={[Function]}
-        onFocus={[Function]}
-        onResponderGrant={[Function]}
-        onResponderMove={[Function]}
-        onResponderRelease={[Function]}
-        onResponderTerminate={[Function]}
-        onResponderTerminationRequest={[Function]}
-        onStartShouldSetResponder={[Function]}
         style={
           {
-            "alignItems": "center",
-            "flex": 0,
+            "flex": undefined,
             "flexDirection": "column",
-            "justifyContent": "center",
             "marginLeft": 16,
           }
         }

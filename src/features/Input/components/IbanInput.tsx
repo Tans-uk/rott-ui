@@ -74,22 +74,27 @@ export const IbanInput: FC<IbanInputProps> = ({
     onChangeText?.(isValue)
   }
 
+  // The QR icon does only what the app gives it to do. Without an onPress there is nothing to press
+  // and nothing to name, so InputField draws it as decoration.
+  const iconIsPressable = clearIconVisible || !!rightIcon?.onPress
   const trailingIcon = {
     name: (clearIconVisible ? 'remove-circle' : 'qr-iban') as any,
     variant: 'grey-200' as any,
     noStroke: clearIconVisible,
     ...rightIcon,
-    accessibilityLabel:
-      rightIcon?.accessibilityLabel ??
-      formatMessage(clearIconVisible ? 'COMMON.CLEAR' : 'A11Y.SCAN_QR'),
-    onPress: (event: GestureResponderEvent) => {
-      if (clearIconVisible) {
-        if (disabled) return
-        handleTextChange('TR')
-      } else {
-        rightIcon?.onPress?.(event)
-      }
-    },
+    ...(iconIsPressable && {
+      accessibilityLabel:
+        rightIcon?.accessibilityLabel ??
+        formatMessage(clearIconVisible ? 'COMMON.CLEAR' : 'A11Y.SCAN_QR'),
+      onPress: (event: GestureResponderEvent) => {
+        if (clearIconVisible) {
+          if (disabled) return
+          handleTextChange('TR')
+        } else {
+          rightIcon?.onPress?.(event)
+        }
+      },
+    }),
   }
 
   return (

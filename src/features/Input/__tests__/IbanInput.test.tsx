@@ -272,18 +272,55 @@ describe('IBAN Input -> Custom Input', () => {
       expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR')
     })
 
-    it('names the trailing icon by the one it draws: QR first, clear once something is typed', async () => {
+    it('draws the QR icon as decoration, and as the clear button once something is typed', async () => {
       const user = userEvent.setup()
       await render(<IbanInput name='test' accessibilityLabel='Field' testID={inputTestId} />)
-      const drawnIcon = () => (screen.getByTestId(rightIconTestId).children[0] as any).props.name
+      const icon = () => screen.getByTestId(rightIconTestId, HIDDEN)
+      const drawnIcon = () => (icon().children[0] as any).props.name
 
       expect(drawnIcon()).toBe('qr-iban')
-      expect(screen.getByTestId(rightIconTestId)).toHaveProp('accessibilityLabel', 'Scan QR code')
+      expect(screen.queryByTestId(rightIconTestId)).toBeNull()
+      expect(icon()).not.toHaveProp('accessibilityRole', 'button')
+      expect(icon().props.accessibilityLabel).toBeUndefined()
 
       await user.type(screen.getByTestId(inputTestId), '12')
 
       expect(drawnIcon()).toBe('remove-circle')
-      expect(screen.getByTestId(rightIconTestId)).toHaveProp('accessibilityLabel', 'Clear')
+      fireEvent.press(screen.getByRole('button', {name: 'Clear'}))
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', 'TR')
+
+      expect(drawnIcon()).toBe('qr-iban')
+      expect(screen.queryByTestId(rightIconTestId)).toBeNull()
+    })
+
+    it('draws the QR icon as a button when the app gives it an onPress', async () => {
+      const onPress = jest.fn()
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          rightIcon={{name: 'qr-iban', onPress}}
+        />
+      )
+
+      fireEvent.press(screen.getByRole('button', {name: 'Scan QR code'}))
+
+      expect(onPress).toHaveBeenCalledTimes(1)
+    })
+
+    it("keeps the app's name on a QR icon that does nothing", async () => {
+      await render(
+        <IbanInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          rightIcon={{name: 'qr-iban', accessibilityLabel: 'IBAN'}}
+        />
+      )
+
+      expect(screen.getByTestId(rightIconTestId)).toHaveProp('accessibilityLabel', 'IBAN')
+      expect(screen.queryByRole('button')).toBeNull()
     })
   })
 
