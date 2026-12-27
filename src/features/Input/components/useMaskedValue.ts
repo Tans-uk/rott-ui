@@ -1,8 +1,8 @@
 import {useState} from 'react'
 
 /**
- * The value a masked field shows. MaskInput always renders a value, so without one from the
- * caller it would show nothing after every keystroke. Controlled when the caller passes a value;
+ * The value a masked field shows. MaskedField shows only the value it gets, so without one from
+ * the caller it would be empty after every keystroke. Controlled when the caller passes a value;
  * otherwise the field keeps the last text it reported, as if the caller passed it back.
  *
  * A null value counts as no value, as React treats it, so loosely typed form state does not crash.

@@ -1,13 +1,11 @@
 import {nextPhoneDigits, phoneDigits} from '../components/phoneDigits'
-
-import {formatWithMask, type MaskArray} from 'react-native-mask-input'
+import {formatWithMask, type Mask} from '../utils/mask'
 
 // The mask PhoneInput shows its digits with.
-const MASK: MaskArray = ['0', '(', /\d/, /\d/, /\d/, ')', ' ', /\d/, /\d/, /\d/, ' ', /\d/, /\d/]
-MASK.push(' ', /\d/, /\d/)
+const LAST_PARTS: Mask = [' ', /\d/, /\d/, ' ', /\d/, /\d/]
+const MASK: Mask = ['0', '(', /\d/, /\d/, /\d/, ')', ' ', /\d/, /\d/, /\d/, ...LAST_PARTS]
 
-const display = (local: string) =>
-  local ? formatWithMask({text: '0' + local, mask: MASK}).masked : ''
+const display = (local: string) => (local ? formatWithMask('0' + local, MASK).masked : '')
 const report = (local: string) => (local ? '0' + local : '')
 
 const prefixes = (digits: string) =>

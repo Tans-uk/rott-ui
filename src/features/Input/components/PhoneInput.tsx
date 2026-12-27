@@ -8,13 +8,13 @@ import {themeConfig} from '../../../providers'
 import type {PhoneInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {fieldAccessibleName} from '../utils/fieldAccessibleName'
+import {formatWithMask, type Mask} from '../utils/mask'
 import {InputField} from './InputField'
 import {nextPhoneDigits, phoneDigits} from './phoneDigits'
 
-import {formatWithMask, type MaskArray} from 'react-native-mask-input'
 import {selectContactPhone} from 'react-native-select-contact'
 
-const PHONE_MASK: MaskArray = [
+const PHONE_MASK: Mask = [
   '0',
   '(',
   /\d/,
@@ -34,8 +34,7 @@ const PHONE_MASK: MaskArray = [
 ]
 
 /** What the field shows for these digits: nothing, or the 0 and the mask. */
-const display = (local: string) =>
-  local ? formatWithMask({text: '0' + local, mask: PHONE_MASK}).masked : ''
+const display = (local: string) => (local ? formatWithMask('0' + local, PHONE_MASK).masked : '')
 
 export const PhoneInput: FC<PhoneInputProps> = ({
   fontSize,

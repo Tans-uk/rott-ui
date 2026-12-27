@@ -1,3 +1,5 @@
+import {textChange} from '../utils/textChange'
+
 /**
  * The digits of a phone number, read from what was typed or pasted. Internal to PhoneInput; not
  * exported from the package.
@@ -44,19 +46,7 @@ export const phoneDigits = (text: string) => {
 export const nextPhoneDigits = (before: string, text: string) => {
   if (!text.startsWith('0(') || !before.startsWith('0(')) return phoneDigits(text)
 
-  let start = 0
-  while (start < before.length && start < text.length && before[start] === text[start]) start++
-  let end = 0
-  while (
-    end < before.length - start &&
-    end < text.length - start &&
-    before[before.length - 1 - end] === text[text.length - 1 - end]
-  ) {
-    end++
-  }
-
-  const inserted = text.slice(start, text.length - end)
-  const removed = before.slice(start, before.length - end)
+  const {start, end, removed, inserted} = textChange(before, text)
   // The digits before the change, without the fixed 0 at the start.
   const head = digitsOf(before.slice(0, start)).slice(1)
   const tail = digitsOf(before.slice(before.length - end))

@@ -7,10 +7,44 @@ import {formatMessage} from '../../../libs'
 import type {IbanInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {fieldAccessibleName} from '../utils/fieldAccessibleName'
+import {type Mask} from '../utils/mask'
 import {InputField} from './InputField'
+import {MaskedField} from './MaskedField'
 import {useMaskedValue} from './useMaskedValue'
 
-import MaskInput from 'react-native-mask-input'
+const IBAN_MASK: Mask = [
+  'TR',
+  /\d/,
+  /\d/,
+  ' ',
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  ' ',
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  ' ',
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  ' ',
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  /[\d*]/,
+  ' ',
+  /[\d*]/,
+  /[\d*]/,
+  /\d/,
+  /\d/,
+  ' ',
+  /\d/,
+  /\d/,
+]
 
 export const IbanInput: FC<IbanInputProps> = ({
   fontSize = 'md',
@@ -33,39 +67,6 @@ export const IbanInput: FC<IbanInputProps> = ({
 
   const [shown, keep] = useMaskedValue(value)
   const clearIconVisible = shown !== 'TR' && !shown.isEmpty()
-  const MASK = [
-    'TR',
-    /\d/,
-    /\d/,
-    ' ',
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    ' ',
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    ' ',
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    ' ',
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    /[\d*]/,
-    ' ',
-    /[\d*]/,
-    /[\d*]/,
-    /\d/,
-    /\d/,
-    ' ',
-    /\d/,
-    /\d/,
-  ]
 
   const handleTextChange = (inputText: string) => {
     const isValue = inputText === '' ? '' : 'TR' + inputText.replace(/[^0-9]/g, '')
@@ -93,14 +94,14 @@ export const IbanInput: FC<IbanInputProps> = ({
 
   return (
     <InputField theme={theme} size={size} leftIcon={leftIcon} rightIcon={trailingIcon}>
-      <MaskInput
+      <MaskedField
         editable={!disabled}
         testID='iban-input-test-id'
-        mask={MASK}
+        mask={IBAN_MASK}
         placeholder='TR00 0000 0000 0000 0000 0000 00'
         keyboardType='number-pad'
         maxLength={34}
-        onChangeText={(_masked, unmasked) => {
+        onChangeUnmasked={(unmasked) => {
           if (unmasked.length === 0) handleTextChange('TR')
           else if (unmasked.length <= 32) handleTextChange(unmasked)
         }}
