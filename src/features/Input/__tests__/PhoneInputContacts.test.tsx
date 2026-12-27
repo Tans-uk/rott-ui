@@ -4,18 +4,12 @@ import {PermissionsAndroid, Platform} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
 import {PhoneInput} from '../components'
+import {pickPhoneNumber} from '../utils/pickPhoneNumber'
 
-import {selectContactPhone} from 'react-native-select-contact'
+jest.mock('../utils/pickPhoneNumber', () => ({pickPhoneNumber: jest.fn()}))
 
-jest.mock('react-native-select-contact', () => ({selectContactPhone: jest.fn()}))
-
-const pick = selectContactPhone as jest.Mock
+const pick = jest.mocked(pickPhoneNumber)
 const FIELD = 'phone-input-test-id'
-
-const selection = (number: string) => ({
-  contact: {name: 'A contact'},
-  selectedPhone: {number, type: 'mobile'},
-})
 
 /** Types a number, then presses the contacts icon. Only the calls after the press are reported. */
 const typeAndPick = async () => {
@@ -37,7 +31,6 @@ describe('Phone Input -> contacts icon', () => {
 
   beforeEach(() => {
     pick.mockReset()
-    Platform.OS = 'ios'
   })
 
   afterEach(() => {
@@ -46,10 +39,10 @@ describe('Phone Input -> contacts icon', () => {
   })
 
   it.each([
-    ['the pick fails', () => Promise.reject(new Error('Cannot open the contact selector twice'))],
+    ['the pick fails', () => Promise.reject(new Error('No app to open'))],
     ['the pick is cancelled', () => Promise.resolve(null)],
-    ['the picked number is empty', () => Promise.resolve(selection(''))],
-    ['the picked number has no digits', () => Promise.resolve(selection('---'))],
+    ['the picked number is empty', () => Promise.resolve('')],
+    ['the picked number has no digits', () => Promise.resolve('---')],
   ])('keeps the typed number when %s', async (_name, result) => {
     pick.mockImplementation(result)
     const {shown, onChangeText} = await typeAndPick()
@@ -58,22 +51,18 @@ describe('Phone Input -> contacts icon', () => {
     expect(onChangeText).not.toHaveBeenCalled()
   })
 
-  it('replaces the typed number with the picked one', async () => {
-    pick.mockResolvedValue(selection('+90 555 987 65 43'))
-    const {shown, onChangeText} = await typeAndPick()
+  it.each(['ios', 'android'] as const)(
+    'replaces the typed number with the picked one on %s, without a permission',
+    async (os) => {
+      Platform.OS = os
+      const permission = jest.spyOn(PermissionsAndroid, 'request')
+      pick.mockResolvedValue('+90 555 987 65 43')
+      const {shown, onChangeText} = await typeAndPick()
 
-    expect(shown).toBe('0(555) 987 65 43')
-    expect(onChangeText).toHaveBeenCalledTimes(1)
-    expect(onChangeText).toHaveBeenCalledWith('05559876543')
-  })
-
-  it('keeps the typed number on Android when the pick fails after the permission', async () => {
-    Platform.OS = 'android'
-    jest.spyOn(PermissionsAndroid, 'request').mockResolvedValue('granted')
-    pick.mockRejectedValue(new Error('Cannot open the contact selector twice'))
-    const {shown, onChangeText} = await typeAndPick()
-
-    expect(shown).toBe('0(532) 123 45 67')
-    expect(onChangeText).not.toHaveBeenCalled()
-  })
+      expect(shown).toBe('0(555) 987 65 43')
+      expect(onChangeText).toHaveBeenCalledTimes(1)
+      expect(onChangeText).toHaveBeenCalledWith('05559876543')
+      expect(permission).not.toHaveBeenCalled()
+    }
+  )
 })

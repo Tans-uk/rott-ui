@@ -1,6 +1,6 @@
 import React, {useRef, useState, type FC} from 'react'
 
-import {PermissionsAndroid, Platform, StyleSheet, TextInput} from 'react-native'
+import {StyleSheet, TextInput} from 'react-native'
 
 import {useRottContext} from '../../../hooks'
 import {formatMessage} from '../../../libs'
@@ -9,11 +9,10 @@ import type {PhoneInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {formatWithMask, type Mask} from '../utils/mask'
+import {pickPhoneNumber} from '../utils/pickPhoneNumber'
 import {InputField} from './InputField'
 import {nextPhoneDigits, phoneDigits} from './phoneDigits'
 import {useMaskedCaret} from './useMaskedCaret'
-
-import {selectContactPhone} from 'react-native-select-contact'
 
 const PHONE_MASK: Mask = [
   '0',
@@ -92,19 +91,9 @@ export const PhoneInput: FC<PhoneInputProps> = ({
     report(nextPhoneDigits(before.current, text))
   }
 
-  const getPhoneNumberPermissionRequest = async () => {
-    try {
-      const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_CONTACTS)
-
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) await getPhoneNumberFromContact()
-    } catch (err) {
-      console.error(err)
-    }
-  }
-
   const getPhoneNumberFromContact = async () => {
-    const selection = await selectContactPhone().catch(() => null)
-    const picked = phoneDigits(selection?.selectedPhone?.number ?? '')
+    const number = await pickPhoneNumber().catch(() => null)
+    const picked = phoneDigits(number ?? '')
 
     // A pick that failed, was cancelled or has no digits keeps what the user typed.
     if (picked) report(picked)
@@ -118,8 +107,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
         accessibilityLabel:
           rightIcon?.accessibilityLabel ?? formatMessage('A11Y.CHOOSE_FROM_CONTACTS'),
         onPress: () => {
-          if (Platform.OS === 'android') getPhoneNumberPermissionRequest()
-          else getPhoneNumberFromContact()
+          getPhoneNumberFromContact()
         },
       }
     : rightIcon

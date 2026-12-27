@@ -19,7 +19,6 @@ module.exports = {
           'react-native-keyboard-controller': './node_modules/react-native-keyboard-controller',
           'react-native-reanimated': './node_modules/react-native-reanimated',
           'react-native-safe-area-context': './node_modules/react-native-safe-area-context',
-          'react-native-select-contact': './node_modules/react-native-select-contact',
           'react-native-svg': './node_modules/react-native-svg',
           'react-native-svg-transformer': './node_modules/react-native-svg-transformer',
           'react-native-tab-view': './node_modules/react-native-tab-view',

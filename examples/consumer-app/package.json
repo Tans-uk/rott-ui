@@ -29,7 +29,6 @@
     "react-native-reanimated": "~4.3.0",
     "react-native-safe-area-context": "^5.5.2",
     "react-native-screens": "4.18.0",
-    "react-native-select-contact": "^1.6.3",
     "react-native-svg": "^15.12.0",
     "react-native-tab-view": "^4.1.2",
     "react-native-toast-notifications": "^3.4.0",

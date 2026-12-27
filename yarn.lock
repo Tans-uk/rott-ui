@@ -4107,7 +4107,6 @@ __metadata:
     react-native-pager-view: ^6.9.0
     react-native-reanimated: ~4.3.0
     react-native-safe-area-context: ^5.7.0
-    react-native-select-contact: ^1.6.3
     react-native-svg: ^15.15.0
     react-native-svg-transformer: ^1.5.1
     react-native-tab-view: 4.0.2
@@ -4129,7 +4128,6 @@ __metadata:
     react-native-keyboard-controller: ">=1.17.3"
     react-native-reanimated: ">=4.0.0"
     react-native-safe-area-context: ">=5.4.1"
-    react-native-select-contact: ">=1.6.3"
     react-native-svg: ">=15.12.0"
     react-native-svg-transformer: ">=1.5.1"
     react-native-tab-view: ">=4.0.2"
@@ -4790,7 +4788,6 @@ __metadata:
     react-native-reanimated: ~4.3.0
     react-native-safe-area-context: ^5.5.2
     react-native-screens: 4.18.0
-    react-native-select-contact: ^1.6.3
     react-native-svg: ^15.12.0
     react-native-svg-transformer: ^1.5.1
     react-native-tab-view: ^4.1.2
@@ -12029,13 +12026,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-action-sheet@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "react-native-action-sheet@npm:2.2.0"
-  checksum: b8ad1c3b03f2ac2bb5e4dee70eeb6571daf8f7c12f953c59dc6e4e22f030a8f502dd1f21dd95ce2f94acb00642a196b3f02d95a92f82bf2ec23b6ad365fed1ac
-  languageName: node
-  linkType: hard
-
 "react-native-builder-bob@npm:^0.40.18":
   version: 0.40.18
   resolution: "react-native-builder-bob@npm:0.40.18"
@@ -12197,20 +12187,6 @@ __metadata:
     react: "*"
     react-native: "*"
   checksum: b7942efe7bf316ad66aabf6e3b8b999268d3b88b3d23affb0f90f627d8dd980172f79b48abf476d10c3466ba5123240ee3f18f8d0ff7db5b79b9772cb520afa0
-  languageName: node
-  linkType: hard
-
-"react-native-select-contact@npm:^1.6.3":
-  version: 1.6.3
-  resolution: "react-native-select-contact@npm:1.6.3"
-  dependencies:
-    react-native-action-sheet: ^2.2.0
-  peerDependencies:
-    react-native: ">=0.51.0"
-  dependenciesMeta:
-    react-native-action-sheet:
-      optional: true
-  checksum: 0e80f9a6bc3763b7716c956d00d379f9b50d97d83702e65b2f2a94c2df63f472bd152072969c9898097f83e3bf85fa5d712c1f4a3a41659c37c6418cdafc7d8e
   languageName: node
   linkType: hard
 
