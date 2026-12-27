@@ -229,7 +229,7 @@ Tests are written first. Unit tests cover:
 - The masks: the package's results on fixed examples of all four masks, then deleting each separator, deleting and pasting in the middle, with and without `value`.
 - `Skeleton`: colour stops for one, two and three colours, and transparent ones; `startOfDay` on days when the clock changes.
 
-Existing tests keep their expectations. Four files change because they use a removed package: `DateInput.test.tsx`, `phoneDigits.test.ts`, `PhoneInputContacts.test.tsx` (its Android permission tests go) and `src/utils/__tests__/absoluteFill.test.tsx`. Only two kinds of snapshots may change: `Skeleton` and places that draw it, and the card placeholder with the waiting fix.
+Existing tests keep their expectations. Four files change because they use a removed package: `DateInput.test.tsx`, `phoneDigits.test.ts`, `PhoneInputContacts.test.tsx` (its Android permission tests go) and `src/utils/__tests__/absoluteFill.test.tsx`. Only three kinds of snapshots may change: `Skeleton` and places that draw it, the card placeholder with the waiting fix, and the list of translation keys.
 
 The random comparisons with `react-native-mask-input` and `date-fns` are run once more against the final code before the packages are removed, and are not kept in the repository.
 
