@@ -51,34 +51,78 @@ exports[`Skeleton -> Custom Component matches the skeleton snapshot 1`] = `
           }
         }
       >
-        <BVLinearGradient
-          colors={
+        <RNSVGSvgView
+          bbHeight={31}
+          bbWidth={154}
+          focusable={false}
+          height={31}
+          style={
             [
-              4294176487,
-              4294967295,
-              4294176487,
+              {
+                "backgroundColor": "transparent",
+                "borderWidth": 0,
+              },
+              {
+                "maxHeight": 31,
+                "maxWidth": 154,
+              },
+              {
+                "flex": 0,
+                "height": 31,
+                "width": 154,
+              },
             ]
           }
-          endPoint={
-            {
-              "x": 1,
-              "y": 0,
+          width={154}
+        >
+          <RNSVGGroup
+            fill={
+              {
+                "payload": 4278190080,
+                "type": 0,
+              }
             }
-          }
-          locations={null}
-          startPoint={
-            {
-              "x": 0,
-              "y": 0,
-            }
-          }
-          style={
-            {
-              "height": 31,
-              "width": 154,
-            }
-          }
-        />
+          >
+            <RNSVGDefs>
+              <RNSVGLinearGradient
+                gradient={
+                  [
+                    0,
+                    -790809,
+                    0.5,
+                    -1,
+                    1,
+                    -790809,
+                  ]
+                }
+                gradientTransform={null}
+                gradientUnits={0}
+                name="colors"
+                x1="0%"
+                x2="100%"
+                y1="0%"
+                y2="0%"
+              />
+            </RNSVGDefs>
+            <RNSVGRect
+              fill={
+                {
+                  "brushRef": "colors",
+                  "type": 1,
+                }
+              }
+              height="100%"
+              propList={
+                [
+                  "fill",
+                ]
+              }
+              width="100%"
+              x={0}
+              y={0}
+            />
+          </RNSVGGroup>
+        </RNSVGSvgView>
       </View>
     </View>
     <View
@@ -209,34 +253,78 @@ exports[`Skeleton -> Custom Component matches the snapshot for a skeleton render
             }
           }
         >
-          <BVLinearGradient
-            colors={
+          <RNSVGSvgView
+            bbHeight={31}
+            bbWidth={154}
+            focusable={false}
+            height={31}
+            style={
               [
-                4294176487,
-                4294967295,
-                4294176487,
+                {
+                  "backgroundColor": "transparent",
+                  "borderWidth": 0,
+                },
+                {
+                  "maxHeight": 31,
+                  "maxWidth": 154,
+                },
+                {
+                  "flex": 0,
+                  "height": 31,
+                  "width": 154,
+                },
               ]
             }
-            endPoint={
-              {
-                "x": 1,
-                "y": 0,
+            width={154}
+          >
+            <RNSVGGroup
+              fill={
+                {
+                  "payload": 4278190080,
+                  "type": 0,
+                }
               }
-            }
-            locations={null}
-            startPoint={
-              {
-                "x": 0,
-                "y": 0,
-              }
-            }
-            style={
-              {
-                "height": 31,
-                "width": 154,
-              }
-            }
-          />
+            >
+              <RNSVGDefs>
+                <RNSVGLinearGradient
+                  gradient={
+                    [
+                      0,
+                      -790809,
+                      0.5,
+                      -1,
+                      1,
+                      -790809,
+                    ]
+                  }
+                  gradientTransform={null}
+                  gradientUnits={0}
+                  name="colors"
+                  x1="0%"
+                  x2="100%"
+                  y1="0%"
+                  y2="0%"
+                />
+              </RNSVGDefs>
+              <RNSVGRect
+                fill={
+                  {
+                    "brushRef": "colors",
+                    "type": 1,
+                  }
+                }
+                height="100%"
+                propList={
+                  [
+                    "fill",
+                  ]
+                }
+                width="100%"
+                x={0}
+                y={0}
+              />
+            </RNSVGGroup>
+          </RNSVGSvgView>
         </View>
       </View>
     </View>

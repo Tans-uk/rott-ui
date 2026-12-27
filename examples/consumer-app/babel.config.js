@@ -17,7 +17,6 @@ module.exports = {
           'react-native-device-info': './node_modules/react-native-device-info',
           'react-native-edge-to-edge': './node_modules/react-native-edge-to-edge',
           'react-native-keyboard-controller': './node_modules/react-native-keyboard-controller',
-          'react-native-linear-gradient': './node_modules/react-native-linear-gradient',
           'react-native-reanimated': './node_modules/react-native-reanimated',
           'react-native-safe-area-context': './node_modules/react-native-safe-area-context',
           'react-native-select-contact': './node_modules/react-native-select-contact',

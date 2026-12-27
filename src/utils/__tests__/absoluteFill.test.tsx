@@ -2,7 +2,7 @@ import React from 'react'
 
 import {StyleSheet} from 'react-native'
 
-import LinearGradient from 'react-native-linear-gradient'
+import Svg from 'react-native-svg'
 
 // React Native 0.85 removed it. A component may read it while its module loads, so it goes before
 // anything that loads the components, which the test utils do as well.
@@ -22,7 +22,7 @@ describe('without StyleSheet.absoluteFillObject', () => {
 
   it('the moving view of a Skeleton still fills it', async () => {
     const {UNSAFE_getByType} = await render(<Skeleton show width={80} height={16} />)
-    let view = UNSAFE_getByType(LinearGradient).parent!
+    let view = UNSAFE_getByType(Svg).parent!
     while (typeof view.type !== 'string') view = view.parent!
 
     expect(StyleSheet.flatten(view.props.style)).toMatchObject(FILL)
