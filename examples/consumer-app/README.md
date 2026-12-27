@@ -46,9 +46,9 @@ Read from the project's own files, except where a line says otherwise:
 |---|---|
 | Node.js | 20.19.0 (`.nvmrc` at the repository root) |
 | Yarn | 3.6.1, shipped in the repository (`.yarn/releases`); any `yarn` on your path hands over to it |
-| React Native | 0.80.2 |
+| React Native | 0.81.6 |
 | iOS | deployment target 15.1; Ruby 2.6.10 or newer; CocoaPods 1.13 or newer, but not 1.15.0 or 1.15.1 (`Gemfile`; the lock file was made with 1.16.2) |
-| Android | JDK 17 (React Native's requirement; no file of the project names it); Android SDK platform 35 and build tools 35.0.0; NDK 27.1.12297006; minimum Android 7.0 (API 24) (`android/build.gradle`); Gradle 8.14.1 comes with the wrapper |
+| Android | JDK 17 (React Native's requirement; no file of the project names it); Android SDK platform 36 and build tools 36.1.0; NDK 27.1.12297006; minimum Android 7.0 (API 24) (`android/build.gradle`); Gradle 8.14.3 comes with the wrapper |
 
 For the tools themselves (Xcode, Android Studio, an emulator) follow React Native's
 [Set up your environment](https://reactnative.dev/docs/set-up-your-environment).
