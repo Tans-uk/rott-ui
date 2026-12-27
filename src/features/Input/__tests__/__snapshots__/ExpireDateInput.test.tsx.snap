@@ -19,6 +19,7 @@ exports[`ExpireDate Input -> Custom Input matches the snapshot on first render 1
       editable={true}
       keyboardType="number-pad"
       onChangeText={[Function]}
+      onSelectionChange={[Function]}
       placeholder="Month / Year"
       style={
         {

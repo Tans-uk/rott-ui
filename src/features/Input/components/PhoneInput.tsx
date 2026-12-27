@@ -11,6 +11,7 @@ import {fieldAccessibleName} from '../utils/fieldAccessibleName'
 import {formatWithMask, type Mask} from '../utils/mask'
 import {InputField} from './InputField'
 import {nextPhoneDigits, phoneDigits} from './phoneDigits'
+import {useMaskedCaret} from './useMaskedCaret'
 
 import {selectContactPhone} from 'react-native-select-contact'
 
@@ -76,6 +77,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
   // field's changes may come before the re-render, so each change moves it on.
   const before = useRef(shown)
   before.current = shown
+  const [readEdit, selectionProps] = useMaskedCaret(shown, PHONE_MASK, props)
 
   const report = (local: string) => {
     if (!isControlled) {
@@ -85,7 +87,8 @@ export const PhoneInput: FC<PhoneInputProps> = ({
     onChangeText?.(local ? '0' + local : '')
   }
 
-  const handleTextChange = (text: string) => report(nextPhoneDigits(before.current, text))
+  const handleTextChange = (text: string) =>
+    report(nextPhoneDigits(before.current, readEdit(before.current, text)))
 
   const getPhoneNumberPermissionRequest = async () => {
     try {
@@ -134,6 +137,7 @@ export const PhoneInput: FC<PhoneInputProps> = ({
         accessibilityLabel={fieldAccessibleName('phone', props)}
         value={shown}
         onChangeText={handleTextChange}
+        {...selectionProps}
       />
     </InputField>
   )

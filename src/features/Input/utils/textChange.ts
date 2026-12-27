@@ -32,3 +32,46 @@ export const textChange = (before: string, after: string): TextChange => {
     inserted: after.slice(start, after.length - end),
   }
 }
+
+export interface TextSelection {
+  start: number
+  end: number
+}
+
+export interface ChangeAt {
+  /** How many characters in front of the change stay. */
+  kept: number
+  /** How many characters behind it stay. */
+  behind: number
+  /** What is new between them. */
+  inserted: string
+  /** How many characters went and came. */
+  size: number
+}
+
+/**
+ * What one key or paste did at a known selection. Nothing when the texts say it was not that.
+ *
+ * `textChange` alone cannot say which of several equal characters was typed or deleted.
+ */
+export const changeAt = (
+  before: string,
+  after: string,
+  {start, end}: TextSelection
+): ChangeAt | undefined => {
+  // Without a selection, delete takes the character in front of the caret.
+  const kept = start === end && after.length < before.length ? start - 1 : start
+  const behind = before.length - end
+  const fits =
+    before !== after &&
+    kept >= 0 &&
+    behind >= 0 &&
+    after.length >= kept + behind &&
+    after.startsWith(before.slice(0, kept)) &&
+    after.endsWith(before.slice(end))
+  if (!fits) return undefined
+
+  const inserted = after.slice(kept, after.length - behind)
+
+  return {kept, behind, inserted, size: end - kept + inserted.length}
+}

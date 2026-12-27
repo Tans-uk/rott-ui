@@ -20,6 +20,7 @@ exports[`CreditCard Input -> Custom Input matches the snapshot on first render 1
       keyboardType="number-pad"
       maxLength={19}
       onChangeText={[Function]}
+      onSelectionChange={[Function]}
       placeholder="****-****-****-****"
       style={
         {
