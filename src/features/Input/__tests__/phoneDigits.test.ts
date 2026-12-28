@@ -50,6 +50,8 @@ describe('phoneDigits', () => {
     ['090 0532 123 45 67', '5321234567'],
     // One digit less is a number that starts with 905.
     ['090 532 123 45 6', '9053212345'],
+    // A 0900 number with an extension: ten digits have to follow the country code.
+    ['0900 123 45 67 / 12', '9001234567'],
   ])('reads %j as %j', (text, local) => {
     expect(phoneDigits(text)).toBe(local)
   })
@@ -138,6 +140,9 @@ describe('a number pasted at a known place', () => {
     [SHOWN, 1, 6, '0532', '5321234567'],
     // Too few digits to be a number: read as without the place.
     [SHOWN, 3, 5, '90', '5901234567'],
+    // A country code alone, in front of the shown number.
+    [SHOWN, 0, 0, '0(90)', '5321234567'],
+    [SHOWN, 0, 0, '+90 ', '5321234567'],
     ['', 0, 0, '(+90) 532 123 45', '53212345'],
     // The same digit again, over that digit and the space behind it. The texts alone say that only
     // the space went.

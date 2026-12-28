@@ -39,7 +39,10 @@ describe.each(PHONES)('a number pasted on $platform, together: $together', (phon
       ['0|(532)| 123 45 67', '0532', '0(532) 123 45 67'],
       // Android puts the caret behind the selected 0 first, so the pasted text may start behind it.
       ['|0|(532) 123 45 67', '0090 212 987 65 43', '0(212) 987 65 43'],
+      // A country code alone, in front of the shown number.
+      ['|0(532) 123 45 67', '0(90)', '0(532) 123 45 67'],
       ['|', '0 90 532 987 65 43', '0(532) 987 65 43'],
+      ['|', '0900 123 45 67 / 12', '0(900) 123 45 67'],
       ['|', '(+90) 532 123 45', '0(532) 123 45'],
       ['|', '+90 532 987 65 43', '0(532) 987 65 43'],
       ['|', '0049 151 12345678', 'refused'],

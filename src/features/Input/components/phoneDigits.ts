@@ -31,8 +31,8 @@ const local = (digits: string) => digits.replace(/^0+/, '').slice(0, DIGITS)
 /**
  * The digits after the 0 of a number that arrives whole: pasted, autofilled, picked from the
  * contacts or given as `value`. It may start with `+90`, `0090`, `90` (in a text of at least twelve
- * digits), `090` (of at least thirteen) or `0`; that prefix is dropped, and so is any 0 left in
- * front. Spaces, hyphens, brackets and dots are ignored.
+ * digits), `090` (in front of a whole number; 0900 is an area code) or `0`; that prefix is dropped,
+ * and so is any 0 left in front. Spaces, hyphens, brackets and dots are ignored.
  */
 export const phoneDigits = (text: string) => {
   const digits = digitsOf(text)
@@ -40,7 +40,7 @@ export const phoneDigits = (text: string) => {
 
   if (dialled(text).startsWith('+90')) rest = digits.slice(2)
   else if (digits.startsWith('0090')) rest = digits.slice(4)
-  else if (digits.length >= 13 && digits.startsWith('090')) rest = digits.slice(3)
+  else if (/^090(?=0?[1-9]\d{9})/.test(digits)) rest = digits.slice(3)
   else if (digits.length >= 12 && digits.startsWith('90')) rest = digits.slice(2)
 
   return local(rest)
@@ -75,10 +75,10 @@ export const nextPhoneDigits = (before: string, text: string, change?: TextChang
     const pasted = phoneDigits(inserted)
     if (pasted.length === DIGITS) return pasted
 
-    const digits = head + digitsOf(inserted) + tail
+    const digits = (head + digitsOf(inserted) + tail).replace(/^0+/, '')
 
     // An overflow reveals the country code: more than ten digits that start with 90 are a 90 typed
-    // by hand in front of the number. Ten or fewer digits are never read again.
+    // or pasted in front of the number. Ten or fewer digits are never read again.
     return local(digits.length > DIGITS && digits.startsWith('90') ? digits.slice(2) : digits)
   }
 
