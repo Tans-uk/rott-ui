@@ -1,0 +1,34 @@
+// The app that installs the library brings the plugins and their versions.
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+// Generates NativeRottContactsSpec from src/specs, as codegenConfig in package.json says.
+apply plugin: "com.facebook.react"
+
+def fromApp = { name, fallback ->
+    rootProject.ext.has(name) ? rootProject.ext.get(name) : fallback
+}
+
+android {
+    namespace "com.tansuk.rottui"
+    compileSdk fromApp("compileSdkVersion", 36)
+
+    defaultConfig {
+        minSdk fromApp("minSdkVersion", 24)
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation "com.facebook.react:react-android"
+}
