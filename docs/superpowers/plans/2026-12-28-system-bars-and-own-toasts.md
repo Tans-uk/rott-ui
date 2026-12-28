@@ -26,7 +26,7 @@ last presented outlet wins. The cut-out flags come from the window's insets.
   files are imported by path; the `index.ts` of a feature and of `src/hooks` is public.
 - `Notification`, `useNotification`, `NotificationProvider`, `NotificationComponent` keep their
   methods, parameters and return values. `ToasterNotificationProvider` goes.
-- Toasts: at most 3 open, 3 seconds, 250 ms in and out, 20 points of slide, newest at the bottom.
+- Toasts: at most 3 open, 3 seconds, 250 ms in and out, 20 points of slide, newest at the top.
 - Write our own code from the rules here. Do not copy from the packages that go.
 - Snapshots change in three ways only: the element of the old `SystemBars` goes (Task 2), the two
   empty containers the old toast package always drew go from nearly every component's snapshot (Task
@@ -473,7 +473,7 @@ it.each([[30, -10, 30, 0], [5, -40, 0, -40], [0, 60, 0, 0]])('%d, %d', (dx, dy, 
   pressable; blocking and its release; blocking until the last one closes, also when one is hidden
   twice; `hideAll`; `onPress` runs and the toast closes; the colours. New: a toast from a first-mount
   effect is shown; a provider mounted again shows in the new one; the description and `onPress` of
-  `variant: 'primary'` work; five calls show the last three, newest last; two taps in a row run
+  `variant: 'primary'` work; five calls show the last three, newest first; two taps in a row run
   `onPress` once; `useNotification().notifications` counts open and closing ones; nothing is logged
   when the tree unmounts with a toast on screen.
 - [ ] **Step 3:** `ToastItem.test.tsx`, with `PanResponder.create` spied on as in

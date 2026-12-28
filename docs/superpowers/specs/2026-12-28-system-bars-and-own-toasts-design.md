@@ -47,7 +47,7 @@ Read or measured on 2026-12-28, in the source of React Native 0.81.6 and 0.89.1 
 
 **Behind a full-screen modal** the page is out of the window, and its insets can drop to 0 (measured for 0.18.0).
 
-**Toasts today.** With `blockTouchesWhileNotificationVisible` on, the toast itself takes no touches either, as its docs say. Otherwise: 3 seconds, 250 ms in and out (a fade with a slide of 20 points), newest at the bottom of the list, no limit. A swipe of more than 50 points to the left or right closes one; an upward one springs back. A `variant` other than the four gives a grey box with the title only.
+**Toasts today.** With `blockTouchesWhileNotificationVisible` on, the toast itself takes no touches either, as its docs say. Otherwise: 3 seconds, 250 ms in and out (a fade with a slide of 20 points), newest at the top of the list, no limit. A swipe of more than 50 points to the left or right closes one; an upward one springs back. A `variant` other than the four gives a grey box with the title only.
 
 **Cut-outs.** Both flags are true today on a phone with a Dynamic Island. Known top insets in points: 20 without a cut-out, 44 to 50 with a notch, 59 to 68 with a Dynamic Island. In landscape the same distance is at the side.
 
