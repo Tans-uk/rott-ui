@@ -4,6 +4,7 @@
 #import <ContactsUI/ContactsUI.h>
 #import <React/RCTInvalidating.h>
 #import <React/RCTUtils.h>
+#import <atomic>
 
 @interface RottContacts () <RCTInvalidating, CNContactPickerDelegate>
 @end
@@ -13,31 +14,41 @@
  * in a process of its own and hands over only what was picked, so no permission is needed.
  */
 @implementation RottContacts {
-  // The open call. It is taken out before it is called, so a call settles once.
+  // The open call. It is taken out before it is answered, so a call settles once.
   RCTPromiseResolveBlock _resolve;
+  RCTPromiseRejectBlock _reject;
   // The picker of that call. UIKit holds it while it opens and while it is on screen, so this is nil
   // once it has closed, or when UIKit did not show it at all.
   __weak CNContactPickerViewController *_picker;
   // Opening can take seconds, and until its end the picker is in no window.
   BOOL _pickerAppeared;
+  // The one field that is also used off the main thread. See invalidate.
+  std::atomic<bool> _invalidated;
 }
 
 RCT_EXPORT_MODULE()
 
+// Created on the JavaScript thread, and React Native calls its methods on a queue of its own. All work
+// goes to the main thread, where UIKit calls the delegate too, so the fields need no lock.
 + (BOOL)requiresMainQueueSetup
 {
   return NO;
 }
 
-// React Native calls invalidate on this queue too, and UIKit calls the delegate on it, so the fields
-// need no lock.
-- (dispatch_queue_t)methodQueue
-{
-  return dispatch_get_main_queue();
-}
-
 - (void)pickPhoneNumber:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
 {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self openPickerWithResolve:resolve reject:reject];
+  });
+}
+
+- (void)openPickerWithResolve:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject
+{
+  if (_invalidated) {
+    resolve(NSNull.null);
+    return;
+  }
+
   if (_resolve) {
     if ([self isPickerOpen]) {
       // A second press. The first call keeps its result.
@@ -45,7 +56,7 @@ RCT_EXPORT_MODULE()
       return;
     }
     // The picker is gone without an answer, for example because the screen below it was closed.
-    [self settleWithNumber:nil];
+    [self settleWithNumber:NSNull.null];
   }
 
   UIViewController *presenter = RCTPresentedViewController();
@@ -62,6 +73,7 @@ RCT_EXPORT_MODULE()
   picker.predicateForSelectionOfContact = [NSPredicate predicateWithFormat:@"phoneNumbers.@count == 1"];
 
   _resolve = resolve;
+  _reject = reject;
   _picker = picker;
   _pickerAppeared = NO;
 
@@ -87,21 +99,37 @@ RCT_EXPORT_MODULE()
   return picker && (!_pickerAppeared || picker.viewIfLoaded.window);
 }
 
-- (void)settleWithNumber:(NSString *)number
+/**
+ * Answers the open call, if there is one: with the text of the picked number, or with NSNull when
+ * nothing was picked. nil means that the picked entry has no number to read, which is an error.
+ */
+- (void)settleWithNumber:(id)number
 {
   RCTPromiseResolveBlock resolve = _resolve;
+  RCTPromiseRejectBlock reject = _reject;
   _resolve = nil;
+  _reject = nil;
   _picker = nil;
-  if (resolve) {
-    // nil would reach JavaScript as undefined.
-    resolve(number ?: NSNull.null);
+  if (!resolve) {
+    return;
+  }
+
+  if (number) {
+    resolve(number);
+  } else {
+    reject(@"E_CONTACTS_READ", @"The picked entry has no number.", nil);
   }
 }
 
+// The JavaScript thread waits until this returns, so it must not wait for the main thread. The flag
+// is set at once: a call that is still on its way to the main thread opens no picker any more.
 - (void)invalidate
 {
-  [_picker dismissViewControllerAnimated:YES completion:nil];
-  [self settleWithNumber:nil];
+  _invalidated = true;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [self->_picker dismissViewControllerAnimated:YES completion:nil];
+    [self settleWithNumber:NSNull.null];
+  });
 }
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
@@ -134,7 +162,7 @@ RCT_EXPORT_MODULE()
 - (void)contactPickerDidCancel:(CNContactPickerViewController *)picker
 {
   if (picker == _picker) {
-    [self settleWithNumber:nil];
+    [self settleWithNumber:NSNull.null];
   }
 }
 
