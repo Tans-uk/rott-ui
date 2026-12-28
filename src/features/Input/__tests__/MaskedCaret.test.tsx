@@ -541,7 +541,7 @@ describe('the reported digits come from the two texts', () => {
     ],
   }
 
-  it.each(['card', 'IBAN', 'phone'] as const)('%s, over random edits', async (name) => {
+  const staysTrueOverRandomEdits = async (name: 'card' | 'IBAN' | 'phone') => {
     const random = randomFrom(2026)
     let edits = 0
     const wrong: string[] = []
@@ -605,5 +605,12 @@ describe('the reported digits come from the two texts', () => {
 
     expect(edits).toBeGreaterThan(500)
     expect(wrong).toEqual([])
-  })
+  }
+
+  // About a second here. With coverage on a slow machine Jest's five seconds may not be enough.
+  it.each(['card', 'IBAN', 'phone'] as const)(
+    '%s, over random edits',
+    staysTrueOverRandomEdits,
+    30000
+  )
 })
