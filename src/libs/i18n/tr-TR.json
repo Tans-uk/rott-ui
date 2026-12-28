@@ -85,6 +85,8 @@
   "INPUT.IBAN": "Iban",
   "INPUT.PHONE": "Telefon",
   "INPUT.PHONE.NUMBER": "Telefon Numarası",
+  "INPUT.PHONE.NOT_TURKISH": "Bu numara 10 haneli bir Türkiye numarası değil.",
+  "INPUT.PHONE.CONTACTS_UNAVAILABLE": "Rehber açılamadı. Numarayı elle yazın.",
   "INPUT.CREDITCARD": "Kredi kartı",
   "INPUT.PINPASSWORD": "Pin şifresi",
   "INPUT.PLATENUMBER": "Plaka",

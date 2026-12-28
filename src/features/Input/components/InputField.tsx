@@ -48,7 +48,8 @@ export const IconSlot: FC<IconSlotProps> = ({
   centerY,
   defaultVariant,
 }) => {
-  const {onPress, width, height, accessibilityLabel, ...iconProps} = icon
+  // InputIconProps has `disabled` from the icon's SVG props. Here it disables the button.
+  const {onPress, width, height, accessibilityLabel, disabled, ...iconProps} = icon
   const spacing = side === 'left' ? {marginRight: gap} : {marginLeft: gap}
   const fallback = InputStyleNormalizer({size}).icon
 
@@ -97,6 +98,7 @@ export const IconSlot: FC<IconSlotProps> = ({
       justifyContentCenter
       accessibilityRole='button'
       accessibilityLabel={accessibilityLabel}
+      {...(disabled && {disabled, accessibilityState: {disabled}})}
       {...spacing}
       style={top}
       onPress={(event: GestureResponderEvent) => {

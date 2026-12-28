@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, {memo, type FC} from 'react'
+import React, {memo, useState, type FC} from 'react'
 
 import {useRottContext} from '../../../hooks'
+import {formatMessage} from '../../../libs'
 import {themeConfig} from '../../../providers'
 import {colorFromVariant, display} from '../../../utils'
 import {warnUnnamed} from '../../../utils/warnUnnamed'
@@ -27,7 +28,7 @@ import {InputValidation} from './InputValidation'
 import {NumericInput} from './NumericInput'
 import {OtpInput} from './OtpInput'
 import {PasswordInput} from './PasswordInput'
-import {PhoneInput} from './PhoneInput'
+import {PhoneInputField, type PhoneMessage} from './PhoneInputField'
 import {PinPasswordInput} from './PinPasswordInput'
 import {PlateNumberInput} from './PlateNumberInput'
 import {SelectInput} from './SelectInput'
@@ -56,6 +57,12 @@ export const Input: FC<InputProps> = memo((props) => {
   // The otp cells draw their own border and background, so the wrapper adds neither, and
   // the error shows at once because a code has no blur-then-validate step.
   const hasError = isOtp ? !!errorMessage : !!props?.onBlur && !!touched && !!errorMessage
+
+  // Why the phone field took no number. It answers what the person just did, so it goes before the
+  // app's error. A field that becomes another type leaves it behind.
+  const [phoneMessage, setPhoneMessage] = useState<PhoneMessage | null>(null)
+  if (type !== 'phone' && phoneMessage) setPhoneMessage(null)
+  const message = phoneMessage ? formatMessage(phoneMessage) : hasError ? errorMessage : undefined
 
   const outerSpacing = {
     marginTop: props.marginTop,
@@ -114,7 +121,14 @@ export const Input: FC<InputProps> = memo((props) => {
         return <IbanInput {...initializedProps} {...props} {...fieldSpacingReset} />
 
       case 'phone':
-        return <PhoneInput {...initializedProps} {...props} {...fieldSpacingReset} />
+        return (
+          <PhoneInputField
+            {...initializedProps}
+            {...props}
+            {...fieldSpacingReset}
+            onMessage={setPhoneMessage}
+          />
+        )
 
       case 'email':
         return <EmailInput {...initializedProps} {...props} {...fieldSpacingReset} />
@@ -295,9 +309,9 @@ export const Input: FC<InputProps> = memo((props) => {
         </Item>
       </Item>
 
-      {hasError && !!errorMessage && <InputValidation name={name} message={errorMessage} />}
+      {!!message && <InputValidation name={name} message={message} />}
 
-      {!hasError && resolvedRenderSeparator && (
+      {!message && resolvedRenderSeparator && (
         <Separator
           testID='input-separator-test-id'
           size='full'

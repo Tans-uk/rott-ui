@@ -316,6 +316,40 @@ describe.each(PHONES)('masked fields keep the caret ($platform, together: $toget
   })
 })
 
+describe.each(PHONES)('a refused number ($platform, together: $together)', (phone) => {
+  const FOREIGN = '+49 151 12345678'
+
+  describe.each(['feeds back', 'no value'] as const)('parent: %s', (parent) => {
+    it.each([
+      ['into the middle', '0(532) |123 45 67', '0(532) |123 45 67', '0(532) 9|12 34 56'],
+      ['behind the 0', '0|(532) 123 45 67', '0|(532) 123 45 67', '0(9|53) 212 34 56'],
+      ['over a selection', '0(532) |123| 45 67', '0(532) 123| 45 67', '0(532) 123 9|4 56'],
+      ['at the end', '0(532) 123 45|', '0(532) 123 45|', '0(532) 123 45 9|'],
+      ['over everything', '|0(532) 123 45|', '0(532) 123 45|', '0(532) 123 45 9|'],
+    ])('leaves the caret where it was: %s', async (_where, start, shown, typed) => {
+      const field = await setup('phone', start, {...phone, parent})
+      const reported = field.count()
+
+      await field.press(FOREIGN)
+      expect(field.shown()).toBe(shown)
+      expect(field.count()).toBe(reported)
+
+      await field.press('9')
+      expect(field.shown()).toBe(typed)
+    })
+
+    it('lets the person move the caret afterwards', async () => {
+      const field = await setup('phone', '0(532) |123 45 67', {...phone, parent})
+
+      await field.press(FOREIGN)
+      await field.tap(4)
+      await field.press('delete')
+
+      expect(field.shown()).toBe('0(5|21) 234 56 7')
+    })
+  })
+})
+
 describe('the selection a masked field sends', () => {
   const selectionOf = () => screen.getByTestId(ID).props.selection
 

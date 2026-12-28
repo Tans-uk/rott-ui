@@ -8,7 +8,19 @@ import {textChange} from '../utils/textChange'
 /** The ten digits after the fixed 0. */
 const DIGITS = 10
 
+/** An edit that puts in fewer digits is typing, also when several fast keys arrive as one edit. */
+const PASTED_DIGITS = 7
+
 const digitsOf = (text: string) => text.replace(/\D/g, '')
+
+/**
+ * The digits and the + of a country code. Brackets, words and the invisible direction marks that
+ * some systems put around a copied number do not hide the code.
+ */
+const dialled = (text: string) => text.replace(/[^\d+]/g, '')
+
+/** Whether the number starts with + or 00 and the code of another country than Turkey. */
+const isForeign = (text: string) => /^(?:\+|00)(?!90)\d/.test(dialled(text))
 
 /**
  * The digits after the fixed 0 never start with another 0: the 0 after the country code is the one
@@ -66,4 +78,28 @@ export const nextPhoneDigits = (before: string, text: string) => {
   if (removed && !digitsOf(removed)) return local(head.slice(0, -1) + tail)
 
   return local(head + tail)
+}
+
+/** The ten digits after the 0 of a picked number, or null when it is not a Turkish one. */
+export const pickedPhoneDigits = (text: string): string | null => {
+  // A pause and an extension follow a comma or a semicolon.
+  const number = dialled(text.replace(/[,;].*/s, ''))
+  if (isForeign(number)) return null
+
+  const digits = digitsOf(number.replace(/^(?:(?:\+|00)90|90(?=\d{10}))/, '')).replace(/^0+/, '')
+
+  return digits.length === DIGITS ? digits : null
+}
+
+/** Whether the edit put a number with a foreign country code into the field. */
+export const isForeignEdit = (before: string, text: string): boolean => {
+  const {removed, inserted} = textChange(before, text)
+  const isForeignNumber = (piece: string) =>
+    digitsOf(piece).length >= PASTED_DIGITS && isForeign(piece)
+
+  if (isForeignNumber(inserted)) return true
+
+  // A number pasted over the shown one may share its first 0 and its last digits with it, so the
+  // piece alone does not show all of it. One digit is a key, such as a 0 typed over the bracket.
+  return !!removed && digitsOf(inserted).length > 1 && isForeignNumber(text)
 }

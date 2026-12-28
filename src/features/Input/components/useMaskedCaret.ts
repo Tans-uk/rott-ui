@@ -2,13 +2,14 @@ import {useLayoutEffect, useRef, useState} from 'react'
 
 import {type TextInputProps, type TextInputSelectionChangeEvent} from 'react-native'
 
-import {caretPosition, typedSides, type Mask, type TypedSides} from '../utils/mask'
+import {caretPosition, typedSides, type Mask} from '../utils/mask'
 import {charactersBehind, type TextSelection} from '../utils/textChange'
 
 interface Edit {
   /** The text the native field holds after the edit. */
   text: string
-  sides: TypedSides
+  /** Where the caret belongs in the text shown, if anywhere. */
+  placeIn: (shown: string) => number | undefined
 }
 
 /** The selection of the native field and, where it is known, the text it belongs to. */
@@ -46,12 +47,15 @@ const selectionIn = (before: string, selection: NativeSelection | undefined) => 
  *
  * Returns a function that is told about each edit, as the text before it and the text the native
  * field has now, and the props for the TextInput. An app's own `selection` wins.
+ *
+ * A field that refuses an edit says so: the text before it comes back, and the caret goes to where
+ * it was, behind what was selected.
  */
 export const useMaskedCaret = (
   shown: string,
   mask: Mask,
   {selection, onSelectionChange}: SelectionProps
-): readonly [(before: string, text: string) => void, SelectionProps] => {
+): readonly [(before: string, text: string, isRefused?: boolean) => void, SelectionProps] => {
   // Only an edit that needs a caret of its own is kept, so typing at the end renders nothing extra.
   const [edit, setEdit] = useState<Edit>()
   const [placed, setPlaced] = useState<{edit: Edit; shown: string}>()
@@ -62,13 +66,13 @@ export const useMaskedCaret = (
   else if (edit && placed?.shown !== shown) setEdit(undefined)
 
   // A field that already holds the text has its caret in the right place.
-  const caret = edit && edit.text !== shown ? caretPosition(shown, edit.sides, mask) : undefined
+  const caret = edit && edit.text !== shown ? edit.placeIn(shown) : undefined
 
   useLayoutEffect(() => {
     if (caret !== undefined) native.current = {start: caret, end: caret, text: shown}
   }, [edit, caret, shown])
 
-  const noteEdit = (before: string, text: string) => {
+  const noteEdit = (before: string, text: string, isRefused = false) => {
     // Nothing when the edit does not fit what is known: a guess would only move the caret away.
     const behind = charactersBehind(before, text, selectionIn(before, native.current))
 
@@ -77,7 +81,15 @@ export const useMaskedCaret = (
     native.current = {start: place, end: place, text}
 
     // At the end of the text the native field puts the caret right.
-    setEdit(behind ? {text, sides: typedSides(before, text, behind, mask)} : undefined)
+    if (!behind) {
+      setEdit(undefined)
+    } else if (isRefused) {
+      const kept = before.length - behind
+      setEdit({text, placeIn: (current) => (current === before ? kept : undefined)})
+    } else {
+      const sides = typedSides(before, text, behind, mask)
+      setEdit({text, placeIn: (current) => caretPosition(current, sides, mask)})
+    }
   }
 
   const handleSelectionChange = (event: TextInputSelectionChangeEvent) => {

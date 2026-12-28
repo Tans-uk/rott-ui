@@ -85,6 +85,8 @@
   "INPUT.IBAN": "Iban",
   "INPUT.PHONE": "Phone",
   "INPUT.PHONE.NUMBER": "Phone Number",
+  "INPUT.PHONE.NOT_TURKISH": "This number is not a 10-digit Turkish number.",
+  "INPUT.PHONE.CONTACTS_UNAVAILABLE": "Contacts could not be opened. Type the number instead.",
   "INPUT.CREDITCARD": "Credit Card",
   "INPUT.PINPASSWORD": "Pin Password",
   "INPUT.PLATENUMBER": "Plate Number",
