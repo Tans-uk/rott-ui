@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, useRef, useState, type FC} from 'react'
+import React, {useEffect, useLayoutEffect, useRef, useState, type FC} from 'react'
 
 import {AccessibilityInfo, StyleSheet, TextInput} from 'react-native'
 
@@ -95,10 +95,15 @@ export const PhoneInputField: FC<PhoneInputFieldProps> = ({
   // field's changes may come before the re-render, so each change moves it on.
   const before = useRef(shown)
   before.current = shown
-  const [noteEdit, selectionProps] = useMaskedCaret(shown, PHONE_MASK, props)
+  const [noteEdit, selectionProps, knownChange] = useMaskedCaret(shown, PHONE_MASK, props)
 
-  // The message is about the text it was shown for. This also covers a value the app changes.
-  useLayoutEffect(() => onMessage(null), [shown])
+  // The message is about the text it was shown for. This also covers a value the app changes. React
+  // runs the effect again when it shows a tree that was hidden; the text is the same one then.
+  const messageFor = useRef(shown)
+  useLayoutEffect(() => {
+    if (messageFor.current !== shown) onMessage(null)
+    messageFor.current = shown
+  }, [shown])
 
   /** Shows the message and reads it out behind what the screen reader is saying. */
   const refuse = (message: PhoneMessage) => {
@@ -116,15 +121,17 @@ export const PhoneInputField: FC<PhoneInputFieldProps> = ({
   }
 
   const handleTextChange = (text: string) => {
-    const isRefused = isForeignEdit(before.current, text)
+    const change = knownChange(before.current, text)
+    const isRefused = isForeignEdit(before.current, text, change)
     noteEdit(before.current, text, isRefused)
 
     if (isRefused) refuse('INPUT.PHONE.NOT_TURKISH')
-    else take(nextPhoneDigits(before.current, text))
+    else take(nextPhoneDigits(before.current, text, change))
   }
 
   // The picker answers later: the field as it was rendered last takes the answer, and nobody does
-  // once the field is gone.
+  // once the field is gone. Hiding a tree, as Suspense does, cleans up layout effects but not the
+  // others, and a hidden field still wants its number.
   const answer = useRef<PickAnswer>(undefined)
   useLayoutEffect(() => {
     answer.current = {
@@ -137,11 +144,13 @@ export const PhoneInputField: FC<PhoneInputFieldProps> = ({
       },
       failed: () => refuse('INPUT.PHONE.CONTACTS_UNAVAILABLE'),
     }
-
-    return () => {
-      answer.current = undefined
-    }
   })
+  useEffect(
+    () => () => {
+      answer.current = undefined
+    },
+    []
+  )
 
   const openContacts = () => {
     onMessage(null)
@@ -168,7 +177,7 @@ export const PhoneInputField: FC<PhoneInputFieldProps> = ({
         ...rightIcon,
         accessibilityLabel:
           rightIcon?.accessibilityLabel ?? formatMessage('A11Y.CHOOSE_FROM_CONTACTS'),
-        disabled,
+        disabled: disabled || rightIcon?.disabled,
         onPress: openContacts,
       }
     : rightIcon

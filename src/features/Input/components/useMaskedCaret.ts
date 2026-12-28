@@ -3,7 +3,7 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import {type TextInputProps, type TextInputSelectionChangeEvent} from 'react-native'
 
 import {caretPosition, typedSides, type Mask} from '../utils/mask'
-import {charactersBehind, type TextSelection} from '../utils/textChange'
+import {changeAt, charactersBehind, type TextChange, type TextSelection} from '../utils/textChange'
 
 interface Edit {
   /** The text the native field holds after the edit. */
@@ -39,14 +39,17 @@ const selectionIn = (before: string, selection: NativeSelection | undefined) => 
  * in the render that rewrites the text, and let go of as soon as the native field reports a
  * selection, so that the person can move the caret.
  *
- * This only decides where the caret goes, never which digits a field reports: those come from the
- * text shown and the text the native field has now, through `editMasked` or `nextPhoneDigits`. React
+ * The digits a field reports come from the text shown and the text the native field has now, through
+ * `editMasked` or `nextPhoneDigits`. What is known about the caret never adds to them. It only says
+ * which part of the new text was put in, where the two texts allow more than one answer. React
  * Native does not say when a rewritten text has arrived, so keys faster than one round trip to
  * JavaScript are read against a text the native field does not have yet: two such deletions can take
  * a neighbouring digit, and digits typed like that in the middle can leave the caret off.
  *
  * Returns a function that is told about each edit, as the text before it and the text the native
- * field has now, and the props for the TextInput. An app's own `selection` wins.
+ * field has now, and the props for the TextInput. An app's own `selection` wins. The third one says
+ * what an edit did at the known selection, or nothing when none is known or it does not fit the two
+ * texts. It has to be asked before the edit is told.
  *
  * A field that refuses an edit says so: the text before it comes back, and the caret goes to where
  * it was, behind what was selected.
@@ -55,7 +58,11 @@ export const useMaskedCaret = (
   shown: string,
   mask: Mask,
   {selection, onSelectionChange}: SelectionProps
-): readonly [(before: string, text: string, isRefused?: boolean) => void, SelectionProps] => {
+): readonly [
+  noteEdit: (before: string, text: string, isRefused?: boolean) => void,
+  props: SelectionProps,
+  knownChange: (before: string, text: string) => TextChange | undefined,
+] => {
   // Only an edit that needs a caret of its own is kept, so typing at the end renders nothing extra.
   const [edit, setEdit] = useState<Edit>()
   const [placed, setPlaced] = useState<{edit: Edit; shown: string}>()
@@ -71,6 +78,12 @@ export const useMaskedCaret = (
   useLayoutEffect(() => {
     if (caret !== undefined) native.current = {start: caret, end: caret, text: shown}
   }, [edit, caret, shown])
+
+  const knownChange = (before: string, text: string) => {
+    const known = selectionIn(before, native.current)
+
+    return known && changeAt(before, text, known)
+  }
 
   const noteEdit = (before: string, text: string, isRefused = false) => {
     // Nothing when the edit does not fit what is known: a guess would only move the caret away.
@@ -120,5 +133,6 @@ export const useMaskedCaret = (
       selection: selection ?? (caret === undefined ? undefined : {start: caret, end: caret}),
       onSelectionChange: handleSelectionChange,
     },
+    knownChange,
   ]
 }

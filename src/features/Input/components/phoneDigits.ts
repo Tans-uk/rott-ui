@@ -1,4 +1,4 @@
-import {textChange} from '../utils/textChange'
+import {textChange, type TextChange} from '../utils/textChange'
 
 /**
  * The digits of a phone number, read from what was typed or pasted. Internal to PhoneInput; not
@@ -38,7 +38,7 @@ export const phoneDigits = (text: string) => {
   const digits = digitsOf(text)
   let rest = digits
 
-  if (/^\s*\+/.test(text) && digits.startsWith('90')) rest = digits.slice(2)
+  if (dialled(text).startsWith('+90')) rest = digits.slice(2)
   else if (digits.startsWith('0090')) rest = digits.slice(4)
   else if (digits.length >= 12 && digits.startsWith('90')) rest = digits.slice(2)
 
@@ -54,8 +54,14 @@ export const phoneDigits = (text: string) => {
  * whole number pasted into it replaces it. More than ten digits that start with 90 lose the 90
  * (a country code typed by hand). A 0 that ends up in front is dropped, so a value
  * the field reports reads back, through phoneDigits, as the same digits.
+ *
+ * `change` is what the edit did, when the field knows where it was. A whole number is then found
+ * wherever it was pasted, also behind the fixed 0 or in front of an equal digit.
  */
-export const nextPhoneDigits = (before: string, text: string) => {
+export const nextPhoneDigits = (before: string, text: string, change?: TextChange) => {
+  const whole = change ? phoneDigits(change.inserted) : ''
+  if (whole.length === DIGITS) return whole
+
   if (!text.startsWith('0(') || !before.startsWith('0(')) return phoneDigits(text)
 
   const {start, end, removed, inserted} = textChange(before, text)
@@ -91,12 +97,17 @@ export const pickedPhoneDigits = (text: string): string | null => {
   return digits.length === DIGITS ? digits : null
 }
 
-/** Whether the edit put a number with a foreign country code into the field. */
-export const isForeignEdit = (before: string, text: string): boolean => {
-  const {removed, inserted} = textChange(before, text)
-  const isForeignNumber = (piece: string) =>
-    digitsOf(piece).length >= PASTED_DIGITS && isForeign(piece)
+const isForeignNumber = (piece: string) =>
+  digitsOf(piece).length >= PASTED_DIGITS && isForeign(piece)
 
+/**
+ * Whether the edit put a number with a foreign country code into the field. `change` is what the
+ * edit did, when the field knows where it was; otherwise the texts have to say it.
+ */
+export const isForeignEdit = (before: string, text: string, change?: TextChange): boolean => {
+  if (change) return isForeignNumber(change.inserted)
+
+  const {removed, inserted} = textChange(before, text)
   if (isForeignNumber(inserted)) return true
 
   // A number pasted over the shown one may share its first 0 and its last digits with it, so the

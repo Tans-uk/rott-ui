@@ -5,6 +5,7 @@ import {
   pickedPhoneDigits,
 } from '../components/phoneDigits'
 import {formatWithMask, type Mask} from '../utils/mask'
+import {changeAt} from '../utils/textChange'
 
 // The mask PhoneInput shows its digits with.
 const LAST_PARTS: Mask = [' ', /\d/, /\d/, ' ', /\d/, /\d/]
@@ -37,6 +38,11 @@ describe('phoneDigits', () => {
     ['00532', '532'],
     ['000', ''],
     ['+90 0532 123 45 67', '5321234567'],
+    // A + is one behind a bracket, a word or a direction mark too, also in front of too few digits.
+    ['+90 532 123 45', '53212345'],
+    ['(+90) 532 123 45', '53212345'],
+    ['Tel: +90 532 123 45', '53212345'],
+    ['\u202A+90 532 123 45\u202C', '53212345'],
   ])('reads %j as %j', (text, local) => {
     expect(phoneDigits(text)).toBe(local)
   })
@@ -94,6 +100,131 @@ describe('isForeignEdit', () => {
   ])('from %j to %j: foreign %j', (before, text, foreign) =>
     expect(isForeignEdit(before, text)).toBe(foreign)
   )
+})
+
+/** What the field does with a text pasted over a part of the shown one, when that part is known. */
+const paste = (shown: string, start: number, end: number, pasted: string) => {
+  const text = shown.slice(0, start) + pasted + shown.slice(end)
+  const change = changeAt(shown, text, {start, end})
+  expect(change?.inserted).toBe(pasted)
+
+  return isForeignEdit(shown, text, change) ? 'refused' : nextPhoneDigits(shown, text, change)
+}
+
+describe('a number pasted at a known place', () => {
+  const SHOWN = '0(532) 123 45 67'
+
+  it.each([
+    // It starts with the 0 that is behind it.
+    [SHOWN, 0, 0, '0049 151 12345678', 'refused'],
+    ['0(500) 100 20 30', 4, 4, '0049 151 12345678', 'refused'],
+    // The fixed 0 in front of it is not a part of it.
+    [SHOWN, 1, 16, '0212 987 65 43', '2129876543'],
+    [SHOWN, 1, 1, '+90 532 987 65 43', '5329876543'],
+    [SHOWN, 1, 16, '+90 532 987 65 43', '5329876543'],
+    [SHOWN, 1, 6, '0532', '5321234567'],
+    // Too few digits to be a number: read as without the place.
+    [SHOWN, 3, 5, '90', '5901234567'],
+    ['', 0, 0, '(+90) 532 123 45', '53212345'],
+  ])('%j from %j to %j, pasted %j: %s', (shown, start, end, pasted, expected) =>
+    expect(paste(shown, start, end, pasted)).toBe(expected)
+  )
+
+  const LOCALS = ['5321234567', '2129876543', '9053212345', '5001002030', '3120000000']
+  const FOREIGN = [
+    '49 151 12345678',
+    '4915112345678',
+    '49 151 123 45 67',
+    '1 (415) 555-2671',
+    '47 21 23 45 67',
+    '994 50 123 45 67',
+    '7 905 321 23 45',
+    '354 123 4567',
+  ]
+  const spelled = (digits: string) => {
+    const parts = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 8), digits.slice(8)]
+    const [area, ...rest] = parts
+
+    return [digits, parts.join(' '), parts.join('-'), `(${area}) ${rest.join(' ')}`]
+  }
+
+  it('is taken as itself or refused, wherever it is pasted', () => {
+    const wrong: string[] = []
+    let checked = 0
+
+    for (const shown of ['', '5', '50', '53212', ...LOCALS].map(display)) {
+      for (let start = 0; start <= shown.length; start++) {
+        for (let end = start; end <= shown.length; end++) {
+          const check = (pasted: string, expected: string) => {
+            checked++
+            const got = paste(shown, start, end, pasted)
+            if (got !== expected) wrong.push(`${shown} ${start}-${end} ${pasted}: ${got}`)
+          }
+
+          for (const number of FOREIGN) {
+            for (const prefix of ['+', '00', '(+', 'Tel: +', '\u202A+']) {
+              check(prefix + number, 'refused')
+            }
+          }
+          for (const local of LOCALS) {
+            for (const number of spelled(local)) {
+              for (const prefix of ['+90 ', '(+90) ', '+90 0', '0090', '90 ', '0', 'Tel: 0', '']) {
+                check(prefix + number, local)
+              }
+            }
+          }
+        }
+      }
+    }
+
+    expect(checked).toBeGreaterThan(100000)
+    expect(wrong.slice(0, 10)).toEqual([])
+  })
+
+  it('is taken as itself or refused, over random numbers and places', () => {
+    // The same numbers in every run.
+    let seed = 20261228
+    const random = (below: number) => {
+      seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff
+
+      return (seed >>> 8) % below
+    }
+    // Zeros often, because they are what a number and the text around it share.
+    const digits = (count: number) =>
+      Array.from({length: count}, () => (random(3) ? random(10) : 0)).join('')
+    const separated = (number: string) =>
+      number.replace(/\d/g, (digit) => digit + (random(4) ? '' : ' -.()'[random(5)]))
+    const pick = (from: string[]) => from[random(from.length)]!
+    const wrong: string[] = []
+
+    for (let i = 0; i < 20000; i++) {
+      const shown = display(random(8) ? 1 + random(9) + digits(random(10)) : '')
+      const start = random(shown.length + 1)
+      const end = random(3) ? start + random(shown.length - start + 1) : start
+      const isTurkish = random(2) === 0
+      const local = 1 + random(9) + digits(9)
+      const pasted = isTurkish
+        ? pick(['+90', '(+90) ', '0090 ', '90', '0', '']) + separated(local)
+        : pick(['+', '00', '(+']) + pick(['1', '7', '20', '49', '98', '994']) + separated(digits(9))
+
+      const got = paste(shown, start, end, pasted)
+      const expected = isTurkish ? local : 'refused'
+      if (got !== expected) wrong.push(`${shown} ${start}-${end} ${pasted}: ${got}`)
+    }
+
+    expect(wrong.slice(0, 10)).toEqual([])
+  })
+
+  it('is read from the texts alone when the place is not known', () => {
+    // These two cannot be told apart then: the 0 in front was there, or was pasted.
+    const text = '00212 987 65 43'
+
+    expect(isForeignEdit(SHOWN, text)).toBe(true)
+    expect(isForeignEdit(SHOWN, text, changeAt(SHOWN, text, {start: 1, end: 16}))).toBe(false)
+    expect(isForeignEdit(SHOWN, text, changeAt(SHOWN, text, {start: 0, end: 16}))).toBe(true)
+    // A place that does not fit the texts is no place.
+    expect(changeAt(SHOWN, text, {start: 7, end: 7})).toBeUndefined()
+  })
 })
 
 describe('nextPhoneDigits', () => {

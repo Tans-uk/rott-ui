@@ -39,20 +39,17 @@ export interface TextSelection {
 }
 
 /**
- * How many characters are behind the caret after one key or paste at `selection`, the selection in
- * the text before it. Nothing when the texts say that the edit was something else.
+ * What one key or paste did at `selection`, the selection in the text before it. Nothing when the
+ * texts say that the edit was something else.
  *
- * The selection is needed: the texts alone cannot say which of several equal characters was typed or
- * deleted. Without one, they have to do.
+ * `textChange` cannot tell a new character from an equal one beside it, so a pasted number may lose
+ * its first 0 to the text. This is another true reading of the same two texts, and the right one.
  */
-export const charactersBehind = (
+export const changeAt = (
   before: string,
   after: string,
-  selection?: TextSelection
-): number | undefined => {
-  if (!selection) return textChange(before, after).end
-
-  const {start, end} = selection
+  {start, end}: TextSelection
+): TextChange | undefined => {
   // With nothing selected, delete takes the character in front of the caret.
   const kept = start === end && after.length < before.length ? start - 1 : start
   const behind = before.length - end
@@ -63,5 +60,23 @@ export const charactersBehind = (
     after.startsWith(before.slice(0, kept)) &&
     after.endsWith(before.slice(end))
 
-  return fits ? behind : undefined
+  if (!fits) return undefined
+
+  return {
+    start: kept,
+    end: behind,
+    removed: before.slice(kept, end),
+    inserted: after.slice(kept, after.length - behind),
+  }
 }
+
+/**
+ * How many characters are behind the caret after one key or paste at `selection`. Nothing when the
+ * edit was something else. Without a selection, the texts alone have to do.
+ */
+export const charactersBehind = (
+  before: string,
+  after: string,
+  selection?: TextSelection
+): number | undefined =>
+  selection ? changeAt(before, after, selection)?.end : textChange(before, after).end

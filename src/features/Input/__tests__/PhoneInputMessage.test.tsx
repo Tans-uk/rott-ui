@@ -1,6 +1,6 @@
-import React, {useState} from 'react'
+import React, {Suspense, use, useState} from 'react'
 
-import {AccessibilityInfo} from 'react-native'
+import {AccessibilityInfo, Text} from 'react-native'
 
 import {act, fireEvent, fireEventAsync, render, screen} from '../../../__tests__/utils/testUtils'
 import {RottProvider} from '../../../providers'
@@ -208,6 +208,14 @@ describe('the contacts button', () => {
     await press()
     expect(field()).toHaveProp('value', SHOWN)
   })
+
+  it('is disabled when its icon is', async () => {
+    await render(<InInput rightIcon={{name: 'phone-book' as never, disabled: true}} />)
+
+    expect(screen.getByTestId(BUTTON)).toBeDisabled()
+    await press()
+    expect(pick).not.toHaveBeenCalled()
+  })
 })
 
 describe('the message goes', () => {
@@ -378,6 +386,63 @@ describe('while the picker is open', () => {
     await picker.give('0532 123 45 67')
 
     expect(field()).toHaveProp('value', SHOWN)
+  })
+})
+
+describe('a sibling that suspends while the picker is open', () => {
+  /** The field in a boundary that another component can hide for a while. */
+  const setup = async (onChangeText: jest.Mock) => {
+    let hide = () => {}
+    let show = () => {}
+    const loaded = new Promise<void>((resolve) => {
+      show = resolve
+    })
+    const Sibling = () => {
+      const [isLoading, setLoading] = useState(false)
+      hide = () => setLoading(true)
+      if (isLoading) use(loaded)
+
+      return null
+    }
+    await render(
+      <Suspense fallback={<Text>Loading</Text>}>
+        <InInput onChangeText={onChangeText} />
+        <Sibling />
+      </Suspense>
+    )
+
+    return {hide: () => act(async () => hide()), show: () => act(async () => show())}
+  }
+
+  it('does not lose the number', async () => {
+    const onChangeText = jest.fn()
+    const sibling = await setup(onChangeText)
+    const picker = openPicker()
+    await press()
+
+    await sibling.hide()
+    expect(screen.queryByText('Loading')).not.toBeNull()
+    await picker.give('0532 123 45 67')
+    await sibling.show()
+
+    expect(onChangeText.mock.calls).toEqual([['05321234567']])
+    expect(field()).toHaveProp('value', SHOWN)
+  })
+
+  it('does not lose the message', async () => {
+    const sibling = await setup(jest.fn())
+    const picker = openPicker()
+    await press()
+
+    await sibling.hide()
+    await picker.give(FOREIGN)
+    await sibling.show()
+    expect(rows()).toEqual([NOT_TURKISH])
+
+    // Also one that was there before.
+    await change('0532')
+    await change(FOREIGN)
+    expect(rows()).toEqual([NOT_TURKISH])
   })
 })
 

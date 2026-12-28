@@ -1,4 +1,4 @@
-import {charactersBehind, textChange} from '../textChange'
+import {changeAt, charactersBehind, textChange} from '../textChange'
 
 describe('textChange', () => {
   it.each([
@@ -13,6 +13,34 @@ describe('textChange', () => {
     ['another equal character', '11', '111', {start: 2, end: 0, removed: '', inserted: '1'}],
   ])('finds %s', (_what, before, after, change) => {
     expect(textChange(before, after)).toEqual(change)
+  })
+})
+
+describe('changeAt', () => {
+  it.each([
+    // The texts alone would take the common 0 for one that was there before.
+    ['a paste in front of an equal character', '0(5', '00490(5', [0, 0], '', '0049'],
+    ['a paste over a selection', '0(5) 1', '021 1', [1, 4], '(5)', '21'],
+    ['a paste with the same end as the text', '0(5) 1', '+4 1', [0, 6], '0(5) 1', '+4 1'],
+    ['the same text again', '12', '12', [0, 2], '12', '12'],
+    ['a deleted character', '112', '12', [1, 1], '1', ''],
+    ['a deleted selection', '1-23', '13', [1, 3], '-2', ''],
+  ])('is %s', (_what, before, after, [start, end], removed, inserted) => {
+    const change = changeAt(before, after, {start: start!, end: end!})!
+
+    expect([change.removed, change.inserted]).toEqual([removed, inserted])
+    expect(before.slice(0, change.start) + removed).toBe(
+      before.slice(0, before.length - change.end)
+    )
+    expect(after.slice(0, change.start) + inserted).toBe(after.slice(0, after.length - change.end))
+  })
+
+  it.each([
+    ['the change was elsewhere', '1-23', '1-2', [1, 1]],
+    ['the whole text was replaced', '0(5', '+49', [3, 3]],
+    ['the selection is outside the text', '12', '132', [5, 5]],
+  ])('is nothing when %s', (_what, before, after, [start, end]) => {
+    expect(changeAt(before, after, {start: start!, end: end!})).toBeUndefined()
   })
 })
 
