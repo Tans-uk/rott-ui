@@ -1,4 +1,4 @@
-import React, {Fragment, StrictMode, useContext, useEffect} from 'react'
+import React, {Fragment, StrictMode, useContext, useEffect, useRef} from 'react'
 
 import {Text} from 'react-native'
 
@@ -225,13 +225,21 @@ describe('Notification -> Provider', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
+  // StrictMode runs every effect of the tree, undoes them all and runs them again. What the app
+  // showed the first time must stay: an effect that shows its notification once does not repeat it.
   it.each([
-    ['', Fragment],
-    // It runs every effect of the tree a second time, after having undone them all.
-    [', in StrictMode too', StrictMode],
-  ])('shows a notification that a component asks for in its first effect%s', async (_, Mode) => {
+    ['from a first effect', Fragment, 'always', ['Hello']],
+    ['from a first effect in StrictMode', StrictMode, 'once', ['Hello']],
+    ['twice from an effect that StrictMode repeats', StrictMode, 'always', ['Hello', 'Hello']],
+  ] as const)('shows a notification %s', async (_, Mode, shows, shown) => {
     const Greeting = () => {
-      useEffect(() => void Notification.info('Hello'), [])
+      const done = useRef(false)
+      useEffect(() => {
+        if (done.current && shows === 'once') return
+
+        done.current = true
+        Notification.info('Hello')
+      }, [])
 
       return null
     }
@@ -244,7 +252,7 @@ describe('Notification -> Provider', () => {
       {wrapper: undefined}
     )
 
-    expect(titles()).toEqual(['Hello'])
+    expect(titles()).toEqual(shown)
   })
 
   it('counts the open and the closing ones in useNotification().notifications', async () => {

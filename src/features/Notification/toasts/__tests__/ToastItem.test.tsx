@@ -64,13 +64,25 @@ const gesture = () => {
   }
 }
 
-/** A finger lands on the toast or leaves it, with every finger that is on the screen after that. */
-const touch = (event: 'onTouchStart' | 'onTouchEnd', finger: string, onScreen: string[]) =>
+const fingers = (names: string[]) => names.map((identifier) => ({identifier}))
+
+/**
+ * A finger lands on the toast or leaves it, with every finger that is on the screen after that.
+ * This is the event of Android; `ios` holds what the one of iOS has on top or instead.
+ */
+const touch = (
+  event: 'onTouchStart' | 'onTouchEnd',
+  finger: string,
+  onScreen: string[],
+  ios?: object
+) =>
   act(() =>
     screen.getByTestId(TOAST).props[event]({
       nativeEvent: {
-        changedTouches: [{identifier: finger}],
-        touches: onScreen.map((identifier) => ({identifier})),
+        identifier: finger,
+        changedTouches: fingers([finger]),
+        touches: fingers(onScreen),
+        ...ios,
       },
     })
   )
@@ -293,6 +305,38 @@ describe('ToastItem', () => {
       touch('onTouchEnd', 'a', ['thumb'])
       pass(3000)
 
+      expect(isOpen()).toBe(false)
+    })
+
+    it('counts only its own finger when one lands on the page at the same moment', async () => {
+      await mount()
+      show()
+      // iOS sends one event for both, and names either of them as the one it is about.
+      touch('onTouchStart', 'thumb', ['thumb', 'a'], {
+        changedTouches: fingers(['thumb', 'a']),
+        targetTouches: fingers(['a']),
+      })
+      pass(3000)
+      expect(isOpen()).toBe(true)
+
+      touch('onTouchEnd', 'a', ['thumb'], {targetTouches: fingers(['a'])})
+      pass(3000)
+      expect(isOpen()).toBe(false)
+    })
+
+    it('counts both fingers when they land on it at the same moment', async () => {
+      await mount()
+      show()
+      touch('onTouchStart', 'a', ['a', 'b'], {
+        changedTouches: fingers(['a', 'b']),
+        targetTouches: fingers(['a', 'b']),
+      })
+      touch('onTouchEnd', 'a', ['b'], {targetTouches: fingers(['a', 'b'])})
+      pass(3000)
+      expect(isOpen()).toBe(true)
+
+      touch('onTouchEnd', 'b', [], {targetTouches: fingers(['b'])})
+      pass(3000)
       expect(isOpen()).toBe(false)
     })
 

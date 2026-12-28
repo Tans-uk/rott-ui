@@ -67,7 +67,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   const onMountedChange = useCallback(
     (mounted: boolean) => {
       goneRef.current = !mounted
-      if (!mounted) store.clear()
+      if (mounted) return
+
+      // A moment later: StrictMode undoes every effect only to run it again at once, and what the
+      // app showed in its first effect has to stay.
+      void Promise.resolve().then(() => {
+        if (goneRef.current) store.clear()
+      })
     },
     [store]
   )

@@ -6,6 +6,7 @@ import {
   useWindowDimensions,
   type GestureResponderEvent,
   type LayoutChangeEvent,
+  type NativeTouchEvent,
 } from 'react-native'
 
 import {Icon} from '../../Icon'
@@ -34,6 +35,9 @@ const MOTION = {duration: TOAST_MOTION_MS, reduceMotion: ReduceMotion.Never}
 const styles = StyleSheet.create({
   toast: {alignItems: 'center'},
 })
+
+/** React Native's types leave `targetTouches` out. */
+type TouchStart = NativeTouchEvent & {targetTouches?: NativeTouchEvent[]}
 
 interface ToastItemProps {
   store: ToastStore
@@ -110,7 +114,10 @@ export const ToastItem: FC<ToastItemProps> = ({store, toast, top, reduceMotion})
   }
 
   const onTouchStart = ({nativeEvent}: GestureResponderEvent) => {
-    fingers.current.push(...nativeEvent.changedTouches.map(({identifier}) => identifier))
+    // On iOS all fingers that land at the same moment are in one event, also one on the page;
+    // `targetTouches` are those on the touched view. Android sends an event for each finger.
+    const {targetTouches = [nativeEvent]}: TouchStart = nativeEvent
+    fingers.current.push(...targetTouches.map(({identifier}) => identifier))
     store.hold(id)
   }
 
