@@ -30,11 +30,13 @@ export const usePresented = (visible: boolean, animated: boolean) => {
     // On iOS it can come after the modal was hidden again.
     if (!visible) return
 
+    clearTimeout(timer.current)
     // Taken now: two modals that open together can be rendered together after this.
     const next = ++lastOrder
     if (Platform.OS !== 'android' || !animated) return setOrder(next)
 
-    clearTimeout(timer.current)
+    // Android makes a new window, and tells of it, also when the animation of an open modal changes.
+    setOrder(0)
     timer.current = setTimeout(() => setOrder(next), ANDROID_MOTION_MS)
   }
 

@@ -36,8 +36,11 @@ const NONE: readonly Toast[] = []
 const useDrawnToasts = (store: ToastStore, isActive: boolean) => {
   const toasts = useSyncExternalStore(store.subscribe, store.getToasts)
   const lastDrawn = useRef(NONE)
-  if (isActive) lastDrawn.current = toasts
   const [, drawAgain] = useReducer((count: number) => count + 1, 0)
+
+  useLayoutEffect(() => {
+    if (isActive) lastDrawn.current = toasts
+  }, [isActive, toasts])
 
   useEffect(() => {
     if (Platform.OS !== 'android' || isActive || lastDrawn.current.length === 0) return

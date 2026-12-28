@@ -37,8 +37,8 @@ const isModal = (node: Element) => node.type === 'RCTModalHostView'
 /** React Native's modals in the tree, the topmost last. */
 const modals = () => screen.UNSAFE_root.findAll(isModal)
 
-/** React Native tells that the topmost modal is on the screen. */
-const present = () => act(() => modals().at(-1)!.props.onShow({nativeEvent: {}}))
+/** React Native tells that a modal is on the screen, the topmost one if none is named. */
+const present = (index = -1) => act(() => modals().at(index)!.props.onShow({nativeEvent: {}}))
 
 const open = (modal: ModalProps) => act(() => void Modal.showModal(modal))
 
@@ -64,7 +64,7 @@ const windowOf = (element: Element) => {
 }
 
 /** The window of each drawn toast, named by a text in it: one, or it is seen twice or not at all. */
-const drawnIn = (names = ['page', 'first', 'second']) =>
+const drawnIn = (names = ['page', 'first', 'second', 'third']) =>
   screen.queryAllByTestId(TOAST, HIDDEN).map((drawn) =>
     names.find((name) => {
       const text = screen.queryByText(name, HIDDEN)
@@ -329,12 +329,26 @@ describe('a toast and an open modal', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it("runs the app's own onShow, once", async () => {
-    const onShow = jest.fn()
+  it("runs the app's own onShow, once and with its event", async () => {
+    const onShow = jest.fn(({nativeEvent}) => nativeEvent)
     await mount()
-    show(sheet('first', {onShow}))
+    open(sheet('first', {onShow}))
+    // React Native clears an event after the handler, unless it is told to keep it.
+    const event = {nativeEvent: {target: 1} as object | null, persist: jest.fn()}
+    act(() => {
+      modals()[0]!.props.onShow(event)
+      if (event.persist.mock.calls.length === 0) event.nativeEvent = null
+    })
 
-    expect(onShow).toHaveBeenCalledTimes(1)
+    expect(onShow.mock.results).toEqual([{type: 'return', value: {target: 1}}])
+  })
+
+  it("plays the entrance of a toast that the app's onShow shows in the modal", async () => {
+    await mount()
+    show(sheet('first', {onShow: () => void Notification.success('Saved')}))
+
+    expect(drawnIn()).toEqual(['first'])
+    expect(opacity()).toBe(0)
   })
 
   it('needs no NotificationProvider', async () => {
@@ -395,6 +409,38 @@ describe('a toast and a modal that opens on Android', () => {
     expect(drawnIn()).toEqual(['first', 'first'])
     hide()
     expect(drawnIn()).toEqual(['page', 'page'])
+  })
+
+  // The native side makes a new window when the animation changes, and tells of it anew.
+  it('waits in the page while another animation brings the window in once more', async () => {
+    await mount()
+    show(sheet('first', {animationType: 'fade'}))
+    show(sheet('second', {animationType: 'slide'}))
+    pass(200)
+    toast()
+    pass(50)
+    expect(drawnIn()).toEqual(['second'])
+
+    hide(1)
+    present()
+    expect(drawnIn()).toEqual(['page'])
+    pass(200)
+    pass(50)
+    expect(drawnIn()).toEqual(['second'])
+  })
+
+  it('counts the window that came last, also when its first animation was not over', async () => {
+    await mount()
+    show(sheet('first', {animationType: 'fade'}))
+    show(sheet('second', {animationType: 'none'}))
+    show(sheet('third', {animationType: 'none'}))
+    pass(100)
+
+    hide(1)
+    present(0)
+    toast()
+    pass(100)
+    expect(drawnIn()).toEqual(['second'])
   })
 
   it('stays in the page when the modal is hidden meanwhile', async () => {

@@ -286,6 +286,11 @@ export const ModalComponent: FC<ModalProps> = ({
   const nativeAnimation = sheetMotion ? 'none' : animationType
   const {presented, order, onShow: onPresented} = usePresented(visible, nativeAnimation !== 'none')
 
+  // The app's own onShow runs once this modal draws the toasts: one that it shows would otherwise
+  // have its entrance in the window below.
+  const [tellApp, setTellApp] = useState<() => void>()
+  useEffect(() => tellApp?.(), [tellApp])
+
   const animatedStyles = useAnimatedStyle(
     () => ({
       transform: [{translateY: translateY.value}],
@@ -587,7 +592,11 @@ export const ModalComponent: FC<ModalProps> = ({
       onShow={(event) => {
         if (willCoverPage) setCoversPage(true)
         onPresented()
-        props.onShow?.(event)
+        const {onShow} = props
+        if (!onShow) return
+        // React Native clears its events when the handler returns.
+        event.persist?.()
+        setTellApp(() => () => onShow(event))
       }}>
       {duoLayout && (coversPage || willCoverPage) ? (
         // The page's insets, which the context has here, are out of date after a fold or a turn.
