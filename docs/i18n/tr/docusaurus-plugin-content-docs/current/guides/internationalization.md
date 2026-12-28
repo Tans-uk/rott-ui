@@ -80,6 +80,16 @@ key'inde `{label}` alanın adıdır.
 | `A11Y.AMOUNT_WHOLE` | \{label}, whole part | \{label}, tam kısım |
 | `A11Y.AMOUNT_DECIMAL` | \{label}, decimal part | \{label}, ondalık kısım |
 
+## Telefon Alanı Mesajları {#phone-field-messages}
+
+[Telefon alanı](/docs/components/input-phone#messages) bir numarayı almadığında bunları gösterir. Her
+kütüphane key'i gibi, kendi mesajlarınızla override edebilirsiniz.
+
+| Key | `en-US` | `tr-TR` |
+|------|------|------|
+| `INPUT.PHONE.NOT_TURKISH` | This number is not a 10-digit Turkish number. | Bu numara 10 haneli bir Türkiye numarası değil. |
+| `INPUT.PHONE.CONTACTS_UNAVAILABLE` | Contacts could not be opened. Type the number instead. | Rehber açılamadı. Numarayı elle yazın. |
+
 ## Özel Mesajlar Ekleme {#adding-custom-messages}
 
 ### Mesaj Dosyalarını Oluşturma {#create-message-files}

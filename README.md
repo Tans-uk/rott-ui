@@ -41,38 +41,37 @@ yarn add @tansuk/rott-ui
 
 ### Peer dependencies
 
-All of them are required for full functionality, except `react-native-tab-view`, which is optional.
+Rott UI needs React Native 0.81 or later, React 19.1 or later and Node.js 20.19.4 or later; on
+Android, `minSdkVersion` 24 and `compileSdkVersion` 36. It has native code for iOS and Android, so
+run `pod install` and rebuild the app on both platforms after you install or update it.
+
+There are 15 peer dependencies, counting `react` and `react-native`. All of them are required for
+full functionality, except `react-native-tab-view`, which is optional.
 Without it, `TabWidget` tabs still switch on tap, but you cannot swipe between them. Swiping also
 needs `react-native-pager-view`.
 
 ```bash
-npm install react react-native react-intl date-fns \
+npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-svg-transformer react-native-linear-gradient \
-  react-native-mask-input react-native-device-info \
+  react-native-svg-transformer react-native-device-info \
   react-native-tab-view react-native-toast-notifications \
   react-native-keyboard-controller react-native-edge-to-edge \
-  react-native-worklets react-native-select-contact \
-  @react-native-community/netinfo @react-native-community/datetimepicker
+  react-native-worklets @react-native-community/datetimepicker
 ```
 
 | Package | Required version |
 |---|---|
-| `react`, `react-native` | any |
+| `react` | any |
+| `react-native` | `>=0.81.0` |
 | `@react-native-community/datetimepicker` | `>=8.0.0` |
-| `@react-native-community/netinfo` | `>=11.0.0` |
 | `@shopify/flash-list` | `>=1.8.0` |
-| `date-fns` | `>=4.0.0` |
 | `react-intl` | `>=7.1.0` |
 | `react-native-device-info` | `>=14.0.0` |
 | `react-native-edge-to-edge` | `>=1.6.0` |
 | `react-native-keyboard-controller` | `>=1.17.3` |
-| `react-native-linear-gradient` | `2.8.3` (exact) |
-| `react-native-mask-input` | `>=1.2.3` |
 | `react-native-reanimated` | `>=4.0.0` |
 | `react-native-safe-area-context` | `>=5.4.1` |
-| `react-native-select-contact` | `>=1.6.3` |
 | `react-native-svg` | `>=15.12.0` |
 | `react-native-svg-transformer` | `>=1.5.1` |
 | `react-native-tab-view` | `>=4.0.2` (optional) |

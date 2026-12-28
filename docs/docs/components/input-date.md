@@ -36,6 +36,11 @@ const [date, setDate] = useState<Date>()
 />
 ```
 
+The samples on this page format dates with `format` from `date-fns`. Rott UI no longer needs that
+package: install it in your app, or use another formatter. `value` needs a readable local date such
+as `2026-01-05`; `toISOString` and `toLocaleDateString` do not give that in every time zone and
+language.
+
 `value` is a string, while `onDateChange` gives you a `Date`:
 
 - The field shows `value` exactly as you pass it, so format it the way it should read.

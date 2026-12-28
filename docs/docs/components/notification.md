@@ -110,6 +110,8 @@ const handleDelete = async (id) => {
 
 ### Network Status
 
+Rott UI does not need `@react-native-community/netinfo`. Install it in your app to use this sample.
+
 ```tsx
 import NetInfo from '@react-native-community/netinfo';
 

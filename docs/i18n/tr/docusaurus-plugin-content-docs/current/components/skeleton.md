@@ -38,6 +38,11 @@ import { Skeleton } from '@tansuk/rott-ui';
 Telefon daha az hareket istediğinde de (iOS'ta Hareketi Azalt, Android'de Animasyonları kaldır)
 skeleton durağandır; gösterilirken bu ayar açılırsa durur.
 
+## Test {#testing}
+
+Parıltı `react-native-svg` ile çizilir. Jest setup'ınız bu paketi elle mock'luyorsa mock'ta `Svg`'nin
+yanında `Defs`, `LinearGradient`, `Rect` ve `Stop` da olmalıdır.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

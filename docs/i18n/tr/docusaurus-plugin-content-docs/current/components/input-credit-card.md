@@ -96,6 +96,8 @@ import {Input, Item} from '@tansuk/rott-ui'
 - Her 4 rakamdan sonra bir tire ekler
 - 16 rakamla sınırlar (tirelerle birlikte 19 karakter)
 - Sayısal olmayan karakterleri kaldırır; `onChangeText` rakamları tiresiz alır
+- Bir tireyi silmek önündeki rakamı siler
+- İmleç, numaranın ortasında da olsa, yazdığınız ya da sildiğiniz yerde kalır
 
 ## Validation Örneği {#validation-example}
 

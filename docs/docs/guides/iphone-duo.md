@@ -17,8 +17,9 @@ iPhone Duo support was checked on the simulator only, not on a real device, and 
 
 - Build with Xcode 27.1 or later (the iOS 27.1 SDK). An app built with an older Xcode is meant to
   keep its earlier behaviour; a build with Xcode 26 has not been checked.
-- Reinstall pods and rebuild. Rott UI contains native iOS code, and a JavaScript update alone does
-  not bring it. It supports the New Architecture only. Android gets no native code.
+- Reinstall pods and rebuild. Rott UI contains native code, and a JavaScript update alone does not
+  bring it. It supports the New Architecture only. The Duo support is iOS code; Android has native
+  code too, for the phone field's contacts button, so rebuild there as well.
 
 ```bash
 cd ios && pod install
@@ -108,8 +109,9 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-With React Native 0.80 you also need a workaround to build with Xcode 27, and the example app needed
-it: the `fmt` pod that comes with it (11.0.2) does not compile with the newer compiler. The same is
+With React Native 0.81.6 you also need a workaround to build with Xcode 27, and the example app
+needs it (as it did on 0.80): the `fmt` pod that comes with it (11.0.2) does not compile with the
+newer compiler. The same is
 [reported for Xcode 26.4](https://github.com/facebook/react-native/issues/55601), which was not checked
 here. Build that one pod as C++17, in the same `post_install` block:
 

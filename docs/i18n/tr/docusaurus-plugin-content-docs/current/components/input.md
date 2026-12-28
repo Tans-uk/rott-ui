@@ -327,7 +327,8 @@ uygulanır; artık içteki `TextInput`'a sızmaz.
 - Metin alanı görünen `label`'ı ile, yazdığınız gibi adlandırılır. `accessibilityLabel`'ınız her zaman
   kazanır, boş string de olsa. Tarih ve select alanları kendi metnini okuyan butonlardır.
 - Kütüphanenin kendi çizdiği ikonların (şifre gözü, takvim, rehber, IBAN temizle ve QR) çevrilmiş
-  adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir.
+  adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir. IBAN QR ikonu yalnız
+  `rightIcon.onPress` verdiğinizde butondur.
 - Sizin basılabilir ikonunuz `accessibilityLabel` ister. Basılabilir bir `label.icon` de öyle; artık bu
   alanı alır: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
 - `onPress`'i ve `accessibilityLabel`'ı olmayan bir ikon ya da label ikonu ekran okuyuculardan

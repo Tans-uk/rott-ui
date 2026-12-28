@@ -15,7 +15,44 @@ them.
 
 ## 0.19.0
 
-**Masked input fields show what is typed without a `value`.**
+**A contact picker that needs no permission, and five packages fewer.** The phone field opens the
+system's own picker, and no longer turns a foreign number into a wrong Turkish one. Masked fields
+are our own now and fix what was wrong with editing them. React Native 0.81 is the lowest supported
+version, and there is new native code, so apps have to reinstall pods and rebuild on both platforms.
+
+### Breaking changes {#breaking-changes-0190}
+
+- **React Native 0.81 is the lowest supported version**, which brings React 19.1 and Node 20.19.4.
+  Migration: upgrade your app to 0.81 or later first.
+- **Five packages are no longer peer dependencies:** `date-fns`, `@react-native-community/netinfo`,
+  `react-native-mask-input`, `react-native-linear-gradient` and `react-native-select-contact`. There
+  are 15 now, `react-native-tab-view` still optional. Migration: uninstall the five, with their Jest
+  mocks. Keep a package your app imports itself, and list it in your own `package.json`.
+- **The contacts button needs no permission any more.** Migration: remove `READ_CONTACTS` from your
+  app's `AndroidManifest.xml` if it was there for this button.
+- **There is new native code, on Android for the first time (Kotlin).** Migration: reinstall pods
+  and rebuild on both platforms. Until then the contacts button shows "Contacts could not be opened.
+  Type the number instead." If your app hosts `ReactFragment` in an activity of its own, or overrides
+  `onActivityResult` without calling `super`,
+  [forward the result](./getting-started/installation.md#forward-activity-results), or a picked
+  number is lost without an error.
+- **The phone field refuses foreign numbers.** A picked, pasted or autofilled number with another
+  country code leaves the field as it is, `onChangeText` is not called, and a message says why. It
+  was turned into a wrong Turkish number before. A picked number must also have exactly ten digits
+  after the `+90` or `0`. Check: see
+  [Numbers the field takes](./components/input-phone.md#numbers-the-field-takes).
+
+### Added {#added-0190}
+
+- **The phone field opens the system's contact picker** on iOS and Android, and reads only the number
+  the user picks. The old button asked for `READ_CONTACTS` on Android and then opened nothing on
+  Android 11 and later, because it first asked the system whether an app could open the picker, which
+  says no since Android 11. See [Contacts picker](./components/input-phone.md#contacts-picker).
+  On iOS with React Native older than 0.89, an app that closes a `Modal` by code while the picker is
+  open above it gets stuck.
+- **The phone field says why it took no number**, in its error row and to the screen reader. The two
+  new keys are `INPUT.PHONE.NOT_TURKISH` and `INPUT.PHONE.CONTACTS_UNAVAILABLE`; see
+  [Messages](./components/input-phone.md#messages).
 
 ### Fixed {#fixed-0190}
 
@@ -32,6 +69,30 @@ them.
   outer wrapper only. Check: an `Input` you already pass `flex` to will now grow to fill its parent.
 - **`Input type="creditCard"`'s default placeholder is `****-****-****-****`.** It used spaces while
   the field types hyphens. Check: snapshot tests of a card input without `placeholder` change.
+- **Deleting a separator deletes the digit in front of it** in the card, IBAN and expiry fields, as
+  in the phone field. It did nothing before, and the field seemed stuck.
+- **The caret stays where you edit** in the card, IBAN, expiry and phone fields. After an edit in the
+  middle it jumped to the wrong side of a digit, so the next delete took the digit to its right.
+  Check: snapshot tests of these fields gain `onSelectionChange`.
+- **A pasted phone number is read from where it was pasted.** One pasted behind the fixed `0` or into
+  another number could lose digits: `+90 532 987 65 43` behind the `0` became `0(905) 329 87 65`.
+- **The contacts button of a `disabled` phone field is disabled.** It could be pressed and changed
+  the number. An input icon with `disabled` and `onPress` is now a disabled button in every field;
+  `disabled` on the icon was ignored before.
+- **The IBAN field's QR icon is decoration when you give it no `rightIcon.onPress`.** It was a button
+  that did nothing. Check: snapshot tests of an empty IBAN field change.
+- **A long error message stays inside its row** and wraps, in every field. It ran past the edge, and
+  with a large font its end was cut off.
+- **`Skeleton` is drawn with `react-native-svg`** and looks the same. Check: snapshot tests that
+  contain a skeleton change. A Jest setup that mocks `react-native-svg` by hand needs `Defs`,
+  `LinearGradient`, `Rect` and `Stop` in the mock.
+
+### Needs a device check {#needs-a-device-check-0190}
+
+- The contact picker was tried on an Android 15 emulator and on iOS simulators. Still to check: real
+  phones, the Samsung and Xiaomi contacts apps, Android 17 (its documentation says it opens a new
+  system picker there), Android 7 to 14, Android 16, and iOS 15 to 18.
+- The message was not checked with VoiceOver or TalkBack, and autofill was not tried.
 
 ## 0.18.1
 

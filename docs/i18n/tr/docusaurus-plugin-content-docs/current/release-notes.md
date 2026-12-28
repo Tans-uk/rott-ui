@@ -15,7 +15,46 @@ migration adımıyla birlikte listelenir.
 
 ## 0.19.0 {#0190}
 
-**Maskeli input alanları `value` olmadan da yazılanı gösteriyor.**
+**İzin istemeyen bir rehber seçicisi ve beş package eksik.** Telefon alanı sistemin kendi seçicisini
+açıyor ve yabancı bir numarayı artık yanlış bir Türkiye numarasına çevirmiyor. Maskeli alanlar artık
+kendi kodumuz ve düzenlerken yaşanan hataları düzeltiyor. Desteklenen en düşük sürüm React Native
+0.81 ve yeni native kod var; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da rebuild
+alması gerekiyor.
+
+### Breaking change'ler {#breaking-changes-0190}
+
+- **Desteklenen en düşük sürüm React Native 0.81**; bu React 19.1 ve Node 20.19.4 demek. Migration:
+  önce uygulamanızı 0.81 ya da üstüne yükseltin.
+- **Beş package artık peer dependency değil:** `date-fns`, `@react-native-community/netinfo`,
+  `react-native-mask-input`, `react-native-linear-gradient` ve `react-native-select-contact`. Artık 15
+  tane var, `react-native-tab-view` yine opsiyonel. Migration: beşini, Jest mock'larıyla birlikte
+  kaldırın. Uygulamanızın kendisinin import ettiği package'ı tutun ve kendi `package.json`'ınızda
+  listeleyin.
+- **Rehber butonu artık izin istemiyor.** Migration: `READ_CONTACTS` uygulamanızın
+  `AndroidManifest.xml` dosyasında bu buton için duruyorsa kaldırın.
+- **Yeni native kod var; Android'de ilk kez (Kotlin).** Migration: pod'ları yeniden kurun ve iki
+  platformda da rebuild alın. O zamana kadar rehber butonu "Rehber açılamadı. Numarayı elle yazın."
+  mesajını gösterir. Uygulamanız `ReactFragment`'i kendi activity'sinde barındırıyorsa ya da
+  `onActivityResult`'ı `super` çağırmadan override ediyorsa
+  [sonucu iletin](./getting-started/installation.md#forward-activity-results); yoksa seçilen numara
+  hata vermeden kaybolur.
+- **Telefon alanı yabancı numaraları reddediyor.** Başka bir ülke kodu taşıyan, seçilen, yapıştırılan
+  ya da otomatik doldurulan numara alanı olduğu gibi bırakır, `onChangeText` çağrılmaz ve bir mesaj
+  nedenini söyler. Önceden yanlış bir Türkiye numarasına çevriliyordu. Seçilen bir numarada ayrıca
+  `+90` ya da `0`'dan sonra tam on rakam olmalıdır. Kontrol edin:
+  [Alanın aldığı numaralar](./components/input-phone.md#numbers-the-field-takes).
+
+### Eklenenler {#added-0190}
+
+- **Telefon alanı iOS ve Android'de sistemin rehber seçicisini açıyor** ve yalnız kullanıcının seçtiği
+  numarayı okuyor. Eski buton Android'de `READ_CONTACTS` istiyor, sonra Android 11 ve üstünde hiçbir
+  şey açmıyordu; çünkü önce sisteme seçiciyi açabilecek bir uygulama olup olmadığını soruyordu ve
+  sistem Android 11'den beri hayır diyor. Bkz. [Rehberden seçim](./components/input-phone.md#contacts-picker).
+  0.89'dan eski bir React Native ile iOS'ta, seçici üstünde açıkken bir `Modal`'ı kodla kapatan
+  uygulama takılı kalır.
+- **Telefon alanı bir numarayı neden almadığını söylüyor**, hata satırında ve ekran okuyucuya. İki yeni
+  key `INPUT.PHONE.NOT_TURKISH` ve `INPUT.PHONE.CONTACTS_UNAVAILABLE`; bkz.
+  [Mesajlar](./components/input-phone.md#messages).
 
 ### Düzeltmeler {#fixed-0190}
 
@@ -34,6 +73,31 @@ migration adımıyla birlikte listelenir.
 - **`Input type="creditCard"`'ın varsayılan placeholder'ı `****-****-****-****`.** Alan tire
   yazarken placeholder boşluk kullanıyordu. Kontrol edin: `placeholder` verilmeyen bir kart
   input'unun snapshot testleri değişir.
+- **Kart, IBAN ve son kullanma tarihi alanlarında bir ayracı silmek önündeki rakamı siliyor**, telefon
+  alanındaki gibi. Önceden hiçbir şey olmuyor, alan takılmış gibi görünüyordu.
+- **Kart, IBAN, son kullanma tarihi ve telefon alanlarında imleç düzenlediğiniz yerde kalıyor.** Ortada
+  yapılan bir düzenlemeden sonra bir rakamın yanlış tarafına atlıyordu; sonraki silme sağındaki rakamı
+  alıyordu. Kontrol edin: bu alanların snapshot testlerine `onSelectionChange` eklenir.
+- **Yapıştırılan telefon numarası yapıştırıldığı yerden okunuyor.** Sabit `0`'ın arkasına ya da başka
+  bir numaranın içine yapıştırılan numara rakam kaybedebiliyordu: `0`'ın arkasına yapıştırılan
+  `+90 532 987 65 43`, `0(905) 329 87 65` oluyordu.
+- **`disabled` bir telefon alanının rehber butonu da disabled.** Basılabiliyor ve numarayı
+  değiştiriyordu. `disabled` ve `onPress` verilen bir input ikonu artık her alanda disabled bir buton;
+  ikondaki `disabled` önceden yok sayılıyordu.
+- **`rightIcon.onPress` vermediğinizde IBAN alanının QR ikonu süs olarak çiziliyor.** Hiçbir şey
+  yapmayan bir butondu. Kontrol edin: boş bir IBAN alanının snapshot testleri değişir.
+- **Uzun bir hata mesajı kendi satırının içinde kalıyor** ve alt satıra geçiyor, her alanda. Kenardan
+  taşıyor, büyük font ile sonu kesiliyordu.
+- **`Skeleton` `react-native-svg` ile çiziliyor** ve aynı görünüyor. Kontrol edin: skeleton içeren
+  snapshot testleri değişir. `react-native-svg`'yi elle mock'layan bir Jest setup'ının mock'unda
+  `Defs`, `LinearGradient`, `Rect` ve `Stop` olmalı.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0190}
+
+- Rehber seçicisi bir Android 15 emulator'ünde ve iOS simulator'larında denendi. Henüz kontrol
+  edilmeyenler: gerçek telefonlar, Samsung ve Xiaomi rehber uygulamaları, Android 17 (belgelerine göre
+  orada yeni bir sistem seçicisi açılıyor), Android 7-14, Android 16 ve iOS 15-18.
+- Mesaj VoiceOver ya da TalkBack ile kontrol edilmedi; otomatik doldurma denenmedi.
 
 ## 0.18.1 {#0181}
 

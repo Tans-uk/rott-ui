@@ -96,6 +96,8 @@ import {Input, Item} from '@tansuk/rott-ui'
 - Adds a hyphen after every 4 digits
 - Limits to 16 digits (19 characters with the hyphens)
 - Removes non-numeric characters; `onChangeText` receives the digits without hyphens
+- Deleting a hyphen deletes the digit in front of it
+- The caret stays where you type or delete, also in the middle of the number
 
 ## Validation Example
 

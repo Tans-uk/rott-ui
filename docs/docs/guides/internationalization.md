@@ -79,6 +79,16 @@ The library's names for screen readers are translation keys of their own. In the
 | `A11Y.AMOUNT_WHOLE` | \{label}, whole part | \{label}, tam kısım |
 | `A11Y.AMOUNT_DECIMAL` | \{label}, decimal part | \{label}, ondalık kısım |
 
+## Phone Field Messages
+
+The [phone field](/docs/components/input-phone#messages) shows these when it takes no number. Like
+every library key, you can override them with your own messages.
+
+| Key | `en-US` | `tr-TR` |
+|------|------|------|
+| `INPUT.PHONE.NOT_TURKISH` | This number is not a 10-digit Turkish number. | Bu numara 10 haneli bir Türkiye numarası değil. |
+| `INPUT.PHONE.CONTACTS_UNAVAILABLE` | Contacts could not be opened. Type the number instead. | Rehber açılamadı. Numarayı elle yazın. |
+
 ## Adding Custom Messages
 
 ### Create Message Files

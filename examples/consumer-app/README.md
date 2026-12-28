@@ -1,7 +1,8 @@
 # Rott UI example app
 
 A React Native app built only from `@tansuk/rott-ui` components. It uses the library straight from
-this repository's `src/`, so a change in the library shows here without a build.
+this repository's `src/`, so a change there shows here without a build. A change in the library's
+native code (`ios/` or `android/`) needs a rebuild of the app.
 
 ## What it shows
 

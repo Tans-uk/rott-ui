@@ -41,6 +41,9 @@ temizlemek için `value` verin.
 - MM/YY formatı
 - Otomatik biçimlendirme
 - Sayısal klavye
+- Slash'i silmek önündeki rakamı siler. 12'den büyük bir ay 12 olur; bu yüzden `12/3` içindeki
+  slash'i silmek önce `13`, sonra `12` verir
+- İmleç yazdığınız ya da sildiğiniz yerde kalır
 
 ## İlgili Sayfalar {#related}
 

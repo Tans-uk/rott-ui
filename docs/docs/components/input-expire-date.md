@@ -40,6 +40,9 @@ example to clear it. `onChangeText` receives the digits as `MMYY`, without the s
 - MM/YY format
 - Auto-formatting
 - Numeric keyboard
+- Deleting the slash deletes the digit in front of it. A month above 12 becomes 12, so deleting the
+  slash of `12/3` gives `13` and then `12`
+- The caret stays where you type or delete
 
 ## Related
 

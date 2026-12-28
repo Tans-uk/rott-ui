@@ -56,7 +56,7 @@ Tarih ve select alanları kendi metnini okuyan butonlardır; `label` ile adland�
 | Tarih alanının takvim ikonu | Select Date / Tarih Seç |
 | Telefon alanının rehber butonu | Choose from contacts / Rehberden seç |
 | IBAN temizle | Clear / Temizle |
-| IBAN QR | Scan QR code / QR kodu tara |
+| IBAN QR, `rightIcon.onPress` ile | Scan QR code / QR kodu tara |
 
 Bir adı, o ikona `accessibilityLabel` vererek değiştirirsiniz:
 

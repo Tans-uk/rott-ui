@@ -56,7 +56,7 @@ The date and select fields are buttons that read their own text; they are not na
 | Date field calendar icon | Select Date / Tarih Seç |
 | Phone field contacts button | Choose from contacts / Rehberden seç |
 | IBAN clear | Clear / Temizle |
-| IBAN QR | Scan QR code / QR kodu tara |
+| IBAN QR, with `rightIcon.onPress` | Scan QR code / QR kodu tara |
 
 Replace a name by passing `accessibilityLabel` on that icon:
 
