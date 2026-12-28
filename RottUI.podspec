@@ -16,6 +16,8 @@ Pod::Spec.new do |s|
   s.source_files = "ios/*.{h,m,mm}"
   # The headers import generated C++, which Swift in an app could not read.
   s.private_header_files = "ios/*.h"
+  # The contact picker.
+  s.frameworks = "Contacts", "ContactsUI"
   # The screen observer remembers a setting in NSUserDefaults, which Apple wants declared.
   s.resource_bundles = { "RottUI_privacy" => ["ios/PrivacyInfo.xcprivacy"] }
 
