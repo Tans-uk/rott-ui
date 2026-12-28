@@ -32,8 +32,8 @@ export interface ToastStore {
    * is closing already.
    */
   takeEntrance(id: string): boolean
-  /** Adds an outlet above the others; the function takes it away. */
-  addOutlet(outlet: object): () => void
+  /** Adds an outlet above those with the same or a lower order (0); the function takes it away. */
+  addOutlet(outlet: object, order?: number): () => void
   getActiveOutlet(): object | null
   /** Drops every toast and timer. */
   clear(): void
@@ -51,6 +51,11 @@ interface Entry {
   entranceTaken: boolean
 }
 
+interface OutletEntry {
+  outlet: object
+  order: number
+}
+
 /** Counts through all stores: an id kept from an earlier provider must not hide a later toast. */
 let lastId = 0
 
@@ -58,7 +63,7 @@ export const createToastStore = (): ToastStore => {
   let entries: Entry[] = []
   let toasts: readonly Toast[] = []
   // Wrapped, so that a removal takes away its own addition and not a later one of the same outlet.
-  let outlets: {outlet: object}[] = []
+  let outlets: OutletEntry[] = []
   let screenReader: boolean | undefined
   let touchesBlocked = false
   const listeners = new Set<() => void>()
@@ -122,7 +127,7 @@ export const createToastStore = (): ToastStore => {
 
   const getActiveOutlet = () => outlets[outlets.length - 1]?.outlet ?? null
 
-  const setOutlets = (next: {outlet: object}[]) => {
+  const setOutlets = (next: OutletEntry[]) => {
     const before = getActiveOutlet()
     outlets = next
     if (getActiveOutlet() !== before) notify()
@@ -177,9 +182,9 @@ export const createToastStore = (): ToastStore => {
 
       return true
     },
-    addOutlet: (outlet) => {
-      const added = {outlet}
-      setOutlets([...outlets, added])
+    addOutlet: (outlet, order = 0) => {
+      const added = {outlet, order}
+      setOutlets([...outlets, added].sort((one, other) => one.order - other.order))
 
       return () => setOutlets(outlets.filter((other) => other !== added))
     },

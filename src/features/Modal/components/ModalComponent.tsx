@@ -31,6 +31,7 @@ import {Content} from '../../Content'
 import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
+import {ToastOutlet} from '../../Notification/toasts/ToastOutlet'
 import {Pressable} from '../../Pressable'
 import {ModalContext} from '../contexts'
 import {ModalProps} from '../models'
@@ -38,6 +39,7 @@ import type {InternalModalProps} from '../models/internalModalProps'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
+import {usePresented} from '../utils/usePresented'
 import {ModalContentContainer} from './ModalContainer'
 import {SheetMotion} from './SheetMotion'
 
@@ -145,6 +147,10 @@ export const ModalComponent: FC<ModalProps> = ({
   const presentationStyle = props.presentationStyle ?? 'fullScreen'
   const fillsWindow =
     fullScreen && (presentationStyle === 'fullScreen' || presentationStyle === 'overFullScreen')
+  // Android has no such cards: there every modal fills the window.
+  const isCard =
+    Platform.OS === 'ios' &&
+    (presentationStyle === 'pageSheet' || presentationStyle === 'formSheet')
   // There a fullScreen modal keeps its header and its content clear of the status area and the
   // strip; its backgrounds still reach the edges of the window. A pageSheet or a formSheet is a card
   // that starts below the status area. Measured on the simulator: closed, it is as wide as the
@@ -277,6 +283,8 @@ export const ModalComponent: FC<ModalProps> = ({
   const ownSheet = useRef<ModalProps>({})
   const sheetModal = modals?.find((modal) => modal.id === id) ?? ownSheet.current
   const sheetClosing = sheetMotion && closingSheets.has(sheetModal)
+  const nativeAnimation = sheetMotion ? 'none' : animationType
+  const {presented, order, onShow: onPresented} = usePresented(visible, nativeAnimation !== 'none')
 
   const animatedStyles = useAnimatedStyle(
     () => ({
@@ -568,7 +576,7 @@ export const ModalComponent: FC<ModalProps> = ({
       statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
       navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
       transparent={!fullScreen}
-      animationType={sheetMotion ? 'none' : animationType}
+      animationType={nativeAnimation}
       style={{height: modalHeightByPercentage}}
       visible={visible}
       onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
@@ -576,14 +584,11 @@ export const ModalComponent: FC<ModalProps> = ({
       // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
       {...(duoLayout ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
       {...props}
-      {...(willCoverPage
-        ? {
-            onShow: (event) => {
-              setCoversPage(true)
-              props.onShow?.(event)
-            },
-          }
-        : undefined)}>
+      onShow={(event) => {
+        if (willCoverPage) setCoversPage(true)
+        onPresented()
+        props.onShow?.(event)
+      }}>
       {duoLayout && (coversPage || willCoverPage) ? (
         // The page's insets, which the context has here, are out of date after a fold or a turn.
         <InsetsProvider insets={duoLayout.insets}>
@@ -593,6 +598,13 @@ export const ModalComponent: FC<ModalProps> = ({
       ) : (
         body
       )}
+      {/* Outside of what slides, so a toast stands still while the sheet comes and goes. */}
+      <ToastOutlet
+        presented={presented}
+        order={order}
+        inset={isCard ? 0 : fullScreen ? largestTop.current : top}
+        cardSides={isCard && clearOf ? clearOf : undefined}
+      />
     </RNModal>
   )
 }

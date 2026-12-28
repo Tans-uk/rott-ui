@@ -32,7 +32,8 @@
                 "height": 649
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -517,7 +518,8 @@
                 "height": 1200.6
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -767,7 +769,8 @@
                 "height": 649
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -1000,7 +1003,8 @@
                 "height": 1334
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -1309,7 +1313,8 @@
                 "height": 1334
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -1769,7 +1774,8 @@
                 "height": 1334
               },
               "visible": true,
-              "onRequestClose": "[Function]"
+              "onRequestClose": "[Function]",
+              "onShow": "[Function]"
             },
             "children": [
               {
@@ -2222,6 +2228,7 @@
               },
               "visible": true,
               "onRequestClose": "[Function]",
+              "onShow": "[Function]",
               "testID": "action-menu-modal-test-id"
             },
             "children": [
@@ -3385,6 +3392,7 @@
               },
               "visible": true,
               "onRequestClose": "[Function]",
+              "onShow": "[Function]",
               "testID": "select-modal-test-id"
             },
             "children": [

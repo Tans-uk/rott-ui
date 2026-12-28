@@ -8,7 +8,8 @@ import {
 // same with and without a posture: sizes come from the window the app started with.
 // Only the maxFontSizeMultiplier of the bar labels and the accessibility props of the sheet (its
 // body, scrim and buttons), of the select (its search field and chevron) and of the field of the
-// toggle input (an empty name) changed since, and the two empty containers for toasts went.
+// toggle input (an empty name) changed since, the two empty containers for toasts went, and every
+// modal has an onShow.
 import recorded from '../__fixtures__/unchangedOverlays.json'
 import {act} from '../../__tests__/utils/testUtils'
 import {resetWarnUnnamed} from '../../utils/warnUnnamed'

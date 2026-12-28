@@ -28,7 +28,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -411,7 +412,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -578,7 +580,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -1121,7 +1124,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -1504,7 +1508,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -1671,7 +1676,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {

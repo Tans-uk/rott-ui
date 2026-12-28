@@ -18,6 +18,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
       animationType="fade"
       navigationBarTranslucent={true}
       onRequestClose={[Function]}
+      onShow={[Function]}
       statusBarTranslucent={true}
       style={
         {

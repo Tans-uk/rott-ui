@@ -321,6 +321,16 @@ describe('what an outlet reads', () => {
     expect(store.getActiveOutlet()).toBeNull()
   })
 
+  it('keeps an outlet of a higher order above those that are added after it', () => {
+    const sheet = {}
+    const dialog = {}
+    const removeDialog = store.addOutlet(dialog, 2)
+    store.addOutlet(sheet, 1)
+    expect(store.getActiveOutlet()).toBe(dialog)
+    removeDialog()
+    expect(store.getActiveOutlet()).toBe(sheet)
+  })
+
   it('takes an outlet away only once, also when it came back since', () => {
     const page = {}
     const sheet = {}
