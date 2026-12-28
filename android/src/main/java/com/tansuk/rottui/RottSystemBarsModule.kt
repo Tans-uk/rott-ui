@@ -107,8 +107,13 @@ internal class RottSystemBarsModule(reactContext: ReactApplicationContext) :
   @Suppress("DEPRECATION") // navigationBarColor: from Android 15 on it is always transparent.
   private fun styleNavigationBar(activity: Activity) {
     styledActivity = WeakReference(activity)
-    // Before Android 8.1 the system's own dark bar stays, with its light buttons.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) {
+      // A dark bar with light buttons, whatever the screens ask for. React Native makes it whitish
+      // on Android 8.0 in the light theme.
+      activity.window.navigationBarColor = DARK_BAR
+      insetsController(activity).isAppearanceLightNavigationBars = false
+      return
+    }
 
     activity.window.navigationBarColor = Color.TRANSPARENT
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -136,5 +141,8 @@ internal class RottSystemBarsModule(reactContext: ReactApplicationContext) :
     const val LIGHT = "light"
     const val DARK = "dark"
     const val DEFAULT = "default"
+
+    // The half transparent one that React Native uses in the dark theme.
+    val DARK_BAR = Color.argb(0x80, 0x1b, 0x1b, 0x1b)
   }
 }
