@@ -7,6 +7,7 @@ import {
   ModalProvider,
   NotificationProvider,
 } from '../features'
+import {useCutOut} from '../layout/cutOut'
 import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
 import {setVerticalBarDisabled} from '../layout/screenStore'
 import {languageMessages} from '../libs'
@@ -102,6 +103,8 @@ export const RottProvider: FC<RottProviderProps> = ({
   const isSideBarOff = themeConfig.layout?.sideBar === 'off'
   useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
 
+  const cutOut = useCutOut()
+
   return (
     <SafeAreaProvider>
       {/* First, so the layout store is current before the effects of anything below run. */}
@@ -109,6 +112,7 @@ export const RottProvider: FC<RottProviderProps> = ({
       <RottUiContext.Provider
         value={{
           ...initialState,
+          ...cutOut,
           language: resolvedLanguage,
         }}>
         <IntlProvider

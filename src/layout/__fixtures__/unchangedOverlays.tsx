@@ -8,8 +8,9 @@ import {AlertDialog} from '../../features/AlertDialog'
 import {SelectInput, ToggleInput} from '../../features/Input'
 import {Modal, type ModalProps} from '../../features/Modal'
 import {NotificationComponent} from '../../features/Notification/components'
+import {setInsets} from '../screenStore'
 import {settleLists} from './overlays'
-import {setPosture} from './postures'
+import {plainPhone, setPosture} from './postures'
 
 /** Where overlays use the whole window: no native module (`none`), and an ordinary phone. */
 export const wholeWindowCases = ['none', 'plainPhone'] as const
@@ -68,7 +69,11 @@ export const renderUnchangedOverlay = async (
   posture: (typeof wholeWindowCases)[number]
 ) => {
   const {page = nothing, open} = overlays[name]!
-  if (posture !== 'none') setPosture(posture)
+  if (posture !== 'none') {
+    setPosture(posture)
+    // Recorded on a phone without a cut-out; the posture's insets are those of a notch.
+    setInsets({...plainPhone.insets, top: 20})
+  }
   const view = await render(page)
   // Synchronous: a list that opens must not run its timers before the test settles it.
   act(() => open?.())

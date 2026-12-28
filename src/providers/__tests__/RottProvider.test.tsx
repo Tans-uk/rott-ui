@@ -3,6 +3,9 @@ import React from 'react'
 import {render} from '../../__tests__/utils/testUtils'
 import {Icon} from '../../features'
 import type {IconKeys} from '../../features/Icon'
+import {useRottContext} from '../../hooks'
+import {plainPhone, resetScreenStore} from '../../layout/__fixtures__/postures'
+import {getScreenLayout, setInsets} from '../../layout/screenStore'
 import {formatMessage} from '../../libs'
 import tr from '../../libs/i18n/tr-TR.json'
 import {setActiveLanguage} from '../../libs/i18n/utils/activeLanguage'
@@ -101,5 +104,25 @@ describe('RottProvider -> config changes', () => {
 
     expect(themeConfig.colors.brand).toBeUndefined()
     expect(themeConfig.goBack).not.toBe(brandBack)
+  })
+})
+
+describe('RottProvider -> cut-out flags', () => {
+  afterEach(resetScreenStore)
+
+  it('has them on the first render, and keeps them when the insets drop to 0', async () => {
+    const seen: boolean[][] = []
+    const Probe = () => {
+      const {hasNotch, hasDynamicIsland} = useRottContext()
+      seen.push([hasNotch, hasDynamicIsland])
+
+      return null
+    }
+    // The launch insets; the insets hook, which the Jest setup replaces with zeros, reports next.
+    setInsets({...plainPhone.insets, top: 59})
+    await render(<Probe />)
+
+    expect(getScreenLayout().insets.top).toBe(0)
+    expect(new Set(seen.map(String))).toEqual(new Set(['true,true']))
   })
 })

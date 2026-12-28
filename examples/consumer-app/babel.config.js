@@ -14,7 +14,6 @@ module.exports = {
           'react-native': './node_modules/react-native',
           '@react-native-community/datetimepicker': './node_modules/@react-native-community/datetimepicker',
           '@shopify/flash-list': './node_modules/@shopify/flash-list',
-          'react-native-device-info': './node_modules/react-native-device-info',
           'react-native-edge-to-edge': './node_modules/react-native-edge-to-edge',
           'react-native-keyboard-controller': './node_modules/react-native-keyboard-controller',
           'react-native-reanimated': './node_modules/react-native-reanimated',

@@ -1,7 +1,5 @@
 import en from './src/libs/i18n/en-US.json'
 
-import mockRNDeviceInfo from 'react-native-device-info/jest/react-native-device-info-mock'
-
 import '@shopify/flash-list/jestSetup'
 import '@testing-library/jest-native/extend-expect'
 
@@ -231,8 +229,6 @@ jest.mock('react-native-reanimated', () => {
 })
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))
-
-jest.mock('react-native-device-info', () => mockRNDeviceInfo)
 
 jest.mock('react-intl', () => {
   const reactIntl = jest.requireActual('react-intl')

@@ -52,10 +52,6 @@ configure({concurrentRoot: false})
   })
 }
 
-jest.mock('react-native-device-info', () =>
-  require('react-native-device-info/jest/react-native-device-info-mock')
-)
-
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'))
 
 // Reanimated's mock loads Worklets, which throws without its native part. The package's own mock

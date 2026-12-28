@@ -1,29 +1,19 @@
 import {createContext} from 'react'
 
-import {Platform, StatusBar} from 'react-native'
+import {Platform} from 'react-native'
 
+import {getCutOut} from '../layout/cutOut'
 import {RottUiContextModel} from '../models'
-
-import {
-  getApiLevelSync,
-  getSystemVersion,
-  getTotalMemorySync,
-  hasDynamicIsland,
-  hasNotch,
-} from 'react-native-device-info'
 
 export const initialState: RottUiContextModel = {
   language: {
     name: 'en-US',
   },
-  hasDynamicIsland: hasDynamicIsland(),
-  hasNotch:
-    !hasNotch() && Platform.OS === 'android' && StatusBar.currentHeight! > 24 ? true : hasNotch(),
-  deviceInfo: {
-    operatingSystemVersion: getSystemVersion(),
-    apiLevel: getApiLevelSync(),
-    totalMemory: getTotalMemorySync(),
-  },
+  ...getCutOut(),
+  deviceInfo:
+    Platform.OS === 'android'
+      ? {operatingSystemVersion: Platform.constants.Release, apiLevel: Platform.Version}
+      : {operatingSystemVersion: Platform.Version as string, apiLevel: -1},
 }
 
 export const RottUiContext = createContext<RottUiContextModel>(initialState)

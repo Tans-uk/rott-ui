@@ -4101,7 +4101,6 @@ __metadata:
     react-intl: ^7.1.11
     react-native: 0.81.0
     react-native-builder-bob: ^0.40.18
-    react-native-device-info: ^14.0.4
     react-native-edge-to-edge: ^1.6.2
     react-native-keyboard-controller: ^1.17.3
     react-native-pager-view: ^6.9.0
@@ -4123,7 +4122,6 @@ __metadata:
     react: "*"
     react-intl: ">=7.1.0"
     react-native: ">=0.81.0"
-    react-native-device-info: ">=14.0.0"
     react-native-edge-to-edge: ">=1.6.0"
     react-native-keyboard-controller: ">=1.17.3"
     react-native-reanimated: ">=4.0.0"
@@ -4781,7 +4779,6 @@ __metadata:
     react: 19.1.4
     react-intl: ^7.1.11
     react-native: 0.81.6
-    react-native-device-info: ^14.0.4
     react-native-edge-to-edge: ^1.6.2
     react-native-keyboard-controller: ^1.18.2
     react-native-pager-view: ^6.8.1
@@ -12055,15 +12052,6 @@ __metadata:
   bin:
     bob: bin/bob
   checksum: 429cfa0fa4aa1bcc8410718563449dd31f450010d7d3c8be8a4a2ac0ac82b20be3bb2c2f0811df64e1cf2e4714f73c8cb9dd031e4a0a0e07ee0b1b96d8a4d70a
-  languageName: node
-  linkType: hard
-
-"react-native-device-info@npm:^14.0.4":
-  version: 14.0.4
-  resolution: "react-native-device-info@npm:14.0.4"
-  peerDependencies:
-    react-native: "*"
-  checksum: aa839dbe7df1246a4b5f9bcfeb3d4cc4be585f13a0d3ff6a03f57a0c2cfe7590291ac292dda4c51fd8765f94c870857676463e8e2f1660b057f3ae2b4335db29
   languageName: node
   linkType: hard
 

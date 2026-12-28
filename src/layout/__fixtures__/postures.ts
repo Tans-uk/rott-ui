@@ -1,5 +1,6 @@
 import {Dimensions} from 'react-native'
 
+import {resetCutOut} from '../cutOut'
 import {toScreenLayout, type NativeScreenState, type Size} from '../screenLayout'
 import {setInsets, setNativeState} from '../screenStore'
 
@@ -155,13 +156,15 @@ export const layoutOf = (name: PostureName) => {
 }
 
 /**
- * Puts the store back to how it starts in Jest: no native state, the launch insets. The window is
- * always the live one, so a test that sets Dimensions puts those back itself. The store listens to
- * Dimensions only while it has subscribers, so unmounting (or unsubscribing) removes that listener.
+ * Puts the store back to how it starts in Jest: no native state, the launch insets, and no cut-out
+ * seen in them. The window is always the live one, so a test that sets Dimensions puts those back
+ * itself. The store listens to Dimensions only while it has subscribers, so unmounting (or
+ * unsubscribing) removes that listener.
  */
 export const resetScreenStore = () => {
   setNativeState(null)
   setInsets(null)
+  resetCutOut()
 }
 
 const initialWindow = Dimensions.get('window')

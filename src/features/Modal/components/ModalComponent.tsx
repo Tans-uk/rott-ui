@@ -56,8 +56,8 @@ const PILL_HIT_SLOP = {top: 10, bottom: 10}
 const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
-/** Above the 20 of an iPhone without a cut-out; the context's limit for Android is the same. */
-const PLAIN_STATUS_BAR_MAX = 24
+/** The least space above the header of a fullScreen modal on a phone with a cut-out, in points. */
+const CUT_OUT_SPACE = 54
 
 const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
   'portrait',
@@ -131,7 +131,8 @@ export const ModalComponent: FC<ModalProps> = ({
     themeConfig.modal
   )
 
-  const {hasNotch, hasDynamicIsland} = useRottContext()
+  // Also true with a Dynamic Island.
+  const {hasNotch} = useRottContext()
 
   const {top: safeAreaTop, bottom} = useSafeArea()
 
@@ -163,17 +164,9 @@ export const ModalComponent: FC<ModalProps> = ({
   if (visible) largestTop.current = wasVisible.current ? Math.max(largestTop.current, top) : top
   wasVisible.current = visible
 
-  // The context knows an iPhone's cut-out by the model name, so a newer model has neither flag. There
-  // the measured inset, in real pixels, keeps the header clear of it. Not on an iPad: it has no
-  // cut-out, but since iPadOS 26 its top inset is over the limit as well.
-  const unknownCutOut =
-    Platform.OS === 'ios' &&
-    !Platform.isPad &&
-    fillsWindow &&
-    !clearOf &&
-    !hasNotch &&
-    !hasDynamicIsland &&
-    largestTop.current > PLAIN_STATUS_BAR_MAX
+  // Below a cut-out that needs more than the usual space, the header keeps clear of the measured
+  // inset. That is in real pixels, unlike the usual space, which scales with the window.
+  const keepsInsetClear = hasNotch && fillsWindow && largestTop.current > display.px(CUT_OUT_SPACE)
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -404,10 +397,10 @@ export const ModalComponent: FC<ModalProps> = ({
             testID: 'modal-full-screen-header-test-id',
             style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
           })}
-          {...(unknownCutOut && {style: {paddingTop: largestTop.current}})}
-          {...((clearOf && fillsWindow) || unknownCutOut
+          {...(keepsInsetClear && {style: {paddingTop: largestTop.current}})}
+          {...((clearOf && fillsWindow) || keepsInsetClear
             ? undefined
-            : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
+            : {paddingTop: hasNotch ? (fullScreen ? CUT_OUT_SPACE : 0) : 8})}
           backgroundColor={
             headerBackgroundColor
               ? colorFromVariant(headerBackgroundColor)
