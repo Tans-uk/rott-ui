@@ -9,6 +9,7 @@ import {
   waitFor,
 } from '../../../__tests__/utils/testUtils'
 import {IbanInput} from '../components'
+import type {IbanInputProps} from '../models'
 
 // An icon without onPress is decoration, hidden from screen readers.
 const HIDDEN = {includeHiddenElements: true}
@@ -108,6 +109,30 @@ describe('IBAN Input -> Custom Input', () => {
     fireEvent.press(getByTestId(rightIconTestId))
 
     expect(onChangeTextMock).not.toHaveBeenCalledWith('TR')
+  })
+
+  it('disables the clear button of a disabled field, and only that one', async () => {
+    const onPress = jest.fn()
+    const inputOf = (props: Partial<IbanInputProps>) => (
+      <IbanInput
+        name='test'
+        accessibilityLabel='Field'
+        rightIcon={{name: 'qr-iban', onPress}}
+        {...props}
+      />
+    )
+    const {getByTestId, rerenderAsync} = await render(inputOf({value: 'TR123', disabled: true}))
+    expect(getByTestId(rightIconTestId)).toBeDisabled()
+    expect(getByTestId(rightIconTestId).props.accessibilityState).toMatchObject({disabled: true})
+
+    await rerenderAsync(inputOf({value: 'TR123'}))
+    expect(getByTestId(rightIconTestId)).toBeEnabled()
+
+    // The button of the app, as before.
+    await rerenderAsync(inputOf({value: 'TR', disabled: true}))
+    expect(getByTestId(rightIconTestId)).toBeEnabled()
+    fireEvent.press(getByTestId(rightIconTestId))
+    expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   it('renders the leading icon when leftIcon is given', async () => {

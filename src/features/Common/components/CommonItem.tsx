@@ -133,7 +133,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
           {...props}
           {...rowIconActions({
             ...(props as AccessibilityProps),
-            leftIcon: drawnLeftIcon?.disabled ? undefined : drawnLeftIcon,
+            leftIcon: drawnLeftIcon,
             rightIcon: drawnRightIcon,
             disabled: selectionDisabled,
           })}>
@@ -389,7 +389,7 @@ export const CommonItem: FC<CommonItemProps> = memo(
                   marginLeft={(rightIcon as IconProps)?.marginLeft ?? 16}
                   {...(typeof rightIcon === 'object' ? {...rightIcon} : null)}
                   key={undefined}
-                  disabled={selectionDisabled}
+                  disabled={selectionDisabled || (rightIcon as IconProps)?.disabled}
                   onPress={(event) => {
                     !!(rightIcon as IconProps)?.onPress &&
                       (rightIcon as IconProps)?.onPress?.(event)

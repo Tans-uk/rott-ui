@@ -86,13 +86,10 @@ export const IbanInput: FC<IbanInputProps> = ({
       accessibilityLabel:
         rightIcon?.accessibilityLabel ??
         formatMessage(clearIconVisible ? 'COMMON.CLEAR' : 'A11Y.SCAN_QR'),
+      disabled: (clearIconVisible && disabled) || rightIcon?.disabled,
       onPress: (event: GestureResponderEvent) => {
-        if (clearIconVisible) {
-          if (disabled) return
-          handleTextChange('TR')
-        } else {
-          rightIcon?.onPress?.(event)
-        }
+        if (clearIconVisible) handleTextChange('TR')
+        else rightIcon?.onPress?.(event)
       },
     }),
   }

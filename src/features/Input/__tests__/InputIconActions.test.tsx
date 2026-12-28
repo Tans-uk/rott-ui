@@ -117,6 +117,27 @@ describe.each(fields)('the pressable icons of $what', ({row, draw}) => {
     act(getByTestId(row), 'Details')
     expect(onPress).not.toHaveBeenCalled()
   })
+
+  it('are not offered while the icon itself is disabled', async () => {
+    const left = jest.fn()
+    const right = jest.fn()
+    const {getByTestId} = await render(
+      draw(
+        {
+          leftIcon: {name: 'star', accessibilityLabel: 'Favourite', disabled: true, onPress: left},
+          rightIcon: {name: 'information', accessibilityLabel: 'Details', onPress: right},
+        },
+        () => {}
+      )
+    )
+
+    expect(getByTestId(row).props.accessibilityActions).toEqual([
+      {name: 'Details', label: 'Details'},
+    ])
+
+    act(getByTestId(row), 'Favourite')
+    expect(left).not.toHaveBeenCalled()
+  })
 })
 
 describe('a check box field with actions of the app', () => {

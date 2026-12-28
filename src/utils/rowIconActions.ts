@@ -7,6 +7,7 @@ import type {
 interface RowIcon {
   onPress?: (event: GestureResponderEvent) => void
   accessibilityLabel?: string
+  disabled?: boolean
 }
 
 interface RowIconActionsProps extends Pick<
@@ -20,8 +21,9 @@ interface RowIconActionsProps extends Pick<
 
 /**
  * A row with a press of its own is one element for screen readers, so the pressable icons in it
- * cannot be reached. This offers each one that has a name as an accessibility action of the row,
- * beside the row's own actions. The row's press is not in the list: it stays the default.
+ * cannot be reached. This offers each one that has a name and is not disabled as an accessibility
+ * action of the row, beside the row's own actions. The row's press is not in the list: it stays the
+ * default.
  *
  * An action's `name` is the icon's label, not an id: on iOS, React Native's new architecture
  * gives VoiceOver the name and ignores the `label`. The name is also all that comes back, so a
@@ -42,7 +44,7 @@ export const rowIconActions = ({
 
   for (const icon of disabled ? [] : [leftIcon, rightIcon]) {
     const name = icon?.accessibilityLabel
-    if (icon?.onPress && name && !taken.has(name) && !presses.has(name)) {
+    if (icon?.onPress && !icon.disabled && name && !taken.has(name) && !presses.has(name)) {
       presses.set(name, icon.onPress)
     }
   }
