@@ -126,6 +126,8 @@ export const setup = async (
   const takeAnswer = async ({value, selection}: TextInputProps) => {
     sent = selection
     const {text, end} = native
+    // Nothing is sent for the text the field already holds, so a selection stays.
+    if (value === text && !selection) return
     const kept =
       platform === 'ios'
         ? Math.max(0, value!.length - (text.length - end))
@@ -179,6 +181,13 @@ export const setup = async (
     tap: async (caret: number, end = caret) => {
       moveTo(caret, end)
       await act(async () => sendSelection())
+    },
+    /** The person selects a part and then puts the caret at its end. */
+    dropSelection: async (start: number, end: number) => {
+      for (const from of [start, end]) {
+        moveTo(from, end)
+        await act(async () => sendSelection())
+      }
     },
     selectAll: async () => {
       moveTo(0, native.text.length)

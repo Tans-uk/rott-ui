@@ -3,9 +3,8 @@ import React, {useState} from 'react'
 import {FIELDS, ID, PHONES, setup, type FieldName} from '../../../__tests__/utils/nativeMaskedField'
 import {act, fireEvent, fireEventAsync, render, screen} from '../../../__tests__/utils/testUtils'
 import {CreditCardInput} from '../components'
-import {nextPhoneDigits} from '../components/phoneDigits'
 import {editMasked, type Mask} from '../utils/mask'
-import {changeAt, type TextSelection} from '../utils/textChange'
+import {type TextSelection} from '../utils/textChange'
 
 describe.each(PHONES)('masked fields keep the caret ($platform, together: $together)', (phone) => {
   describe.each(['feeds back', 'no value'] as const)('parent: %s', (parent) => {
@@ -109,6 +108,27 @@ describe.each(PHONES)('masked fields keep the caret ($platform, together: $toget
       await field.tap(6)
       await field.press('delete')
       expect(field.shown()).toBe('1234|-9678')
+    })
+
+    it.each<[FieldName, string, [number, number], string, string, string]>([
+      ['card', '1234-5678', [5, 7], '9', '1234-5697-8', '1234-978'],
+      ['card', '1234-5678', [2, 7], 'delete', '1234-578', '1278'],
+      ['card', '1234-5678', [0, 9], '9', '1234-5678-9', '9'],
+      ['IBAN', 'TR33 0006 100', [5, 9], '9', 'TR33 0006 9100', 'TR33 9100'],
+      ['IBAN', 'TR33 0006 100', [2, 13], '4', 'TR33 0006 1004', 'TR4'],
+      ['IBAN', 'TR33 0006 100', [7, 9], 'delete', 'TR33 0001 00', 'TR33 0010 0'],
+    ])('a dropped selection is none: %s %s %j, %s', async (name, shown, part, key, ...texts) => {
+      const [dropped, replaced] = texts
+      const field = await setup(name, `${shown}|`, {...phone, parent})
+      await field.dropSelection(...part)
+      await field.press(key)
+      expect(field.text()).toBe(dropped)
+      await screen.unmountAsync()
+
+      const other = await setup(name, `${shown}|`, {...phone, parent})
+      await other.tap(...part)
+      await other.press(key)
+      expect(other.text()).toBe(replaced)
     })
 
     it('leaves the caret where the person puts it after an edit', async () => {
@@ -456,7 +476,7 @@ describe.each(PHONES)(
 /**
  * The rule: the digits come from the text that was shown and the text the native field has now. What
  * is known about the caret adds nothing to them. In the phone field it says which part of the new
- * text was put in, and only when that fits both texts.
+ * text was put in, so there the expected digits come from what the person sees, does and where.
  */
 describe('the reported digits come from the two texts', () => {
   const digits = (count: number) => Array<RegExp>(count).fill(/\d/)
@@ -469,11 +489,34 @@ describe('the reported digits come from the two texts', () => {
   const READ = {
     card: (before: string, text: string) => editMasked(before, text, CARD).unmasked,
     IBAN: (before: string, text: string) => 'TR' + editMasked(before, text, IBAN).unmasked,
-    phone: (before: string, text: string, selection: TextSelection) => {
-      const local = nextPhoneDigits(before, text, changeAt(before, text, selection))
+  }
 
-      return local && '0' + local
-    },
+  const digitsOf = (text: string) => text.replace(/\D/g, '')
+  /** The ten digits after the 0, from all digits of a number. */
+  const local = (all: string) =>
+    (all.length >= 12 ? all.replace(/^(00)?90/, '') : all).replace(/^0+/, '').slice(0, 10)
+
+  /** What the phone field has to report: the digits the person sees, and what they do at a place. */
+  const expectedPhone = (before: string, {start, end}: TextSelection, key: string) => {
+    const isDelete = key === 'delete'
+    if (/^(\+|00)49/.test(key)) return 'nothing'
+    const whole = local(digitsOf(key))
+    if (whole.length === 10) return '0' + whole
+
+    const front = before.slice(0, isDelete && start === end ? start - 1 : start)
+    const gone = before.slice(front.length, end)
+    let head = digitsOf(front)
+    // A bracket or a space comes back, so the digit in front of it goes.
+    if (isDelete && !digitsOf(gone) && head.length > 1) head = head.slice(0, -1)
+
+    const all = head + (isDelete ? '' : digitsOf(key)) + digitsOf(before.slice(end))
+    if (!front.startsWith('0(')) return local(all) && '0' + local(all)
+
+    // Behind the fixed 0, a 90 is a country code when more than ten digits follow the 0.
+    const behind = all.slice(1)
+    const rest = local(behind.length > 10 ? behind.replace(/^90/, '') : behind)
+
+    return rest && '0' + rest
   }
 
   /** The same numbers in every run. */
@@ -492,7 +535,10 @@ describe('the reported digits come from the two texts', () => {
   const NUMBERS = {
     card: ['4444-3333-2222-1111', '4444333322221111', '4444 3333 2222 1113', '3-4'],
     IBAN: ['TR33 0006 1005 1978 6457 8413 26', '330006100519786457841326', 'TR33', '0 0'],
-    phone: ['0(532) 123 45 67', '5559876543', '+90 532 123 45 67', '05321234567', ') 5'],
+    phone: [
+      ...['0(532) 123 45 67', '5559876543', '+90 532 123 45 67', '05321234567', ') 5'],
+      ...['+49 151 12345678', '0049 151 12345678', '0212 987 65 43', '0090 212 987 65 43'],
+    ],
   }
 
   it.each(['card', 'IBAN', 'phone'] as const)('%s, over random edits', async (name) => {
@@ -503,11 +549,16 @@ describe('the reported digits come from the two texts', () => {
     for (const phone of PHONES) {
       const field = await setup(name, '|', phone)
       let earlier = ''
-      for (let step = 0; step < 100; step++) {
-        const action = random(10)
-        // Often what the field showed before the last edit: nearly the text it shows now.
-        const number = random(2) ? earlier : NUMBERS[name][random(NUMBERS[name].length)]!
+      let wasSelected = false
+      for (let step = 0; step < 300; step++) {
+        const action = random(14)
+        // Often what the field showed before the last edit: nearly the text it shows now. Not a part
+        // of a phone number, though: such a part is read from the texts alone.
+        const isUsable = name !== 'phone' || digitsOf(earlier).length === 11
+        const isEarlier = random(2) === 1 && isUsable
+        const number = isEarlier ? earlier : NUMBERS[name][random(NUMBERS[name].length)]!
         const place = random(field.text().length + 1)
+        if (action < 3 || action > 9) wasSelected = action > 0
 
         if (action === 0) await field.tap(place)
         else if (action === 1) {
@@ -515,18 +566,35 @@ describe('the reported digits come from the two texts', () => {
         } else if (action === 2) await field.selectAll()
         else if (action === 3 && random(3) === 0) await field.set(random(2) ? number : '')
         else {
+          if (action > 9) {
+            const from = random(2) && place
+            await field.dropSelection(from, from + random(field.text().length - from + 1))
+          }
           const key = action < 6 ? 'delete' : action < 9 ? String(3 + random(3)) : number
           const before = field.text()
-          // An autofill replaces the whole text without a selection event before it.
-          const [text, caret] =
-            key === number && random(2) ? [number, number.length] : field.edited(key)
+          // An autofill replaces the whole text without a selection event before it. After a
+          // selection it may give the same text as a paste over the selected part.
+          const isAutofill = key === number && random(2) === 1 && !wasSelected
+          const [text, caret] = isAutofill ? [number, number.length] : field.edited(key)
           // The native field reports no change when nothing changed.
           if (text === before) continue
 
-          const expected = READ[name](before, text, field.place())
+          const at = isAutofill ? {start: 0, end: before.length} : field.place()
+          const isRange = at.start < at.end
+          // On a phone that sends the same events for both, a text that starts with the selected one
+          // may as well have been pasted behind it.
+          const selected = before.slice(at.start, at.end)
+          if (phone.platform === 'android' && isRange && key.startsWith(selected)) continue
+
+          // The same digit typed over a digit and its separator reads as a deleted separator.
+          if (key.length === 1 && digitsOf(text) === digitsOf(before)) continue
+
+          const expected =
+            name === 'phone' ? expectedPhone(before, at, key) : READ[name](before, text)
           const count = field.count()
           await field.change(text, caret, key !== 'delete')
           earlier = before
+          wasSelected = false
           edits++
           const last = field.count() > count ? field.last() : 'nothing'
           if (last !== expected) wrong.push(`${before} -> ${text}: ${last}, not ${expected}`)
@@ -535,7 +603,7 @@ describe('the reported digits come from the two texts', () => {
       await screen.unmountAsync()
     }
 
-    expect(edits).toBeGreaterThan(200)
+    expect(edits).toBeGreaterThan(500)
     expect(wrong).toEqual([])
   })
 })

@@ -15,6 +15,8 @@ interface Edit {
 /** The selection of the native field and, where it is known, the text it belongs to. */
 interface NativeSelection extends TextSelection {
   text?: string
+  /** The caret was reported at the end of this range: the range is gone, or about to be replaced. */
+  isCollapsed?: boolean
 }
 
 type SelectionProps = Pick<TextInputProps, 'selection' | 'onSelectionChange'>
@@ -23,7 +25,10 @@ type SelectionProps = Pick<TextInputProps, 'selection' | 'onSelectionChange'>
  * The selection in the text shown before an edit. Android reports every change of its numbers. iOS
  * reports none for a text that JavaScript rewrites; there the distance from the end stays the same.
  */
-const selectionIn = (before: string, selection: NativeSelection | undefined) => {
+const selectionIn = (
+  before: string,
+  selection: NativeSelection | undefined
+): NativeSelection | undefined => {
   if (selection?.text === undefined) return selection
   const moved = before.length - selection.text.length
 
@@ -79,10 +84,22 @@ export const useMaskedCaret = (
     if (caret !== undefined) native.current = {start: caret, end: caret, text: shown}
   }, [edit, caret, shown])
 
+  // A range belongs to the text it was selected in, so it is over when that text goes: the app set
+  // another value, or a number was picked. A caret stays known, as after a rewrite of our own.
+  useLayoutEffect(() => {
+    if (native.current && native.current.start < native.current.end) native.current = undefined
+  }, [shown])
+
   const knownChange = (before: string, text: string) => {
     const known = selectionIn(before, native.current)
+    if (!known) return undefined
 
-    return known && changeAt(before, text, known)
+    // Only the texts can say whether a collapsed range was still there. The caret comes first: an
+    // edit at the caret also fits the range, but not the other way round.
+    const {end, isCollapsed} = known
+    const atCaret = isCollapsed ? changeAt(before, text, {start: end, end}) : undefined
+
+    return atCaret ?? changeAt(before, text, known)
   }
 
   const noteEdit = (before: string, text: string, isRefused = false) => {
@@ -110,7 +127,8 @@ export const useMaskedCaret = (
     const {selection: reported, text} = event.nativeEvent as typeof event.nativeEvent & {
       text?: string
     }
-    // Android first collapses a selection that is typed over; only its end decides the place.
+    // Android collapses a selection before it is typed or pasted over, and reports that like a caret
+    // that the person puts there. So the range is kept beside the caret until the next edit.
     const known = native.current
     const isCollapsed =
       text === undefined &&
@@ -118,7 +136,8 @@ export const useMaskedCaret = (
       known.start < known.end &&
       reported.start === known.end &&
       reported.end === known.end
-    if (!isCollapsed && (text === undefined || text === shown || text === known?.text)) {
+    if (isCollapsed) native.current = {...known, isCollapsed}
+    else if (text === undefined || text === shown || text === known?.text) {
       native.current = {...reported, text}
     }
 
