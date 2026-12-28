@@ -3,15 +3,16 @@ import {DeviceInfo, Platform} from 'react-native'
 
 import {warnOnce} from './warnOnce'
 
+/** Whether the app runs edge to edge on Android; undefined where React Native does not say. */
+export const isEdgeToEdge = (): boolean | undefined =>
+  Platform.OS === 'android' ? DeviceInfo.getConstants().isEdgeToEdge : undefined
+
 /**
  * Tells the app's developer when edge to edge is off on Android, which the library measures with.
  * A constant that is missing, as in Jest, says nothing about it.
  */
 export const warnWithoutEdgeToEdge = (): void => {
-  if (Platform.OS !== 'android') return
-
-  const {isEdgeToEdge}: {isEdgeToEdge?: boolean} = DeviceInfo.getConstants()
-  if (isEdgeToEdge !== false) return
+  if (isEdgeToEdge() !== false) return
 
   warnOnce(
     'RottProvider',

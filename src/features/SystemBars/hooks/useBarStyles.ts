@@ -3,6 +3,7 @@ import {useLayoutEffect, useState} from 'react'
 import {Appearance, Platform, StatusBar} from 'react-native'
 
 import NativeRottSystemBars from '../../../specs/NativeRottSystemBars'
+import {isEdgeToEdge} from '../../../utils/warnWithoutEdgeToEdge'
 import {type SystemBarStyle} from '../models'
 
 interface BarStyles {
@@ -18,6 +19,9 @@ let changed = false
 
 /** What the navigation bar has now: the system's own colour until a screen asks for one. */
 let navigationBarStyle: SystemBarStyle | 'default' = 'default'
+
+/** React Native was told that the app lies under the status bar. */
+let isTranslucent = false
 
 /** The style of the last mounted entry that names one for this bar. */
 const namedStyle = (bar: keyof BarStyles): SystemBarStyle | undefined => {
@@ -38,6 +42,18 @@ const followTheme = () => {
   // setBarStyle also puts its style on screen, over a StatusBar of the app's own. A change of the
   // stack, even one that comes to nothing, makes React Native send what the stack asks for.
   StatusBar.popStackEntry(StatusBar.pushStackEntry({}))
+}
+
+/**
+ * Makes "translucent" the default below every StatusBar, and says so at once in case one was there
+ * before. React Native's own default sends "not translucent", also with edge to edge on, and older
+ * versions of react-native-keyboard-controller answer with an empty strip above the app.
+ */
+const keepUnderStatusBar = () => {
+  if (isTranslucent || !isEdgeToEdge()) return
+
+  isTranslucent = true
+  StatusBar.setTranslucent(true)
 }
 
 /**
@@ -77,6 +93,7 @@ export const useBarStyles = (
   useLayoutEffect(() => {
     if (Platform.OS !== 'android') return undefined
 
+    keepUnderStatusBar()
     mounted.push(entry)
     update()
 

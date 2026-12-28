@@ -385,3 +385,130 @@ describe("the top bar's icons when no mounted SystemBars names a colour", () => 
     expect(topBar.style).toBe('default')
   })
 })
+
+describe('the app under the status bar', () => {
+  interface Start {
+    os?: 'ios' | 'android'
+    isEdgeToEdge: boolean | undefined
+  }
+
+  interface Started {
+    /** Renders what is mounted from now on, and lets both bars be told. */
+    show: (ui: React.ReactElement) => Promise<void>
+    SystemBars: typeof SystemBars
+    StatusBar: typeof StatusBar
+    /** What the native module was told about it, by us and by React Native. */
+    told: () => boolean[]
+    /** Our own calls. */
+    asked: jest.SpyInstance
+  }
+
+  /**
+   * One start of the app's JavaScript: React Native and SystemBars in a registry of their own, as
+   * both remember what they did. The registry lasts until `run` ends.
+   */
+  const start = ({os = 'android', isEdgeToEdge}: Start, run: (app: Started) => Promise<void>) =>
+    jest.isolateModulesAsync(async () => {
+      const native = require('react-native')
+      native.Platform.OS = os
+      const {DeviceInfo} = native
+      // The mocks of the native modules are the same in every registry.
+      const {setTranslucent} = native.NativeModules.StatusBarManager
+      setTranslucent.mockClear()
+      jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
+        ...DeviceInfo.getConstants(),
+        ...(isEdgeToEdge !== undefined && {isEdgeToEdge}),
+      })
+      const asked = jest.spyOn(native.StatusBar, 'setTranslucent')
+      const {renderAsync} = require('@testing-library/react-native/pure')
+      const {SystemBars: Bars} = require('..')
+      const {rerenderAsync, unmountAsync} = await renderAsync(<></>, {
+        // The test renderer throws for a tree without any element.
+        wrapper: native.View,
+      })
+
+      const show = async (ui: React.ReactElement) => {
+        await rerenderAsync(ui)
+        // The library's turn, and the one React Native then sends its stack in.
+        await turn()
+        await turn()
+      }
+      const told = () => setTranslucent.mock.calls.map(([value]: [boolean]) => value)
+
+      try {
+        await turn()
+        await run({show, SystemBars: Bars, StatusBar: native.StatusBar, told, asked})
+      } finally {
+        await unmountAsync()
+        await turn()
+      }
+    })
+
+  it('is what the native module hears, from the first SystemBars until after the last', () =>
+    start({isEdgeToEdge: true}, async ({show, told, SystemBars: Bars}) => {
+      await show(<Bars style='light' />)
+      expect(told()).toContain(true)
+      expect(told()).not.toContain(false)
+
+      await show(
+        <>
+          <Bars style='light' />
+          <Bars hidden />
+        </>
+      )
+      await show(<></>)
+      expect(told()).not.toContain(false)
+    }))
+
+  it('is asked for once, also by two SystemBars and by one that mounts again', () =>
+    start({isEdgeToEdge: true}, async ({show, asked, SystemBars: Bars}) => {
+      await show(
+        <>
+          <Bars style='light' />
+          <Bars hidden />
+        </>
+      )
+      await show(<></>)
+      await show(<Bars style='dark' />)
+
+      expect(asked.mock.calls).toEqual([[true]])
+    }))
+
+  it("is put right when the app's own StatusBar has said otherwise", () =>
+    start({isEdgeToEdge: true}, async ({show, told, SystemBars: Bars, StatusBar: Bar}) => {
+      const screen = (withBars: boolean, barStyle: 'light-content' | 'dark-content') => (
+        <>
+          <Bar barStyle={barStyle} />
+          {withBars && <Bars style='light' />}
+        </>
+      )
+      await show(screen(false, 'light-content'))
+      expect(told()).toEqual([false])
+
+      await show(screen(true, 'light-content'))
+      await show(screen(false, 'light-content'))
+      await show(screen(false, 'dark-content'))
+      const later = told().slice(1)
+      expect(later).toContain(true)
+      expect(later).not.toContain(false)
+    }))
+
+  it('is not touched by an import', () =>
+    start({isEdgeToEdge: true}, async ({told, asked}) => {
+      expect(asked).not.toHaveBeenCalled()
+      expect(told()).toEqual([])
+    }))
+
+  it.each<[string, Start]>([
+    ['with edge to edge off', {isEdgeToEdge: false}],
+    ['where the constant is missing', {isEdgeToEdge: undefined}],
+    ['on iOS', {os: 'ios', isEdgeToEdge: true}],
+  ])('is left to React Native %s', (_, how) =>
+    start(how, async ({show, asked, SystemBars: Bars}) => {
+      await show(<Bars style='light' />)
+      await show(<></>)
+
+      expect(asked).not.toHaveBeenCalled()
+    })
+  )
+})
