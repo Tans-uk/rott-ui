@@ -1,6 +1,6 @@
 # 0.19.0: own contact picker and five fewer dependencies
 
-Status: approved by the maintainer on 2026-12-27.
+Status: approved by the maintainer on 2026-12-27; corrected on 2026-12-28.
 
 This is the second of four releases that take the required packages down. 0.18.1 fixed bugs; 0.20.0 (system bars, toasts, `react-native-device-info`) and 0.21.0 and later (`react-intl`, icons compiled in the package build) follow and are not part of this work.
 
@@ -38,7 +38,7 @@ Measured or read on 2026-12-27.
 
 - `ACTION_PICK` with `ContactsContract.CommonDataKinds.Phone.CONTENT_TYPE` opens a list of numbers. A contact with two numbers is two rows; a contact without a number is not listed.
 - The app can read the picked row and gets `SecurityException` for every other row.
-- Back gives `RESULT_CANCELED`. The result still arrives after a rotation and after the system destroyed the activity below.
+- Back gives `RESULT_CANCELED`. The result still arrives after a rotation and after the system destroyed the activity below. That was the small app: in a React Native app, "Don't keep activities" starts the screens again, so the number has no field to go to.
 - With no app to open it, `startActivityForResult` throws `ActivityNotFoundException`, and a `RESULT_CANCELED` still arrives afterwards.
 - `resolveActivity` returned null although the picker opened.
 
@@ -131,12 +131,17 @@ A refused number changes nothing: the field keeps its text, `onChangeText` is no
 
 A foreign number saved without its country code, such as `(415) 555-2671`, has ten digits and cannot be told apart from a Turkish one. It is taken, as today, and the phone page says so.
 
-**Pasted and autofilled numbers.** The check looks at what the edit put in, not only at how the text starts: typing a `0` in front of `0(532) 123 45 67` gives `00(532) 123 45 67`, which is no foreign number. An edit is refused when both hold:
+**Pasted and autofilled numbers.** The field reads the pasted piece from its known selection. The
+edit is refused when that piece has at least seven digits, so that fast typing is never taken for a
+country code, and starts with `+` or `00` and a country code other than 90, read as above without
+brackets, words and direction marks.
 
-- the piece it put in has at least seven digits, so that fast typing is never taken for a country code, and
-- that piece, or the whole text of the field after the edit, starts with `+` or `00` and a country code other than 90, read as above without brackets, words and direction marks.
+Only when no selection is known, or it does not fit the two texts, are the texts compared. The edit
+is then refused when the smallest difference between them is such a number, or when it removed
+something, put in at least two digits, and the whole text of the field is such a number.
 
-The whole text counts too because a number pasted over a selected one may share its first `0` with it. Everything else about pasting and typing stays as it is, including short numbers typed by hand.
+A whole Turkish number replaces the shown one wherever it is pasted. Everything else about pasting
+and typing stays as it is, including short numbers typed by hand.
 
 **The message** takes the place of the field's error row and looks like it:
 
@@ -170,9 +175,11 @@ The card, IBAN and expiry fields share one internal component on top of it. It r
 - an app's `TextInput` props still win over the field's own, in the same order,
 - a `value` shows masked, including an IBAN with `*` in it.
 
-New in it: when an edit removes only fixed characters, the character in front of them is deleted as well. In the IBAN field the leading `TR` cannot be deleted, as today. The expiry field's own rules (a month above 12 becomes 12, a past year becomes this year) run on the result unchanged, so deleting the slash in `12/3` gives `13` and then `12`.
+New in it: when an edit removes only fixed characters, the character in front of them is deleted as well, and the caret stays where the person edits (in the phone field too). In the IBAN field the leading `TR` cannot be deleted, as today. The expiry field's own rules (a month above 12 becomes 12, a past year becomes this year) run on the result unchanged, so deleting the slash in `12/3` gives `13` and then `12`.
 
-The phone field keeps its own editing rules and uses only the format function.
+The phone field keeps its own editing rules and shares the format function and the handling of the caret.
+
+The IBAN field's QR icon is decoration, not a button, when the app gives no `rightIcon.onPress`.
 
 **The waiting fix comes first.** Commit `152e7a96` (branch `fix/docs-seo`, not pushed) makes the card, expiry and IBAN fields show typed text when the app passes no `value`, lets `maxLength` set the CVC length, applies `flex` on `Input` once, and matches the card placeholder to the hyphens. It goes in before the mask work, as its own commit without the search description commit below it, which is merged already. Conflicts are expected in `CVCInputField.tsx` and `IbanInput.tsx`. Its release notes move from 0.18.0 to 0.19.0.
 
