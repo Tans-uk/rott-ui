@@ -81,8 +81,8 @@ The library's names for screen readers are translation keys of their own. In the
 
 ## Phone Field Messages
 
-The [phone field](/docs/components/input-phone#messages) shows these when it takes no number. Like
-every library key, you can override them with your own messages.
+The [phone field](/docs/components/input-phone#messages) shows these when it takes no number. They
+are read from the library's own messages, like most of its texts.
 
 | Key | `en-US` | `tr-TR` |
 |------|------|------|

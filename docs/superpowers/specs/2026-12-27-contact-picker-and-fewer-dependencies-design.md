@@ -92,7 +92,7 @@ The spec file is `src/specs/NativeRottContacts.ts`, read with `TurboModuleRegist
 - Only phone numbers are shown (`displayedPropertyKeys`). A contact without a number cannot be chosen (`predicateForEnablingContact`). A contact with one number is picked with one tap; one with several opens its card, where the user taps a number.
 - Cancel and swiping the sheet down both resolve with `null`.
 - If the picker disappears in another way, for example because the screen below it was closed, the next call must not be refused as "already open": it settles the old call with `null` and starts a new one.
-- No view controller to present from: reject.
+- No view controller to present from, or a picked entry without a number to read: reject.
 - The code never mentions `CNContactStore`. That class is the one that needs a permission text in `Info.plist`.
 - `RottUI.podspec` links `Contacts` and `ContactsUI`.
 
@@ -117,7 +117,7 @@ The spec file is `src/specs/NativeRottContacts.ts`, read with `TurboModuleRegist
 
 | It starts with | Rule |
 |---|---|
-| `+90`, `0090`, or `90` with at least ten digits after it | the prefix goes, then any `0` in front; exactly ten digits must remain |
+| `+90` or `0090`, or `90` or `090` with at least ten digits after it | the prefix goes, then any `0` in front; exactly ten digits must remain |
 | `+` or `00` and another country code | refused |
 | anything else | any `0` in front goes; exactly ten digits must remain |
 
@@ -161,7 +161,7 @@ PHONE
 - It disappears when the text in the field changes for any reason, or when the contacts button is pressed again. Cancelling the picker shows nothing.
 - It is announced to the screen reader once, queued behind what the reader is saying, because closing the picker moves the reader's focus.
 - `PhoneInput` used on its own, without `Input`, shows the message under the field itself. Nothing about its layout changes while there is no message.
-- Both texts follow a language change at runtime, and an app can override the keys like every other one.
+- Both texts follow a language change at runtime. They are read from the library's own messages, like most of its texts, so an app cannot override them.
 
 **`value` and `defaultValue`** with a foreign number behave as today: the first ten digits are shown. This stays out of scope, because hiding or refusing what an app passes in is a different decision; the phone page says so.
 

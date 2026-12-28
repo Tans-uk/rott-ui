@@ -82,8 +82,8 @@ key'inde `{label}` alanın adıdır.
 
 ## Telefon Alanı Mesajları {#phone-field-messages}
 
-[Telefon alanı](/docs/components/input-phone#messages) bir numarayı almadığında bunları gösterir. Her
-kütüphane key'i gibi, kendi mesajlarınızla override edebilirsiniz.
+[Telefon alanı](/docs/components/input-phone#messages) bir numarayı almadığında bunları gösterir.
+Metinlerin çoğu gibi bunlar da kütüphanenin kendi mesajlarından okunur.
 
 | Key | `en-US` | `tr-TR` |
 |------|------|------|

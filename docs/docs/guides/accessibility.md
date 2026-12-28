@@ -85,8 +85,8 @@ named "Secure connection": it is read by that name and is not a button.
 reader. An icon in the row with `onPress` and an `accessibilityLabel` is offered as an
 accessibility action of the row, named by that label: in the Actions rotor of VoiceOver and the
 actions menu of TalkBack. The action calls the icon's `onPress`; the row's own press stays the
-default action. A disabled `CommonItem`, select or checkbox row offers none. Two icons with the
-same label are offered once, the left one.
+default action. A disabled `CommonItem`, select or checkbox row offers none, and an icon with
+`disabled` is not offered. Two icons with the same label are offered once, the left one.
 
 ### What you must name
 

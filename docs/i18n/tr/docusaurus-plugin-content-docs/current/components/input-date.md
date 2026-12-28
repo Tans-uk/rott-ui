@@ -38,8 +38,8 @@ const [date, setDate] = useState<Date>()
 
 Bu sayfadaki örnekler tarihleri `date-fns` paketinin `format` fonksiyonuyla biçimlendirir. Rott UI'ın
 artık bu pakete ihtiyacı yok: onu uygulamanıza kurun ya da başka bir biçimlendirici kullanın. `value`,
-`2026-01-05` gibi okunabilir bir yerel tarih ister; `toISOString` ve `toLocaleDateString` bunu her saat
-diliminde ve dilde vermez.
+`2026-01-05` gibi JavaScript'in parse edebileceği bir yerel tarih ister; `toISOString` ve
+`toLocaleDateString` bunu her saat diliminde ve dilde vermez.
 
 `value` bir string'dir, `onDateChange` ise size bir `Date` verir:
 

@@ -80,7 +80,6 @@ buildscript {
     ext {
         minSdkVersion = 24
         compileSdkVersion = 36
-        targetSdkVersion = 36
     }
 }
 ```
@@ -90,10 +89,11 @@ permission, so add none to your `AndroidManifest.xml` for it.
 
 #### Forward activity results {#forward-activity-results}
 
-The contact picker gets its answer as an activity result. An app with the usual `ReactActivity`
-needs nothing. Forward the result yourself if your app hosts `ReactFragment` in an activity class of
-its own, or if it overrides `onActivityResult` without calling `super`. Without this, a picked
-number is lost and no error shows.
+The contact picker gets its answer as an activity result. An app whose activity extends
+`ReactActivity` needs nothing. If it overrides `onActivityResult`, call
+`super.onActivityResult(requestCode, resultCode, data)` there; do not also forward to `reactHost`.
+An activity that does **not** extend `ReactActivity` and hosts `ReactFragment` has to forward the
+result itself, as below. Without this, a picked number is lost and no error shows.
 
 ```kotlin title="YourActivity.kt"
 import android.content.Intent

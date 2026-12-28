@@ -108,8 +108,9 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-React Native 0.81.6 ile Xcode 27'de build almak için bir workaround da gerekir; example app'in buna
-ihtiyacı var (0.80'de de vardı): onunla gelen `fmt` pod'u (11.0.2) yeni compiler ile derlenmez. Aynısı
+React Native 0.80 ve 0.81 ile (0.80 ve 0.81.6'da denendi) Xcode 27'de build almak için bir workaround
+da gerekir; example app'in buna ihtiyacı var: onlarla gelen `fmt` pod'u (11.0.2) yeni compiler ile
+derlenmez. Aynısı
 [Xcode 26.4 için de bildirildi](https://github.com/facebook/react-native/issues/55601); burada kontrol
 edilmedi. Yalnız bu pod'u, aynı `post_install` bloğunda C++17 olarak build edin:
 

@@ -168,6 +168,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | `variant` | `Variant` | Input'un metin rengi | Theme variant'ı ile renklendirme |
 | `color` | `string` | - | Ham renk değeri ile renklendirme (`variant`'a göre önceliklidir) |
 | `onPress` | `(event) => void` | - | İkonu basılabilir yapar |
+| `disabled` | `boolean` | `false` | `onPress` verilen bir ikonun butonunu devre dışı bırakır: basmak hiçbir şey yapmaz, ekran okuyucu butonu devre dışı olarak okur |
 | `accessibilityLabel` | `string` | - | Ekran okuyucuların okuduğu ad; basılabilir ikonda gerekir |
 
 ## Hızlı Örnek {#quick-example}

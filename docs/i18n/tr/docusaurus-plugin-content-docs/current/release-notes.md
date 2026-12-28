@@ -15,7 +15,7 @@ migration adımıyla birlikte listelenir.
 
 ## 0.19.0 {#0190}
 
-**İzin istemeyen bir rehber seçicisi ve beş package eksik.** Telefon alanı sistemin kendi seçicisini
+**İzin istemeyen bir rehber seçicisi ve beş package daha az.** Telefon alanı sistemin kendi seçicisini
 açıyor ve yabancı bir numarayı artık yanlış bir Türkiye numarasına çevirmiyor. Maskeli alanlar artık
 kendi kodumuz ve düzenlerken yaşanan hataları düzeltiyor. Desteklenen en düşük sürüm React Native
 0.81 ve yeni native kod var; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da rebuild
@@ -30,17 +30,20 @@ alması gerekiyor.
   tane var, `react-native-tab-view` yine opsiyonel. Migration: beşini, Jest mock'larıyla birlikte
   kaldırın. Uygulamanızın kendisinin import ettiği package'ı tutun ve kendi `package.json`'ınızda
   listeleyin.
-- **Rehber butonu artık izin istemiyor.** Migration: `READ_CONTACTS` uygulamanızın
-  `AndroidManifest.xml` dosyasında bu buton için duruyorsa kaldırın.
+- **Rehber butonu artık izin istemiyor.** Migration: yalnız bu buton için duruyorlarsa uygulamanızın
+  `AndroidManifest.xml` dosyasından `READ_CONTACTS`'ı, `Info.plist` dosyasından
+  `NSContactsUsageDescription`'ı kaldırın. `react-native-select-contact`, `READ_CONTACTS`'ı kendi
+  manifest'inde tanımlar; bu yüzden o package'ı kaldırana kadar izin uygulamanızda kalır.
 - **Yeni native kod var; Android'de ilk kez (Kotlin).** Migration: pod'ları yeniden kurun ve iki
   platformda da rebuild alın. O zamana kadar rehber butonu "Rehber açılamadı. Numarayı elle yazın."
-  mesajını gösterir. Uygulamanız `ReactFragment`'i kendi activity'sinde barındırıyorsa ya da
-  `onActivityResult`'ı `super` çağırmadan override ediyorsa
-  [sonucu iletin](./getting-started/installation.md#forward-activity-results); yoksa seçilen numara
-  hata vermeden kaybolur.
+  mesajını gösterir. Native kod yalnız New Architecture'ı destekler. Uygulamanız `ReactFragment`'i
+  `ReactActivity`'den türemeyen bir activity'de barındırıyorsa
+  [sonucu iletin](./getting-started/installation.md#forward-activity-results); `onActivityResult`'ı
+  `super` çağırmadan override ediyorsa `super` çağrısını ekleyin. Yoksa seçilen numara hata vermeden
+  kaybolur.
 - **Telefon alanı yabancı numaraları reddediyor.** Başka bir ülke kodu taşıyan, seçilen, yapıştırılan
-  ya da otomatik doldurulan numara alanı olduğu gibi bırakır, `onChangeText` çağrılmaz ve bir mesaj
-  nedenini söyler. Önceden yanlış bir Türkiye numarasına çevriliyordu. Seçilen bir numarada ayrıca
+  ya da otomatik doldurulan bir numara, alanı olduğu gibi bırakır, `onChangeText` çağrılmaz ve bir
+  mesaj nedenini söyler. Önceden yanlış bir Türkiye numarasına çevriliyordu. Seçilen bir numarada ayrıca
   `+90` ya da `0`'dan sonra tam on rakam olmalıdır. Kontrol edin:
   [Alanın aldığı numaralar](./components/input-phone.md#numbers-the-field-takes).
 
@@ -80,14 +83,18 @@ alması gerekiyor.
   alıyordu. Kontrol edin: bu alanların snapshot testlerine `onSelectionChange` eklenir.
 - **Yapıştırılan telefon numarası yapıştırıldığı yerden okunuyor.** Sabit `0`'ın arkasına ya da başka
   bir numaranın içine yapıştırılan numara rakam kaybedebiliyordu: `0`'ın arkasına yapıştırılan
-  `+90 532 987 65 43`, `0(905) 329 87 65` oluyordu.
-- **`disabled` bir telefon alanının rehber butonu da disabled.** Basılabiliyor ve numarayı
-  değiştiriyordu. `disabled` ve `onPress` verilen bir input ikonu artık her alanda disabled bir buton;
-  ikondaki `disabled` önceden yok sayılıyordu.
+  `+90 532 987 65 43`, `0(905) 329 87 65` oluyordu. Bütün bir numaranın önündeki `090` da ülke kodu
+  olarak okunuyor.
+- **`disabled` bir telefon alanının rehber butonu da, `disabled` bir IBAN alanının temizleme butonu da
+  disabled.** İlkine basılabiliyor ve numara değişiyordu; ikincisi hiçbir şey yapmıyordu ama ekran
+  okuyucu onu etkin bir buton gibi okuyordu. `disabled` ve `onPress` verilen bir input ikonu artık her
+  alanda disabled bir buton; ikondaki `disabled` önceden yok sayılıyordu. Select, checkbox ve
+  `ToggleRow` böyle bir ikonu artık ekran okuyucu action'ı olarak sunmuyor; `CommonItem`'ın sağ ikonu
+  da sol ikonu gibi kendi `disabled`'ına uyuyor.
 - **`rightIcon.onPress` vermediğinizde IBAN alanının QR ikonu süs olarak çiziliyor.** Hiçbir şey
   yapmayan bir butondu. Kontrol edin: boş bir IBAN alanının snapshot testleri değişir.
-- **Uzun bir hata mesajı kendi satırının içinde kalıyor** ve alt satıra geçiyor, her alanda. Kenardan
-  taşıyor, büyük font ile sonu kesiliyordu.
+- **Uzun bir hata mesajı kendi satırının içinde kalıyor** ve alt satıra geçiyor, her alanda. Önceden
+  kenardan taşıyordu; büyük font'ta sonu kesiliyordu.
 - **`Skeleton` `react-native-svg` ile çiziliyor** ve aynı görünüyor. Kontrol edin: skeleton içeren
   snapshot testleri değişir. `react-native-svg`'yi elle mock'layan bir Jest setup'ının mock'unda
   `Defs`, `LinearGradient`, `Rect` ve `Stop` olmalı.

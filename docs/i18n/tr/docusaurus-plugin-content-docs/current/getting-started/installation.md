@@ -80,7 +80,6 @@ buildscript {
     ext {
         minSdkVersion = 24
         compileSdkVersion = 36
-        targetSdkVersion = 36
     }
 }
 ```
@@ -90,10 +89,11 @@ için `AndroidManifest.xml` dosyanıza izin eklemeyin.
 
 #### Activity sonuçlarını iletin {#forward-activity-results}
 
-Rehber seçicisi cevabını activity sonucu olarak alır. Alışılmış `ReactActivity`'yi kullanan bir
-uygulamanın bir şey yapması gerekmez. Uygulamanız `ReactFragment`'i kendi activity class'ında
-barındırıyorsa ya da `onActivityResult`'ı `super` çağırmadan override ediyorsa sonucu kendiniz
-iletin. Bunu yapmazsanız seçilen numara kaybolur ve hata görünmez.
+Rehber seçicisi cevabını activity sonucu olarak alır. Activity'si `ReactActivity`'den türeyen bir
+uygulamanın bir şey yapması gerekmez. `onActivityResult`'ı override ediyorsa içinde
+`super.onActivityResult(requestCode, resultCode, data)` çağırın; ayrıca `reactHost`'a iletmeyin.
+`ReactActivity`'den **türemeyen** ve `ReactFragment` barındıran bir activity sonucu aşağıdaki gibi
+kendisi iletmelidir. Yoksa seçilen numara kaybolur ve hata görünmez.
 
 ```kotlin title="YourActivity.kt"
 import android.content.Intent

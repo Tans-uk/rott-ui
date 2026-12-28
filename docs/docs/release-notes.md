@@ -29,13 +29,16 @@ version, and there is new native code, so apps have to reinstall pods and rebuil
   are 15 now, `react-native-tab-view` still optional. Migration: uninstall the five, with their Jest
   mocks. Keep a package your app imports itself, and list it in your own `package.json`.
 - **The contacts button needs no permission any more.** Migration: remove `READ_CONTACTS` from your
-  app's `AndroidManifest.xml` if it was there for this button.
+  app's `AndroidManifest.xml` and `NSContactsUsageDescription` from its `Info.plist` if they were
+  there only for this button. `react-native-select-contact` declares `READ_CONTACTS` in its own
+  manifest, so your app keeps the permission until you uninstall that package.
 - **There is new native code, on Android for the first time (Kotlin).** Migration: reinstall pods
   and rebuild on both platforms. Until then the contacts button shows "Contacts could not be opened.
-  Type the number instead." If your app hosts `ReactFragment` in an activity of its own, or overrides
-  `onActivityResult` without calling `super`,
-  [forward the result](./getting-started/installation.md#forward-activity-results), or a picked
-  number is lost without an error.
+  Type the number instead." The native code supports the New Architecture only. If your app hosts
+  `ReactFragment` in an activity that does not extend `ReactActivity`,
+  [forward the result](./getting-started/installation.md#forward-activity-results); if it overrides
+  `onActivityResult` without calling `super`, add the `super` call. Otherwise a picked number is lost
+  without an error.
 - **The phone field refuses foreign numbers.** A picked, pasted or autofilled number with another
   country code leaves the field as it is, `onChangeText` is not called, and a message says why. It
   was turned into a wrong Turkish number before. A picked number must also have exactly ten digits
@@ -75,10 +78,14 @@ version, and there is new native code, so apps have to reinstall pods and rebuil
   middle it jumped to the wrong side of a digit, so the next delete took the digit to its right.
   Check: snapshot tests of these fields gain `onSelectionChange`.
 - **A pasted phone number is read from where it was pasted.** One pasted behind the fixed `0` or into
-  another number could lose digits: `+90 532 987 65 43` behind the `0` became `0(905) 329 87 65`.
-- **The contacts button of a `disabled` phone field is disabled.** It could be pressed and changed
-  the number. An input icon with `disabled` and `onPress` is now a disabled button in every field;
-  `disabled` on the icon was ignored before.
+  another number could lose digits: `+90 532 987 65 43` behind the `0` became `0(905) 329 87 65`. A
+  `090` in front of a whole number is read as the country code too.
+- **The contacts button of a `disabled` phone field is disabled, and so is the clear button of a
+  `disabled` IBAN field.** The first could be pressed and changed the number; the second did nothing,
+  but a screen reader called it active. An input icon with `disabled` and `onPress` is now a disabled
+  button in every field; `disabled` on the icon was ignored before. A select, a check box and a
+  `ToggleRow` no longer offer such an icon as a screen reader action, and the right icon of a
+  `CommonItem` follows its `disabled` like the left one.
 - **The IBAN field's QR icon is decoration when you give it no `rightIcon.onPress`.** It was a button
   that did nothing. Check: snapshot tests of an empty IBAN field change.
 - **A long error message stays inside its row** and wraps, in every field. It ran past the edge, and

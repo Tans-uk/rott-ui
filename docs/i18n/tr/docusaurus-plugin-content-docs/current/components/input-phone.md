@@ -40,7 +40,7 @@ import {Input} from '@tansuk/rott-ui'
 
 ## Format {#format}
 
-Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Yapıştırılan, otomatik doldurulan ya da rehberden seçilen bir numara `+90`, `0090`, `90` (on iki ya da daha çok rakamlı bir numarada) ya da `0` ile başlayabilir; bu ön ekin yerini `0` alır ve on rakamın hepsi kalır.
+Maske Türkiye formatına (`0(XXX) XXX XX XX`) sabittir ve değiştirilemez. `onChangeText`, numarayı maskesiz alır: `0` ve ardından rakamlar, örneğin `"05551234567"`. Yapıştırılan, otomatik doldurulan ya da rehberden seçilen bir numara `+90`, `0090`, `90` (on iki ya da daha çok rakamlı bir numarada), `090` (on üç ya da daha çok rakamlı bir numarada) ya da `0` ile başlayabilir; bu ön ekin yerini `0` alır ve on rakamın hepsi kalır.
 
 Ön ek bir kez, numara geldiğinde atılır: boş alana, seçili bir numaranın üstüne ya da alanın herhangi bir yerine bütün bir numara yapıştırıldığında. Başka bir ülke kodu taşıyan yapıştırılmış bir numara [reddedilir](#numbers-the-field-takes). Bundan sonra alan `0(532) 123 45 67` gösterir; yazmak ya da silmek rakam rakam çalışır, bu yüzden `0(905) 321 23 45` gibi bir numara bütün kalır. Bir parantezi ya da boşluğu silmek önündeki rakamı siler. Sabit `0`'dan sonraki rakamlar hiçbir zaman başka bir `0` ile başlamaz: önlerine yazılan ya da bir silmeyle başa gelen `0` atılır, bu yüzden alan hiçbir zaman `00…` bildirmez. Numaranın önüne elle yazılan bir `90`, numara on rakamı aştığında ülke kodu sayılır: `905321234567` yazmak `0(532) 123 45 67` ile biter. `90` ile başlayan tam on rakamlı bir numara olduğu gibi kalır. Boşaltılan alan `''` bildirir.
 
@@ -70,7 +70,7 @@ gerekebilir.
 
 0.89'dan eski bir React Native ile iOS'ta, seçici üstünde açıkken bir `Modal`'ı kodla kapatmayın,
 örneğin oturum süresi dolduğunda: uygulama takılı kalır. Bu hem React Native'in `Modal`'ı hem de
-kütüphaneninki için geçerlidir. React Native 0.89 ikisini de kapatır.
+kütüphaneninki için geçerlidir. React Native 0.89'dan itibaren `Modal` kapanınca seçici de kapanır.
 
 Butonu `selectContacts={false}` ile kapatabilirsiniz:
 
@@ -91,7 +91,7 @@ kalıyorsa alınır:
 
 1. İlk `,` ya da `;` işaretinden itibaren her şey atılır (bekleme ya da dahili numara); boşluklar,
    parantezler, noktalar, tireler ve kelimeler de atılır.
-2. `+90`, `0090` ya da ardından en az on rakam gelen `90` ülke kodu atılır.
+2. `+90` ya da `0090` ülke kodu atılır; ardından en az on rakam gelen `90` ya da `090` da.
 3. Baştaki her `0` atılır.
 
 `+` ya da `00` ile başlayıp başka bir ülke kodu taşıyan numara reddedilir.

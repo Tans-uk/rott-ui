@@ -166,6 +166,7 @@ starts at `rows` lines and grows as the user types.
 | `variant` | `Variant` | The input's text colour | Tint via theme variant |
 | `color` | `string` | - | Tint via raw color (takes precedence over `variant`) |
 | `onPress` | `(event) => void` | - | Makes the icon pressable |
+| `disabled` | `boolean` | `false` | Disables the button of an icon with `onPress`: a press does nothing and screen readers call it disabled |
 | `accessibilityLabel` | `string` | - | Name read by screen readers; needed for a pressable icon |
 
 ## Quick Example

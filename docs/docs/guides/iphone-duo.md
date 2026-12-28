@@ -109,9 +109,9 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-With React Native 0.81.6 you also need a workaround to build with Xcode 27, and the example app
-needs it (as it did on 0.80): the `fmt` pod that comes with it (11.0.2) does not compile with the
-newer compiler. The same is
+With React Native 0.80 and 0.81 (tried on 0.80 and 0.81.6) you also need a workaround to build with
+Xcode 27, and the example app needs it: the `fmt` pod that comes with them (11.0.2) does not compile
+with the newer compiler. The same is
 [reported for Xcode 26.4](https://github.com/facebook/react-native/issues/55601), which was not checked
 here. Build that one pod as C++17, in the same `post_install` block:
 

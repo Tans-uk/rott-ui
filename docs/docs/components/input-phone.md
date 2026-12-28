@@ -40,7 +40,7 @@ import {Input} from '@tansuk/rott-ui'
 
 ## Format
 
-The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A number that is pasted, autofilled or picked from the contacts may start with `+90`, `0090`, `90` (in a number of twelve digits or more) or `0`; that prefix is replaced by the `0` and all ten digits stay.
+The mask is fixed to the Turkish format, `0(XXX) XXX XX XX`, and cannot be changed. `onChangeText` receives the number without the mask: `0` followed by the digits, such as `"05551234567"`. A number that is pasted, autofilled or picked from the contacts may start with `+90`, `0090`, `90` (in a number of twelve digits or more), `090` (of thirteen or more) or `0`; that prefix is replaced by the `0` and all ten digits stay.
 
 The prefix is dropped once, when the number arrives: into an empty field, over a selected number, or as a whole number pasted anywhere into the field. A pasted number with another country code is [refused](#numbers-the-field-takes). From then on the field shows `0(532) 123 45 67`, and typing or deleting works digit by digit, so a number such as `0(905) 321 23 45` stays whole. Deleting a bracket or a space deletes the digit in front of it. The digits after the fixed `0` never start with another `0`: a `0` typed in front of them, or brought to the front by a deletion, is dropped, so the field never reports `00…`. A `90` typed by hand in front of the number is read as the country code once the number runs past ten digits: typing `905321234567` ends as `0(532) 123 45 67`. A complete ten-digit number that starts with `90` stays as it is. An emptied field reports `''`.
 
@@ -69,7 +69,7 @@ activity of its own may have to
 
 On iOS with React Native older than 0.89, do not close a `Modal` by code while the picker is open
 above it, for example when a session runs out: the app gets stuck. This goes for React Native's
-`Modal` and for the library's. React Native 0.89 closes both.
+`Modal` and for the library's. From React Native 0.89 on, closing the `Modal` closes the picker too.
 
 Turn the button off with `selectContacts={false}`:
 
@@ -90,7 +90,7 @@ remain after these steps:
 
 1. Everything from the first `,` or `;` on is dropped (a pause or an extension), and so are spaces,
    brackets, dots, hyphens and words.
-2. The country code `+90`, `0090`, or `90` with at least ten digits after it, is dropped.
+2. The country code `+90` or `0090`, or `90` or `090` with at least ten digits after it, is dropped.
 3. Any `0` in front is dropped.
 
 A number that starts with `+` or `00` and another country code is refused.
