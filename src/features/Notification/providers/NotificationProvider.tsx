@@ -1,19 +1,43 @@
-import React, {useCallback, useMemo, useRef, useState, type FC, type PropsWithChildren} from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type FC,
+  type PropsWithChildren,
+} from 'react'
 
-import {
-  NotificationContext,
-  NotificationModel,
-  notificationRef,
-  ToasterNotificationProvider,
-} from '..'
+import {NotificationContext, NotificationModel, notificationRef} from '..'
 import {Item} from '../../Item'
 import {useNotification} from '../hooks'
+import {ToastOutlet} from '../toasts/ToastOutlet'
+import {createToastStore, type ToastStore} from '../toasts/toastStore'
+import {ToastStoreContext} from '../toasts/ToastStoreContext'
 
-import type ToastContainer from 'react-native-toast-notifications'
+const createStore = () => {
+  const store = createToastStore()
+  // Nothing here asks for the screen reader yet, and a toast with onPress would wait for the answer.
+  store.setScreenReader(false)
 
-const InitializeNotificationRef = () => {
+  return store
+}
+
+interface InitializeNotificationRefProps {
+  /** Told that the provider is mounted, and that it has gone. */
+  onMountedChange: (mounted: boolean) => void
+}
+
+/** Rendered before the app, so that its effects run before those of the app. */
+const InitializeNotificationRef: FC<InitializeNotificationRefProps> = ({onMountedChange}) => {
   const notificationHook = useNotification()
   notificationRef.current = notificationHook
+
+  useEffect(() => {
+    onMountedChange(true)
+
+    return () => onMountedChange(false)
+  }, [onMountedChange])
 
   return null
 }
@@ -30,23 +54,31 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   children,
   blockTouchesWhileVisible = false,
 }) => {
-  // This provider's own toast container. Its ref is attached before any effect runs, so calls
-  // from first-mount effects work, and a remounted provider never reaches an old container.
-  const toastRef = useRef<ToastContainer>(null)
-  // Toasts on screen, open or closing, as the container reports them.
-  const [visibleNotifications, setVisibleNotifications] = useState(0)
+  // This provider's own toasts. The store is there before any effect runs, so calls from
+  // first-mount effects work, and a remounted provider never reaches the toasts of an old one.
+  const storeRef = useRef<ToastStore>(null)
+  storeRef.current ??= createStore()
+  const store = storeRef.current
+  // Toasts on screen, open or closing.
+  const notifications = useSyncExternalStore(store.subscribe, () => store.getToasts().length)
+
+  // An app may keep `show` longer than the provider lives. Nothing would draw that toast.
+  const goneRef = useRef(false)
+  const onMountedChange = useCallback(
+    (mounted: boolean) => {
+      goneRef.current = !mounted
+      if (!mounted) store.clear()
+    },
+    [store]
+  )
 
   const show = useCallback(
     ({title, description, variant, onPress}: NotificationModel) =>
-      toastRef.current?.show(title, {
-        type: variant,
-        data: {title, description, variant, onPress},
-      }) ?? '',
-    []
+      goneRef.current ? '' : store.show({title, description, variant, onPress}),
+    [store]
   )
 
-  const hide = useCallback((id: string) => toastRef.current?.hide(id), [])
-  const hideAll = useCallback(() => toastRef.current?.hideAll(), [])
+  const {hide, hideAll} = store
 
   const success = useCallback(
     (title: string, description?: string, onPress?: () => void) =>
@@ -71,7 +103,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 
   const contextValues = useMemo(
     () => ({
-      notifications: visibleNotifications,
+      notifications,
       show,
       hide,
       hideAll,
@@ -80,21 +112,21 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
       danger,
       info,
     }),
-    [visibleNotifications, show, hide, hideAll, success, warning, danger, info]
+    [notifications, show, hide, hideAll, success, warning, danger, info]
   )
 
-  const blockTouches = blockTouchesWhileVisible && visibleNotifications > 0
+  const blockTouches = blockTouchesWhileVisible && notifications > 0
+  useEffect(() => store.setTouchesBlocked(blockTouches), [store, blockTouches])
 
   return (
     <NotificationContext.Provider value={contextValues}>
-      <InitializeNotificationRef />
-      <Item flex={1} pointerEvents={blockTouches ? 'box-only' : 'box-none'}>
-        <ToasterNotificationProvider
-          toastRef={toastRef}
-          onToastCountChange={setVisibleNotifications}>
+      <ToastStoreContext.Provider value={store}>
+        <InitializeNotificationRef onMountedChange={onMountedChange} />
+        <Item flex={1} pointerEvents={blockTouches ? 'box-only' : 'box-none'}>
           {children}
-        </ToasterNotificationProvider>
-      </Item>
+          <ToastOutlet />
+        </Item>
+      </ToastStoreContext.Provider>
     </NotificationContext.Provider>
   )
 }

@@ -1,178 +1,342 @@
-import React from 'react'
+import React, {Fragment, StrictMode, useContext, useEffect} from 'react'
 
-import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {Text} from 'react-native'
+
+import {act, fireEvent, render, screen} from '../../../__tests__/utils/testUtils'
 import {RottProvider, themeConfig} from '../../../providers/RottProvider'
 import {Button} from '../../Button'
-import {Notification} from '../index'
+import {Icon} from '../../Icon'
+import {Notification, NotificationComponent, NotificationProvider, useNotification} from '../index'
+import type {ToastStore} from '../toasts/toastStore'
+import {ToastStoreContext} from '../toasts/ToastStoreContext'
 
 // The setup's providers mock builds a second copy of themeConfig for modules loaded while
 // it runs; this file needs the live one so a swapped palette reaches the provider.
 jest.unmock('../../../providers')
 
-/**
- * Showing a real toast in this Jest setup loads React Native's legacy renderer, which
- * rejects react 19.2.4 (the renderer is built for 19.1.0). The stub container keeps this
- * library's provider logic under test: it records every call, captures the renderType map
- * and keeps a list of the toasts it shows, like the real container, without rendering them.
- */
-const mockContainerCalls = {show: jest.fn(), hide: jest.fn(), hideAll: jest.fn()}
-let mockRenderType: any
-let mockDropNextToast = false
+const TITLE = 'notification-title-test-id'
+const CARD = 'notification-pressable-test-id'
 
-jest.mock('react-native-toast-notifications', () => {
-  const {Component} = require('react')
-  let nextId = 0
+const change = (run: () => void) => act(async () => run())
+const pass = (ms: number) => change(() => jest.advanceTimersByTime(ms))
+/** Hidden toasts are on their way out for a moment; this is a little longer than that. */
+const leave = () => pass(300)
 
-  return {
-    __esModule: true,
-    default: class MockToastContainer extends Component<any, {toasts: {id: string}[]}> {
-      state = {toasts: [] as {id: string}[]}
+/** From the top of the screen down. */
+const titles = () => screen.queryAllByTestId(TITLE).map((title) => title.props.children)
+const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
 
-      show = (message: string, options: any) => {
-        mockContainerCalls.show(message, options)
-        const id = `toast-${++nextId}`
+/** The timers that wait for a later moment; React's own work, which is due at once, runs first. */
+const waitingTimers = () => {
+  jest.advanceTimersByTime(0)
 
-        if (mockDropNextToast) mockDropNextToast = false
-        else this.setState((state: any) => ({toasts: [...state.toasts, {id}]}))
+  return jest.getTimerCount()
+}
 
-        return id
-      }
+const renderApp = (onPress?: () => void) =>
+  render(<Button testID='button' text='Save' onPress={onPress} />)
 
-      hide = (id: string) => {
-        mockContainerCalls.hide(id)
-        this.setState((state: any) => ({
-          toasts: state.toasts.filter((toast: {id: string}) => toast.id !== id),
-        }))
-      }
-
-      hideAll = () => {
-        mockContainerCalls.hideAll()
-        this.setState({toasts: []})
-      }
-
-      render() {
-        mockRenderType = this.props.renderType
-
-        return null
-      }
-    },
-  }
-})
-
-const lastToastOptions = () => mockContainerCalls.show.mock.calls.at(-1)?.[1]
-
-const renderBlockingApp = (onPress: () => void) =>
+const renderBlockingApp = (onPress?: () => void, probe?: React.ReactNode) =>
   render(<Button testID='button' text='Save' onPress={onPress} />, {
     wrapper: ({children}: {children: React.ReactNode}) => (
-      <RottProvider blockTouchesWhileNotificationVisible>{children}</RottProvider>
+      <RottProvider blockTouchesWhileNotificationVisible>
+        {children}
+        {probe}
+      </RottProvider>
     ),
   })
 
 describe('Notification -> Provider', () => {
+  let errors: jest.SpyInstance
+  let warnings: jest.SpyInstance
+
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockDropNextToast = false
+    jest.useFakeTimers()
+    errors = jest.spyOn(console, 'error')
+    warnings = jest.spyOn(console, 'warn')
+  })
+
+  afterEach(async () => {
+    await change(() => {
+      Notification.hideAll()
+      jest.advanceTimersByTime(300)
+    })
+    const printed = [...errors.mock.calls, ...warnings.mock.calls]
+    jest.restoreAllMocks()
+    jest.useRealTimers()
+    expect(printed).toEqual([])
   })
 
   it('keeps the app pressable while a notification is visible', async () => {
     const onPress = jest.fn()
-    const {getByTestId} = await render(<Button testID='button' text='Save' onPress={onPress} />)
+    await renderApp(onPress)
 
-    await act(async () => {
-      Notification.success('Saved')
-    })
-    fireEvent.press(getByTestId('button'))
+    await change(() => Notification.success('Saved'))
+    expect(titles()).toEqual(['Saved'])
+    press('button')
 
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   it('blocks touches while visible when the app opts in, and releases them on close', async () => {
     const onPress = jest.fn()
-    const {getByTestId} = await renderBlockingApp(onPress)
+    await renderBlockingApp(onPress)
 
-    await act(async () => {
-      Notification.success('Saved')
-    })
-    fireEvent.press(getByTestId('button'))
+    await change(() => Notification.success('Saved'))
+    press('button')
     expect(onPress).not.toHaveBeenCalled()
 
-    await act(async () => {
-      Notification.hideAll()
-    })
-    fireEvent.press(getByTestId('button'))
+    await change(() => Notification.hideAll())
+    await leave()
+    press('button')
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   it('keeps blocking until the last toast closes, even when one closes twice', async () => {
     const onPress = jest.fn()
-    const {getByTestId} = await renderBlockingApp(onPress)
+    await renderBlockingApp(onPress)
     let first = ''
     let second = ''
 
-    await act(async () => {
+    await change(() => {
       first = Notification.success('Saved') ?? ''
       second = Notification.info('Synced') ?? ''
     })
-    await act(async () => {
+    await change(() => {
       Notification.hide(first)
       Notification.hide(first)
     })
-    fireEvent.press(getByTestId('button'))
+    await leave()
+    expect(titles()).toEqual(['Synced'])
+    press('button')
     expect(onPress).not.toHaveBeenCalled()
 
-    await act(async () => {
-      Notification.hide(second)
-    })
-    fireEvent.press(getByTestId('button'))
+    await change(() => Notification.hide(second))
+    await leave()
+    press('button')
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
-  it('does not block for a toast the container never shows', async () => {
+  it('does not go on blocking for toasts that later ones pushed out', async () => {
     const onPress = jest.fn()
-    const {getByTestId} = await renderBlockingApp(onPress)
+    await renderBlockingApp(onPress)
 
-    mockDropNextToast = true
-    await act(async () => {
-      Notification.success('Saved')
-    })
-    fireEvent.press(getByTestId('button'))
+    await change(() => ['1', '2', '3', '4', '5'].forEach((title) => Notification.info(title)))
+    await pass(3000)
+    await leave()
+    press('button')
 
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   it('hides every notification through Notification.hideAll()', async () => {
-    await render(<Button testID='button' text='Save' />)
+    await renderApp()
 
-    await act(async () => {
-      Notification.hideAll()
+    await change(() => {
+      Notification.success('Saved')
+      Notification.info('Synced', undefined, () => {})
     })
+    expect(titles()).toEqual(['Synced', 'Saved'])
+    await change(() => Notification.hideAll())
+    await leave()
 
-    expect(mockContainerCalls.hideAll).toHaveBeenCalledTimes(1)
+    expect(titles()).toEqual([])
   })
 
-  it('passes onPress to the notification it shows', async () => {
-    const onPress = jest.fn()
-    await render(<Button testID='button' text='Save' />)
+  it('returns the id at once, and hides by it in the same tick', async () => {
+    await renderApp()
 
-    await act(async () => {
-      Notification.success('Saved', 'All changes stored', onPress)
+    await change(() => {
+      const id = Notification.success('Saved')
+      expect(id).toEqual(expect.stringMatching(/./))
+      Notification.success('Kept')
+      Notification.hide(id!)
     })
+    await leave()
 
-    expect(lastToastOptions().data.onPress).toBe(onPress)
+    expect(titles()).toEqual(['Kept'])
   })
 
   it('calls onPress and closes when the notification is tapped', async () => {
-    await render(<Button testID='button' text='Save' />)
     const onPress = jest.fn()
-    const onHide = jest.fn()
+    await renderApp()
 
-    const {getByTestId} = await render(
-      mockRenderType.success({onHide, data: {title: 'Saved', onPress}})
-    )
-    fireEvent.press(getByTestId('notification-pressable-test-id'))
+    await change(() => Notification.success('Saved', 'All changes stored', onPress))
+    expect(screen.getByText('All changes stored')).toBeOnTheScreen()
+    press(CARD)
+    await leave()
 
     expect(onPress).toHaveBeenCalledTimes(1)
-    expect(onHide).toHaveBeenCalledTimes(1)
+    expect(titles()).toEqual([])
+  })
+
+  it('calls onPress once for two taps in a row', async () => {
+    const onPress = jest.fn()
+    await renderApp()
+
+    await change(() => Notification.success('Saved', undefined, onPress))
+    const {onClick} = screen.getByTestId(CARD).props
+    await change(() => {
+      onClick({})
+      onClick({})
+    })
+    await change(() => onClick({}))
+
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('closes a notification after 3 seconds, one that can be pressed too', async () => {
+    await renderApp()
+
+    await change(() => {
+      Notification.success('Saved')
+      Notification.success('Open me', undefined, () => {})
+    })
+    await pass(2999)
+    expect(titles()).toEqual(['Open me', 'Saved'])
+    await pass(1)
+    await leave()
+
+    expect(titles()).toEqual([])
+  })
+
+  it('shows the last three of five calls, the newest first', async () => {
+    await renderApp()
+
+    await change(() => ['1', '2', '3', '4', '5'].forEach((title) => Notification.info(title)))
+    await leave()
+
+    expect(titles()).toEqual(['5', '4', '3'])
+  })
+
+  it('shows a colour of the palette, with its description and its onPress', async () => {
+    const onPress = jest.fn()
+    await renderApp()
+
+    await change(() =>
+      Notification.show({title: 'News', description: 'Read on', variant: 'primary', onPress})
+    )
+    expect(screen.getByText('Read on')).toBeOnTheScreen()
+    expect(screen.UNSAFE_getByType(NotificationComponent).props.variantColor).toBe(
+      themeConfig.colors.primary
+    )
+    press(CARD)
+
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['', Fragment],
+    // It runs every effect of the tree a second time, after having undone them all.
+    [', in StrictMode too', StrictMode],
+  ])('shows a notification that a component asks for in its first effect%s', async (_, Mode) => {
+    const Greeting = () => {
+      useEffect(() => void Notification.info('Hello'), [])
+
+      return null
+    }
+    await render(
+      <Mode>
+        <NotificationProvider>
+          <Greeting />
+        </NotificationProvider>
+      </Mode>,
+      {wrapper: undefined}
+    )
+
+    expect(titles()).toEqual(['Hello'])
+  })
+
+  it('counts the open and the closing ones in useNotification().notifications', async () => {
+    const Count = () => <Text testID='count'>{useNotification().notifications}</Text>
+    const count = () => screen.getByTestId('count').props.children
+    await render(<Count />)
+    expect(count()).toBe(0)
+
+    await change(() => {
+      Notification.info('1')
+      Notification.info('2')
+    })
+    expect(count()).toBe(2)
+    await change(() => Notification.hideAll())
+    expect(count()).toBe(2)
+    await leave()
+    expect(count()).toBe(0)
+  })
+
+  it('does nothing once its provider has gone, and shows in one that is mounted again', async () => {
+    const app = (key: string) => (
+      <NotificationProvider key={key}>
+        <Text>App</Text>
+      </NotificationProvider>
+    )
+    await render(app('first'), {wrapper: undefined})
+    await change(() => Notification.info('Old'))
+    const {show} = Notification
+    await screen.unmountAsync()
+    expect(show({title: 'Nobody sees this', variant: 'info'})).toBe('')
+    expect(waitingTimers()).toBe(0)
+
+    await render(app('second'), {wrapper: undefined})
+    await change(() => Notification.info('New'))
+    expect(titles()).toEqual(['New'])
+  })
+
+  it('leaves nothing behind when the app unmounts with a toast under a finger', async () => {
+    await renderApp()
+    await change(() => {
+      Notification.success('Saved')
+      Notification.info('Synced')
+      Notification.hide(Notification.info('Leaving') ?? '')
+    })
+    expect(waitingTimers()).toBe(3)
+    const touches = [{identifier: 'a'}]
+    // The lowest one, which is open; the one at the top is leaving.
+    act(() =>
+      screen
+        .getAllByTestId('toast-test-id')
+        .at(-1)!
+        .props.onTouchStart({nativeEvent: {changedTouches: touches, touches}})
+    )
+    await screen.unmountAsync()
+
+    expect(waitingTimers()).toBe(0)
+    // What was printed is checked after every test of this file.
+  })
+
+  describe('while a screen reader is on', () => {
+    let store: ToastStore | null = null
+    const Probe = () => {
+      store = useContext(ToastStoreContext)
+
+      return null
+    }
+
+    it('a toast that can be pressed still closes when it blocks the touches', async () => {
+      await renderBlockingApp(undefined, <Probe />)
+      await change(() => store!.setScreenReader(true))
+
+      await change(() => Notification.info('Synced', undefined, () => {}))
+      await pass(3000)
+      await leave()
+      expect(titles()).toEqual([])
+
+      // The touches are free again; the next toast blocks them anew.
+      await change(() => Notification.info('Synced', undefined, () => {}))
+      await pass(3000)
+      await leave()
+      expect(titles()).toEqual([])
+    })
+
+    it('a toast that can be pressed waits when the touches are free', async () => {
+      await render(<Probe />)
+      await change(() => store!.setScreenReader(true))
+
+      await change(() => Notification.info('Synced', undefined, () => {}))
+      await pass(60_000)
+
+      expect(titles()).toEqual(['Synced'])
+    })
   })
 
   describe('notification colours', () => {
@@ -185,8 +349,11 @@ describe('Notification -> Provider', () => {
     }
     const colors = themeConfig.colors as Record<string, string>
     const original = {...colors}
-    const colorOf = (kind: (typeof kinds)[number]) =>
-      mockRenderType[kind]({onHide: jest.fn(), data: {title: 'T'}}).props.variantColor
+    const colorOf = async (kind: (typeof kinds)[number]) => {
+      await change(() => Notification[kind]('T'))
+
+      return screen.UNSAFE_getByType(NotificationComponent).props.variantColor
+    }
 
     afterEach(() => {
       kinds.forEach((kind) => {
@@ -195,23 +362,26 @@ describe('Notification -> Provider', () => {
     })
 
     beforeEach(async () => {
-      await render(<Button testID='button' text='Save' />)
+      await render(<></>)
     })
 
-    it.each(kinds)('keeps the default %s colour', (kind) => {
-      expect(colorOf(kind)).toBe(defaults[kind])
+    it.each(kinds)('keeps the default %s colour', async (kind) => {
+      expect(await colorOf(kind)).toBe(defaults[kind])
     })
 
-    it.each(kinds)('reads the %s colour from the theme at render time', (kind) => {
+    it.each(kinds)('reads the %s colour from the theme at render time', async (kind) => {
       colors[`${kind}-notification`] = `#0${kinds.indexOf(kind)}0000`
 
-      expect(colorOf(kind)).toBe(`#0${kinds.indexOf(kind)}0000`)
+      expect(await colorOf(kind)).toBe(`#0${kinds.indexOf(kind)}0000`)
     })
 
     describe('when the app palette lacks the notification colours', () => {
       const palette = themeConfig.colors
-      const iconColorOf = (kind: (typeof kinds)[number]) =>
-        mockRenderType[kind]({onHide: jest.fn(), data: {title: 'T'}}).props.iconElement.props.color
+      const iconColorOf = async (kind: (typeof kinds)[number]) => {
+        await change(() => Notification[kind]('T'))
+
+        return screen.UNSAFE_getByType(Icon).props.color
+      }
 
       beforeEach(() => {
         // The app theme may share the default colour object, so swap it instead of deleting keys.
@@ -229,12 +399,12 @@ describe('Notification -> Provider', () => {
         themeConfig.colors = palette
       })
 
-      it.each(kinds)('falls back to the default %s bar colour', (kind) => {
-        expect(colorOf(kind)).toBe(defaults[kind])
+      it.each(kinds)('falls back to the default %s bar colour', async (kind) => {
+        expect(await colorOf(kind)).toBe(defaults[kind])
       })
 
-      it.each(kinds)('falls back to the default %s icon colour', (kind) => {
-        expect(iconColorOf(kind)).toBe(defaults[kind])
+      it.each(kinds)('falls back to the default %s icon colour', async (kind) => {
+        expect(await iconColorOf(kind)).toBe(defaults[kind])
       })
     })
   })

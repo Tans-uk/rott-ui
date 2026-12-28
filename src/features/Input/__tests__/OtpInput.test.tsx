@@ -662,9 +662,12 @@ describe('OtpInput', () => {
     describe('screen reader', () => {
       const mockScreenReader = (enabled: boolean) => {
         const remove = jest.fn()
-        const listen = jest
-          .spyOn(AccessibilityInfo, 'addEventListener')
-          .mockReturnValue({remove} as any)
+        // The rest of the tree listens to other events of the same source.
+        const listen = jest.spyOn(AccessibilityInfo, 'addEventListener').mockImplementation(((
+          event: string
+        ) => ({
+          remove: event === 'screenReaderChanged' ? remove : jest.fn(),
+        })) as any)
         jest.spyOn(AccessibilityInfo, 'isScreenReaderEnabled').mockResolvedValue(enabled)
 
         return {remove, listen}

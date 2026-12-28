@@ -50,7 +50,7 @@ describe('the time of a toast', () => {
     expect(titles()).toEqual([])
   })
 
-  it('adds up the time between several fingers', () => {
+  it('adds up the time between several touches', () => {
     const id = store.show({title: 'a', variant: 'info'})
     jest.advanceTimersByTime(1000)
     store.hold(id)
@@ -283,6 +283,12 @@ describe('what an outlet reads', () => {
     expect(store.takeEntrance('unknown')).toBe(false)
   })
 
+  it('has no entrance for a toast that is closing before anything drew it', () => {
+    const [id] = add(1)
+    store.hide(id!)
+    expect(store.takeEntrance(id!)).toBe(false)
+  })
+
   it('keeps the list and its toasts until something changes', () => {
     const [first, second] = add(2)
     const before = store.getToasts()
@@ -396,5 +402,26 @@ describe('subscribe', () => {
     unsubscribe()
     add(1)
     expect(seen).toEqual([1, 2])
+  })
+
+  it('takes a show and a hide from inside a listener', () => {
+    const seen: string[][] = []
+    let answered = false
+    store.subscribe(() => {
+      if (answered) return
+
+      answered = true
+      const [first] = store.getToasts()
+      add(1)
+      store.hide(first!.id)
+    })
+    store.subscribe(() => seen.push(titles()))
+    add(1)
+    expect(titles()).toEqual(['2'])
+    // Whoever is told last sees the end of it, not the state that the listener answered to.
+    expect(seen.at(-1)).toEqual(['2'])
+    jest.advanceTimersByTime(3300)
+    expect(store.getToasts()).toEqual([])
+    expect(jest.getTimerCount()).toBe(0)
   })
 })

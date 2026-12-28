@@ -1,0 +1,353 @@
+import React, {StrictMode} from 'react'
+
+import {AccessibilityInfo, PanResponder} from 'react-native'
+
+import {act, fireEvent, render, screen} from '../../../../__tests__/utils/testUtils'
+import {flat} from '../../../../layout/__fixtures__/overlays'
+import {ToastOutlet} from '../ToastOutlet'
+import {createToastStore, type ToastStore} from '../toastStore'
+import {ToastStoreContext} from '../ToastStoreContext'
+
+import {useSharedValue, withTiming} from 'react-native-reanimated'
+
+const TOAST = 'toast-test-id'
+const CARD = 'notification-pressable-test-id'
+const WINDOW_WIDTH = 750
+
+// The global mock hands out a new shared value on every render; here a value lives as long as
+// its component, as on device, so what a gesture moved is still there on the next render.
+function useStableSharedValue<T>(value: T) {
+  return React.useRef({value}).current
+}
+
+let store: ToastStore
+
+const tree = () => (
+  <ToastStoreContext.Provider value={store}>
+    <ToastOutlet />
+  </ToastStoreContext.Provider>
+)
+
+const mount = () => render(tree(), {wrapper: undefined})
+
+const show = (onPress?: () => void) => {
+  let id = ''
+  act(() => {
+    id = store.show({title: 'Saved', variant: 'success', onPress})
+  })
+
+  return id
+}
+
+const pass = (ms: number) => act(() => void jest.advanceTimersByTime(ms))
+const isOpen = () => store.getToasts()[0]?.open ?? false
+
+/** Where the toast is drawn and how visible it is, from the current shared values. */
+const drawn = async () => {
+  await screen.rerenderAsync(tree())
+  const {opacity, transform} = flat(screen.getByTestId(TOAST))
+
+  return {opacity, x: transform[0].translateX, y: transform[1].translateY}
+}
+
+// The gesture is played on the config the toast gave to React Native; no gesture runs in a test.
+const gesture = () => {
+  const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
+  const at = (dx: number, dy: number) => [{} as any, {dx, dy} as any] as const
+
+  return {
+    claims: (dx: number, dy: number) => config.onMoveShouldSetPanResponder!(...at(dx, dy)),
+    move: (dx: number, dy: number) => act(() => config.onPanResponderMove!(...at(dx, dy))),
+    release: (dx: number, dy: number) => act(() => config.onPanResponderRelease!(...at(dx, dy))),
+    terminate: (dx: number, dy: number) =>
+      act(() => config.onPanResponderTerminate!(...at(dx, dy))),
+  }
+}
+
+/** A finger lands on the toast or leaves it, with every finger that is on the screen after that. */
+const touch = (event: 'onTouchStart' | 'onTouchEnd', finger: string, onScreen: string[]) =>
+  act(() =>
+    screen.getByTestId(TOAST).props[event]({
+      nativeEvent: {
+        changedTouches: [{identifier: finger}],
+        touches: onScreen.map((identifier) => ({identifier})),
+      },
+    })
+  )
+
+describe('ToastItem', () => {
+  const originalSharedValue = jest.mocked(useSharedValue).getMockImplementation()
+
+  beforeEach(() => {
+    jest.useFakeTimers()
+    jest.mocked(useSharedValue).mockImplementation(useStableSharedValue as never)
+    jest.mocked(withTiming).mockClear()
+    jest.spyOn(PanResponder, 'create')
+    store = createToastStore()
+    store.setScreenReader(false)
+  })
+
+  afterEach(async () => {
+    await act(async () => store.clear())
+    jest.mocked(useSharedValue).mockImplementation(originalSharedValue)
+    jest.restoreAllMocks()
+    jest.useRealTimers()
+  })
+
+  describe('a swipe', () => {
+    it.each([
+      [60, 0],
+      [-60, 0],
+      [0, -40],
+    ])('released at %d, %d closes it', async (dx, dy) => {
+      await mount()
+      show()
+      gesture().release(dx, dy)
+
+      expect(isOpen()).toBe(false)
+    })
+
+    it.each([
+      [20, 0],
+      [0, 80],
+    ])('released at %d, %d brings it back', async (dx, dy) => {
+      await mount()
+      show()
+      gesture().move(dx, dy)
+      gesture().release(dx, dy)
+
+      expect(isOpen()).toBe(true)
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
+    })
+
+    it('is claimed after 10 points in any direction, so that a tap stays a tap', async () => {
+      await mount()
+      show()
+      const {claims} = gesture()
+
+      expect(claims(10, 0)).toBe(false)
+      expect(claims(-6, 9)).toBe(false)
+      expect(claims(11, 0)).toBe(true)
+      expect(claims(-11, 0)).toBe(true)
+      expect(claims(0, -11)).toBe(true)
+      expect(claims(0, 11)).toBe(true)
+    })
+
+    it('moves the toast with the finger, not down', async () => {
+      await mount()
+      show()
+      gesture().move(30, -10)
+      expect(await drawn()).toEqual({opacity: 1, x: 30, y: 0})
+      gesture().move(5, -20)
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: -20})
+      gesture().move(0, 60)
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
+    })
+
+    it.each([
+      [60, WINDOW_WIDTH],
+      [-60, -WINDOW_WIDTH],
+    ])('released at %d sideways takes it out of the window at that side', async (dx, x) => {
+      await mount()
+      show()
+      gesture().move(dx, 0)
+      gesture().release(dx, 0)
+
+      expect(await drawn()).toEqual({opacity: 1, x, y: 0})
+    })
+
+    it('released upwards takes it out at the top, from where it stands in the list', async () => {
+      await mount()
+      show()
+      // The lower one of two toasts: 104 below the top of the list, which is at 30.
+      act(() =>
+        screen
+          .getByTestId(TOAST)
+          .props.onLayout({nativeEvent: {layout: {x: 0, y: 104, width: 750, height: 100}}})
+      )
+      gesture().release(0, -40)
+
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: -234})
+    })
+
+    it('taken over by something else brings it back', async () => {
+      await mount()
+      show()
+      gesture().move(60, 0)
+      gesture().terminate(60, 0)
+
+      expect(isOpen()).toBe(true)
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
+    })
+
+    it('goes on when another toast comes meanwhile', async () => {
+      await mount()
+      show()
+      show()
+
+      // One for each toast: a new one would start to count the way of the finger again.
+      expect(PanResponder.create).toHaveBeenCalledTimes(2)
+    })
+  })
+
+  describe('its motion', () => {
+    it('fades in from 20 points above, in 250 ms', async () => {
+      await mount()
+      show()
+      const {opacity, transform} = flat(screen.getByTestId(TOAST))
+
+      expect({opacity, y: transform[1].translateY}).toEqual({opacity: 0, y: -20})
+      expect(withTiming).toHaveBeenLastCalledWith(1, expect.objectContaining({duration: 250}))
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
+    })
+
+    it('fades out the same way', async () => {
+      await mount()
+      show()
+      act(() => store.hideAll())
+
+      expect(await drawn()).toEqual({opacity: 0, x: 0, y: -20})
+    })
+
+    it('plays the entrance once in StrictMode too, which renders everything twice', async () => {
+      await render(<StrictMode>{tree()}</StrictMode>, {wrapper: undefined})
+      show()
+
+      expect(flat(screen.getByTestId(TOAST)).opacity).toBe(0)
+    })
+
+    it('stays out of sight when it was hidden in the tick it was shown', async () => {
+      await mount()
+      act(() => store.hide(store.show({title: 'Saved', variant: 'success'})))
+
+      // Its first frame, before any motion.
+      expect(flat(screen.getByTestId(TOAST)).opacity).toBe(0)
+      expect(await drawn()).toMatchObject({opacity: 0})
+    })
+
+    describe('with reduced motion', () => {
+      beforeEach(() => {
+        jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true)
+      })
+
+      it('only fades', async () => {
+        await mount()
+        show()
+        const {opacity, transform} = flat(screen.getByTestId(TOAST))
+        expect({opacity, y: transform[1].translateY}).toEqual({opacity: 0, y: 0})
+        // Without this Reanimated leaves the whole fade out when the system reduces motion.
+        expect(withTiming).toHaveBeenLastCalledWith(
+          1,
+          expect.objectContaining({duration: 250, reduceMotion: 'Never'})
+        )
+
+        act(() => store.hideAll())
+        expect(await drawn()).toEqual({opacity: 0, x: 0, y: 0})
+      })
+
+      it('fades where the finger left it after a swipe', async () => {
+        await mount()
+        show()
+        gesture().move(60, 0)
+        gesture().release(60, 0)
+
+        expect(await drawn()).toEqual({opacity: 0, x: 60, y: 0})
+      })
+    })
+  })
+
+  describe('a finger on it', () => {
+    it('stops the time until it lifts', async () => {
+      await mount()
+      show()
+      pass(2000)
+      touch('onTouchStart', 'a', ['a'])
+      pass(10_000)
+      expect(isOpen()).toBe(true)
+
+      touch('onTouchEnd', 'a', [])
+      pass(999)
+      expect(isOpen()).toBe(true)
+      pass(1)
+      expect(isOpen()).toBe(false)
+    })
+
+    it('stops the time as long as a second one is there too', async () => {
+      await mount()
+      show()
+      touch('onTouchStart', 'a', ['a'])
+      touch('onTouchStart', 'b', ['a', 'b'])
+      touch('onTouchEnd', 'a', ['b'])
+      pass(3000)
+      expect(isOpen()).toBe(true)
+
+      touch('onTouchEnd', 'b', [])
+      pass(3000)
+      expect(isOpen()).toBe(false)
+    })
+
+    it('lets the time go on when it lifts while a thumb rests on the page', async () => {
+      await mount()
+      show()
+      touch('onTouchStart', 'a', ['thumb', 'a'])
+      touch('onTouchEnd', 'a', ['thumb'])
+      pass(3000)
+
+      expect(isOpen()).toBe(false)
+    })
+
+    it('lets the time go on when the system takes the touch away', async () => {
+      await mount()
+      show()
+      touch('onTouchStart', 'a', ['a'])
+      act(() => screen.getByTestId(TOAST).props.onTouchCancel())
+      pass(3000)
+      expect(isOpen()).toBe(false)
+
+      pass(300)
+      // The system gives the name of a finger again: this time 'a' rests on the page.
+      show()
+      touch('onTouchStart', 'a', ['a'])
+      act(() => screen.getByTestId(TOAST).props.onTouchCancel())
+      touch('onTouchStart', 'b', ['a', 'b'])
+      touch('onTouchEnd', 'b', ['a'])
+      pass(3300)
+      expect(store.getToasts()).toEqual([])
+    })
+
+    it('lets the time go on when the toast is taken off the screen under it', async () => {
+      await mount()
+      show()
+      touch('onTouchStart', 'a', ['a'])
+      await screen.unmountAsync()
+      pass(3000)
+
+      expect(isOpen()).toBe(false)
+    })
+  })
+
+  describe('a tap', () => {
+    it('closes it', async () => {
+      await mount()
+      show()
+      fireEvent.press(screen.getByTestId(CARD))
+
+      expect(isOpen()).toBe(false)
+    })
+
+    it('does nothing more while it closes', async () => {
+      const onPress = jest.fn()
+      await mount()
+      show(onPress)
+      expect(screen.getByTestId(TOAST).props.pointerEvents).toBe('box-none')
+      const {onClick} = screen.getByTestId(CARD).props
+      act(() => {
+        onClick({})
+        onClick({})
+      })
+
+      expect(onPress).toHaveBeenCalledTimes(1)
+      expect(screen.getByTestId(TOAST).props.pointerEvents).toBe('none')
+    })
+  })
+})

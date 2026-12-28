@@ -12,6 +12,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
@@ -649,7 +650,10 @@ describe('the Notification page', () => {
     expect(screen.getByText('Your bank declined it.')).toBeTruthy();
 
     act(() => Notification.hideAll());
-    await settle();
+    // It fades out before it goes.
+    await waitFor(() =>
+      expect(screen.queryByTestId('notification-title-test-id')).toBeNull(),
+    );
     pick('description', 'off');
     fireEvent.press(screen.getByRole('button', { name: 'Show the toast' }));
     await settle();
@@ -694,7 +698,7 @@ describe('a page that shows toasts', () => {
     expect(top()?.name).toBe('Tabs');
     expect(hide).toHaveBeenCalledWith(id);
     expect(hide).toHaveBeenCalledTimes(1);
-    expect(toastTitle()).toBeUndefined();
+    await waitFor(() => expect(toastTitle()).toBeUndefined());
   });
 });
 

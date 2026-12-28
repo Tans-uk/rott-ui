@@ -77,23 +77,6 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
   return {__esModule: true, default: NativeEventEmitter}
 })
 
-// React Native 0.81 warns once when anything reads its own SafeAreaView, and
-// react-native-toast-notifications draws with it. Only that read passes in silence: one of the
-// library's or the app's own still warns, and fails the tests that expect no warning.
-jest.mock('react-native/Libraries/Utilities/warnOnce', () => {
-  const {default: warnOnce} = jest.requireActual('react-native/Libraries/Utilities/warnOnce')
-  const isFromToasts = () => new Error().stack.includes('react-native-toast-notifications')
-
-  return {
-    __esModule: true,
-    default: (key, message) => {
-      if (key !== 'safe-area-view-deprecated' || !isFromToasts()) {
-        warnOnce(key, message)
-      }
-    },
-  }
-})
-
 // The package's own mock: React Navigation reads its contexts and initial metrics too.
 jest.mock('react-native-safe-area-context', () =>
   require('react-native-safe-area-context/jest/mock').default

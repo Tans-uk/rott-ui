@@ -1,12 +1,13 @@
 import React from 'react'
 
-import {Platform, Text} from 'react-native'
+import {Dimensions, Platform, Text} from 'react-native'
 
 import {useOptionalSafeArea} from '../../../hooks/useSafeArea'
+import {flat} from '../../../layout/__fixtures__/overlays'
+import {Notification} from '../index'
 import {NotificationProvider} from '../providers/NotificationProvider'
-import {ToasterNotificationProvider} from '../providers/ToasterNotificationProvider'
 
-import {render, screen} from '@testing-library/react-native'
+import {act, render, screen} from '@testing-library/react-native'
 
 // The setup replaces the safe area hook and the safe area package with stand-ins that never
 // throw. This file needs the real ones: without a SafeAreaProvider the package's hooks throw.
@@ -22,42 +23,42 @@ jest.mock('react-native-safe-area-context', () => {
   }
 })
 
-/** Records the props the toast container receives; it renders nothing. */
-const mockContainerProps: {offsetTop?: number}[] = []
-
-jest.mock('react-native-toast-notifications', () => {
-  const {Component} = require('react')
-
-  return {
-    __esModule: true,
-    default: class MockToastContainer extends Component<any, {toasts: unknown[]}> {
-      state = {toasts: []}
-
-      render() {
-        mockContainerProps.push(this.props)
-
-        return null
-      }
-    },
-  }
-})
-
 const {SafeAreaFrameContext, SafeAreaInsetsContext} = jest.requireActual(
   'react-native-safe-area-context/src/SafeAreaContext'
 )
 
-const lastOffsetTop = () => mockContainerProps[mockContainerProps.length - 1]?.offsetTop
+/** Shows a toast and says how far from the top of the window it is drawn. */
+const topOfToast = async () => {
+  await act(async () => void Notification.info('Title'))
 
-describe('Notification providers and the safe area', () => {
+  return flat(screen.getByTestId('toast-outlet-test-id')).top
+}
+
+/** An app in a window as large as the screen, so that the insets are used as they are given. */
+const Window = ({top}: {top: number}) => {
+  const {width, height} = Dimensions.get('screen')
+
+  return (
+    <SafeAreaFrameContext.Provider value={{x: 0, y: 0, width, height}}>
+      <SafeAreaInsetsContext.Provider value={{top, bottom: 0, left: 0, right: 0}}>
+        <NotificationProvider>
+          <Text>App</Text>
+        </NotificationProvider>
+      </SafeAreaInsetsContext.Provider>
+    </SafeAreaFrameContext.Provider>
+  )
+}
+
+describe('NotificationProvider and the safe area', () => {
   const originalOS = Platform.OS
 
-  afterEach(() => {
+  afterEach(async () => {
     Platform.OS = originalOS
-    mockContainerProps.length = 0
+    await screen.unmountAsync()
   })
 
   it.each(['ios', 'android'] as const)(
-    'NotificationProvider works without a SafeAreaProvider above it (%s)',
+    'works without a SafeAreaProvider above it (%s)',
     async (os) => {
       Platform.OS = os
 
@@ -68,42 +69,36 @@ describe('Notification providers and the safe area', () => {
       )
 
       expect(screen.getByText('App')).toBeOnTheScreen()
-      expect(lastOffsetTop()).toBe(30)
+      expect(await topOfToast()).toBe(30)
     }
   )
 
-  it('ToasterNotificationProvider works without a SafeAreaProvider above it', async () => {
-    Platform.OS = 'android'
+  // On Android a small gap below the status bar; on iOS right at the inset.
+  it.each([
+    ['android', 0, 30],
+    ['android', 24, 32],
+    ['android', 52, 60],
+    ['ios', 0, 30],
+    ['ios', 24, 30],
+    ['ios', 59, 59],
+  ] as const)('on %s with a top inset of %d, draws the toast at %d', async (os, inset, top) => {
+    Platform.OS = os
+    await render(<Window top={inset} />)
 
-    await render(
-      <ToasterNotificationProvider>
-        <Text>App</Text>
-      </ToasterNotificationProvider>
-    )
-
-    expect(screen.getByText('App')).toBeOnTheScreen()
-    expect(lastOffsetTop()).toBe(30)
+    expect(await topOfToast()).toBe(top)
   })
 
-  it('on Android, still places the toast below the status bar inside a SafeAreaProvider', async () => {
+  it('follows a top inset that changes, as on rotation', async () => {
     Platform.OS = 'android'
-    const {width, height} = require('react-native').Dimensions.get('screen')
+    await render(<Window top={52} />)
+    expect(await topOfToast()).toBe(60)
 
-    await render(
-      <SafeAreaFrameContext.Provider value={{x: 0, y: 0, width, height}}>
-        <SafeAreaInsetsContext.Provider value={{top: 52, bottom: 0, left: 0, right: 0}}>
-          <NotificationProvider>
-            <Text>App</Text>
-          </NotificationProvider>
-        </SafeAreaInsetsContext.Provider>
-      </SafeAreaFrameContext.Provider>
-    )
+    await screen.rerenderAsync(<Window top={0} />)
 
-    expect(lastOffsetTop()).toBe(60)
+    expect(flat(screen.getByTestId('toast-outlet-test-id')).top).toBe(30)
   })
 
   it('useOptionalSafeArea gives the corrected insets when both contexts are provided', async () => {
-    const {Dimensions} = require('react-native')
     const {width, height} = Dimensions.get('screen')
     const Probe = () => <Text testID='insets'>{JSON.stringify(useOptionalSafeArea())}</Text>
 

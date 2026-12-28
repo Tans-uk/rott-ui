@@ -27,7 +27,10 @@ export interface ToastStore {
   /** undefined: not known yet. */
   setScreenReader(on: boolean | undefined): void
   setTouchesBlocked(blocked: boolean): void
-  /** True once per toast: the first outlet that draws it plays the entrance. */
+  /**
+   * True once per toast: the first outlet that draws it plays the entrance. Never for a toast that
+   * is closing already.
+   */
   takeEntrance(id: string): boolean
   /** Adds an outlet above the others; the function takes it away. */
   addOutlet(outlet: object): () => void
@@ -168,7 +171,7 @@ export const createToastStore = (): ToastStore => {
     },
     takeEntrance: (id) => {
       const entry = find(id)
-      if (!entry || entry.entranceTaken) return false
+      if (!entry?.toast.open || entry.entranceTaken) return false
 
       entry.entranceTaken = true
 

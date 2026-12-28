@@ -13,36 +13,8 @@ import {Notification} from '../index'
 jest.unmock('../../../providers')
 jest.mock('rott.config', () => ({config: {}}), {virtual: true})
 
-/** Draws its toasts through renderType, as the real container does; see NotificationProvider.test. */
-jest.mock('react-native-toast-notifications', () => {
-  const {Component, createElement, Fragment} = require('react')
-  const {View} = require('react-native')
-
-  return {
-    __esModule: true,
-    default: class MockToastContainer extends Component<any, {toasts: any[]}> {
-      state = {toasts: [] as any[]}
-
-      show = (_message: string, options: any) => {
-        this.setState((state: any) => ({toasts: [...state.toasts, options]}))
-
-        return 'id'
-      }
-
-      render() {
-        return createElement(
-          View,
-          {testID: 'toasts', offsetTop: this.props.offsetTop},
-          this.state.toasts.map((toast: any, index: number) =>
-            createElement(Fragment, {key: index}, this.props.renderType[toast.type](toast))
-          )
-        )
-      }
-    },
-  }
-})
-
-const FRAME = 'notification-frame-test-id'
+/** What holds the toasts; its top is the top of the first one. */
+const TOASTS = 'toast-outlet-test-id'
 
 const mount = (referenceDevice?: {width: number; height: number}) =>
   render(<></>, {
@@ -70,18 +42,17 @@ afterEach(async () => {
 
 describe('toasts on a Duo', () => {
   it.each([
-    ['halfOpen', {start: 495.5, top: 0, width: 371.5, height: 669}],
-    ['closed', {start: 0, top: 0, width: 382, height: 678}],
-    ['upright', {start: 0, top: 475.5, width: 669, height: 475.5}],
-  ] as const)('%s: appear at the top of the area', async (name, frame) => {
+    ['halfOpen', {start: 495.5, top: 0, width: 371.5}],
+    ['closed', {start: 0, top: 0, width: 382}],
+    ['upright', {start: 0, top: 475.5, width: 669}],
+  ] as const)('%s: appear 30 below the top of the area', async (name, {top, ...column}) => {
     setPosture(name)
     const view = await mount()
     await show()
 
-    const area = view.getByTestId(FRAME)
-    expect(flat(area)).toMatchObject({position: 'absolute', ...frame})
-    expect(area.props.pointerEvents).toBe('box-none')
-    expect(view.getByTestId('toasts').props.offsetTop).toBe(30)
+    const toasts = view.getByTestId(TOASTS)
+    expect(flat(toasts)).toMatchObject({position: 'absolute', ...column, top: top + 30})
+    expect(toasts.props.pointerEvents).toBe('box-none')
     expect(cardWidth(view)).toBe(342)
   })
 
@@ -91,15 +62,15 @@ describe('toasts on a Duo', () => {
     const view = await mount()
     await show()
 
-    const area = flat(view.getByTestId(FRAME))
-    expect(area).toMatchObject({end: 495.5, width: 371.5})
-    expect(area.start).toBeUndefined()
+    const toasts = flat(view.getByTestId(TOASTS))
+    expect(toasts).toMatchObject({end: 495.5, width: 371.5})
+    expect(toasts.start).toBeUndefined()
   })
 
   it('leaves the screen as it is while there is no toast', async () => {
     setPosture('halfOpen')
 
-    expect((await mount()).queryByTestId(FRAME)).toBeNull()
+    expect((await mount()).queryByTestId(TOASTS)).toBeNull()
   })
 
   it('a toast on screen stays and moves when the phone folds', async () => {
@@ -108,7 +79,7 @@ describe('toasts on a Duo', () => {
     await show()
 
     await act(async () => setStalePosture('halfOpen', 'closed'))
-    expect(flat(view.getByTestId(FRAME)).width).toBe(382)
+    expect(flat(view.getByTestId(TOASTS)).width).toBe(382)
     await act(async () => setPosture('closed'))
     expect(view.getByText('Title')).toBeOnTheScreen()
   })
@@ -122,11 +93,13 @@ describe('toasts on a Duo', () => {
   })
 })
 
-it('has no area of its own on any other device, and keeps its 342', async () => {
+it('uses the whole width on any other device, and keeps its 342', async () => {
   setPosture('plainPhone')
   const view = await mount()
   await show()
 
-  expect(view.queryByTestId(FRAME)).toBeNull()
+  const toasts = flat(view.getByTestId(TOASTS))
+  expect(toasts).toMatchObject({left: 0, right: 0})
+  expect(toasts.width).toBeUndefined()
   expect(cardWidth(view)).toBe(display.px(342))
 })

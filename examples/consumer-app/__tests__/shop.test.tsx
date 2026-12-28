@@ -64,10 +64,7 @@ const openShop = async (product?: ProductId) => {
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const press = (name: string | RegExp) => fireEvent.press(button(name));
-/**
- * Presses "Add for $…", then lets the library's toast slide in: it sets its state on the next
- * animation frame.
- */
+/** Presses "Add for $…", then lets what it changes on the page settle. */
 const add = (name: string) =>
   act(async () => {
     fireEvent.press(button(name));

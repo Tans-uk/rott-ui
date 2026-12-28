@@ -20,7 +20,6 @@ module.exports = {
           'react-native-svg': './node_modules/react-native-svg',
           'react-native-svg-transformer': './node_modules/react-native-svg-transformer',
           'react-native-tab-view': './node_modules/react-native-tab-view',
-          'react-native-toast-notifications': './node_modules/react-native-toast-notifications',
           'react-native-worklets': './node_modules/react-native-worklets',
         },
         extensions: ['.ts', '.tsx', '.js', '.json'],
