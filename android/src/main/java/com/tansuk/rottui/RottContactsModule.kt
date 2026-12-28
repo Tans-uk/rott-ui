@@ -21,8 +21,8 @@ internal class RottContactsModule(reactContext: ReactApplicationContext) :
 
   /**
    * The call whose picker is open. Whoever takes it out settles its promise, so a promise settles
-   * once. Atomic because React Native calls [invalidate] on another thread; everything else here
-   * runs on the UI thread.
+   * once. Atomic because React Native calls [invalidate] on another thread; everything else that
+   * touches this field runs on the UI thread.
    */
   private val openCall = AtomicReference<Call?>(null)
 
