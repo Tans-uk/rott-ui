@@ -38,7 +38,7 @@ export const InputValidation: FC<InputValidationProps> = ({
         fontFamily='medium'
         variant={onColor}
         paddingRight={8}
-        flex={1}
+        flexShrink={1}
         style={{flexWrap: 'wrap'}}>
         {message}
       </Label>

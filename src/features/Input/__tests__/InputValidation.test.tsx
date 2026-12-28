@@ -20,3 +20,12 @@ describe('InputValidation -> readable message', () => {
     }
   )
 })
+
+describe('InputValidation -> long message', () => {
+  // Beside the icon a text that does not shrink is as wide as the whole row and leaves it.
+  it('wraps inside the row', async () => {
+    const {getByText} = await render(<InputValidation name='x' message='Msg' />)
+
+    expect(getByText('Msg')).toHaveStyle({flexShrink: 1})
+  })
+})
