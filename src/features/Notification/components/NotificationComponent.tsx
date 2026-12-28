@@ -1,12 +1,17 @@
 import React, {type FC, type JSX} from 'react'
 
+import type {AccessibilityProps} from 'react-native'
+
 import {useOverlayFrame, widthInFrame} from '../../../layout/useOverlayFrame'
 import {themeConfig} from '../../../providers'
 import {Item} from '../../Item'
 import {Label} from '../../Label'
 import {Pressable} from '../../Pressable'
 
-interface NotificationMessageProps {
+interface NotificationMessageProps extends Pick<
+  AccessibilityProps,
+  'accessibilityLabel' | 'accessibilityRole' | 'accessibilityActions' | 'onAccessibilityAction'
+> {
   title?: string
   description?: string | JSX.Element
   iconElement: React.ReactElement<any> | React.ReactNode
@@ -22,12 +27,20 @@ export const NotificationComponent: FC<NotificationMessageProps> = ({
   variantColor,
   onPress,
   onClose,
+  accessibilityLabel,
+  accessibilityRole,
+  accessibilityActions,
+  onAccessibilityAction,
 }) => {
   const frame = useOverlayFrame()
 
   return (
     <Pressable
       testID='notification-pressable-test-id'
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       onPress={() => {
         !!onPress && onPress()
         !!onClose && onClose()

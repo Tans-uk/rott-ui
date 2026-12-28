@@ -9,11 +9,13 @@ import {
   type NativeTouchEvent,
 } from 'react-native'
 
+import {formatMessage} from '../../../libs'
 import {Icon} from '../../Icon'
 import {NotificationComponent} from '../components'
 import {swipeOffset, swipeOutcome} from './swipe'
 import {toastLook} from './toastLook'
 import {TOAST_MOTION_MS, type Toast, type ToastStore} from './toastStore'
+import {toastText} from './toastText'
 
 import Animated, {
   ReduceMotion,
@@ -134,6 +136,8 @@ export const ToastItem: FC<ToastItemProps> = ({store, toast, top, reduceMotion})
 
   const {title, description, variant} = notification
   const {color, icon} = toastLook(variant)
+  // Also the name of the action: on iOS VoiceOver reads that one and never the label.
+  const close = formatMessage('COMMON.CLOSE')
 
   // The store knows at once that a toast closes, a rendered `open` only after the next render: the
   // second of two quick taps must not run it again.
@@ -160,6 +164,12 @@ export const ToastItem: FC<ToastItemProps> = ({store, toast, top, reduceMotion})
         iconElement={<Icon name={icon} width={20} height={20} mode='fill' color={color} />}
         onPress={onPress}
         onClose={() => store.hide(id)}
+        accessibilityLabel={toastText(notification)}
+        accessibilityRole={notification.onPress ? 'button' : undefined}
+        accessibilityActions={[{name: close, label: close}]}
+        onAccessibilityAction={({nativeEvent: {actionName}}) => {
+          if (actionName === close) store.hide(id)
+        }}
       />
     </Animated.View>
   )

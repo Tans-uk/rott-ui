@@ -8,20 +8,16 @@ import React, {
   type PropsWithChildren,
 } from 'react'
 
+import {AccessibilityInfo} from 'react-native'
+
 import {NotificationContext, NotificationModel, notificationRef} from '..'
+import {useScreenReaderEnabled} from '../../Alert/hooks/useScreenReaderEnabled'
 import {Item} from '../../Item'
 import {useNotification} from '../hooks'
 import {ToastOutlet} from '../toasts/ToastOutlet'
 import {createToastStore, type ToastStore} from '../toasts/toastStore'
 import {ToastStoreContext} from '../toasts/ToastStoreContext'
-
-const createStore = () => {
-  const store = createToastStore()
-  // Nothing here asks for the screen reader yet, and a toast with onPress would wait for the answer.
-  store.setScreenReader(false)
-
-  return store
-}
+import {toastText} from '../toasts/toastText'
 
 interface InitializeNotificationRefProps {
   /** Told that the provider is mounted, and that it has gone. */
@@ -57,7 +53,7 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   // This provider's own toasts. The store is there before any effect runs, so calls from
   // first-mount effects work, and a remounted provider never reaches the toasts of an old one.
   const storeRef = useRef<ToastStore>(null)
-  storeRef.current ??= createStore()
+  storeRef.current ??= createToastStore()
   const store = storeRef.current
   // Toasts on screen, open or closing.
   const notifications = useSyncExternalStore(store.subscribe, () => store.getToasts().length)
@@ -79,8 +75,15 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
   )
 
   const show = useCallback(
-    ({title, description, variant, onPress}: NotificationModel) =>
-      goneRef.current ? '' : store.show({title, description, variant, onPress}),
+    ({title, description, variant, onPress}: NotificationModel) => {
+      if (goneRef.current) return ''
+
+      const notification = {title, description, variant, onPress}
+      // Here and not where a toast is drawn: that happens again in every window it moves to.
+      AccessibilityInfo.announceForAccessibilityWithOptions(toastText(notification), {queue: true})
+
+      return store.show(notification)
+    },
     [store]
   )
 
@@ -123,6 +126,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
 
   const blockTouches = blockTouchesWhileVisible && notifications > 0
   useEffect(() => store.setTouchesBlocked(blockTouches), [store, blockTouches])
+
+  // Only a toast that can be pressed waits for a screen reader user, so nothing else asks for one.
+  const mayWait = useSyncExternalStore(store.subscribe, () =>
+    store.getToasts().some(({open, notification}) => open && !!notification.onPress)
+  )
+  const screenReader = useScreenReaderEnabled(mayWait)
+  useEffect(() => store.setScreenReader(screenReader), [store, screenReader])
 
   return (
     <NotificationContext.Provider value={contextValues}>

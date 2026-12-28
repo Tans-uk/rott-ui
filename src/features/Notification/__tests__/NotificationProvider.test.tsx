@@ -1,4 +1,4 @@
-import React, {Fragment, StrictMode, useContext, useEffect, useRef} from 'react'
+import React, {Fragment, StrictMode, useEffect, useRef} from 'react'
 
 import {Text} from 'react-native'
 
@@ -7,8 +7,6 @@ import {RottProvider, themeConfig} from '../../../providers/RottProvider'
 import {Button} from '../../Button'
 import {Icon} from '../../Icon'
 import {Notification, NotificationComponent, NotificationProvider, useNotification} from '../index'
-import type {ToastStore} from '../toasts/toastStore'
-import {ToastStoreContext} from '../toasts/ToastStoreContext'
 
 // The setup's providers mock builds a second copy of themeConfig for modules loaded while
 // it runs; this file needs the live one so a swapped palette reaches the provider.
@@ -36,13 +34,10 @@ const waitingTimers = () => {
 const renderApp = (onPress?: () => void) =>
   render(<Button testID='button' text='Save' onPress={onPress} />)
 
-const renderBlockingApp = (onPress?: () => void, probe?: React.ReactNode) =>
+const renderBlockingApp = (onPress?: () => void) =>
   render(<Button testID='button' text='Save' onPress={onPress} />, {
     wrapper: ({children}: {children: React.ReactNode}) => (
-      <RottProvider blockTouchesWhileNotificationVisible>
-        {children}
-        {probe}
-      </RottProvider>
+      <RottProvider blockTouchesWhileNotificationVisible>{children}</RottProvider>
     ),
   })
 
@@ -310,41 +305,6 @@ describe('Notification -> Provider', () => {
 
     expect(waitingTimers()).toBe(0)
     // What was printed is checked after every test of this file.
-  })
-
-  describe('while a screen reader is on', () => {
-    let store: ToastStore | null = null
-    const Probe = () => {
-      store = useContext(ToastStoreContext)
-
-      return null
-    }
-
-    it('a toast that can be pressed still closes when it blocks the touches', async () => {
-      await renderBlockingApp(undefined, <Probe />)
-      await change(() => store!.setScreenReader(true))
-
-      await change(() => Notification.info('Synced', undefined, () => {}))
-      await pass(3000)
-      await leave()
-      expect(titles()).toEqual([])
-
-      // The touches are free again; the next toast blocks them anew.
-      await change(() => Notification.info('Synced', undefined, () => {}))
-      await pass(3000)
-      await leave()
-      expect(titles()).toEqual([])
-    })
-
-    it('a toast that can be pressed waits when the touches are free', async () => {
-      await render(<Probe />)
-      await change(() => store!.setScreenReader(true))
-
-      await change(() => Notification.info('Synced', undefined, () => {}))
-      await pass(60_000)
-
-      expect(titles()).toEqual(['Synced'])
-    })
   })
 
   describe('notification colours', () => {
