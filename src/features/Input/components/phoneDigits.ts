@@ -30,9 +30,9 @@ const local = (digits: string) => digits.replace(/^0+/, '').slice(0, DIGITS)
 
 /**
  * The digits after the 0 of a number that arrives whole: pasted, autofilled, picked from the
- * contacts or given as `value`. It may start with `+90`, `0090`, `90` (when twelve digits follow
- * from it) or `0`; that prefix is dropped, and so is any 0 left in front. Spaces, hyphens,
- * brackets and dots are ignored.
+ * contacts or given as `value`. It may start with `+90`, `0090`, `90` (in a text of at least twelve
+ * digits), `090` (of at least thirteen) or `0`; that prefix is dropped, and so is any 0 left in
+ * front. Spaces, hyphens, brackets and dots are ignored.
  */
 export const phoneDigits = (text: string) => {
   const digits = digitsOf(text)
@@ -40,6 +40,7 @@ export const phoneDigits = (text: string) => {
 
   if (dialled(text).startsWith('+90')) rest = digits.slice(2)
   else if (digits.startsWith('0090')) rest = digits.slice(4)
+  else if (digits.length >= 13 && digits.startsWith('090')) rest = digits.slice(3)
   else if (digits.length >= 12 && digits.startsWith('90')) rest = digits.slice(2)
 
   return local(rest)
@@ -92,7 +93,7 @@ export const pickedPhoneDigits = (text: string): string | null => {
   const number = dialled(text.replace(/[,;].*/s, ''))
   if (isForeign(number)) return null
 
-  const digits = digitsOf(number.replace(/^(?:(?:\+|00)90|90(?=\d{10}))/, '')).replace(/^0+/, '')
+  const digits = digitsOf(number.replace(/^(?:(?:\+|00)90|0?90(?=\d{10}))/, '')).replace(/^0+/, '')
 
   return digits.length === DIGITS ? digits : null
 }

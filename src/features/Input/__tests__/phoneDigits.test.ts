@@ -43,6 +43,13 @@ describe('phoneDigits', () => {
     ['(+90) 532 123 45', '53212345'],
     ['Tel: +90 532 123 45', '53212345'],
     ['\u202A+90 532 123 45\u202C', '53212345'],
+    // A 0 in front of the country code, with a whole number behind it.
+    ['0 90 532 123 45 67', '5321234567'],
+    ['090 532 123 45 67', '5321234567'],
+    ['0 (90) 532 123 45 67', '5321234567'],
+    ['090 0532 123 45 67', '5321234567'],
+    // One digit less is a number that starts with 905.
+    ['090 532 123 45 6', '9053212345'],
   ])('reads %j as %j', (text, local) => {
     expect(phoneDigits(text)).toBe(local)
   })
@@ -57,7 +64,13 @@ describe('pickedPhoneDigits', () => {
     ['0532 123 45 67,,12', '5321234567'],
     ['0532 123 45 67;12', '5321234567'],
     ['\u202A+90 532 123 45 67\u202C', '5321234567'],
+    ['0 90 532 123 45 67', '5321234567'],
+    ['090 532 123 45 67', '5321234567'],
+    ['0 (90) 532 123 45 67', '5321234567'],
+    ['090 0532 123 45 67', '5321234567'],
     ['905 321 23 45', '9053212345'],
+    ['0905 321 23 45', '9053212345'],
+    ['090 532 123 45 6', null],
     ['(415) 555-2671', '4155552671'],
     ['+49 151 12345678', null],
     ['(+47) 21 23 45 67', null],
@@ -141,6 +154,7 @@ describe('a number pasted at a known place', () => {
     '7 905 321 23 45',
     '354 123 4567',
   ]
+  const PREFIXES = ['+90 ', '(+90) ', '+90 0', '0090', '90 ', '0 90 ', '0', 'Tel: 0', '']
   const spelled = (digits: string) => {
     const parts = [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6, 8), digits.slice(8)]
     const [area, ...rest] = parts
@@ -168,9 +182,7 @@ describe('a number pasted at a known place', () => {
           }
           for (const local of LOCALS) {
             for (const number of spelled(local)) {
-              for (const prefix of ['+90 ', '(+90) ', '+90 0', '0090', '90 ', '0', 'Tel: 0', '']) {
-                check(prefix + number, local)
-              }
+              for (const prefix of PREFIXES) check(prefix + number, local)
             }
           }
         }
@@ -204,7 +216,7 @@ describe('a number pasted at a known place', () => {
       const isTurkish = random(2) === 0
       const local = 1 + random(9) + digits(9)
       const pasted = isTurkish
-        ? pick(['+90', '(+90) ', '0090 ', '90', '0', '']) + separated(local)
+        ? pick(['+90', '(+90) ', '0090 ', '90', '090', '0', '']) + separated(local)
         : pick(['+', '00', '(+']) + pick(['1', '7', '20', '49', '98', '994']) + separated(digits(9))
 
       const got = paste(shown, start, end, pasted)
