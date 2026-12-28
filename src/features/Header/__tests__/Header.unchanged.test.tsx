@@ -2,7 +2,8 @@ import React, {Profiler} from 'react'
 
 import {renderTitleOnlyScreen, titleOnlyCases} from '../__fixtures__/titleOnlyScreen'
 // The output of the sources from before a Header could be asked for Back (commit 07b4a323).
-// Only the maxFontSizeMultiplier of the bar labels was added since.
+// Only the maxFontSizeMultiplier of the bar labels was added since, and the element that set the
+// system bars, which draws nothing now, went.
 import recorded from '../__fixtures__/titleOnlyScreen.json'
 import {act, render} from '../../../__tests__/utils/testUtils'
 import {resetPosture} from '../../../layout/__fixtures__/postures'

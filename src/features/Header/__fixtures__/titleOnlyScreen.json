@@ -39,16 +39,6 @@
                   {
                     "type": "View",
                     "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
-                  {
-                    "type": "View",
-                    "props": {
                       "style": {
                         "height": 0
                       }
@@ -518,16 +508,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
                   {
                     "type": "View",
                     "props": {
@@ -1003,16 +983,6 @@
                   {
                     "type": "View",
                     "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
-                  {
-                    "type": "View",
-                    "props": {
                       "style": {
                         "height": 0
                       }
@@ -1484,16 +1454,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
                   {
                     "type": "View",
                     "props": {

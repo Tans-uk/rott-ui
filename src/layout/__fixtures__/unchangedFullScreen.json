@@ -1010,16 +1010,6 @@
                                                 {
                                                   "type": "View",
                                                   "props": {
-                                                    "style": "light",
-                                                    "hidden": {
-                                                      "statusBar": true
-                                                    }
-                                                  },
-                                                  "children": null
-                                                },
-                                                {
-                                                  "type": "View",
-                                                  "props": {
                                                     "style": {
                                                       "height": 20
                                                     }
@@ -2350,16 +2340,6 @@
                                               "type": "View",
                                               "props": {},
                                               "children": [
-                                                {
-                                                  "type": "View",
-                                                  "props": {
-                                                    "style": "light",
-                                                    "hidden": {
-                                                      "statusBar": true
-                                                    }
-                                                  },
-                                                  "children": null
-                                                },
                                                 {
                                                   "type": "View",
                                                   "props": {

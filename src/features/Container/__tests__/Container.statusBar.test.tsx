@@ -5,7 +5,7 @@ import {Container} from '../components'
 
 const mockBars: {style?: unknown; hidden?: unknown}[] = []
 
-jest.mock('react-native-edge-to-edge', () => ({
+jest.mock('../../SystemBars', () => ({
   SystemBars: (props: {style?: unknown; hidden?: unknown}) => {
     mockBars.push(props)
 

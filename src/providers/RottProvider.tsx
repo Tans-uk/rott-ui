@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, type FC, type PropsWithChildren} from 'react'
+import React, {useEffect, useLayoutEffect, type FC, type PropsWithChildren} from 'react'
 
 import {initialState, RottUiContext} from '../contexts'
 import {
@@ -25,6 +25,7 @@ import {userLayout} from '../theme/userLayout'
 import {userModal} from '../theme/userModal'
 import {userReferenceDevice} from '../theme/userReferenceDevice'
 import {userTones} from '../theme/userTones'
+import {warnWithoutEdgeToEdge} from '../utils/warnWithoutEdgeToEdge'
 import {defaultThemeConfig} from './defaultThemeConfig'
 
 import {IntlProvider} from 'react-intl'
@@ -102,6 +103,8 @@ export const RottProvider: FC<RottProviderProps> = ({
   // Also when it is on: native remembers an 'off' from an earlier run.
   const isSideBarOff = themeConfig.layout?.sideBar === 'off'
   useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
+
+  useEffect(() => warnWithoutEdgeToEdge(), [])
 
   const cutOut = useCutOut()
 

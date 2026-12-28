@@ -16,12 +16,11 @@ import {type CommonUiProps, type Variant} from '../../../models'
 import {themeConfig} from '../../../providers'
 import {textcolorFromVariant, themeColorOrDefault} from '../../../utils/colorFromVariant'
 import {Pressable} from '../../Pressable'
+import {SystemBars} from '../../SystemBars'
 import {SideBarContext} from '../contexts'
 import {fillWithStrip, reservedStyle, useContainerSideBar} from '../hooks'
 import {ContainerStyles} from '../styles'
 import {SideBar} from './SideBar'
-
-import {SystemBars} from 'react-native-edge-to-edge'
 
 interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
   /** Centres the children both ways. */

@@ -30,14 +30,6 @@ exports[`ResultScreen Test matches the snapshot on first render 1`] = `
     >
       <View>
         <View
-          hidden={
-            {
-              "statusBar": true,
-            }
-          }
-          style="light"
-        />
-        <View
           style={
             {
               "height": 0,
@@ -461,14 +453,6 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     >
       <View>
         <View
-          hidden={
-            {
-              "statusBar": true,
-            }
-          }
-          style="light"
-        />
-        <View
           style={
             {
               "height": 0,
@@ -867,14 +851,6 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
     >
       <View>
         <View
-          hidden={
-            {
-              "statusBar": true,
-            }
-          }
-          style="light"
-        />
-        <View
           style={
             {
               "height": 0,
@@ -1259,14 +1235,6 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
       testID="result-container-test-id"
     >
       <View>
-        <View
-          hidden={
-            {
-              "statusBar": true,
-            }
-          }
-          style="light"
-        />
         <View
           style={
             {
@@ -1690,14 +1658,6 @@ exports[`ResultScreen Test title and description pass-through matches the snapsh
       testID="result-container-test-id"
     >
       <View>
-        <View
-          hidden={
-            {
-              "statusBar": true,
-            }
-          }
-          style="light"
-        />
         <View
           style={
             {

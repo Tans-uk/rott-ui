@@ -10,6 +10,19 @@ global.IS_REACT_NATIVE_TEST_ENVIRONMENT = true
 /** React 19 + RNTL: sync render must not use concurrent root or act() leaves a floating thenable */
 configure({concurrentRoot: false})
 
+// On Node 20 clearImmediate miscounts a handle that Jest's fake clock made, and no setImmediate
+// callback runs again. React Native's StatusBar, which every Container renders, keeps such a handle
+// across a switch back to real timers. Newer Node ignores what is not one of its own immediates; so
+// does this. src/__tests__/timerSwitch.test.ts covers it.
+{
+  const clearRealImmediate = global.clearImmediate
+  global.clearImmediate = (immediate: any) => {
+    if (immediate?._onImmediate) {
+      clearRealImmediate(immediate)
+    }
+  }
+}
+
 // React Native's mock reports a system text size twice the default (font scale 2). Every test
 // starts at the default, where snapshots are taken; a large-text test sets the size it needs
 // with setFontScale (src/__tests__/utils/fontScale.ts).
@@ -288,14 +301,6 @@ jest.mock('react-native/Libraries/Interaction/InteractionManager', () => {
 jest.mock('react-native-keyboard-controller', () =>
   require('react-native-keyboard-controller/jest')
 )
-
-jest.mock('react-native-edge-to-edge', () => {
-  const {View} = require('react-native')
-
-  return {
-    SystemBars: View,
-  }
-})
 
 jest.mock('./src/hooks/useSafeArea', () => ({
   useSafeArea: jest.fn(() => ({

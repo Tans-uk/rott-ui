@@ -32,11 +32,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {"style": "dark", "hidden": {"statusBar": true}},
-                    "children": null
-                  },
                   {"type": "View", "props": {"style": {"height": 0}}, "children": null},
                   {
                     "type": "View",
@@ -1256,11 +1251,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {"style": "dark", "hidden": {"statusBar": true}},
-                    "children": null
-                  },
                   {"type": "View", "props": {"style": {"height": 0}}, "children": null},
                   {
                     "type": "View",
@@ -2480,11 +2470,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {"style": "dark", "hidden": {"statusBar": true}},
-                    "children": null
-                  },
                   {"type": "View", "props": {"style": {"height": 0}}, "children": null},
                   {
                     "type": "View",
