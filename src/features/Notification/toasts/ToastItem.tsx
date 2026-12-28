@@ -132,7 +132,13 @@ export const ToastItem: FC<ToastItemProps> = ({store, toast, top, reduceMotion})
     if (fingers.current.length === 0) letGo()
   }
 
-  useEffect(() => () => store.release(id), [store, id])
+  // Only for its own fingers: one can be on the copy of this toast in the window that takes over.
+  useEffect(
+    () => () => {
+      if (fingers.current.length > 0) store.release(id)
+    },
+    [store, id]
+  )
 
   const {title, description, variant} = notification
   const {color, icon} = toastLook(variant)

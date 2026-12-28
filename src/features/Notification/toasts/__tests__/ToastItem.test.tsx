@@ -1,9 +1,10 @@
 import React, {StrictMode} from 'react'
 
-import {AccessibilityInfo, PanResponder} from 'react-native'
+import {AccessibilityInfo, PanResponder, View} from 'react-native'
 
-import {act, fireEvent, render, screen} from '../../../../__tests__/utils/testUtils'
+import {act, fireEvent, render, screen, within} from '../../../../__tests__/utils/testUtils'
 import {flat} from '../../../../layout/__fixtures__/overlays'
+import {ToastItem} from '../ToastItem'
 import {ToastOutlet} from '../ToastOutlet'
 import {createToastStore, type ToastStore} from '../toastStore'
 import {ToastStoreContext} from '../ToastStoreContext'
@@ -367,6 +368,33 @@ describe('ToastItem', () => {
       pass(3000)
 
       expect(isOpen()).toBe(false)
+    })
+  })
+
+  // On Android the window that loses a toast keeps its copy for a moment.
+  describe('a finger on one of two copies of it', () => {
+    const copies = (...windows: string[]) => (
+      <View>
+        {windows.map((window) => (
+          <View key={window} testID={window}>
+            <ToastItem store={store} toast={store.getToasts()[0]!} top={30} reduceMotion={false} />
+          </View>
+        ))}
+      </View>
+    )
+
+    it.each([
+      ['stops the time when it is on the one that stays', 'new', true],
+      ['lets the time go on when it is on the one that goes', 'old', false],
+    ])('%s', async (_, touched, open) => {
+      show()
+      await render(copies('new', 'old'), {wrapper: undefined})
+      const copy = within(screen.getByTestId(touched)).getByTestId(TOAST)
+      act(() => copy.props.onTouchStart({nativeEvent: {identifier: 'a'}}))
+      await screen.rerenderAsync(copies('new'))
+      pass(3000)
+
+      expect(isOpen()).toBe(open)
     })
   })
 
