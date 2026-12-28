@@ -289,7 +289,10 @@ export const ModalComponent: FC<ModalProps> = ({
   // The app's own onShow runs once this modal draws the toasts: one that it shows would otherwise
   // have its entrance in the window below.
   const [tellApp, setTellApp] = useState<() => void>()
-  useEffect(() => tellApp?.(), [tellApp])
+  useEffect(() => {
+    // Without a return: what the app's handler gives back is no clean-up.
+    tellApp?.()
+  }, [tellApp])
 
   const animatedStyles = useAnimatedStyle(
     () => ({
