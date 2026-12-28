@@ -33,10 +33,8 @@ Rott UI requires several peer dependencies for full functionality. Install them 
 npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-device-info react-native-tab-view \
-  react-native-toast-notifications react-native-keyboard-controller \
-  react-native-edge-to-edge react-native-worklets \
-  @react-native-community/datetimepicker
+  react-native-tab-view react-native-keyboard-controller \
+  react-native-worklets @react-native-community/datetimepicker
 ```
 
 ### Key Dependencies
@@ -86,6 +84,24 @@ buildscript {
 
 The contacts button of the [phone field](/docs/components/input-phone#contacts-picker) needs no
 permission, so add none to your `AndroidManifest.xml` for it.
+
+#### Edge to edge {#edge-to-edge}
+
+Rott UI needs the app to draw edge to edge. Set this line in `android/gradle.properties` and
+rebuild the app. Expo 54 sets it by itself; the React Native 0.81 template has it set to `false`.
+
+```properties title="android/gradle.properties"
+edgeToEdgeEnabled=true
+```
+
+Without it the space beside the keyboard and at the bottom of the screen is measured wrong, and a
+development build warns once.
+
+If the parent of your app's theme in `styles.xml` is a `Theme.EdgeToEdge…` one, which comes from
+`react-native-edge-to-edge`, and you uninstall that package, put back the matching
+`Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme, or the build fails.
+
+The [System Bars guide](../guides/system-bars.md) shows how to colour the two bars.
 
 #### Forward activity results {#forward-activity-results}
 

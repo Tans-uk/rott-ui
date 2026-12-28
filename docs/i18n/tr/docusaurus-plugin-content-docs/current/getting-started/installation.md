@@ -33,10 +33,8 @@ Rott UI'ın tüm işlevleriyle çalışması için birkaç peer dependency gerek
 npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-device-info react-native-tab-view \
-  react-native-toast-notifications react-native-keyboard-controller \
-  react-native-edge-to-edge react-native-worklets \
-  @react-native-community/datetimepicker
+  react-native-tab-view react-native-keyboard-controller \
+  react-native-worklets @react-native-community/datetimepicker
 ```
 
 ### Temel Dependency'ler {#key-dependencies}
@@ -86,6 +84,25 @@ buildscript {
 
 [Telefon alanının](/docs/components/input-phone#contacts-picker) rehber butonu izin istemez; bunun
 için `AndroidManifest.xml` dosyanıza izin eklemeyin.
+
+#### Edge to edge {#edge-to-edge}
+
+Rott UI, uygulamanın edge to edge çizmesini ister. `android/gradle.properties` içine şu satırı
+yazın ve uygulamayı rebuild edin. Expo 54 bunu kendisi yapar; React Native 0.81 template'inde değer
+`false`'tur.
+
+```properties title="android/gradle.properties"
+edgeToEdgeEnabled=true
+```
+
+Bu olmadan klavyenin yanındaki ve ekranın altındaki boşluk yanlış ölçülür; development build de bir
+kez uyarı verir.
+
+`styles.xml` içinde uygulama temanızın parent'ı `react-native-edge-to-edge`'den gelen bir
+`Theme.EdgeToEdge…` temasıysa ve o package'ı kaldırıyorsanız, karşılığı olan `Theme.AppCompat…`,
+`Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun; yoksa build başarısız olur.
+
+İki bar'ın nasıl renklendirileceği [System Bar'ları rehberinde](../guides/system-bars.md).
 
 #### Activity sonuçlarını iletin {#forward-activity-results}
 

@@ -106,6 +106,7 @@ const sidebars: SidebarsConfig = {
         'guides/testing',
         'guides/accessibility',
         'guides/iphone-duo',
+        'guides/system-bars',
       ],
     },
     {

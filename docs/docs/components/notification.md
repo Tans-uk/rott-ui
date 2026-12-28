@@ -19,6 +19,7 @@ bar when the app draws under it (edge to edge). On iPhone Duo the 30 points are 
 - 🎨 Four variants: success, warning, danger and info
 - ⏱️ Auto-dismiss after three seconds
 - 👆 Tap to act: pass an `onPress` callback
+- 🧹 Swipe up, left or right to close
 - 🖐️ Optional touch blocking while a toast is visible
 
 ## Basic Usage
@@ -36,6 +37,8 @@ Notification.info('New update available');
 A call made before `RottProvider` has rendered does nothing.
 :::
 
+Call these methods in event handlers and effects, not while a component renders: React warns then.
+
 ## With a Description and an Action
 
 ```tsx
@@ -46,6 +49,16 @@ Notification.info('New message', 'You have a new message from John', () =>
 
 The toast runs `onPress` when the user taps it, then closes.
 
+## How a Toast Behaves {#how-a-toast-behaves}
+
+- It closes after 3 seconds. The time stands still while a finger is on it, and goes on afterwards.
+- A tap runs `onPress` and closes it; without `onPress` it only closes. Two quick taps run `onPress`
+  once.
+- A swipe up, to the left or to the right closes it without running `onPress`. A pull down, or
+  letting go too early, brings it back.
+- At most three are open, the newest on top. A fourth closes the oldest.
+- With the system's reduced motion on, a toast fades in and out without sliding.
+
 ## Static Methods
 
 | Method | Parameters | Description |
@@ -54,15 +67,13 @@ The toast runs `onPress` when the user taps it, then closes.
 | `warning` | `(title: string, description?: string, onPress?: () => void)` | Show a warning toast |
 | `danger` | `(title: string, description?: string, onPress?: () => void)` | Show an error toast |
 | `info` | `(title: string, description?: string, onPress?: () => void)` | Show an info toast |
-| `show` | `({ title, description?, variant, onPress? })` | Show a toast; `variant` is `'success'`, `'warning'`, `'danger'` or `'info'` |
+| `show` | `({ title, description?, variant, onPress? })` | Show a toast; `variant` is `'success'`, `'warning'`, `'danger'`, `'info'` or another colour of your palette |
 | `hide` | `(id: string)` | Hide one toast; the methods above return its id |
 | `hideAll` | `()` | Hide every visible toast |
 
-`show` styles the `success`, `warning`, `danger` and `info` variants. Any other `variant`
-falls back to the library's plain toast, which shows only the title and ignores
-`description` and `onPress`.
-
-The toasts are rendered with `react-native-toast-notifications`.
+With another colour of your palette as `variant`, `show` gives the same card in that colour, with
+the icon of `info`; `description` and `onPress` work as usual. A `variant` that is neither one of the
+four kinds nor a colour of the palette looks like `info`.
 
 ## Blocking Touches While Visible
 

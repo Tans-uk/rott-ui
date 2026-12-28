@@ -45,7 +45,7 @@ Rott UI needs React Native 0.81 or later, React 19.1 or later and Node.js 20.19.
 Android, `minSdkVersion` 24 and `compileSdkVersion` 36. It has native code for iOS and Android, so
 run `pod install` and rebuild the app on both platforms after you install or update it.
 
-There are 15 peer dependencies, counting `react` and `react-native`. All of them are required for
+There are 12 peer dependencies, counting `react` and `react-native`. All of them are required for
 full functionality, except `react-native-tab-view`, which is optional.
 Without it, `TabWidget` tabs still switch on tap, but you cannot swipe between them. Swiping also
 needs `react-native-pager-view`.
@@ -54,10 +54,9 @@ needs `react-native-pager-view`.
 npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-svg-transformer react-native-device-info \
-  react-native-tab-view react-native-toast-notifications \
-  react-native-keyboard-controller react-native-edge-to-edge \
-  react-native-worklets @react-native-community/datetimepicker
+  react-native-svg-transformer react-native-tab-view \
+  react-native-keyboard-controller react-native-worklets \
+  @react-native-community/datetimepicker
 ```
 
 | Package | Required version |
@@ -67,16 +66,17 @@ npm install react react-native react-intl \
 | `@react-native-community/datetimepicker` | `>=8.0.0` |
 | `@shopify/flash-list` | `>=1.8.0` |
 | `react-intl` | `>=7.1.0` |
-| `react-native-device-info` | `>=14.0.0` |
-| `react-native-edge-to-edge` | `>=1.6.0` |
 | `react-native-keyboard-controller` | `>=1.17.3` |
 | `react-native-reanimated` | `>=4.0.0` |
 | `react-native-safe-area-context` | `>=5.4.1` |
 | `react-native-svg` | `>=15.12.0` |
 | `react-native-svg-transformer` | `>=1.5.1` |
 | `react-native-tab-view` | `>=4.0.2` (optional) |
-| `react-native-toast-notifications` | `>=3.4.0` |
 | `react-native-worklets` | `>=0.4.0` |
+
+### Android — edge to edge
+
+Set `edgeToEdgeEnabled=true` in `android/gradle.properties` and rebuild. Expo 54 does it by itself.
 
 ### Metro — SVG support
 
@@ -265,6 +265,8 @@ the `*-outline` border is the fallback when neither is passed.
 ## Components
 
 33 components. Full props for each are in the [documentation](https://docs-rottui.tansuk.dev/docs/components/overview).
+`SystemBars` draws nothing and is not counted: it sets the colour of the status bar and of Android's
+navigation bar, see the [guide](https://docs-rottui.tansuk.dev/docs/guides/system-bars).
 
 | Group | Components |
 |---|---|

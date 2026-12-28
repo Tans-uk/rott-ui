@@ -13,6 +13,74 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.20.0 {#0200}
+
+**Kütüphane system bar'ları kendisi ayarlıyor, toast'ları kendisi çiziyor ve üç package peer
+dependency listesinden çıkıyor.** `SystemBars` yeni, toast'lar yukarı kaydırılabiliyor, notch ve
+Dynamic Island flag'leri yeni telefonlarda doğru. Android'de yeni native kod var ve native package'lar
+gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da rebuild alması gerekiyor.
+
+### Breaking change'ler {#breaking-changes-0200}
+
+- **`react-native-edge-to-edge`, `react-native-toast-notifications` ve `react-native-device-info`
+  artık peer dependency değil.** Artık 12 tane var, `react-native-tab-view` yine opsiyonel.
+  Migration:
+  1. `android/gradle.properties` içinde `edgeToEdgeEnabled=true` yazın. Expo 54 bunu kendisi yapar.
+     Bkz. [Edge to edge](./getting-started/installation.md#edge-to-edge).
+  2. Uygulama temanızın parent'ı bir `Theme.EdgeToEdge…` temasıysa, karşılığı olan
+     `Theme.AppCompat…`, `Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun.
+     O style'lar `react-native-edge-to-edge`'e ait; aksi halde build başarısız olur. Üç butonlu
+     navigation'daki yarı saydam şerit de onlarla birlikte gider.
+  3. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
+     package'ı tutun ve kendi `package.json`'ınızda listeleyin. `react-native-edge-to-edge`'i tutan
+     bir uygulama onun `SystemBars`'ını kütüphaneninkiyle yan yana kullanmamalı.
+  4. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'auto'`, `'inverted'`,
+     navigation bar'ı gizleme ve static method'ların karşılığı yok.
+  5. `deviceInfo.totalMemory` okumayı bırakın: `useRottContext()` artık onu vermiyor.
+  6. Pod'ları yeniden kurun ve iki platformda da rebuild alın. Native kod yalnız New Architecture'ı
+     destekler. Rebuild'e kadar Android navigation bar'ı sistemin rengini korur.
+- **`ToasterNotificationProvider` artık export edilmiyor.** `toastRef`'inin tipi
+  `react-native-toast-notifications`'tan geliyordu. Migration: `RottProvider` ya da
+  `NotificationProvider` kullanın.
+
+### Eklenenler {#added-0200}
+
+- **`SystemBars`**, status bar'daki ve Android navigation bar'ındaki ikon ve butonların rengini
+  ayarlar ve status bar'ı gizler. Bkz. [System Bar'ları rehberi](./guides/system-bars.md).
+- **Yukarı kaydırmak da toast'u kapatıyor** (sola ve sağa kaydırmak gibi) ve **üzerinde parmak varken
+  toast'un süresi duruyor.**
+
+### Değişiklikler {#changed-0200}
+
+- **Status bar tek bir stack.** `Container`, `SystemBars` ve React Native'in kendi `StatusBar`'ı
+  birlikte sayılır; değer değer, en son mount edilen kazanır.
+- **Son `SystemBars` ya da `Container` gidince status bar yeniden görünüyor.** Önceden gizli
+  kalıyordu. Kontrol edin: `Container`'lı ekranları olan bir uygulamadaki `Container`'sız ekranlar.
+- **En çok üç toast açık olur.** Dördüncüsü en eskisini kapatır. Önceden sınır yoktu.
+- **`variant` olarak paletinizdeki başka bir rengi alan toast** artık o renkte aynı kart: `info`
+  ikonu, description ve `onPress` ile. Önceden yalnız title gösteren gri bir kutuydu.
+- **Toast'a hızlı iki dokunuş `onPress`'i bir kez çalıştırır.**
+- **Sistemde reduced motion açıkken toast kaymadan fade eder.**
+- **Full-screen modal'ın header'ı artık cut-out'lu her iPhone'da ölçülen safe area'yı, en az 54 point
+  olmak üzere, boş bırakıyor.** `react-native-device-info`'nun tanıdığı telefonlarda, Dynamic Island
+  varsa birkaç point aşağı iner; notch'lı daha yeni bir telefonda o 54 point'e kadar inebilir.
+- **Android'de `hasNotch` yalnız status bar yüksekliğine bakıyor;** `react-native-device-info`'nun
+  model listesi kullanılmıyor.
+- Kontrol edin: snapshot testlerinden toast package'ının her zaman çizdiği iki boş container ve
+  `Container` içindeki eski `SystemBars` element'i çıkar.
+
+### Düzeltmeler {#fixed-0200}
+
+- **`hasNotch` ve `hasDynamicIsland` yeni iPhone'larda doğru.** Model adı listesinden geliyorlardı;
+  bu yüzden kurulu `react-native-device-info`'dan yeni bir telefonda ikisi de `false`'tu. Artık
+  pencerenin safe area'sından geliyorlar. iPad'de ve iPhone Duo'da ikisi de `false`.
+- **React Native'in `SafeAreaView`'i için deprecation uyarısı artık toast'lardan gelmiyor.**
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0200}
+
+- Gerçek bir telefonda hiçbir şey denenmedi. Android 15'ten eski sürümler kontrol edilmedi; özellikle
+  Android 8.0'ın navigation bar'ı çalıştırılmadı. Eski architecture kontrol edilmedi.
+
 ## 0.19.0 {#0190}
 
 **İzin istemeyen bir rehber seçicisi ve beş package daha az.** Telefon alanı sistemin kendi seçicisini

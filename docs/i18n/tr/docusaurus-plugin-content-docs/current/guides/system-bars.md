@@ -1,0 +1,105 @@
+---
+sidebar_position: 8
+title: System Bar'ları
+description: "Rott UI'ın SystemBars component'i ile status bar'ın ve Android navigation bar'ının rengini ayarlayın ya da status bar'ı gizleyin."
+---
+
+# System Bar'ları
+
+`SystemBars`, iki system bar'daki ikon ve butonların rengini ayarlar ve üsttekini gizler. Hiçbir şey
+çizmez. Bir [Container](../components/container.md#status-bar) sizin yerinize bir tane render eder;
+yani ona yalnız ekran başka bir şey istediğinde ihtiyacınız olur.
+
+```tsx
+import {SystemBars} from '@tansuk/rott-ui'
+
+<SystemBars style='light' />
+```
+
+## Props {#props}
+
+| Prop | Tip | Default | Açıklama |
+|------|------|---------|-------------|
+| `style` | `'light' \| 'dark' \| {statusBar?, navigationBar?}` | - | İkon ve butonların rengi: koyu bir yüzey için `'light'`, açık bir yüzey için `'dark'`. Tek bir değer iki bar için de geçerlidir |
+| `hidden` | `boolean \| {statusBar?}` | - | Üstteki bar'ı gizler. Alttaki hiçbir zaman gizlenmez |
+
+`SystemBarsProps` ve `SystemBarStyle` tipleri de export edilir. Navigation bar kısmı Android içindir;
+iOS'ta hiçbir şey yapmaz.
+
+```tsx
+<SystemBars style={{statusBar: 'light', navigationBar: 'dark'}} />
+<SystemBars hidden />
+```
+
+## Hangisi kazanır {#which-one-wins}
+
+Mount edilmiş `SystemBars`'lar bir stack oluşturur. **Değer değer, en son mount edilen kazanır:**
+birinin boş bıraktığı değer ondan önce mount edilenden gelir. Unmount olunca önceki değerler geri
+döner. Mount edilmiş birinin props'unu değiştirmek onu öne taşımaz.
+
+- `Container` kendi `SystemBars`'ını render eder: ikonları arka plana uyar ve `showStatusBar` set
+  edilmedikçe status bar'ı gizler.
+- Üstteki bar için React Native'in kendi `StatusBar`'ı da aynı stack'in parçasıdır.
+- Sonuncusu da gidince status bar yeniden görünür. `Container`'ı olmayan bir ekranda bar vardır.
+- Mount edilmiş hiçbiri bir renk vermiyorsa, renk sistemin light ya da dark temasına uyandır.
+
+## Tab'ler ve stack'ler {#tabs-and-stacks}
+
+Mount edilmiş kalan bir ekran (bir tab ya da stack'te en üstte olmayan bir ekran), kullanıcı ona
+döndüğünde bar'ları geri almaz. `SystemBars`'ı yalnız ekran focus'tayken, `Container`'ının içinde ya
+da ondan sonra render edin; böylece `Container`'ınkinden sonra mount olur. React Navigation ile:
+
+```tsx
+import {useIsFocused} from '@react-navigation/native'
+import {Container, SystemBars} from '@tansuk/rott-ui'
+
+/** `over`, status bar'ın altında duran yüzeydir: ikonlar ters tonu alır. */
+function ScreenStatusBar({over}: {over: 'dark' | 'light'}) {
+  const focused = useIsFocused()
+
+  return focused ? (
+    <SystemBars style={over === 'dark' ? 'light' : 'dark'} hidden={{statusBar: false}} />
+  ) : null
+}
+
+export function HomeScreen() {
+  return (
+    <Container>
+      <ScreenStatusBar over='dark' />
+      {/* Ekranın içeriği */}
+    </Container>
+  )
+}
+```
+
+## Android {#android}
+
+### Edge to edge {#edge-to-edge}
+
+Rott UI, `android/gradle.properties` içinde `edgeToEdgeEnabled=true` ve ardından bir rebuild ister.
+Bkz. [Kurulum](../getting-started/installation.md#edge-to-edge). Kapalıysa development build bir kez
+uyarı verir.
+
+### Navigation bar {#navigation-bar}
+
+- Android 8.1 ve üstünde bar istediğiniz rengi alır; sistemin üç butonun altına çizdiği yarı saydam
+  şerit de olmaz.
+- Android 8.1'den önce, ekranlar ne isterse istesin, bar açık renkli butonlarla koyu kalır.
+- Bir sheet ya da modal açıkken onun penceresinde butonlar sistemin kendi rengindedir ve şerit durur.
+
+Android activity'yi yeniden oluşturduğunda (örneğin ayarlardan font boyutu değiştirildiğinde)
+bar'lar yine ekranların istediği gibi olur.
+
+## Kendi `StatusBar`'ınız {#your-own-statusbar}
+
+- `translucent` vermeyin. `react-native-keyboard-controller`'ın eski sürümlerinde (örneğin 1.18.5),
+  `<StatusBar translucent={false}>` uygulamanın üstünde boş bir şerit bırakır.
+- Static `StatusBar.setBarStyle`'a güvenmeyin. Android'de, hiçbiri renk vermiyorken bir `SystemBars`
+  mount olduğunda, değiştiğinde ya da gittiğinde üzerine yazılır; çünkü ikonlar o durumda sistemin
+  temasını izler. Bunun yerine bir `StatusBar` ya da `SystemBars` render edin.
+
+## `react-native-edge-to-edge`'den geçiş {#from-react-native-edge-to-edge}
+
+`SystemBars` import'unu `@tansuk/rott-ui` olarak değiştirin. `style` ve `hidden` prop'ları aynı
+değerleri alır; ancak `'auto'`, `'inverted'`, navigation bar'ı gizleme ve static method'lar yoktur.
+Diğer adımlar [release notes](../release-notes.md#breaking-changes-0200) içindedir.

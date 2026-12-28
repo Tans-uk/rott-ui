@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Container
-description: "Container is the React Native screen root wrapper: it keeps the top safe area, paints the background and manages the status bar."
+description: "Container is the React Native screen root wrapper: it keeps the top safe area, paints the background and sets the system bars."
 ---
 
 # Container
 
-The Container component is the root wrapper for your screens. It keeps the space for the top safe area, paints the screen background and manages the status bar.
+The Container component is the root wrapper for your screens. It keeps the space for the top safe area, paints the screen background and sets the system bars.
 It adds no padding of its own.
 
 ## Features
@@ -66,6 +66,10 @@ shows, so a Container inside another, or on a screen opened later, wins over the
   {/* Light status bar icons */}
 </Container>
 ```
+
+The Container does this with a [SystemBars](../guides/system-bars.md), which also gives the buttons of
+Android's navigation bar the same colour as the status bar icons. On a screen that stays mounted,
+such as a tab, see [Tabs and stacks](../guides/system-bars.md#tabs-and-stacks).
 
 ## iPhone Duo
 

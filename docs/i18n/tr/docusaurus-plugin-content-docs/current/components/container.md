@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Container
-description: "Container, React Native ekranlarının root wrapper'ıdır: üst safe area boşluğunu korur, arka planı ve status bar'ı yönetir."
+description: "Container, React Native ekranlarının root wrapper'ıdır: üst safe area boşluğunu korur, arka planı boyar ve system bar'ları ayarlar."
 ---
 
 # Container
 
-Container component'i, ekranlarınızın root wrapper'ıdır. Üstteki safe area için boşluğu korur, ekranın arka planını boyar ve status bar'ı yönetir. Kendi
+Container component'i, ekranlarınızın root wrapper'ıdır. Üstteki safe area için boşluğu korur, ekranın arka planını boyar ve system bar'ları ayarlar. Kendi
 başına padding eklemez.
 
 ## Özellikler {#features}
@@ -67,6 +67,10 @@ dıştakine göre kazanır.
   {/* Açık status bar ikonları */}
 </Container>
 ```
+
+Container bunu bir [SystemBars](../guides/system-bars.md) ile yapar; o da Android navigation bar'ının
+butonlarına status bar ikonlarıyla aynı rengi verir. Tab gibi mount edilmiş kalan bir ekran için bkz.
+[Tab'ler ve stack'ler](../guides/system-bars.md#tabs-and-stacks).
 
 ## iPhone Duo {#iphone-duo}
 

@@ -146,12 +146,17 @@ export default function App() {
 
 ## Cihaz Algılama {#device-detection}
 
-Rott UI, `react-native-device-info` kullanarak cihaz özelliklerini otomatik olarak algılar:
+`useRottContext`, ekranda bir cut-out olup olmadığını söyler. Rott UI bunu bir model listesinden
+değil, pencerenin safe area inset'lerinden okur:
 
-- **hasNotch**: Cihazda notch olup olmadığını algılar (iPhone X ve sonrası)
-- **hasDynamicIsland**: Cihazda Dynamic Island olup olmadığını algılar (iPhone 14 Pro ve sonrası)
+- **hasNotch**: iPhone'da notch ya da Dynamic Island varsa `true`. Android'de status bar 24'ten
+  yüksekse `true`.
+- **hasDynamicIsland**: Dynamic Island'lı bir iPhone'da `true`. Android'de her zaman `false`.
 
-Bu değerlere uygulamanızın her yerinden `useRottContext` hook'u ile erişebilirsiniz:
+iPad'de ve iPhone Duo'da ikisi de `false`'tur. Bir flag bir kez `true` olduysa `true` kalır.
+
+`useRottContext`, `operatingSystemVersion` ve `apiLevel` (iOS'ta `-1`) içeren `deviceInfo`'yu da
+verir.
 
 ```tsx
 import { useRottContext } from '@tansuk/rott-ui';

@@ -13,6 +13,75 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.20.0
+
+**The library sets the system bars and draws its toasts itself, and three packages leave the peer
+dependencies.** `SystemBars` is new, the toasts can be swiped up, and the notch and Dynamic Island
+flags are right on new phones. There is new native code on Android and native packages are gone, so
+apps have to reinstall pods and rebuild on both platforms.
+
+### Breaking changes {#breaking-changes-0200}
+
+- **`react-native-edge-to-edge`, `react-native-toast-notifications` and `react-native-device-info`
+  are no longer peer dependencies.** There are 12 now, `react-native-tab-view` still optional.
+  Migration:
+  1. Set `edgeToEdgeEnabled=true` in `android/gradle.properties`. Expo 54 does it by itself. See
+     [Edge to edge](./getting-started/installation.md#edge-to-edge).
+  2. If your app theme's parent is a `Theme.EdgeToEdge…` one, put back the matching
+     `Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme. Those styles
+     belong to `react-native-edge-to-edge`, so the build fails otherwise. The half transparent strip
+     under three-button navigation goes with them.
+  3. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
+     and list it in your own `package.json`. An app that keeps `react-native-edge-to-edge` must not
+     use its `SystemBars` next to the library's.
+  4. Take `SystemBars` from `@tansuk/rott-ui`. `'auto'`, `'inverted'`, hiding the navigation bar and
+     the static methods of the package's component have no counterpart.
+  5. Stop reading `deviceInfo.totalMemory`: `useRottContext()` no longer has it.
+  6. Reinstall pods and rebuild on both platforms. The native code supports the New Architecture
+     only. Until the rebuild, the navigation bar on Android keeps the system's colour.
+- **`ToasterNotificationProvider` is no longer exported.** Its `toastRef` was typed by
+  `react-native-toast-notifications`. Migration: use `RottProvider` or `NotificationProvider`.
+
+### Added {#added-0200}
+
+- **`SystemBars`** sets the colour of the icons and buttons in the status bar and in Android's
+  navigation bar, and hides the status bar. See the [System Bars guide](./guides/system-bars.md).
+- **A swipe up closes a toast,** as a swipe to the left or right does, and **a toast's time stands
+  still while a finger is on it.**
+
+### Changed {#changed-0200}
+
+- **The status bar is one stack.** `Container`, `SystemBars` and React Native's own `StatusBar` count
+  together, and the last mounted one wins, value by value.
+- **The status bar shows again when the last `SystemBars` or `Container` goes.** It stayed hidden
+  before. Check: screens without a `Container` in an app that has screens with one.
+- **At most three toasts are open.** A fourth closes the oldest. There was no limit.
+- **A toast with another colour of your palette as `variant`** is the same card in that colour, with
+  the icon of `info`, its description and `onPress`. It was a grey box with the title alone.
+- **Two quick taps on a toast run `onPress` once.**
+- **With the system's reduced motion on, a toast fades without sliding.**
+- **A full-screen modal's header keeps the measured safe area free, and at least 54 points,** on
+  every iPhone with a cut-out. On phones that `react-native-device-info` knew, it moves down by a
+  few points where there is a Dynamic Island; on a newer phone with a notch it can move down to
+  those 54 points.
+- **On Android, `hasNotch` follows the height of the status bar alone,** without the model list of
+  `react-native-device-info`.
+- Check: snapshot tests lose the two empty containers that the toast package always drew, and the
+  element of the old `SystemBars` in a `Container`.
+
+### Fixed {#fixed-0200}
+
+- **`hasNotch` and `hasDynamicIsland` are right on new iPhones.** They came from a list of model
+  names, so both were `false` on a phone newer than the installed
+  `react-native-device-info`. They now come from the safe area of the window. On an iPad and an
+  iPhone Duo both are `false`.
+- **The deprecation warning for React Native's `SafeAreaView` no longer comes from the toasts.**
+
+### Needs a device check {#needs-a-device-check-0200}
+
+- Nothing was tried on a real phone. Android below 15 was not checked; in particular, the navigation
+  bar of Android 8.0 was not run. The old architecture was not checked.
+
 ## 0.19.0
 
 **A contact picker that needs no permission, and five packages fewer.** The phone field opens the

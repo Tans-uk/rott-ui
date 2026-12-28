@@ -19,6 +19,7 @@ Toast pencerenin üstünden 30 point aşağıda başlar; status bar gerektirdiğ
 - 🎨 Dört variant: success, warning, danger ve info
 - ⏱️ Üç saniye sonra otomatik kapanma
 - 👆 Dokunarak aksiyon: bir `onPress` callback'i verin
+- 🧹 Kapatmak için yukarı, sola ya da sağa kaydırma
 - 🖐️ Toast görünürken opsiyonel touch engelleme
 
 ## Temel Kullanım {#basic-usage}
@@ -36,6 +37,9 @@ Notification.info('New update available');
 `RottProvider` render edilmeden önce yapılan bir çağrı hiçbir şey yapmaz.
 :::
 
+Bu method'ları bir component render olurken değil, event handler'larda ve effect'lerde çağırın;
+render sırasında React uyarı verir.
+
 ## Açıklama ve Aksiyon ile {#with-a-description-and-an-action}
 
 ```tsx
@@ -46,6 +50,16 @@ Notification.info('New message', 'You have a new message from John', () =>
 
 Kullanıcı toast'a dokunduğunda toast `onPress`'i çalıştırır, ardından kapanır.
 
+## Toast Nasıl Davranır {#how-a-toast-behaves}
+
+- 3 saniye sonra kapanır. Üzerinde parmak varken süre durur, sonra kaldığı yerden devam eder.
+- Dokunmak `onPress`'i çalıştırır ve toast'u kapatır; `onPress` yoksa yalnız kapatır. Hızlı iki
+  dokunuş `onPress`'i bir kez çalıştırır.
+- Yukarı, sola ya da sağa kaydırmak `onPress`'i çalıştırmadan kapatır. Aşağı çekmek ya da erken
+  bırakmak toast'u yerine döndürür.
+- En çok üç toast açık olur; en yenisi en üsttedir. Dördüncüsü en eskisini kapatır.
+- Sistemde reduced motion açıkken toast kaymadan, yalnız fade ile girer ve çıkar.
+
 ## Static Method'lar {#static-methods}
 
 | Method | Parametreler | Açıklama |
@@ -54,15 +68,13 @@ Kullanıcı toast'a dokunduğunda toast `onPress`'i çalıştırır, ardından k
 | `warning` | `(title: string, description?: string, onPress?: () => void)` | Uyarı toast'u gösterir |
 | `danger` | `(title: string, description?: string, onPress?: () => void)` | Hata toast'u gösterir |
 | `info` | `(title: string, description?: string, onPress?: () => void)` | Bilgi toast'u gösterir |
-| `show` | `({ title, description?, variant, onPress? })` | Toast gösterir; `variant` `'success'`, `'warning'`, `'danger'` ya da `'info'` olur |
+| `show` | `({ title, description?, variant, onPress? })` | Toast gösterir; `variant` `'success'`, `'warning'`, `'danger'`, `'info'` ya da paletinizdeki başka bir renk olur |
 | `hide` | `(id: string)` | Tek bir toast'u gizler; yukarıdaki method'lar id'sini döndürür |
 | `hideAll` | `()` | Görünen tüm toast'ları gizler |
 
-`show`, `success`, `warning`, `danger` ve `info` variant'larını style'lar. Başka herhangi
-bir `variant`, kütüphanenin yalnızca title gösteren ve `description` ile `onPress`'i yok
-sayan sade toast'una düşer.
-
-Toast'lar `react-native-toast-notifications` ile render edilir.
+`variant` olarak paletinizdeki başka bir renk verilirse `show` aynı kartı o renkte, `info` ikonuyla
+gösterir; `description` ve `onPress` her zamanki gibi çalışır. Dört türden biri de paletteki bir renk
+de olmayan bir `variant`, `info` gibi görünür.
 
 ## Görünürken Touch'ları Engelleme {#blocking-touches-while-visible}
 
