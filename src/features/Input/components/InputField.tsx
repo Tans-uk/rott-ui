@@ -48,7 +48,7 @@ export const IconSlot: FC<IconSlotProps> = ({
   centerY,
   defaultVariant,
 }) => {
-  const {onPress, width, height, accessibilityLabel, ...iconProps} = icon
+  const {onPress, width, height, accessibilityLabel, disabled, ...iconProps} = icon
   const spacing = side === 'left' ? {marginRight: gap} : {marginLeft: gap}
   const fallback = InputStyleNormalizer({size}).icon
 
@@ -97,6 +97,7 @@ export const IconSlot: FC<IconSlotProps> = ({
       justifyContentCenter
       accessibilityRole='button'
       accessibilityLabel={accessibilityLabel}
+      {...(disabled && {disabled, accessibilityState: {disabled}})}
       {...spacing}
       style={top}
       onPress={(event: GestureResponderEvent) => {

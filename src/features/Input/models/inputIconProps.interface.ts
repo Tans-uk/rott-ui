@@ -10,4 +10,9 @@ export interface InputIconProps extends IconProps {
    * handlers must not rely on it.
    */
   onPress?: (event: GestureResponderEvent) => void
+  /**
+   * Disables the icon's button: a press does nothing, a screen reader calls it disabled, and a row
+   * does not offer it as an action. Without `onPress` there is no button and this does nothing.
+   */
+  disabled?: boolean
 }

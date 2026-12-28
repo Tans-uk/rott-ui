@@ -38,6 +38,11 @@ import { Skeleton } from '@tansuk/rott-ui';
 The skeleton is also still when the phone asks for less motion (Reduce Motion on iOS, Remove
 animations on Android), and stops if that is turned on while it shows.
 
+## Testing {#testing}
+
+The shimmer is drawn with `react-native-svg`. If your Jest setup mocks that package by hand, the
+mock needs `Defs`, `LinearGradient`, `Rect` and `Stop` as well as `Svg`.
+
 ## Props
 
 | Prop | Type | Default | Description |

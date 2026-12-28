@@ -56,7 +56,7 @@ Tarih ve select alanları kendi metnini okuyan butonlardır; `label` ile adland�
 | Tarih alanının takvim ikonu | Select Date / Tarih Seç |
 | Telefon alanının rehber butonu | Choose from contacts / Rehberden seç |
 | IBAN temizle | Clear / Temizle |
-| IBAN QR | Scan QR code / QR kodu tara |
+| IBAN QR, `rightIcon.onPress` ile | Scan QR code / QR kodu tara |
 
 Bir adı, o ikona `accessibilityLabel` vererek değiştirirsiniz:
 
@@ -85,8 +85,8 @@ adlı bir kilit: o adla okunur ve buton değildir.
 Satırdaki `onPress`'i ve `accessibilityLabel`'ı olan bir ikon, o label ile adlandırılan bir
 accessibility action olarak satıra eklenir: VoiceOver'ın Actions rotor'unda ve TalkBack'in actions
 menüsünde. Action ikonun `onPress`'ini çağırır; satırın kendi basması default action olarak kalır.
-Devre dışı bir `CommonItem`, select ya da checkbox satırı hiçbirini sunmaz. Aynı label'lı iki ikon
-bir kez sunulur, soldaki.
+Devre dışı bir `CommonItem`, select ya da checkbox satırı hiçbirini sunmaz; `disabled` verilen bir
+ikon da sunulmaz. Aynı label'lı iki ikon bir kez sunulur, soldaki.
 
 ### Sizin adlandırmanız gerekenler {#what-you-must-name}
 

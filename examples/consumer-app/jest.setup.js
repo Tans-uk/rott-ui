@@ -58,6 +58,10 @@ jest.mock('react-native-device-info', () =>
 
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'))
 
+// Reanimated's mock loads Worklets, which throws without its native part. The package's own mock
+// stands in for it; its Jest resolver would replace React Native's, which the preset sets.
+jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'))
+
 jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'))
 
 jest.mock('@react-native-community/datetimepicker', () => 'DateTimePicker')
@@ -75,6 +79,23 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
   }
 
   return {__esModule: true, default: NativeEventEmitter}
+})
+
+// React Native 0.81 warns once when anything reads its own SafeAreaView, and
+// react-native-toast-notifications draws with it. Only that read passes in silence: one of the
+// library's or the app's own still warns, and fails the tests that expect no warning.
+jest.mock('react-native/Libraries/Utilities/warnOnce', () => {
+  const {default: warnOnce} = jest.requireActual('react-native/Libraries/Utilities/warnOnce')
+  const isFromToasts = () => new Error().stack.includes('react-native-toast-notifications')
+
+  return {
+    __esModule: true,
+    default: (key, message) => {
+      if (key !== 'safe-area-view-deprecated' || !isFromToasts()) {
+        warnOnce(key, message)
+      }
+    },
+  }
 })
 
 // The package's own mock: React Navigation reads its contexts and initial metrics too.

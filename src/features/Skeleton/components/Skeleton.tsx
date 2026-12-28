@@ -7,8 +7,8 @@ import {display} from '../../../utils'
 import {absoluteFill} from '../../../utils/absoluteFill'
 import {Item} from '../../Item'
 import type {SkeletonStyleProps} from '../models'
+import {SkeletonGradient} from './SkeletonGradient'
 
-import LinearGradient from 'react-native-linear-gradient'
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -61,11 +61,6 @@ export const Skeleton: FC<SkeletonProps> = ({
       ],
     }
   }, [])
-
-  const getGradientProps = () => ({
-    start: {x: 0, y: 0},
-    end: {x: 1, y: 0},
-  })
 
   // null until the system setting is read, so the shimmer never starts against reduce motion.
   // Only a skeleton that may shimmer reads it: a still or hidden one has no use for the answer,
@@ -125,14 +120,7 @@ export const Skeleton: FC<SkeletonProps> = ({
       overflowHidden
       backgroundColor={backgroundColor}>
       <Animated.View style={animatedGradientStyle}>
-        <LinearGradient
-          {...getGradientProps()}
-          style={{
-            width: width ? display.px(width) : undefined,
-            height: height ? display.px(height) : undefined,
-          }}
-          colors={colors}
-        />
+        <SkeletonGradient width={animationWidth} height={display.px(height)} colors={colors} />
       </Animated.View>
     </Item>
   )

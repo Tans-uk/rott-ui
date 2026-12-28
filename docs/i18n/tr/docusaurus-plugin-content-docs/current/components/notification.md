@@ -110,6 +110,9 @@ const handleDelete = async (id) => {
 
 ### Ağ Durumu {#network-status}
 
+Rott UI'ın `@react-native-community/netinfo` paketine ihtiyacı yok. Bu örneği kullanmak için paketi
+uygulamanıza kurun.
+
 ```tsx
 import NetInfo from '@react-native-community/netinfo';
 

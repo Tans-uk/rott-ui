@@ -12,9 +12,9 @@ This guide will help you install Rott UI and all required dependencies in your R
 
 Before installing Rott UI, make sure you have:
 
-- **Node.js** 18.0 or higher
-- **React Native** 0.70 or higher
-- **React** 18.0 or higher
+- **Node.js** 20.19.4 or higher
+- **React Native** 0.81 or higher
+- **React** 19.1 or higher
 - A React Native project (using Expo or React Native CLI)
 
 ## Install Rott UI
@@ -30,14 +30,12 @@ npm install @tansuk/rott-ui
 Rott UI requires several peer dependencies for full functionality. Install them all at once:
 
 ```bash npm2yarn
-npm install react react-native react-intl date-fns \
+npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-linear-gradient react-native-mask-input \
   react-native-device-info react-native-tab-view \
   react-native-toast-notifications react-native-keyboard-controller \
   react-native-edge-to-edge react-native-worklets \
-  react-native-select-contact @react-native-community/netinfo \
   @react-native-community/datetimepicker
 ```
 
@@ -50,7 +48,6 @@ npm install react react-native react-intl date-fns \
 | `react-native-safe-area-context`         | Safe area handling               | ≥5.4.1   | peer                     |
 | `react-native-svg`                       | SVG icon support                 | ≥15.12.0 | peer                     |
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                     |
-| `date-fns`                               | Date formatting                  | ≥4.0.0   | peer                     |
 | `@react-native-community/datetimepicker` | Date and time picker (DateInput) | ≥8.0.0   | peer                     |
 | `react-native-svg-transformer`           | SVG → React component transform  | ≥1.5.1   | devDependency            |
 | `babel-plugin-module-resolver`           | rott.config.ts runtime alias     | ≥5.0.0   | devDependency (optional) |
@@ -65,9 +62,9 @@ After installing dependencies, install iOS pods:
 cd ios && pod install && cd ..
 ```
 
-Rott UI contains native iOS code, so reinstall pods and rebuild the app after you install or update
-it; a JavaScript update alone does not bring the code. It supports the New Architecture only. Android
-gets no native code.
+Rott UI contains native code for iOS and Android, so reinstall pods and rebuild the app on both
+platforms after you install or update it; a JavaScript update alone does not bring the code. The
+native code supports the New Architecture only.
 
 An app built with Xcode 27 has to do two things itself, with or without Rott UI:
 [adopt the UIScene life cycle](/docs/guides/iphone-duo#adopt-the-uiscene-life-cycle) and
@@ -81,10 +78,30 @@ Make sure your `android/build.gradle` has the following minimum SDK version:
 ```gradle
 buildscript {
     ext {
-        minSdkVersion = 21
-        compileSdkVersion = 34
-        targetSdkVersion = 34
+        minSdkVersion = 24
+        compileSdkVersion = 36
     }
+}
+```
+
+The contacts button of the [phone field](/docs/components/input-phone#contacts-picker) needs no
+permission, so add none to your `AndroidManifest.xml` for it.
+
+#### Forward activity results {#forward-activity-results}
+
+The contact picker gets its answer as an activity result. An app whose activity extends
+`ReactActivity` needs nothing. If it overrides `onActivityResult`, call
+`super.onActivityResult(requestCode, resultCode, data)` there; do not also forward to `reactHost`.
+An activity that does **not** extend `ReactActivity` and hosts `ReactFragment` has to forward the
+result itself, as below. Without this, a picked number is lost and no error shows.
+
+```kotlin title="YourActivity.kt"
+import android.content.Intent
+import com.facebook.react.ReactApplication
+
+override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+  super.onActivityResult(requestCode, resultCode, data)
+  (application as ReactApplication).reactHost?.onActivityResult(this, requestCode, resultCode, data)
 }
 ```
 

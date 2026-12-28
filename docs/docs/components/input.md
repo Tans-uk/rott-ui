@@ -166,6 +166,7 @@ starts at `rows` lines and grows as the user types.
 | `variant` | `Variant` | The input's text colour | Tint via theme variant |
 | `color` | `string` | - | Tint via raw color (takes precedence over `variant`) |
 | `onPress` | `(event) => void` | - | Makes the icon pressable |
+| `disabled` | `boolean` | `false` | Disables the button of an icon with `onPress`: a press does nothing and screen readers call it disabled |
 | `accessibilityLabel` | `string` | - | Name read by screen readers; needed for a pressable icon |
 
 ## Quick Example
@@ -324,7 +325,8 @@ the field's outer container — it no longer leaks into the inner `TextInput`.
 - A text field is named by its visible `label`, as you wrote it. Your `accessibilityLabel` always
   wins, also an empty string. The date and select fields are buttons that read their own text.
 - The icons the library draws itself (password eye, calendar, contacts, IBAN clear and QR) have
-  translated names; `accessibilityLabel` on that icon replaces the name.
+  translated names; `accessibilityLabel` on that icon replaces the name. The IBAN QR icon is a button
+  only when you pass `rightIcon.onPress`.
 - A pressable icon of your own needs `accessibilityLabel`. So does a pressable `label.icon`, which
   now takes that field: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
 - An icon or a label icon without `onPress` and without `accessibilityLabel` is hidden from screen

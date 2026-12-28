@@ -5,10 +5,32 @@ import {StyleSheet} from 'react-native'
 import type {CreditCardInputProps} from '../models'
 import {InputStyles} from '../styles'
 import {fieldAccessibleName} from '../utils/fieldAccessibleName'
+import {type Mask} from '../utils/mask'
 import {InputField} from './InputField'
+import {MaskedField} from './MaskedField'
+import {useMaskedValue} from './useMaskedValue'
 
-// Package Imports
-import MaskInput from 'react-native-mask-input'
+const CARD_MASK: Mask = [
+  /\d/,
+  /\d/,
+  /\d/,
+  /\d/,
+  '-',
+  /\d/,
+  /\d/,
+  /\d/,
+  /\d/,
+  '-',
+  /\d/,
+  /\d/,
+  /\d/,
+  /\d/,
+  '-',
+  /\d/,
+  /\d/,
+  /\d/,
+  /\d/,
+]
 
 export const CreditCardInput: FC<CreditCardInputProps> = ({
   fontSize,
@@ -18,6 +40,7 @@ export const CreditCardInput: FC<CreditCardInputProps> = ({
   size,
   leftIcon,
   rightIcon,
+  value,
   name: _name,
   errorMessage: _errorMessage,
   border: _border,
@@ -25,42 +48,24 @@ export const CreditCardInput: FC<CreditCardInputProps> = ({
   renderSeparator: _renderSeparator,
   ...props
 }) => {
-  const MASK = [
-    /\d/,
-    /\d/,
-    /\d/,
-    /\d/,
-    '-',
-    /\d/,
-    /\d/,
-    /\d/,
-    /\d/,
-    '-',
-    /\d/,
-    /\d/,
-    /\d/,
-    /\d/,
-    '-',
-    /\d/,
-    /\d/,
-    /\d/,
-    /\d/,
-  ]
+  const [shown, keep] = useMaskedValue(value)
 
   const handleOnChangeText = (text: string) => {
     const replacedText = text.replace(/[^0-9]/g, '')
+    keep(replacedText)
     onChangeText?.(replacedText)
   }
 
   const field = (
-    <MaskInput
+    <MaskedField
       editable={!disabled}
-      mask={MASK}
-      placeholder='**** **** **** ****'
+      mask={CARD_MASK}
+      placeholder='****-****-****-****'
       keyboardType='number-pad'
       maxLength={19}
-      onChangeText={(_masked, unmasked) => handleOnChangeText(unmasked)}
+      onChangeUnmasked={handleOnChangeText}
       style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
+      value={shown}
       {...props}
       accessibilityLabel={fieldAccessibleName('creditCard', props)}
     />

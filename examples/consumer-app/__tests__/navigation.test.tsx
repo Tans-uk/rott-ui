@@ -19,6 +19,7 @@ import { RottProvider } from '@tansuk/rott-ui';
 import App from '../App';
 import { navigationRef, useOpen } from '../src/navigation';
 import type { RootStackParamList } from '../src/navigation';
+import { scenarioKeys } from '../test-utils/scenarioKeys';
 
 const rootState = () => {
   const state = navigationRef.getRootState();
@@ -29,23 +30,6 @@ const rootState = () => {
   return state;
 };
 const rootRoutes = () => rootState().routes.map(r => r.name);
-
-// The checks with the floating button. The iPhone Duo one goes back with its own Header, which its own
-// test covers.
-const scenarioKeys = [
-  'entry',
-  'button-contract',
-  'alert-dialog-scenarios',
-  'otp-input',
-  'text-area',
-  'chip',
-  'tab-widget',
-  'alert',
-  'toggle-row',
-  'modal',
-  'common-item',
-  'avatar',
-];
 
 const isSelected = (name: string) =>
   screen.getByRole('tab', { name }).props.accessibilityState?.selected;

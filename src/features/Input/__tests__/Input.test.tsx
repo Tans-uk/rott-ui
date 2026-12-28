@@ -1,8 +1,8 @@
 import React from 'react'
 
-import {AccessibilityInfo, StyleSheet, Text} from 'react-native'
+import {AccessibilityInfo, StyleSheet, Text, View} from 'react-native'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {fireEvent, render, screen, userEvent} from '../../../__tests__/utils/testUtils'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {IconKeys} from '../../Icon'
@@ -436,5 +436,72 @@ describe('Input -> label inset', () => {
     )
 
     expect(rowPadding(rendered)).toBe(display.normalize(12, 'width'))
+  })
+})
+
+describe('Input -> masked types without a value', () => {
+  it('keeps what is typed in a creditCard input', async () => {
+    const onChangeTextMock = jest.fn()
+    const user = userEvent.setup()
+    await render(
+      <Input
+        type='creditCard'
+        name='card'
+        accessibilityLabel='Field'
+        testID='card-input'
+        onChangeText={onChangeTextMock}
+      />
+    )
+
+    await user.type(screen.getByTestId('card-input'), '44443333')
+
+    expect(screen.getByTestId('card-input')).toHaveProp('value', '4444-3333')
+    expect(onChangeTextMock).toHaveBeenLastCalledWith('44443333')
+  })
+})
+
+describe('Input -> flex', () => {
+  /** The first host view Input renders: its outer wrapper. */
+  const outerWrapper = () => {
+    let node: any = screen.getByTestId('flex-parent').children[0]
+    while (typeof node.type !== 'string') node = node.children[0]
+
+    return node
+  }
+  const flexOf = (node: any) => StyleSheet.flatten(node.props.style)?.flex
+
+  const renderWith = (flex?: number) =>
+    render(
+      <View testID='flex-parent'>
+        <Input
+          type='default'
+          name='flex'
+          accessibilityLabel='Field'
+          testID='flex-input'
+          flex={flex}
+        />
+      </View>
+    )
+
+  it('puts flex on the outer wrapper only', async () => {
+    await renderWith(1)
+
+    expect(flexOf(outerWrapper())).toBe(1)
+    expect(screen.getByTestId('flex-input').props.flex).toBeUndefined()
+    expect(flexOf(screen.getByTestId('flex-input'))).toBeUndefined()
+  })
+
+  it('adds no flex when none is given', async () => {
+    await renderWith()
+
+    expect(flexOf(outerWrapper())).toBeUndefined()
+    expect(screen.getByTestId('flex-input').props.flex).toBeUndefined()
+  })
+
+  it('adds no flex for flex 0', async () => {
+    await renderWith(0)
+
+    expect(flexOf(outerWrapper())).toBeUndefined()
+    expect(flexOf(screen.getByTestId('flex-input'))).toBeUndefined()
   })
 })

@@ -1,6 +1,6 @@
-import React from 'react'
+import React, {useState} from 'react'
 
-import {fireEvent, render} from '../../../__tests__/utils/testUtils'
+import {act, fireEvent, render, screen, userEvent} from '../../../__tests__/utils/testUtils'
 import {ExpireDateInput} from '../components'
 
 describe('ExpireDate Input -> Custom Input', () => {
@@ -101,5 +101,108 @@ describe('ExpireDate Input -> Custom Input', () => {
     const expireDateInputElement = getByTestId(inputTestId)
 
     expect(expireDateInputElement.props.keyboardType).toBe('number-pad')
+  })
+  describe('without a value (uncontrolled)', () => {
+    it('keeps what is typed and shows it through the mask', async () => {
+      const onChangeTextMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <ExpireDateInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '0938')
+
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '09/38')
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('0938')
+      expect(onChangeTextMock).toHaveBeenCalledTimes(4)
+    })
+
+    it('shows the MMYY it reports, as a parent passing it back would', async () => {
+      const onChangeTextMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <ExpireDateInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          onChangeText={onChangeTextMock}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '13')
+
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('12')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '12')
+    })
+  })
+
+  describe('with a null value', () => {
+    it('does not crash and keeps what is typed', async () => {
+      const user = userEvent.setup()
+      await render(
+        <ExpireDateInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          value={null as unknown as string}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '0938')
+
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '09/38')
+    })
+  })
+
+  describe('with a value (controlled)', () => {
+    it('shows the value and ignores typing the parent does not pass back', async () => {
+      const onChangeTextMock = jest.fn()
+      const user = userEvent.setup()
+      await render(
+        <ExpireDateInput
+          name='test'
+          accessibilityLabel='Field'
+          testID={inputTestId}
+          value='09'
+          onChangeText={onChangeTextMock}
+        />
+      )
+
+      await user.type(screen.getByTestId(inputTestId), '3')
+
+      expect(onChangeTextMock).toHaveBeenLastCalledWith('093')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '09')
+    })
+
+    it('follows the parent when it clears the value after typing', async () => {
+      const user = userEvent.setup()
+      let clear = () => {}
+      const Parent = () => {
+        const [value, setValue] = useState('')
+        clear = () => setValue('')
+
+        return (
+          <ExpireDateInput
+            name='test'
+            accessibilityLabel='Field'
+            testID={inputTestId}
+            value={value}
+            onChangeText={setValue}
+          />
+        )
+      }
+      await render(<Parent />)
+
+      await user.type(screen.getByTestId(inputTestId), '0938')
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '09/38')
+
+      await act(async () => clear())
+      expect(screen.getByTestId(inputTestId)).toHaveProp('value', '')
+    })
   })
 })

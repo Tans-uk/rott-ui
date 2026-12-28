@@ -13,6 +13,7 @@ import { Modal } from '@tansuk/rott-ui';
 import App from '../App';
 import { navigationRef } from '../src/navigation';
 import type { RootStackParamList } from '../src/navigation/types';
+import { scenarioKeys } from '../test-utils/scenarioKeys';
 
 /** Lets the stack and the overlays finish what they do with timers. */
 const settle = () => act(() => new Promise<void>(done => setTimeout(done, 50)));
@@ -94,21 +95,24 @@ it('names the controls of the Account', async () => {
   expectNamed();
 });
 
-it('names the controls of every library check', async () => {
-  await open('Checks');
-  const checks = screen
-    .getAllByTestId(/^scenario-/)
-    .map(node => node.props.testID as string);
-  expect(checks.length).toBeGreaterThan(0);
+/** Every library check, in the order of the menu. */
+const checks = [...scenarioKeys, 'iphone-duo'];
 
-  for (const check of checks) {
-    fireEvent.press(screen.getByTestId(check));
-    await settle();
-    expect(screen.queryByTestId(check)).toBeNull();
-    // Back to the list, as the Android back button and the back swipe do it.
-    act(() => navigationRef.goBack());
-    await settle();
-  }
+it('names the controls of the library checks menu, which has every check below', async () => {
+  await open('Checks');
+
+  expect(
+    screen.getAllByTestId(/^scenario-/).map(node => node.props.testID),
+  ).toEqual(checks.map(key => `scenario-${key}`));
+  expectNamed();
+});
+
+// One test each: all of them in one took longer than Jest's limit on a slow CI runner.
+it.each(checks)('names the controls of the %s check', async key => {
+  await open('Checks');
+  fireEvent.press(screen.getByTestId(`scenario-${key}`));
+  await settle();
+  expect(screen.queryByTestId(`scenario-${key}`)).toBeNull();
 
   expectNamed();
 });

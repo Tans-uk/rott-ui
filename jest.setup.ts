@@ -23,9 +23,6 @@ configure({concurrentRoot: false})
   })
 }
 
-export const mockRNCNetInfo = require('@react-native-community/netinfo/jest/netinfo-mock')
-jest.mock('@react-native-community/netinfo', () => mockRNCNetInfo)
-
 // Mock react-native-reanimated with a complete custom implementation
 jest.mock('react-native-reanimated', () => {
   const mockAnimation = {

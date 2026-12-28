@@ -12,9 +12,9 @@ Bu rehber, Rott UI'ı ve gerekli tüm dependency'leri React Native projenize kur
 
 Rott UI'ı kurmadan önce şunlara sahip olduğunuzdan emin olun:
 
-- **Node.js** 18.0 veya üzeri
-- **React Native** 0.70 veya üzeri
-- **React** 18.0 veya üzeri
+- **Node.js** 20.19.4 veya üzeri
+- **React Native** 0.81 veya üzeri
+- **React** 19.1 veya üzeri
 - Bir React Native projesi (Expo ya da React Native CLI ile)
 
 ## Rott UI'ı Kurun {#install-rott-ui}
@@ -30,14 +30,12 @@ npm install @tansuk/rott-ui
 Rott UI'ın tüm işlevleriyle çalışması için birkaç peer dependency gerekir. Hepsini tek seferde kurun:
 
 ```bash npm2yarn
-npm install react react-native react-intl date-fns \
+npm install react react-native react-intl \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-linear-gradient react-native-mask-input \
   react-native-device-info react-native-tab-view \
   react-native-toast-notifications react-native-keyboard-controller \
   react-native-edge-to-edge react-native-worklets \
-  react-native-select-contact @react-native-community/netinfo \
   @react-native-community/datetimepicker
 ```
 
@@ -50,7 +48,6 @@ npm install react react-native react-intl date-fns \
 | `react-native-safe-area-context`         | Safe area yönetimi               | ≥5.4.1   | peer                         |
 | `react-native-svg`                       | SVG ikon desteği                 | ≥15.12.0 | peer                         |
 | `react-intl`                             | Internationalization             | ≥7.1.0   | peer                         |
-| `date-fns`                               | Tarih biçimlendirme              | ≥4.0.0   | peer                         |
 | `@react-native-community/datetimepicker` | Tarih ve saat seçici (DateInput) | ≥8.0.0   | peer                         |
 | `react-native-svg-transformer`           | SVG → React component dönüşümü   | ≥1.5.1   | devDependency                |
 | `babel-plugin-module-resolver`           | rott.config.ts runtime alias'ı   | ≥5.0.0   | devDependency (isteğe bağlı) |
@@ -65,9 +62,9 @@ Dependency'leri kurduktan sonra iOS pod'larını kurun:
 cd ios && pod install && cd ..
 ```
 
-Rott UI native iOS kodu içerir; kurduktan ya da güncelledikten sonra pod'ları yeniden kurun ve
-uygulamayı rebuild edin; yalnız JavaScript güncellemesi bu kodu getirmez. Yalnız New Architecture
-desteklenir. Android'e native kod eklenmez.
+Rott UI iOS ve Android için native kod içerir; kurduktan ya da güncelledikten sonra pod'ları yeniden
+kurun ve uygulamayı iki platformda da rebuild edin; yalnız JavaScript güncellemesi bu kodu getirmez.
+Native kod yalnız New Architecture'ı destekler.
 
 Xcode 27 ile build alınan bir uygulamanın, Rott UI kullansın ya da kullanmasın, iki şeyi kendisi
 yapması gerekir: [UIScene life cycle'ı benimsemek](/docs/guides/iphone-duo#adopt-the-uiscene-life-cycle)
@@ -81,10 +78,30 @@ ve [eski pod deployment target'larını yükseltmek](/docs/guides/iphone-duo#rai
 ```gradle
 buildscript {
     ext {
-        minSdkVersion = 21
-        compileSdkVersion = 34
-        targetSdkVersion = 34
+        minSdkVersion = 24
+        compileSdkVersion = 36
     }
+}
+```
+
+[Telefon alanının](/docs/components/input-phone#contacts-picker) rehber butonu izin istemez; bunun
+için `AndroidManifest.xml` dosyanıza izin eklemeyin.
+
+#### Activity sonuçlarını iletin {#forward-activity-results}
+
+Rehber seçicisi cevabını activity sonucu olarak alır. Activity'si `ReactActivity`'den türeyen bir
+uygulamanın bir şey yapması gerekmez. `onActivityResult`'ı override ediyorsa içinde
+`super.onActivityResult(requestCode, resultCode, data)` çağırın; ayrıca `reactHost`'a iletmeyin.
+`ReactActivity`'den **türemeyen** ve `ReactFragment` barındıran bir activity sonucu aşağıdaki gibi
+kendisi iletmelidir. Yoksa seçilen numara kaybolur ve hata görünmez.
+
+```kotlin title="YourActivity.kt"
+import android.content.Intent
+import com.facebook.react.ReactApplication
+
+override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+  super.onActivityResult(requestCode, resultCode, data)
+  (application as ReactApplication).reactHost?.onActivityResult(this, requestCode, resultCode, data)
 }
 ```
 

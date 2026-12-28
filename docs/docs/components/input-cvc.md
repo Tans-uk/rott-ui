@@ -35,9 +35,10 @@ no height to the label row, so a CVC field lines up with a field beside it.
 
 ## Props
 
-- 3-4 digits
+- Up to 3 digits by default; pass `maxLength={4}` for 4-digit codes such as American Express.
+  `onChangeText` receives digits only
 - Numeric keyboard
-- Secure entry
+- Digits are shown as typed; pass `secureTextEntry` to mask them
 
 ## Related
 

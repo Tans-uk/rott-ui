@@ -59,6 +59,49 @@ describe('CVC Input -> Custom Input', () => {
     expect(onChangeTextMock).toHaveBeenCalledWith('125')
   })
 
+  it('passes the 3-character cap to the native field by default', async () => {
+    const {getByTestId} = await render(
+      <CVCInput name='test' accessibilityLabel='Field' testID={inputTestId} />
+    )
+
+    expect(getByTestId(inputTestId)).toHaveProp('maxLength', 3)
+  })
+
+  it('lets a 4-digit code through with maxLength 4', async () => {
+    const onChangeTextMock = jest.fn()
+    const {getByTestId} = await render(
+      <CVCInput
+        name='test'
+        accessibilityLabel='Field'
+        testID={inputTestId}
+        maxLength={4}
+        onChangeText={onChangeTextMock}
+      />
+    )
+    const cvcInputElement = getByTestId(inputTestId)
+    fireEvent.changeText(cvcInputElement, '123456')
+
+    expect(onChangeTextMock).toHaveBeenLastCalledWith('1234')
+    expect(cvcInputElement).toHaveProp('maxLength', 4)
+  })
+
+  it("lets a 4-digit code through Input type='cvc' with maxLength 4", async () => {
+    const onChangeTextMock = jest.fn()
+    const {getByTestId} = await render(
+      <Input
+        type='cvc'
+        name='test'
+        label='CVC'
+        testID={inputTestId}
+        maxLength={4}
+        onChangeText={onChangeTextMock}
+      />
+    )
+    fireEvent.changeText(getByTestId(inputTestId), '1234')
+
+    expect(onChangeTextMock).toHaveBeenLastCalledWith('1234')
+  })
+
   it('is numeric', async () => {
     const onChangeTextMock = jest.fn()
     const {getByTestId} = await render(

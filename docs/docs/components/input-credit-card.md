@@ -5,13 +5,11 @@ description: "Credit Card Input is a React Native field for card numbers with au
 
 # Credit Card Input
 
-Credit card number input with automatic formatting and card type detection.
+Credit card number input with automatic formatting and a numeric keyboard.
 
 ## Features
 
-- 💳 Auto-formatting (XXXX XXXX XXXX XXXX)
-- 🏦 Card type detection
-- ✅ Luhn algorithm validation
+- 💳 Auto-formatting (XXXX-XXXX-XXXX-XXXX)
 - ⌨️ Numeric keyboard
 
 ## Basic Usage
@@ -22,7 +20,7 @@ import {Input} from '@tansuk/rott-ui'
 <Input
   name='cardNumber'
   type='creditCard'
-  placeholder='0000 0000 0000 0000'
+  placeholder='0000-0000-0000-0000'
   value={cardNumber}
   onChangeText={setCardNumber}
 />
@@ -35,7 +33,7 @@ import {Input} from '@tansuk/rott-ui'
   name='cardNumber'
   type='creditCard'
   label='Card Number'
-  placeholder='1234 5678 9012 3456'
+  placeholder='1234-5678-9012-3456'
   value={cardNumber}
   onChangeText={setCardNumber}
 />
@@ -51,28 +49,32 @@ import {Input, Item} from '@tansuk/rott-ui'
     name='cardNumber'
     type='creditCard'
     label='Card Number'
-    placeholder='0000 0000 0000 0000'
+    placeholder='0000-0000-0000-0000'
     value={cardNumber}
     onChangeText={setCardNumber}
   />
 
-  <Item row>
-    <Input
-      name='expireDate'
-      type='expireDate'
-      label='Expiry'
-      placeholder='MM/YY'
-      flex={1}
-      marginRight={8}
-    />
-    <Input
-      name='cvc'
-      type='cvc'
-      label='CVC'
-      placeholder='123'
-      flex={1}
-      marginLeft={8}
-    />
+  <Item row gap={16}>
+    <Item flex={1}>
+      <Input
+        name='expireDate'
+        type='expireDate'
+        label='Expiry'
+        placeholder='MM/YY'
+        value={expireDate}
+        onChangeText={setExpireDate}
+      />
+    </Item>
+    <Item flex={1}>
+      <Input
+        name='cvc'
+        type='cvc'
+        label='CVC'
+        placeholder='123'
+        value={cvc}
+        onChangeText={setCvc}
+      />
+    </Item>
   </Item>
 </>
 ```
@@ -83,27 +85,23 @@ import {Input, Item} from '@tansuk/rott-ui'
 |------|------|-------------|
 | `name` | `string` | **Required** - Input identifier |
 | `type` | `'creditCard'` | **Required** - Must be 'creditCard' |
-| `value` | `string` | Current value |
-| `onChangeText` | `(text: string) => void` | Change handler |
+| `value` | `string` | The digits, without hyphens. Optional: without it the field keeps what is typed |
+| `onChangeText` | `(text: string) => void` | Called with the digits only |
 | `placeholder` | `string` | Placeholder text |
 | `label` | `string \| InputLabelProps` | Input label |
 | `errorMessage` | `string` | Error message |
 
 ## Formatting
 
-- Automatically adds spaces every 4 digits
-- Limits to 16 digits (19 with spaces)
-- Removes non-numeric characters
-
-## Card Type Detection
-
-Detects major card types:
-- Visa (starts with 4)
-- Mastercard (starts with 51-55)
-- American Express (starts with 34 or 37)
-- Discover (starts with 6011 or 65)
+- Adds a hyphen after every 4 digits
+- Limits to 16 digits (19 characters with the hyphens)
+- Removes non-numeric characters; `onChangeText` receives the digits without hyphens
+- Deleting a hyphen deletes the digit in front of it
+- The caret stays where you type or delete, also in the middle of the number
 
 ## Validation Example
+
+The component does not validate the number. Validate it in your app, for example with a Luhn check:
 
 ```tsx
 import {Formik} from 'formik'

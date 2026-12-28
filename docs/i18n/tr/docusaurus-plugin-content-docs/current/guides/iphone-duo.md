@@ -17,8 +17,9 @@ denenmedi. Bkz. [Neler kontrol edildi](#what-was-checked).
 
 - Xcode 27.1 ya da üstüyle (iOS 27.1 SDK) build alın. Daha eski bir Xcode ile build alınan bir
   uygulamanın eski davranışını koruması amaçlanır; Xcode 26 ile build kontrol edilmedi.
-- Pod'ları yeniden kurun ve rebuild alın. Rott UI native iOS kodu içerir; yalnız JavaScript
-  güncellemesi bu kodu getirmez. Yalnız New Architecture desteklenir. Android'e native kod eklenmez.
+- Pod'ları yeniden kurun ve rebuild alın. Rott UI native kod içerir; yalnız JavaScript güncellemesi
+  bu kodu getirmez. Yalnız New Architecture desteklenir. Duo desteği iOS kodudur; telefon alanının
+  rehber butonu için Android'de de native kod vardır, orada da rebuild alın.
 
 ```bash
 cd ios && pod install
@@ -107,8 +108,9 @@ installer.pods_project.targets.each do |target|
 end
 ```
 
-React Native 0.80 ile Xcode 27'de build almak için bir workaround da gerekir; example app'in buna
-ihtiyacı oldu: onunla gelen `fmt` pod'u (11.0.2) yeni compiler ile derlenmez. Aynısı
+React Native 0.80 ve 0.81 ile (0.80 ve 0.81.6'da denendi) Xcode 27'de build almak için bir workaround
+da gerekir; example app'in buna ihtiyacı var: onlarla gelen `fmt` pod'u (11.0.2) yeni compiler ile
+derlenmez. Aynısı
 [Xcode 26.4 için de bildirildi](https://github.com/facebook/react-native/issues/55601); burada kontrol
 edilmedi. Yalnız bu pod'u, aynı `post_install` bloğunda C++17 olarak build edin:
 

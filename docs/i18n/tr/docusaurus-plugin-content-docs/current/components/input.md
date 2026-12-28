@@ -168,6 +168,7 @@ yüksekliği yoktur: `rows` satırla başlar ve kullanıcı yazdıkça büyür.
 | `variant` | `Variant` | Input'un metin rengi | Theme variant'ı ile renklendirme |
 | `color` | `string` | - | Ham renk değeri ile renklendirme (`variant`'a göre önceliklidir) |
 | `onPress` | `(event) => void` | - | İkonu basılabilir yapar |
+| `disabled` | `boolean` | `false` | `onPress` verilen bir ikonun butonunu devre dışı bırakır: basmak hiçbir şey yapmaz, ekran okuyucu butonu devre dışı olarak okur |
 | `accessibilityLabel` | `string` | - | Ekran okuyucuların okuduğu ad; basılabilir ikonda gerekir |
 
 ## Hızlı Örnek {#quick-example}
@@ -327,7 +328,8 @@ uygulanır; artık içteki `TextInput`'a sızmaz.
 - Metin alanı görünen `label`'ı ile, yazdığınız gibi adlandırılır. `accessibilityLabel`'ınız her zaman
   kazanır, boş string de olsa. Tarih ve select alanları kendi metnini okuyan butonlardır.
 - Kütüphanenin kendi çizdiği ikonların (şifre gözü, takvim, rehber, IBAN temizle ve QR) çevrilmiş
-  adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir.
+  adları vardır; o ikona `accessibilityLabel` vermek adı değiştirir. IBAN QR ikonu yalnız
+  `rightIcon.onPress` verdiğinizde butondur.
 - Sizin basılabilir ikonunuz `accessibilityLabel` ister. Basılabilir bir `label.icon` de öyle; artık bu
   alanı alır: `label={{text: 'Limit', icon: {name: 'information-circle', onPress: showHelp, accessibilityLabel: 'Help'}}}`.
 - `onPress`'i ve `accessibilityLabel`'ı olmayan bir ikon ya da label ikonu ekran okuyuculardan

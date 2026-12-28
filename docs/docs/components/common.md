@@ -148,8 +148,8 @@ further. Change the limit for the whole app with
 A row is one element for screen readers. A `leftIcon` or `rightIcon` with `onPress` and an
 `accessibilityLabel` is offered as an accessibility action of the row (the Actions rotor of
 VoiceOver, the actions menu of TalkBack), named by the label; the row's press stays the default. A
-disabled row offers none, and two icons with the same label are offered once, the left one. The
-check box of a selectable row is hidden from screen readers.
+disabled row offers none, and an icon with `disabled` is not offered. Two icons with the same label
+are offered once, the left one. The check box of a selectable row is hidden from screen readers.
 
 In development, a pressable icon without `accessibilityLabel` logs a `[rott-ui] CommonItem:`
 warning.

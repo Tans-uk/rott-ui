@@ -9,6 +9,7 @@ import {formatMessage} from '../../../../../libs'
 import {ModalIdEnum, type Size} from '../../../../../models'
 import {themeConfig} from '../../../../../providers'
 import {display} from '../../../../../utils'
+import {startOfDay} from '../../../../../utils/startOfDay'
 import {Button} from '../../../../Button'
 import {Item} from '../../../../Item'
 import {Label} from '../../../../Label'
@@ -21,8 +22,6 @@ import {DateInputStyles, InputStyles} from '../../../styles'
 import {formatByDateMode, InputStyleNormalizer} from '../../../utils'
 import {InputField} from '../../InputField'
 import type {DataModel, DateInputAndroidDialogProps, DateInputProps} from '../models'
-
-import {startOfDay} from 'date-fns'
 
 import DatePicker, {
   DateTimePickerAndroid,

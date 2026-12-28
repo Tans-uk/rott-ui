@@ -4,10 +4,9 @@ import {act, fireEvent, render, waitFor} from '../../../__tests__/utils/testUtil
 import {setActiveLanguage} from '../../../libs/i18n/utils/activeLanguage'
 import {ModalIdEnum} from '../../../models'
 import {RottProvider} from '../../../providers'
+import {startOfDay} from '../../../utils/startOfDay'
 import {Modal, modalRef} from '../../Modal'
 import {DateInput, Input} from '../components'
-
-import {startOfDay} from 'date-fns'
 
 describe('Date Input -> Custom Input', () => {
   const dateInputTestId = 'date-input-test-id'

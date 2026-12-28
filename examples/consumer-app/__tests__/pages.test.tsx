@@ -739,7 +739,8 @@ describe('the Timer page', () => {
     await wait(1100);
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
-  });
+    // The waits alone take 4.4 of the 5 seconds a test has by default.
+  }, 20_000);
 
   it.each([30, 90, 180])(
     'shows in its code the card, the timer and the three buttons the preview draws, from %i',
