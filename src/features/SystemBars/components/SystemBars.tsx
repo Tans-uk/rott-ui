@@ -3,6 +3,7 @@ import React, {useMemo, type FC} from 'react'
 import {StatusBar} from 'react-native'
 
 import {useBarStyles} from '../hooks/useBarStyles'
+import {useTopBarOnceInFront} from '../hooks/useTopBarOnceInFront'
 import {type SystemBarsProps} from '../models'
 
 /**
@@ -19,6 +20,7 @@ export const SystemBars: FC<SystemBarsProps> = ({style, hidden}) => {
   const topHidden = typeof hidden === 'boolean' ? hidden : hidden?.statusBar
 
   useBarStyles(topStyle, styles?.navigationBar)
+  useTopBarOnceInFront()
 
   // The same element while the values are the same: React Native's StatusBar tells Android its
   // values again on every render, also over what the app set by hand since.

@@ -7,6 +7,7 @@ import {
   ModalProvider,
   NotificationProvider,
 } from '../features'
+import {useTopBarOnceInFront} from '../features/SystemBars/hooks/useTopBarOnceInFront'
 import {useCutOut} from '../layout/cutOut'
 import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
 import {setVerticalBarDisabled} from '../layout/screenStore'
@@ -105,6 +106,9 @@ export const RottProvider: FC<RottProviderProps> = ({
   useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
 
   useEffect(() => warnWithoutEdgeToEdge(), [])
+
+  // Here as well as in SystemBars: a StatusBar of the app's own can stand beside this provider.
+  useTopBarOnceInFront()
 
   const cutOut = useCutOut()
 

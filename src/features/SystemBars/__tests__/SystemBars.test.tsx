@@ -1,9 +1,16 @@
 import React, {useState} from 'react'
 
-import {Appearance, NativeModules, Platform, StatusBar} from 'react-native'
+import {
+  Appearance,
+  AppState,
+  NativeModules,
+  Platform,
+  StatusBar,
+  type AppStateStatus,
+} from 'react-native'
 
 import {SystemBars, type SystemBarsProps, type SystemBarStyle} from '..'
-import {act, render} from '../../../__tests__/utils/testUtils'
+import {act, render, renderAsync} from '../../../__tests__/utils/testUtils'
 import {Container} from '../../Container'
 
 const mockSetNavigationBarStyle = jest.fn()
@@ -511,4 +518,116 @@ describe('the app under the status bar', () => {
       expect(asked).not.toHaveBeenCalled()
     })
   )
+})
+
+/**
+ * React Native drops what StatusBar asks for while no activity is there, and believes that it was
+ * done. `render` would mount a RottProvider as well, which RottProvider.newActivity.test.tsx covers.
+ */
+describe('the top bar in an activity that comes after SystemBars mounted', () => {
+  const {currentState} = AppState
+  let listeners: Set<(state: AppStateStatus) => void>
+  let pushStackEntry: jest.SpyInstance
+
+  /** What the app's state becomes, with every turn that follows from it. */
+  const become = async (state: AppStateStatus) => {
+    AppState.currentState = state
+    act(() => [...listeners].forEach((listener) => listener(state)))
+    for (let turns = 0; turns < 4; turns++) await turn()
+  }
+
+  /** The app comes to the front in a new window, which knows nothing of what was asked before. */
+  const openNewActivity = async () => {
+    delete topBar.style
+    delete topBar.hidden
+    pushStackEntry.mockClear()
+    await become('active')
+  }
+
+  beforeEach(async () => {
+    Platform.OS = 'android'
+    for (let turns = 0; turns < 2; turns++) await turn()
+    listeners = new Set()
+    jest.spyOn(AppState, 'addEventListener').mockImplementation((_, listener) => {
+      listeners.add(listener)
+
+      return {remove: () => listeners.delete(listener)} as any
+    })
+    pushStackEntry = jest.spyOn(StatusBar, 'pushStackEntry')
+    AppState.currentState = 'background'
+  })
+
+  afterEach(() => {
+    AppState.currentState = currentState
+    jest.restoreAllMocks()
+  })
+
+  it.each<[string, SystemBarsProps, object]>([
+    ['hidden', {style: 'dark', hidden: true}, {style: 'dark-content', hidden: true}],
+    ['visible', {style: 'light', hidden: false}, {style: 'light-content', hidden: false}],
+  ])('is %s, as it was asked for', async (_, props, asked) => {
+    await renderAsync(<SystemBars {...props} />)
+    await become('background')
+    expect(topBar).toEqual(asked)
+
+    await openNewActivity()
+    expect(topBar).toEqual(asked)
+  })
+
+  it('is told once for several SystemBars, also when one of them is gone by then', async () => {
+    const screen = (withFirst: boolean) => (
+      <>
+        {withFirst && <SystemBars key='first' style='light' />}
+        <SystemBars key='second' style='dark' hidden />
+        <SystemBars key='third' />
+      </>
+    )
+    const {rerenderAsync} = await renderAsync(screen(true))
+    await rerenderAsync(screen(false))
+    expect(listeners.size).toBe(1)
+
+    await openNewActivity()
+    expect(pushStackEntry).toHaveBeenCalledTimes(1)
+    expect(topBar).toEqual({style: 'dark-content', hidden: true})
+    expect(listeners.size).toBe(0)
+  })
+
+  it('is not told again by a return to the front without a mount', async () => {
+    const {rerenderAsync} = await renderAsync(<SystemBars style='dark' hidden />)
+    await openNewActivity()
+    await become('background')
+    await rerenderAsync(<SystemBars style='light' hidden />)
+    await turn()
+
+    await openNewActivity()
+    expect(topBar).toEqual({})
+  })
+
+  it('is not told again after a mount in front', async () => {
+    AppState.currentState = 'active'
+    await renderAsync(<SystemBars style='dark' hidden />)
+    await turn()
+    expect(listeners.size).toBe(0)
+
+    await become('background')
+    await openNewActivity()
+    expect(topBar).toEqual({})
+  })
+
+  it('is left alone when nobody is there any more', async () => {
+    const {unmountAsync} = await renderAsync(<SystemBars style='dark' hidden />)
+    await unmountAsync()
+    await turn()
+    expect(listeners.size).toBe(0)
+
+    await openNewActivity()
+    expect(topBar).toEqual({})
+  })
+
+  it('is left to React Native on iOS', async () => {
+    Platform.OS = 'ios'
+    await renderAsync(<SystemBars style='dark' hidden />)
+
+    expect(listeners.size).toBe(0)
+  })
 })

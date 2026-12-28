@@ -3,7 +3,7 @@ import {useLayoutEffect, useState} from 'react'
 import {Appearance, Platform, StatusBar} from 'react-native'
 
 import NativeRottSystemBars from '../../../specs/NativeRottSystemBars'
-import {isEdgeToEdge} from '../../../utils/warnWithoutEdgeToEdge'
+import {isEdgeToEdge} from '../../../utils/isEdgeToEdge'
 import {type SystemBarStyle} from '../models'
 
 interface BarStyles {
