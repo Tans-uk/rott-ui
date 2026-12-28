@@ -103,10 +103,7 @@ export const IbanInput: FC<IbanInputProps> = ({
         placeholder='TR00 0000 0000 0000 0000 0000 00'
         keyboardType='number-pad'
         maxLength={34}
-        onChangeUnmasked={(unmasked) => {
-          if (unmasked.length === 0) handleTextChange('TR')
-          else if (unmasked.length <= 32) handleTextChange(unmasked)
-        }}
+        onChangeUnmasked={(unmasked) => handleTextChange(unmasked || 'TR')}
         onFocus={() => shown === '' && handleTextChange('TR')}
         style={StyleSheet.flatten([InputStyles({fontSize, theme, size}).defaultTextInputStyle])}
         numberOfLines={1}

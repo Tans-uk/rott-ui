@@ -69,14 +69,3 @@ export const changeAt = (
     inserted: after.slice(kept, after.length - behind),
   }
 }
-
-/**
- * How many characters are behind the caret after one key or paste at `selection`. Nothing when the
- * edit was something else. Without a selection, the texts alone have to do.
- */
-export const charactersBehind = (
-  before: string,
-  after: string,
-  selection?: TextSelection
-): number | undefined =>
-  selection ? changeAt(before, after, selection)?.end : textChange(before, after).end

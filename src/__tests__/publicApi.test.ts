@@ -14,7 +14,17 @@ describe('package root exports', () => {
 
     expect(root).not.toHaveProperty('phoneDigits')
     expect(root).not.toHaveProperty('nextPhoneDigits')
+    expect(root).not.toHaveProperty('PhoneInputField')
+    expect(root).not.toHaveProperty('pickPhoneNumber')
     expect(root.PhoneInput).toBeDefined()
+  })
+
+  it('does not expose how the masked fields work', () => {
+    const root = require('../index')
+
+    expect(root).not.toHaveProperty('MaskedField')
+    expect(root).not.toHaveProperty('formatWithMask')
+    expect(root.IbanInput).toBeDefined()
   })
 
   it('exposes useSafeArea but not its internal variant for components outside a provider', () => {

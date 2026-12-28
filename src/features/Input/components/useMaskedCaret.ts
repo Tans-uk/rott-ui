@@ -3,13 +3,15 @@ import {useLayoutEffect, useRef, useState} from 'react'
 import {type TextInputProps, type TextInputSelectionChangeEvent} from 'react-native'
 
 import {caretPosition, typedSides, type Mask} from '../utils/mask'
-import {changeAt, charactersBehind, type TextChange, type TextSelection} from '../utils/textChange'
+import {changeAt, textChange, type TextChange, type TextSelection} from '../utils/textChange'
 
 interface Edit {
   /** The text the native field holds after the edit. */
   text: string
   /** Where the caret belongs in the text shown, if anywhere. */
   placeIn: (shown: string) => number | undefined
+  /** The text shown in the render that followed the edit. */
+  shown?: string
 }
 
 /** The selection of the native field and, where it is known, the text it belongs to. */
@@ -70,12 +72,11 @@ export const useMaskedCaret = (
 ] => {
   // Only an edit that needs a caret of its own is kept, so typing at the end renders nothing extra.
   const [edit, setEdit] = useState<Edit>()
-  const [placed, setPlaced] = useState<{edit: Edit; shown: string}>()
   const native = useRef<NativeSelection>(undefined)
 
-  if (edit && placed?.edit !== edit) setPlaced({edit, shown})
+  if (edit && edit.shown === undefined) setEdit({...edit, shown})
   // The text changed again without an edit: that is the app's doing, and not a place to keep.
-  else if (edit && placed?.shown !== shown) setEdit(undefined)
+  else if (edit && edit.shown !== shown) setEdit(undefined)
 
   // A field that already holds the text has its caret in the right place.
   const caret = edit && edit.text !== shown ? edit.placeIn(shown) : undefined
@@ -103,8 +104,10 @@ export const useMaskedCaret = (
   }
 
   const noteEdit = (before: string, text: string, isRefused = false) => {
+    // How many characters are behind the caret now. Without a selection the texts alone have to do.
     // Nothing when the edit does not fit what is known: a guess would only move the caret away.
-    const behind = charactersBehind(before, text, selectionIn(before, native.current))
+    const change = native.current ? knownChange(before, text) : textChange(before, text)
+    const behind = change?.end
 
     // Where the caret is now, until the native field says so itself.
     const place = text.length - (behind ?? 0)

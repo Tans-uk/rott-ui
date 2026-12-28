@@ -56,8 +56,9 @@ export const phoneDigits = (text: string) => {
  * (a country code typed by hand). A 0 that ends up in front is dropped, so a value
  * the field reports reads back, through phoneDigits, as the same digits.
  *
- * `change` is what the edit did, when the field knows where it was. A whole number is then found
- * wherever it was pasted, also behind the fixed 0 or in front of an equal digit.
+ * `change` is what the edit did, when the field knows where it was; otherwise the two texts have to
+ * say it. With it a whole number is found wherever it was pasted, also behind the fixed 0 or in
+ * front of an equal digit.
  */
 export const nextPhoneDigits = (before: string, text: string, change?: TextChange) => {
   const whole = change ? phoneDigits(change.inserted) : ''
@@ -65,7 +66,7 @@ export const nextPhoneDigits = (before: string, text: string, change?: TextChang
 
   if (!text.startsWith('0(') || !before.startsWith('0(')) return phoneDigits(text)
 
-  const {start, end, removed, inserted} = textChange(before, text)
+  const {start, end, removed, inserted} = change ?? textChange(before, text)
   // The digits before the change, without the fixed 0 at the start.
   const head = digitsOf(before.slice(0, start)).slice(1)
   const tail = digitsOf(before.slice(before.length - end))

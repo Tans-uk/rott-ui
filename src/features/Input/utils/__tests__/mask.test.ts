@@ -1,5 +1,5 @@
 import {caretPosition, editMasked, formatWithMask, typedSides, type Mask} from '../mask'
-import {charactersBehind} from '../textChange'
+import {changeAt} from '../textChange'
 
 const times = (count: number, pattern: RegExp) => Array<RegExp>(count).fill(pattern)
 const digits = (count: number) => times(count, /\d/)
@@ -100,7 +100,7 @@ describe('the caret after an edit', () => {
   /** Where the caret stands in the text shown after the edit, as `12|34`, or the text without one. */
   const caretIn = (mask: Mask, before: string, text: string, shown: string) => {
     const {text: textBefore, selection} = at(before)
-    const behind = charactersBehind(textBefore, text, selection)!
+    const behind = changeAt(textBefore, text, selection)!.end
     const caret = caretPosition(shown, typedSides(textBefore, text, behind, mask), mask)
 
     return caret === undefined ? shown : shown.slice(0, caret) + '|' + shown.slice(caret)

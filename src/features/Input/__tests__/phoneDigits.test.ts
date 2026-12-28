@@ -139,6 +139,9 @@ describe('a number pasted at a known place', () => {
     // Too few digits to be a number: read as without the place.
     [SHOWN, 3, 5, '90', '5901234567'],
     ['', 0, 0, '(+90) 532 123 45', '53212345'],
+    // The same digit again, over that digit and the space behind it. The texts alone say that only
+    // the space went.
+    [SHOWN, 12, 14, '5', '5321234567'],
   ])('%j from %j to %j, pasted %j: %s', (shown, start, end, pasted, expected) =>
     expect(paste(shown, start, end, pasted)).toBe(expected)
   )
