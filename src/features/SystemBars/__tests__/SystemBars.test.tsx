@@ -1,6 +1,6 @@
 import React, {useState} from 'react'
 
-import {NativeModules, Platform, StatusBar} from 'react-native'
+import {Appearance, NativeModules, Platform, StatusBar} from 'react-native'
 
 import {SystemBars, type SystemBarsProps, type SystemBarStyle} from '..'
 import {act, render} from '../../../__tests__/utils/testUtils'
@@ -230,4 +230,158 @@ it('does not tell Android the top bar again in a render that changes neither val
   await turn()
 
   expect(setStyle).not.toHaveBeenCalled()
+})
+
+describe("the top bar's icons when no mounted SystemBars names a colour", () => {
+  let setBarStyle: jest.SpyInstance
+
+  /** Lets both turns end: the library's, and the one React Native then sends its stack in. */
+  const settled = async () => {
+    await turn()
+    await turn()
+  }
+  const theme = (scheme: 'light' | 'dark' | null) =>
+    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(scheme)
+
+  beforeEach(async () => {
+    await settled()
+    // React Native's own default, so that nothing is left of the test before.
+    StatusBar.setBarStyle('default')
+    setBarStyle = jest.spyOn(StatusBar, 'setBarStyle')
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  describe('on Android', () => {
+    beforeEach(() => {
+      Platform.OS = 'android'
+    })
+
+    describe.each([
+      ['light', 'dark-content', 'grey-800', 'light-content'],
+      ['dark', 'light-content', 'white', 'dark-content'],
+      [null, 'dark-content', 'grey-800', 'light-content'],
+    ] as const)('in the %s theme', (scheme, ofTheme, background, ofContainer) => {
+      beforeEach(() => {
+        theme(scheme)
+      })
+
+      it('are those of the theme after the last Container went', async () => {
+        const {rerenderAsync} = await render(<Container backgroundColor={background} />)
+        await settled()
+        expect(topBar.style).toBe(ofContainer)
+
+        await rerenderAsync(<></>)
+        await settled()
+        expect(topBar.style).toBe(ofTheme)
+      })
+
+      it('are those of the theme with a SystemBars that only hides', async () => {
+        await render(<SystemBars hidden />)
+        await settled()
+
+        expect(topBar).toEqual({style: ofTheme, hidden: true})
+      })
+
+      it('are those of the theme once a SystemBars stops naming a colour', async () => {
+        const named = background === 'white' ? 'dark' : 'light'
+        const {rerenderAsync} = await render(<SystemBars style={named} />)
+        await settled()
+        expect(topBar.style).toBe(ofContainer)
+
+        await rerenderAsync(<SystemBars style={{navigationBar: named}} />)
+        await settled()
+        expect(topBar.style).toBe(ofTheme)
+      })
+
+      it('are those of the Container, also under a SystemBars without a colour', async () => {
+        const screen = (withHiding: boolean) => (
+          <>
+            <Container backgroundColor={background} />
+            {withHiding && <SystemBars hidden />}
+          </>
+        )
+        const {rerenderAsync} = await render(screen(false))
+        await settled()
+        expect(topBar.style).toBe(ofContainer)
+
+        await rerenderAsync(screen(true))
+        await settled()
+        expect(topBar.style).toBe(ofContainer)
+        expect(setBarStyle).not.toHaveBeenCalled()
+      })
+    })
+
+    it("are left to the app's own StatusBar below a Container that went", async () => {
+      theme('light')
+      const screen = (withContainer: boolean) => (
+        <>
+          <StatusBar barStyle='light-content' />
+          {withContainer && <Container backgroundColor='white' />}
+        </>
+      )
+      const {rerenderAsync} = await render(screen(true))
+      await settled()
+      expect(topBar.style).toBe('dark-content')
+
+      await rerenderAsync(screen(false))
+      await settled()
+      expect(topBar.style).toBe('light-content')
+    })
+
+    it("are left to the app's own StatusBar below a SystemBars without a colour", async () => {
+      theme('light')
+      await render(
+        <>
+          <StatusBar barStyle='light-content' />
+          <SystemBars hidden />
+        </>
+      )
+      await settled()
+
+      expect(topBar).toEqual({style: 'light-content', hidden: true})
+    })
+
+    it('are set once for several changes in one tick', async () => {
+      await render(
+        <>
+          <SystemBars hidden />
+          <SystemBars hidden={false} />
+        </>
+      )
+      await settled()
+
+      expect(setBarStyle).toHaveBeenCalledTimes(1)
+    })
+
+    it('are not touched while one Container takes the place of another', async () => {
+      const {rerenderAsync} = await render(<Container key='first' />)
+      await settled()
+      await rerenderAsync(<Container key='second' />)
+      await settled()
+
+      expect(setBarStyle).not.toHaveBeenCalled()
+    })
+
+    it('are not touched before the first SystemBars', async () => {
+      await render(<StatusBar hidden />)
+      await settled()
+
+      expect(setBarStyle).not.toHaveBeenCalled()
+    })
+  })
+
+  it('are left to React Native on iOS', async () => {
+    const {rerenderAsync} = await render(<Container />)
+    await settled()
+    await rerenderAsync(<SystemBars hidden />)
+    await settled()
+    await rerenderAsync(<></>)
+    await settled()
+
+    expect(setBarStyle).not.toHaveBeenCalled()
+    expect(topBar.style).toBe('default')
+  })
 })

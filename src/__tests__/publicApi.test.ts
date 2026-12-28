@@ -47,7 +47,7 @@ describe('package root exports', () => {
     const root = require('../index')
 
     expect(typeof root.SystemBars).toBe('function')
-    expect(root).not.toHaveProperty('useNavigationBarStyle')
+    expect(root).not.toHaveProperty('useBarStyles')
     expect(root).not.toHaveProperty('warnWithoutEdgeToEdge')
   })
 })

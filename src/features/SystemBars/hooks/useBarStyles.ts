@@ -1,0 +1,98 @@
+import {useLayoutEffect, useState} from 'react'
+
+import {Appearance, Platform, StatusBar} from 'react-native'
+
+import NativeRottSystemBars from '../../../specs/NativeRottSystemBars'
+import {type SystemBarStyle} from '../models'
+
+interface BarStyles {
+  statusBar: SystemBarStyle | undefined
+  navigationBar: SystemBarStyle | undefined
+}
+
+/** One entry per mounted SystemBars, in the order they mounted. */
+const mounted: BarStyles[] = []
+
+/** An entry came, changed or went, and the bars were not told yet. */
+let changed = false
+
+/** What the navigation bar has now: the system's own colour until a screen asks for one. */
+let navigationBarStyle: SystemBarStyle | 'default' = 'default'
+
+/** The style of the last mounted entry that names one for this bar. */
+const namedStyle = (bar: keyof BarStyles): SystemBarStyle | undefined => {
+  for (let index = mounted.length - 1; index >= 0; index--) {
+    const style = mounted[index]?.[bar]
+    if (style) return style
+  }
+
+  return undefined
+}
+
+/**
+ * Gives the status bar the icons that suit the system's theme, below every StatusBar on screen.
+ * React Native's own default is light icons, which cannot be read on a white screen.
+ */
+const followTheme = () => {
+  StatusBar.setBarStyle(Appearance.getColorScheme() === 'dark' ? 'light-content' : 'dark-content')
+  // setBarStyle also puts its style on screen, over a StatusBar of the app's own. A change of the
+  // stack, even one that comes to nothing, makes React Native send what the stack asks for.
+  StatusBar.popStackEntry(StatusBar.pushStackEntry({}))
+}
+
+/**
+ * Tells the bars what the entries ask for once this turn of the event loop is over. Of several
+ * calls in one turn the first to run does it all. None is cancelled: clearImmediate on Node 20
+ * miscounts a handle that Jest's fake clock made.
+ */
+const update = () => {
+  changed = true
+  setImmediate(() => {
+    if (!changed) return
+    changed = false
+
+    const style = namedStyle('navigationBar') ?? 'default'
+    if (style !== navigationBarStyle) {
+      navigationBarStyle = style
+      NativeRottSystemBars?.setNavigationBarStyle(style)
+    }
+
+    // A colour that is named reaches the status bar through the StatusBar that SystemBars renders.
+    if (!namedStyle('statusBar')) followTheme()
+  })
+}
+
+/**
+ * Keeps the styles of the mounted SystemBars on Android, where React Native cannot colour the
+ * navigation bar and its default for the status bar ignores the theme. The last mounted one that
+ * gives a style wins. Layout effects, as React Native's StatusBar joins its own stack in the same
+ * phase, so the two bars agree on which one is last.
+ */
+export const useBarStyles = (
+  statusBar: SystemBarStyle | undefined,
+  navigationBar: SystemBarStyle | undefined
+): void => {
+  const [entry] = useState<BarStyles>(() => ({statusBar, navigationBar}))
+
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'android') return undefined
+
+    mounted.push(entry)
+    update()
+
+    return () => {
+      mounted.splice(mounted.indexOf(entry), 1)
+      update()
+    }
+  }, [entry])
+
+  // Changes the entry where it stands, so an update does not bring a screen to the front.
+  useLayoutEffect(() => {
+    if (Platform.OS !== 'android') return
+    if (entry.statusBar === statusBar && entry.navigationBar === navigationBar) return
+
+    entry.statusBar = statusBar
+    entry.navigationBar = navigationBar
+    update()
+  }, [entry, statusBar, navigationBar])
+}
