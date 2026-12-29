@@ -11,6 +11,12 @@ import {ToastStoreContext} from '../ToastStoreContext'
 
 import {useSharedValue, withTiming} from 'react-native-reanimated'
 
+// The setup's stand-in has no default export, which is what React Native's PanResponder uses.
+jest.mock('react-native/Libraries/Interaction/InteractionManager', () => ({
+  __esModule: true,
+  default: {createInteractionHandle: () => 1, clearInteractionHandle: () => {}},
+}))
+
 const TOAST = 'toast-test-id'
 const CARD = 'notification-pressable-test-id'
 const WINDOW_WIDTH = 750
@@ -54,7 +60,9 @@ const drawn = async () => {
 // The gesture is played on the config the toast gave to React Native; no gesture runs in a test.
 const gesture = () => {
   const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
-  const at = (dx: number, dy: number) => [{} as any, {dx, dy} as any] as const
+  // The speed is left out: these are the cases that go by the distance.
+  const at = (dx: number, dy: number) =>
+    [{nativeEvent: {timestamp: 0}} as any, {dx, dy} as any] as const
 
   return {
     claims: (dx: number, dy: number) => config.onMoveShouldSetPanResponder!(...at(dx, dy)),
@@ -63,6 +71,66 @@ const gesture = () => {
     terminate: (dx: number, dy: number) =>
       act(() => config.onPanResponderTerminate!(...at(dx, dy))),
   }
+}
+
+type Point = [x: number, y: number, at: number]
+
+/**
+ * One finger that goes through these points and lifts at the last one. It is played
+ * through React Native's own PanResponder, with the history of the touch that React Native keeps, so
+ * that distance and speed are those of a real gesture.
+ */
+const swipe = (...path: Point[]) => {
+  const [start, ...rest] = path
+  const lift = rest.pop()!
+  const eventAt = (point: Point, before: Point, down: boolean) => {
+    const [pageX, pageY, timestamp] = point
+    const finger = {identifier: 'a', pageX, pageY, timestamp}
+
+    return {
+      nativeEvent: {...finger, changedTouches: [finger], touches: down ? [finger] : []},
+      touchHistory: {
+        numberActiveTouches: down ? 1 : 0,
+        indexOfSingleActiveTouch: 0,
+        mostRecentTimeStamp: timestamp,
+        touchBank: [
+          {
+            touchActive: down,
+            startPageX: start![0],
+            startPageY: start![1],
+            startTimeStamp: start![2],
+            currentPageX: pageX,
+            currentPageY: pageY,
+            currentTimeStamp: timestamp,
+            previousPageX: before[0],
+            previousPageY: before[1],
+            previousTimeStamp: before[2],
+          },
+        ],
+      },
+    }
+  }
+  const {props} = screen.getByTestId(TOAST)
+  let taken = false
+
+  act(() => {
+    const down = eventAt(start!, start!, true)
+    props.onTouchStart(down)
+    props.onStartShouldSetResponderCapture(down)
+    rest.forEach((point, index) => {
+      const move = eventAt(point, rest[index - 1] ?? start!, true)
+      if (taken) return props.onResponderMove(move)
+
+      props.onMoveShouldSetResponderCapture(move)
+      taken = props.onMoveShouldSetResponder(move)
+      if (taken) props.onResponderGrant(move)
+    })
+    const up = eventAt(lift, rest.at(-1) ?? start!, false)
+    props.onTouchEnd(up)
+    if (taken) props.onResponderRelease(up)
+  })
+
+  return taken
 }
 
 const fingers = (names: string[]) => names.map((identifier) => ({identifier}))
@@ -181,6 +249,88 @@ describe('ToastItem', () => {
       gesture().release(0, -40)
 
       expect(await drawn()).toEqual({opacity: 1, x: 0, y: -234})
+    })
+
+    it.each([
+      ['up', [100, 100, 1000], [100, 93, 1016], [100, 86, 1033], [100, 79, 1050], [100, 79, 1058]],
+      ['to the left', [100, 100, 1000], [93, 100, 1016], [79, 101, 1050], [79, 101, 1058]],
+      ['to the right', [100, 100, 1000], [107, 100, 1016], [121, 101, 1050], [121, 101, 1058]],
+      // As the iPhone simulator sent it: 40 points in 150 ms, of which the gesture gets 24.
+      [
+        'up, measured',
+        [100, 100, 1000],
+        ...[1, 2, 3, 4, 5].map((move): Point => [100, 100 - 8 * move, 1000 + 30 * move]),
+        [100, 60, 1150],
+      ],
+      [
+        'up after a slow start',
+        [100, 100, 1000],
+        [100, 88, 1200],
+        [100, 72, 1216],
+        [100, 72, 1224],
+      ],
+      // The first move is the only one: React Native joins those that wait for a busy app.
+      ['up in one move', [100, 100, 1000], [100, 70, 1060], [100, 70, 1066]],
+      ['to the side in one move', [100, 100, 1000], [130, 100, 1060], [130, 100, 1066]],
+    ] as [string, ...Point[]][])('as a quick short flick %s closes it', async (_, ...path) => {
+      await mount()
+      show()
+
+      expect(swipe(...path)).toBe(true)
+      expect(isOpen()).toBe(false)
+    })
+
+    it('goes by its own speed when the first move is the only one', async () => {
+      await mount()
+      show()
+      const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
+      const release = config.onPanResponderRelease!
+      let given: Record<string, number> = {}
+      config.onPanResponderRelease = (event, gesture) => {
+        given = {...gesture}
+        release(event, gesture)
+      }
+      // 30 points up in 60 ms, a speed of 0.5.
+      swipe([100, 100, 1000], [100, 70, 1060], [100, 70, 1066])
+
+      // What PanResponder says: no distance, since that move took the gesture, and a speed counted
+      // from the time 0 and not from when the finger came down.
+      expect(given).toMatchObject({dx: 0, dy: 0, vx: 0})
+      expect(given.vy).toBeCloseTo(-30 / 1060)
+      expect(isOpen()).toBe(false)
+    })
+
+    it.each([
+      ['slow', [100, 100, 1000], [100, 88, 1200], [100, 76, 1400], [100, 76, 1410]],
+      ['slow in one move', [100, 100, 1000], [100, 76, 1400], [100, 76, 1410]],
+      // 2 points every 16 ms.
+      [
+        'slow in many small moves',
+        [100, 100, 1000],
+        ...Array.from({length: 12}, (_, i): Point => [100, 98 - 2 * i, 1016 + 16 * i]),
+        [100, 76, 1200],
+      ],
+      ['slow at its end', [100, 100, 1000], [120, 100, 1020], [123, 100, 1100], [123, 100, 1108]],
+      [
+        'down, however quick',
+        [100, 100, 1000],
+        [100, 120, 1016],
+        [100, 190, 1050],
+        [100, 190, 1058],
+      ],
+      [
+        'quick, with a rest before the finger lifts',
+        [100, 100, 1000],
+        [130, 100, 1050],
+        [130, 100, 1500],
+      ],
+    ] as [string, ...Point[]][])('that is short and %s brings it back', async (_, ...path) => {
+      await mount()
+      show()
+
+      expect(swipe(...path)).toBe(true)
+      expect(isOpen()).toBe(true)
+      expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
     })
 
     it('taken over by something else brings it back', async () => {

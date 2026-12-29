@@ -7,6 +7,7 @@ import {
   type GestureResponderEvent,
   type LayoutChangeEvent,
   type NativeTouchEvent,
+  type PanResponderGestureState,
 } from 'react-native'
 
 import {formatMessage} from '../../../libs'
@@ -29,6 +30,8 @@ import Animated, {
 const SLIDE = 20
 /** How far a finger may move and still tap. */
 const TAP_SLOP = 10
+/** A finger that rests this long before it lifts does not flick the toast away. */
+const REST_MS = 100
 
 // Never: with the system's reduced motion on, Reanimated would leave an animation out altogether,
 // and the toast has to fade even then. What must not move is decided below.
@@ -77,15 +80,37 @@ export const ToastItem: FC<ToastItemProps> = ({store, toast, top, reduceMotion})
       y.value = reduceMotion ? 0 : withSpring(0)
     }
 
+    /** When the finger last moved, or came down, and how fast it was. */
+    let last: {at: number; vx: number; vy: number; cameDown?: boolean} = {at: 0, vx: 0, vy: 0}
+
+    // PanResponder measures from one move to the next. At the first one it gives a speed of almost 0,
+    // and a quick flick can consist of that one alone: React Native joins the moves that wait.
+    const noteMove = (event: GestureResponderEvent, gesture: PanResponderGestureState) => {
+      const at = event.nativeEvent.timestamp
+      const {dx, dy, vx, vy} = gesture
+      last = last.cameDown ? {at, vx: dx / (at - last.at), vy: dy / (at - last.at)} : {at, vx, vy}
+    }
+
     return PanResponder.create({
-      onMoveShouldSetPanResponder: (_, {dx, dy}) => Math.max(Math.abs(dx), Math.abs(dy)) > TAP_SLOP,
-      onPanResponderMove: (_, {dx, dy}) => {
-        const offset = swipeOffset(dx, dy)
+      onStartShouldSetPanResponderCapture: ({nativeEvent}) => {
+        last = {at: nativeEvent.timestamp, vx: 0, vy: 0, cameDown: true}
+
+        return false
+      },
+      onMoveShouldSetPanResponder: (event, gesture) => {
+        noteMove(event, gesture)
+
+        return Math.max(Math.abs(gesture.dx), Math.abs(gesture.dy)) > TAP_SLOP
+      },
+      onPanResponderMove: (event, gesture) => {
+        noteMove(event, gesture)
+        const offset = swipeOffset(gesture.dx, gesture.dy)
         x.value = offset.x
         y.value = offset.y
       },
-      onPanResponderRelease: (_, {dx, dy}) => {
-        const outcome = swipeOutcome(dx, dy)
+      onPanResponderRelease: ({nativeEvent}, {dx, dy}) => {
+        const {vx, vy} = nativeEvent.timestamp - last.at > REST_MS ? {vx: 0, vy: 0} : last
+        const outcome = swipeOutcome({dx, dy, vx, vy})
         if (!outcome) return comeBack()
 
         if (!reduceMotion) {

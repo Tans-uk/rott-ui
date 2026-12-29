@@ -26,7 +26,8 @@ Notification.info('New message', 'Open your inbox', () => navigation.navigate('I
 
 - It closes after 3 seconds. The time stands still while a finger is on it.
 - A tap runs `onPress` and closes it. A swipe up, to the left or to the right closes it too, without
-  running `onPress`; one that ends too early, or a pull down, brings it back.
+  running `onPress`: over some distance, or as a short quick flick. A slow one that ends too early,
+  or a pull down, brings it back.
 - At most three are open, the newest on top. A fourth closes the oldest.
 - `show` takes any colour of your palette as `variant`: the same card in that colour, with the icon
   of `info`. A `variant` that is neither a kind nor a colour looks like `info`.
