@@ -20,14 +20,15 @@ import {SystemBars} from '../../SystemBars'
 import {SideBarContext} from '../contexts'
 import {fillWithStrip, reservedStyle, useContainerSideBar} from '../hooks'
 import {ContainerStyles} from '../styles'
+import {splitProps} from '../utils'
 import {SideBar} from './SideBar'
 
 interface ContainerProps extends ViewProps, CommonUiProps, PropsWithChildren {
   /** Centres the children both ways. */
   center?: boolean
   /**
-   * Sets `paddingHorizontal` to 0, also over one you pass. A Container has no padding of its own,
-   * so without `paddingHorizontal` this changes nothing.
+   * Sets `paddingHorizontal` to 0, also over one you pass; other paddings stay. A Container has no
+   * padding of its own, so without `paddingHorizontal` this changes nothing.
    */
   noPadding?: boolean
   showStatusBar?: boolean
@@ -72,9 +73,10 @@ function paintedBackground(
 
 /**
  * Container Component: the root of a screen. It paints the background, keeps the space for the
- * top safe area and sets the status bar. It adds no padding of its own. Where the system reserves
- * a strip at the side of the window, it keeps that free too, and draws the buttons of its Header
- * and the items of its BottomMenu there.
+ * top safe area and sets the status bar. It adds no padding of its own; padding you pass is inside
+ * the background, while a margin, a width or a position is that of the whole Container. Where the
+ * system reserves a strip at the side of the window, it keeps that free too, and draws the buttons
+ * of its Header and the items of its BottomMenu there.
  * @param {boolean} disableSafeAreaView - Leaves out the space for the top safe area (default `false`)
  * @param {boolean} center - Centres the children both ways (default `false`)
  * @param {boolean} noPadding - Sets `paddingHorizontal` to 0, also over one you pass (default `false`)
@@ -99,6 +101,7 @@ export const Container: FC<ContainerProps> = ({
   const {context, entries, layout, ground, bar, reserved} = useContainerSideBar(
     paintedBackground(props.backgroundColor, style)
   )
+  const {content, scrollView} = splitProps(props)
 
   return (
     <ScrollView
@@ -116,12 +119,12 @@ export const Container: FC<ContainerProps> = ({
           includeAlignItems: true,
           includeJustifyContent: true,
           includeBorderRadius: true,
-          ...props,
+          ...content,
         }).defaultContainerStyle,
         style,
         reserved && reservedStyle(reserved),
       ])}
-      {...props}>
+      {...scrollView}>
       <SystemBars
         style={statusBarStyle(props.backgroundColor)}
         hidden={{statusBar: !showStatusBar}}

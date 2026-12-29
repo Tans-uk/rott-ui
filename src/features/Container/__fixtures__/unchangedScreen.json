@@ -24,8 +24,7 @@
                 "flex": 1
               },
               "testID": "container",
-              "backgroundColor": "white",
-              "paddingHorizontal": 4
+              "backgroundColor": "white"
             },
             "children": [
               {
@@ -1183,8 +1182,7 @@
                 "flex": 1
               },
               "testID": "container",
-              "backgroundColor": "white",
-              "paddingHorizontal": 4
+              "backgroundColor": "white"
             },
             "children": [
               {
@@ -2342,8 +2340,7 @@
                 "flex": 1
               },
               "testID": "container",
-              "backgroundColor": "white",
-              "paddingHorizontal": 4
+              "backgroundColor": "white"
             },
             "children": [
               {
