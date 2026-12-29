@@ -21,9 +21,7 @@ const PLACE = [
   'marginVertical',
   'marginHorizontal',
   'width',
-  'minWidth',
   'maxWidth',
-  'minHeight',
   'maxHeight',
   'position',
   'absolute',
@@ -34,6 +32,12 @@ const PLACE = [
   'bottom',
   'opacity',
 ] as const satisfies readonly (keyof CommonUiProps)[]
+
+/**
+ * For the scroll view, and for the content too: a `height`, a `size` or `flex` 0 can make that
+ * smaller than the scroll view, and a minimum given twice does not add up.
+ */
+const MINIMUMS = ['minWidth', 'minHeight'] as const satisfies readonly (keyof CommonUiProps)[]
 
 const without = <P extends object>(props: P, names: readonly string[]) =>
   Object.fromEntries(Object.entries(props).filter(([name]) => !names.includes(name))) as Partial<P>
@@ -46,14 +50,20 @@ const without = <P extends object>(props: P, names: readonly string[]) =>
 export const splitProps = <P extends CommonUiProps>(props: P) => {
   const {heightNormalizeBased} = props
   const place = commonUiStyleProperties({
-    ...Object.fromEntries(PLACE.map((name) => [name, props[name]])),
+    ...Object.fromEntries([...PLACE, ...MINIMUMS].map((name) => [name, props[name]])),
     heightNormalizeBased,
   })
 
   return {
-    content: without(props, PLACE),
+    content: {
+      ...without(props, PLACE),
+      // The style builder takes a missing width from `size` and a missing maxHeight from `height`.
+      // These are not missing, the scroll view has them, and the content fills it.
+      ...(place.width !== undefined ? {size: undefined} : null),
+      ...(place.maxHeight !== undefined ? {maxHeight: '100%'} : null),
+    },
     scrollView: {
-      ...without(props, [...INSIDE, ...PLACE]),
+      ...without(props, [...INSIDE, ...PLACE, ...MINIMUMS]),
       ...(Object.keys(place).length > 0 ? {style: place} : null),
     },
   }

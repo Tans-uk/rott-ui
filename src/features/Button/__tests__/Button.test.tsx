@@ -811,6 +811,7 @@ describe('Button -> the height a column counts for it', () => {
 
   it("gives way to the app's own flexShrink", async () => {
     expect(await basisOf({flexShrink: 2})).toEqual({...counted(display.px(56)), flexShrink: 2})
+    expect(await basisOf({flexShrink: 0})).toEqual({...counted(display.px(56)), flexShrink: 0})
     expect(await basisOf({style: {flexShrink: 0}})).toEqual({
       ...counted(display.px(56)),
       flexShrink: 0,

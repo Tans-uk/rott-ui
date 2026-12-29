@@ -140,8 +140,7 @@ export const Button: FC<ButtonProps> = ({
       activeOpacity={0.8}
       onPressIn={handleRipplePressIn}
       style={StyleSheet.flatten([
-        // First, so that a `flexShrink` prop wins.
-        flexBasis !== undefined && {flexBasis, flexShrink: 1},
+        flexBasis !== undefined && {flexBasis, flexShrink: props.flexShrink ?? 1},
         buttonStyle,
         grows && boxHeight(buttonStyle.height as number, buttonStyle.minHeight),
         rippleContainerStyles,

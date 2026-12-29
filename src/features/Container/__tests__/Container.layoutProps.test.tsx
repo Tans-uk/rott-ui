@@ -54,10 +54,7 @@ describe('Container layout props', () => {
     'marginVertical',
     'marginHorizontal',
     'width',
-    'minWidth',
     'maxWidth',
-    'minHeight',
-    'maxHeight',
     'left',
     'right',
     'top',
@@ -70,20 +67,45 @@ describe('Container layout props', () => {
     expect(content).not.toHaveProperty(name)
   })
 
+  it('lets the content fill a scroll view with a maxHeight', async () => {
+    const {scrollView, place, content} = await views({maxHeight: 24})
+
+    expect(place).toEqual({maxHeight: scaled})
+    expect(scrollView).not.toHaveProperty('maxHeight')
+    expect(content.maxHeight).toBe('100%')
+  })
+
+  // The content can be smaller than the scroll view, by a `height`, a `size` or `flex` 0.
+  it.each(['minWidth', 'minHeight'])('puts %s on both, scaled the same', async (name) => {
+    const {scrollView, place, content} = await views({[name]: 24})
+
+    expect(place).toEqual({[name]: scaled})
+    expect(scrollView).not.toHaveProperty(name)
+    expect(content[name]).toBe(scaled)
+  })
+
   it('counts a percentage once', async () => {
     const {place, content} = await views({width: '50%', maxHeight: '40%'})
 
     expect(place).toEqual({width: '50%', maxHeight: '40%'})
     expect(content).not.toHaveProperty('width')
-    expect(content).not.toHaveProperty('maxHeight')
+    expect(content.maxHeight).toBe('100%')
   })
 
-  it('counts the opacity once', async () => {
-    const {scrollView, place, content} = await views({opacity: 0.5})
+  it.each([0, 0.5])('counts an opacity of %s once', async (opacity) => {
+    const {scrollView, place, content} = await views({opacity})
 
-    expect(place).toEqual({opacity: 0.5})
+    expect(place).toEqual({opacity})
     expect(scrollView).not.toHaveProperty('opacity')
     expect(content).not.toHaveProperty('opacity')
+  })
+
+  it('gives a height to the content only, which it also caps', async () => {
+    const {scrollView, content} = await views({height: 24})
+
+    expect(content).toMatchObject({height: scaled, maxHeight: scaled})
+    expect(scrollView).not.toHaveProperty('height')
+    expect(scrollView).not.toHaveProperty('style')
   })
 
   it.each([
@@ -100,6 +122,14 @@ describe('Container layout props', () => {
       expect(content).not.toHaveProperty('position')
     }
   )
+
+  it('gives relative to the scroll view only', async () => {
+    const {scrollView, place, content} = await views({relative: true, top: 24})
+
+    expect(place).toEqual({position: 'relative', top: scaled})
+    expect(scrollView).not.toHaveProperty('relative')
+    expect(content).not.toHaveProperty('position')
+  })
 
   it('scales what places the Container by the height when asked to', async () => {
     const {place} = await views({marginTop: 24, heightNormalizeBased: true})
@@ -144,6 +174,71 @@ describe('Container layout props', () => {
 
     expect(content).toMatchObject({marginTop: 7, paddingHorizontal: 9})
     expect(scrollView).not.toHaveProperty('style')
+  })
+})
+
+/**
+ * The style builder takes a missing width from `size` and a missing maxHeight from `height`. What
+ * the scroll view has must not count as missing in the content, or the content fills a part of it.
+ */
+describe('Container props that go together', () => {
+  it('fills a width that is given beside a size', async () => {
+    const {place, content} = await views({width: 200, size: 'md'})
+
+    expect(place).toEqual({width: display.normalize(200)})
+    expect(content).not.toHaveProperty('width')
+  })
+
+  it('keeps a size without a usable width', async () => {
+    expect((await views({size: 'md'})).content.width).toBe('50%')
+    expect((await views({size: 'md', width: 'auto'})).content.width).toBe('50%')
+  })
+
+  it.each([300, '50%'])('fills a maxHeight of %s beside a height', async (maxHeight) => {
+    const {place, content} = await views({height: 200, maxHeight})
+
+    expect(place).toEqual({
+      maxHeight: typeof maxHeight === 'number' ? display.normalize(maxHeight) : maxHeight,
+    })
+    expect(content).toMatchObject({height: display.normalize(200), maxHeight: '100%'})
+  })
+
+  it('reaches a minHeight above its height', async () => {
+    const {place, content} = await views({height: 200, minHeight: 400})
+
+    expect(place).toEqual({minHeight: display.normalize(400)})
+    expect(content).toMatchObject({
+      height: display.normalize(200),
+      maxHeight: display.normalize(200),
+      minHeight: display.normalize(400),
+    })
+  })
+
+  it('reaches a minWidth above its size', async () => {
+    const {place, content} = await views({size: 'md', minWidth: 300})
+
+    expect(place).toEqual({minWidth: display.normalize(300)})
+    expect(content).toMatchObject({width: '50%', minWidth: display.normalize(300)})
+  })
+
+  it('takes position over absolute, as every component does', async () => {
+    const {place} = await views({position: 'relative', absolute: true})
+
+    expect(place).toEqual({position: 'relative'})
+  })
+
+  it('scales both views by the height when asked to', async () => {
+    const {place, content} = await views({
+      heightNormalizeBased: true,
+      height: 200,
+      minHeight: 400,
+    })
+
+    expect(place).toEqual({minHeight: display.normalize(400, 'height')})
+    expect(content).toMatchObject({
+      height: display.normalize(200, 'height'),
+      minHeight: display.normalize(400, 'height'),
+    })
   })
 })
 
