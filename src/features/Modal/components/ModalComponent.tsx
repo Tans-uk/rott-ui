@@ -39,6 +39,7 @@ import type {InternalModalProps} from '../models/internalModalProps'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
+import {useNestedModal} from '../utils/useNestedModal'
 import {usePresented} from '../utils/usePresented'
 import {ModalContentContainer} from './ModalContainer'
 import {SheetMotion} from './SheetMotion'
@@ -285,6 +286,8 @@ export const ModalComponent: FC<ModalProps> = ({
   const sheetClosing = sheetMotion && closingSheets.has(sheetModal)
   const nativeAnimation = sheetMotion ? 'none' : animationType
   const {presented, order, onShow: onPresented} = usePresented(visible, nativeAnimation !== 'none')
+
+  const {rendersNested, onShow: letNestedCome} = useNestedModal(visible, !!hasChildModal)
 
   const animatedStyles = useAnimatedStyle(
     () => ({
@@ -543,7 +546,7 @@ export const ModalComponent: FC<ModalProps> = ({
                 modalContainerMarginBottom={modalContainerMarginBottom}>
                 {clearOf ? <KeptClear bottom={clearOf.bottom}>{contents}</KeptClear> : contents}
 
-                {hasChildModal && (
+                {rendersNested && (
                   <ModalComponent
                     {...modals?.filter((modal) => modal.id !== id)[0]}
                     modals={modals?.filter((modal) => modal.id !== id)}
@@ -591,6 +594,7 @@ export const ModalComponent: FC<ModalProps> = ({
       onShow={(event) => {
         if (willCoverPage) setCoversPage(true)
         onPresented()
+        letNestedCome()
         props.onShow?.(event)
       }}>
       {duoLayout && (coversPage || willCoverPage) ? (
