@@ -138,7 +138,13 @@ export const NotificationProvider: FC<NotificationProviderProps> = ({
     <NotificationContext.Provider value={contextValues}>
       <ToastStoreContext.Provider value={store}>
         <InitializeNotificationRef onMountedChange={onMountedChange} />
-        <Item flex={1} pointerEvents={blockTouches ? 'box-only' : 'box-none'}>
+        {/* React Native makes no native view for one that only does layout, and on 0.81 its
+            `box-only` is lost with it. Kept from the start and not with each toast, which would move
+            the app's native views into this one and out again. */}
+        <Item
+          flex={1}
+          collapsable={blockTouchesWhileVisible ? false : undefined}
+          pointerEvents={blockTouches ? 'box-only' : 'box-none'}>
           {children}
           <ToastOutlet />
         </Item>

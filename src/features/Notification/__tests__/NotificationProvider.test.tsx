@@ -23,6 +23,13 @@ const leave = () => pass(300)
 /** From the top of the screen down. */
 const titles = () => screen.queryAllByTestId(TITLE).map((title) => title.props.children)
 const press = (testID: string) => fireEvent.press(screen.getByTestId(testID))
+/** The view around the app and its toasts. */
+const appView = () => {
+  let view = screen.getByTestId('button').parent
+  while (view && !/^box-/.test(view.props.pointerEvents)) view = view.parent
+
+  return view
+}
 
 /** The timers that wait for a later moment; React's own work, which is due at once, runs first. */
 const waitingTimers = () => {
@@ -110,6 +117,30 @@ describe('Notification -> Provider', () => {
     await leave()
     press('button')
     expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  // React Native makes no native view for one that only does layout, and its `pointerEvents` are lost
+  // with it. Jest has no native views: that the touches are blocked was seen on devices.
+  it('keeps the native view that blocks the touches, with a toast and without', async () => {
+    await renderBlockingApp()
+    expect(appView()?.props).toMatchObject({pointerEvents: 'box-none', collapsable: false})
+
+    await change(() => Notification.success('Saved'))
+    expect(appView()?.props).toMatchObject({pointerEvents: 'box-only', collapsable: false})
+
+    await change(() => Notification.hideAll())
+    await leave()
+    expect(appView()?.props).toMatchObject({pointerEvents: 'box-none', collapsable: false})
+  })
+
+  it('leaves that view to React Native when the app does not opt in', async () => {
+    await renderApp()
+    expect(appView()?.props.pointerEvents).toBe('box-none')
+    expect(appView()?.props.collapsable).toBeUndefined()
+
+    await change(() => Notification.success('Saved'))
+    expect(appView()?.props.pointerEvents).toBe('box-none')
+    expect(appView()?.props.collapsable).toBeUndefined()
   })
 
   it('does not go on blocking for toasts that later ones pushed out', async () => {
