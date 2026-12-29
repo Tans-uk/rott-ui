@@ -59,6 +59,26 @@ The toast runs `onPress` when the user taps it, then closes.
 - At most three are open, the newest on top. A fourth closes the oldest.
 - With the system's reduced motion on, a toast fades in and out without sliding.
 
+## Above Sheets and Modals {#above-sheets-and-modals}
+
+A toast shown while a sheet, a dialog, an action menu, a select or a full-screen modal of Rott UI is
+open appears above it. The one opened last draws the toasts, and only the toasts take touches: the
+rest of the sheet stays usable. A toast that is up while one opens or closes keeps its place and its
+time. In a `pageSheet` or `formSheet` on iOS it stands at the top of the card.
+
+A toast does not appear above a `Modal` that your app renders from React Native itself, nor above
+Android's date and time dialog.
+
+## Screen Readers {#screen-readers}
+
+- Each toast is announced once, title and description.
+- A toast with `onPress` is a button named by its text; one without is plain text.
+- Every toast offers a "Close" action, in the language of your app ("Kapat" in Turkish).
+- While a screen reader is on, a toast with `onPress` has no timer: it stays until it is pressed,
+  closed, or pushed out by a fourth one. When the screen reader is turned off, its 3 seconds start.
+- Other toasts close after 3 seconds. With
+  [touch blocking](#blocking-touches-while-visible) on, no toast waits.
+
 ## Static Methods
 
 | Method | Parameters | Description |
@@ -87,8 +107,23 @@ provider:
 </RottProvider>
 ```
 
-With blocking on, the toast itself cannot be tapped or swiped, and `onPress` does not
-run. It closes on its timer, or through `Notification.hide` or `Notification.hideAll`.
+Blocking covers your app's own window only. There a toast cannot be tapped or swiped either, and
+`onPress` does not run; it closes on its timer, or through `Notification.hide` or
+`Notification.hideAll`. An open sheet or modal and the toasts above it can still be used.
+
+## In Your Jest Tests {#jest-tests}
+
+- A toast with `onPress` waits until React Native says whether a screen reader is on. Let that answer
+  come before you move fake timers on:
+
+  ```tsx
+  await act(async () => Notification.success('Saved', 'Tap to open', onPress));
+  ```
+
+- React Native's own Jest mock is enough. A mock of `AccessibilityInfo` of your own needs
+  `announceForAccessibilityWithOptions`; `isScreenReaderEnabled` and `isReduceMotionEnabled` that
+  return a promise; and `addEventListener` that returns an object with `remove`. The same holds after
+  `jest.resetAllMocks()`. The last two are needed as soon as `RottProvider` renders.
 
 ## Examples
 

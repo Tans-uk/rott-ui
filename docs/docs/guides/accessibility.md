@@ -35,6 +35,12 @@ Each title, field and button inside a sheet or a dialog is an element of its own
 - The back button of the select sheet and of the date sheet is named "Back" / "Geri", and the clear
   button of the select search "Clear" / "Temizle".
 
+### Toasts
+
+A screen reader hears every toast, and each one has a "Close" action. A toast with `onPress` is a
+button and waits while a screen reader is on. See
+[Notification](../components/notification.md#screen-readers).
+
 ### Text fields
 
 A text field (`default`, `numeric`, `statement`, `email`, `password`, `pinPassword`, `cvc`,

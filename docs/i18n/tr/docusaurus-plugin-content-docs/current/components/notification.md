@@ -60,6 +60,26 @@ Kullanıcı toast'a dokunduğunda toast `onPress`'i çalıştırır, ardından k
 - En çok üç toast açık olur; en yenisi en üsttedir. Dördüncüsü en eskisini kapatır.
 - Sistemde reduced motion açıkken toast kaymadan, yalnız fade ile girer ve çıkar.
 
+## Sheet ve Modal'ların Üstünde {#above-sheets-and-modals}
+
+Rott UI'ın bir sheet'i, dialog'u, action menu'sü, select'i ya da full-screen modal'ı açıkken
+gösterilen toast onun üstünde görünür. Toast'ları en son açılan çizer ve yalnız toast'lar dokunuş
+alır: sheet'in geri kalanı kullanılabilir kalır. Biri açılırken ya da kapanırken ekranda olan toast
+yerini ve süresini korur. iOS'ta `pageSheet` ya da `formSheet` içinde kartın üstünde durur.
+
+Toast, uygulamanızın React Native'den kendisinin render ettiği bir `Modal`'ın üstünde ve Android'in
+tarih ve saat dialog'unun üstünde görünmez.
+
+## Ekran Okuyucular {#screen-readers}
+
+- Her toast, title ve description'ıyla bir kez okunur.
+- `onPress`'i olan toast, metniyle adlandırılan bir butondur; olmayan düz metindir.
+- Her toast, uygulamanızın dilinde bir "Close" action'ı sunar (Türkçede "Kapat").
+- Ekran okuyucu açıkken `onPress`'li toast'un timer'ı yoktur: basılana, kapatılana ya da dördüncü bir
+  toast onu dışarı itene kadar kalır. Ekran okuyucu kapatılınca 3 saniyesi başlar.
+- Diğer toast'lar 3 saniye sonra kapanır. [Touch engelleme](#blocking-touches-while-visible) açıkken
+  hiçbir toast beklemez.
+
 ## Static Method'lar {#static-methods}
 
 | Method | Parametreler | Açıklama |
@@ -88,8 +108,25 @@ provider üzerinden opt-in yapın:
 </RottProvider>
 ```
 
-Engelleme açıkken toast'a dokunulamaz ya da kaydırılamaz ve `onPress` çalışmaz. Toast
-kendi timer'ı ile ya da `Notification.hide` veya `Notification.hideAll` ile kapanır.
+Engelleme yalnız uygulamanızın kendi penceresini kapsar. Orada toast'a da dokunulamaz ya da
+kaydırılamaz ve `onPress` çalışmaz; toast kendi timer'ı ile ya da `Notification.hide` veya
+`Notification.hideAll` ile kapanır. Açık bir sheet ya da modal ve üstündeki toast'lar kullanılmaya
+devam eder.
+
+## Jest Testlerinizde {#jest-tests}
+
+- `onPress`'li bir toast, React Native ekran okuyucunun açık olup olmadığını söyleyene kadar bekler.
+  Fake timer'ları ilerletmeden önce bu cevabın gelmesine izin verin:
+
+  ```tsx
+  await act(async () => Notification.success('Saved', 'Tap to open', onPress));
+  ```
+
+- React Native'in kendi Jest mock'u yeterlidir. `AccessibilityInfo` için kendi mock'unuz varsa şunlar
+  gerekir: `announceForAccessibilityWithOptions`; promise döndüren `isScreenReaderEnabled` ve
+  `isReduceMotionEnabled`; `remove`'u olan bir obje döndüren `addEventListener`.
+  `jest.resetAllMocks()` sonrası için de aynısı geçerlidir. Son ikisi `RottProvider` render olur olmaz
+  gerekir.
 
 ## Örnekler {#examples}
 

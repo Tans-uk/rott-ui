@@ -19,7 +19,9 @@ denenmedi. Bkz. [Neler kontrol edildi](#what-was-checked).
   uygulamanın eski davranışını koruması amaçlanır; Xcode 26 ile build kontrol edilmedi.
 - Pod'ları yeniden kurun ve rebuild alın. Rott UI native kod içerir; yalnız JavaScript güncellemesi
   bu kodu getirmez. Yalnız New Architecture desteklenir. Duo desteği iOS kodudur; telefon alanının
-  rehber butonu için Android'de de native kod vardır, orada da rebuild alın.
+  rehber butonu ve
+  [SystemBars](./system-bars.md)'ın renklendirdiği navigation bar için Android'de de native kod vardır,
+  orada da rebuild alın.
 
 ```bash
 cd ios && pod install
@@ -141,6 +143,9 @@ değişmemesi amaçlanır.
   şeridin yanındaki genişliği kullanırlar. Split View'da uygulama penceresinin side bar yanında kalan
   kısmını kullanırlar ve telefon yarı açıkken fold'dan uzak dururlar. Şeridin altında kalmazlar.
   Scrim bütün ekranı kaplar.
+- **Sheet üstünde toast'lar.** Bir sheet, dialog, action menu ya da full-screen modal açıkken
+  gösterilen toast onun üstünde, aynı yerde görünür. `pageSheet` ya da `formSheet` kartında kartın
+  üstünde, genişliği boyunca ve şeritten uzakta durur.
 - **Keyboard.** `sticksToKeyboard: false` vermedikçe sheet keyboard'u izler; bkz.
   [Sheet yükseklikleri](#sheet-heights).
 - **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
@@ -348,4 +353,5 @@ Kontrol edilmeyenler:
   okuma sırası dinlenmedi;
 - iç kamera kullanımdayken;
 - bir `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
-- uygulama sağdayken Split View'da `layout.sideBar: 'off'`.
+- uygulama sağdayken Split View'da `layout.sideBar: 'off'`;
+- açık bir sheet ya da modal'ın üstünde toast (yalnız otomatik testler).

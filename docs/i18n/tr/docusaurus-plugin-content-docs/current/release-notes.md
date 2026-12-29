@@ -16,8 +16,8 @@ migration adımıyla birlikte listelenir.
 ## 0.20.0 {#0200}
 
 **Kütüphane system bar'ları kendisi ayarlıyor, toast'ları kendisi çiziyor ve üç package peer
-dependency listesinden çıkıyor.** `SystemBars` yeni, toast'lar yukarı kaydırılabiliyor, notch ve
-Dynamic Island flag'leri yeni telefonlarda doğru. Android'de yeni native kod var ve native package'lar
+dependency listesinden çıkıyor.** `SystemBars` yeni, toast açık bir sheet'in üstünde görünüyor ve ekran
+okuyucu onu okuyor, notch ve Dynamic Island flag'leri yeni telefonlarda doğru. Android'de yeni native kod var ve native package'lar
 gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da rebuild alması gerekiyor.
 
 ### Breaking change'ler {#breaking-changes-0200}
@@ -49,6 +49,15 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   ayarlar ve status bar'ı gizler. Bkz. [System Bar'ları rehberi](./guides/system-bars.md).
 - **Yukarı kaydırmak da toast'u kapatıyor** (sola ve sağa kaydırmak gibi) ve **üzerinde parmak varken
   toast'un süresi duruyor.**
+- **Toast artık kütüphanenin açık bir sheet, dialog, action menu, select ya da full-screen modal'ının
+  üstünde görünüyor.** Önceden arkasında kalıyordu. Uygulamanızın React Native'den kendisinin render
+  ettiği bir `Modal`'ın ve Android'in tarih ve saat dialog'unun üstünde görünmez. Sınır: Android'de
+  `animationType: 'slide'` olan bir modal toast'un altından kapanırken toast birkaç frame boyunca iki
+  kez görünür. Bkz. [Sheet ve modal'ların üstünde](./components/notification.md#above-sheets-and-modals).
+- **Ekran okuyucu her toast'u alıyor:** bir kez okunuyor ve bir "Close" action'ı sunuyor. `onPress`'li
+  toast bir butondur ve ekran okuyucu açıkken basılana, kapatılana ya da dördüncüsü onu dışarı itene
+  kadar kalır. `blockTouchesWhileNotificationVisible` açıkken hiçbiri beklemez. Bkz.
+  [Ekran okuyucular](./components/notification.md#screen-readers).
 
 ### Değişiklikler {#changed-0200}
 
@@ -67,7 +76,11 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 - **Android'de `hasNotch` yalnız status bar yüksekliğine bakıyor;** `react-native-device-info`'nun
   model listesi kullanılmıyor.
 - Kontrol edin: snapshot testlerinden toast package'ının her zaman çizdiği iki boş container ve
-  `Container` içindeki eski `SystemBars` element'i çıkar.
+  `Container` içindeki eski `SystemBars` element'i çıkar. Açık bir modal'ın snapshot'ına `onShow`
+  eklenir.
+- Kontrol edin: Jest testleriniz. `onPress`'li toast gösteren bir test `await act(async () => …)`
+  kullanmalı; kendi `AccessibilityInfo` mock'unuz varsa ona daha fazla method gerekir. Bkz.
+  [Jest testlerinizde](./components/notification.md#jest-tests).
 
 ### Düzeltmeler {#fixed-0200}
 
@@ -80,6 +93,10 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 
 - Gerçek bir telefonda hiçbir şey denenmedi. Android 15'ten eski sürümler kontrol edilmedi; özellikle
   Android 8.0'ın navigation bar'ı çalıştırılmadı. Eski architecture kontrol edilmedi.
+- Hiçbir ekran okuyucu kulakla dinlenmedi.
+- iPhone Duo'da `pageSheet` ya da `formSheet` kartındaki toast'lar yalnız otomatik testlerle kontrol
+  edildi.
+- `blockTouchesWhileNotificationVisible` açıkken açık bir sheet cihazda denenmedi.
 
 ## 0.19.0 {#0190}
 

@@ -16,8 +16,8 @@ them.
 ## 0.20.0
 
 **The library sets the system bars and draws its toasts itself, and three packages leave the peer
-dependencies.** `SystemBars` is new, the toasts can be swiped up, and the notch and Dynamic Island
-flags are right on new phones. There is new native code on Android and native packages are gone, so
+dependencies.** `SystemBars` is new, a toast appears above an open sheet and is read by a screen reader,
+and the notch and Dynamic Island flags are right on new phones. There is new native code on Android and native packages are gone, so
 apps have to reinstall pods and rebuild on both platforms.
 
 ### Breaking changes {#breaking-changes-0200}
@@ -48,6 +48,15 @@ apps have to reinstall pods and rebuild on both platforms.
   navigation bar, and hides the status bar. See the [System Bars guide](./guides/system-bars.md).
 - **A swipe up closes a toast,** as a swipe to the left or right does, and **a toast's time stands
   still while a finger is on it.**
+- **A toast appears above an open sheet, dialog, action menu, select or full-screen modal** of the
+  library. It was behind it. Not above a `Modal` your app renders from React Native itself, nor above
+  Android's date and time dialog. Limit: on Android, when a modal with `animationType: 'slide'` closes
+  under a toast, the toast is seen twice for a few frames. See
+  [Above sheets and modals](./components/notification.md#above-sheets-and-modals).
+- **A screen reader gets every toast:** it is announced once and offers a "Close" action. A toast with
+  `onPress` is a button and, while a screen reader is on, stays until it is pressed, closed or pushed
+  out by a fourth. With `blockTouchesWhileNotificationVisible` on, none waits. See
+  [Screen readers](./components/notification.md#screen-readers).
 
 ### Changed {#changed-0200}
 
@@ -67,7 +76,10 @@ apps have to reinstall pods and rebuild on both platforms.
 - **On Android, `hasNotch` follows the height of the status bar alone,** without the model list of
   `react-native-device-info`.
 - Check: snapshot tests lose the two empty containers that the toast package always drew, and the
-  element of the old `SystemBars` in a `Container`.
+  element of the old `SystemBars` in a `Container`. Snapshots of an open modal gain `onShow`.
+- Check: your Jest tests. A test that shows a toast with `onPress` has to
+  `await act(async () => …)`, and a mock of `AccessibilityInfo` of your own needs more methods; see
+  [In your Jest tests](./components/notification.md#jest-tests).
 
 ### Fixed {#fixed-0200}
 
@@ -81,6 +93,9 @@ apps have to reinstall pods and rebuild on both platforms.
 
 - Nothing was tried on a real phone. Android below 15 was not checked; in particular, the navigation
   bar of Android 8.0 was not run. The old architecture was not checked.
+- No screen reader was listened to by ear.
+- Toasts in a `pageSheet` or `formSheet` card on an iPhone Duo are covered by automated tests only.
+- An open sheet with `blockTouchesWhileNotificationVisible` on was not tried on a device.
 
 ## 0.19.0
 

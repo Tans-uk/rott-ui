@@ -127,6 +127,12 @@ görüldü. Diğer cihazlarda bir şey değişmez.
 - Aynı tick'te yapılan çağrılar sırayla, her biri bir öncekinin üstüne uygulanır. İki `Modal.hideModal()` çağrısı en üstteki iki modal'ı kapatır; `Modal.showModal(...)` ardından gelen `Modal.hideModal()` ise az önce gösterilen modal'ı kapatır.
 - Aynı handler'da bir modal'ı kapatıp başka birini açmak için önce kapatın, sonra yenisini gösterin ya da `id` ile kapatın.
 
+## Toast'lar {#toasts}
+
+Bir modal açıkken gösterilen [toast](./notification.md#above-sheets-and-modals) onun üstünde görünür
+ve modal'ın geri kalanı kullanılabilir kalır. Uygulamanızın React Native'den kendisinin render ettiği
+bir `Modal` için bu geçerli değildir.
+
 ## Props {#props}
 
 | Prop | Tip | Default | Açıklama |

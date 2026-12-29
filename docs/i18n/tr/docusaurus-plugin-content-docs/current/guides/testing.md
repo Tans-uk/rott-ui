@@ -190,6 +190,11 @@ const mockNavigation = {
 <MyScreen navigation={mockNavigation} />
 ```
 
+## Toast'lar {#toasts}
+
+`onPress`'li bir toast ve `AccessibilityInfo` için kendi mock'unuz biraz dikkat ister; bkz.
+[Notification](../components/notification.md#jest-tests).
+
 ## Snapshot Testi {#snapshot-testing}
 
 ```tsx

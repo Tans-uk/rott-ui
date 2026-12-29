@@ -19,7 +19,8 @@ iPhone Duo support was checked on the simulator only, not on a real device, and 
   keep its earlier behaviour; a build with Xcode 26 has not been checked.
 - Reinstall pods and rebuild. Rott UI contains native code, and a JavaScript update alone does not
   bring it. It supports the New Architecture only. The Duo support is iOS code; Android has native
-  code too, for the phone field's contacts button, so rebuild there as well.
+  code too, for the phone field's contacts button and for the navigation bar that
+  [SystemBars](./system-bars.md) colours, so rebuild there as well.
 
 ```bash
 cd ios && pod install
@@ -141,6 +142,9 @@ These need no code changes. Nothing is meant to change on other iPhones, on iPad
   use the width beside the strip. In Split View they use the app's window beside the side bar, and
   keep clear of the fold while the phone is half open. They do not sit under the strip. The scrim
   covers the whole screen.
+- **Toasts above a sheet.** A toast shown while a sheet, dialog, action menu or full-screen modal is
+  open appears above it, in the same place. In a `pageSheet` or `formSheet` card it stands at the top
+  of the card, across its width, clear of the strip.
 - **The keyboard.** A sheet follows the keyboard unless you pass `sticksToKeyboard: false`; see
   [Sheet heights](#sheet-heights).
 - **Folding.** An open sheet stays open and keeps the text typed in it.
@@ -350,4 +354,5 @@ Not checked:
   labels; the reading order was not heard;
 - the inner camera while it is active;
 - the `sideBar` prop of a `BottomMenu` on a device (tests only);
-- `layout.sideBar: 'off'` in Split View with the app on the right.
+- `layout.sideBar: 'off'` in Split View with the app on the right;
+- a toast above an open sheet or modal (automated tests only).

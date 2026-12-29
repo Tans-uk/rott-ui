@@ -1,7 +1,7 @@
 # Notification
 
 Toast notifications. `RottProvider` sets them up; call the static methods anywhere once it
-has rendered. The library draws the toasts itself, in the app's own window; no package is needed.
+has rendered. The library draws the toasts itself; no package is needed.
 
 | Method    | Parameters                                                    | Description                                                                 |
 | --------- | ------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -32,6 +32,27 @@ Notification.info('New message', 'Open your inbox', () => navigation.navigate('I
   of `info`. A `variant` that is neither a kind nor a colour looks like `info`.
 - With the system's reduced motion on, a toast fades in and out without sliding.
 
+#### Sheets and modals
+
+A toast appears above an open sheet, dialog, action menu, select or full-screen modal of the library,
+and keeps its place and time when one opens or closes. In a `pageSheet` or `formSheet` on iOS it
+stands at the top of the card. It does not appear above a `Modal` the app renders from React Native
+itself, nor above Android's date and time dialog.
+
+#### Screen readers
+
+Each toast is announced once, title and description, and offers a "Close" action in the app's
+language. One with `onPress` is a button and, while a screen reader is on, stays until it is pressed,
+closed or pushed out by a fourth; its 3 seconds start when the reader goes off. Others close after 3
+seconds. With touch blocking on, none waits.
+
+#### In Jest tests
+
+Show a toast with `onPress` inside `await act(async () => …)`. An own mock of `AccessibilityInfo`
+needs `announceForAccessibilityWithOptions`, `isScreenReaderEnabled` and `isReduceMotionEnabled` that
+return a promise, and `addEventListener` that returns an object with `remove`.
+
 The app stays interactive while a toast is visible. To ignore touches until the last toast
-closes, pass `blockTouchesWhileNotificationVisible` to `RottProvider`. See the Notification
+closes, pass `blockTouchesWhileNotificationVisible` to `RottProvider`; it covers the app's own window
+only, so an open sheet and the toasts above it can still be used. See the Notification
 page of the documentation for details.
