@@ -116,6 +116,18 @@ describe('Notification for screen readers', () => {
       })
     })
 
+    // The types ask for a string, plain JavaScript does not.
+    it.each([
+      ['is left out when it is an element', <Text key='text'>All changes stored</Text>, 'Saved'],
+      ['is heard when it is a number', 12, 'Saved, 12'],
+    ])('the description %s', async (_, description, heard) => {
+      await render(page)
+      await change(() => Notification.success('Saved', description as unknown as string))
+
+      expect(announced()).toEqual([heard])
+      expect(names()).toEqual([heard])
+    })
+
     it('comes for each of several toasts, in their order', async () => {
       await render(page)
       await change(() => {
@@ -381,6 +393,20 @@ describe('Notification for screen readers', () => {
       await pass(300)
 
       expect(names()).toEqual([])
+    })
+
+    it('is asked again for a later toast, which waits when the new answer is yes', async () => {
+      await render(page)
+      await change(() => Notification.success('Open me', undefined, () => {}))
+      await change(() => Notification.hideAll())
+      await pass(300)
+
+      // Switched on meanwhile, when nobody listened.
+      screenReader(on)
+      await change(() => Notification.success('Open me', undefined, () => {}))
+      await pass(60_000)
+
+      expect(names()).toEqual(['Open me'])
     })
 
     it('leaves no listener behind when the app unmounts', async () => {
