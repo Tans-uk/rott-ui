@@ -93,6 +93,23 @@ edge değildir.
 Android activity'yi yeniden oluşturduğunda (örneğin ayarlardan font boyutu değiştirildiğinde)
 bar'lar yine ekranların istediği gibi olur.
 
+## iOS {#ios}
+
+iOS 27'de, React Native 0.81 kullanan ve Xcode 27 ile build alınan bir uygulamada sistem, uygulamanın
+istediği rengi ve `hidden`'ı, yani `Container`'ın `showStatusBar`'ını da yok sayar. İkonların siyah mı
+beyaz mı olacağını arkalarında ne olduğuna bakarak kendisi seçer; bu sizin seçiminizden farklı
+olabilir. iOS 26 ve altı uygulamayı izler. `react-native-edge-to-edge` de aynı davranıyordu; yani
+0.20.0 ile bir şey değişmiyor.
+
+Uygulamada yapılacak bir şey yok:
+
+- 0.81'de `UIViewControllerBasedStatusBarAppearance`'ı `true` yapmayın.
+- iOS 27'de bir ekranı belli bir renge ya da gizli bir bar'a ihtiyaç duyacak şekilde tasarlamayın.
+
+Template'i bu key'i `true` yapan React Native 0.89.1 ile kurulan yeni bir uygulamada ikonlar iOS
+27.3'te uygulamayı izledi. Bunlar simulator'larda görüldü: iPhone Duo (iOS 27.3), iPhone 17 (26.0) ve
+iPhone SE (18.6); iOS 27'li sıradan bir iPhone ise yalnız 0.89.1 uygulamasında.
+
 ## Kendi `StatusBar`'ınız {#your-own-statusbar}
 
 - `translucent` ve `backgroundColor` vermeyin. `react-native-keyboard-controller`'ın eski sürümlerinde

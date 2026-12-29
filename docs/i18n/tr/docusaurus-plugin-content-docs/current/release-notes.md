@@ -55,9 +55,10 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 ### Eklenenler {#added-0200}
 
 - **`SystemBars`**, status bar'daki ve Android navigation bar'ındaki ikon ve butonların rengini
-  ayarlar ve status bar'ı gizler. Bkz. [System Bar'ları rehberi](./guides/system-bars.md).
-- **Yukarı kaydırmak da toast'u kapatıyor** (sola ve sağa kaydırmak gibi) ve **üzerinde parmak varken
-  toast'un süresi duruyor.**
+  ayarlar ve status bar'ı gizler. Bkz. [System Bar'ları rehberi](./guides/system-bars.md); orada
+  [iOS 27'nin](./guides/system-bars.md#ios) önceden de olduğu gibi neyi yok saydığı da yazıyor.
+- **Yukarı kaydırmak da toast'u kapatıyor** (sola ve sağa kaydırmak gibi), belli bir mesafe boyunca ya
+  da kısa, hızlı bir flick ile; **üzerinde parmak varken de toast'un süresi duruyor.**
 - **Toast artık kütüphanenin açık bir sheet, dialog, action menu, select ya da full-screen modal'ının
   üstünde görünüyor.** Önceden arkasında kalıyordu. Uygulamanızın React Native'den kendisinin render
   ettiği bir `Modal`'ın ve Android'in tarih ve saat dialog'unun üstünde görünmez. Sınır: Android'de
@@ -76,11 +77,14 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   değişirse onlar da değişir.
 - **Son `SystemBars` ya da `Container` gidince status bar yeniden görünüyor.** Önceden gizli
   kalıyordu. Kontrol edin: `Container`'lı ekranları olan bir uygulamadaki `Container`'sız ekranlar.
+- **Yatayda Android uygulaması kamera cut-out'unun altına** Android 14 ve altında da çiziyor; Android 15
+  bunu kendiliğinden yapar, 0.19.0 orada siyah bir sütun bırakıyordu. Yan dönen bir uygulama kenarları
+  `useSafeArea()`'nın `left` ve `right` değerleriyle boş bırakır.
 - **En çok üç toast açık olur.** Dördüncüsü en eskisini kapatır. Önceden sınır yoktu.
 - **`variant` olarak paletinizdeki başka bir rengi alan toast** artık o renkte aynı kart: `info`
   ikonu, description ve `onPress` ile. Önceden yalnız title gösteren gri bir kutuydu.
-- **Toast'a hızlı iki dokunuş `onPress`'i bir kez çalıştırır.**
-- **Sistemde reduced motion açıkken toast kaymadan fade eder.**
+- **Toast'a hızlı iki dokunuş `onPress`'i bir kez çalıştırır;** sistemde reduced motion açıkken de toast
+  kaymadan fade eder.
 - **Full-screen modal'ın header'ı artık cut-out'lu her iPhone'da ölçülen safe area'yı, en az 54 point
   olmak üzere, boş bırakıyor.** `react-native-device-info`'nun tanıdığı telefonlarda, Dynamic Island
   varsa birkaç point aşağı iner; notch'lı daha yeni bir telefonda o 54 point'e kadar inebilir.
@@ -112,11 +116,14 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0200}
 
-- Gerçek bir telefonda hiçbir şey denenmedi. Android 15'ten eski sürümler kontrol edilmedi; özellikle
-  Android 8.0'ın navigation bar'ı çalıştırılmadı. Eski architecture kontrol edilmedi.
+- Gerçek bir telefonda hiçbir şey denenmedi. Android 14 ve 8.0 emulator'larda çalıştırıldı; Android
+  9'dan 13'e kadar olanlar ve eski architecture denenmedi.
 - Hiçbir ekran okuyucu kulakla dinlenmedi.
-- iPhone Duo'daki toast'lar yalnız otomatik testlerle kontrol edildi.
-- `blockTouchesWhileNotificationVisible` açıkken açık bir sheet cihazda denenmedi.
+- iPhone Duo'daki toast'lar yalnız simulator'da görüldü; açık telefonda `pageSheet` ya da `formSheet`
+  içinde fold'un üstünden geçiyorlar.
+- Full-screen modal header'ının `react-native-device-info`'nun tanıdığı iPhone'larda birkaç point aşağı
+  inmesi ekranda görülmedi.
+- `blockTouchesWhileNotificationVisible` açıkken açık bir sheet iOS'ta denenmedi.
 
 ## 0.19.0 {#0190}
 

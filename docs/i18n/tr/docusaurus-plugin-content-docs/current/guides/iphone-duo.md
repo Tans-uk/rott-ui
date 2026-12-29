@@ -145,7 +145,8 @@ değişmemesi amaçlanır.
   Scrim bütün ekranı kaplar.
 - **Sheet üstünde toast'lar.** Bir sheet, dialog, action menu ya da full-screen modal açıkken
   gösterilen toast onun üstünde, aynı yerde görünür. `pageSheet` ya da `formSheet` kartında kartın
-  üstünde, genişliği boyunca ve şeritten uzakta durur.
+  üstünde, genişliği boyunca ve şeritten uzakta durur; açık telefonda, kartın kendi içeriği gibi,
+  orada fold'un üstünden geçer.
 - **Keyboard.** `sticksToKeyboard: false` vermedikçe sheet keyboard'u izler; bkz.
   [Sheet yükseklikleri](#sheet-heights).
 - **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
@@ -337,6 +338,9 @@ kontrol ekranında ve diğer ekranlarında:
 - Telefon dikken (yarı açık ve düz) ve uygulama sağdayken Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
 - Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
+- Toast'lar: sayfada kapalıyken, açıkken, döndürülmüşken ve telefon açılırken; bir sheet'in üstünde
+  kapalı ve açıkken; `pageSheet` ve `formSheet` içinde; ve telefon kapanırken bir sheet'te duran bir
+  toast.
 - Kapalıyken pager'lı bir `TabWidget`; kapalıyken ve açık ve yatayken bir `TwoPane` parçasının
   içinde de.
 
@@ -354,4 +358,4 @@ Kontrol edilmeyenler:
 - iç kamera kullanımdayken;
 - bir `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
 - uygulama sağdayken Split View'da `layout.sideBar: 'off'`;
-- sayfada ve bir sheet ya da modal'ın üstünde toast'lar (yalnız otomatik testler).
+- telefon döndürülmüşken bir sheet'in üstünde toast'lar.

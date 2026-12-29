@@ -55,8 +55,9 @@ Kullanıcı toast'a dokunduğunda toast `onPress`'i çalıştırır, ardından k
 - 3 saniye sonra kapanır. Üzerinde parmak varken süre durur, sonra kaldığı yerden devam eder.
 - Dokunmak `onPress`'i çalıştırır ve toast'u kapatır; `onPress` yoksa yalnız kapatır. Hızlı iki
   dokunuş `onPress`'i bir kez çalıştırır.
-- Yukarı, sola ya da sağa kaydırmak `onPress`'i çalıştırmadan kapatır. Aşağı çekmek ya da erken
-  bırakmak toast'u yerine döndürür.
+- Yukarı, sola ya da sağa kaydırmak `onPress`'i çalıştırmadan kapatır: belli bir mesafe boyunca ya da
+  kısa, hızlı bir flick ile. Erken biten, geri dönen ya da aşağı giden bir hareket toast'u yerine
+  döndürür.
 - En çok üç toast açık olur; en yenisi en üsttedir. Dördüncüsü en eskisini kapatır.
 - Sistemde reduced motion açıkken toast kaymadan, yalnız fade ile girer ve çıkar.
 

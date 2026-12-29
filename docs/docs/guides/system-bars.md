@@ -94,6 +94,22 @@ edge.
 After Android creates the activity anew, for example when the font size was changed in the
 settings, the bars are again what the screens ask for.
 
+## iOS {#ios}
+
+On iOS 27, in an app on React Native 0.81 built with Xcode 27, the system ignores the colour and
+`hidden` that the app asks for, so also a `Container`'s `showStatusBar`. It picks black or white
+icons itself, by what lies behind them, which can differ from your choice. iOS 26 and older follow
+the app. `react-native-edge-to-edge` behaved the same way, so nothing changes with 0.20.0.
+
+There is nothing to do in the app:
+
+- On 0.81, do not set `UIViewControllerBasedStatusBarAppearance` to `true`.
+- On iOS 27, do not lay a screen out so that it needs a certain colour or a hidden bar.
+
+In a new app on React Native 0.89.1, whose template sets that key to `true`, the icons followed the
+app on iOS 27.3. This was seen on simulators: an iPhone Duo (iOS 27.3), an iPhone 17 (26.0) and an
+iPhone SE (18.6), and an ordinary iPhone with iOS 27 only in the 0.89.1 app.
+
 ## Your own `StatusBar` {#your-own-statusbar}
 
 - Leave `translucent` and `backgroundColor` out. With older versions of

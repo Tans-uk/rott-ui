@@ -54,8 +54,8 @@ The toast runs `onPress` when the user taps it, then closes.
 - It closes after 3 seconds. The time stands still while a finger is on it, and goes on afterwards.
 - A tap runs `onPress` and closes it; without `onPress` it only closes. Two quick taps run `onPress`
   once.
-- A swipe up, to the left or to the right closes it without running `onPress`. A pull down, or
-  letting go too early, brings it back.
+- A swipe up, to the left or to the right closes it without running `onPress`: over some distance,
+  or as a short quick flick. One that ends too early, turns back or goes down brings it back.
 - At most three are open, the newest on top. A fourth closes the oldest.
 - With the system's reduced motion on, a toast fades in and out without sliding.
 

@@ -107,6 +107,10 @@ kez uyarı verir. React Native 0.86'dan itibaren, bunu zorunlu kılan Android 15
 bu satır yokken yeni bir emulator uyarı göstermez, ama Android 14 ve altındaki kullanıcılarınız edge
 to edge değildir.
 
+Bu açıkken telefon yan çevrildiğinde uygulama, Android 15'in kendiliğinden yaptığı gibi, kamera
+cut-out'unun altına da çizer; yan dönen bir uygulama kenarları `useSafeArea()`'nın `left` ve `right`
+değerleriyle kendisi boş bırakır.
+
 `styles.xml` içinde uygulama temanızın parent'ı `react-native-edge-to-edge`'den gelen bir
 `Theme.EdgeToEdge…` temasıysa ve o package'ı kaldırıyorsanız, karşılığı olan `Theme.AppCompat…`,
 `Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun; yoksa build başarısız olur.

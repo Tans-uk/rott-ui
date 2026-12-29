@@ -74,6 +74,9 @@ shows, so a Container inside another, or on a screen opened later, wins over the
 </Container>
 ```
 
+On iOS 27 an app on React Native 0.81 built with Xcode 27 has no say over the status bar: neither the
+icon colour nor `showStatusBar` takes effect there. See [iOS](../guides/system-bars.md#ios).
+
 The Container does this with a [SystemBars](../guides/system-bars.md), which also gives the buttons of
 Android's navigation bar the same colour as the status bar icons. On a screen that stays mounted,
 such as a tab, see [Tabs and stacks](../guides/system-bars.md#tabs-and-stacks).

@@ -106,6 +106,10 @@ development build warns once. From React Native 0.86 on, Android 15 and later, w
 count as on: without the line a new emulator shows no warning, while your users on Android 14 and
 below are not edge to edge.
 
+With it on, the app also draws under the camera cut-out when the phone is turned, as Android 15 does
+by itself; an app that turns sideways keeps the sides clear itself, with `left` and `right` from
+`useSafeArea()`.
+
 If the parent of your app's theme in `styles.xml` is a `Theme.EdgeToEdge…` one, which comes from
 `react-native-edge-to-edge`, and you uninstall that package, put back the matching
 `Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme, or the build fails.

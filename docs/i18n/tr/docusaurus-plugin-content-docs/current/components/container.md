@@ -75,6 +75,9 @@ dıştakine göre kazanır.
 </Container>
 ```
 
+iOS 27'de, React Native 0.81 kullanan ve Xcode 27 ile build alınan bir uygulamanın status bar üzerinde
+söz hakkı yoktur: ne ikon rengi ne de `showStatusBar` orada etki eder. Bkz. [iOS](../guides/system-bars.md#ios).
+
 Container bunu bir [SystemBars](../guides/system-bars.md) ile yapar; o da Android navigation bar'ının
 butonlarına status bar ikonlarıyla aynı rengi verir. Tab gibi mount edilmiş kalan bir ekran için bkz.
 [Tab'ler ve stack'ler](../guides/system-bars.md#tabs-and-stacks).

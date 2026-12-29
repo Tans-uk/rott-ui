@@ -53,9 +53,10 @@ apps have to reinstall pods and rebuild on both platforms.
 ### Added {#added-0200}
 
 - **`SystemBars`** sets the colour of the icons and buttons in the status bar and in Android's
-  navigation bar, and hides the status bar. See the [System Bars guide](./guides/system-bars.md).
-- **A swipe up closes a toast,** as a swipe to the left or right does, and **a toast's time stands
-  still while a finger is on it.**
+  navigation bar, and hides the status bar. See the [System Bars guide](./guides/system-bars.md), also
+  for what [iOS 27 ignores](./guides/system-bars.md#ios), as it did before.
+- **A swipe up closes a toast,** as a swipe to the left or right does, over some distance or as a
+  short quick flick, and **a toast's time stands still while a finger is on it.**
 - **A toast appears above an open sheet, dialog, action menu, select or full-screen modal** of the
   library. It was behind it. Not above a `Modal` your app renders from React Native itself, nor above
   Android's date and time dialog. Limit: on Android, when a modal with `animationType: 'slide'` closes
@@ -74,11 +75,14 @@ apps have to reinstall pods and rebuild on both platforms.
   change of the theme while the app is open.
 - **The status bar shows again when the last `SystemBars` or `Container` goes.** It stayed hidden
   before. Check: screens without a `Container` in an app that has screens with one.
+- **In landscape an Android app draws under the camera cut-out** on Android 14 and below too, as
+  Android 15 does by itself; 0.19.0 left a black column there. An app that turns sideways keeps the
+  sides clear with `left` and `right` from `useSafeArea()`.
 - **At most three toasts are open.** A fourth closes the oldest. There was no limit.
 - **A toast with another colour of your palette as `variant`** is the same card in that colour, with
   the icon of `info`, its description and `onPress`. It was a grey box with the title alone.
-- **Two quick taps on a toast run `onPress` once.**
-- **With the system's reduced motion on, a toast fades without sliding.**
+- **Two quick taps on a toast run `onPress` once,** and with the system's reduced motion on a toast
+  fades without sliding.
 - **A full-screen modal's header keeps the measured safe area free, and at least 54 points,** on
   every iPhone with a cut-out. On phones that `react-native-device-info` knew, it moves down by a
   few points where there is a Dynamic Island; on a newer phone with a notch it can move down to
@@ -112,11 +116,14 @@ apps have to reinstall pods and rebuild on both platforms.
 
 ### Needs a device check {#needs-a-device-check-0200}
 
-- Nothing was tried on a real phone. Android below 15 was not checked; in particular, the navigation
-  bar of Android 8.0 was not run. The old architecture was not checked.
+- Nothing was tried on a real phone. Android 14 and 8.0 were run on emulators, Android 9 to 13 were
+  not, nor the old architecture.
 - No screen reader was listened to by ear.
-- Toasts on an iPhone Duo are covered by automated tests only.
-- An open sheet with `blockTouchesWhileNotificationVisible` on was not tried on a device.
+- Toasts on an iPhone Duo were seen on the simulator only; in a `pageSheet` or `formSheet` on the
+  open phone they lie across the fold.
+- The few points that a full-screen modal's header moves down on iPhones that
+  `react-native-device-info` knew were not seen on a screen.
+- An open sheet with `blockTouchesWhileNotificationVisible` on was not tried on iOS.
 
 ## 0.19.0
 

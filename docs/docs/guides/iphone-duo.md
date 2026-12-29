@@ -144,7 +144,8 @@ These need no code changes. Nothing is meant to change on other iPhones, on iPad
   covers the whole screen.
 - **Toasts above a sheet.** A toast shown while a sheet, dialog, action menu or full-screen modal is
   open appears above it, in the same place. In a `pageSheet` or `formSheet` card it stands at the top
-  of the card, across its width, clear of the strip.
+  of the card, across its width, clear of the strip; on the open phone it lies across the fold there,
+  as the card's own content does.
 - **The keyboard.** A sheet follows the keyboard unless you pass `sticksToKeyboard: false`; see
   [Sheet heights](#sheet-heights).
 - **Folding.** An open sheet stays open and keeps the text typed in it.
@@ -338,6 +339,8 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
   the app on the right.
 - A sheet staying open with its text across a fold and a turn.
 - A full-screen modal while closed, open sideways, open upright and in Split View on the right.
+- Toasts: in the page while closed, open, turned and while the phone opens; above a sheet closed and
+  open; in a `pageSheet` and a `formSheet`; and one up in a sheet while the phone closes.
 - A `TabWidget` with a pager while closed, and inside a part of a `TwoPane` while closed and while
   open and sideways.
 
@@ -355,4 +358,4 @@ Not checked:
 - the inner camera while it is active;
 - the `sideBar` prop of a `BottomMenu` on a device (tests only);
 - `layout.sideBar: 'off'` in Split View with the app on the right;
-- toasts, in the page and above a sheet or modal (automated tests only).
+- toasts above a sheet while the phone is turned.
