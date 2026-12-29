@@ -755,6 +755,102 @@ describe('Button -> larger system text size', () => {
   })
 })
 
+const STYLE_HEIGHT = {height: 40}
+const STYLE_LIMITS = {minHeight: 20, maxHeight: 30}
+const STYLE_PERCENTAGE = {height: '50%'} as const
+
+/**
+ * `flex: 1` alone is a flex basis of 0. A column that has no height of its own adds up the bases of
+ * its children, so a button without one of its own vanished there. Jest does no layout: the frames
+ * were measured on devices, and these are the styles that give them.
+ */
+describe('Button -> the height a column counts for it', () => {
+  const styleOf = (element: any) => StyleSheet.flatten(element.props.style)
+  const basisOf = async (props: React.ComponentProps<typeof Button>) => {
+    const {getByTestId} = await render(<Button testID='basis' text='Save' {...props} />)
+    const {flex, flexBasis, flexShrink} = styleOf(getByTestId('basis'))
+
+    return {flex, flexBasis, flexShrink}
+  }
+  const counted = (flexBasis: number) => ({flex: 1, flexBasis, flexShrink: 1})
+
+  afterEach(async () => {
+    await setFontScale(1)
+  })
+
+  it('is its own height when it flexes by default', async () => {
+    expect(await basisOf({})).toEqual(counted(display.px(56)))
+  })
+
+  it.each([
+    ['a size', {size: {height: 'sm'}}, display.px(40)],
+    ['a number', {size: {height: 44}}, display.px(44)],
+    ['a larger minHeight', {minHeight: 80}, display.normalize(80)],
+    ['a smaller minHeight', {minHeight: 30}, display.px(56)],
+    ['a smaller maxHeight', {maxHeight: 40}, display.normalize(40)],
+    ['a larger maxHeight', {maxHeight: 80}, display.px(56)],
+    ['the height of the app style', {style: STYLE_HEIGHT}, 40],
+    ['the limits of the app style', {style: STYLE_LIMITS}, 30],
+    ['a percentage minHeight, which counts for nothing', {minHeight: '50%'}, display.px(56)],
+    ['a circle without a width', {circle: true}, display.px(56)],
+    ['no label', {text: undefined, accessibilityLabel: 'Add'}, display.px(56)],
+  ] as [string, React.ComponentProps<typeof Button>, number][])(
+    'follows %s',
+    async (_, props, height) => {
+      expect(await basisOf(props)).toEqual(counted(height))
+    }
+  )
+
+  it('stays with larger text, where the height is a minimum', async () => {
+    await setFontScale(2)
+
+    expect(await basisOf({})).toEqual(counted(display.px(56)))
+    expect(await basisOf({minHeight: 80})).toEqual(counted(display.normalize(80)))
+    expect(await basisOf({size: {height: 'xs'}})).toEqual(counted(display.px(36)))
+  })
+
+  it("gives way to the app's own flexShrink", async () => {
+    expect(await basisOf({flexShrink: 2})).toEqual({...counted(display.px(56)), flexShrink: 2})
+    expect(await basisOf({style: {flexShrink: 0}})).toEqual({
+      ...counted(display.px(56)),
+      flexShrink: 0,
+    })
+  })
+
+  it.each([
+    ['flex 1', {flex: 1}],
+    ['flex 0', {flex: 0}],
+    ['flexGrow', {flexGrow: 2}],
+    ["size 'full'", {size: 'full'}],
+    ["size 'sm'", {size: 'sm'}],
+    ['a width beside the height', {size: {width: 'md', height: 'lg'}}],
+    ['a circle with a width', {circle: true, size: {width: 48, height: 48}}],
+    ['a flex in the app style', {style: {flex: 0}}],
+    ['a flexGrow in the app style', {style: {flexGrow: 0}}],
+    ['a percentage height in the app style', {style: STYLE_PERCENTAGE}],
+  ] as [string, React.ComponentProps<typeof Button>][])(
+    'is left alone with %s',
+    async (_, props) => {
+      const {flexBasis, flexShrink} = await basisOf(props)
+
+      expect({flexBasis, flexShrink}).toEqual({flexBasis: undefined, flexShrink: undefined})
+    }
+  )
+
+  it('is the one of the app style when that has a flexBasis', async () => {
+    const {flexBasis, flexShrink} = await basisOf({style: {flexBasis: 100}})
+
+    expect({flexBasis, flexShrink}).toEqual({flexBasis: 100, flexShrink: undefined})
+  })
+
+  it('is left out when the height is not a number', async () => {
+    // A numeric `height`, outside the types, gives the default button a height of NaN.
+    const untyped = {height: 40} as any
+
+    expect(await basisOf(untyped)).toEqual({flex: 1, flexBasis: undefined, flexShrink: undefined})
+  })
+})
+
 describe('Button -> its name for screen readers', () => {
   const UNNAMED =
     '[rott-ui] Button: it has no text and no accessibilityLabel, so a screen reader cannot name it; pass text or accessibilityLabel.'

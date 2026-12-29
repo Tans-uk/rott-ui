@@ -12,7 +12,7 @@ import {Label} from '../../Label'
 import {useRippleAnimation} from '../hooks'
 import type {ButtonProps} from '../models'
 import {ButtonStyles} from '../styles'
-import {buttonContentColor, buttonSizeNormalizer} from '../utils'
+import {buttonContentColor, buttonSizeNormalizer, countedHeight} from '../utils'
 
 /** The strings and numbers among the children; what an element draws cannot be seen from here. */
 const plainText = (children: ReactNode): string =>
@@ -28,7 +28,7 @@ export const Button: FC<ButtonProps> = ({
   fontFamily,
   isLoading,
   loadingText,
-  flex = (typeof size === 'object' && size?.width) || typeof size === 'string' ? 0 : 1,
+  flex: appFlex,
 
   borderWidth,
   borderRadius,
@@ -71,6 +71,9 @@ export const Button: FC<ButtonProps> = ({
     backgroundColor: props.backgroundColor,
   })
   const isDisabled = !!(props.disabled || isLoading)
+  // Without a width a button takes its share of a row.
+  const hasWidth = typeof size === 'string' || (typeof size === 'object' && !!size?.width)
+  const flex = appFlex === undefined ? (hasWidth ? 0 : 1) : appFlex
   const buttonStyle = ButtonStyles({
     variant,
     color,
@@ -108,6 +111,19 @@ export const Button: FC<ButtonProps> = ({
     )
   }
   const appStyle = StyleSheet.flatten(style)
+  // A button without a width flexes, and `flex: 1` means a flex basis of 0: a column without a
+  // height of its own then counts nothing for the button, and it vanished there. With the height as
+  // the basis the column counts it, and `flexShrink` lets it fit a lower parent as before. The basis
+  // counts along a row too: it widens the button beside something that flexes from 0. An app that
+  // says how the button flexes, by prop or `style`, is left alone.
+  const flexesByDefault =
+    appFlex === undefined &&
+    !hasWidth &&
+    flexGrow === undefined &&
+    appStyle?.flex === undefined &&
+    appStyle?.flexGrow === undefined &&
+    appStyle?.flexBasis === undefined
+  const flexBasis = flexesByDefault ? countedHeight(buttonStyle, appStyle) : undefined
   const grows =
     canGrow(buttonStyle) &&
     !circle &&
@@ -124,6 +140,8 @@ export const Button: FC<ButtonProps> = ({
       activeOpacity={0.8}
       onPressIn={handleRipplePressIn}
       style={StyleSheet.flatten([
+        // First, so that a `flexShrink` prop wins.
+        flexBasis !== undefined && {flexBasis, flexShrink: 1},
         buttonStyle,
         grows && boxHeight(buttonStyle.height as number, buttonStyle.minHeight),
         rippleContainerStyles,

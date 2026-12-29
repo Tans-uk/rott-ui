@@ -1538,6 +1538,8 @@
                                                         "justifyContent": "center",
                                                         "position": "relative",
                                                         "flexDirection": "row",
+                                                        "flexBasis": 108,
+                                                        "flexShrink": 1,
                                                         "flex": 1,
                                                         "alignItems": "center",
                                                         "color": "danger",
