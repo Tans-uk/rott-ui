@@ -2,6 +2,7 @@ import {useSyncExternalStore} from 'react'
 
 import {Platform, StatusBar} from 'react-native'
 
+import {type Size} from './screenLayout'
 import {getScreenLayout, isDuo, subscribe} from './screenStore'
 
 import {type EdgeInsets} from 'react-native-safe-area-context'
@@ -15,16 +16,25 @@ export interface CutOut {
 const PLAIN_STATUS_BAR_MAX = 24
 /** From here on it is a Dynamic Island: the largest inset of an iPhone with a notch is 50. */
 const DYNAMIC_ISLAND_MIN = 51
+/**
+ * With Display Zoom iOS gives the same screen fewer points, and the insets shrink with it: 43 at
+ * most for a notch, 48 at least for a Dynamic Island. Worked out from the scale, not measured.
+ */
+const ZOOMED_DYNAMIC_ISLAND_MIN = 46
+/** The narrowest iPhone with a cut-out. A narrower window is one with Display Zoom. */
+const NARROWEST_WITH_CUT_OUT = 375
 
 const NONE: CutOut = {hasNotch: false, hasDynamicIsland: false}
 
-/** The cut-out of an iPhone with these insets, which has it at a side in landscape. */
-export const cutOutOf = ({top, right, bottom, left}: EdgeInsets): CutOut => {
+/** The cut-out of an iPhone with these insets and window; in landscape it is at a side. */
+export const cutOutOf = ({top, right, bottom, left}: EdgeInsets, window: Size): CutOut => {
   // Without a bottom inset there is a home button, and so no cut-out. Its status bar is 40 high
   // during a call.
   const inset = bottom > 0 ? Math.max(top, right, left) : 0
+  const zoomed = Math.min(window.width, window.height) < NARROWEST_WITH_CUT_OUT
+  const islandMin = zoomed ? ZOOMED_DYNAMIC_ISLAND_MIN : DYNAMIC_ISLAND_MIN
 
-  return {hasNotch: inset > PLAIN_STATUS_BAR_MAX, hasDynamicIsland: inset >= DYNAMIC_ISLAND_MIN}
+  return {hasNotch: inset > PLAIN_STATUS_BAR_MAX, hasDynamicIsland: inset >= islandMin}
 }
 
 const readCutOut = (): CutOut => {
@@ -38,9 +48,11 @@ const readCutOut = (): CutOut => {
 
   // An iPad has no cut-out, but since iPadOS 26 its top inset is over the limit. A Duo's strip and
   // status area are the layout's business, not these flags'.
-  return Platform.OS === 'ios' && !Platform.isPad && !isDuo()
-    ? cutOutOf(getScreenLayout().insets)
-    : NONE
+  if (Platform.OS !== 'ios' || Platform.isPad || isDuo()) return NONE
+
+  const {insets, window} = getScreenLayout()
+
+  return cutOutOf(insets, window)
 }
 
 let seen = NONE

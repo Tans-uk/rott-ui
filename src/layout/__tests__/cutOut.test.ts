@@ -1,4 +1,4 @@
-import {Platform, StatusBar} from 'react-native'
+import {Dimensions, Platform, StatusBar} from 'react-native'
 
 import {
   plainPhone,
@@ -43,7 +43,28 @@ describe('cutOutOf', () => {
     [0, 47, 21, true, false],
     [0, 62, 21, true, true],
   ])('top %d, side %d, bottom %d', (top, side, bottom, hasNotch, hasDynamicIsland) => {
-    expect(cutOutOf({top, left: side, right: side, bottom})).toEqual({hasNotch, hasDynamicIsland})
+    expect(cutOutOf({top, left: side, right: side, bottom}, plainPhone.window)).toEqual({
+      hasNotch,
+      hasDynamicIsland,
+    })
+  })
+
+  // 320 wide with a bottom inset is an iPhone with Display Zoom. Its insets are smaller as well.
+  it.each([
+    // width, height, top, side, bottom, expected
+    [320, 693, 38, 0, 28, notch],
+    [320, 693, 43, 0, 28, notch],
+    [320, 693, 48, 0, 28, dynamicIsland],
+    [320, 693, 49, 0, 28, dynamicIsland],
+    [693, 320, 0, 38, 17, notch],
+    [693, 320, 0, 43, 17, notch],
+    [693, 320, 0, 48, 17, dynamicIsland],
+    [693, 320, 0, 49, 17, dynamicIsland],
+    [320, 568, 20, 0, 0, none],
+    [375, 812, 50, 0, 34, notch],
+    [375, 812, 51, 0, 34, dynamicIsland],
+  ])('in a window %d x %d: top %d, side %d', (width, height, top, side, bottom, expected) => {
+    expect(cutOutOf({top, left: side, right: side, bottom}, {width, height})).toEqual(expected)
   })
 })
 
@@ -55,6 +76,14 @@ describe('getCutOut', () => {
     expect(getCutOut()).toEqual(notch)
 
     setInsets(insetsWithTop(59))
+    expect(getCutOut()).toEqual(dynamicIsland)
+  })
+
+  it('sees the Dynamic Island of an iPhone with Display Zoom', () => {
+    const window = {...Dimensions.get('window'), width: 320, height: 693}
+    Dimensions.set({window, screen: window})
+    setInsets(insetsWithTop(48))
+
     expect(getCutOut()).toEqual(dynamicIsland)
   })
 
