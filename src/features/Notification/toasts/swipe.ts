@@ -56,11 +56,12 @@ export const swipeOutcome = ({path, liftedAt, dx, dy}: Gesture): 'left' | 'right
   const direction = isSideways(way.x, way.y) ? (way.x > 0 ? 'right' : 'left') : 'up'
   /** How far something goes in the direction of the whole way. */
   const along = ({x, y}: Way) => (direction === 'up' ? -y : direction === 'right' ? x : -x)
-  const last = along(wayFrom(liftedAt - FLICK_MS, path))
-  // Down, or on its way back: the user has thought better of it.
-  if (along(way) <= 0 || last <= -FLICK_DISTANCE) return null
+  const last = wayFrom(liftedAt - FLICK_MS, path)
+  const cameNearer = Math.hypot(way.x - last.x, way.y - last.y) - Math.hypot(way.x, way.y)
+  // Down, or on its way back to where it came down: the user has thought better of it.
+  if (along(way) <= 0 || cameNearer >= FLICK_DISTANCE) return null
 
-  const isFlick = last >= FLICK_DISTANCE && along(way) >= FLICK_DISTANCE
+  const isFlick = cameNearer <= 0 && along(last) >= FLICK_DISTANCE && along(way) >= FLICK_DISTANCE
   const isFar = along({x: dx, y: dy}) > (direction === 'up' ? CLOSE_UP : CLOSE_SIDEWAYS)
 
   return isFlick || isFar ? direction : null

@@ -101,6 +101,11 @@ describe('swipeOutcome', () => {
         'up',
       ],
       [
+        'down 12, then flicked up to 14 above the start',
+        [...line(0, 12, 300), [0, -14, 360]],
+        null,
+      ],
+      [
         'down 20, then flicked up to 10 above the start',
         [...line(0, 20, 300), [0, -10, 360]],
         null,
@@ -132,6 +137,26 @@ describe('swipeOutcome', () => {
         'slowly after a long pull goes by the distance',
         [...line(120, 0, 400), [110, 0, 500]],
         'right',
+      ],
+      [
+        'quickly and askew after a pull to the right is none',
+        [...line(100, 0, 400), [62, -13, 440], [24, -26, 480]],
+        null,
+      ],
+      [
+        'quickly and askew after a pull down is none',
+        [...line(0, 60, 400), [12, 32, 440], [25, 5, 480]],
+        null,
+      ],
+      [
+        'quickly and steeply after a short pull to the right is none',
+        [...line(40, 0, 300), [32, -13, 340], [24, -26, 380]],
+        null,
+      ],
+      [
+        'past the start and on, up to 40 above it, is a flick',
+        [...line(0, 20, 300), [0, -10, 340], [0, -40, 400]],
+        'up',
       ],
     ])('%s', (_, points, outcome) => {
       expect(flickOf(...points)).toBe(outcome)
