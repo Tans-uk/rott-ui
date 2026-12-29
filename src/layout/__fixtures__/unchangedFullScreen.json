@@ -79,35 +79,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -463,38 +436,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
-                                "justifyContentCenter": true,
-                                "alignItemsCenter": true,
-                                "marginBottom": 8,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "marginBottom": 16,
@@ -631,35 +574,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -1175,35 +1091,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -1559,38 +1448,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
-                                "justifyContentCenter": true,
-                                "alignItemsCenter": true,
-                                "marginBottom": 8,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "marginBottom": 16,
@@ -1727,35 +1586,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
