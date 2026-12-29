@@ -36,17 +36,20 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
      generate ediliyorsa `npx expo prebuild --clean` çalıştırın; temayı da geri koyar. `--clean` iki
      klasörü de siler ve yeniden yazar: içlerinde elle yapılmış değişiklik tutan bir uygulama bunu
      çalıştırmamalı, temanın parent'ını elle değiştirmelidir.
-  3. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
+  3. `react-native-keyboard-controller`'ı 1.18.0 ya da üstüne güncelleyin. Daha eskisi,
+     `react-native-edge-to-edge` gidince Android'de uygulamanın üstünde ve altında boş bir şerit
+     bırakabilir.
+  4. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
      package'ı tutun ve kendi `package.json`'ınızda listeleyin. `react-native-edge-to-edge`'i tutan
      bir uygulama onun `SystemBars`'ını kütüphaneninkiyle yan yana kullanmamalı.
      `react-native-edge-to-edge` mock'u olmadan Node 20'deki bir Jest koşumu takılabilir; bkz.
      [Node 20'de fake timer'lar](./guides/testing.md#fake-timers-on-node-20).
-  4. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'inverted'`, navigation
+  5. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'inverted'`, navigation
      bar'ı gizleme ve static method'ların karşılığı yok. `'auto'` yerine `style`'ı hiç vermeyin: daha
      önce mount edilmiş hiçbiri renk vermiyorsa ikonlar sistemin temasına uyar. TypeScript kullanmayan
      bir uygulamada `style='auto'` kullanımlarını kendiniz arayın: artık geçersiz bir değerdir.
-  5. `deviceInfo.totalMemory` okumayı bırakın: `useRottContext()` artık onu vermiyor.
-  6. Pod'ları yeniden kurun ve iki platformda da rebuild alın. Native kod yalnız New Architecture'ı
+  6. `deviceInfo.totalMemory` okumayı bırakın: `useRottContext()` artık onu vermiyor.
+  7. Pod'ları yeniden kurun ve iki platformda da rebuild alın. Native kod yalnız New Architecture'ı
      destekler. Rebuild'e kadar Android navigation bar'ı sistemin rengini korur.
 - **`ToasterNotificationProvider` artık export edilmiyor.** `toastRef`'inin tipi
   `react-native-toast-notifications`'tan geliyordu. Migration: `RottProvider` ya da

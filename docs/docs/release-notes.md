@@ -35,17 +35,19 @@ Android and native packages are gone, so apps have to reinstall pods and rebuild
      Then, if your `android` and `ios` folders are generated, run `npx expo prebuild --clean`, which
      puts the theme back as well. `--clean` deletes both folders and writes them anew: an app that
      keeps hand-made changes in them must not run it, and changes the theme's parent by hand instead.
-  3. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
+  3. Update `react-native-keyboard-controller` to 1.18.0 or later. An older one can leave an empty
+     strip above and below the app on Android once `react-native-edge-to-edge` is gone.
+  4. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
      and list it in your own `package.json`. An app that keeps `react-native-edge-to-edge` must not
      use its `SystemBars` next to the library's. Without the mock of `react-native-edge-to-edge`, a
      Jest run on Node 20 can hang; see
      [Fake timers on Node 20](./guides/testing.md#fake-timers-on-node-20).
-  4. Take `SystemBars` from `@tansuk/rott-ui`. `'inverted'`, hiding the navigation bar and the static
+  5. Take `SystemBars` from `@tansuk/rott-ui`. `'inverted'`, hiding the navigation bar and the static
      methods of the package's component have no counterpart. In place of `'auto'`, leave `style` out:
      where nothing mounted before names a colour, the icons suit the system's theme. In an app
      without TypeScript, look for `style='auto'` yourself: it is an invalid value now.
-  5. Stop reading `deviceInfo.totalMemory`: `useRottContext()` no longer has it.
-  6. Reinstall pods and rebuild on both platforms. The native code supports the New Architecture
+  6. Stop reading `deviceInfo.totalMemory`: `useRottContext()` no longer has it.
+  7. Reinstall pods and rebuild on both platforms. The native code supports the New Architecture
      only. Until the rebuild, the navigation bar on Android keeps the system's colour.
 - **`ToasterNotificationProvider` is no longer exported.** Its `toastRef` was typed by
   `react-native-toast-notifications`. Migration: use `RottProvider` or `NotificationProvider`.

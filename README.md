@@ -71,7 +71,7 @@ npm install react react-native react-intl@^8 \
 | `@react-native-community/datetimepicker` | `>=8.0.0` |
 | `@shopify/flash-list` | `>=1.8.0` |
 | `react-intl` | `>=7.1.0` |
-| `react-native-keyboard-controller` | `>=1.17.3` |
+| `react-native-keyboard-controller` | `>=1.18.0` |
 | `react-native-reanimated` | `>=4.0.0` |
 | `react-native-safe-area-context` | `>=5.4.1` |
 | `react-native-svg` | `>=15.12.0` |
