@@ -1,6 +1,6 @@
 import React from 'react'
 
-import {render} from '../../__tests__/utils/testUtils'
+import {act, render} from '../../__tests__/utils/testUtils'
 import {Icon} from '../../features'
 import type {IconKeys} from '../../features/Icon'
 import {useRottContext} from '../../hooks'
@@ -124,5 +124,21 @@ describe('RottProvider -> cut-out flags', () => {
 
     expect(getScreenLayout().insets.top).toBe(0)
     expect(new Set(seen.map(String))).toEqual(new Set(['true,true']))
+  })
+
+  it('turn true in a mounted component when the insets arrive later', async () => {
+    let flags = {}
+    const Probe = () => {
+      const {hasNotch, hasDynamicIsland} = useRottContext()
+      flags = {hasNotch, hasDynamicIsland}
+
+      return null
+    }
+    await render(<Probe />)
+    expect(flags).toEqual({hasNotch: false, hasDynamicIsland: false})
+
+    await act(async () => setInsets({...plainPhone.insets, top: 59}))
+
+    expect(flags).toEqual({hasNotch: true, hasDynamicIsland: true})
   })
 })
