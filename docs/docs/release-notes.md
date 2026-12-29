@@ -37,9 +37,13 @@ apps have to reinstall pods and rebuild on both platforms.
      keeps hand-made changes in them must not run it, and changes the theme's parent by hand instead.
   3. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
      and list it in your own `package.json`. An app that keeps `react-native-edge-to-edge` must not
-     use its `SystemBars` next to the library's.
-  4. Take `SystemBars` from `@tansuk/rott-ui`. `'auto'`, `'inverted'`, hiding the navigation bar and
-     the static methods of the package's component have no counterpart.
+     use its `SystemBars` next to the library's. Without the mock of `react-native-edge-to-edge`, a
+     Jest run on Node 20 can hang; see
+     [Fake timers on Node 20](./guides/testing.md#fake-timers-on-node-20).
+  4. Take `SystemBars` from `@tansuk/rott-ui`. `'inverted'`, hiding the navigation bar and the static
+     methods of the package's component have no counterpart. In place of `'auto'`, leave `style` out:
+     where nothing mounted before names a colour, the icons suit the system's theme. In an app
+     without TypeScript, look for `style='auto'` yourself: it is an invalid value now.
   5. Stop reading `deviceInfo.totalMemory`: `useRottContext()` no longer has it.
   6. Reinstall pods and rebuild on both platforms. The native code supports the New Architecture
      only. Until the rebuild, the navigation bar on Android keeps the system's colour.
@@ -66,6 +70,8 @@ apps have to reinstall pods and rebuild on both platforms.
 
 - **The status bar is one stack.** `Container`, `SystemBars` and React Native's own `StatusBar` count
   together, and the last mounted one wins, value by value.
+- **Where none of them names a colour, the icons suit the system's light or dark theme,** and follow a
+  change of the theme while the app is open.
 - **The status bar shows again when the last `SystemBars` or `Container` goes.** It stayed hidden
   before. Check: screens without a `Container` in an app that has screens with one.
 - **At most three toasts are open.** A fourth closes the oldest. There was no limit.
@@ -80,10 +86,14 @@ apps have to reinstall pods and rebuild on both platforms.
 - **On Android, `hasNotch` follows the height of the status bar alone,** without the model list of
   `react-native-device-info`.
 - Check: snapshot tests lose the two empty containers that the toast package always drew, and the
-  element of the old `SystemBars` in a `Container`. Snapshots of an open modal gain `onShow`.
+  element of the old `SystemBars` in a `Container`. Snapshots of an open modal gain `onShow`, and its
+  card loses the props of a `Pressable`, such as `onClick` and `onResponderGrant`.
 - Check: your Jest tests. A test that shows a toast with `onPress` has to
   `await act(async () => …)`, and a mock of `AccessibilityInfo` of your own needs more methods; see
-  [In your Jest tests](./components/notification.md#jest-tests).
+  [In your Jest tests](./components/notification.md#jest-tests). A test that expects a toast to be
+  gone after `hide` or `hideAll` has to wait about 300 ms, until it has left. A test that sets
+  `Platform.OS` to `'android'`, uses Jest's own `Modal` and opens two modals at once has to move its
+  timers on by up to 500 ms before it finds the second one.
 
 ### Fixed {#fixed-0200}
 
@@ -92,6 +102,13 @@ apps have to reinstall pods and rebuild on both platforms.
   `react-native-device-info`. They now come from the safe area of the window. On an iPad and an
   iPhone Duo both are `false`.
 - **The deprecation warning for React Native's `SafeAreaView` no longer comes from the toasts.**
+- **The content of a sheet, dialog or full-screen modal scrolls from any place in it.** On iOS, a
+  finger on plain text or on anything else that cannot be pressed did not scroll it; on Android it
+  did so only the first time.
+- **On iOS the screen no longer goes dark for a frame** after a sheet with
+  `sheetAnimation: 'slide-fade'` has slid out.
+- **On Android the second of two modals opened at once stands on top and gets its first press.** It
+  often lay below the first one, and the first press closed it unseen.
 
 ### Needs a device check {#needs-a-device-check-0200}
 

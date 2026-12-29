@@ -39,8 +39,12 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   3. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
      package'ı tutun ve kendi `package.json`'ınızda listeleyin. `react-native-edge-to-edge`'i tutan
      bir uygulama onun `SystemBars`'ını kütüphaneninkiyle yan yana kullanmamalı.
-  4. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'auto'`, `'inverted'`,
-     navigation bar'ı gizleme ve static method'ların karşılığı yok.
+     `react-native-edge-to-edge` mock'u olmadan Node 20'deki bir Jest koşumu takılabilir; bkz.
+     [Node 20'de fake timer'lar](./guides/testing.md#fake-timers-on-node-20).
+  4. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'inverted'`, navigation
+     bar'ı gizleme ve static method'ların karşılığı yok. `'auto'` yerine `style`'ı hiç vermeyin: daha
+     önce mount edilmiş hiçbiri renk vermiyorsa ikonlar sistemin temasına uyar. TypeScript kullanmayan
+     bir uygulamada `style='auto'` kullanımlarını kendiniz arayın: artık geçersiz bir değerdir.
   5. `deviceInfo.totalMemory` okumayı bırakın: `useRottContext()` artık onu vermiyor.
   6. Pod'ları yeniden kurun ve iki platformda da rebuild alın. Native kod yalnız New Architecture'ı
      destekler. Rebuild'e kadar Android navigation bar'ı sistemin rengini korur.
@@ -68,6 +72,8 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 
 - **Status bar tek bir stack.** `Container`, `SystemBars` ve React Native'in kendi `StatusBar`'ı
   birlikte sayılır; değer değer, en son mount edilen kazanır.
+- **Hiçbiri renk vermiyorsa ikonlar sistemin light ya da dark temasına uyar** ve uygulama açıkken tema
+  değişirse onlar da değişir.
 - **Son `SystemBars` ya da `Container` gidince status bar yeniden görünüyor.** Önceden gizli
   kalıyordu. Kontrol edin: `Container`'lı ekranları olan bir uygulamadaki `Container`'sız ekranlar.
 - **En çok üç toast açık olur.** Dördüncüsü en eskisini kapatır. Önceden sınır yoktu.
@@ -82,10 +88,13 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   model listesi kullanılmıyor.
 - Kontrol edin: snapshot testlerinden toast package'ının her zaman çizdiği iki boş container ve
   `Container` içindeki eski `SystemBars` element'i çıkar. Açık bir modal'ın snapshot'ına `onShow`
-  eklenir.
+  eklenir; kartından da `onClick` ve `onResponderGrant` gibi `Pressable` prop'ları çıkar.
 - Kontrol edin: Jest testleriniz. `onPress`'li toast gösteren bir test `await act(async () => …)`
   kullanmalı; kendi `AccessibilityInfo` mock'unuz varsa ona daha fazla method gerekir. Bkz.
-  [Jest testlerinizde](./components/notification.md#jest-tests).
+  [Jest testlerinizde](./components/notification.md#jest-tests). `hide` ya da `hideAll` sonrasında
+  toast'un gitmiş olmasını bekleyen bir test, toast çıkana kadar yaklaşık 300 ms beklemeli.
+  `Platform.OS`'i `'android'` yapan, Jest'in kendi `Modal`'ını kullanan ve iki modal'ı aynı anda açan
+  bir test, ikincisini bulmadan önce timer'larını 500 ms'ye kadar ilerletmeli.
 
 ### Düzeltmeler {#fixed-0200}
 
@@ -93,6 +102,13 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   bu yüzden kurulu `react-native-device-info`'dan yeni bir telefonda ikisi de `false`'tu. Artık
   pencerenin safe area'sından geliyorlar. iPad'de ve iPhone Duo'da ikisi de `false`.
 - **React Native'in `SafeAreaView`'i için deprecation uyarısı artık toast'lardan gelmiyor.**
+- **Sheet, dialog ve full-screen modal içeriği artık her yerinden kaydırılabiliyor.** Düz metne ya da
+  basılamayan başka bir şeye konan parmak iOS'ta içeriği hiç kaydırmıyor, Android'de yalnız ilk
+  seferde kaydırıyordu.
+- **iOS'ta** `sheetAnimation: 'slide-fade'` olan bir sheet kayıp çıktıktan sonra **ekran artık bir
+  frame boyunca kararmıyor.**
+- **Android'de aynı anda açılan iki modal'dan ikincisi üstte duruyor ve ilk basışı alıyor.** Çoğu kez
+  birincinin altında kalıyordu ve ilk basış onu görünmeden kapatıyordu.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0200}
 

@@ -96,7 +96,9 @@ edgeToEdgeEnabled=true
 ```
 
 Bu olmadan klavyenin yanındaki ve ekranın altındaki boşluk yanlış ölçülür; development build de bir
-kez uyarı verir.
+kez uyarı verir. React Native 0.86'dan itibaren, bunu zorunlu kılan Android 15 ve üstü açık sayılır:
+bu satır yokken yeni bir emulator uyarı göstermez, ama Android 14 ve altındaki kullanıcılarınız edge
+to edge değildir.
 
 `styles.xml` içinde uygulama temanızın parent'ı `react-native-edge-to-edge`'den gelen bir
 `Theme.EdgeToEdge…` temasıysa ve o package'ı kaldırıyorsanız, karşılığı olan `Theme.AppCompat…`,

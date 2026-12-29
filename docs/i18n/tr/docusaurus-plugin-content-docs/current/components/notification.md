@@ -129,6 +129,9 @@ devam eder.
   `jest.resetAllMocks()` sonrasında bunları yeniden tanımlayın. `isReduceMotionEnabled` ve
   `addEventListener`, toast olmasa da `RottProvider` render olur olmaz gerekir.
 
+- Node 20'de, fake timer'lardan gerçek timer'lara dönen bir test için
+  [Jest setup'ınızda bir guard](../guides/testing.md#fake-timers-on-node-20) gerekir.
+
 ## Örnekler {#examples}
 
 ### Form Gönderiminden Sonra {#after-form-submit}

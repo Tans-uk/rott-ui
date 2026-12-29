@@ -95,7 +95,9 @@ edgeToEdgeEnabled=true
 ```
 
 Without it the space beside the keyboard and at the bottom of the screen is measured wrong, and a
-development build warns once.
+development build warns once. From React Native 0.86 on, Android 15 and later, which enforce it,
+count as on: without the line a new emulator shows no warning, while your users on Android 14 and
+below are not edge to edge.
 
 If the parent of your app's theme in `styles.xml` is a `Theme.EdgeToEdge…` one, which comes from
 `react-native-edge-to-edge`, and you uninstall that package, put back the matching

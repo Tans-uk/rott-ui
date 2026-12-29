@@ -30,6 +30,25 @@ module.exports = {
 };
 ```
 
+### Node 20'de Fake Timer'lar {#fake-timers-on-node-20}
+
+Testleriniz Node 20'de çalışıyorsa ve biri `jest.useFakeTimers()`'dan gerçek timer'lara dönüyorsa,
+`setupFilesAfterEnv` içindeki bir dosyaya bu guard'ı ekleyin; yoksa koşum takılabilir.
+
+```js title="jest.setup.js"
+const clearRealImmediate = global.clearImmediate;
+
+global.clearImmediate = (immediate) => {
+  // Only a real handle has this field; one of the fake clock does not.
+  if (immediate?._onImmediate) clearRealImmediate(immediate);
+};
+```
+
+Her `Container`'ın render ettiği React Native `StatusBar`'ı bir `setImmediate` handle'ı saklar ve onu
+sonra temizler. Node 20'de fake clock'un oluşturduğu bir handle'ı temizlemek, sonraki bütün
+`setImmediate`'leri durdurur. `react-native-edge-to-edge` mock'u `Container`'ı bu koddan uzak
+tutuyordu. Node 24'te bu guard gerekmez.
+
 ## Component'leri Test Etme {#testing-components}
 
 ### Button Testleri {#button-tests}

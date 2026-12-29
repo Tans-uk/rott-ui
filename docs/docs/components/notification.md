@@ -126,6 +126,9 @@ Blocking covers your app's own window only. There a toast cannot be tapped or sw
   `jest.resetAllMocks()`, set the same ones again. `isReduceMotionEnabled` and `addEventListener`
   are needed as soon as `RottProvider` renders, even without a toast.
 
+- On Node 20, a test that goes from fake timers back to real ones needs
+  [a guard in your Jest setup](../guides/testing.md#fake-timers-on-node-20).
+
 ## Examples
 
 ### After Form Submit

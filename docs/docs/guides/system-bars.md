@@ -79,7 +79,9 @@ export function HomeScreen() {
 
 Rott UI needs `edgeToEdgeEnabled=true` in `android/gradle.properties`, followed by a rebuild. See
 [Installation](../getting-started/installation.md#edge-to-edge). When it is off, a development build
-warns once.
+warns once. From React Native 0.86 on, Android 15 and later, which enforce it, count as on: without
+the line a new emulator shows no warning, while your users on Android 14 and below are not edge to
+edge.
 
 ### The navigation bar {#navigation-bar}
 
@@ -97,11 +99,15 @@ settings, the bars are again what the screens ask for.
 - Leave `translucent` out. With older versions of `react-native-keyboard-controller` (1.18.5, for
   example), `<StatusBar translucent={false}>` brings an empty strip above the app.
 - Do not rely on the static `StatusBar.setBarStyle`. On Android it is overruled when a `SystemBars`
-  mounts, changes or goes while none names a colour, because the icons then follow the system's
-  theme. Render a `StatusBar` or a `SystemBars` instead.
+  mounts, changes or goes, or the system's theme changes, while none names a colour, because the
+  icons then follow the theme. Render a `StatusBar` or a `SystemBars` instead.
 
 ## Coming from `react-native-edge-to-edge` {#from-react-native-edge-to-edge}
 
 Change the import of `SystemBars` to `@tansuk/rott-ui`. The `style` and `hidden` props take the same
 values, except that `'auto'`, `'inverted'`, hiding the navigation bar and the static methods are not
 there. The other steps are in the [release notes](../release-notes.md#breaking-changes-0200).
+
+In place of `'auto'`, leave `style` out: where nothing mounted before names a colour, the icons suit
+the system's theme. A `Container` always names one. In an app without TypeScript, look for
+`style='auto'` yourself: it is an invalid value now.

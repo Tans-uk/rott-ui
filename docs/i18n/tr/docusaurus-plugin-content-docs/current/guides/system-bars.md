@@ -79,7 +79,9 @@ export function HomeScreen() {
 
 Rott UI, `android/gradle.properties` içinde `edgeToEdgeEnabled=true` ve ardından bir rebuild ister.
 Bkz. [Kurulum](../getting-started/installation.md#edge-to-edge). Kapalıysa development build bir kez
-uyarı verir.
+uyarı verir. React Native 0.86'dan itibaren, bunu zorunlu kılan Android 15 ve üstü açık sayılır: bu
+satır yokken yeni bir emulator uyarı göstermez, ama Android 14 ve altındaki kullanıcılarınız edge to
+edge değildir.
 
 ### Navigation bar {#navigation-bar}
 
@@ -96,11 +98,15 @@ bar'lar yine ekranların istediği gibi olur.
 - `translucent` vermeyin. `react-native-keyboard-controller`'ın eski sürümlerinde (örneğin 1.18.5),
   `<StatusBar translucent={false}>` uygulamanın üstünde boş bir şerit bırakır.
 - Static `StatusBar.setBarStyle`'a güvenmeyin. Android'de, hiçbiri renk vermiyorken bir `SystemBars`
-  mount olduğunda, değiştiğinde ya da gittiğinde üzerine yazılır; çünkü ikonlar o durumda sistemin
-  temasını izler. Bunun yerine bir `StatusBar` ya da `SystemBars` render edin.
+  mount olduğunda, değiştiğinde ya da gittiğinde ve sistemin teması değiştiğinde üzerine yazılır;
+  çünkü ikonlar o durumda temayı izler. Bunun yerine bir `StatusBar` ya da `SystemBars` render edin.
 
 ## `react-native-edge-to-edge`'den geçiş {#from-react-native-edge-to-edge}
 
 `SystemBars` import'unu `@tansuk/rott-ui` olarak değiştirin. `style` ve `hidden` prop'ları aynı
 değerleri alır; ancak `'auto'`, `'inverted'`, navigation bar'ı gizleme ve static method'lar yoktur.
 Diğer adımlar [release notes](../release-notes.md#breaking-changes-0200) içindedir.
+
+`'auto'` yerine `style`'ı hiç vermeyin: daha önce mount edilmiş hiçbiri renk vermiyorsa ikonlar
+sistemin temasına uyar. `Container` her zaman bir renk verir. TypeScript kullanmayan bir uygulamada
+`style='auto'` kullanımlarını kendiniz arayın: artık geçersiz bir değerdir.
