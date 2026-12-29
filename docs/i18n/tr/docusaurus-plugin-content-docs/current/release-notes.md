@@ -113,6 +113,8 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   frame boyunca kararmıyor.**
 - **Android'de aynı anda açılan iki modal'dan ikincisi üstte duruyor ve ilk basışı alıyor.** Çoğu kez
   birincinin altında kalıyordu ve ilk basış onu görünmeden kapatıyordu.
+- **`blockTouchesWhileNotificationVisible` Android'de ve iOS'ta sayfayı ve toast'ı kilitler.** React
+  Native'in New Architecture'ında etkisizdi.
 
 ### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0200}
 
@@ -123,7 +125,6 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   içinde fold'un üstünden geçiyorlar.
 - Full-screen modal header'ının `react-native-device-info`'nun tanıdığı iPhone'larda birkaç point aşağı
   inmesi ekranda görülmedi.
-- `blockTouchesWhileNotificationVisible` açıkken açık bir sheet iOS'ta denenmedi.
 
 ## 0.19.0 {#0190}
 

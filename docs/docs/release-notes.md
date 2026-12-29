@@ -16,9 +16,9 @@ them.
 ## 0.20.0
 
 **The library sets the system bars and draws its toasts itself, and three packages leave the peer
-dependencies.** `SystemBars` is new, a toast appears above an open sheet and is read by a screen reader,
-and the notch and Dynamic Island flags are right on new phones. There is new native code on Android and native packages are gone, so
-apps have to reinstall pods and rebuild on both platforms.
+dependencies.** `SystemBars` is new, a toast appears above an open sheet and is read by a screen
+reader, and the notch and Dynamic Island flags are right on new phones. There is new native code on
+Android and native packages are gone, so apps have to reinstall pods and rebuild on both platforms.
 
 ### Breaking changes {#breaking-changes-0200}
 
@@ -113,6 +113,8 @@ apps have to reinstall pods and rebuild on both platforms.
   `sheetAnimation: 'slide-fade'` has slid out.
 - **On Android the second of two modals opened at once stands on top and gets its first press.** It
   often lay below the first one, and the first press closed it unseen.
+- **`blockTouchesWhileNotificationVisible` blocks the page and the toast on Android and iOS.** On
+  React Native's New Architecture it had no effect.
 
 ### Needs a device check {#needs-a-device-check-0200}
 
@@ -123,7 +125,6 @@ apps have to reinstall pods and rebuild on both platforms.
   open phone they lie across the fold.
 - The few points that a full-screen modal's header moves down on iPhones that
   `react-native-device-info` knew were not seen on a screen.
-- An open sheet with `blockTouchesWhileNotificationVisible` on was not tried on iOS.
 
 ## 0.19.0
 
