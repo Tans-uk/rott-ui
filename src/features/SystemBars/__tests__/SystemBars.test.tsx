@@ -501,9 +501,14 @@ describe('a change of the theme while the app is open', () => {
 })
 
 describe('the app under the status bar', () => {
+  /** 0xff000000 as Android's signed integer. */
+  const OPAQUE_BLACK = -0x1000000
+
   interface Start {
     os?: 'ios' | 'android'
     isEdgeToEdge: boolean | undefined
+    /** The methods of StatusBar that this version of React Native does not have. */
+    without?: ('setTranslucent' | 'setBackgroundColor')[]
   }
 
   interface Started {
@@ -513,27 +518,38 @@ describe('the app under the status bar', () => {
     StatusBar: typeof StatusBar
     /** What the native module was told about it, by us and by React Native. */
     told: () => boolean[]
+    /** The colours behind the bar that the native module was told; 0 is fully transparent. */
+    colours: () => number[]
     /** Our own calls. */
     asked: jest.SpyInstance
+    askedColour: jest.SpyInstance
   }
 
   /**
    * One start of the app's JavaScript: React Native and SystemBars in a registry of their own, as
    * both remember what they did. The registry lasts until `run` ends.
    */
-  const start = ({os = 'android', isEdgeToEdge}: Start, run: (app: Started) => Promise<void>) =>
+  const start = (
+    {os = 'android', isEdgeToEdge, without = []}: Start,
+    run: (app: Started) => Promise<void>
+  ) =>
     jest.isolateModulesAsync(async () => {
       const native = require('react-native')
       native.Platform.OS = os
       const {DeviceInfo} = native
       // The mocks of the native modules are the same in every registry.
-      const {setTranslucent} = native.NativeModules.StatusBarManager
+      const {setTranslucent, setColor} = native.NativeModules.StatusBarManager
       setTranslucent.mockClear()
+      setColor.mockClear()
       jest.spyOn(DeviceInfo, 'getConstants').mockReturnValue({
         ...DeviceInfo.getConstants(),
         ...(isEdgeToEdge !== undefined && {isEdgeToEdge}),
       })
       const asked = jest.spyOn(native.StatusBar, 'setTranslucent')
+      const askedColour = jest.spyOn(native.StatusBar, 'setBackgroundColor')
+      without.forEach((method) => {
+        native.StatusBar[method] = undefined
+      })
       const {renderAsync} = require('@testing-library/react-native/pure')
       const {SystemBars: Bars} = require('..')
       const {rerenderAsync, unmountAsync} = await renderAsync(<></>, {
@@ -548,10 +564,12 @@ describe('the app under the status bar', () => {
         await turn()
       }
       const told = () => setTranslucent.mock.calls.map(([value]: [boolean]) => value)
+      const colours = () => setColor.mock.calls.map(([value]: [number]) => value)
 
       try {
         await turn()
-        await run({show, SystemBars: Bars, StatusBar: native.StatusBar, told, asked})
+        const {StatusBar: Bar} = native
+        await run({show, SystemBars: Bars, StatusBar: Bar, told, colours, asked, askedColour})
       } finally {
         await unmountAsync()
         await turn()
@@ -559,7 +577,7 @@ describe('the app under the status bar', () => {
     })
 
   it('is what the native module hears, from the first SystemBars until after the last', () =>
-    start({isEdgeToEdge: true}, async ({show, told, SystemBars: Bars}) => {
+    start({isEdgeToEdge: true}, async ({show, told, colours, SystemBars: Bars}) => {
       await show(<Bars style='light' />)
       expect(told()).toContain(true)
       expect(told()).not.toContain(false)
@@ -570,12 +588,14 @@ describe('the app under the status bar', () => {
           <Bars hidden />
         </>
       )
+      await show(<Bars style='dark' />)
       await show(<></>)
       expect(told()).not.toContain(false)
+      expect(new Set(colours())).toEqual(new Set([0]))
     }))
 
   it('is asked for once, also by two SystemBars and by one that mounts again', () =>
-    start({isEdgeToEdge: true}, async ({show, asked, SystemBars: Bars}) => {
+    start({isEdgeToEdge: true}, async ({show, asked, askedColour, SystemBars: Bars}) => {
       await show(
         <>
           <Bars style='light' />
@@ -586,10 +606,11 @@ describe('the app under the status bar', () => {
       await show(<Bars style='dark' />)
 
       expect(asked.mock.calls).toEqual([[true]])
+      expect(askedColour.mock.calls).toEqual([['transparent']])
     }))
 
   it("is put right when the app's own StatusBar has said otherwise", () =>
-    start({isEdgeToEdge: true}, async ({show, told, SystemBars: Bars, StatusBar: Bar}) => {
+    start({isEdgeToEdge: true}, async ({show, told, colours, SystemBars: Bars, StatusBar: Bar}) => {
       const screen = (withBars: boolean, barStyle: 'light-content' | 'dark-content') => (
         <>
           <Bar barStyle={barStyle} />
@@ -598,6 +619,7 @@ describe('the app under the status bar', () => {
       )
       await show(screen(false, 'light-content'))
       expect(told()).toEqual([false])
+      expect(colours()).toEqual([OPAQUE_BLACK])
 
       await show(screen(true, 'light-content'))
       await show(screen(false, 'light-content'))
@@ -605,12 +627,32 @@ describe('the app under the status bar', () => {
       const later = told().slice(1)
       expect(later).toContain(true)
       expect(later).not.toContain(false)
+      expect(new Set(colours().slice(1))).toEqual(new Set([0]))
     }))
 
+  // Since 0.87 React Native has neither.
+  it.each<[NonNullable<Start['without']>]>([
+    [['setTranslucent']],
+    [['setBackgroundColor']],
+    [['setTranslucent', 'setBackgroundColor']],
+  ])('leaves both bars working in a React Native without %j', (without) =>
+    start({isEdgeToEdge: true, without}, async ({show, SystemBars: Bars}) => {
+      await show(<Bars style='light' hidden />)
+      expect(topBar).toEqual({style: 'light-content', hidden: true})
+      expect(await sent()).toEqual(['light'])
+
+      await show(<Bars style='dark' hidden={false} />)
+      expect(topBar).toEqual({style: 'dark-content', hidden: false})
+      expect(await sent()).toEqual(['dark'])
+    })
+  )
+
   it('is not touched by an import', () =>
-    start({isEdgeToEdge: true}, async ({told, asked}) => {
+    start({isEdgeToEdge: true}, async ({told, colours, asked, askedColour}) => {
       expect(asked).not.toHaveBeenCalled()
+      expect(askedColour).not.toHaveBeenCalled()
       expect(told()).toEqual([])
+      expect(colours()).toEqual([])
     }))
 
   it.each<[string, Start]>([
@@ -618,11 +660,12 @@ describe('the app under the status bar', () => {
     ['where the constant is missing', {isEdgeToEdge: undefined}],
     ['on iOS', {os: 'ios', isEdgeToEdge: true}],
   ])('is left to React Native %s', (_, how) =>
-    start(how, async ({show, asked, SystemBars: Bars}) => {
+    start(how, async ({show, asked, askedColour, SystemBars: Bars}) => {
       await show(<Bars style='light' />)
       await show(<></>)
 
       expect(asked).not.toHaveBeenCalled()
+      expect(askedColour).not.toHaveBeenCalled()
     })
   )
 })

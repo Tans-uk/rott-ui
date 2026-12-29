@@ -26,8 +26,8 @@ let navigationBarStyle: SystemBarStyle | 'default' | null = 'default'
 /** Listens to the system's theme while an entry is mounted. */
 let themeSubscription: {remove: () => void} | null = null
 
-/** React Native was told that the app lies under the status bar. */
-let isTranslucent = false
+/** React Native was told that the status bar lets the app show through. */
+let isSeeThrough = false
 
 /** The style of the last mounted entry that names one for this bar. */
 const namedStyle = (bar: keyof BarStyles): SystemBarStyle | undefined => {
@@ -51,15 +51,19 @@ const followTheme = () => {
 }
 
 /**
- * Makes "translucent" the default below every StatusBar, and says so at once in case one was there
- * before. React Native's own default sends "not translucent", also with edge to edge on, and older
- * versions of react-native-keyboard-controller answer with an empty strip above the app.
+ * Makes "translucent" and "no colour" the defaults below every StatusBar, and says so at once in
+ * case one was there before. Up to 0.86 React Native sends its own defaults, "not translucent" and
+ * opaque black, also with edge to edge on. Its own module ignores them then, but older versions of
+ * react-native-keyboard-controller put theirs in its place, and that one draws an empty strip above
+ * the app and, on Android 14 and below, a black bar. Since 0.87 React Native has neither method and
+ * sends neither value.
  */
-const keepUnderStatusBar = () => {
-  if (isTranslucent || !isEdgeToEdge()) return
+const keepStatusBarSeeThrough = () => {
+  if (isSeeThrough || !isEdgeToEdge()) return
 
-  isTranslucent = true
-  StatusBar.setTranslucent(true)
+  isSeeThrough = true
+  StatusBar.setTranslucent?.(true)
+  StatusBar.setBackgroundColor?.('transparent')
 }
 
 /**
@@ -108,7 +112,7 @@ export const useBarStyles = (
   useLayoutEffect(() => {
     if (Platform.OS !== 'android') return undefined
 
-    keepUnderStatusBar()
+    keepStatusBarSeeThrough()
     mounted.push(entry)
     if (!themeSubscription) {
       themeSubscription = Appearance.addChangeListener(onTheme)
