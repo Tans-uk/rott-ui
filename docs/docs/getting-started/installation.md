@@ -30,14 +30,20 @@ npm install @tansuk/rott-ui
 Rott UI requires several peer dependencies for full functionality. Install them all at once:
 
 ```bash npm2yarn
-npm install react react-native react-intl \
+npm install react react-native react-intl@^8 \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-device-info react-native-tab-view \
-  react-native-toast-notifications react-native-keyboard-controller \
-  react-native-edge-to-edge react-native-worklets \
-  @react-native-community/datetimepicker
+  react-native-tab-view react-native-pager-view react-native-keyboard-controller \
+  react-native-worklets @react-native-community/datetimepicker
 ```
+
+`react-intl` is pinned to 8 because the newest release, 13, does not bundle with React Native's
+Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it, and again at every
+later `npm install`; `legacy-peer-deps=true` in the app's `.npmrc` settles that.
+
+`react-native-tab-view` and `react-native-pager-view` are optional and only for swiping in a
+[TabWidget](/docs/components/tab-widget). If you install them, list both in your app's own
+`package.json`.
 
 ### Key Dependencies
 
@@ -86,6 +92,36 @@ buildscript {
 
 The contacts button of the [phone field](/docs/components/input-phone#contacts-picker) needs no
 permission, so add none to your `AndroidManifest.xml` for it.
+
+#### Edge to edge {#edge-to-edge}
+
+Rott UI needs the app to draw edge to edge. Set this line in `android/gradle.properties` and
+rebuild the app. Expo 54 sets it by itself; the React Native 0.81 template has it set to `false`.
+
+```properties title="android/gradle.properties"
+edgeToEdgeEnabled=true
+```
+
+Without it the space beside the keyboard and at the bottom of the screen is measured wrong, and a
+development build warns once. From React Native 0.86 on, Android 15 and later, which enforce it,
+count as on: without the line a new emulator shows no warning, while your users on Android 14 and
+below are not edge to edge.
+
+With it on, the app also draws under the camera cut-out when the phone is turned, as Android 15 does
+by itself; an app that turns sideways keeps the sides clear itself, with `left` and `right` from
+`useSafeArea()`.
+
+If the parent of your app's theme in `styles.xml` is a `Theme.EdgeToEdge…` one, which comes from
+`react-native-edge-to-edge`, and you uninstall that package, put back the matching
+`Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme, or the build fails.
+
+With Expo, also take `react-native-edge-to-edge` out of `plugins` in `app.json` or `app.config.js`,
+or `expo prebuild` fails once the package is gone. Then, if your `android` and `ios` folders are
+generated, run `npx expo prebuild --clean`, which puts the theme back as well. `--clean` deletes
+both folders and writes them anew: an app that keeps hand-made changes in them must not run it, and
+changes the theme's parent by hand instead, as above.
+
+The [System Bars guide](../guides/system-bars.md) shows how to colour the two bars.
 
 #### Forward activity results {#forward-activity-results}
 
@@ -178,14 +214,15 @@ Add the required Babel plugins to your `babel.config.js`:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
-    'react-native-reanimated/plugin', // Must be last!
+    'react-native-worklets/plugin', // Must be last!
   ],
 }
 ```
 
 :::warning Plugin Order
-The `react-native-reanimated/plugin` must **always** be the **last item** in the plugins array. All other plugins (worklets, module-resolver, etc.) must come before it.
+`react-native-worklets/plugin` must **always** be the **last item** in the plugins array. All other plugins (module-resolver, etc.) must come before it.
+
+Do not add `react-native-reanimated/plugin` next to it: with Reanimated 4, the version Rott UI needs, it is the same plugin, and Babel stops with "Duplicate plugin/preset detected".
 :::
 
 ### Optional: rott.config.ts Runtime Resolution {#babel-module-resolver}
@@ -202,7 +239,6 @@ Then update your `babel.config.js`:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
     [
       'module-resolver',
       {
@@ -212,13 +248,14 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // Must be last!
+    'react-native-worklets/plugin', // Must be last!
   ],
 }
 ```
 
 :::tip
-You can skip this step if you are not using `rott.config.ts`. See the [rott.config.ts](/docs/theming/rott-config) page for full setup instructions.
+You can skip this step if you are not using `rott.config.ts`. A development build then warns at every
+start that `'rott.config' could not be resolved at runtime`; you can ignore that warning. See the [rott.config.ts](/docs/theming/rott-config) page for full setup instructions.
 :::
 
 #### Expo (babel-preset-expo)

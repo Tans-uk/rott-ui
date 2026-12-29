@@ -18,6 +18,7 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
       animationType="fade"
       navigationBarTranslucent={true}
       onRequestClose={[Function]}
+      onShow={[Function]}
       statusBarTranslucent={true}
       style={
         {
@@ -112,39 +113,8 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
             }
           >
             <View
-              accessibilityState={
-                {
-                  "busy": undefined,
-                  "checked": undefined,
-                  "disabled": undefined,
-                  "expanded": undefined,
-                  "selected": undefined,
-                }
-              }
-              accessibilityValue={
-                {
-                  "max": undefined,
-                  "min": undefined,
-                  "now": undefined,
-                  "text": undefined,
-                }
-              }
               accessible={false}
-              animated={false}
-              backgroundColor="rgba(31, 25, 21, 0.10)"
-              borderTopEndRadius={24}
-              borderTopStartRadius={24}
               collapsable={false}
-              focusable={true}
-              onBlur={[Function]}
-              onClick={[Function]}
-              onFocus={[Function]}
-              onResponderGrant={[Function]}
-              onResponderMove={[Function]}
-              onResponderRelease={[Function]}
-              onResponderTerminate={[Function]}
-              onResponderTerminationRequest={[Function]}
-              onStartShouldSetResponder={[Function]}
               style={
                 {
                   "backgroundColor": "rgba(31, 25, 21, 0.10)",
@@ -460,70 +430,6 @@ exports[`Modal -> Custom Component matches the snapshot on the modal's first ren
         </View>
       </View>
     </Modal>
-    <View
-      onLayout={[Function]}
-      pointerEvents="box-none"
-      style={
-        [
-          {
-            "alignSelf": "center",
-            "elevation": 999999,
-            "flex": 0,
-            "maxWidth": "100%",
-            "position": "absolute",
-            "zIndex": 999999,
-          },
-          {
-            "flexDirection": "column-reverse",
-            "justifyContent": "flex-start",
-            "top": 30,
-            "width": 750,
-          },
-        ]
-      }
-    >
-      <View
-        style={
-          {
-            "bottom": 0,
-          }
-        }
-      >
-        <RCTSafeAreaView />
-      </View>
-    </View>
-    <View
-      onLayout={[Function]}
-      pointerEvents="box-none"
-      style={
-        [
-          {
-            "alignSelf": "center",
-            "elevation": 999999,
-            "flex": 0,
-            "maxWidth": "100%",
-            "position": "absolute",
-            "zIndex": 999999,
-          },
-          {
-            "bottom": 40,
-            "flexDirection": "column",
-            "justifyContent": "flex-end",
-            "width": 750,
-          },
-        ]
-      }
-    >
-      <View
-        style={
-          {
-            "bottom": 0,
-          }
-        }
-      >
-        <RCTSafeAreaView />
-      </View>
-    </View>
   </View>
 </KeyboardProvider>
 `;

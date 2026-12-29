@@ -35,6 +35,11 @@ Bir sheet ya da dialog içindeki her başlık, alan ve buton kendi başına bir 
 - Select sheet'inin ve tarih sheet'inin geri butonu "Back" / "Geri", select aramasının temizleme
   butonu "Clear" / "Temizle" adını taşır.
 
+### Toast'lar {#toasts}
+
+Ekran okuyucu her toast'u okur ve her birinin bir "Close" action'ı vardır. `onPress`'li toast bir
+butondur ve ekran okuyucu açıkken bekler. Bkz. [Notification](../components/notification.md#screen-readers).
+
 ### Metin alanları {#text-fields}
 
 Bir metin alanı (`default`, `numeric`, `statement`, `email`, `password`, `pinPassword`, `cvc`,

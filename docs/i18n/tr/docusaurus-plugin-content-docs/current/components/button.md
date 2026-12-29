@@ -98,12 +98,18 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`.
 
 `size` verilmediğinde buton default olarak `{ height: 'lg' }` kullanır: tam genişlik, 56 yükseklik.
+Yüksekliğini içeriğinden alan bir parent'ta (örneğin `Content`, `Item` ya da bir kart) da 56
+yüksekliğindedir; sabit yükseklikli bir parent'ı ise doldurur. `size="full"` ya da `flex={0}` ile
+orada da 56 kalır. Kendiniz verdiğiniz bir `flex={1}`, yüksekliğini içeriğinden alan bir parent'ta
+butonu yüksekliksiz bırakır. Yalnız içeriği kadar geniş bir parent'ta (örneğin `alignItemsCenter`
+altında) default buton yine eldeki bütün yüksekliği alır; `flex={0}` bunu çözer.
 
 Sistem yazı boyutu büyütüldüğünde label'ı olan bir butonun yüksekliği bir minimumdur: buton label'ı
 ile birlikte büyür ve hiçbir zaman bir `minHeight` prop'unun altına inmez. `circle` bir buton,
 label'ı olmayan bir buton, `maxHeight` prop'u ya da yüzde bir `minHeight` verilen bir buton ve
-`style`'ı `height`, `minHeight` ya da `maxHeight` veren bir buton kendi yüksekliğini korur. Label
-değişmez: tek satırda kalır ve butondan geniş bir label "..." ile biter. Bir `loadingText` tek
+`style`'ı `height`, `minHeight` ya da `maxHeight` veren bir buton kendi yüksekliğini korur.
+Yüksekliğini içeriğinden alan bir parent'taki default buton büyümez; `flex={0}` büyümesini sağlar.
+Label değişmez: tek satırda kalır ve butondan geniş bir label "..." ile biter. Bir `loadingText` tek
 satıra tutulmaz: alt satıra geçer; büyüyen bir buton onunla birlikte büyür, yüksekliğini koruyan bir
 butonda ise sığmayan satırlar kesilir. Varsayılan yazı boyutunda her buton tam olarak tablodaki
 gibidir.

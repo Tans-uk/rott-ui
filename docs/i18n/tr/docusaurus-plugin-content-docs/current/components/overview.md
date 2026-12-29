@@ -8,6 +8,9 @@ description: "Rott UI'ın 33 React Native component'ini kategoriye göre keşfed
 
 Rott UI, mantıksal kategorilere ayrılmış, production'a hazır 33 component sunar.
 
+[System bar'ları](../guides/system-bars.md) ayarlayan `SystemBars` hiçbir şey çizmez ve bu
+component'lerden sayılmaz.
+
 ## Tüm Component'ler (Alfabetik) {#all-components-alphabetical}
 
 Tüm component'lere sidebar'da alfabetik sırayla göz atın ya da aşağıda kategoriye göre keşfedin:

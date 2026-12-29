@@ -1,6 +1,9 @@
 import React from 'react'
 
+import {StyleSheet} from 'react-native'
+
 import {render} from '../../../__tests__/utils/testUtils'
+import {display} from '../../../utils'
 import {ButtonGroup} from '../components'
 
 describe('ButtonGroup -> Custom Component', () => {
@@ -43,6 +46,29 @@ describe('ButtonGroup -> Custom Component', () => {
     expect(logoImage).toHaveProp('height', 40)
     expect(JSON.stringify(logoImage.props.source)).toContain('rott-happy')
   })
+
+  it.each([{row: true}, {row: false}])(
+    'gives equal buttons equal shares and a height to count, row: $row',
+    async ({row}) => {
+      const {getByTestId} = await render(
+        <ButtonGroup
+          row={row}
+          buttons={[
+            {testID: 'save', text: 'Save'},
+            {testID: 'cancel', text: 'Cancel'},
+          ]}
+        />
+      )
+      const shareOf = (id: string) => {
+        const {flex, flexBasis, flexShrink} = StyleSheet.flatten(getByTestId(id).props.style)
+
+        return {flex, flexBasis, flexShrink}
+      }
+
+      expect(shareOf('save')).toEqual({flex: 1, flexBasis: display.px(56), flexShrink: 1})
+      expect(shareOf('cancel')).toEqual(shareOf('save'))
+    }
+  )
 
   it('shows no image when none is given', async () => {
     const {logoImageTestId} = testIDs

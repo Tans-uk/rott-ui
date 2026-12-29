@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { useIsFocused } from '@react-navigation/native';
-import { SystemBars } from 'react-native-edge-to-edge';
+import { SystemBars } from '@tansuk/rott-ui';
 
 /** What lies under the status bar: its icons take the opposite shade. */
 export type Surface = 'dark' | 'light';

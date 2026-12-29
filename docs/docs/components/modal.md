@@ -127,6 +127,12 @@ open sideways and open upright. Other devices are unchanged.
 - Calls made in the same tick apply in order, each on top of the previous one. Two `Modal.hideModal()` calls close the top two modals, and `Modal.showModal(...)` followed by `Modal.hideModal()` closes the modal that was just shown.
 - To close one modal and open another from the same handler, close it first and show the next one after it, or close it by `id`.
 
+## Toasts {#toasts}
+
+A [toast](./notification.md#above-sheets-and-modals) shown while a modal is open appears above it,
+and the rest of the modal stays usable. That does not hold for a `Modal` your app renders from React
+Native itself.
+
 ## Props
 
 | Prop | Type | Default | Description |

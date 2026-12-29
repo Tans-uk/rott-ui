@@ -1,4 +1,4 @@
-import React, {useLayoutEffect, type FC, type PropsWithChildren} from 'react'
+import React, {useEffect, useLayoutEffect, type FC, type PropsWithChildren} from 'react'
 
 import {initialState, RottUiContext} from '../contexts'
 import {
@@ -7,6 +7,8 @@ import {
   ModalProvider,
   NotificationProvider,
 } from '../features'
+import {useTopBarOnceInFront} from '../features/SystemBars/hooks/useTopBarOnceInFront'
+import {useCutOut} from '../layout/cutOut'
 import {ScreenInsetsFeed} from '../layout/ScreenInsetsFeed'
 import {setVerticalBarDisabled} from '../layout/screenStore'
 import {languageMessages} from '../libs'
@@ -24,6 +26,7 @@ import {userLayout} from '../theme/userLayout'
 import {userModal} from '../theme/userModal'
 import {userReferenceDevice} from '../theme/userReferenceDevice'
 import {userTones} from '../theme/userTones'
+import {warnWithoutEdgeToEdge} from '../utils/warnWithoutEdgeToEdge'
 import {defaultThemeConfig} from './defaultThemeConfig'
 
 import {IntlProvider} from 'react-intl'
@@ -102,6 +105,13 @@ export const RottProvider: FC<RottProviderProps> = ({
   const isSideBarOff = themeConfig.layout?.sideBar === 'off'
   useLayoutEffect(() => setVerticalBarDisabled(isSideBarOff), [isSideBarOff])
 
+  useEffect(() => warnWithoutEdgeToEdge(), [])
+
+  // Here as well as in SystemBars: a StatusBar of the app's own can stand beside this provider.
+  useTopBarOnceInFront()
+
+  const cutOut = useCutOut()
+
   return (
     <SafeAreaProvider>
       {/* First, so the layout store is current before the effects of anything below run. */}
@@ -109,6 +119,7 @@ export const RottProvider: FC<RottProviderProps> = ({
       <RottUiContext.Provider
         value={{
           ...initialState,
+          ...cutOut,
           language: resolvedLanguage,
         }}>
         <IntlProvider

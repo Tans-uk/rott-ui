@@ -4,6 +4,10 @@ A React Native app built only from `@tansuk/rott-ui` components. It uses the lib
 this repository's `src/`, so a change there shows here without a build. A change in the library's
 native code (`ios/` or `android/`) needs a rebuild of the app.
 
+On Android the app draws edge to edge, behind both system bars: the library needs that. The line
+`edgeToEdgeEnabled=true` in `android/gradle.properties` turns it on, and takes effect after a
+rebuild.
+
 ## What it shows
 
 Four tabs:

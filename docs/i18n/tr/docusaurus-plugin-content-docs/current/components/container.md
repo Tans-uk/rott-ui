@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Container
-description: "Container, React Native ekranlarının root wrapper'ıdır: üst safe area boşluğunu korur, arka planı ve status bar'ı yönetir."
+description: "Container, React Native ekranlarının root wrapper'ıdır: üst safe area boşluğunu korur, arka planı boyar ve system bar'ları ayarlar."
 ---
 
 # Container
 
-Container component'i, ekranlarınızın root wrapper'ıdır. Üstteki safe area için boşluğu korur, ekranın arka planını boyar ve status bar'ı yönetir. Kendi
+Container component'i, ekranlarınızın root wrapper'ıdır. Üstteki safe area için boşluğu korur, ekranın arka planını boyar ve system bar'ları ayarlar. Kendi
 başına padding eklemez.
 
 ## Özellikler {#features}
@@ -38,6 +38,14 @@ verirsiniz. `noPadding`, `paddingHorizontal`'ı 0 yapar, verdiğiniz bir `paddin
 </Container>
 ```
 
+Padding ve `borderWidth` Container'ın içine, içeriğinin çevresine uygulanır. Margin'ler, genişlik
+(`minWidth` ve `maxWidth` ile), `minHeight`, `maxHeight`, position ve `opacity` Container'ın kendisine
+uygulanır. `maxHeight` olmadan verilen `height` yalnız boyanan içeriği
+sınırlar; Container'ın kendi yüksekliği değişmez.
+
+`style`'ınız içeriğe gider. İçindeki bir padding, aynı padding prop'una üstün gelir; bir margin, width,
+position ya da opacity ise prop'unkine eklenir; bu yüzden ikisinden birini kullanın.
+
 ## Ortalanmış İçerik {#centered-content}
 
 `center` children'ı iki yönde de ortalar. Onunla birlikte verilen bir `alignItems*` ya da
@@ -67,6 +75,13 @@ dıştakine göre kazanır.
   {/* Açık status bar ikonları */}
 </Container>
 ```
+
+iOS 27'de, React Native 0.81 kullanan ve Xcode 27 ile build alınan bir uygulamanın status bar üzerinde
+söz hakkı yoktur: ne ikon rengi ne de `showStatusBar` orada etki eder. Bkz. [iOS](../guides/system-bars.md#ios).
+
+Container bunu bir [SystemBars](../guides/system-bars.md) ile yapar; o da Android navigation bar'ının
+butonlarına status bar ikonlarıyla aynı rengi verir. Tab gibi mount edilmiş kalan bir ekran için bkz.
+[Tab'ler ve stack'ler](../guides/system-bars.md#tabs-and-stacks).
 
 ## iPhone Duo {#iphone-duo}
 

@@ -9,7 +9,7 @@ if (androidPluginMajor < 9 || (androidPluginMajor == 9 && optedOut)) {
     apply plugin: "org.jetbrains.kotlin.android"
 }
 
-// Generates NativeRottContactsSpec from src/specs, as codegenConfig in package.json says.
+// Generates the Native...Spec classes from src/specs, as codegenConfig in package.json says.
 apply plugin: "com.facebook.react"
 
 // A number or a text such as "24" or "android-36": the two settings below take both.

@@ -6,11 +6,10 @@
  */
 
 import React, { useEffect } from 'react';
-import { processColor, StatusBar } from 'react-native';
+import { NativeModules, processColor, StatusBar } from 'react-native';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { Label, Modal, RottProvider } from '@tansuk/rott-ui';
-import { SystemBars } from 'react-native-edge-to-edge';
 
 import App, { AppContent, AppProviders } from '../App';
 import { navigationRef } from '../src/navigation';
@@ -28,27 +27,41 @@ const openTheme = () =>
 
 const coat = (name: string) => screen.getByRole('radio', { name });
 
+/**
+ * What React Native last told its native status bar module. It sends only what changed since the
+ * last time, also when that was in another test, so this is never reset.
+ */
+const told: { style?: string; hidden?: boolean } = {};
+
 /** The status bar on screen once the frame's updates have run: its icons and whether it shows. */
 const statusBar = async () => {
   await act(() => new Promise<void>(resolve => setImmediate(resolve)));
-  const last = (mock: jest.Mock) =>
-    mock.mock.calls[mock.mock.calls.length - 1]?.[0];
 
-  return {
-    style: last(StatusBar.setBarStyle as jest.Mock),
-    hidden: last(StatusBar.setHidden as jest.Mock),
-  };
+  return { ...told };
 };
 
+beforeAll(() => {
+  const { setStyle, setHidden } = NativeModules.StatusBarManager;
+  setStyle.mockImplementation((style: string) => {
+    told.style = style;
+  });
+  setHidden.mockImplementation((hidden: boolean) => {
+    told.hidden = hidden;
+  });
+});
+
+let underTheApp: ReturnType<typeof StatusBar.pushStackEntry>;
+
 beforeEach(() => {
-  // A known start: hidden, dark icons. The bars module only calls through on a change.
-  SystemBars.setHidden({ statusBar: true });
-  SystemBars.setStyle({ statusBar: 'dark' });
-  jest.spyOn(StatusBar, 'setBarStyle').mockImplementation(() => {});
-  jest.spyOn(StatusBar, 'setHidden').mockImplementation(() => {});
+  // A known start, which the app's screens have to win over: hidden, dark icons.
+  underTheApp = StatusBar.pushStackEntry({
+    hidden: true,
+    barStyle: 'dark-content',
+  });
 });
 
 afterEach(() => {
+  StatusBar.popStackEntry(underTheApp);
   jest.restoreAllMocks();
 });
 

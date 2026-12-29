@@ -39,16 +39,6 @@
                   {
                     "type": "View",
                     "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
-                  {
-                    "type": "View",
-                    "props": {
                       "style": {
                         "height": 0
                       }
@@ -392,86 +382,6 @@
                     "type": "Text",
                     "props": {},
                     "children": ["Content"]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "top": 30,
-                  "width": 750,
-                  "justifyContent": "flex-start",
-                  "flexDirection": "column-reverse"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "bottom": 40,
-                  "width": 750,
-                  "justifyContent": "flex-end",
-                  "flexDirection": "column"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
                   }
                 ]
               }
@@ -521,16 +431,6 @@
                   {
                     "type": "View",
                     "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
-                  {
-                    "type": "View",
-                    "props": {
                       "style": {
                         "height": 0
                       }
@@ -878,86 +778,6 @@
                 ]
               }
             ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "top": 30,
-                  "width": 750,
-                  "justifyContent": "flex-start",
-                  "flexDirection": "column-reverse"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "bottom": 40,
-                  "width": 750,
-                  "justifyContent": "flex-end",
-                  "flexDirection": "column"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
           }
         ]
       }
@@ -1000,16 +820,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
                   {
                     "type": "View",
                     "props": {
@@ -1360,86 +1170,6 @@
                 ]
               }
             ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "top": 30,
-                  "width": 750,
-                  "justifyContent": "flex-start",
-                  "flexDirection": "column-reverse"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "bottom": 40,
-                  "width": 750,
-                  "justifyContent": "flex-end",
-                  "flexDirection": "column"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
           }
         ]
       }
@@ -1484,16 +1214,6 @@
                 "type": "View",
                 "props": {},
                 "children": [
-                  {
-                    "type": "View",
-                    "props": {
-                      "style": "dark",
-                      "hidden": {
-                        "statusBar": true
-                      }
-                    },
-                    "children": null
-                  },
                   {
                     "type": "View",
                     "props": {
@@ -1897,86 +1617,6 @@
                     "type": "Text",
                     "props": {},
                     "children": ["Content"]
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "top": 30,
-                  "width": 750,
-                  "justifyContent": "flex-start",
-                  "flexDirection": "column-reverse"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "View",
-            "props": {
-              "style": [
-                {
-                  "flex": 0,
-                  "position": "absolute",
-                  "maxWidth": "100%",
-                  "zIndex": 999999,
-                  "elevation": 999999,
-                  "alignSelf": "center"
-                },
-                {
-                  "bottom": 40,
-                  "width": 750,
-                  "justifyContent": "flex-end",
-                  "flexDirection": "column"
-                }
-              ],
-              "onLayout": "[Function]",
-              "pointerEvents": "box-none"
-            },
-            "children": [
-              {
-                "type": "View",
-                "props": {
-                  "style": {
-                    "bottom": 0
-                  }
-                },
-                "children": [
-                  {
-                    "type": "RCTSafeAreaView",
-                    "props": {},
-                    "children": null
                   }
                 ]
               }

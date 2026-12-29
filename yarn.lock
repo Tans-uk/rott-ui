@@ -4101,16 +4101,13 @@ __metadata:
     react-intl: ^7.1.11
     react-native: 0.81.0
     react-native-builder-bob: ^0.40.18
-    react-native-device-info: ^14.0.4
-    react-native-edge-to-edge: ^1.6.2
-    react-native-keyboard-controller: ^1.17.3
+    react-native-keyboard-controller: ^1.18.0
     react-native-pager-view: ^6.9.0
     react-native-reanimated: ~4.3.0
     react-native-safe-area-context: ^5.7.0
     react-native-svg: ^15.15.0
     react-native-svg-transformer: ^1.5.1
     react-native-tab-view: 4.0.2
-    react-native-toast-notifications: ^3.4.0
     react-native-worklets: ^0.8.1
     react-test-renderer: 19.2.4
     release-it: ^17.10.0
@@ -4123,15 +4120,12 @@ __metadata:
     react: "*"
     react-intl: ">=7.1.0"
     react-native: ">=0.81.0"
-    react-native-device-info: ">=14.0.0"
-    react-native-edge-to-edge: ">=1.6.0"
-    react-native-keyboard-controller: ">=1.17.3"
+    react-native-keyboard-controller: ">=1.18.0"
     react-native-reanimated: ">=4.0.0"
     react-native-safe-area-context: ">=5.4.1"
     react-native-svg: ">=15.12.0"
     react-native-svg-transformer: ">=1.5.1"
     react-native-tab-view: ">=4.0.2"
-    react-native-toast-notifications: ">=3.4.0"
     react-native-worklets: ">=0.4.0"
   peerDependenciesMeta:
     react-native-tab-view:
@@ -4781,8 +4775,6 @@ __metadata:
     react: 19.1.4
     react-intl: ^7.1.11
     react-native: 0.81.6
-    react-native-device-info: ^14.0.4
-    react-native-edge-to-edge: ^1.6.2
     react-native-keyboard-controller: ^1.18.2
     react-native-pager-view: ^6.8.1
     react-native-reanimated: ~4.3.0
@@ -4791,7 +4783,6 @@ __metadata:
     react-native-svg: ^15.12.0
     react-native-svg-transformer: ^1.5.1
     react-native-tab-view: ^4.1.2
-    react-native-toast-notifications: ^3.4.0
     react-native-worklets: ^0.8.1
     react-test-renderer: 19.1.4
     typescript: ^5.8.3
@@ -12058,25 +12049,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-device-info@npm:^14.0.4":
-  version: 14.0.4
-  resolution: "react-native-device-info@npm:14.0.4"
-  peerDependencies:
-    react-native: "*"
-  checksum: aa839dbe7df1246a4b5f9bcfeb3d4cc4be585f13a0d3ff6a03f57a0c2cfe7590291ac292dda4c51fd8765f94c870857676463e8e2f1660b057f3ae2b4335db29
-  languageName: node
-  linkType: hard
-
-"react-native-edge-to-edge@npm:^1.6.2":
-  version: 1.6.2
-  resolution: "react-native-edge-to-edge@npm:1.6.2"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: c1802da99f672dc5645dba401c8978541995c670f5fcd402f9e7aadf37099713264a3c821aa8aeba8b490cc8400d6f6302c66be6a061b0a0dca13a0129d9a692
-  languageName: node
-  linkType: hard
-
 "react-native-is-edge-to-edge@npm:^1.2.1":
   version: 1.2.1
   resolution: "react-native-is-edge-to-edge@npm:1.2.1"
@@ -12097,7 +12069,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-native-keyboard-controller@npm:^1.17.3":
+"react-native-keyboard-controller@npm:^1.18.0":
   version: 1.21.0
   resolution: "react-native-keyboard-controller@npm:1.21.0"
   dependencies:
@@ -12256,16 +12228,6 @@ __metadata:
     react-native: "*"
     react-native-pager-view: ">= 6.0.0"
   checksum: 70940f4da6e4d0bb3c451374e053798cc4eea96937f411e3e7c0059836a97abf2114d501affc58c1aa51f8d20a07377bbdc8c2bda3bd73bd8cef026b0e4ddc18
-  languageName: node
-  linkType: hard
-
-"react-native-toast-notifications@npm:^3.4.0":
-  version: 3.4.0
-  resolution: "react-native-toast-notifications@npm:3.4.0"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  checksum: 734a54111e3657859d3cca9505a197bc6eb486e473e655d8aa087157de8f5e8b819083963f28e5e9155110be9a17774296bbfd721749f670c5f4e093557bd88f
   languageName: node
   linkType: hard
 

@@ -87,7 +87,9 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
               "borderWidth": undefined,
               "color": undefined,
               "flex": 1,
+              "flexBasis": 108,
               "flexDirection": "row",
+              "flexShrink": 1,
               "height": 108,
               "justifyContent": "center",
               "opacity": 1,
@@ -153,7 +155,9 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
               "borderWidth": 2,
               "color": undefined,
               "flex": 1,
+              "flexBasis": 108,
               "flexDirection": "row",
+              "flexShrink": 1,
               "height": 108,
               "justifyContent": "center",
               "opacity": 1,
@@ -215,70 +219,6 @@ exports[`ButtonGroup -> Custom Component matches the button group snapshot 1`] =
           testID="image-test-id"
           width={60}
         />
-      </View>
-    </View>
-    <View
-      onLayout={[Function]}
-      pointerEvents="box-none"
-      style={
-        [
-          {
-            "alignSelf": "center",
-            "elevation": 999999,
-            "flex": 0,
-            "maxWidth": "100%",
-            "position": "absolute",
-            "zIndex": 999999,
-          },
-          {
-            "flexDirection": "column-reverse",
-            "justifyContent": "flex-start",
-            "top": 30,
-            "width": 750,
-          },
-        ]
-      }
-    >
-      <View
-        style={
-          {
-            "bottom": 0,
-          }
-        }
-      >
-        <RCTSafeAreaView />
-      </View>
-    </View>
-    <View
-      onLayout={[Function]}
-      pointerEvents="box-none"
-      style={
-        [
-          {
-            "alignSelf": "center",
-            "elevation": 999999,
-            "flex": 0,
-            "maxWidth": "100%",
-            "position": "absolute",
-            "zIndex": 999999,
-          },
-          {
-            "bottom": 40,
-            "flexDirection": "column",
-            "justifyContent": "flex-end",
-            "width": 750,
-          },
-        ]
-      }
-    >
-      <View
-        style={
-          {
-            "bottom": 0,
-          }
-        }
-      >
-        <RCTSafeAreaView />
       </View>
     </View>
   </View>

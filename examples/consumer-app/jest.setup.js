@@ -29,10 +29,10 @@ configure({concurrentRoot: false})
 
 // Node 20's clearImmediate counts any object it gets as a pending immediate gone, even a handle
 // Jest's fake clock made. Modules keep such handles across a switch back to real timers
-// (react-native-edge-to-edge's SystemBars clears its last one on the next update), the count
-// drops below zero, and no setImmediate callback runs again: React's act and the cleanup after
-// each test then wait for good. Newer Node ignores what is not one of its own immediates; so
-// does this. __tests__/timerSwitch.test.ts covers it.
+// (React Native's StatusBar clears its last one on the next update), the count drops below zero,
+// and no setImmediate callback runs again: React's act and the cleanup after each test then wait
+// for good. Newer Node ignores what is not one of its own immediates; so does this.
+// __tests__/timerSwitch.test.ts covers it.
 {
   const clearRealImmediate = global.clearImmediate
   global.clearImmediate = function clearImmediate(immediate) {
@@ -51,10 +51,6 @@ configure({concurrentRoot: false})
     screen: {...Dimensions.get('screen'), fontScale: 1},
   })
 }
-
-jest.mock('react-native-device-info', () =>
-  require('react-native-device-info/jest/react-native-device-info-mock')
-)
 
 jest.mock('react-native-keyboard-controller', () => require('react-native-keyboard-controller/jest'))
 
@@ -79,23 +75,6 @@ jest.mock('react-native/Libraries/EventEmitter/NativeEventEmitter', () => {
   }
 
   return {__esModule: true, default: NativeEventEmitter}
-})
-
-// React Native 0.81 warns once when anything reads its own SafeAreaView, and
-// react-native-toast-notifications draws with it. Only that read passes in silence: one of the
-// library's or the app's own still warns, and fails the tests that expect no warning.
-jest.mock('react-native/Libraries/Utilities/warnOnce', () => {
-  const {default: warnOnce} = jest.requireActual('react-native/Libraries/Utilities/warnOnce')
-  const isFromToasts = () => new Error().stack.includes('react-native-toast-notifications')
-
-  return {
-    __esModule: true,
-    default: (key, message) => {
-      if (key !== 'safe-area-view-deprecated' || !isFromToasts()) {
-        warnOnce(key, message)
-      }
-    },
-  }
 })
 
 // The package's own mock: React Navigation reads its contexts and initial metrics too.

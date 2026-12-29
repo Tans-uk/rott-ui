@@ -13,6 +13,142 @@ Sürümler [semantic versioning](https://semver.org) kurallarına uyar. Kütüph
 artışı ise asla içermez. Breaking change'ler her zaman en başta, yanlarında
 migration adımıyla birlikte listelenir.
 
+## 0.20.0 {#0200}
+
+**Kütüphane system bar'ları kendisi ayarlıyor, toast'ları kendisi çiziyor ve üç package peer
+dependency listesinden çıkıyor.** `SystemBars` yeni, toast açık bir sheet'in üstünde görünüyor ve ekran
+okuyucu onu okuyor, notch ve Dynamic Island flag'leri yeni telefonlarda doğru. Android'de yeni native kod var ve native package'lar
+gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da rebuild alması gerekiyor.
+
+### Breaking change'ler {#breaking-changes-0200}
+
+- **`react-native-edge-to-edge`, `react-native-toast-notifications` ve `react-native-device-info`
+  artık peer dependency değil.** Artık 12 tane var, `react-native-tab-view` yine opsiyonel.
+  Migration:
+  1. `android/gradle.properties` içinde `edgeToEdgeEnabled=true` yazın. Expo 54 bunu kendisi yapar.
+     Bkz. [Edge to edge](./getting-started/installation.md#edge-to-edge).
+  2. Uygulama temanızın parent'ı bir `Theme.EdgeToEdge…` temasıysa, karşılığı olan
+     `Theme.AppCompat…`, `Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun.
+     O style'lar `react-native-edge-to-edge`'e ait; aksi halde build başarısız olur. Üç butonlu
+     navigation'daki yarı saydam şerit de onlarla birlikte gider. Expo kullanıyorsanız
+     `react-native-edge-to-edge`'i `app.json` ya da `app.config.js` içindeki `plugins`'ten çıkarın;
+     yoksa package gidince `expo prebuild` başarısız olur. Ardından `android` ve `ios` klasörleriniz
+     generate ediliyorsa `npx expo prebuild --clean` çalıştırın; temayı da geri koyar. `--clean` iki
+     klasörü de siler ve yeniden yazar: içlerinde elle yapılmış değişiklik tutan bir uygulama bunu
+     çalıştırmamalı, temanın parent'ını elle değiştirmelidir.
+  3. `react-native-keyboard-controller`'ı 1.18.0 ya da üstüne güncelleyin. Daha eskisi,
+     `react-native-edge-to-edge` gidince Android'de uygulamanın üstünde ve altında boş bir şerit
+     bırakabilir.
+  4. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
+     package'ı tutun ve kendi `package.json`'ınızda listeleyin. `react-native-edge-to-edge`'i tutan
+     bir uygulama onun `SystemBars`'ını kütüphaneninkiyle yan yana kullanmamalı.
+     `react-native-edge-to-edge` mock'u olmadan Node 20'deki bir Jest koşumu takılabilir; bkz.
+     [Node 20'de fake timer'lar](./guides/testing.md#fake-timers-on-node-20).
+  5. `SystemBars`'ı `@tansuk/rott-ui`'dan alın. Package'ın component'indeki `'inverted'`, navigation
+     bar'ı gizleme ve static method'ların karşılığı yok. `'auto'` yerine `style`'ı hiç vermeyin: daha
+     önce mount edilmiş hiçbiri renk vermiyorsa ikonlar sistemin temasına uyar. TypeScript kullanmayan
+     bir uygulamada `style='auto'` kullanımlarını kendiniz arayın: artık geçersiz bir değerdir.
+  6. `deviceInfo.totalMemory` okumayı bırakın: `useRottContext()` artık onu vermiyor.
+  7. Pod'ları yeniden kurun ve iki platformda da rebuild alın. Native kod yalnız New Architecture'ı
+     destekler. Rebuild'e kadar Android navigation bar'ı sistemin rengini korur.
+- **`ToasterNotificationProvider` artık export edilmiyor.** `toastRef`'inin tipi
+  `react-native-toast-notifications`'tan geliyordu. Migration: `RottProvider` ya da
+  `NotificationProvider` kullanın.
+- **`Container`'daki bir layout prop'u artık bir kez sayılıyor.** Padding, margin, `borderWidth`, width,
+  position ya da `opacity` iki kez uygulanıyordu: `paddingHorizontal={24}` 48 point veriyordu ve dıştaki
+  yarısı arka plan rengini göstermiyordu. Padding ve `borderWidth` artık içeriğe; margin'ler, width,
+  position ve `opacity` `Container`'ın kendisine ait; `noPadding` de hiç `paddingHorizontal` bırakmıyor. Migration: bu
+  prop'lardan birini alan her `Container`'ı kontrol edin; telafi için bir değeri yarıya indirdiyseniz
+  eski haline getirin. `absolute` prop'u verilen bir `Container` artık `position='absolute'` gibi
+  sayfanın üstünde duruyor.
+- **Default bir `Button`'ın, yani `flex` ve width verilmemiş olanın, artık kendi yüksekliği var.**
+  Migration: default bir butonun flex eden bir şeyin yanında durduğu satırları ve sabit yükseklikli
+  sütunları kontrol edin. Buton orada daha büyük bir pay alıyor (402'lik bir telefonda bir satırda 201
+  point 230 oldu); farklı yükseklikte ya da farklı `flex`'li default butonlar da alanı öncekinden farklı
+  boyutlarda paylaşıyor. Eşit butonlu satırlar değişmiyor; yalnız alt satıra geçen (`flexWrap`)
+  satırlar değişiyor: her buton artık 56 genişlikten başlıyor ve sığmayanlar alt satıra geçiyor.
+  `flex={1}` eski payı korur. Buton görünmediği için çevresine verdiğiniz sabit bir yüksekliğe artık
+  gerek yok.
+
+### Eklenenler {#added-0200}
+
+- **`SystemBars`**, status bar'daki ve Android navigation bar'ındaki ikon ve butonların rengini
+  ayarlar ve status bar'ı gizler. Bkz. [System Bar'ları rehberi](./guides/system-bars.md); orada
+  [iOS 27'nin](./guides/system-bars.md#ios) önceden de olduğu gibi neyi yok saydığı da yazıyor.
+- **Yukarı kaydırmak da toast'u kapatıyor** (sola ve sağa kaydırmak gibi), belli bir mesafe boyunca ya
+  da kısa, hızlı bir flick ile; **üzerinde parmak varken de toast'un süresi duruyor.**
+- **Toast artık kütüphanenin açık bir sheet, dialog, action menu, select ya da full-screen modal'ının
+  üstünde görünüyor.** Önceden arkasında kalıyordu. Uygulamanızın React Native'den kendisinin render
+  ettiği bir `Modal`'ın ve Android'in tarih ve saat dialog'unun üstünde görünmez. Sınır: Android'de
+  `animationType: 'slide'` olan bir modal toast'un altından kapanırken toast birkaç frame boyunca iki
+  kez görünür. Bkz. [Sheet ve modal'ların üstünde](./components/notification.md#above-sheets-and-modals).
+- **Ekran okuyucu her toast'u alıyor:** bir kez okunuyor ve bir "Close" action'ı sunuyor. `onPress`'li
+  toast bir butondur ve ekran okuyucu açıkken basılana, kapatılana ya da dördüncüsü onu dışarı itene
+  kadar kalır. `blockTouchesWhileNotificationVisible` açıkken hiçbiri beklemez. Bkz.
+  [Ekran okuyucular](./components/notification.md#screen-readers).
+
+### Değişiklikler {#changed-0200}
+
+- **Status bar tek bir stack.** `Container`, `SystemBars` ve React Native'in kendi `StatusBar`'ı
+  birlikte sayılır; değer değer, en son mount edilen kazanır.
+- **Hiçbiri renk vermiyorsa ikonlar sistemin light ya da dark temasına uyar** ve uygulama açıkken tema
+  değişirse onlar da değişir.
+- **Son `SystemBars` ya da `Container` gidince status bar yeniden görünüyor.** Önceden gizli
+  kalıyordu. Kontrol edin: `Container`'lı ekranları olan bir uygulamadaki `Container`'sız ekranlar.
+- **Yatayda Android uygulaması kamera cut-out'unun altına** Android 14 ve altında da çiziyor; Android 15
+  bunu kendiliğinden yapar, 0.19.0 orada siyah bir sütun bırakıyordu. Yan dönen bir uygulama kenarları
+  `useSafeArea()`'nın `left` ve `right` değerleriyle boş bırakır.
+- **En çok üç toast açık olur.** Dördüncüsü en eskisini kapatır. Önceden sınır yoktu.
+- **`variant` olarak paletinizdeki başka bir rengi alan toast** artık o renkte aynı kart: `info`
+  ikonu, description ve `onPress` ile. Önceden yalnız title gösteren gri bir kutuydu.
+- **Toast'a hızlı iki dokunuş `onPress`'i bir kez çalıştırır;** sistemde reduced motion açıkken de toast
+  kaymadan fade eder.
+- **Full-screen modal'ın header'ı artık cut-out'lu her iPhone'da ölçülen safe area'yı, en az 54 point
+  olmak üzere, boş bırakıyor.** `react-native-device-info`'nun tanıdığı telefonlarda, Dynamic Island
+  varsa birkaç point aşağı iner; notch'lı daha yeni bir telefonda o 54 point'e kadar inebilir.
+- **Android'de `hasNotch` yalnız status bar yüksekliğine bakıyor;** `react-native-device-info`'nun
+  model listesi kullanılmıyor.
+- Kontrol edin: snapshot testlerinden toast package'ının her zaman çizdiği iki boş container ve
+  `Container` içindeki eski `SystemBars` element'i çıkar. Açık bir modal'ın snapshot'ına `onShow`
+  eklenir; kartından da `onClick` ve `onResponderGrant` gibi `Pressable` prop'ları çıkar. Default bir `Button`'a
+  `flexBasis` ve `flexShrink` eklenir; layout prop'u alan bir `Container` da değişir.
+- Kontrol edin: Jest testleriniz. `onPress`'li toast gösteren bir test `await act(async () => …)`
+  kullanmalı; kendi `AccessibilityInfo` mock'unuz varsa ona daha fazla method gerekir. Bkz.
+  [Jest testlerinizde](./components/notification.md#jest-tests). `hide` ya da `hideAll` sonrasında
+  toast'un gitmiş olmasını bekleyen bir test, toast çıkana kadar yaklaşık 300 ms beklemeli.
+  `Platform.OS`'i `'android'` yapan, Jest'in kendi `Modal`'ını kullanan ve iki modal'ı aynı anda açan
+  bir test, ikincisini bulmadan önce timer'larını 500 ms'ye kadar ilerletmeli.
+
+### Düzeltmeler {#fixed-0200}
+
+- **Default bir `Button` artık yüksekliğini içeriğinden alan bir parent'ta görünüyor:** `Content`,
+  `Item`, kart, `ButtonGroup` ya da iki butonlu `Footer` gibi. Orada iki platformda da yüksekliği yoktu. Yalnız
+  içeriği kadar geniş bir parent'ta (örneğin `alignItemsCenter` altında) yine eldeki bütün yüksekliği
+  alır; `flex={0}` bunu çözer.
+- **`hasNotch` ve `hasDynamicIsland` yeni iPhone'larda doğru.** Model adı listesinden geliyorlardı;
+  bu yüzden kurulu `react-native-device-info`'dan yeni bir telefonda ikisi de `false`'tu. Artık
+  pencerenin safe area'sından geliyorlar. iPad'de ve iPhone Duo'da ikisi de `false`.
+- **React Native'in `SafeAreaView`'i için deprecation uyarısı artık toast'lardan gelmiyor.**
+- **Sheet, dialog ve full-screen modal içeriği artık her yerinden kaydırılabiliyor.** Düz metne ya da
+  basılamayan başka bir şeye konan parmak iOS'ta içeriği hiç kaydırmıyor, Android'de yalnız ilk
+  seferde kaydırıyordu.
+- **iOS'ta** `sheetAnimation: 'slide-fade'` olan bir sheet kayıp çıktıktan sonra **ekran artık bir
+  frame boyunca kararmıyor.**
+- **Android'de aynı anda açılan iki modal'dan ikincisi üstte duruyor ve ilk basışı alıyor.** Çoğu kez
+  birincinin altında kalıyordu ve ilk basış onu görünmeden kapatıyordu.
+- **`blockTouchesWhileNotificationVisible` Android'de ve iOS'ta sayfayı ve toast'ı kilitler.** React
+  Native'in New Architecture'ında etkisizdi.
+
+### Cihazda kontrol edilmesi gerekenler {#needs-a-device-check-0200}
+
+- Gerçek bir telefonda hiçbir şey denenmedi. Android 14 ve 8.0 emulator'larda çalıştırıldı; Android
+  9'dan 13'e kadar olanlar ve eski architecture denenmedi.
+- Hiçbir ekran okuyucu kulakla dinlenmedi.
+- iPhone Duo'daki toast'lar yalnız simulator'da görüldü; açık telefonda `pageSheet` ya da `formSheet`
+  içinde fold'un üstünden geçiyorlar.
+- Full-screen modal header'ının `react-native-device-info`'nun tanıdığı iPhone'larda birkaç point aşağı
+  inmesi ekranda görülmedi.
+
 ## 0.19.0 {#0190}
 
 **İzin istemeyen bir rehber seçicisi ve beş package daha az.** Telefon alanı sistemin kendi seçicisini

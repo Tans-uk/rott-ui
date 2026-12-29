@@ -125,7 +125,7 @@ The tool copies the files into the native projects and keeps a manifest of what 
   tasks.configureEach { task -> if (task.name == "preBuild") task.dependsOn("copyRottFonts") }
 
   android {
-      sourceSets { main { assets.srcDir(rottFontsDir) } }
+      sourceSets { main { assets.srcDir(rottFontsDir.get().asFile) } }
   }
   ```
 

@@ -31,6 +31,7 @@ import {Content} from '../../Content'
 import {Header, type HeaderProps} from '../../Header'
 import {Icon} from '../../Icon'
 import {Item} from '../../Item'
+import {ToastOutlet} from '../../Notification/toasts/ToastOutlet'
 import {Pressable} from '../../Pressable'
 import {ModalContext} from '../contexts'
 import {ModalProps} from '../models'
@@ -38,6 +39,8 @@ import type {InternalModalProps} from '../models/internalModalProps'
 import {ModalStyles} from '../style'
 import {resolveSheetOptions} from '../utils/resolveSheetOptions'
 import {animatesSheet, closingSheets} from '../utils/sheetMotionState'
+import {useNestedModal} from '../utils/useNestedModal'
+import {usePresented} from '../utils/usePresented'
 import {ModalContentContainer} from './ModalContainer'
 import {SheetMotion} from './SheetMotion'
 
@@ -56,8 +59,8 @@ const PILL_HIT_SLOP = {top: 10, bottom: 10}
 const STRIP_HEIGHT = 40
 /** The tallest a `height: 'auto'` sheet grows, in percent of the device height. */
 const AUTO_HEIGHT_MAX_PERCENTAGE = 90
-/** Above the 20 of an iPhone without a cut-out; the context's limit for Android is the same. */
-const PLAIN_STATUS_BAR_MAX = 24
+/** The least space above the header of a fullScreen modal on a phone with a cut-out, in points. */
+const CUT_OUT_SPACE = 54
 
 const ALL_ORIENTATIONS: ModalProps['supportedOrientations'] = [
   'portrait',
@@ -131,7 +134,8 @@ export const ModalComponent: FC<ModalProps> = ({
     themeConfig.modal
   )
 
-  const {hasNotch, hasDynamicIsland} = useRottContext()
+  // Also true with a Dynamic Island.
+  const {hasNotch} = useRottContext()
 
   const {top: safeAreaTop, bottom} = useSafeArea()
 
@@ -144,6 +148,10 @@ export const ModalComponent: FC<ModalProps> = ({
   const presentationStyle = props.presentationStyle ?? 'fullScreen'
   const fillsWindow =
     fullScreen && (presentationStyle === 'fullScreen' || presentationStyle === 'overFullScreen')
+  // Android has no such cards: there every modal fills the window.
+  const isCard =
+    Platform.OS === 'ios' &&
+    (presentationStyle === 'pageSheet' || presentationStyle === 'formSheet')
   // There a fullScreen modal keeps its header and its content clear of the status area and the
   // strip; its backgrounds still reach the edges of the window. A pageSheet or a formSheet is a card
   // that starts below the status area. Measured on the simulator: closed, it is as wide as the
@@ -163,17 +171,9 @@ export const ModalComponent: FC<ModalProps> = ({
   if (visible) largestTop.current = wasVisible.current ? Math.max(largestTop.current, top) : top
   wasVisible.current = visible
 
-  // The context knows an iPhone's cut-out by the model name, so a newer model has neither flag. There
-  // the measured inset, in real pixels, keeps the header clear of it. Not on an iPad: it has no
-  // cut-out, but since iPadOS 26 its top inset is over the limit as well.
-  const unknownCutOut =
-    Platform.OS === 'ios' &&
-    !Platform.isPad &&
-    fillsWindow &&
-    !clearOf &&
-    !hasNotch &&
-    !hasDynamicIsland &&
-    largestTop.current > PLAIN_STATUS_BAR_MAX
+  // Below a cut-out that needs more than the usual space, the header keeps clear of the measured
+  // inset. That is in real pixels, unlike the usual space, which scales with the window.
+  const keepsInsetClear = hasNotch && fillsWindow && largestTop.current > display.px(CUT_OUT_SPACE)
 
   // Whether the page is out of the window behind this modal. That is settled when the modal is
   // presented, and lasts until it closes, also when a sheet takes over the native modal meanwhile.
@@ -284,6 +284,10 @@ export const ModalComponent: FC<ModalProps> = ({
   const ownSheet = useRef<ModalProps>({})
   const sheetModal = modals?.find((modal) => modal.id === id) ?? ownSheet.current
   const sheetClosing = sheetMotion && closingSheets.has(sheetModal)
+  const nativeAnimation = sheetMotion ? 'none' : animationType
+  const {presented, order, onShow: onPresented} = usePresented(visible, nativeAnimation !== 'none')
+
+  const {rendersNested, onShow: letNestedCome} = useNestedModal(visible, !!hasChildModal)
 
   const animatedStyles = useAnimatedStyle(
     () => ({
@@ -404,10 +408,10 @@ export const ModalComponent: FC<ModalProps> = ({
             testID: 'modal-full-screen-header-test-id',
             style: clearSpace('padding', fillsWindow ? clearOf : {...clearOf, top: undefined}),
           })}
-          {...(unknownCutOut && {style: {paddingTop: largestTop.current}})}
-          {...((clearOf && fillsWindow) || unknownCutOut
+          {...(keepsInsetClear && {style: {paddingTop: largestTop.current}})}
+          {...((clearOf && fillsWindow) || keepsInsetClear
             ? undefined
-            : {paddingTop: hasNotch || hasDynamicIsland ? (fullScreen ? 54 : 0) : 8})}
+            : {paddingTop: hasNotch ? (fullScreen ? CUT_OUT_SPACE : 0) : 8})}
           backgroundColor={
             headerBackgroundColor
               ? colorFromVariant(headerBackgroundColor)
@@ -542,7 +546,7 @@ export const ModalComponent: FC<ModalProps> = ({
                 modalContainerMarginBottom={modalContainerMarginBottom}>
                 {clearOf ? <KeptClear bottom={clearOf.bottom}>{contents}</KeptClear> : contents}
 
-                {hasChildModal && (
+                {rendersNested && (
                   <ModalComponent
                     {...modals?.filter((modal) => modal.id !== id)[0]}
                     modals={modals?.filter((modal) => modal.id !== id)}
@@ -556,7 +560,11 @@ export const ModalComponent: FC<ModalProps> = ({
     </>
   )
 
-  const body = sheetMotion ? (
+  // The provider's own instance after a sheet that has slid out. iOS keeps the modal for a frame
+  // more, in which the scrim of the empty instance would darken the whole screen.
+  const hasSlidOut = !visible && modals?.length === 0 && nativeAnimation === 'none'
+
+  const body = hasSlidOut ? null : sheetMotion ? (
     <SheetMotion
       key={id}
       modal={sheetModal}
@@ -575,7 +583,7 @@ export const ModalComponent: FC<ModalProps> = ({
       statusBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
       navigationBarTranslucent // Required: on older Android devices RNModal needs this even when edge-to-edge is on
       transparent={!fullScreen}
-      animationType={sheetMotion ? 'none' : animationType}
+      animationType={nativeAnimation}
       style={{height: modalHeightByPercentage}}
       visible={visible}
       onRequestClose={() => !disableOutsideClick && closeModalAnimation()}
@@ -583,14 +591,12 @@ export const ModalComponent: FC<ModalProps> = ({
       // The app's Info.plist still limits these. Elsewhere nothing is passed, as before.
       {...(duoLayout ? {supportedOrientations: ALL_ORIENTATIONS} : undefined)}
       {...props}
-      {...(willCoverPage
-        ? {
-            onShow: (event) => {
-              setCoversPage(true)
-              props.onShow?.(event)
-            },
-          }
-        : undefined)}>
+      onShow={(event) => {
+        if (willCoverPage) setCoversPage(true)
+        onPresented()
+        letNestedCome()
+        props.onShow?.(event)
+      }}>
       {duoLayout && (coversPage || willCoverPage) ? (
         // The page's insets, which the context has here, are out of date after a fold or a turn.
         <InsetsProvider insets={duoLayout.insets}>
@@ -600,6 +606,13 @@ export const ModalComponent: FC<ModalProps> = ({
       ) : (
         body
       )}
+      {/* Outside of what slides, so a toast stands still while the sheet comes and goes. */}
+      <ToastOutlet
+        presented={presented}
+        order={order}
+        inset={isCard ? 0 : fullScreen ? largestTop.current : top}
+        cardSides={isCard && clearOf ? clearOf : undefined}
+      />
     </RNModal>
   )
 }

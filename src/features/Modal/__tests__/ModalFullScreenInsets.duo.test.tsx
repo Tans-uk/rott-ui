@@ -252,7 +252,6 @@ it.each(['pageSheet', 'formSheet'] as const)(
 it('off a Duo a fullScreen modal reports nothing of its own', async () => {
   const view = await openPage('plainPhone')
   await show()
-  expect(view.UNSAFE_getByType(RNModal).props).not.toHaveProperty('onShow')
   await presented(view)
 
   expect(view.queryByTestId(FEED)).toBeNull()

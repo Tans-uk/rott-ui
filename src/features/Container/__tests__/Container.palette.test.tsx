@@ -11,7 +11,7 @@ jest.mock('@rott-consumer-assets', () => ({images: {}, icons: {}}), {virtual: tr
 
 const mockBars: {style?: unknown}[] = []
 
-jest.mock('react-native-edge-to-edge', () => ({
+jest.mock('../../SystemBars', () => ({
   SystemBars: (props: {style?: unknown}) => {
     mockBars.push(props)
 

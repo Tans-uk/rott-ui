@@ -30,6 +30,25 @@ module.exports = {
 };
 ```
 
+### Fake Timers on Node 20 {#fake-timers-on-node-20}
+
+Add this guard to a file in `setupFilesAfterEnv` if your tests run on Node 20 and one of them goes
+from `jest.useFakeTimers()` back to real timers; without it the run can hang.
+
+```js title="jest.setup.js"
+const clearRealImmediate = global.clearImmediate;
+
+global.clearImmediate = (immediate) => {
+  // Only a real handle has this field; one of the fake clock does not.
+  if (immediate?._onImmediate) clearRealImmediate(immediate);
+};
+```
+
+React Native's `StatusBar`, which every `Container` renders, keeps a `setImmediate` handle and clears
+it later. On Node 20, clearing a handle that the fake clock made stops every later `setImmediate`. A
+mock of `react-native-edge-to-edge` kept the `Container` away from that code. Node 24 does not need
+the guard.
+
 ## Testing Components
 
 ### Button Tests
@@ -189,6 +208,11 @@ const mockNavigation = {
 
 <MyScreen navigation={mockNavigation} />
 ```
+
+## Toasts {#toasts}
+
+A toast with `onPress`, and a mock of `AccessibilityInfo` of your own, need a little care; see
+[Notification](../components/notification.md#jest-tests).
 
 ## Snapshot Testing
 

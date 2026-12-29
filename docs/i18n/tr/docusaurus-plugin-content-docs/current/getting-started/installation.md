@@ -30,14 +30,20 @@ npm install @tansuk/rott-ui
 Rott UI'ın tüm işlevleriyle çalışması için birkaç peer dependency gerekir. Hepsini tek seferde kurun:
 
 ```bash npm2yarn
-npm install react react-native react-intl \
+npm install react react-native react-intl@^8 \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-device-info react-native-tab-view \
-  react-native-toast-notifications react-native-keyboard-controller \
-  react-native-edge-to-edge react-native-worklets \
-  @react-native-community/datetimepicker
+  react-native-tab-view react-native-pager-view react-native-keyboard-controller \
+  react-native-worklets @react-native-community/datetimepicker
 ```
+
+`react-intl` 8'e sabitlendi, çünkü en yeni sürüm olan 13, React Native'in Babel preset'iyle
+bundle edilemiyor. TypeScript 6 kullanan bir uygulamada npm onunla ve sonraki her `npm install`'da
+`--legacy-peer-deps` ister; uygulamanın `.npmrc` dosyasına `legacy-peer-deps=true` yazmak bunu çözer.
+
+`react-native-tab-view` ve `react-native-pager-view` opsiyoneldir ve yalnız
+[TabWidget](/docs/components/tab-widget)'ta kaydırma içindir. Kuruyorsanız ikisini de uygulamanızın
+kendi `package.json`'ında listeleyin.
 
 ### Temel Dependency'ler {#key-dependencies}
 
@@ -86,6 +92,37 @@ buildscript {
 
 [Telefon alanının](/docs/components/input-phone#contacts-picker) rehber butonu izin istemez; bunun
 için `AndroidManifest.xml` dosyanıza izin eklemeyin.
+
+#### Edge to edge {#edge-to-edge}
+
+Rott UI, uygulamanın edge to edge çizmesini ister. `android/gradle.properties` içine şu satırı
+yazın ve uygulamayı rebuild edin. Expo 54 bunu kendisi yapar; React Native 0.81 template'inde değer
+`false`'tur.
+
+```properties title="android/gradle.properties"
+edgeToEdgeEnabled=true
+```
+
+Bu olmadan klavyenin yanındaki ve ekranın altındaki boşluk yanlış ölçülür; development build de bir
+kez uyarı verir. React Native 0.86'dan itibaren, bunu zorunlu kılan Android 15 ve üstü açık sayılır:
+bu satır yokken yeni bir emulator uyarı göstermez, ama Android 14 ve altındaki kullanıcılarınız edge
+to edge değildir.
+
+Bu açıkken telefon yan çevrildiğinde uygulama, Android 15'in kendiliğinden yaptığı gibi, kamera
+cut-out'unun altına da çizer; yan dönen bir uygulama kenarları `useSafeArea()`'nın `left` ve `right`
+değerleriyle kendisi boş bırakır.
+
+`styles.xml` içinde uygulama temanızın parent'ı `react-native-edge-to-edge`'den gelen bir
+`Theme.EdgeToEdge…` temasıysa ve o package'ı kaldırıyorsanız, karşılığı olan `Theme.AppCompat…`,
+`Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun; yoksa build başarısız olur.
+
+Expo kullanıyorsanız `react-native-edge-to-edge`'i `app.json` ya da `app.config.js` içindeki
+`plugins`'ten de çıkarın; yoksa package gidince `expo prebuild` başarısız olur. Ardından `android` ve
+`ios` klasörleriniz generate ediliyorsa `npx expo prebuild --clean` çalıştırın; temayı da geri koyar.
+`--clean` iki klasörü de siler ve yeniden yazar: içlerinde elle yapılmış değişiklik tutan bir uygulama
+bunu çalıştırmamalı, temanın parent'ını yukarıdaki gibi elle değiştirmelidir.
+
+İki bar'ın nasıl renklendirileceği [System Bar'ları rehberinde](../guides/system-bars.md).
 
 #### Activity sonuçlarını iletin {#forward-activity-results}
 
@@ -178,14 +215,15 @@ Gerekli Babel plugin'lerini `babel.config.js` dosyanıza ekleyin:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
-    'react-native-reanimated/plugin', // En sonda olmalı!
+    'react-native-worklets/plugin', // En sonda olmalı!
   ],
 }
 ```
 
 :::warning Plugin Sırası
-`react-native-reanimated/plugin`, plugins array'inin **her zaman** **son öğesi** olmalıdır. Diğer tüm plugin'ler (worklets, module-resolver vb.) ondan önce gelmelidir.
+`react-native-worklets/plugin`, plugins array'inin **her zaman** **son öğesi** olmalıdır. Diğer tüm plugin'ler (module-resolver vb.) ondan önce gelmelidir.
+
+Yanına `react-native-reanimated/plugin` eklemeyin: Rott UI'ın istediği Reanimated 4'te ikisi aynı plugin'dir ve Babel "Duplicate plugin/preset detected" hatasıyla durur.
 :::
 
 ### İsteğe Bağlı: rott.config.ts Runtime Çözümlemesi {#babel-module-resolver}
@@ -202,7 +240,6 @@ Ardından `babel.config.js` dosyanızı güncelleyin:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
     [
       'module-resolver',
       {
@@ -212,13 +249,14 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // En sonda olmalı!
+    'react-native-worklets/plugin', // En sonda olmalı!
   ],
 }
 ```
 
 :::tip
-`rott.config.ts` kullanmıyorsanız bu adımı atlayabilirsiniz. Kurulum talimatlarının tamamı için [rott.config.ts](/docs/theming/rott-config) sayfasına bakın.
+`rott.config.ts` kullanmıyorsanız bu adımı atlayabilirsiniz. Development build o zaman her açılışta
+`'rott.config' could not be resolved at runtime` uyarısı verir; bu uyarıyı yok sayabilirsiniz. Kurulum talimatlarının tamamı için [rott.config.ts](/docs/theming/rott-config) sayfasına bakın.
 :::
 
 #### Expo (babel-preset-expo) {#expo-babel-preset-expo}

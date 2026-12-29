@@ -3,7 +3,6 @@ import React from 'react'
 import {Text, TextInput} from 'react-native'
 
 import {act, render} from '../../__tests__/utils/testUtils'
-import {initialState} from '../../contexts'
 import {Container} from '../../features/Container'
 import {Content} from '../../features/Content'
 import {Header} from '../../features/Header'
@@ -13,11 +12,11 @@ import {followPostureInsets} from './overlays'
 import {plainPhone, setPosture} from './postures'
 import {plainOutput} from './unchangedOverlays'
 
-/** What a fullScreen modal asks the device for its header, besides the insets. */
+/** The insets of iPhones without and with a cut-out, held upright. */
 export const ordinaryPhones = {
-  plain: {hasNotch: false, hasDynamicIsland: false},
-  notch: {hasNotch: true, hasDynamicIsland: false},
-  dynamicIsland: {hasNotch: false, hasDynamicIsland: true},
+  plain: {top: 20, right: 0, bottom: 0, left: 0},
+  notch: {top: 47, right: 0, bottom: 34, left: 0},
+  dynamicIsland: {top: 59, right: 0, bottom: 34, left: 0},
 }
 
 const fullScreenModals: Record<string, Partial<ModalProps>> = {
@@ -50,12 +49,10 @@ export const fullScreenNames = Object.keys(fullScreenModals)
 
 /** A fullScreen modal's output on an ordinary phone with its insets, as plain JSON. */
 export const renderFullScreen = async (name: string, phone: keyof typeof ordinaryPhones) => {
-  // The object RottProvider spreads into its context; put back by resetPhone.
-  Object.assign(initialState, ordinaryPhones[phone])
   followPostureInsets()
   setPosture('plainPhone')
-  // Without a cut-out the status bar is 20 high; the posture's insets are those of a notch.
-  if (phone === 'plain') setInsets({...plainPhone.insets, top: 20})
+  // Every phone was recorded with the bottom inset of the posture.
+  setInsets({...ordinaryPhones[phone], bottom: plainPhone.insets.bottom})
   const view = await render(<></>)
   await act(async () =>
     Modal.showModal({fullScreen: true, ...fullScreenModals[name]} as ModalProps)
@@ -63,7 +60,3 @@ export const renderFullScreen = async (name: string, phone: keyof typeof ordinar
 
   return plainOutput(view)
 }
-
-const {hasNotch, hasDynamicIsland} = initialState
-
-export const resetPhone = () => void Object.assign(initialState, {hasNotch, hasDynamicIsland})

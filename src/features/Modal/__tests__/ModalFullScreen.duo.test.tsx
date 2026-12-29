@@ -3,7 +3,6 @@ import React, {useEffect, useState} from 'react'
 import {I18nManager, StyleSheet, Text, TextInput} from 'react-native'
 
 import {act, fireEvent, render} from '../../../__tests__/utils/testUtils'
-import {initialState} from '../../../contexts'
 import {useSafeArea} from '../../../hooks/useSafeArea'
 import {captureKeyboard, cardBox} from '../../../layout/__fixtures__/overlays'
 import {
@@ -12,7 +11,6 @@ import {
   setPosture,
   type PostureName,
 } from '../../../layout/__fixtures__/postures'
-import {ordinaryPhones, resetPhone} from '../../../layout/__fixtures__/unchangedFullScreen'
 import {themeConfig} from '../../../providers'
 import {display} from '../../../utils'
 import {Container} from '../../Container'
@@ -296,8 +294,6 @@ describe.each(['pageSheet', 'formSheet'] as const)(
       splitRight: {left: 0, right: 84},
     }
 
-    afterEach(resetPhone)
-
     it.each(names)('%s: keeps clear of the strip where the card reaches it', async (name) => {
       setPosture(name)
       const view = await render(<></>)
@@ -315,17 +311,13 @@ describe.each(['pageSheet', 'formSheet'] as const)(
       expect(contentSpace(view)).toEqual({top: 0, ...SIDES[name]})
     })
 
-    it.each([
-      ['plain', 8],
-      ['notch', 54],
-      ['dynamicIsland', 54],
-    ] as const)("the header has a sheet's usual space at the top (%s)", async (phone, top) => {
-      Object.assign(initialState, ordinaryPhones[phone])
+    // A Duo has no cut-out, although its top inset is over the limit when it is held upright.
+    it("the header has a sheet's usual space at the top", async () => {
       setPosture('upright')
       const view = await render(<></>)
       await show({presentationStyle})
 
-      expect(headerSpace(view).top).toBe(display.px(top))
+      expect(headerSpace(view).top).toBe(display.px(8))
     })
 
     it.each(names)('%s: what is inside adds neither the strip nor the top again', async (name) => {

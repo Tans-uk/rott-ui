@@ -19,7 +19,9 @@ denenmedi. Bkz. [Neler kontrol edildi](#what-was-checked).
   uygulamanın eski davranışını koruması amaçlanır; Xcode 26 ile build kontrol edilmedi.
 - Pod'ları yeniden kurun ve rebuild alın. Rott UI native kod içerir; yalnız JavaScript güncellemesi
   bu kodu getirmez. Yalnız New Architecture desteklenir. Duo desteği iOS kodudur; telefon alanının
-  rehber butonu için Android'de de native kod vardır, orada da rebuild alın.
+  rehber butonu ve
+  [SystemBars](./system-bars.md)'ın renklendirdiği navigation bar için Android'de de native kod vardır,
+  orada da rebuild alın.
 
 ```bash
 cd ios && pod install
@@ -141,6 +143,10 @@ değişmemesi amaçlanır.
   şeridin yanındaki genişliği kullanırlar. Split View'da uygulama penceresinin side bar yanında kalan
   kısmını kullanırlar ve telefon yarı açıkken fold'dan uzak dururlar. Şeridin altında kalmazlar.
   Scrim bütün ekranı kaplar.
+- **Sheet üstünde toast'lar.** Bir sheet, dialog, action menu ya da full-screen modal açıkken
+  gösterilen toast onun üstünde, aynı yerde görünür. `pageSheet` ya da `formSheet` kartında kartın
+  üstünde, genişliği boyunca ve şeritten uzakta durur; açık telefonda, kartın kendi içeriği gibi,
+  orada fold'un üstünden geçer.
 - **Keyboard.** `sticksToKeyboard: false` vermedikçe sheet keyboard'u izler; bkz.
   [Sheet yükseklikleri](#sheet-heights).
 - **Katlama.** Açık bir sheet açık kalır ve içine yazılmış metni korur.
@@ -328,10 +334,13 @@ kontrol ekranında ve diğer ekranlarında:
 - `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
   altayken keyboard, yarı açık ve düz.
 - Açık ve yatayken ve uygulama sağdayken Split View'da bir sheet, bir dialog, bir action menu, bir
-  select sheet ve bir toast; uygulama soldayken bir sheet ve bir dialog.
+  select sheet; uygulama soldayken bir sheet ve bir dialog.
 - Telefon dikken (yarı açık ve düz) ve uygulama sağdayken Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
 - Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
+- Toast'lar: sayfada kapalıyken, açıkken, döndürülmüşken ve telefon açılırken; bir sheet'in üstünde
+  kapalı ve açıkken; `pageSheet` ve `formSheet` içinde; ve telefon kapanırken bir sheet'te duran bir
+  toast.
 - Kapalıyken pager'lı bir `TabWidget`; kapalıyken ve açık ve yatayken bir `TwoPane` parçasının
   içinde de.
 
@@ -348,4 +357,5 @@ Kontrol edilmeyenler:
   okuma sırası dinlenmedi;
 - iç kamera kullanımdayken;
 - bir `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
-- uygulama sağdayken Split View'da `layout.sideBar: 'off'`.
+- uygulama sağdayken Split View'da `layout.sideBar: 'off'`;
+- telefon döndürülmüşken bir sheet'in üstünde toast'lar.

@@ -83,13 +83,13 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // Must be last!
+    'react-native-worklets/plugin', // Must be last!
   ],
 };
 ```
 
 :::warning Plugin Order
-The `react-native-reanimated/plugin` must **always** be the last plugin. Place `module-resolver` and any other plugins before it. See [Installation - Babel Plugins](/docs/getting-started/installation#babel-module-resolver) for the full plugin order.
+`react-native-worklets/plugin` must **always** be the last plugin. Place `module-resolver` and any other plugins before it. See [Installation - Babel Plugins](/docs/getting-started/installation#babel-module-resolver) for the full plugin order.
 :::
 
 ### Step 3: Use Your Custom Theme

@@ -7,6 +7,8 @@ description: "Browse all 33 Rott UI components for React Native by category, fro
 # Components Overview
 
 Rott UI provides 33 production-ready components organized into logical categories.
+[SystemBars](../guides/system-bars.md), which sets the system bars, draws nothing and is not one of
+them.
 
 ## All Components (Alphabetical)
 

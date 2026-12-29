@@ -28,7 +28,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -78,35 +79,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -378,86 +352,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
@@ -491,7 +385,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -541,38 +436,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
-                                "justifyContentCenter": true,
-                                "alignItemsCenter": true,
-                                "marginBottom": 8,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "marginBottom": 16,
@@ -625,86 +490,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
@@ -738,7 +523,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -788,35 +574,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -1007,16 +766,6 @@
                                               "type": "View",
                                               "props": {},
                                               "children": [
-                                                {
-                                                  "type": "View",
-                                                  "props": {
-                                                    "style": "light",
-                                                    "hidden": {
-                                                      "statusBar": true
-                                                    }
-                                                  },
-                                                  "children": null
-                                                },
                                                 {
                                                   "type": "View",
                                                   "props": {
@@ -1256,86 +1005,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
@@ -1371,7 +1040,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -1421,35 +1091,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -1721,86 +1364,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
@@ -1834,7 +1397,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -1884,38 +1448,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
-                                "justifyContentCenter": true,
-                                "alignItemsCenter": true,
-                                "marginBottom": 8,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "marginBottom": 16,
@@ -1968,86 +1502,6 @@
                   ]
                 }
               ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
             }
           ]
         }
@@ -2081,7 +1535,8 @@
                   "height": 1334
                 },
                 "visible": true,
-                "onRequestClose": "[Function]"
+                "onRequestClose": "[Function]",
+                "onShow": "[Function]"
               },
               "children": [
                 {
@@ -2131,35 +1586,8 @@
                             {
                               "type": "View",
                               "props": {
-                                "animated": false,
                                 "testID": "pressable-test-id",
-                                "backgroundColor": "rgba(31, 25, 21, 1)",
-                                "borderTopStartRadius": 0,
-                                "borderTopEndRadius": 0,
                                 "accessible": false,
-                                "accessibilityState": {
-                                  "busy": "[undefined]",
-                                  "checked": "[undefined]",
-                                  "disabled": "[undefined]",
-                                  "expanded": "[undefined]",
-                                  "selected": "[undefined]"
-                                },
-                                "focusable": true,
-                                "accessibilityValue": {
-                                  "max": "[undefined]",
-                                  "min": "[undefined]",
-                                  "now": "[undefined]",
-                                  "text": "[undefined]"
-                                },
-                                "onBlur": "[Function]",
-                                "onFocus": "[Function]",
-                                "onStartShouldSetResponder": "[Function]",
-                                "onResponderGrant": "[Function]",
-                                "onResponderMove": "[Function]",
-                                "onResponderRelease": "[Function]",
-                                "onResponderTerminate": "[Function]",
-                                "onResponderTerminationRequest": "[Function]",
-                                "onClick": "[Function]",
                                 "style": {
                                   "backgroundColor": "rgba(31, 25, 21, 1)",
                                   "borderTopEndRadius": 0,
@@ -2350,16 +1778,6 @@
                                               "type": "View",
                                               "props": {},
                                               "children": [
-                                                {
-                                                  "type": "View",
-                                                  "props": {
-                                                    "style": "light",
-                                                    "hidden": {
-                                                      "statusBar": true
-                                                    }
-                                                  },
-                                                  "children": null
-                                                },
                                                 {
                                                   "type": "View",
                                                   "props": {
@@ -2595,86 +2013,6 @@
                           ]
                         }
                       ]
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "top": 30,
-                    "width": 750,
-                    "justifyContent": "flex-start",
-                    "flexDirection": "column-reverse"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "View",
-              "props": {
-                "style": [
-                  {
-                    "flex": 0,
-                    "position": "absolute",
-                    "maxWidth": "100%",
-                    "zIndex": 999999,
-                    "elevation": 999999,
-                    "alignSelf": "center"
-                  },
-                  {
-                    "bottom": 40,
-                    "width": 750,
-                    "justifyContent": "flex-end",
-                    "flexDirection": "column"
-                  }
-                ],
-                "onLayout": "[Function]",
-                "pointerEvents": "box-none"
-              },
-              "children": [
-                {
-                  "type": "View",
-                  "props": {
-                    "style": {
-                      "bottom": 0
-                    }
-                  },
-                  "children": [
-                    {
-                      "type": "RCTSafeAreaView",
-                      "props": {},
-                      "children": null
                     }
                   ]
                 }

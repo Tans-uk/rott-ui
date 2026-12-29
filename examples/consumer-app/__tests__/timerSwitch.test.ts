@@ -1,11 +1,11 @@
 /**
  * Going from Jest's fake timers back to real ones, as several screen tests do in one file.
  *
- * A module can keep a timer handle between calls: react-native-edge-to-edge's SystemBars keeps
- * the last one from setImmediate and clears it on the next update. When that handle came from
- * the fake clock and the real clearImmediate gets it, Node 20 still counts it as a pending
- * immediate gone. The count drops below zero and no setImmediate callback runs any more, so
- * React's act and the cleanup after each test wait until they time out, or for good.
+ * A module can keep a timer handle between calls: React Native's StatusBar, behind the library's
+ * SystemBars, keeps the last one from setImmediate and clears it on the next update. When that
+ * handle came from the fake clock and the real clearImmediate gets it, Node 20 still counts it as
+ * a pending immediate gone. The count drops below zero and no setImmediate callback runs any more,
+ * so React's act and the cleanup after each test wait until they time out, or for good.
  *
  * Once that happened, the rest of the run would hang, Jest's own steps included, so these tests
  * must fail without letting it happen: the handle answers the real clearImmediate's first

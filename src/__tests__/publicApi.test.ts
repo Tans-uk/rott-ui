@@ -42,4 +42,12 @@ describe('package root exports', () => {
     expect(root).not.toHaveProperty('paneSplit')
     expect(root).not.toHaveProperty('SideBarContext')
   })
+
+  it('exposes SystemBars but not how it works', () => {
+    const root = require('../index')
+
+    expect(typeof root.SystemBars).toBe('function')
+    expect(root).not.toHaveProperty('useBarStyles')
+    expect(root).not.toHaveProperty('warnWithoutEdgeToEdge')
+  })
 })

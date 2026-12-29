@@ -19,7 +19,8 @@ iPhone Duo support was checked on the simulator only, not on a real device, and 
   keep its earlier behaviour; a build with Xcode 26 has not been checked.
 - Reinstall pods and rebuild. Rott UI contains native code, and a JavaScript update alone does not
   bring it. It supports the New Architecture only. The Duo support is iOS code; Android has native
-  code too, for the phone field's contacts button, so rebuild there as well.
+  code too, for the phone field's contacts button and for the navigation bar that
+  [SystemBars](./system-bars.md) colours, so rebuild there as well.
 
 ```bash
 cd ios && pod install
@@ -141,6 +142,10 @@ These need no code changes. Nothing is meant to change on other iPhones, on iPad
   use the width beside the strip. In Split View they use the app's window beside the side bar, and
   keep clear of the fold while the phone is half open. They do not sit under the strip. The scrim
   covers the whole screen.
+- **Toasts above a sheet.** A toast shown while a sheet, dialog, action menu or full-screen modal is
+  open appears above it, in the same place. In a `pageSheet` or `formSheet` card it stands at the top
+  of the card, across its width, clear of the strip; on the open phone it lies across the fold there,
+  as the card's own content does.
 - **The keyboard.** A sheet follows the keyboard unless you pass `sticksToKeyboard: false`; see
   [Sheet heights](#sheet-heights).
 - **Folding.** An open sheet stays open and keeps the text typed in it.
@@ -328,12 +333,14 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
   window's full width.
 - `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
   while the parts are stacked, half open and flat.
-- A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split
+- A sheet, a dialog, an action menu and a select sheet while open and sideways, and in Split
   View with the app on the right; a sheet and a dialog with the app on the left.
 - A sheet with the keyboard while the phone is upright, half open and flat, and in Split View with
   the app on the right.
 - A sheet staying open with its text across a fold and a turn.
 - A full-screen modal while closed, open sideways, open upright and in Split View on the right.
+- Toasts: in the page while closed, open, turned and while the phone opens; above a sheet closed and
+  open; in a `pageSheet` and a `formSheet`; and one up in a sheet while the phone closes.
 - A `TabWidget` with a pager while closed, and inside a part of a `TwoPane` while closed and while
   open and sideways.
 
@@ -350,4 +357,5 @@ Not checked:
   labels; the reading order was not heard;
 - the inner camera while it is active;
 - the `sideBar` prop of a `BottomMenu` on a device (tests only);
-- `layout.sideBar: 'off'` in Split View with the app on the right.
+- `layout.sideBar: 'off'` in Split View with the app on the right;
+- toasts above a sheet while the phone is turned.

@@ -1,12 +1,12 @@
 ---
 sidebar_position: 1
 title: Container
-description: "Container is the React Native screen root wrapper: it keeps the top safe area, paints the background and manages the status bar."
+description: "Container is the React Native screen root wrapper: it keeps the top safe area, paints the background and sets the system bars."
 ---
 
 # Container
 
-The Container component is the root wrapper for your screens. It keeps the space for the top safe area, paints the screen background and manages the status bar.
+The Container component is the root wrapper for your screens. It keeps the space for the top safe area, paints the screen background and sets the system bars.
 It adds no padding of its own.
 
 ## Features
@@ -38,6 +38,14 @@ not change the other padding props, and without `paddingHorizontal` it changes n
 </Container>
 ```
 
+Padding and `borderWidth` apply inside the Container, around its content. Margins, width (with
+`minWidth` and `maxWidth`), `minHeight`, `maxHeight`, position and `opacity` apply to the Container
+itself. A `height` without a `maxHeight` only limits the painted content; the Container itself keeps its
+height.
+
+Your `style` goes to the content. A padding in it wins over the same padding prop; a margin, a width,
+a position or an opacity in it comes on top of the prop, so use one of the two.
+
 ## Centered Content
 
 `center` centres the children both ways. An `alignItems*` or `justifyContent*` prop given with it
@@ -66,6 +74,13 @@ shows, so a Container inside another, or on a screen opened later, wins over the
   {/* Light status bar icons */}
 </Container>
 ```
+
+On iOS 27 an app on React Native 0.81 built with Xcode 27 has no say over the status bar: neither the
+icon colour nor `showStatusBar` takes effect there. See [iOS](../guides/system-bars.md#ios).
+
+The Container does this with a [SystemBars](../guides/system-bars.md), which also gives the buttons of
+Android's navigation bar the same colour as the status bar icons. On a screen that stays mounted,
+such as a tab, see [Tabs and stacks](../guides/system-bars.md#tabs-and-stacks).
 
 ## iPhone Duo
 

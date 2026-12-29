@@ -143,14 +143,19 @@ export default function App() {
 | `referenceDevice` | `{ width, height }` | `390` × `844` | [Screen size](/docs/theming/rott-config#reference-device) your values are written for |
 | `goBack` | `() => void` | - | Custom back handler |
 
-## Device Detection
+## Device Detection {#device-detection}
 
-Rott UI automatically detects device features using `react-native-device-info`:
+`useRottContext` tells you whether the screen has a cut-out. Rott UI reads this from the safe area
+insets of the window, not from a list of models:
 
-- **hasNotch**: Detects if device has a notch (iPhone X and newer)
-- **hasDynamicIsland**: Detects if device has Dynamic Island (iPhone 14 Pro and newer)
+- **hasNotch**: on an iPhone, `true` with a notch or a Dynamic Island. On Android, `true` when the
+  status bar or the top inset is higher than 24.
+- **hasDynamicIsland**: `true` on an iPhone with a Dynamic Island. Always `false` on Android.
 
-These values are available throughout your app via the `useRottContext` hook:
+On an iPad and an iPhone Duo both are `false`. Once a flag is `true` it stays `true`.
+
+`useRottContext` also gives `deviceInfo`, with `operatingSystemVersion` and `apiLevel` (`-1` on
+iOS).
 
 ```tsx
 import { useRottContext } from '@tansuk/rott-ui';

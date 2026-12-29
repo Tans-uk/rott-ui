@@ -1,10 +1,19 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, {type FC} from 'react'
+import React, {type FC, type ReactNode} from 'react'
 
-import {ScrollView, type GestureResponderEvent, type LayoutChangeEvent} from 'react-native'
+import {
+  ScrollView,
+  StyleSheet,
+  View,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+  type ViewStyle,
+} from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
+import type {CommonUiProps} from '../../../models'
 import {Pressable} from '../../Pressable'
+import {PressableStyles} from '../../Pressable/styles'
 import {type ModalProps} from '../models'
 
 interface ModalContainerProps extends Omit<ModalProps, 'height'> {
@@ -24,6 +33,44 @@ interface ModalContainerProps extends Omit<ModalProps, 'height'> {
   onLayout?: (event: LayoutChangeEvent) => void
 }
 
+/** All that the card is given, so that a plain one cannot leave out a prop without a type error. */
+interface CardProps extends Pick<
+  CommonUiProps,
+  | 'backgroundColor'
+  | 'borderTopStartRadius'
+  | 'borderTopEndRadius'
+  | 'justifyContentCenter'
+  | 'alignItemsCenter'
+  | 'marginBottom'
+> {
+  accessible: boolean
+  onPress?: (event: GestureResponderEvent) => void
+  onLayout?: (event: LayoutChangeEvent) => void
+  style: ViewStyle
+  children: ReactNode
+}
+
+/**
+ * What Pressable draws, but it takes no touch. A Pressable takes every one on what is not pressable
+ * itself, and React Native scrolls nothing inside of the view that has taken the touch: not at all
+ * on iOS, only at the first drag on Android.
+ */
+const PlainCard: FC<CardProps> = ({accessible, onLayout, style, children, ...look}) => (
+  <View
+    testID='pressable-test-id'
+    accessible={accessible}
+    onLayout={onLayout}
+    // Also without a background it is there, so that a touch on it does not reach the scrim.
+    collapsable={false}
+    style={StyleSheet.flatten([
+      PressableStyles({includeAlignItems: true, includeJustifyContent: true, ...look})
+        .defaultPressableStyle,
+      style,
+    ])}>
+    {children}
+  </View>
+)
+
 export const ModalContentContainer: FC<ModalContainerProps> = ({
   height,
   backgroundColor,
@@ -39,9 +86,10 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
 }) => {
   const {bottom} = useSafeArea()
   const fitsContent = maxHeight !== undefined
+  const Card: FC<CardProps> = onPress ? Pressable : PlainCard
 
   return (
-    <Pressable
+    <Card
       // Only groups the content: as an accessibility element it would be read as one, and the
       // controls in it could not be reached with a screen reader.
       accessible={false}
@@ -76,6 +124,6 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
         }}>
         {children}
       </ScrollView>
-    </Pressable>
+    </Card>
   )
 }

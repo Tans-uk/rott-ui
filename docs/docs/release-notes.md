@@ -13,6 +13,140 @@ in `0.x`, a **minor** bump may carry breaking changes; a **patch** bump never
 does. Breaking changes are always listed first, with the migration step next to
 them.
 
+## 0.20.0
+
+**The library sets the system bars and draws its toasts itself, and three packages leave the peer
+dependencies.** `SystemBars` is new, a toast appears above an open sheet and is read by a screen
+reader, and the notch and Dynamic Island flags are right on new phones. There is new native code on
+Android and native packages are gone, so apps have to reinstall pods and rebuild on both platforms.
+
+### Breaking changes {#breaking-changes-0200}
+
+- **`react-native-edge-to-edge`, `react-native-toast-notifications` and `react-native-device-info`
+  are no longer peer dependencies.** There are 12 now, `react-native-tab-view` still optional.
+  Migration:
+  1. Set `edgeToEdgeEnabled=true` in `android/gradle.properties`. Expo 54 does it by itself. See
+     [Edge to edge](./getting-started/installation.md#edge-to-edge).
+  2. If your app theme's parent is a `Theme.EdgeToEdge…` one, put back the matching
+     `Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme. Those styles
+     belong to `react-native-edge-to-edge`, so the build fails otherwise. The half transparent strip
+     under three-button navigation goes with them. With Expo, take `react-native-edge-to-edge` out of
+     `plugins` in `app.json` or `app.config.js`, or `expo prebuild` fails once the package is gone.
+     Then, if your `android` and `ios` folders are generated, run `npx expo prebuild --clean`, which
+     puts the theme back as well. `--clean` deletes both folders and writes them anew: an app that
+     keeps hand-made changes in them must not run it, and changes the theme's parent by hand instead.
+  3. Update `react-native-keyboard-controller` to 1.18.0 or later. An older one can leave an empty
+     strip above and below the app on Android once `react-native-edge-to-edge` is gone.
+  4. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
+     and list it in your own `package.json`. An app that keeps `react-native-edge-to-edge` must not
+     use its `SystemBars` next to the library's. Without the mock of `react-native-edge-to-edge`, a
+     Jest run on Node 20 can hang; see
+     [Fake timers on Node 20](./guides/testing.md#fake-timers-on-node-20).
+  5. Take `SystemBars` from `@tansuk/rott-ui`. `'inverted'`, hiding the navigation bar and the static
+     methods of the package's component have no counterpart. In place of `'auto'`, leave `style` out:
+     where nothing mounted before names a colour, the icons suit the system's theme. In an app
+     without TypeScript, look for `style='auto'` yourself: it is an invalid value now.
+  6. Stop reading `deviceInfo.totalMemory`: `useRottContext()` no longer has it.
+  7. Reinstall pods and rebuild on both platforms. The native code supports the New Architecture
+     only. Until the rebuild, the navigation bar on Android keeps the system's colour.
+- **`ToasterNotificationProvider` is no longer exported.** Its `toastRef` was typed by
+  `react-native-toast-notifications`. Migration: use `RottProvider` or `NotificationProvider`.
+- **A layout prop on a `Container` counts once.** A padding, margin, `borderWidth`, width, position or
+  `opacity` was applied twice: `paddingHorizontal={24}` gave 48 points, and the outer half did not
+  show the background colour. Padding and `borderWidth` now belong to the content; margins, width,
+  position and `opacity` to the `Container` itself, and `noPadding` leaves no `paddingHorizontal` at
+  all. Migration: check every `Container` with one of these props; if you halved a value to make up
+  for it, put it back. With the `absolute` prop a `Container` now lies over the page, as with
+  `position='absolute'`.
+- **A default `Button`, one without `flex` and without a width, has a height of its own.** Migration:
+  check rows, and columns of fixed height, where a default button stands beside something that flexes.
+  It takes a larger share there (in a row on a phone of 402, 201 points became 230), and default
+  buttons of different heights or with different `flex` share in other sizes than before. Rows of
+  equal buttons do not change, except in a row that wraps (`flexWrap`): each button now starts 56
+  wide, and those that no longer fit go to the next line. `flex={1}` keeps the old share. A fixed
+  height that you put around a button because it was missing is no longer needed.
+
+### Added {#added-0200}
+
+- **`SystemBars`** sets the colour of the icons and buttons in the status bar and in Android's
+  navigation bar, and hides the status bar. See the [System Bars guide](./guides/system-bars.md), also
+  for what [iOS 27 ignores](./guides/system-bars.md#ios), as it did before.
+- **A swipe up closes a toast,** as a swipe to the left or right does, over some distance or as a
+  short quick flick, and **a toast's time stands still while a finger is on it.**
+- **A toast appears above an open sheet, dialog, action menu, select or full-screen modal** of the
+  library. It was behind it. Not above a `Modal` your app renders from React Native itself, nor above
+  Android's date and time dialog. Limit: on Android, when a modal with `animationType: 'slide'` closes
+  under a toast, the toast is seen twice for a few frames. See
+  [Above sheets and modals](./components/notification.md#above-sheets-and-modals).
+- **A screen reader gets every toast:** it is announced once and offers a "Close" action. A toast with
+  `onPress` is a button and, while a screen reader is on, stays until it is pressed, closed or pushed
+  out by a fourth. With `blockTouchesWhileNotificationVisible` on, none waits. See
+  [Screen readers](./components/notification.md#screen-readers).
+
+### Changed {#changed-0200}
+
+- **The status bar is one stack.** `Container`, `SystemBars` and React Native's own `StatusBar` count
+  together, and the last mounted one wins, value by value.
+- **Where none of them names a colour, the icons suit the system's light or dark theme,** and follow a
+  change of the theme while the app is open.
+- **The status bar shows again when the last `SystemBars` or `Container` goes.** It stayed hidden
+  before. Check: screens without a `Container` in an app that has screens with one.
+- **In landscape an Android app draws under the camera cut-out** on Android 14 and below too, as
+  Android 15 does by itself; 0.19.0 left a black column there. An app that turns sideways keeps the
+  sides clear with `left` and `right` from `useSafeArea()`.
+- **At most three toasts are open.** A fourth closes the oldest. There was no limit.
+- **A toast with another colour of your palette as `variant`** is the same card in that colour, with
+  the icon of `info`, its description and `onPress`. It was a grey box with the title alone.
+- **Two quick taps on a toast run `onPress` once,** and with the system's reduced motion on a toast
+  fades without sliding.
+- **A full-screen modal's header keeps the measured safe area free, and at least 54 points,** on
+  every iPhone with a cut-out. On phones that `react-native-device-info` knew, it moves down by a
+  few points where there is a Dynamic Island; on a newer phone with a notch it can move down to
+  those 54 points.
+- **On Android, `hasNotch` follows the height of the status bar alone,** without the model list of
+  `react-native-device-info`.
+- Check: snapshot tests lose the two empty containers that the toast package always drew, and the
+  element of the old `SystemBars` in a `Container`. Snapshots of an open modal gain `onShow`, and its
+  card loses the props of a `Pressable`, such as `onClick` and `onResponderGrant`. A default `Button`
+  gains `flexBasis` and `flexShrink`, and a `Container` with a layout prop changes.
+- Check: your Jest tests. A test that shows a toast with `onPress` has to
+  `await act(async () => …)`, and a mock of `AccessibilityInfo` of your own needs more methods; see
+  [In your Jest tests](./components/notification.md#jest-tests). A test that expects a toast to be
+  gone after `hide` or `hideAll` has to wait about 300 ms, until it has left. A test that sets
+  `Platform.OS` to `'android'`, uses Jest's own `Modal` and opens two modals at once has to move its
+  timers on by up to 500 ms before it finds the second one.
+
+### Fixed {#fixed-0200}
+
+- **A default `Button` shows in a parent that takes its height from its content,** such as a
+  `Content`, an `Item`, a card, a `ButtonGroup` or a `Footer` with two buttons. It had no height
+  there, on both platforms. In a parent only as wide as its content, for example under
+  `alignItemsCenter`, it still takes all the height there is; `flex={0}` helps.
+- **`hasNotch` and `hasDynamicIsland` are right on new iPhones.** They came from a list of model
+  names, so both were `false` on a phone newer than the installed
+  `react-native-device-info`. They now come from the safe area of the window. On an iPad and an
+  iPhone Duo both are `false`.
+- **The deprecation warning for React Native's `SafeAreaView` no longer comes from the toasts.**
+- **The content of a sheet, dialog or full-screen modal scrolls from any place in it.** On iOS, a
+  finger on plain text or on anything else that cannot be pressed did not scroll it; on Android it
+  did so only the first time.
+- **On iOS the screen no longer goes dark for a frame** after a sheet with
+  `sheetAnimation: 'slide-fade'` has slid out.
+- **On Android the second of two modals opened at once stands on top and gets its first press.** It
+  often lay below the first one, and the first press closed it unseen.
+- **`blockTouchesWhileNotificationVisible` blocks the page and the toast on Android and iOS.** On
+  React Native's New Architecture it had no effect.
+
+### Needs a device check {#needs-a-device-check-0200}
+
+- Nothing was tried on a real phone. Android 14 and 8.0 were run on emulators, Android 9 to 13 were
+  not, nor the old architecture.
+- No screen reader was listened to by ear.
+- Toasts on an iPhone Duo were seen on the simulator only; in a `pageSheet` or `formSheet` on the
+  open phone they lie across the fold.
+- The few points that a full-screen modal's header moves down on iPhones that
+  `react-native-device-info` knew were not seen on a screen.
+
 ## 0.19.0
 
 **A contact picker that needs no permission, and five packages fewer.** The phone field opens the

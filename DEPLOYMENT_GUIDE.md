@@ -32,7 +32,6 @@ to:
 **Solution**: Added essential peer dependencies to examples/consumer-app/package.json:
 
 - `react-native-safe-area-context`
-- `react-native-device-info`
 - `react-intl`
 - `@shopify/flash-list`
 - And other required dependencies
@@ -74,7 +73,6 @@ yarn ios
 Core dependencies needed for basic UI components:
 
 - `react-native-safe-area-context`
-- `react-native-device-info`
 - `react-intl`
 - `@shopify/flash-list`
 - `react-native-reanimated`
@@ -85,7 +83,6 @@ Core dependencies needed for basic UI components:
 Install as needed when showcasing specific components:
 
 - `@react-native-community/datetimepicker` - for DateInput
-- `react-native-toast-notifications` - for Notification component
 - etc.
 
 ## Build Process
