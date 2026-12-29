@@ -2806,7 +2806,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - SocketRocket
     - Yoga
-  - RottUI (0.19.0):
+  - RottUI (0.20.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3175,7 +3175,7 @@ SPEC CHECKSUMS:
   RNScreens: d821082c6dd1cb397cc0c98b026eeafaa68be479
   RNSVG: 6f39605a4c4d200b11435c35bd077553c6b5963a
   RNWorklets: 68ab13976d7eba39fb2f0844994a51380e76046d
-  RottUI: e9e6d0420eaa371cd9202c0df7436d4c163a6e40
+  RottUI: efc9f9829f1708c77b2e7f143cdac9cad3647328
   SocketRocket: d4aabe649be1e368d1318fdf28a022d714d65748
   Yoga: 3196a843cc5f4bc433f1a41cf17cdf804a01a529
 
