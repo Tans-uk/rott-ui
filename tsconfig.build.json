@@ -1,5 +1,11 @@
 {
   "extends": "./tsconfig",
+  "compilerOptions": {
+    // bob deletes lib/ before it runs tsc. With the build info that the typecheck shares,
+    // tsc would believe nothing has changed and write no declarations.
+    "incremental": false,
+    "tsBuildInfoFile": null
+  },
   "exclude": [
     "examples/*",
     "docs/*",
