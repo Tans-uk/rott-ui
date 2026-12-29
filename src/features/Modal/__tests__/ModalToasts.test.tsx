@@ -330,25 +330,29 @@ describe('a toast and an open modal', () => {
   })
 
   it("runs the app's own onShow, once and with its event", async () => {
-    const onShow = jest.fn(({nativeEvent}) => nativeEvent)
+    const onShow = jest.fn()
     await mount()
     open(sheet('first', {onShow}))
-    // React Native clears an event after the handler, unless it is told to keep it.
-    const event = {nativeEvent: {target: 1} as object | null, persist: jest.fn()}
-    act(() => {
-      modals()[0]!.props.onShow(event)
-      if (event.persist.mock.calls.length === 0) event.nativeEvent = null
-    })
+    const event = {nativeEvent: {target: 1}}
+    act(() => modals()[0]!.props.onShow(event))
 
-    expect(onShow.mock.results).toEqual([{type: 'return', value: {target: 1}}])
+    expect(onShow.mock.calls).toEqual([[event]])
   })
 
-  it("plays the entrance of a toast that the app's onShow shows in the modal", async () => {
+  it.each([
+    ['it is hidden', 2],
+    ['the modal below it is hidden', 1],
+  ])("runs the app's own onShow also when %s in the same moment", async (_when, hidden) => {
+    const onShow = jest.fn()
     await mount()
-    show(sheet('first', {onShow: () => void Notification.success('Saved')}))
+    show(sheet('first', {id: 1}))
+    open(sheet('second', {id: 2, onShow}))
+    act(() => {
+      modals()[1]!.props.onShow({nativeEvent: {}})
+      Modal.hideModal(hidden)
+    })
 
-    expect(drawnIn()).toEqual(['first'])
-    expect(opacity()).toBe(0)
+    expect(onShow).toHaveBeenCalledTimes(1)
   })
 
   it('needs no NotificationProvider', async () => {

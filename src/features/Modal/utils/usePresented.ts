@@ -12,8 +12,8 @@ let lastOrder = 0
  * Whether React Native's modal is fully on the screen, its place in the order in which modals came
  * there, and what its `onShow` has to call.
  *
- * It stays so when the next modal of the stack takes over the one that is there: React Native then
- * presents nothing anew.
+ * It stays so when the next modal of the stack takes over the one that is there: with the same
+ * animation React Native then presents nothing anew.
  */
 export const usePresented = (visible: boolean, animated: boolean) => {
   /** 0: it is not on the screen. */

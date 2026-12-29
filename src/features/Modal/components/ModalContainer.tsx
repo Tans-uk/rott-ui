@@ -11,8 +11,8 @@ import {
 } from 'react-native'
 
 import {useSafeArea} from '../../../hooks'
+import type {CommonUiProps} from '../../../models'
 import {Pressable} from '../../Pressable'
-import type {PressableProps} from '../../Pressable/models'
 import {PressableStyles} from '../../Pressable/styles'
 import {type ModalProps} from '../models'
 
@@ -33,12 +33,29 @@ interface ModalContainerProps extends Omit<ModalProps, 'height'> {
   onLayout?: (event: LayoutChangeEvent) => void
 }
 
+/** All that the card is given, so that a plain one cannot leave out a prop without a type error. */
+interface CardProps extends Pick<
+  CommonUiProps,
+  | 'backgroundColor'
+  | 'borderTopStartRadius'
+  | 'borderTopEndRadius'
+  | 'justifyContentCenter'
+  | 'alignItemsCenter'
+  | 'marginBottom'
+> {
+  accessible: boolean
+  onPress?: (event: GestureResponderEvent) => void
+  onLayout?: (event: LayoutChangeEvent) => void
+  style: ViewStyle
+  children: ReactNode
+}
+
 /**
  * What Pressable draws, but it takes no touch. A Pressable takes every one on what is not pressable
  * itself, and React Native scrolls nothing inside of the view that has taken the touch: not at all
  * on iOS, only at the first drag on Android.
  */
-const PlainCard: FC<PressableProps> = ({accessible, onLayout, style, children, ...look}) => (
+const PlainCard: FC<CardProps> = ({accessible, onLayout, style, children, ...look}) => (
   <View
     testID='pressable-test-id'
     accessible={accessible}
@@ -48,9 +65,9 @@ const PlainCard: FC<PressableProps> = ({accessible, onLayout, style, children, .
     style={StyleSheet.flatten([
       PressableStyles({includeAlignItems: true, includeJustifyContent: true, ...look})
         .defaultPressableStyle,
-      style as ViewStyle,
+      style,
     ])}>
-    {children as ReactNode}
+    {children}
   </View>
 )
 
@@ -69,7 +86,7 @@ export const ModalContentContainer: FC<ModalContainerProps> = ({
 }) => {
   const {bottom} = useSafeArea()
   const fitsContent = maxHeight !== undefined
-  const Card = onPress ? Pressable : PlainCard
+  const Card: FC<CardProps> = onPress ? Pressable : PlainCard
 
   return (
     <Card

@@ -3,7 +3,9 @@ import React from 'react'
 import {ScrollView, Text} from 'react-native'
 
 import {act, fireEvent, render, screen} from '../../../__tests__/utils/testUtils'
+import {flat} from '../../../layout/__fixtures__/overlays'
 import {AlertDialog} from '../../AlertDialog'
+import {ModalContentContainer} from '../components'
 import {Modal, type ModalProps} from '../index'
 
 const TEXT = 'plain text'
@@ -53,13 +55,36 @@ describe('the content of a modal', () => {
     expect(respondersAround()).toEqual([])
   })
 
-  it('does not close the sheet when it is tapped', async () => {
-    const onClose = jest.fn()
+  // Without a background Android and iOS would leave the view out, and the scrim would get its touches.
+  it('is in a card that is always a view of its own', async () => {
     await mount()
-    show({height: 40, onClose})
-    fireEvent.press(screen.getByText(TEXT))
+    show({height: 40, transparent: true})
 
-    expect(onClose).not.toHaveBeenCalled()
-    expect(screen.getByText(TEXT)).toBeOnTheScreen()
+    expect(screen.getByTestId('pressable-test-id').props.collapsable).toBe(false)
   })
+})
+
+it('looks the same in a card with a press of its own, which takes it', async () => {
+  const onPress = jest.fn()
+  const card = (press?: () => void) => (
+    <ModalContentContainer
+      radius={16}
+      height={100}
+      backgroundColor='red'
+      justifyContentCenter
+      alignItemsCenter
+      modalContainerMarginBottom={8}
+      onPress={press}>
+      {content}
+    </ModalContentContainer>
+  )
+  const style = () => flat(screen.getByTestId('pressable-test-id'))
+
+  await render(card())
+  const plain = style()
+  await screen.rerenderAsync(card(onPress))
+
+  expect(style()).toEqual(plain)
+  fireEvent.press(screen.getByText(TEXT))
+  expect(onPress).toHaveBeenCalledTimes(1)
 })

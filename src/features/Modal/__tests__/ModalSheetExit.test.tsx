@@ -5,6 +5,7 @@ import {Text} from 'react-native'
 import {act, render, screen} from '../../../__tests__/utils/testUtils'
 import {flat} from '../../../layout/__fixtures__/overlays'
 import {themeConfig} from '../../../providers'
+import {ModalComponent} from '../components'
 import {Modal} from '../index'
 
 import {withTiming} from 'react-native-reanimated'
@@ -54,4 +55,14 @@ it('draws no scrim in the last frame of a sheet that has slid out', async () => 
   const modal = screen.UNSAFE_root.find((node: any) => node.type === 'RCTModalHostView')
   expect(modal.props.visible).toBe(false)
   expect(scrims()).toHaveLength(0)
+})
+
+it('draws a visible modal without an animation, also with an empty stack', async () => {
+  await render(
+    <ModalComponent visible animationType='none' modals={[]}>
+      <Text>content</Text>
+    </ModalComponent>
+  )
+
+  expect(screen.getByText('content')).toBeOnTheScreen()
 })
