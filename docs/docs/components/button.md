@@ -103,12 +103,14 @@ When no `size` is given the button defaults to `{ height: 'lg' }` — full width
 tall also in a parent that takes its height from its content, such as a `Content`, an `Item` or a
 card, and it fills a parent of fixed height. With `size="full"` or `flex={0}` it stays 56 tall there
 too. A `flex={1}` that you pass yourself leaves it without a height in a parent that takes its height
-from its content.
+from its content. In a parent that is only as wide as its content, for example under
+`alignItemsCenter`, a default button still takes all the height there is; `flex={0}` helps.
 
 With a larger system text size the height is a minimum for a button with a label: the button grows
 with its label, never below a `minHeight` prop. A `circle` button, a button without a label, a
 button given a `maxHeight` prop or a percentage `minHeight`, and a button whose `style` sets
-`height`, `minHeight` or `maxHeight` keep their height. The label is unchanged: it stays on one
+`height`, `minHeight` or `maxHeight` keep their height. A default button in a parent that takes its
+height from its content does not grow; `flex={0}` lets it. The label is unchanged: it stays on one
 line, and a label wider than the button ends in "...". A `loadingText` is not held to one line: it
 wraps, and a button that grows grows with it, while in a button that keeps its height the lines that
 do not fit are cut. At the default text size every button is exactly as the table says.

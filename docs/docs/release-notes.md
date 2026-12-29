@@ -49,17 +49,19 @@ Android and native packages are gone, so apps have to reinstall pods and rebuild
      only. Until the rebuild, the navigation bar on Android keeps the system's colour.
 - **`ToasterNotificationProvider` is no longer exported.** Its `toastRef` was typed by
   `react-native-toast-notifications`. Migration: use `RottProvider` or `NotificationProvider`.
-- **A layout prop on a `Container` counts once.** A padding, margin, `borderWidth`, size, position or
+- **A layout prop on a `Container` counts once.** A padding, margin, `borderWidth`, width, position or
   `opacity` was applied twice: `paddingHorizontal={24}` gave 48 points, and the outer half did not
-  show the background colour. Padding and `borderWidth` now belong to the content, the others to the
-  `Container` itself, and `noPadding` leaves no `paddingHorizontal` at all. Migration: check every
+  show the background colour. Padding and `borderWidth` now belong to the content; margins, width,
+  position and `opacity` to the `Container` itself, and `noPadding` leaves no `paddingHorizontal` at all. Migration: check every
   `Container` with one of these props; if you halved a value to make up for it, put it back. With the
   `absolute` prop a `Container` now lies over the page, as with `position='absolute'`.
 - **A default `Button`, one without `flex` and without a width, has a height of its own.** Migration:
-  check rows. Beside something that flexes it is a little wider than before (201 became 230 points on
-  a phone of 402), and default buttons of different heights or with different `flex` share a row in
-  other widths than before; rows of equal buttons do not change. `flex={1}` keeps the old width in a
-  row. A fixed height that you put around a button because it was missing is no longer needed.
+  check rows, and columns of fixed height, where a default button stands beside something that flexes.
+  It takes a larger share there (in a row on a phone of 402, 201 points became 230), and default
+  buttons of different heights or with different `flex` share in other sizes than before. Rows of
+  equal buttons do not change, except in a row that wraps (`flexWrap`): each button now starts 56
+  wide, and those that no longer fit go to the next line. `flex={1}` keeps the old share. A fixed
+  height that you put around a button because it was missing is no longer needed.
 
 ### Added {#added-0200}
 
@@ -115,7 +117,8 @@ Android and native packages are gone, so apps have to reinstall pods and rebuild
 
 - **A default `Button` shows in a parent that takes its height from its content,** such as a
   `Content`, an `Item`, a card, a `ButtonGroup` or a `Footer` with two buttons. It had no height
-  there, on both platforms.
+  there, on both platforms. In a parent only as wide as its content, for example under
+  `alignItemsCenter`, it still takes all the height there is; `flex={0}` helps.
 - **`hasNotch` and `hasDynamicIsland` are right on new iPhones.** They came from a list of model
   names, so both were `false` on a phone newer than the installed
   `react-native-device-info`. They now come from the safe area of the window. On an iPad and an

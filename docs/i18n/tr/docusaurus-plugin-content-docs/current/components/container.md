@@ -38,8 +38,12 @@ verirsiniz. `noPadding`, `paddingHorizontal`'ı 0 yapar, verdiğiniz bir `paddin
 </Container>
 ```
 
-Padding ve `borderWidth` Container'ın içine, içeriğinin çevresine uygulanır. Margin'ler, genişlik ve
-yükseklik (`min` ve `max` olanlarıyla), position ve `opacity` Container'ın kendisine uygulanır.
+Padding ve `borderWidth` Container'ın içine, içeriğinin çevresine uygulanır. Margin'ler, genişlik
+(`minWidth` ve `maxWidth` ile), `minHeight`, `maxHeight`, position ve `opacity` Container'ın kendisine
+uygulanır. `height` yalnız boyanan içeriği sınırlar: Container'ın yüksekliği değişmez.
+
+`style`'ınız içeriğe gider. İçindeki bir padding, aynı padding prop'una üstün gelir; bir margin, width,
+position ya da opacity ise prop'unkine eklenir; bu yüzden ikisinden birini kullanın.
 
 ## Ortalanmış İçerik {#centered-content}
 
