@@ -96,8 +96,9 @@ settings, the bars are again what the screens ask for.
 
 ## Your own `StatusBar` {#your-own-statusbar}
 
-- Leave `translucent` out. With older versions of `react-native-keyboard-controller` (1.18.5, for
-  example), `<StatusBar translucent={false}>` brings an empty strip above the app.
+- Leave `translucent` and `backgroundColor` out. With older versions of
+  `react-native-keyboard-controller` (1.18.5, for example), `<StatusBar translucent={false}>` brings
+  an empty strip above the app, and `backgroundColor` paints the bar on Android 14 and below.
 - Do not rely on the static `StatusBar.setBarStyle`. On Android it is overruled when a `SystemBars`
   mounts, changes or goes, or the system's theme changes, while none names a colour, because the
   icons then follow the theme. Render a `StatusBar` or a `SystemBars` instead.

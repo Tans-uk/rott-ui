@@ -120,7 +120,7 @@ npm run android
 - [ ] `react-native-svg` peer dependency olarak kurulu
 - [ ] `react-native-svg-transformer` dev dependency olarak kurulu
 - [ ] Metro config'i `svg` uzantısını `assetExts` listesinden `sourceExts` listesine taşıyor (bkz. [Kurulum - SVG İkon Desteği](/docs/getting-started/installation#configure-svg-icon-support))
-- [ ] Babel plugin'leri doğru sırada ve `reanimated/plugin` en sonda (bkz. [Kurulum - Babel Plugin'leri](/docs/getting-started/installation#configure-babel-plugins))
+- [ ] Babel plugin'leri doğru sırada ve `react-native-worklets/plugin` en sonda (bkz. [Kurulum - Babel Plugin'leri](/docs/getting-started/installation#configure-babel-plugins))
 - [ ] `rott.config.ts` kullanıyorsanız: `babel-plugin-module-resolver` kurulu ve ayarlanmış (bkz. [Kurulum - Module Resolver](/docs/getting-started/installation#babel-module-resolver))
 - [ ] Config değişikliklerinden sonra Metro cache'i temizlenmiş: `npx react-native start --reset-cache`
 

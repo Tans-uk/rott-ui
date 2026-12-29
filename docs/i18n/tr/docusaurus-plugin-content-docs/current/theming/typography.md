@@ -125,7 +125,7 @@ Araç dosyaları native projelere kopyalar ve bağladıklarının bir manifest'i
   tasks.configureEach { task -> if (task.name == "preBuild") task.dependsOn("copyRottFonts") }
 
   android {
-      sourceSets { main { assets.srcDir(rottFontsDir) } }
+      sourceSets { main { assets.srcDir(rottFontsDir.get().asFile) } }
   }
   ```
 

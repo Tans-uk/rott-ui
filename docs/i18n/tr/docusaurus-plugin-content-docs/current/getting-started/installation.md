@@ -30,12 +30,19 @@ npm install @tansuk/rott-ui
 Rott UI'ın tüm işlevleriyle çalışması için birkaç peer dependency gerekir. Hepsini tek seferde kurun:
 
 ```bash npm2yarn
-npm install react react-native react-intl \
+npm install react react-native react-intl@^8 \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-tab-view react-native-keyboard-controller \
+  react-native-tab-view react-native-pager-view react-native-keyboard-controller \
   react-native-worklets @react-native-community/datetimepicker
 ```
+
+`react-intl` 8'e sabitlendi, çünkü en yeni sürüm olan 13, React Native'in Babel preset'iyle
+bundle edilemiyor. TypeScript 6 kullanan bir uygulamada npm onunla `--legacy-peer-deps` ister.
+
+`react-native-tab-view` ve `react-native-pager-view` opsiyoneldir ve yalnız
+[TabWidget](/docs/components/tab-widget)'ta kaydırma içindir. Kuruyorsanız ikisini de uygulamanızın
+kendi `package.json`'ında listeleyin.
 
 ### Temel Dependency'ler {#key-dependencies}
 
@@ -203,14 +210,15 @@ Gerekli Babel plugin'lerini `babel.config.js` dosyanıza ekleyin:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
-    'react-native-reanimated/plugin', // En sonda olmalı!
+    'react-native-worklets/plugin', // En sonda olmalı!
   ],
 }
 ```
 
 :::warning Plugin Sırası
-`react-native-reanimated/plugin`, plugins array'inin **her zaman** **son öğesi** olmalıdır. Diğer tüm plugin'ler (worklets, module-resolver vb.) ondan önce gelmelidir.
+`react-native-worklets/plugin`, plugins array'inin **her zaman** **son öğesi** olmalıdır. Diğer tüm plugin'ler (module-resolver vb.) ondan önce gelmelidir.
+
+Yanına `react-native-reanimated/plugin` eklemeyin: Rott UI'ın istediği Reanimated 4'te ikisi aynı plugin'dir ve Babel "Duplicate plugin/preset detected" hatasıyla durur.
 :::
 
 ### İsteğe Bağlı: rott.config.ts Runtime Çözümlemesi {#babel-module-resolver}
@@ -227,7 +235,6 @@ Ardından `babel.config.js` dosyanızı güncelleyin:
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
     [
       'module-resolver',
       {
@@ -237,13 +244,14 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // En sonda olmalı!
+    'react-native-worklets/plugin', // En sonda olmalı!
   ],
 }
 ```
 
 :::tip
-`rott.config.ts` kullanmıyorsanız bu adımı atlayabilirsiniz. Kurulum talimatlarının tamamı için [rott.config.ts](/docs/theming/rott-config) sayfasına bakın.
+`rott.config.ts` kullanmıyorsanız bu adımı atlayabilirsiniz. Development build o zaman her açılışta
+`'rott.config' could not be resolved at runtime` uyarısı verir; bu uyarıyı yok sayabilirsiniz. Kurulum talimatlarının tamamı için [rott.config.ts](/docs/theming/rott-config) sayfasına bakın.
 :::
 
 #### Expo (babel-preset-expo) {#expo-babel-preset-expo}

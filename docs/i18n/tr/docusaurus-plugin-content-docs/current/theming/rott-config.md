@@ -83,13 +83,13 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // Mutlaka en sonda olmalı!
+    'react-native-worklets/plugin', // Mutlaka en sonda olmalı!
   ],
 };
 ```
 
 :::warning Plugin Sırası
-`react-native-reanimated/plugin` **her zaman** son plugin olmalıdır. `module-resolver`'ı ve diğer tüm plugin'leri ondan önce yerleştirin. Tam plugin sırası için [Kurulum - Babel Plugin'leri](/docs/getting-started/installation#babel-module-resolver) bölümüne bakın.
+`react-native-worklets/plugin` **her zaman** son plugin olmalıdır. `module-resolver`'ı ve diğer tüm plugin'leri ondan önce yerleştirin. Tam plugin sırası için [Kurulum - Babel Plugin'leri](/docs/getting-started/installation#babel-module-resolver) bölümüne bakın.
 :::
 
 ### Adım 3: Özel Theme'inizi Kullanın {#step-3-use-your-custom-theme}

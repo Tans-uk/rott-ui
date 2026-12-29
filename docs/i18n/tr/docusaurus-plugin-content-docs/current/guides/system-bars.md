@@ -95,8 +95,9 @@ bar'lar yine ekranların istediği gibi olur.
 
 ## Kendi `StatusBar`'ınız {#your-own-statusbar}
 
-- `translucent` vermeyin. `react-native-keyboard-controller`'ın eski sürümlerinde (örneğin 1.18.5),
-  `<StatusBar translucent={false}>` uygulamanın üstünde boş bir şerit bırakır.
+- `translucent` ve `backgroundColor` vermeyin. `react-native-keyboard-controller`'ın eski sürümlerinde
+  (örneğin 1.18.5) `<StatusBar translucent={false}>` uygulamanın üstünde boş bir şerit bırakır,
+  `backgroundColor` da Android 14 ve altında bar'ı boyar.
 - Static `StatusBar.setBarStyle`'a güvenmeyin. Android'de, hiçbiri renk vermiyorken bir `SystemBars`
   mount olduğunda, değiştiğinde ya da gittiğinde ve sistemin teması değiştiğinde üzerine yazılır;
   çünkü ikonlar o durumda temayı izler. Bunun yerine bir `StatusBar` ya da `SystemBars` render edin.

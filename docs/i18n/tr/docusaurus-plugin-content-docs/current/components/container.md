@@ -29,12 +29,19 @@ import { Container } from '@tansuk/rott-ui';
 ## Padding {#padding}
 
 Container'a siz vermedikçe padding'i yoktur; `paddingHorizontal` ya da başka bir padding prop'u ile
-verirsiniz. `noPadding`, `paddingHorizontal`'ı 0 yapar, verdiğiniz bir `paddingHorizontal`'ın da
-üzerine; diğer padding prop'larını değiştirmez ve `paddingHorizontal` yoksa hiçbir şey değiştirmez.
+verirsiniz. Bir padding prop'u hem Container için hem de bir kez daha içeriği için sayılır:
+`paddingHorizontal={16}` ile içerik iki kenardan yaklaşık 32 point içeride durur ve dıştaki 16 point
+arka plan rengini göstermez. `noPadding` içeriğin `paddingHorizontal`'ını 0 yapar; verdiğinizin dıştaki
+kısmı kalır.
+
+Arka planı kenarlara kadar giden bir padding için onu içerideki bir component'e, örneğin bir
+[Content](./content.md)'e verin:
 
 ```tsx
-<Container paddingHorizontal={16}>
-  {/* İki kenardan 16 point içeride içerik */}
+<Container>
+  <Content paddingHorizontal={16}>
+    {/* İki kenardan 16 point içeride içerik */}
+  </Content>
 </Container>
 ```
 
@@ -104,7 +111,7 @@ uygulamanın neye ihtiyacı olduğu [iPhone Duo rehberinde](../guides/iphone-duo
 | Prop | Tip | Default | Açıklama |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | - | Ekran içeriği |
-| `noPadding` | `boolean` | `false` | `paddingHorizontal`'ı 0 yapar, verdiğinizin de üzerine. Default olarak padding yoktur |
+| `noPadding` | `boolean` | `false` | İçeriğin `paddingHorizontal`'ını 0 yapar; bkz. [Padding](#padding). Default olarak padding yoktur |
 | `center` | `boolean` | `false` | İçeriği ortalar |
 | `isModalScreen` | `boolean` | `false` | Deprecated: hiçbir etkisi yoktur |
 | `disableSafeAreaView` | `boolean` | `false` | Üst safe area boşluğunu kaldırır |

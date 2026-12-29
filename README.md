@@ -23,7 +23,7 @@ Getting these wrong produces code that compiles, runs, and silently misbehaves.
 | Icon / image names | lowercase kebab-case: `arrow-right`, `remove-circle`, `money-add` | `ARROW_RIGHT`, `arrowRight` — will not resolve |
 | `language` in provider config | an object: `{name: 'en-US'}` | `'en-US'` — silently falls back to the default locale |
 | Runtime config resolution | Babel `module-resolver` alias is **required** | `tsconfig.json` `paths` alone — compile-time only, fails at runtime |
-| Reanimated Babel plugin | must be **last** in the plugin list | placing it earlier breaks worklets |
+| Worklets Babel plugin | `react-native-worklets/plugin`, **last** in the plugin list | adding `react-native-reanimated/plugin` as well: with Reanimated 4 it is the same plugin, and Babel stops |
 | `size="full"` | `100%` of the parent (since 0.9.0) | assuming a fixed pixel width |
 | `fontFamily` / `fontFamilies` keys | roles: `light`, `regular`, `medium`, `semiBold`, `bold`, `extraBold`, `display` | font file names such as `'PublicSans-Bold'` as keys — they do nothing |
 | Fonts | must be linked in the iOS and Android projects | expecting the package to load them — text falls back to the system font |
@@ -48,13 +48,17 @@ run `pod install` and rebuild the app on both platforms after you install or upd
 There are 12 peer dependencies, counting `react` and `react-native`. All of them are required for
 full functionality, except `react-native-tab-view`, which is optional.
 Without it, `TabWidget` tabs still switch on tap, but you cannot swipe between them. Swiping also
-needs `react-native-pager-view`.
+needs `react-native-pager-view`. Both are only for `TabWidget`; list both in your app's own
+`package.json`.
+
+`react-intl` is pinned to 8 below because the newest release, 13, does not bundle with React
+Native's Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it.
 
 ```bash
-npm install react react-native react-intl \
+npm install react react-native react-intl@^8 \
   @shopify/flash-list react-native-reanimated \
   react-native-safe-area-context react-native-svg \
-  react-native-svg-transformer react-native-tab-view \
+  react-native-svg-transformer react-native-tab-view react-native-pager-view \
   react-native-keyboard-controller react-native-worklets \
   @react-native-community/datetimepicker
 ```
@@ -71,7 +75,7 @@ npm install react react-native react-intl \
 | `react-native-safe-area-context` | `>=5.4.1` |
 | `react-native-svg` | `>=15.12.0` |
 | `react-native-svg-transformer` | `>=1.5.1` |
-| `react-native-tab-view` | `>=4.0.2` (optional) |
+| `react-native-tab-view` | `>=4.0.2` (optional, with `react-native-pager-view`) |
 | `react-native-worklets` | `>=0.4.0` |
 
 ### Android — edge to edge
@@ -103,14 +107,14 @@ module.exports = mergeConfig(defaultConfig, config)
 
 ### Babel — `rott.config` resolution
 
-**Order matters.** `react-native-reanimated/plugin` must be last.
+**Order matters.** `react-native-worklets/plugin` must be last. Do not add
+`react-native-reanimated/plugin`: with Reanimated 4 it is the same plugin.
 
 ```js
 // babel.config.js
 module.exports = {
   presets: ['module:@react-native/babel-preset'],
   plugins: [
-    'react-native-worklets/plugin',
     [
       'module-resolver',
       {
@@ -118,7 +122,7 @@ module.exports = {
         extensions: ['.ts', '.tsx', '.js', '.json'],
       },
     ],
-    'react-native-reanimated/plugin', // must be last
+    'react-native-worklets/plugin', // must be last
   ],
 }
 ```
