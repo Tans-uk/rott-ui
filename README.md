@@ -52,7 +52,8 @@ needs `react-native-pager-view`. Both are only for `TabWidget`; list both in you
 `package.json`.
 
 `react-intl` is pinned to 8 below because the newest release, 13, does not bundle with React
-Native's Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it.
+Native's Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it, and again
+at every later `npm install`; `legacy-peer-deps=true` in the app's `.npmrc` settles that.
 
 ```bash
 npm install react react-native react-intl@^8 \

@@ -38,7 +38,8 @@ npm install react react-native react-intl@^8 \
 ```
 
 `react-intl` is pinned to 8 because the newest release, 13, does not bundle with React Native's
-Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it.
+Babel preset. In an app on TypeScript 6, npm asks for `--legacy-peer-deps` with it, and again at every
+later `npm install`; `legacy-peer-deps=true` in the app's `.npmrc` settles that.
 
 `react-native-tab-view` and `react-native-pager-view` are optional and only for swiping in a
 [TabWidget](/docs/components/tab-widget). If you install them, list both in your app's own

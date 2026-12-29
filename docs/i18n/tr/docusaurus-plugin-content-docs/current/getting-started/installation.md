@@ -38,7 +38,8 @@ npm install react react-native react-intl@^8 \
 ```
 
 `react-intl` 8'e sabitlendi, çünkü en yeni sürüm olan 13, React Native'in Babel preset'iyle
-bundle edilemiyor. TypeScript 6 kullanan bir uygulamada npm onunla `--legacy-peer-deps` ister.
+bundle edilemiyor. TypeScript 6 kullanan bir uygulamada npm onunla ve sonraki her `npm install`'da
+`--legacy-peer-deps` ister; uygulamanın `.npmrc` dosyasına `legacy-peer-deps=true` yazmak bunu çözer.
 
 `react-native-tab-view` ve `react-native-pager-view` opsiyoneldir ve yalnız
 [TabWidget](/docs/components/tab-widget)'ta kaydırma içindir. Kuruyorsanız ikisini de uygulamanızın
