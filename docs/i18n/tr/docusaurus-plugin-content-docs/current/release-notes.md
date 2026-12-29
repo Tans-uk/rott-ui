@@ -51,6 +51,19 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 - **`ToasterNotificationProvider` artık export edilmiyor.** `toastRef`'inin tipi
   `react-native-toast-notifications`'tan geliyordu. Migration: `RottProvider` ya da
   `NotificationProvider` kullanın.
+- **`Container`'daki bir layout prop'u artık bir kez sayılıyor.** Padding, margin, `borderWidth`, boyut,
+  position ya da `opacity` iki kez uygulanıyordu: `paddingHorizontal={24}` 48 point veriyordu ve dıştaki
+  yarısı arka plan rengini göstermiyordu. Padding ve `borderWidth` artık içeriğe, diğerleri
+  `Container`'ın kendisine ait; `noPadding` de hiç `paddingHorizontal` bırakmıyor. Migration: bu
+  prop'lardan birini alan her `Container`'ı kontrol edin; telafi için bir değeri yarıya indirdiyseniz
+  eski haline getirin. `absolute` prop'u verilen bir `Container` artık `position='absolute'` gibi
+  sayfanın üstünde duruyor.
+- **Default bir `Button`'ın, yani `flex` ve width verilmemiş olanın, artık kendi yüksekliği var.**
+  Migration: satırları kontrol edin. Flex eden bir şeyin yanında öncekinden biraz daha geniş (bir
+  402'lik bir telefonda 201 point 230 oldu); farklı yükseklikte ya da farklı `flex`'li default butonlar
+  bir satırı öncekinden farklı genişliklerde paylaşıyor. Eşit butonlu satırlar değişmiyor. `flex={1}`
+  satırdaki eski genişliği korur. Buton görünmediği için çevresine verdiğiniz sabit bir yüksekliğe artık
+  gerek yok.
 
 ### Eklenenler {#added-0200}
 
@@ -92,7 +105,8 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   model listesi kullanılmıyor.
 - Kontrol edin: snapshot testlerinden toast package'ının her zaman çizdiği iki boş container ve
   `Container` içindeki eski `SystemBars` element'i çıkar. Açık bir modal'ın snapshot'ına `onShow`
-  eklenir; kartından da `onClick` ve `onResponderGrant` gibi `Pressable` prop'ları çıkar.
+  eklenir; kartından da `onClick` ve `onResponderGrant` gibi `Pressable` prop'ları çıkar. Default bir `Button`'a
+  `flexBasis` ve `flexShrink` eklenir; layout prop'u alan bir `Container` da değişir.
 - Kontrol edin: Jest testleriniz. `onPress`'li toast gösteren bir test `await act(async () => …)`
   kullanmalı; kendi `AccessibilityInfo` mock'unuz varsa ona daha fazla method gerekir. Bkz.
   [Jest testlerinizde](./components/notification.md#jest-tests). `hide` ya da `hideAll` sonrasında
@@ -102,6 +116,8 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 
 ### Düzeltmeler {#fixed-0200}
 
+- **Default bir `Button` artık yüksekliğini içeriğinden alan bir parent'ta görünüyor:** `Content`,
+  `Item`, kart, `ButtonGroup` ya da iki butonlu `Footer` gibi. Orada iki platformda da yüksekliği yoktu.
 - **`hasNotch` ve `hasDynamicIsland` yeni iPhone'larda doğru.** Model adı listesinden geliyorlardı;
   bu yüzden kurulu `react-native-device-info`'dan yeni bir telefonda ikisi de `false`'tu. Artık
   pencerenin safe area'sından geliyorlar. iPad'de ve iPhone Duo'da ikisi de `false`.

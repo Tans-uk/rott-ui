@@ -98,6 +98,10 @@ padding'li bir kartın içindeki `size="full"` buton, kartın dışına taşmak 
 gibi ölçeklenen bir point sayısı alır: `size={{ width: 'xl', height: 48 }}`.
 
 `size` verilmediğinde buton default olarak `{ height: 'lg' }` kullanır: tam genişlik, 56 yükseklik.
+Yüksekliğini içeriğinden alan bir parent'ta (örneğin `Content`, `Item` ya da bir kart) da 56
+yüksekliğindedir; sabit yükseklikli bir parent'ı ise doldurur. `size="full"` ya da `flex={0}` ile
+orada da 56 kalır. Kendiniz verdiğiniz bir `flex={1}`, yüksekliğini içeriğinden alan bir parent'ta
+butonu yüksekliksiz bırakır.
 
 Sistem yazı boyutu büyütüldüğünde label'ı olan bir butonun yüksekliği bir minimumdur: buton label'ı
 ile birlikte büyür ve hiçbir zaman bir `minHeight` prop'unun altına inmez. `circle` bir buton,

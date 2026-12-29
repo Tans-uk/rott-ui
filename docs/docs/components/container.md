@@ -29,21 +29,17 @@ import { Container } from '@tansuk/rott-ui';
 ## Padding
 
 A Container has no padding unless you give it some, with `paddingHorizontal` or any other padding
-prop. A padding prop counts for the Container and again for its content: with
-`paddingHorizontal={16}` the content sits about 32 points from either edge, and the outer 16 points
-do not show the background colour. `noPadding` sets the content's `paddingHorizontal` to 0; the
-outer part of one you pass stays.
-
-For padding with the background up to the edges, give it to what is inside, such as a
-[Content](./content.md):
+prop. `noPadding` sets `paddingHorizontal` to 0, also over a `paddingHorizontal` you pass; it does
+not change the other padding props, and without `paddingHorizontal` it changes nothing.
 
 ```tsx
-<Container>
-  <Content paddingHorizontal={16}>
-    {/* Content 16 points from either edge */}
-  </Content>
+<Container paddingHorizontal={16}>
+  {/* Content 16 points from either edge */}
 </Container>
 ```
+
+Padding and `borderWidth` apply inside the Container, around its content. Margins, width and height
+(with their `min` and `max`), position and `opacity` apply to the Container itself.
 
 ## Centered Content
 
@@ -113,7 +109,7 @@ nothing changes. What an app needs for this is in the [iPhone Duo guide](../guid
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `children` | `ReactNode` | - | Screen content |
-| `noPadding` | `boolean` | `false` | Sets the content's `paddingHorizontal` to 0; see [Padding](#padding). There is no padding by default |
+| `noPadding` | `boolean` | `false` | Sets `paddingHorizontal` to 0, also over one you pass. There is no padding by default |
 | `center` | `boolean` | `false` | Center content |
 | `isModalScreen` | `boolean` | `false` | Deprecated: has no effect |
 | `disableSafeAreaView` | `boolean` | `false` | Remove the space for the top safe area |

@@ -99,7 +99,11 @@ box rather than overflowing it.
 Each of `width` and `height` takes a size from the table above, `xl` and `xxl` included, or a number
 of points, scaled like the fixed sizes: `size={{ width: 'xl', height: 48 }}`.
 
-When no `size` is given the button defaults to `{ height: 'lg' }` — full width, 56 tall.
+When no `size` is given the button defaults to `{ height: 'lg' }` — full width, 56 tall. It is 56
+tall also in a parent that takes its height from its content, such as a `Content`, an `Item` or a
+card, and it fills a parent of fixed height. With `size="full"` or `flex={0}` it stays 56 tall there
+too. A `flex={1}` that you pass yourself leaves it without a height in a parent that takes its height
+from its content.
 
 With a larger system text size the height is a minimum for a button with a label: the button grows
 with its label, never below a `minHeight` prop. A `circle` button, a button without a label, a
