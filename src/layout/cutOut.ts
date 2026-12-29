@@ -29,7 +29,11 @@ export const cutOutOf = ({top, right, bottom, left}: EdgeInsets): CutOut => {
 
 const readCutOut = (): CutOut => {
   if (Platform.OS === 'android') {
-    return {hasNotch: StatusBar.currentHeight! > PLAIN_STATUS_BAR_MAX, hasDynamicIsland: false}
+    // React Native reads currentHeight once, at start. It is 0 when the window has no insets yet or
+    // the bar is hidden then, so the top inset counts as well.
+    const height = Math.max(StatusBar.currentHeight ?? 0, getScreenLayout().insets.top)
+
+    return {hasNotch: height > PLAIN_STATUS_BAR_MAX, hasDynamicIsland: false}
   }
 
   // An iPad has no cut-out, but since iPadOS 26 its top inset is over the limit. A Duo's strip and

@@ -149,8 +149,8 @@ export default function App() {
 `useRottContext`, ekranda bir cut-out olup olmadığını söyler. Rott UI bunu bir model listesinden
 değil, pencerenin safe area inset'lerinden okur:
 
-- **hasNotch**: iPhone'da notch ya da Dynamic Island varsa `true`. Android'de status bar 24'ten
-  yüksekse `true`.
+- **hasNotch**: iPhone'da notch ya da Dynamic Island varsa `true`. Android'de status bar ya
+  da üst inset 24'ten yüksekse `true`.
 - **hasDynamicIsland**: Dynamic Island'lı bir iPhone'da `true`. Android'de her zaman `false`.
 
 iPad'de ve iPhone Duo'da ikisi de `false`'tur. Bir flag bir kez `true` olduysa `true` kalır.

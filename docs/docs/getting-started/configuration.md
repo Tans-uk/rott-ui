@@ -149,7 +149,7 @@ export default function App() {
 insets of the window, not from a list of models:
 
 - **hasNotch**: on an iPhone, `true` with a notch or a Dynamic Island. On Android, `true` when the
-  status bar is higher than 24.
+  status bar or the top inset is higher than 24.
 - **hasDynamicIsland**: `true` on an iPhone with a Dynamic Island. Always `false` on Android.
 
 On an iPad and an iPhone Duo both are `false`. Once a flag is `true` it stays `true`.

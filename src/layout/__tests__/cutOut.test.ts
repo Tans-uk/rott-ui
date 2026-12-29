@@ -7,8 +7,10 @@ import {
   setPosture,
   type PostureName,
 } from '../__fixtures__/postures'
-import {cutOutOf, getCutOut} from '../cutOut'
+import {cutOutOf, getCutOut, useCutOut} from '../cutOut'
 import {setInsets} from '../screenStore'
+
+import {act, renderHookAsync} from '@testing-library/react-native'
 
 const none = {hasNotch: false, hasDynamicIsland: false}
 const notch = {hasNotch: true, hasDynamicIsland: false}
@@ -81,14 +83,34 @@ describe('getCutOut', () => {
     }
   })
 
+  // React Native reads currentHeight once, at start: it is 0 when the window has no insets yet.
   it.each([
-    [24, none],
-    [25, notch],
-  ])('on Android follows the height of the status bar (%d)', (height, expected) => {
+    // currentHeight, top inset
+    [24, 24, none],
+    [25, 24, notch],
+    [52, 0, notch],
+    [0, 24, none],
+    [0, 52, notch],
+    [undefined, 24, none],
+    [undefined, 52, notch],
+  ])('on Android takes the larger of currentHeight %p and top %d', (height, top, expected) => {
     Platform.OS = 'android'
     StatusBar.currentHeight = height
-    setInsets(insetsWithTop(59))
+    setInsets(insetsWithTop(top))
 
     expect(getCutOut()).toEqual(expected)
+  })
+})
+
+describe('useCutOut', () => {
+  it('renders again on Android when the inset arrives later', async () => {
+    Platform.OS = 'android'
+    StatusBar.currentHeight = 0
+    const {result} = await renderHookAsync(useCutOut)
+    expect(result.current).toEqual(none)
+
+    await act(async () => setInsets(insetsWithTop(52)))
+
+    expect(result.current).toEqual(notch)
   })
 })
