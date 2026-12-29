@@ -37,6 +37,11 @@ module.exports = {
 
   setupFilesAfterEnv: [path.join(__dirname, 'jest.setup.js')],
 
+  // Before each test, every mock forgets the calls it recorded. React Native's own mocks record what
+  // each view was given, and with it every screen drawn so far: the 442 tests of pages.test.tsx
+  // filled 1.8 GB that way and ran out of memory on CI. Without the records they stay below 300 MB.
+  clearMocks: true,
+
   transformIgnorePatterns: [
     'node_modules/(?!(' +
       'react-native|' +
