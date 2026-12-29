@@ -12,7 +12,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
   within,
 } from '@testing-library/react-native';
 import { StackActions } from '@react-navigation/native';
@@ -629,6 +628,15 @@ describe('the ActionMenu page', () => {
   });
 });
 
+const toastTitle = () =>
+  screen.queryByTestId('notification-title-test-id')?.props.children;
+
+/**
+ * Lets a hidden toast fade out, after which it is gone: 300 ms. Not waitFor, whose second can run out
+ * on a slow machine: each check that fails prints the whole tree of the element it got.
+ */
+const gone = () => act(() => new Promise<void>(done => setTimeout(done, 350)));
+
 describe('the Notification page', () => {
   afterEach(() => act(() => Notification.hideAll()));
 
@@ -650,10 +658,8 @@ describe('the Notification page', () => {
     expect(screen.getByText('Your bank declined it.')).toBeTruthy();
 
     act(() => Notification.hideAll());
-    // It fades out before it goes.
-    await waitFor(() =>
-      expect(screen.queryByTestId('notification-title-test-id')).toBeNull(),
-    );
+    await gone();
+    expect(toastTitle()).toBeUndefined();
     pick('description', 'off');
     fireEvent.press(screen.getByRole('button', { name: 'Show the toast' }));
     await settle();
@@ -665,9 +671,6 @@ describe('the Notification page', () => {
 
 describe('a page that shows toasts', () => {
   afterEach(() => act(() => Notification.hideAll()));
-
-  const toastTitle = () =>
-    screen.queryByTestId('notification-title-test-id')?.props.children;
 
   it('hides the toasts it showed when the page goes, and only then', async () => {
     await openPage('Notification');
@@ -698,7 +701,8 @@ describe('a page that shows toasts', () => {
     expect(top()?.name).toBe('Tabs');
     expect(hide).toHaveBeenCalledWith(id);
     expect(hide).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(toastTitle()).toBeUndefined());
+    await gone();
+    expect(toastTitle()).toBeUndefined();
   });
 });
 
