@@ -63,8 +63,8 @@ The toast runs `onPress` when the user taps it, then closes.
 
 A toast shown while a sheet, a dialog, an action menu, a select or a full-screen modal of Rott UI is
 open appears above it. The one opened last draws the toasts, and only the toasts take touches: the
-rest of the sheet stays usable. A toast that is up while one opens or closes keeps its place and its
-time. In a `pageSheet` or `formSheet` on iOS it stands at the top of the card.
+rest of the sheet stays usable. A toast that is up while one opens or closes keeps its time and
+does not come in again; in a `pageSheet` or `formSheet` on iOS it moves to the top of the card.
 
 A toast does not appear above a `Modal` that your app renders from React Native itself, nor above
 Android's date and time dialog.
@@ -122,8 +122,9 @@ Blocking covers your app's own window only. There a toast cannot be tapped or sw
 
 - React Native's own Jest mock is enough. A mock of `AccessibilityInfo` of your own needs
   `announceForAccessibilityWithOptions`; `isScreenReaderEnabled` and `isReduceMotionEnabled` that
-  return a promise; and `addEventListener` that returns an object with `remove`. The same holds after
-  `jest.resetAllMocks()`. The last two are needed as soon as `RottProvider` renders.
+  return a promise; and `addEventListener` that returns an object with `remove`. After
+  `jest.resetAllMocks()`, set the same ones again. `isReduceMotionEnabled` and `addEventListener`
+  are needed as soon as `RottProvider` renders, even without a toast.
 
 ## Examples
 

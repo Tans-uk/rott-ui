@@ -30,7 +30,12 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
   2. Uygulama temanızın parent'ı bir `Theme.EdgeToEdge…` temasıysa, karşılığı olan
      `Theme.AppCompat…`, `Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun.
      O style'lar `react-native-edge-to-edge`'e ait; aksi halde build başarısız olur. Üç butonlu
-     navigation'daki yarı saydam şerit de onlarla birlikte gider.
+     navigation'daki yarı saydam şerit de onlarla birlikte gider. Expo kullanıyorsanız
+     `react-native-edge-to-edge`'i `app.json` ya da `app.config.js` içindeki `plugins`'ten çıkarın;
+     yoksa package gidince `expo prebuild` başarısız olur. Ardından `android` ve `ios` klasörleriniz
+     generate ediliyorsa `npx expo prebuild --clean` çalıştırın; temayı da geri koyar. `--clean` iki
+     klasörü de siler ve yeniden yazar: içlerinde elle yapılmış değişiklik tutan bir uygulama bunu
+     çalıştırmamalı, temanın parent'ını elle değiştirmelidir.
   3. Üç package'ı, Jest mock'larıyla birlikte kaldırın. Uygulamanızın kendisinin import ettiği
      package'ı tutun ve kendi `package.json`'ınızda listeleyin. `react-native-edge-to-edge`'i tutan
      bir uygulama onun `SystemBars`'ını kütüphaneninkiyle yan yana kullanmamalı.
@@ -94,8 +99,7 @@ gidiyor; bu yüzden uygulamaların pod'ları yeniden kurup iki platformda da reb
 - Gerçek bir telefonda hiçbir şey denenmedi. Android 15'ten eski sürümler kontrol edilmedi; özellikle
   Android 8.0'ın navigation bar'ı çalıştırılmadı. Eski architecture kontrol edilmedi.
 - Hiçbir ekran okuyucu kulakla dinlenmedi.
-- iPhone Duo'da `pageSheet` ya da `formSheet` kartındaki toast'lar yalnız otomatik testlerle kontrol
-  edildi.
+- iPhone Duo'daki toast'lar yalnız otomatik testlerle kontrol edildi.
 - `blockTouchesWhileNotificationVisible` açıkken açık bir sheet cihazda denenmedi.
 
 ## 0.19.0 {#0190}

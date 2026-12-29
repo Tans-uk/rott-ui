@@ -332,7 +332,7 @@ On the iPhone Duo simulator (iOS 27.3, Xcode 27.3), with a Release build of the 
   window's full width.
 - `TwoPane`: its Back in the bar and in the `Header`, its state kept across folds, and the keyboard
   while the parts are stacked, half open and flat.
-- A sheet, a dialog, an action menu, a select sheet and a toast while open and sideways, and in Split
+- A sheet, a dialog, an action menu and a select sheet while open and sideways, and in Split
   View with the app on the right; a sheet and a dialog with the app on the left.
 - A sheet with the keyboard while the phone is upright, half open and flat, and in Split View with
   the app on the right.
@@ -355,4 +355,4 @@ Not checked:
 - the inner camera while it is active;
 - the `sideBar` prop of a `BottomMenu` on a device (tests only);
 - `layout.sideBar: 'off'` in Split View with the app on the right;
-- a toast above an open sheet or modal (automated tests only).
+- toasts, in the page and above a sheet or modal (automated tests only).

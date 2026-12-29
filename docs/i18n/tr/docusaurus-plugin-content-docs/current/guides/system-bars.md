@@ -82,8 +82,8 @@ uyarı verir.
 
 ### Navigation bar {#navigation-bar}
 
-- Android 8.1 ve üstünde bar istediğiniz rengi alır; sistemin üç butonun altına çizdiği yarı saydam
-  şerit de olmaz.
+- Android 8.1 ve üstünde butonlar istediğiniz rengi alır; sistemin üç butonun altına çizdiği yarı
+  saydam şerit de çizilmez.
 - Android 8.1'den önce, ekranlar ne isterse istesin, bar açık renkli butonlarla koyu kalır.
 - Bir sheet ya da modal açıkken onun penceresinde butonlar sistemin kendi rengindedir ve şerit durur.
 

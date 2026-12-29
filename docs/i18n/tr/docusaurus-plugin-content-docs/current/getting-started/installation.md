@@ -102,6 +102,12 @@ kez uyarı verir.
 `Theme.EdgeToEdge…` temasıysa ve o package'ı kaldırıyorsanız, karşılığı olan `Theme.AppCompat…`,
 `Theme.MaterialComponents…` ya da `Theme.Material3…` temasını geri koyun; yoksa build başarısız olur.
 
+Expo kullanıyorsanız `react-native-edge-to-edge`'i `app.json` ya da `app.config.js` içindeki
+`plugins`'ten de çıkarın; yoksa package gidince `expo prebuild` başarısız olur. Ardından `android` ve
+`ios` klasörleriniz generate ediliyorsa `npx expo prebuild --clean` çalıştırın; temayı da geri koyar.
+`--clean` iki klasörü de siler ve yeniden yazar: içlerinde elle yapılmış değişiklik tutan bir uygulama
+bunu çalıştırmamalı, temanın parent'ını yukarıdaki gibi elle değiştirmelidir.
+
 İki bar'ın nasıl renklendirileceği [System Bar'ları rehberinde](../guides/system-bars.md).
 
 #### Activity sonuçlarını iletin {#forward-activity-results}

@@ -333,7 +333,7 @@ kontrol ekranında ve diğer ekranlarında:
 - `TwoPane`: bar'daki ve `Header`'daki Back'i, katlamalar boyunca korunan state'i ve parçalar alt
   altayken keyboard, yarı açık ve düz.
 - Açık ve yatayken ve uygulama sağdayken Split View'da bir sheet, bir dialog, bir action menu, bir
-  select sheet ve bir toast; uygulama soldayken bir sheet ve bir dialog.
+  select sheet; uygulama soldayken bir sheet ve bir dialog.
 - Telefon dikken (yarı açık ve düz) ve uygulama sağdayken Split View'da keyboard açık bir sheet.
 - Bir katlama ve bir döndürme boyunca metniyle açık kalan bir sheet.
 - Kapalıyken, açık ve yatayken, açık ve dikken ve sağdaki Split View'da bir full-screen modal.
@@ -354,4 +354,4 @@ Kontrol edilmeyenler:
 - iç kamera kullanımdayken;
 - bir `BottomMenu`'nün `sideBar` prop'u cihazda (yalnız testlerde);
 - uygulama sağdayken Split View'da `layout.sideBar: 'off'`;
-- açık bir sheet ya da modal'ın üstünde toast (yalnız otomatik testler).
+- sayfada ve bir sheet ya da modal'ın üstünde toast'lar (yalnız otomatik testler).

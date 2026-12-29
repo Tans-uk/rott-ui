@@ -83,8 +83,8 @@ warns once.
 
 ### The navigation bar {#navigation-bar}
 
-- On Android 8.1 and later the bar takes the colour you ask for, without the half transparent strip
-  that the system draws under three buttons.
+- On Android 8.1 and later the buttons take the colour you ask for, and the half transparent strip
+  that the system draws under three buttons is left out.
 - Before Android 8.1 the bar stays dark with light buttons, whatever the screens ask for.
 - While a sheet or modal is open, its window has the system's own colour for the buttons, and its
   strip.

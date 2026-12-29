@@ -65,7 +65,8 @@ Kullanıcı toast'a dokunduğunda toast `onPress`'i çalıştırır, ardından k
 Rott UI'ın bir sheet'i, dialog'u, action menu'sü, select'i ya da full-screen modal'ı açıkken
 gösterilen toast onun üstünde görünür. Toast'ları en son açılan çizer ve yalnız toast'lar dokunuş
 alır: sheet'in geri kalanı kullanılabilir kalır. Biri açılırken ya da kapanırken ekranda olan toast
-yerini ve süresini korur. iOS'ta `pageSheet` ya da `formSheet` içinde kartın üstünde durur.
+süresini korur ve yeniden giriş yapmaz; iOS'ta `pageSheet` ya da `formSheet` içinde kartın üstüne
+taşınır.
 
 Toast, uygulamanızın React Native'den kendisinin render ettiği bir `Modal`'ın üstünde ve Android'in
 tarih ve saat dialog'unun üstünde görünmez.
@@ -125,8 +126,8 @@ devam eder.
 - React Native'in kendi Jest mock'u yeterlidir. `AccessibilityInfo` için kendi mock'unuz varsa şunlar
   gerekir: `announceForAccessibilityWithOptions`; promise döndüren `isScreenReaderEnabled` ve
   `isReduceMotionEnabled`; `remove`'u olan bir obje döndüren `addEventListener`.
-  `jest.resetAllMocks()` sonrası için de aynısı geçerlidir. Son ikisi `RottProvider` render olur olmaz
-  gerekir.
+  `jest.resetAllMocks()` sonrasında bunları yeniden tanımlayın. `isReduceMotionEnabled` ve
+  `addEventListener`, toast olmasa da `RottProvider` render olur olmaz gerekir.
 
 ## Örnekler {#examples}
 

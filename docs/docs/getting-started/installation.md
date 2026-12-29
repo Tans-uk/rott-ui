@@ -101,6 +101,12 @@ If the parent of your app's theme in `styles.xml` is a `Theme.EdgeToEdge…` one
 `react-native-edge-to-edge`, and you uninstall that package, put back the matching
 `Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme, or the build fails.
 
+With Expo, also take `react-native-edge-to-edge` out of `plugins` in `app.json` or `app.config.js`,
+or `expo prebuild` fails once the package is gone. Then, if your `android` and `ios` folders are
+generated, run `npx expo prebuild --clean`, which puts the theme back as well. `--clean` deletes
+both folders and writes them anew: an app that keeps hand-made changes in them must not run it, and
+changes the theme's parent by hand instead, as above.
+
 The [System Bars guide](../guides/system-bars.md) shows how to colour the two bars.
 
 #### Forward activity results {#forward-activity-results}

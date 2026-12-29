@@ -30,7 +30,11 @@ apps have to reinstall pods and rebuild on both platforms.
   2. If your app theme's parent is a `Theme.EdgeToEdge…` one, put back the matching
      `Theme.AppCompat…`, `Theme.MaterialComponents…` or `Theme.Material3…` theme. Those styles
      belong to `react-native-edge-to-edge`, so the build fails otherwise. The half transparent strip
-     under three-button navigation goes with them.
+     under three-button navigation goes with them. With Expo, take `react-native-edge-to-edge` out of
+     `plugins` in `app.json` or `app.config.js`, or `expo prebuild` fails once the package is gone.
+     Then, if your `android` and `ios` folders are generated, run `npx expo prebuild --clean`, which
+     puts the theme back as well. `--clean` deletes both folders and writes them anew: an app that
+     keeps hand-made changes in them must not run it, and changes the theme's parent by hand instead.
   3. Uninstall the three packages, with their Jest mocks. Keep a package your app imports itself,
      and list it in your own `package.json`. An app that keeps `react-native-edge-to-edge` must not
      use its `SystemBars` next to the library's.
@@ -94,7 +98,7 @@ apps have to reinstall pods and rebuild on both platforms.
 - Nothing was tried on a real phone. Android below 15 was not checked; in particular, the navigation
   bar of Android 8.0 was not run. The old architecture was not checked.
 - No screen reader was listened to by ear.
-- Toasts in a `pageSheet` or `formSheet` card on an iPhone Duo are covered by automated tests only.
+- Toasts on an iPhone Duo are covered by automated tests only.
 - An open sheet with `blockTouchesWhileNotificationVisible` on was not tried on a device.
 
 ## 0.19.0
