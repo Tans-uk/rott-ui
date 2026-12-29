@@ -42,6 +42,7 @@ döner. Mount edilmiş birinin props'unu değiştirmek onu öne taşımaz.
 - Üstteki bar için React Native'in kendi `StatusBar`'ı da aynı stack'in parçasıdır.
 - Sonuncusu da gidince status bar yeniden görünür. `Container`'ı olmayan bir ekranda bar vardır.
 - Mount edilmiş hiçbiri bir renk vermiyorsa, renk sistemin light ya da dark temasına uyandır.
+  Uygulama açıkken tema değişirse renk de değişir.
 
 ## Tab'ler ve stack'ler {#tabs-and-stacks}
 

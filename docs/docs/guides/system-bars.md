@@ -42,7 +42,7 @@ back. Changing the props of one that is mounted does not move it to the front.
 - React Native's own `StatusBar` is part of the same stack for the top bar.
 - When the last one goes, the status bar shows again. A screen without a `Container` has the bar.
 - Where no mounted one names a colour, the colour is the one that suits the system's light or dark
-  theme.
+  theme. It follows a change of the theme while the app is open.
 
 ## Tabs and stacks {#tabs-and-stacks}
 

@@ -14,11 +14,17 @@ interface BarStyles {
 /** One entry per mounted SystemBars, in the order they mounted. */
 const mounted: BarStyles[] = []
 
-/** An entry came, changed or went, and the bars were not told yet. */
+/** An entry came, changed or went, or the theme changed, and the bars were not told yet. */
 let changed = false
 
-/** What the navigation bar has now: the system's own colour until a screen asks for one. */
-let navigationBarStyle: SystemBarStyle | 'default' = 'default'
+/**
+ * What the navigation bar has now: the system's own colour until a screen asks for one. Null when
+ * that colour can be the one of another theme.
+ */
+let navigationBarStyle: SystemBarStyle | 'default' | null = 'default'
+
+/** Listens to the system's theme while an entry is mounted. */
+let themeSubscription: {remove: () => void} | null = null
 
 /** React Native was told that the app lies under the status bar. */
 let isTranslucent = false
@@ -79,6 +85,15 @@ const update = () => {
 }
 
 /**
+ * Brings the bars whose colour nobody names up to date with the theme. The native module reads the
+ * theme only when it is told a style, so it has to hear the default again.
+ */
+const onTheme = () => {
+  if (navigationBarStyle === 'default') navigationBarStyle = null
+  update()
+}
+
+/**
  * Keeps the styles of the mounted SystemBars on Android, where React Native cannot colour the
  * navigation bar and its default for the status bar ignores the theme. The last mounted one that
  * gives a style wins. Layout effects, as React Native's StatusBar joins its own stack in the same
@@ -95,10 +110,19 @@ export const useBarStyles = (
 
     keepUnderStatusBar()
     mounted.push(entry)
+    if (!themeSubscription) {
+      themeSubscription = Appearance.addChangeListener(onTheme)
+      // The theme may have changed while nobody listened.
+      onTheme()
+    }
     update()
 
     return () => {
       mounted.splice(mounted.indexOf(entry), 1)
+      if (mounted.length === 0) {
+        themeSubscription?.remove()
+        themeSubscription = null
+      }
       update()
     }
   }, [entry])

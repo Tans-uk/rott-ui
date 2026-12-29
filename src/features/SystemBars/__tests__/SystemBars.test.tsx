@@ -26,6 +26,15 @@ jest.mock('../../../specs/NativeRottSystemBars', () => ({
 /** Lets the turn of the event loop end, which is when both bars are told. */
 const turn = () => new Promise<void>((resolve) => setImmediate(resolve))
 
+/** Lets both turns end: the library's, and the one React Native then sends its stack in. */
+const settled = async () => {
+  await turn()
+  await turn()
+}
+
+const theme = (scheme: 'light' | 'dark' | null) =>
+  jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(scheme)
+
 /** What the module was told since the last look. */
 const sent = async (): Promise<SystemBarStyle[]> => {
   await turn()
@@ -242,14 +251,6 @@ it('does not tell Android the top bar again in a render that changes neither val
 describe("the top bar's icons when no mounted SystemBars names a colour", () => {
   let setBarStyle: jest.SpyInstance
 
-  /** Lets both turns end: the library's, and the one React Native then sends its stack in. */
-  const settled = async () => {
-    await turn()
-    await turn()
-  }
-  const theme = (scheme: 'light' | 'dark' | null) =>
-    jest.spyOn(Appearance, 'getColorScheme').mockReturnValue(scheme)
-
   beforeEach(async () => {
     await settled()
     // React Native's own default, so that nothing is left of the test before.
@@ -390,6 +391,112 @@ describe("the top bar's icons when no mounted SystemBars names a colour", () => 
 
     expect(setBarStyle).not.toHaveBeenCalled()
     expect(topBar.style).toBe('default')
+  })
+})
+
+describe('a change of the theme while the app is open', () => {
+  let listeners: (() => void)[] = []
+
+  const changeTheme = async (scheme: 'light' | 'dark') => {
+    theme(scheme)
+    listeners.forEach((listener) => listener())
+    await settled()
+  }
+
+  beforeEach(async () => {
+    await settled()
+    Platform.OS = 'android'
+    listeners = []
+    theme('light')
+    jest.spyOn(Appearance, 'addChangeListener').mockImplementation((listener) => {
+      const own = () => listener({colorScheme: Appearance.getColorScheme()})
+      listeners.push(own)
+
+      return {
+        remove: () => {
+          listeners = listeners.filter((other) => other !== own)
+        },
+      } as ReturnType<typeof Appearance.addChangeListener>
+    })
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('reaches both bars when nobody names a colour', async () => {
+    await render(<SystemBars hidden />)
+    await settled()
+    await sent()
+    expect(topBar.style).toBe('dark-content')
+
+    await changeTheme('dark')
+    expect(topBar.style).toBe('light-content')
+    // The module reads the theme when it is told, so the same word is a new colour.
+    expect(await sent()).toEqual(['default'])
+
+    await changeTheme('light')
+    expect(topBar.style).toBe('dark-content')
+    expect(await sent()).toEqual(['default'])
+  })
+
+  // What each bar is told.
+  it.each<[string, SystemBarsProps, string[], string[]]>([
+    ['the top', {style: {statusBar: 'dark'}}, [], ['default']],
+    ['the bottom', {style: {navigationBar: 'dark'}}, ['light-content'], []],
+    ['each', {style: 'dark'}, [], []],
+  ])('leaves %s bar alone when its colour is named', async (_, props, top, bottom) => {
+    await render(<SystemBars {...props} />)
+    await settled()
+    await sent()
+    expect(topBar.style).toBe('dark-content')
+    setStyle!.mockClear()
+
+    await changeTheme('dark')
+
+    expect([...new Set(setStyle!.mock.calls.map(([style]) => style))]).toEqual(top)
+    expect(await sent()).toEqual(bottom)
+  })
+
+  it('counts for the bottom bar also when it came while no SystemBars was mounted', async () => {
+    const {rerenderAsync} = await render(<SystemBars hidden />)
+    await rerenderAsync(<></>)
+    await settled()
+    await sent()
+
+    await changeTheme('dark')
+    expect(await sent()).toEqual([])
+
+    await rerenderAsync(<SystemBars hidden />)
+    await settled()
+    expect(topBar.style).toBe('light-content')
+    expect(await sent()).toEqual(['default'])
+  })
+
+  it('is listened to once for all, until the last one goes', async () => {
+    const {rerenderAsync} = await render(
+      <>
+        <SystemBars key='first' style='light' />
+        <SystemBars key='second' hidden />
+      </>
+    )
+    expect(listeners).toHaveLength(1)
+
+    await rerenderAsync(<SystemBars key='second' style='dark' />)
+    expect(listeners).toHaveLength(1)
+
+    await rerenderAsync(<></>)
+    expect(listeners).toHaveLength(0)
+
+    await rerenderAsync(<SystemBars hidden />)
+    expect(listeners).toHaveLength(1)
+  })
+
+  it('is not listened to on iOS', async () => {
+    Platform.OS = 'ios'
+    await render(<SystemBars hidden />)
+
+    expect(Appearance.addChangeListener).not.toHaveBeenCalled()
   })
 })
 
