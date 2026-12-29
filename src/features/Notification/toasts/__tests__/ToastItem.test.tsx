@@ -57,17 +57,30 @@ const drawn = async () => {
   return {opacity, x: transform[0].translateX, y: transform[1].translateY}
 }
 
-// The gesture is played on the config the toast gave to React Native; no gesture runs in a test.
+// These are played on the config the toast gave to React Native, with the distance as PanResponder
+// counts it. The finger takes its time, so that only the distance counts; see `swipe` for the rest.
 const gesture = () => {
   const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
-  // The speed is left out: these are the cases that go by the distance.
-  const at = (dx: number, dy: number) =>
-    [{nativeEvent: {timestamp: 0}} as any, {dx, dy} as any] as const
+  const {props} = screen.getByTestId(TOAST)
+  const finger = (dx: number, dy: number, timestamp: number) => {
+    const point = {identifier: 'a', pageX: 200 + dx, pageY: 100 + dy, timestamp}
+
+    return {nativeEvent: {...point, changedTouches: [point], touches: [point]}} as any
+  }
+  const slowly = (dx: number, dy: number) => {
+    props.onTouchStart(finger(0, 0, 0))
+    props.onTouchMove?.(finger(dx, dy, 5000))
+  }
+  const at = (dx: number, dy: number) => [finger(dx, dy, 5000), {dx, dy} as any] as const
 
   return {
     claims: (dx: number, dy: number) => config.onMoveShouldSetPanResponder!(...at(dx, dy)),
     move: (dx: number, dy: number) => act(() => config.onPanResponderMove!(...at(dx, dy))),
-    release: (dx: number, dy: number) => act(() => config.onPanResponderRelease!(...at(dx, dy))),
+    release: (dx: number, dy: number) =>
+      act(() => {
+        slowly(dx, dy)
+        config.onPanResponderRelease!(...at(dx, dy))
+      }),
     terminate: (dx: number, dy: number) =>
       act(() => config.onPanResponderTerminate!(...at(dx, dy))),
   }
@@ -76,32 +89,46 @@ const gesture = () => {
 type Point = [x: number, y: number, at: number]
 
 /**
- * One finger that goes through these points and lifts at the last one. It is played
- * through React Native's own PanResponder, with the history of the touch that React Native keeps, so
- * that distance and speed are those of a real gesture.
+ * A finger that goes through these points and lifts at the last one. It is played through React
+ * Native's own PanResponder, with the history of the touch that React Native keeps, so that the
+ * distance is that of a real gesture. A second finger may land, move and lift meanwhile, and
+ * `landing` changes the event with which the first one comes down.
  */
-const swipe = (...path: Point[]) => {
-  const [start, ...rest] = path
-  const lift = rest.pop()!
-  const eventAt = (point: Point, before: Point, down: boolean) => {
-    const [pageX, pageY, timestamp] = point
-    const finger = {identifier: 'a', pageX, pageY, timestamp}
+const swipe = (path: Point[], second: Point[] = [], landing: object = {}) => {
+  const {props} = screen.getByTestId(TOAST)
+  const start = path[0]!
+  let taken = false
+  let before = start
+  const named = (identifier: string, [pageX, pageY, timestamp]: Point) => ({
+    identifier,
+    pageX,
+    pageY,
+    timestamp,
+  })
+  const eventOf = (identifier: string, point: Point, onScreen: string[]) => {
+    const finger = named(identifier, point)
+    const [currentPageX, currentPageY, currentTimeStamp] = identifier === 'a' ? point : before
+    const isDown = onScreen.includes('a')
 
     return {
-      nativeEvent: {...finger, changedTouches: [finger], touches: down ? [finger] : []},
+      nativeEvent: {
+        ...finger,
+        changedTouches: [finger],
+        touches: onScreen.map((name) => (name === identifier ? finger : named(name, before))),
+      },
       touchHistory: {
-        numberActiveTouches: down ? 1 : 0,
+        numberActiveTouches: isDown ? 1 : 0,
         indexOfSingleActiveTouch: 0,
-        mostRecentTimeStamp: timestamp,
+        mostRecentTimeStamp: point[2],
         touchBank: [
           {
-            touchActive: down,
-            startPageX: start![0],
-            startPageY: start![1],
-            startTimeStamp: start![2],
-            currentPageX: pageX,
-            currentPageY: pageY,
-            currentTimeStamp: timestamp,
+            touchActive: isDown,
+            startPageX: start[0],
+            startPageY: start[1],
+            startTimeStamp: start[2],
+            currentPageX,
+            currentPageY,
+            currentTimeStamp,
             previousPageX: before[0],
             previousPageY: before[1],
             previousTimeStamp: before[2],
@@ -110,28 +137,73 @@ const swipe = (...path: Point[]) => {
       },
     }
   }
-  const {props} = screen.getByTestId(TOAST)
-  let taken = false
+  const land = (event: ReturnType<typeof eventOf>) => {
+    if (!taken) props.onStartShouldSetResponderCapture(event)
+    props.onTouchStart(event)
+  }
+  const other = (point: Point) =>
+    second.some(([, , at]) => at <= point[2]) && point[2] < (second.at(-1)?.[2] ?? 0)
 
-  act(() => {
-    const down = eventAt(start!, start!, true)
-    props.onTouchStart(down)
-    props.onStartShouldSetResponderCapture(down)
-    rest.forEach((point, index) => {
-      const move = eventAt(point, rest[index - 1] ?? start!, true)
-      if (taken) return props.onResponderMove(move)
+  const steps = [
+    ...path.map((point, i) => ({
+      at: point[2],
+      run: () => {
+        const others = other(point) ? ['b'] : []
+        if (i === 0) {
+          const {nativeEvent, touchHistory} = eventOf('a', point, ['a', ...others])
 
-      props.onMoveShouldSetResponderCapture(move)
-      taken = props.onMoveShouldSetResponder(move)
-      if (taken) props.onResponderGrant(move)
-    })
-    const up = eventAt(lift, rest.at(-1) ?? start!, false)
-    props.onTouchEnd(up)
-    if (taken) props.onResponderRelease(up)
-  })
+          return land({nativeEvent: {...nativeEvent, ...landing}, touchHistory})
+        }
+        if (i === path.length - 1) {
+          const up = eventOf('a', point, others)
+          if (taken) props.onResponderRelease(up)
+
+          return props.onTouchEnd(up)
+        }
+
+        const move = eventOf('a', point, ['a', ...others])
+        if (taken) props.onResponderMove(move)
+        else {
+          props.onMoveShouldSetResponderCapture(move)
+          taken = props.onMoveShouldSetResponder(move)
+          if (taken) props.onResponderGrant(move)
+        }
+        props.onTouchMove?.(move)
+        before = point
+      },
+    })),
+    ...second.map((point, i) => ({
+      at: point[2],
+      run: () => {
+        if (i === 0) return land(eventOf('b', point, ['a', 'b']))
+        if (i === second.length - 1) return props.onTouchEnd(eventOf('b', point, ['a']))
+        props.onTouchMove?.(eventOf('b', point, ['a', 'b']))
+      },
+    })),
+  ].sort((one, two) => one.at - two.at)
+
+  act(() => steps.forEach(({run}) => run()))
 
   return taken
 }
+
+/** A straight way from 200, 100 in steps of 8 ms, and the finger lifts where it ends. */
+const line = (x: number, y: number, ms: number): Point[] => {
+  const count = Math.max(1, Math.round(ms / 8))
+
+  return [
+    ...Array.from(
+      {length: count + 1},
+      (_, i): Point => [200 + (x * i) / count, 100 + (y * i) / count, 1000 + (ms * i) / count]
+    ),
+    [200 + x, 100 + y, 1000 + ms],
+  ]
+}
+/** The same way, and then on through these points, given from where the finger came down. */
+const lineAndThen = (x: number, y: number, ms: number, ...points: Point[]): Point[] => [
+  ...line(x, y, ms).slice(0, -1),
+  ...points.map(([dx, dy, after]): Point => [200 + dx, 100 + dy, 1000 + ms + after]),
+]
 
 const fingers = (names: string[]) => names.map((identifier) => ({identifier}))
 
@@ -251,86 +323,154 @@ describe('ToastItem', () => {
       expect(await drawn()).toEqual({opacity: 1, x: 0, y: -234})
     })
 
-    it.each([
-      ['up', [100, 100, 1000], [100, 93, 1016], [100, 86, 1033], [100, 79, 1050], [100, 79, 1058]],
-      ['to the left', [100, 100, 1000], [93, 100, 1016], [79, 101, 1050], [79, 101, 1058]],
-      ['to the right', [100, 100, 1000], [107, 100, 1016], [121, 101, 1050], [121, 101, 1058]],
-      // As the iPhone simulator sent it: 40 points in 150 ms, of which the gesture gets 24.
+    it.each<[string, Point[]]>([
+      ['up in 150 ms', line(0, -40, 150)],
+      ['up in 100 ms', line(0, -40, 100)],
+      ['to the left in 150 ms', line(-40, 0, 150)],
+      ['to the right in 100 ms', line(40, 0, 100)],
+      // As the iPhone simulator sent it: PanResponder counts 24 of the 40 points.
       [
-        'up, measured',
-        [100, 100, 1000],
-        ...[1, 2, 3, 4, 5].map((move): Point => [100, 100 - 8 * move, 1000 + 30 * move]),
-        [100, 60, 1150],
+        'up in 150 ms, measured',
+        [
+          ...[0, 1, 2, 3, 4, 5].map((move): Point => [200, 100 - 8 * move, 1000 + 30 * move]),
+          [200, 60, 1150],
+        ],
       ],
-      [
-        'up after a slow start',
-        [100, 100, 1000],
-        [100, 88, 1200],
-        [100, 72, 1216],
-        [100, 72, 1224],
-      ],
-      // The first move is the only one: React Native joins those that wait for a busy app.
-      ['up in one move', [100, 100, 1000], [100, 70, 1060], [100, 70, 1066]],
-      ['to the side in one move', [100, 100, 1000], [130, 100, 1060], [130, 100, 1066]],
-    ] as [string, ...Point[]][])('as a quick short flick %s closes it', async (_, ...path) => {
+      ['up after a slow start', lineAndThen(0, -12, 400, [0, -24, 20], [0, -40, 50], [0, -40, 58])],
+      ['up after a pull down', lineAndThen(0, 20, 300, [0, -10, 40], [0, -40, 100], [0, -40, 108])],
+    ])('as a short quick flick %s closes it', async (_, path) => {
       await mount()
       show()
 
-      expect(swipe(...path)).toBe(true)
+      expect(swipe(path)).toBe(true)
       expect(isOpen()).toBe(false)
     })
 
-    it('goes by its own speed when the first move is the only one', async () => {
+    it('closes it as a flick of one move, of which PanResponder counts nothing', async () => {
       await mount()
       show()
       const config = jest.mocked(PanResponder.create).mock.calls.at(-1)![0]
       const release = config.onPanResponderRelease!
       let given: Record<string, number> = {}
-      config.onPanResponderRelease = (event, gesture) => {
-        given = {...gesture}
-        release(event, gesture)
+      config.onPanResponderRelease = (event, state) => {
+        given = {...state}
+        release(event, state)
       }
-      // 30 points up in 60 ms, a speed of 0.5.
-      swipe([100, 100, 1000], [100, 70, 1060], [100, 70, 1066])
+      // React Native joins the moves that wait for a busy app: 30 points up in 60 ms, at 0.5.
+      swipe([
+        [200, 100, 1000],
+        [200, 70, 1060],
+        [200, 70, 1066],
+      ])
 
-      // What PanResponder says: no distance, since that move took the gesture, and a speed counted
-      // from the time 0 and not from when the finger came down.
+      // No distance, since that move took the gesture, and a speed counted from the time 0 and not
+      // from when the finger came down.
       expect(given).toMatchObject({dx: 0, dy: 0, vx: 0})
       expect(given.vy).toBeCloseTo(-30 / 1060)
       expect(isOpen()).toBe(false)
     })
 
-    it.each([
-      ['slow', [100, 100, 1000], [100, 88, 1200], [100, 76, 1400], [100, 76, 1410]],
-      ['slow in one move', [100, 100, 1000], [100, 76, 1400], [100, 76, 1410]],
-      // 2 points every 16 ms.
+    it.each<[string, Point[]]>([
+      ['short and slow', line(0, -25, 500)],
       [
-        'slow in many small moves',
-        [100, 100, 1000],
-        ...Array.from({length: 12}, (_, i): Point => [100, 98 - 2 * i, 1016 + 16 * i]),
-        [100, 76, 1200],
-      ],
-      ['slow at its end', [100, 100, 1000], [120, 100, 1020], [123, 100, 1100], [123, 100, 1108]],
-      [
-        'down, however quick',
-        [100, 100, 1000],
-        [100, 120, 1016],
-        [100, 190, 1050],
-        [100, 190, 1058],
+        'short and slow, in one move',
+        [
+          [200, 100, 1000],
+          [200, 76, 1400],
+          [200, 76, 1410],
+        ],
       ],
       [
-        'quick, with a rest before the finger lifts',
-        [100, 100, 1000],
-        [130, 100, 1050],
-        [130, 100, 1500],
+        'short and slow, with a jitter as the finger lifts',
+        lineAndThen(0, -22, 600, [0, -25, 8], [0, -25, 9]),
       ],
-    ] as [string, ...Point[]][])('that is short and %s brings it back', async (_, ...path) => {
+      [
+        'short and quick, with a rest before the finger lifts',
+        lineAndThen(40, 0, 100, [40, 0, 400]),
+      ],
+      ['down, however quick', line(0, 90, 60)],
+      [
+        'down, and flicked up again',
+        lineAndThen(0, 60, 300, [0, 40, 50], [0, 20, 100], [0, 20, 108]),
+      ],
+      [
+        'to the right, and flicked back at a steep angle',
+        lineAndThen(40, 0, 300, [32, -12, 30], [26, -24, 60], [26, -24, 68]),
+      ],
+      [
+        'far to the right, and flicked back',
+        lineAndThen(120, 0, 400, [105, 0, 50], [80, 0, 100], [80, 0, 108]),
+      ],
+    ])('that goes %s brings it back', async (_, path) => {
       await mount()
       show()
 
-      expect(swipe(...path)).toBe(true)
+      expect(swipe(path)).toBe(true)
       expect(isOpen()).toBe(true)
       expect(await drawn()).toEqual({opacity: 1, x: 0, y: 0})
+    })
+
+    it('far to the right closes it, also when the finger rolls down as it lifts', async () => {
+      await mount()
+      show()
+      swipe(lineAndThen(200, 0, 500, [200, 4, 8], [200, 4, 9]))
+
+      expect(isOpen()).toBe(false)
+    })
+
+    it('that is a tap which slipped leaves it there, with its onPress for the next tap', async () => {
+      const onPress = jest.fn()
+      await mount()
+      show(onPress)
+
+      expect(swipe(line(12, 0, 40))).toBe(true)
+      expect(isOpen()).toBe(true)
+      expect(onPress).not.toHaveBeenCalled()
+
+      fireEvent.press(screen.getByTestId(CARD))
+      expect(onPress).toHaveBeenCalledTimes(1)
+      expect(isOpen()).toBe(false)
+    })
+
+    describe('with a second finger', () => {
+      it('goes on measuring from where the first one came down', async () => {
+        await mount()
+        show()
+        swipe(line(0, -40, 150), [
+          [260, 100, 1060],
+          [260, 100, 1090],
+        ])
+
+        expect(isOpen()).toBe(false)
+      })
+
+      it('does not take the way of the second one for its own', async () => {
+        await mount()
+        show()
+        swipe(lineAndThen(0, -25, 500, [0, -25, 30]), [
+          [260, 100, 1400],
+          [260, 80, 1505],
+          [260, 40, 1520],
+          [260, 40, 1525],
+        ])
+
+        expect(isOpen()).toBe(true)
+      })
+
+      it('follows its own when one lands on the page at the same moment', async () => {
+        await mount()
+        show()
+        // iOS sends one event for both, and names either of them as the one it is about.
+        const thumb = {identifier: 'thumb', pageX: 40, pageY: 600, timestamp: 1000}
+        const own = {identifier: 'a', pageX: 200, pageY: 100, timestamp: 1000}
+        swipe(line(0, -40, 150), [], {
+          ...thumb,
+          changedTouches: [thumb, own],
+          targetTouches: [own],
+        })
+
+        expect(isOpen()).toBe(false)
+      })
     })
 
     it('taken over by something else brings it back', async () => {

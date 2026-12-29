@@ -1,38 +1,67 @@
+import type {NativeTouchEvent} from 'react-native'
+
 /** How far a finger has to move a toast to close it, sideways and up. */
 const CLOSE_SIDEWAYS = 50
 const CLOSE_UP = 30
 /**
- * How fast a finger has to be when it lifts to close a toast over any distance, in points per ms. A
- * short flick, 40 points in 150 ms, has 0.27.
+ * A flick closes it over less: this many points in the last moment before the finger lifts, and not
+ * nearer than that to where it came down. That is more than a tap that slips and more than the jitter
+ * of a finger that lifts. A short quick flick, 40 points in 150 ms, has 27 in it.
  */
-export const FLICK_SPEED = 0.2
+const FLICK_DISTANCE = 20
+const FLICK_MS = 100
 
-/** What a gesture has come to, as PanResponder counts it: the distance and the speed. */
+/** Where a finger was, and when. */
+export type FingerPoint = Pick<NativeTouchEvent, 'pageX' | 'pageY' | 'timestamp'>
+
 interface Gesture {
+  /** The points the finger went through since it came down. */
+  path: readonly FingerPoint[]
+  liftedAt: number
+  /** The way as PanResponder counts it: from where it took the gesture. */
   dx: number
   dy: number
-  vx: number
-  vy: number
+}
+
+interface Way {
+  x: number
+  y: number
 }
 
 const isSideways = (x: number, y: number) => Math.abs(x) > Math.abs(y)
 
 /** How far a toast follows the finger: along one axis at a time, and never down. */
-export const swipeOffset = (dx: number, dy: number): {x: number; y: number} =>
+export const swipeOffset = (dx: number, dy: number): Way =>
   isSideways(dx, dy) ? {x: dx, y: 0} : {x: 0, y: Math.min(0, dy)}
 
-/** Where a toast leaves to when the finger lifts there; null: it goes back to its place. */
-export const swipeOutcome = ({dx, dy, vx, vy}: Gesture): 'left' | 'right' | 'up' | null => {
-  if (Math.max(Math.abs(vx), Math.abs(vy)) > FLICK_SPEED) {
-    if (!isSideways(vx, vy)) return vy < 0 ? 'up' : null
-    // Back to where the toast came from: the user has thought better of it.
-    if (swipeOffset(dx, dy).x * vx < 0) return null
+/** The way of the finger from then on; between two of its points it moved evenly. */
+const wayFrom = (at: number, path: readonly FingerPoint[]): Way => {
+  const end = path[path.length - 1]
+  const next = path.findIndex(({timestamp}) => timestamp > at)
+  const after = path[next]
+  const before = path[next - 1] ?? after
+  if (!end || !after || !before) return {x: 0, y: 0}
 
-    return vx > 0 ? 'right' : 'left'
+  const part = after === before ? 0 : (at - before.timestamp) / (after.timestamp - before.timestamp)
+
+  return {
+    x: end.pageX - before.pageX - (after.pageX - before.pageX) * part,
+    y: end.pageY - before.pageY - (after.pageY - before.pageY) * part,
   }
+}
 
-  if (!isSideways(dx, dy)) return dy < -CLOSE_UP ? 'up' : null
-  if (dx > CLOSE_SIDEWAYS) return 'right'
+/** Where a toast leaves to when the finger lifts there; null: it goes back to its place. */
+export const swipeOutcome = ({path, liftedAt, dx, dy}: Gesture): 'left' | 'right' | 'up' | null => {
+  const way = wayFrom(-Infinity, path)
+  const direction = isSideways(way.x, way.y) ? (way.x > 0 ? 'right' : 'left') : 'up'
+  /** How far something goes in the direction of the whole way. */
+  const along = ({x, y}: Way) => (direction === 'up' ? -y : direction === 'right' ? x : -x)
+  const last = along(wayFrom(liftedAt - FLICK_MS, path))
+  // Down, or on its way back: the user has thought better of it.
+  if (along(way) <= 0 || last <= -FLICK_DISTANCE) return null
 
-  return dx < -CLOSE_SIDEWAYS ? 'left' : null
+  const isFlick = last >= FLICK_DISTANCE && along(way) >= FLICK_DISTANCE
+  const isFar = along({x: dx, y: dy}) > (direction === 'up' ? CLOSE_UP : CLOSE_SIDEWAYS)
+
+  return isFlick || isFar ? direction : null
 }
