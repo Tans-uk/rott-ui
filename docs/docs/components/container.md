@@ -40,7 +40,8 @@ not change the other padding props, and without `paddingHorizontal` it changes n
 
 Padding and `borderWidth` apply inside the Container, around its content. Margins, width (with
 `minWidth` and `maxWidth`), `minHeight`, `maxHeight`, position and `opacity` apply to the Container
-itself. `height` only limits the painted content: the Container stays as high as before.
+itself. A `height` without a `maxHeight` only limits the painted content; the Container itself keeps its
+height.
 
 Your `style` goes to the content. A padding in it wins over the same padding prop; a margin, a width,
 a position or an opacity in it comes on top of the prop, so use one of the two.

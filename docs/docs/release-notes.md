@@ -52,9 +52,10 @@ Android and native packages are gone, so apps have to reinstall pods and rebuild
 - **A layout prop on a `Container` counts once.** A padding, margin, `borderWidth`, width, position or
   `opacity` was applied twice: `paddingHorizontal={24}` gave 48 points, and the outer half did not
   show the background colour. Padding and `borderWidth` now belong to the content; margins, width,
-  position and `opacity` to the `Container` itself, and `noPadding` leaves no `paddingHorizontal` at all. Migration: check every
-  `Container` with one of these props; if you halved a value to make up for it, put it back. With the
-  `absolute` prop a `Container` now lies over the page, as with `position='absolute'`.
+  position and `opacity` to the `Container` itself, and `noPadding` leaves no `paddingHorizontal` at
+  all. Migration: check every `Container` with one of these props; if you halved a value to make up
+  for it, put it back. With the `absolute` prop a `Container` now lies over the page, as with
+  `position='absolute'`.
 - **A default `Button`, one without `flex` and without a width, has a height of its own.** Migration:
   check rows, and columns of fixed height, where a default button stands beside something that flexes.
   It takes a larger share there (in a row on a phone of 402, 201 points became 230), and default
