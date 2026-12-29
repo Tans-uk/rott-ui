@@ -565,7 +565,11 @@ export const ModalComponent: FC<ModalProps> = ({
     </>
   )
 
-  const body = sheetMotion ? (
+  // The provider's own instance after a sheet that has slid out. iOS keeps the modal for a frame
+  // more, in which the scrim of the empty instance would darken the whole screen.
+  const hasSlidOut = modals?.length === 0 && nativeAnimation === 'none'
+
+  const body = hasSlidOut ? null : sheetMotion ? (
     <SheetMotion
       key={id}
       modal={sheetModal}
